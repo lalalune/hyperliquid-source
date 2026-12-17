@@ -1,7 +1,7 @@
 //! Scalars and nested payload types of `Action`.
 //!
 //! Field order, keys, enum variants and container kinds follow the target's serializers; aliases and strictness follow its decoders.
-pub use crate::bytes::{H128, H160, H256, U256};
+pub use crate::bytes::{EvmBytes, H128, H160, H256, U256};
 pub use crate::unvalidated::{Unvalidated, UnvalidatedCollection, UnvalidatedString};
 use crate::vote_global::User;
 use serde::Deserialize;
@@ -18,7 +18,7 @@ macro_rules! newtype {
         pub struct $name(pub $inner);
     )*};
 }
-newtype!(Hash H256, Cloid H128, EvmBytes String, DecimalString String, Nonce u64, Units u64, TokenNumber usize, Epoch u64, Oid u64, Index u64, ChainId u32, Asset u32, Leverage NonZeroU32,
+newtype!(Hash H256, Cloid H128, DecimalString String, Nonce u64, Units u64, TokenNumber usize, Epoch u64, Oid u64, Index u64, ChainId u32, Asset u32, Leverage NonZeroU32,
          Decibps u64, PriorityRate u32, Amount String, AgentName String, EthTxHash Hash);
 
 /// Account address. The target names this wrapper around its 20 bytes.

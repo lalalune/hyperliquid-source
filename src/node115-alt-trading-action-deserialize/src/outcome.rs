@@ -33,6 +33,16 @@ pub struct SettleOutcomeArgs {
     pub side_names: SideNames,
 }
 
+/// Placeholder word of an outcome template.
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Deserialize)]
+pub struct UnvalidatedKeyword(pub UnvalidatedString);
+
+#[derive(Deserialize)]
+pub struct UnvalidatedKeywordToHint(pub UnvalidatedMap<UnvalidatedKeyword, HintKind>);
+
+#[derive(Deserialize)]
+pub struct UnvalidatedKeywordToValue(pub UnvalidatedMap<UnvalidatedKeyword, UnvalidatedString>);
+
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum HintKind {
@@ -59,21 +69,21 @@ pub struct RegisterTemplateArgs {
     pub id: UnvalidatedString,
     pub role: UnvalidatedTemplateRole,
     pub name_and_description: UnvalidatedOutcomeNameAndDescription,
-    pub keyword_to_hint: UnvalidatedMap<UnvalidatedString, HintKind>,
+    pub keyword_to_hint: UnvalidatedKeywordToHint,
 }
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct UnvalidatedNamedOutcomeTemplateInstance {
     pub id: UnvalidatedString,
-    pub keyword_to_value: UnvalidatedMap<UnvalidatedString, UnvalidatedString>,
+    pub keyword_to_value: UnvalidatedKeywordToValue,
 }
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct UnvalidatedTemplateInstance {
     pub id: UnvalidatedString,
-    pub keyword_to_value: UnvalidatedMap<UnvalidatedString, UnvalidatedString>,
+    pub keyword_to_value: UnvalidatedKeywordToValue,
     pub deployer_fee_scale: UnvalidatedString,
 }
 

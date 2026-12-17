@@ -50,7 +50,7 @@ Byte figures include open-source dependency windows; see the generated tables be
 | --- | ---: | ---: |
 | Milestones with complete evidence | 31 of 102 | **30%** |
 | Node code matched | 16.4 of 23.3 MB | **70%** |
-| All code matched, including libraries | 61.6 of 83.7 MB | 74% |
+| All code matched, including libraries | 61.7 of 83.7 MB | 74% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 1 of 23 | 4% |
 | Delivery requirements met | 3 of 9 | 33% |
@@ -68,7 +68,7 @@ masking linked addresses. Another 15.0 MB is not yet assigned to a module or a m
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **80%** | 623 of 688 | 803 KB |
 | [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **78%** | 612 of 670 | 943 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **76%** | 579 of 666 | 639 KB |
-| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **75%** | 3,448 of 3,983 | 3,740 KB |
+| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **76%** | 3,454 of 3,989 | 3,751 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **75%** | 310 of 342 | 314 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **74%** | 376 of 453 | 870 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **73%** | 465 of 520 | 643 KB |
