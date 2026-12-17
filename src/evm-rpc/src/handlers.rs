@@ -826,12 +826,19 @@ impl EvmRpcServer {
                             .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?,
                     );
                 }
-                validate_reward_percentiles(&out)
-                    .map_err(|e| RpcError::invalid_params(format!("{e:?}")))?;
                 Some(out)
             }
             Some(_) => return Err(RpcError::invalid_params(MSG_INVALID_PARAMS)),
         };
+
+        // #115 0x2a1fe6b: after decoding, zero skips validation and returns no reward field.
+        if block_count == 0 {
+            return Ok(FeeHistoryResult::default().to_string());
+        }
+        if let Some(values) = &percentiles {
+            validate_reward_percentiles(values)
+                .map_err(|e| RpcError::invalid_params(format!("{e:?}")))?;
+        }
 
         let latest = self.backend.latest_block_number();
         let range_opt = compute_fee_history_range(block_count, newest_sel, latest)
