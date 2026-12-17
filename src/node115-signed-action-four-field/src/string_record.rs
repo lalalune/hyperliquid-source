@@ -25,6 +25,31 @@ pub fn encode_string_record(
     };
 
     let action = word(0)?;
+    if action == 0x8d {
+        // 0x28fb700 counts the optional fee only when present. Its native
+        // option precedes both descriptors, but it is written after nonce.
+        let fee = match word(8)? {
+            0 => None,
+            1 => Some(word(16)?),
+            _ => return None,
+        };
+        let mut out = prefix.to_vec();
+        let header = if mode == ContainerMode::Map {
+            0x85
+        } else {
+            0x95
+        };
+        out.push(header + u8::from(fee.is_some()));
+        field_str(&mut out, mode, "type", b"createVault");
+        field_str(&mut out, mode, "name", span(24)?);
+        field_str(&mut out, mode, "description", span(48)?);
+        field_u64(&mut out, mode, "initialUsd", word(72)?);
+        field_u64(&mut out, mode, "nonce", word(80)?);
+        if let Some(value) = fee {
+            field_u64(&mut out, mode, "maxUsdcFee", value);
+        }
+        return Some(out);
+    }
     // Record offsets include the tag. The address follows the two option
     // bytes for vaultModify and both String descriptors for spot transfers.
     let account = match action {
@@ -365,6 +390,34 @@ pub(super) fn address_hex(bytes: &[u8; 20]) -> [u8; 42] {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn vault_fee_omission_and_zero_have_distinct_counts() {
+        let mut r = [0; 88];
+        r[0] = 0x8d;
+        r[16..24].fill(255);
+        r[32] = 1;
+        r[40] = 1;
+        r[64] = 1;
+        r[72] = 127;
+        r[80] = 128;
+        let encode = |r: &[u8]| crate::encode_action_record(&[], ContainerMode::Array, r, 0, b"DN");
+        for end in 0..88 {
+            assert!(encode(&r[..end]).is_none());
+        }
+        assert_eq!(
+            encode(&r).unwrap(),
+            b"\x95\xabcreateVault\xa1N\xa1D\x7f\xcc\x80"
+        );
+        r[8] = 1;
+        r[16..24].fill(0);
+        assert_eq!(
+            encode(&r).unwrap(),
+            b"\x96\xabcreateVault\xa1N\xa1D\x7f\xcc\x80\x00"
+        );
+        r[15] = 1;
+        assert!(encode(&r).is_none());
+    }
+
     use super::*;
     #[test]
     fn account_records_end_at_the_last_address_or_direction_byte() {
