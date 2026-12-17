@@ -15,4 +15,5 @@ const _: () = assert!(std::mem::size_of::<Key>() == 16);
 
 pub mod sorts { use super::*;
     pub fn s6(v: &mut [Key]) { v.sort() }
+    pub fn s5(v: &mut [[u8; 20]]) { v.sort() }
 }
