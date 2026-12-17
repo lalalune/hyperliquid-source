@@ -45,8 +45,10 @@ class HlNodeDockerDelivery115Tests(unittest.TestCase):
         self.assertEqual(live["remote_source_packages"], [])
         self.assertEqual(live["vendored_missing_license"], [])
         self.assertEqual(live["license_errors"], [])
-        self.assertGreaterEqual(live["linked_top_level_src_dirs"], 280)
-        self.assertGreaterEqual(live["total_locked_packages"], 310)
+        self.assertEqual(live["first_party_missing_license_count"], 0)
+        self.assertEqual(self.sbom["first_party_missing_license_count"], 0)
+        self.assertGreaterEqual(live["linked_top_level_src_dirs"], 310)
+        self.assertGreaterEqual(live["total_locked_packages"], 350)
 
     def test_negative_controls_reject_insecure_dockerfile_and_bad_licenses(self):
         good_df = (ROOT / "src/hl-node/Dockerfile").read_text(encoding="utf-8")
@@ -65,6 +67,7 @@ class HlNodeDockerDelivery115Tests(unittest.TestCase):
         self.assertIsNone(self.mod.check_license_spdx("MIT OR Apache-2.0", is_vendored=True))
         self.assertIsNotNone(self.mod.check_license_spdx("GPL-3.0-only", is_vendored=True))
         self.assertIsNotNone(self.mod.check_license_spdx(None, is_vendored=True))
+        self.assertIsNotNone(self.mod.check_license_spdx(None, is_vendored=False))
 
 
 if __name__ == "__main__":

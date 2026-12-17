@@ -55,7 +55,7 @@ def check_dockerfile_text(text: str) -> list[str]:
 
 def check_license_spdx(lic: str | None, is_vendored: bool) -> str | None:
     if not lic:
-        return "missing vendored license" if is_vendored else None
+        return "missing vendored license" if is_vendored else "missing first-party license"
     for bad in COPYLEFT_TOKENS:
         if bad in lic and not any(ok in lic for ok in PERMISSIVE_TOKENS):
             return f"non-permissive copyleft license: {lic}"
@@ -166,8 +166,12 @@ def verify(root: Path) -> dict:
         raise AssertionError(f"Vendored crates missing license: {sbom['vendored_missing_license']}")
     if sbom["license_errors"]:
         raise AssertionError(f"License errors: {sbom['license_errors']}")
-    if sbom["linked_top_level_src_dirs"] < 280:
-        raise AssertionError(f"Expected >= 280 linked src/* dirs, got {sbom['linked_top_level_src_dirs']}")
+    if sbom["first_party_missing_license_count"] != 0:
+        raise AssertionError(
+            f"First-party crates missing license: {sbom['first_party_missing_license']}"
+        )
+    if sbom["linked_top_level_src_dirs"] < 310:
+        raise AssertionError(f"Expected >= 310 linked src/* dirs, got {sbom['linked_top_level_src_dirs']}")
 
     log_txt = (HERE / "container-acceptance.log").read_text(encoding="utf-8")
     for marker in (
@@ -178,6 +182,9 @@ def verify(root: Path) -> dict:
         '"status":"ok"',
         '"type":"exchangeStatus"',
         '"result":"0x3e6"',
+        '"id":10',
+        '"id":11',
+        '413 Payload Too Large',
         '"status":"shutting_down"',
         "Container exit code after /shutdown: 0",
         "check-reachability ok:",
