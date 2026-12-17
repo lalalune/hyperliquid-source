@@ -18,8 +18,8 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 3,585,567 | 3,846 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 627,845 | 607 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 877,396 | 678 |
-| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 1,184,090 | 1,063 |
-| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 528,244 | 867 |
+| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 1,184,924 | 1,064 |
+| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 527,410 | 866 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 566,453 | 650 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 347,834 | 359 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 242,771 | 246 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**373 active Rust implementation areas · 371 top-level Cargo manifests · 10164 #115 research work items.**
+**373 active Rust implementation areas · 371 top-level Cargo manifests · 10168 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,16 +48,16 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 63,524,716/83,719,936 | 75.87765% |
-| Target .text bytes raw-equal | 60,980,076/83,719,936 | 72.83818% |
-| Target .text bytes relocation-qualified | 63,376,035/83,719,936 | 75.70005% |
-| Whole-ELF bytes compared | 63,524,716/105,896,032 | 59.98782% |
-| Whole-ELF bytes raw-equal | 60,980,076/105,896,032 | 57.58485% |
+| Target .text bytes compared | 63,524,966/83,719,936 | 75.87794% |
+| Target .text bytes raw-equal | 60,980,326/83,719,936 | 72.83848% |
+| Target .text bytes relocation-qualified | 63,376,285/83,719,936 | 75.70035% |
+| Whole-ELF bytes compared | 63,524,966/105,896,032 | 59.98805% |
+| Whole-ELF bytes raw-equal | 60,980,326/105,896,032 | 57.58509% |
 | First-party .text bytes compared | 17,132,298/83,719,936 | 20.46382% |
-| Indexed unwind starts with a comparison window at the same address | 121,609/135,313 | 89.87237% |
+| Indexed unwind starts with a comparison window at the same address | 121,610/135,313 | 89.87311% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 373/373 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,037/10,164 | 98.75% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,041/10,168 | 98.75% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -79,7 +79,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 3,003/3,003 (100.00%) | 18/18 (100.00%) | 18/18 (100.00%) |
 | node115 | native-libraries | 7,132,888/7,132,888 (100.00%) | 12,353/12,353 (100.00%) | 12,353/12,353 (100.00%) |
-| node115 | rust-alloc | 6,174,046/6,300,322 (98.00%) | 5,553/9,677 (57.38%) | 9,636/9,677 (99.58%) |
+| node115 | rust-alloc | 6,174,296/6,300,572 (98.00%) | 5,554/9,678 (57.39%) | 9,637/9,678 (99.58%) |
 | node115 | rust-core | 6,731,786/6,911,615 (97.40%) | 9,806/19,026 (51.54%) | 18,879/19,026 (99.23%) |
 | node115 | rust-std | 503,386/523,201 (96.21%) | 609/1,270 (47.95%) | 1,267/1,270 (99.76%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
@@ -107,9 +107,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 63,524,716/83,719,936 bytes (75.87765%). Raw-equal positions: 60,980,076/83,719,936 (72.83818%). Whole ELF reproduced: no.
+Compared .text: 63,524,966/83,719,936 bytes (75.87794%). Raw-equal positions: 60,980,326/83,719,936 (72.83848%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 121,609 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 121,610 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -102048,6 +102048,7 @@ Of 135,313 node #115 unwind-index entries, 121,609 start at the address of a com
 | [<Round as serde::Deserialize>::deserialize newtype forwarder to rmp-serde deserialize_newtype_struct (0x535ea20)](../research/work-items/RE-008-node115-newtype-deserialize-forwarders/records.json) | `0x535ea20..0x535ea31` | first-party clean-room rebuild | 9/17 (52.94%) |
 | [consensus lookup in a u64-keyed L1Map field at +0x20, 12-byte values (L1Map::get inlined) (0x2caccd0)](../research/work-items/RE-012-node115-consensus-l1map-get-p01/records.json) | `0x2caccd0..0x2cacdae` | clean-room-rust-1.95.0 | 222/222 (100.00%) |
 | [consensus lookup in a u64-keyed L1Map field at +0x20, 32-byte values (L1Map::get inlined) (0x2cacbe0)](../research/work-items/RE-012-node115-consensus-l1map-get-p01/records.json) | `0x2cacbe0..0x2caccd0` | clean-room-rust-1.95.0 | 240/240 (100.00%) |
+| [VecDeque strict unsigned lower bound, 96-byte rows (0x24c4810)](../research/work-items/RE-008-node115-consensus-low-ring-lower-bound/records.json) | `0x24c4810..0x24c490a` | Rust 1.95.0 alloc VecDeque::partition_point independently instantiated with a strict unsigned predicate | 250/250 (100.00%) |
 | [global_constants ChainName RMP visit_str (0x14be010)](../research/work-items/RE-015-i3909-cross-cgu-codec-placements/linked-comparison.json) | `0x14be010..0x14be0a6` | first-party clean-room rebuild (relocations placed) | 150/150 (100.00%) |
 | [global_constants ChainName RMP visit_str (0x2690cd0)](../research/work-items/RE-015-i3909-cross-cgu-codec-placements/linked-comparison.json) | `0x2690cd0..0x2690d66` | first-party clean-room rebuild (relocations placed) | 150/150 (100.00%) |
 | [global_constants ChainName RMP visit_str (0x4682610)](../research/work-items/RE-015-i3909-cross-cgu-codec-placements/linked-comparison.json) | `0x4682610..0x46826a6` | first-party clean-room rebuild (relocations placed) | 150/150 (100.00%) |
@@ -110178,35 +110179,6 @@ Of 135,313 node #115 unwind-index entries, 121,609 start at the address of a com
 | [cancel_c::cancel_order (RE-006 order-book reconstruction; lead l1/src/books.rs:14:16)](../research/work-items/RE-006-node115-orderbook-cancel-by-id-match/README.md) | `0x2c6ad70..0x2c6b3a5` | first-party rebuild | 1,503/1,589 (94.59%) |
 | [cancel_a::cancel_order (RE-006 order-book reconstruction; lead l1/src/books.rs:14:16)](../research/work-items/RE-006-node115-orderbook-cancel-by-id-match/README.md) | `0x55f77c0..0x55f7df5` | first-party rebuild | 1,517/1,589 (95.47%) |
 | [cancel_b::cancel_order (RE-006 order-book reconstruction; lead l1/src/books.rs:14:16)](../research/work-items/RE-006-node115-orderbook-cancel-by-id-match/README.md) | `0x55f8530..0x55f8b65` | first-party rebuild | 1,517/1,589 (95.47%) |
-| [topord::first_opposite (RE-006 order-book reconstruction; lead l1/src/book/book/mod.rs:1148:79)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x22eea60..0x22eef84` | first-party rebuild | 1,258/1,316 (95.59%) |
-| [topord::first_opposite (RE-006 order-book reconstruction; lead l1/src/book/book/mod.rs:1148:79)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x22eef90..0x22ef4b4` | first-party rebuild | 1,259/1,316 (95.67%) |
-| [sweep::sweep_all (RE-006 order-book reconstruction; lead caller of 0x3d987f0 sweep (l1/src/books.rs:14:16))](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x366ce20..0x366d1fe` | first-party rebuild | 948/990 (95.76%) |
-| [pairctx::pair_ctx (RE-006 order-book reconstruction; lead caller of 0x46deb90 pair_values (l1/src/books.rs:14:16))](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x3c059f0..0x3c05be3` | first-party rebuild | 474/499 (94.99%) |
-| [topord::top_orders (RE-006 order-book reconstruction; lead caller of 0x22eea60 (l1/src/book/book/mod.rs:1148:79))](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x22f5f50..0x22f5fe7` | first-party rebuild | 132/151 (87.42%) |
-| [topord::top_orders (RE-006 order-book reconstruction; lead caller of 0x22eef90 (l1/src/book/book/mod.rs:1148:79))](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x22f5ff0..0x22f6087` | first-party rebuild | 132/151 (87.42%) |
-| [book::modify_order_sz (RE-006 order-book reconstruction; lead l1/src/book/level.rs:32:54)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x25da200..0x25da3d7` | first-party rebuild | 404/471 (85.77%) |
-| [book::modify_order_sz (RE-006 order-book reconstruction; lead l1/src/book/level.rs:32:54)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x25da3e0..0x25da5b7` | first-party rebuild | 404/471 (85.77%) |
-| [orderref::order_ref (RE-006 order-book reconstruction; lead l1/src/books.rs:14:16)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x2c2de60..0x2c2e05d` | first-party rebuild | 482/509 (94.70%) |
-| [perp_cancel::m_2c31910::perp_cancel (RE-006 order-book reconstruction; lead caller of perp cursor (l1/src/books.rs:19:47))](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x2c31910..0x2c31ad6` | first-party rebuild | 388/454 (85.46%) |
-| [perp_op::m_2c3f390::perp_op (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x2c3f390..0x2c3f5d9` | first-party rebuild | 519/585 (88.72%) |
-| [ExM::quote_off (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x2c53550..0x2c5384a` | first-party rebuild | 704/762 (92.39%) |
-| [ExM::cancel_user_books (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x2c55040..0x2c552e8` | first-party rebuild | 618/680 (90.88%) |
-| [cursor::ExM::perp_cursor (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x2c68a80..0x2c68ba3` | first-party rebuild | 243/291 (83.51%) |
-| [pxctx::ctx_mid (RE-006 order-book reconstruction; lead l1/src/books.rs:14:16)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x3c11290..0x3c1156b` | first-party rebuild | 685/731 (93.71%) |
-| [pxctx::ctx_lv (RE-006 order-book reconstruction; lead l1/src/books.rs:14:16)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x3c11570..0x3c118d7` | first-party rebuild | 805/871 (92.42%) |
-| [pxctx::ctx_px (RE-006 order-book reconstruction; lead l1/src/books.rs:14:16)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x3c11b90..0x3c11ddf` | first-party rebuild | 548/591 (92.72%) |
-| [sweep::sweep (RE-006 order-book reconstruction; lead l1/src/books.rs:14:16)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x3d987f0..0x3d98b32` | first-party rebuild | 776/834 (93.05%) |
-| [pair::pair_values (RE-006 order-book reconstruction; lead l1/src/books.rs:14:16)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x46deb90..0x46decad` | first-party rebuild | 261/285 (91.58%) |
-| [perp_cancel::l_5573810::perp_cancel (RE-006 order-book reconstruction; lead caller of perp cursor (l1/src/books.rs:19:47))](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x5573810..0x55739d6` | first-party rebuild | 400/454 (88.11%) |
-| [perp_cancel::m_55739e0::perp_cancel (RE-006 order-book reconstruction; lead caller of perp cursor (l1/src/books.rs:19:47))](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x55739e0..0x5573ba6` | first-party rebuild | 400/454 (88.11%) |
-| [perp_op::m_5593ec0::perp_op (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x5593ec0..0x5594109` | first-party rebuild | 532/585 (90.94%) |
-| [perp_op::l_559cb10::perp_op (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x559cb10..0x559cd59` | first-party rebuild | 531/585 (90.77%) |
-| [ExM::quote_off (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x55c46c0..0x55c49ba` | first-party rebuild | 713/762 (93.57%) |
-| [ExL::quote_off (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x55c49c0..0x55c4cba` | first-party rebuild | 713/762 (93.57%) |
-| [ExL::cancel_user_books (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x55c7b00..0x55c7e05` | first-party rebuild | 722/773 (93.40%) |
-| [ExM::cancel_user_books (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x55c7e10..0x55c8115` | first-party rebuild | 722/773 (93.40%) |
-| [cursor::ExL::perp_cursor (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x55e9dd0..0x55e9ef3` | first-party rebuild | 252/291 (86.60%) |
-| [cursor::ExM::perp_cursor (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x55e9f00..0x55ea023` | first-party rebuild | 252/291 (86.60%) |
 | [<rmp_serde[47f5390e286b2be]::decode::Deserializer<rmp_serde[47f5390e286b2be]::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::TwapTrigger<_> as serde_core::de:: (0x18c4df0)](../research/work-items/RE-008-alt-exchange-book-records/census.json) | `0x18c4df0..0x18c593a` | first-party clean-room rebuild | 2,673/2,890 (92.49%) |
 | [<rmp_serde[47f5390e286b2be]::decode::Deserializer<rmp_serde[47f5390e286b2be]::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::Half<_> as serde_core::de::Deseria (0x18ddae0)](../research/work-items/RE-008-alt-exchange-book-records/census.json) | `0x18ddae0..0x18de71a` | first-party clean-room rebuild | 2,917/3,130 (93.19%) |
 | [<rmp_serde[47f5390e286b2be]::decode::Deserializer<rmp_serde[47f5390e286b2be]::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::Half<_> as serde_core::de::Deseria (0x19fa340)](../research/work-items/RE-008-alt-exchange-book-records/census.json) | `0x19fa340..0x19faf7a` | first-party clean-room rebuild | 2,917/3,130 (93.19%) |
@@ -110462,6 +110434,35 @@ Of 135,313 node #115 unwind-index entries, 121,609 start at the address of a com
 | [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::OpenOrderTracker as serde_core::de::Deserialize>::deserialize::__Vis (0x1a90990)](../research/work-items/RE-008-alt-pair-contexts/census.json) | `0x1a90990..0x1a920bc` | first-party clean-room rebuild | 5,626/5,932 (94.84%) |
 | [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::OpenOrderTracker as serde_core::de::Deserialize>::deserialize::__Vis (0x304b7e0)](../research/work-items/RE-008-alt-pair-contexts/census.json) | `0x304b7e0..0x304cf0c` | first-party clean-room rebuild | 5,625/5,932 (94.82%) |
 | [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::OpenOrderTracker as serde_core::de::Deserialize>::deserialize::__Vis (0x4b413c0)](../research/work-items/RE-008-alt-pair-contexts/census.json) | `0x4b413c0..0x4b42aec` | first-party clean-room rebuild | 5,632/5,932 (94.94%) |
+| [topord::first_opposite (RE-006 order-book reconstruction; lead l1/src/book/book/mod.rs:1148:79)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x22eea60..0x22eef84` | first-party rebuild | 1,258/1,316 (95.59%) |
+| [topord::first_opposite (RE-006 order-book reconstruction; lead l1/src/book/book/mod.rs:1148:79)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x22eef90..0x22ef4b4` | first-party rebuild | 1,259/1,316 (95.67%) |
+| [topord::top_orders (RE-006 order-book reconstruction; lead caller of 0x22eea60 (l1/src/book/book/mod.rs:1148:79))](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x22f5f50..0x22f5fe7` | first-party rebuild | 132/151 (87.42%) |
+| [topord::top_orders (RE-006 order-book reconstruction; lead caller of 0x22eef90 (l1/src/book/book/mod.rs:1148:79))](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x22f5ff0..0x22f6087` | first-party rebuild | 132/151 (87.42%) |
+| [book::modify_order_sz (RE-006 order-book reconstruction; lead l1/src/book/level.rs:32:54)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x25da200..0x25da3d7` | first-party rebuild | 404/471 (85.77%) |
+| [book::modify_order_sz (RE-006 order-book reconstruction; lead l1/src/book/level.rs:32:54)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x25da3e0..0x25da5b7` | first-party rebuild | 404/471 (85.77%) |
+| [orderref::order_ref (RE-006 order-book reconstruction; lead l1/src/books.rs:14:16)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x2c2de60..0x2c2e05d` | first-party rebuild | 482/509 (94.70%) |
+| [perp_cancel::m_2c31910::perp_cancel (RE-006 order-book reconstruction; lead caller of perp cursor (l1/src/books.rs:19:47))](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x2c31910..0x2c31ad6` | first-party rebuild | 388/454 (85.46%) |
+| [perp_op::m_2c3f390::perp_op (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x2c3f390..0x2c3f5d9` | first-party rebuild | 519/585 (88.72%) |
+| [ExM::quote_off (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x2c53550..0x2c5384a` | first-party rebuild | 704/762 (92.39%) |
+| [ExM::cancel_user_books (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x2c55040..0x2c552e8` | first-party rebuild | 618/680 (90.88%) |
+| [cursor::ExM::perp_cursor (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x2c68a80..0x2c68ba3` | first-party rebuild | 243/291 (83.51%) |
+| [sweep::sweep_all (RE-006 order-book reconstruction; lead caller of 0x3d987f0 sweep (l1/src/books.rs:14:16))](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x366ce20..0x366d1fe` | first-party rebuild | 948/990 (95.76%) |
+| [pairctx::pair_ctx (RE-006 order-book reconstruction; lead caller of 0x46deb90 pair_values (l1/src/books.rs:14:16))](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x3c059f0..0x3c05be3` | first-party rebuild | 474/499 (94.99%) |
+| [pxctx::ctx_mid (RE-006 order-book reconstruction; lead l1/src/books.rs:14:16)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x3c11290..0x3c1156b` | first-party rebuild | 685/731 (93.71%) |
+| [pxctx::ctx_lv (RE-006 order-book reconstruction; lead l1/src/books.rs:14:16)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x3c11570..0x3c118d7` | first-party rebuild | 805/871 (92.42%) |
+| [pxctx::ctx_px (RE-006 order-book reconstruction; lead l1/src/books.rs:14:16)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x3c11b90..0x3c11ddf` | first-party rebuild | 548/591 (92.72%) |
+| [sweep::sweep (RE-006 order-book reconstruction; lead l1/src/books.rs:14:16)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x3d987f0..0x3d98b32` | first-party rebuild | 776/834 (93.05%) |
+| [pair::pair_values (RE-006 order-book reconstruction; lead l1/src/books.rs:14:16)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x46deb90..0x46decad` | first-party rebuild | 261/285 (91.58%) |
+| [perp_cancel::l_5573810::perp_cancel (RE-006 order-book reconstruction; lead caller of perp cursor (l1/src/books.rs:19:47))](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x5573810..0x55739d6` | first-party rebuild | 400/454 (88.11%) |
+| [perp_cancel::m_55739e0::perp_cancel (RE-006 order-book reconstruction; lead caller of perp cursor (l1/src/books.rs:19:47))](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x55739e0..0x5573ba6` | first-party rebuild | 400/454 (88.11%) |
+| [perp_op::m_5593ec0::perp_op (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x5593ec0..0x5594109` | first-party rebuild | 532/585 (90.94%) |
+| [perp_op::l_559cb10::perp_op (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x559cb10..0x559cd59` | first-party rebuild | 531/585 (90.77%) |
+| [ExM::quote_off (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x55c46c0..0x55c49ba` | first-party rebuild | 713/762 (93.57%) |
+| [ExL::quote_off (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x55c49c0..0x55c4cba` | first-party rebuild | 713/762 (93.57%) |
+| [ExL::cancel_user_books (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x55c7b00..0x55c7e05` | first-party rebuild | 722/773 (93.40%) |
+| [ExM::cancel_user_books (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x55c7e10..0x55c8115` | first-party rebuild | 722/773 (93.40%) |
+| [cursor::ExL::perp_cursor (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x55e9dd0..0x55e9ef3` | first-party rebuild | 252/291 (86.60%) |
+| [cursor::ExM::perp_cursor (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x55e9f00..0x55ea023` | first-party rebuild | 252/291 (86.60%) |
 | [l1/clearinghouse OutcomeKind RMP visit_str (0x25d3ca0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x25d3ca0..0x25d3d42` | first-party clean-room rebuild | 162/162 (100.00%) |
 | [l1/clearinghouse OutcomeKind RMP visit_str (0x44649e0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x44649e0..0x4464a82` | first-party clean-room rebuild | 162/162 (100.00%) |
 | [l1/clearinghouse OutcomeKind RMP visit_str (0x5479a10)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x5479a10..0x5479ab2` | first-party clean-room rebuild | 162/162 (100.00%) |
