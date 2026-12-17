@@ -39,7 +39,9 @@ impl AssetEntry {
             return false;
         }
         let cur = self.leverage;
-        cur == default_leverage(asset, meta)
+        // The comparison is a function of its own, as in a closure passed to an adapter.
+        let same = |default: &Leverage| cur == *default;
+        same(&default_leverage(asset, meta))
     }
 }
 
