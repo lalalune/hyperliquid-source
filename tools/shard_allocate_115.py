@@ -216,10 +216,20 @@ class ShardAllocator:
 
         Bump when the entry holds enough; otherwise the refill:
         direct when the snapshot covers the size and the gate pair
-        is equal, else grow-and-bump from a fresh block.
+        is equal, else grow-and-bump from a fresh block. The
+        cleanup landing pads release the shard lock when a callee
+        raises (the refill arm already clears the global lock),
+        so a raising allocator/post-direct leaves neither lock held.
         """
         if not shard.locked:
             raise ValueError("shard lock must be held on entry")
+        try:
+            return self._allocate_shard_locked(shard, size, logger)
+        except Exception:
+            shard.locked = False
+            raise
+
+    def _allocate_shard_locked(self, shard, size, logger):
         size = _exact(size, "size")
         bumped = shard.bump(size)
         if bumped is not None:
