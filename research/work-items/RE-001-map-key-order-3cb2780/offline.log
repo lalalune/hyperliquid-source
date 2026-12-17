@@ -1,0 +1,29 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] pyelftools 0.33
+i9h
+warning: unused import: `VecDeque`
+warning: `pairs` (lib) generated 1 warning (run `cargo fix --lib -p pairs` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 8.05s
+i9i
+warning: unused import: `VecDeque`
+warning: `pairs` (lib) generated 1 warning (run `cargo fix --lib -p pairs` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 7.22s
+PASS array sort rejected and differing twin bindings excluded
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two builds 620d3fbfd1768adb8d616d58045baedc486cb4f203d73540be65d01977d90c39
+0x3cb2780 0x3cb293c raw 418 / 444 outside fields equal 416 LSDA bytes 28
+callee check 0x43733a0 raw 323 outside 323 memcmp slot none
+0x3cb9cd0 0x3cb9eb7 raw 440 / 487 outside fields equal 435 LSDA bytes 56
+callee check 0x4370b40 raw 440 outside 440 memcmp slot none
+0x3cbbb20 0x3cbbd02 raw 439 / 482 outside fields equal 434 LSDA bytes 52
+callee check 0x43752e0 raw 472 outside 472 memcmp slot 0x64dfb50
+PASS 15 caller checks, CFI, LSDA, short and long extents, all unmasked flips and 32 shifted fields
+test tests::carry_propagates_across_each_boundary ... ok
+test tests::payload_follows_unit_variants ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

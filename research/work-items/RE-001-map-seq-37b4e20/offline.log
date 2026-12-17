@@ -1,0 +1,38 @@
+RE-001 #3906 Linux x86-64, static analysis only
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+pyelftools 0.33
+GNU c++filt (GNU Binutils for Ubuntu) 2.42
+bash research/work-items/RE-001-map-seq-37b4e20/build.sh i3c
+warning: unused imports: `BTreeMap` and `VecDeque`
+warning: `pairs` (lib) generated 1 warning (run `cargo fix --lib -p pairs` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 6.09s
+bash research/work-items/RE-001-map-seq-37b4e20/build.sh i3d
+warning: unused imports: `BTreeMap` and `VecDeque`
+warning: `pairs` (lib) generated 1 warning (run `cargo fix --lib -p pairs` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 5.31s
+python3 -B research/work-items/RE-001-map-seq-37b4e20/census.py work/i3c work/i3d
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two builds 396e3f070c0c9e81b95aeb63439b8afb86b5fd939688f8f4f59fcc482a1ddec2
+0x37a1460 0x37a163a raw 445 / 474 outside fields equal 442 LSDA bytes 16
+0x37a2430 0x37a2605 raw 440 / 469 outside fields equal 437 LSDA bytes 16
+0x37b4e20 0x37b503c raw 511 / 540 outside fields equal 508 LSDA bytes 16
+PASS callers, destinations, literal, CFI, LSDA, extent, all unmasked flips, 24 shifted fields
+PASS same-length controls rejected at +0x10a (tag 2) and +0x2c (alignment 8)
+cargo +1.95.0 test --offline --locked -j4 --manifest-path work/i3c/model/Cargo.toml -p small_map --target-dir work/i3ctest
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test duplicate_keys_and_other_values_are_errors ... ok
+test objects_and_tuple_lists_agree ... ok
+test more_than_64_entries_become_a_tree ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

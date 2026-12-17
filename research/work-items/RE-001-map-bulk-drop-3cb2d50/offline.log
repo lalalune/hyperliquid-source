@@ -1,0 +1,33 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] pyelftools 0.33
+bash build.sh i4f
+warning: unused imports: `BTreeMap` and `VecDeque`
+warning: `pairs` (lib) generated 1 warning (run `cargo fix --lib -p pairs` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 8.26s
+bash build.sh i4g
+warning: unused imports: `BTreeMap` and `VecDeque`
+warning: `pairs` (lib) generated 1 warning (run `cargo fix --lib -p pairs` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 9.33s
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two builds 702cf6c08b6553b12b2b007c556b39fdf864ba79a006854eeb45a368d1a7a0e8
+0x3cb2d50 0x3cb2f6b raw 489 / 539 outside fields equal 483 LSDA bytes 60
+0x3cb3940 0x3cb3b05 raw 410 / 453 outside fields equal 405 LSDA bytes 32
+0x3cb53f0 0x3cb5621 raw 511 / 561 outside fields equal 505 LSDA bytes 60
+0x3cb6f00 0x3cb710b raw 473 / 523 outside fields equal 467 LSDA bytes 60
+0x3cbaa40 0x3cbac51 raw 480 / 529 outside fields equal 473 LSDA bytes 60
+0x37aecb0 0x37aef1d raw 558 / 621 outside fields equal 553 LSDA bytes 72
+PASS 26 caller checks, CFI, LSDA, short and long extents, all unmasked flips and 85 shifted fields
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test objects_and_tuple_lists_agree ... ok
+test duplicate_keys_and_other_values_are_errors ... ok
+test more_than_64_entries_become_a_tree ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

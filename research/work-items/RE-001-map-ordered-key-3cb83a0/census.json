@@ -1,0 +1,284 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "start": 63669152,
+      "insertion_check": {
+        "start": "0x4372d90",
+        "end": "0x4372ef4",
+        "symbol": "core::slice::sort::shared::smallsort::insertion_sort_shift_left::<(pairs::Composite, [u64; 2: usize]), <[(pairs::Composite, [u64; 2: usize])]>::sort_by<small_map::build::build<pairs::Composite, [u64; 2: usize]>::{closure#0}>::{closure#0}>",
+        "source_sha256": "37fe28f5bf526ff2b8d667bebd4019467d59c5270fa78556094c36af43dced43",
+        "target_sha256": "f1f7e68b3cd9c9b1bd8089fe391c8157dcad356fa147396865712cba21a0c1d0",
+        "memcmp_offset": 90,
+        "slot": "0x64dfb50",
+        "raw_equal": 352,
+        "outside": 352
+      },
+      "control": {
+        "tuple_sha256": "66a44243e5ca42e86795ff4f2879ae9981cef496efc10604ae7b7f012e8824f4",
+        "first_difference": 47
+      },
+      "end": 63669618,
+      "stride": 48,
+      "callers": [
+        "0x3746e84",
+        "0x3760907",
+        "0x377b564",
+        "0x379f6a6",
+        "0x37af43f"
+      ],
+      "symbol": "small_map::build::build::<pairs::Composite, [u64; 2: usize]>",
+      "source_offset": 0,
+      "source_body_sha256": "ad2bf2b9fbc0d75b3575a8a807d17f81eca5053d0b7d923ac6dbd5e99460a04e",
+      "target_body_sha256": "a23c098967f3ff4d4927380f69c07c8bead31f6fe3562eb3b701d36742487f3c",
+      "raw_equal": 441,
+      "outside": 438,
+      "unwind": {
+        "fde": 19182372,
+        "cie": 17028612,
+        "start": 63669152,
+        "end": 63669618,
+        "lsda": 3137876,
+        "cfi": "420e10420e18420e20410e28440e800183058c048e038f02034f010e28410e20420e18420e10420e08410e80010000",
+        "lsda_bytes": "ffff0116009902000099020ca5030082031198030093033f00000000"
+      },
+      "relocations": [
+        {
+          "offset": 176,
+          "kind": 9,
+          "addend": -4,
+          "role": "sdallocx",
+          "destination": "0x64df4a0",
+          "via_got": "0x635de30"
+        },
+        {
+          "offset": 236,
+          "kind": 4,
+          "addend": -4,
+          "role": "BTreeMap::from_iter",
+          "destination": "0x38866b0"
+        },
+        {
+          "offset": 289,
+          "kind": 4,
+          "addend": -4,
+          "role": "VecDeque::shrink_to",
+          "destination": "0x4563500"
+        },
+        {
+          "offset": 377,
+          "kind": 4,
+          "addend": -4,
+          "role": "insertion_sort_shift_left",
+          "destination": "0x4372d90"
+        },
+        {
+          "offset": 399,
+          "kind": 9,
+          "addend": -4,
+          "role": "driftsort_main",
+          "destination": "0x64e8590",
+          "via_got": "0x37026a0"
+        },
+        {
+          "offset": 454,
+          "kind": 9,
+          "addend": -4,
+          "role": "sdallocx",
+          "destination": "0x64df4a0",
+          "via_got": "0x635de30"
+        },
+        {
+          "offset": 462,
+          "kind": 4,
+          "addend": -4,
+          "role": "_Unwind_Resume",
+          "destination": "0x63f0a50"
+        }
+      ]
+    },
+    {
+      "start": 63677552,
+      "insertion_check": {
+        "start": "0x4372600",
+        "end": "0x43727dc",
+        "symbol": "core::slice::sort::shared::smallsort::insertion_sort_shift_left::<(pairs::Composite, ([u64; 5: usize], small_map::SmallMap<u64, (u64, alloc::boxed::Box<u64>)>)), <[(pairs::Composite, ([u64; 5: usize], small_map::SmallMap<u64, (u64, alloc::boxed::Box<u64>)>))]>::sort_by<small_map::build::build<pairs::Composite, ([u64; 5: usize], small_map::SmallMap<u64, (u64, alloc::boxed::Box<u64>)>)>::{closure#0}>::{closure#0}>",
+        "source_sha256": "56e0a01c6ae022fc434eed41fe07d5c423ebddef58d7e4ea9b98ffbea5b86fd9",
+        "target_sha256": "0cfbc939f3791cea829c0e1c2879965ee894a95aa010f4d24f882a9f43f22169",
+        "memcmp_offset": 82,
+        "slot": "0x64dfb50",
+        "raw_equal": 472,
+        "outside": 472
+      },
+      "control": {
+        "uncredited": "0x3cbbb20",
+        "sha256": "72b598ed3d982eae2995f23bcf4760141b5710f3b34cb2a7d1098839710b994f",
+        "edges": [
+          [
+            "Vec::drop",
+            64633200
+          ],
+          [
+            "sdallocx",
+            104193584
+          ],
+          [
+            "BTreeMap::from_iter",
+            59322080
+          ],
+          [
+            "VecDeque::shrink_to",
+            72768320
+          ],
+          [
+            "insertion_sort_shift_left",
+            70734560
+          ],
+          [
+            "driftsort_main",
+            57607584
+          ],
+          [
+            "drop Vec<pair>",
+            63975648
+          ],
+          [
+            "panic_in_cleanup",
+            23596203
+          ],
+          [
+            "drop VecDeque",
+            63983536
+          ],
+          [
+            "panic_in_cleanup",
+            23596203
+          ],
+          [
+            "sdallocx",
+            104193584
+          ],
+          [
+            "_Unwind_Resume",
+            104794704
+          ]
+        ]
+      },
+      "end": 63678034,
+      "stride": 104,
+      "callers": [
+        "0x37267d6",
+        "0x376593e",
+        "0x3770d11",
+        "0x3776624",
+        "0x377c84a"
+      ],
+      "symbol": "small_map::build::build::<pairs::Composite, ([u64; 5: usize], small_map::SmallMap<u64, (u64, alloc::boxed::Box<u64>)>)>",
+      "source_offset": 466,
+      "source_body_sha256": "10d354b63d4bcc763edfae49f52e501e4334d0287ba2d7ccf11cc690ff26d92c",
+      "target_body_sha256": "7e7d10ac64d05c5cd3f975fb95a2cd8ca88943eee8905a57269b3537c4ba8372",
+      "raw_equal": 439,
+      "outside": 434,
+      "unwind": {
+        "fde": 19183688,
+        "cie": 17028612,
+        "start": 63677552,
+        "end": 63678034,
+        "lsda": 3138624,
+        "cfi": "420e10420e18420e20410e28440e800183058c048e038f02034f010e28410e20420e18420e10420e08410e80010000",
+        "lsda_bytes": "ff9b2d0128950108c003009d017c000099020cab03008203119803009b0308a50301ae030aba0301b8032a00007f000000000000"
+      },
+      "relocations": [
+        {
+          "offset": 153,
+          "kind": 4,
+          "addend": -4,
+          "role": "Vec::drop",
+          "destination": "0x3da77d0"
+        },
+        {
+          "offset": 180,
+          "kind": 9,
+          "addend": -4,
+          "role": "sdallocx",
+          "destination": "0x64df4a0",
+          "via_got": "0x635de30"
+        },
+        {
+          "offset": 236,
+          "kind": 4,
+          "addend": -4,
+          "role": "BTreeMap::from_iter",
+          "destination": "0x3886b50"
+        },
+        {
+          "offset": 289,
+          "kind": 4,
+          "addend": -4,
+          "role": "VecDeque::shrink_to",
+          "destination": "0x4566530"
+        },
+        {
+          "offset": 377,
+          "kind": 4,
+          "addend": -4,
+          "role": "insertion_sort_shift_left",
+          "destination": "0x4372600"
+        },
+        {
+          "offset": 399,
+          "kind": 9,
+          "addend": -4,
+          "role": "driftsort_main",
+          "destination": "0x64e8368",
+          "via_got": "0x36f9440"
+        },
+        {
+          "offset": 415,
+          "kind": 4,
+          "addend": -4,
+          "role": "drop Vec<pair>",
+          "destination": "0x3d05720"
+        },
+        {
+          "offset": 423,
+          "kind": 9,
+          "addend": -4,
+          "role": "panic_in_cleanup",
+          "destination": "0x64df4c0",
+          "via_got": "0x1680cab"
+        },
+        {
+          "offset": 436,
+          "kind": 4,
+          "addend": -4,
+          "role": "drop VecDeque",
+          "destination": "0x3d06ed0"
+        },
+        {
+          "offset": 444,
+          "kind": 9,
+          "addend": -4,
+          "role": "panic_in_cleanup",
+          "destination": "0x64df4c0",
+          "via_got": "0x1680cab"
+        },
+        {
+          "offset": 470,
+          "kind": 9,
+          "addend": -4,
+          "role": "sdallocx",
+          "destination": "0x64df4a0",
+          "via_got": "0x635de30"
+        },
+        {
+          "offset": 478,
+          "kind": 4,
+          "addend": -4,
+          "role": "_Unwind_Resume",
+          "destination": "0x63f0a50"
+        }
+      ]
+    }
+  ]
+}

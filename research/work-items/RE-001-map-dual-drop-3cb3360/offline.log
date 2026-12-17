@@ -1,0 +1,28 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] pyelftools 0.33
+i8d2
+warning: unused imports: `BTreeMap` and `VecDeque`
+warning: `pairs` (lib) generated 1 warning (run `cargo fix --lib -p pairs` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 7.78s
+i8d3
+warning: unused imports: `BTreeMap` and `VecDeque`
+warning: `pairs` (lib) generated 1 warning (run `cargo fix --lib -p pairs` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 6.97s
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two builds 7213443b8fd56b27b7e913c5dcc9b9a0e91c5a77120049941bd3ca39c6092991
+0x3cb3360 0x3cb355d raw 469 / 509 outside fields equal 465 LSDA bytes 44
+PASS callers, destinations, CFI, LSDA, extent, low bit flipped at every byte, 24-byte control rejected
+cleanup 0x3cf4040 raw 151 / 159
+cleanup 0x3cf9d20 raw 77 / 92
+short sort 0x43722b0 raw 252 / 256, memcpy via 0x64df508
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test duplicate_keys_and_other_values_are_errors ... ok
+test objects_and_tuple_lists_agree ... ok
+test more_than_64_entries_become_a_tree ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
