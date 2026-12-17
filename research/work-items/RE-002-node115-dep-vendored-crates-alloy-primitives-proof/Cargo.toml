@@ -1,0 +1,18 @@
+[package]
+name = "log_probe"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[[bin]]
+name = "log_probe"
+path = "probe.rs"
+
+[dependencies]
+alloy-primitives = { version = "=1.4.1", default-features = false, features = ["rlp"] }
+alloy-rlp = { version = "=0.3.8", default-features = false }
+
+[profile.release]
+overflow-checks = true
