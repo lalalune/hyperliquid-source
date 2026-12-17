@@ -1,4 +1,4 @@
-//! Normal-return ownership effects at 0x5b2b500, for isolated snapshots.
+//! Ownership effects at 0x5b2b500, for isolated snapshots.
 //! Counters are observed values with no intervening concurrent changes.
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -90,30 +90,65 @@ impl AttachmentList<'_> {
         owners: &mut [OwnerSnapshot; 2],
         mut emit: impl FnMut(OwnerEvent),
     ) {
-        adapt_retained(out, record, owners, |event| {
-            if event != OwnerEvent::AttachmentContents {
-                emit(event);
-                return;
-            }
-            for &index in self.entries {
-                let child = &mut self.pool[index];
-                child.owner.strong = child.owner.strong.wrapping_sub(1);
-                if child.owner.strong == 0 {
-                    if child.capacity != 0 {
-                        emit(OwnerEvent::Storage {
-                            address: child.data,
-                            size: child.capacity,
-                        });
-                    }
-                    child.owner.release_weak(40, &mut emit);
+        adapt_retained(out, record, owners, |event| self.expand(event, &mut emit));
+    }
+
+    /// Run retained validation with separate scratch and destination buffers.
+    /// A validator unwind releases both owners without publishing a record.
+    /// Err indicates an invalid harness snapshot and leaves ownership intact.
+    /// As in adapt, event observers must return normally.
+    pub fn validate<E>(
+        &mut self,
+        out: &mut [u8; 72],
+        mut scratch: [u8; 72],
+        owners: &mut [OwnerSnapshot; 2],
+        validate: impl FnOnce(&mut [u8; 72]) -> Result<(), E>,
+        mut emit: impl FnMut(OwnerEvent),
+    ) -> Result<(), E> {
+        struct Cleanup<F: FnOnce()>(Option<F>);
+        impl<F: FnOnce()> Drop for Cleanup<F> {
+            fn drop(&mut self) {
+                if let Some(release) = self.0.take() {
+                    release();
                 }
             }
-            if self.capacity != 0 {
-                emit(OwnerEvent::Storage {
-                    address: self.data,
-                    size: self.capacity.wrapping_mul(40),
-                });
+        }
+        let mut cleanup = Cleanup(Some(|| {
+            let mut events = |event| self.expand(event, &mut emit);
+            owners[0].release(OwnerEvent::BlockContents, 0x368, &mut events);
+            owners[1].release(OwnerEvent::AttachmentContents, 40, &mut events);
+        }));
+        let result = validate(&mut scratch);
+        cleanup.0 = None;
+        drop(cleanup);
+        result?;
+        self.adapt(out, &scratch, owners, emit);
+        Ok(())
+    }
+
+    fn expand(&mut self, event: OwnerEvent, emit: &mut impl FnMut(OwnerEvent)) {
+        if event != OwnerEvent::AttachmentContents {
+            emit(event);
+            return;
+        }
+        for &index in self.entries {
+            let child = &mut self.pool[index];
+            child.owner.strong = child.owner.strong.wrapping_sub(1);
+            if child.owner.strong == 0 {
+                if child.capacity != 0 {
+                    emit(OwnerEvent::Storage {
+                        address: child.data,
+                        size: child.capacity,
+                    });
+                }
+                child.owner.release_weak(40, emit);
             }
-        });
+        }
+        if self.capacity != 0 {
+            emit(OwnerEvent::Storage {
+                address: self.data,
+                size: self.capacity.wrapping_mul(40),
+            });
+        }
     }
 }
