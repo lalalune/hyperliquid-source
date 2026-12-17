@@ -27,7 +27,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 463,791 | 269 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 633,448 | 532 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 442,729 | 462 |
-| [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 72,532 | 138 |
+| [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 74,112 | 141 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 172,526 | 417 |
 | [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 59,894 | 70 |
 | [Global configuration](COMPONENTS.md#constants) | 3/4 | 75% | 36,372 | 47 |
@@ -76,9 +76,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 51,507,766/83,719,936 bytes (61.52390%). Raw-equal positions: 49,728,075/83,719,936 (59.39813%). Whole ELF reproduced: no.
+Compared .text: 51,509,346/83,719,936 bytes (61.52578%). Raw-equal positions: 49,729,557/83,719,936 (59.39990%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 107,071 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 107,074 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -14479,6 +14479,9 @@ Of 135,313 node #115 unwind-index entries, 107,071 start at the address of a com
 | [<<alt_state_decode::agents::Context as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_str::<rmp_serde::decode::Error> (0x41fc6d0)](../research/work-items/RE-008-alt-global-votes/census.json) | `0x41fc6d0..0x41fc8f2` | first-party clean-room rebuild | 538/546 (98.53%) |
 | [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::agents::Context as serde_core::de::Deserialize>::deserialize::__Visitor> (0x4975380)](../research/work-items/RE-008-alt-global-votes/census.json) | `0x4975380..0x4977607` | first-party clean-room rebuild | 8,322/8,839 (94.15%) |
 | [<<alt_state_decode::agents::Context as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_str::<rmp_serde::decode::Error> (0x4d62170)](../research/work-items/RE-008-alt-global-votes/census.json) | `0x4d62170..0x4d62392` | first-party clean-room rebuild | 538/546 (98.53%) |
+| [Five-key BTreeSet<[u8; 20]> gated static initialiser (l1/src/chain_ext.rs, 0x46e8b90)](../research/work-items/RE-010-node115-l1-shared-wrappers-identity/records.json) | `0x46e8b90..0x46e90c7` | first-party clean-room rebuild | 1,277/1,335 (95.66%) |
+| [l1/src/chain_ext.rs tag-3 wrapper selector (0x46f40b0)](../research/work-items/RE-010-node115-l1-shared-wrappers-identity/records.json) | `0x46f40b0..0x46f411d` | first-party clean-room rebuild | 73/109 (66.97%) |
+| [l1-shared decimal_scaler w1 USDC 6-digit wrapper (0x46aa250)](../research/work-items/RE-010-node115-l1-shared-wrappers-identity/records.json) | `0x46aa250..0x46aa2d8` | first-party clean-room rebuild | 132/136 (97.06%) |
 | [node NodeStreamRole (Evm/Broadcaster) RMP visit_str (0x22e0520)](../research/work-items/RE-012-i3927-node-runtime-relocations-wave2/comparison.json) | `0x22e0520..0x22e058d` | first-party clean-room rebuild | 109/109 (100.00%) |
 | [node NodeStreamRole (Evm/Broadcaster) RMP visit_str (0x3bd37f0)](../research/work-items/RE-012-i3927-node-runtime-relocations-wave2/comparison.json) | `0x3bd37f0..0x3bd385d` | first-party clean-room rebuild | 109/109 (100.00%) |
 | [node NodeStreamRole (Evm/Broadcaster) RMP visit_str (0x54725a0)](../research/work-items/RE-012-i3927-node-runtime-relocations-wave2/comparison.json) | `0x54725a0..0x547260d` | first-party clean-room rebuild | 109/109 (100.00%) |
