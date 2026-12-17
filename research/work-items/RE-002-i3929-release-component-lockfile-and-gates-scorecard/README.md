@@ -1,11 +1,11 @@
 # RE-002 · Node #115 92-Component-Gate, Offline Lockfile, & 11-Release-Requirement Scorecard
 
-Issue #3929 (Node #115 acceptance audit — unified quantitative ledger for all 92 component gates, all 27 core workspace/component `Cargo.lock` files + 277 top-level `src/` crates, and all 11 release requirements).
+Issue #3929 (Node #115 acceptance audit — unified quantitative ledger for all 92 component gates, all 27 core workspace/component `Cargo.lock` files + 289 top-level `src/` crates, and all 11 release requirements).
 Target: Linux x86-64 hl-node #115, 105,896,032 bytes, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301` (`artifacts/node/115/hl-node`).
 
 ## Bounded question and result
 
-What is the current live acceptance posture across all 92 component gates (`research/progress.json`), offline `Cargo.lock` containment across all 27 core `hl-node` workspace/component crates and 277 top-level `src/` crates, and all 11 release requirements of #3929?
+What is the current live acceptance posture across all 92 component gates (`research/progress.json`), offline `Cargo.lock` containment across all 27 core `hl-node` workspace/component crates and 289 top-level `src/` crates, and all 11 release requirements of #3929?
 
 Measured directly from the repository by [scorecard_audit.py](scorecard_audit.py) and preserved in [scorecard.json](scorecard.json):
 
@@ -17,20 +17,36 @@ Measured directly from the repository by [scorecard_audit.py](scorecard_audit.py
 | `built` | 23 / 23 | 0 | Zero missing evidence files referenced in `progress.json` |
 | `behavior` | 23 / 23 | 0 | Target-grounded behavioral test packets on disk |
 | `identity` | 0 / 23 | 23 | 23 / 23 still have `total_function_windows: null` (0 invalid gate flips) |
-| **Total** | **69 / 92** | **23 / 92** | Honest full-scope gate accounting preserved |
+| **Total** | **69 / 92** | **23 / 92** | Registry count only; the [December 11 review](../RE-001-node115-progress-review-2026-12-11/README.md#gate-status-finding) rates 10 of the 69 fully supported |
 
-### 2. Offline `Cargo.lock` Containment Audit (27 Core Crates & 277 Top-Level `src/` Crates)
+### 2. Offline `Cargo.lock` Containment Audit (27 Core Crates & 289 Top-Level `src/` Crates)
 
-- **Core `hl-node` workspace + 26 direct component crates (`27` crates total):**
-  - `27 / 27` have a committed `Cargo.lock`.
-  - `24 / 27` (including `src/hl-node/Cargo.lock` with 274 packages) have **0 external `crates.io` sources**.
-  - **3 / 27** standalone lockfiles still carry external `crates.io` entries:
-    - `src/net-utils/Cargo.lock`: **46 / 125** external packages (`tokio`, `rand`, `rayon-core`, `anyhow`, `futures-util`, `parking_lot`, etc.)
-    - `src/action-dispatch/Cargo.lock`: **19 / 115** external packages (`rust_decimal`, `serde`, `serde_json` + transitive deps; already patched locally inside `src/hl-node/Cargo.toml`)
-    - `src/exchange/Cargo.lock`: **19 / 201** external packages (inherited via `action-dispatch`; patched locally inside `src/hl-node/Cargo.toml`)
-- **All top-level `src/*/Cargo.toml` crates (`277` crates in snapshot):**
-  - `276 / 277` have a committed `Cargo.lock` (`1` without lockfile).
-  - **`273 / 277` (`98.56%`) are 100% offline-locked (`0` external sources)**; only the same 3 crates (`net-utils`, `action-dispatch`, `exchange`) carry external sources.
+- **Core `hl-node` workspace + 26 direct component crates (27 total):** 27 / 27 have a committed
+  `Cargo.lock` with 0 external `crates.io` sources.
+- **All top-level `src/*/Cargo.toml` crates (289 in this snapshot):** 289 / 289 have a committed `Cargo.lock` with
+  0 external sources.
+- **Nested first-party crates with their own lock:** four still need crates.io. Earlier versions of
+  this scorecard scanned only top-level crates and did not report them:
+  - `src/node115-db/archive-block`: 308 external packages (`alloy-*`, `base64`, `once_cell`)
+  - `src/node115-db/checkpoint-hash`: 251 (`revm-bytecode`)
+  - `src/node115-db/rocksdb-checkpoint`: 40 (`rocksdb` and its native build)
+  - `src/node115-transient-rollback-branches/physical`: 2 (`hashbrown`, `foldhash`)
+
+#### Closed in this refresh
+
+| Crate | Before | After |
+| --- | --- | --- |
+| `src/action-dispatch` | 19 / 115 external packages; `--offline --locked` fails with `no matching package named serde` when the registry is not cached | 0 / 115 external; 250 tests pass with an empty `CARGO_HOME` |
+| `src/exchange` | 19 / 201 external packages; the same failure through `action-dispatch` | 0 / 201 external; 128 tests pass with an empty `CARGO_HOME` |
+| `src/node115-host-ip-gates` | no committed `Cargo.lock` | committed; no dependencies |
+| `src/net-utils` | 46 external packages for its optional features; does not resolve uncached | 0 external; all 11 tested feature sets pass with an empty `CARGO_HOME` ([packet](../RE-012-node115-net-utils-offline-lock/README.md)) |
+
+`action-dispatch` and `exchange` now use the `[patch.crates-io]` paths that `src/hl-node/Cargo.toml` already used. No
+package was added to the repository for these two. The first-party dependency graph in each lock is unchanged. Seven
+published packages moved to the vendored versions: `cc` 1.13.0 → 1.12.0, `find-msvc-tools` 0.1.17 →
+0.1.16, `memchr` 2.8.4 → 2.8.3, `secp256k1-sys` 0.10.1 → 0.10.0, and `serde`, `serde_core` and
+`serde_derive` 1.0.230 → 1.0.229. These are the versions the integrated node build already locks; they
+are not claimed to be the versions in the captured binary.
 
 ### 3. 11 Release Requirements Unified Ledger
 
@@ -38,9 +54,9 @@ Measured directly from the repository by [scorecard_audit.py](scorecard_audit.py
 | --- | --- | --- | --- |
 | RR-01 | First-party implementation | open | 69/92 gates (`0/23` `identity`), 0 unlisted `src/` dirs |
 | RR-02 | Private forks & unassigned code | open | 8/8 `.rodata` `z_forks` enumerated ([RE-002-i3929-release-got-rodata-data-audit](../RE-002-i3929-release-got-rodata-data-audit/README.md)); 7 forks remain unclosed |
-| RR-03 | Public dependencies & system libs | open | `hl-node` offline (27 vendored); 3 standalone lockfiles, 4/7 `DT_NEEDED`, 104/131 `z_vendor` crates remain |
+| RR-03 | Public dependencies & system libs | open | all top-level locks offline (54 vendored packages); 4 nested lockfiles, 4/7 `DT_NEEDED`, 104/131 `z_vendor` crates remain |
 | RR-04 | Data & executable integration | open | 100% `.got`/`.got.plt`/C++ CIE (`4,677/4,677`) audited ([RE-002-i3929-release-relro-vtable-unwind-audit](../RE-002-i3929-release-relro-vtable-unwind-audit/README.md)); Rust `rust_eh_personality` 42.48 MB & `hl-node` 0.75% `.text` remain |
-| RR-05 | Source & license closure | partial | SBOM verified ([RE-002-i3929-release-source-license-bom](../RE-002-i3929-release-source-license-bom/README.md)); 60 first-party manifests omit explicit `package.license = "MIT"` |
+| RR-05 | Source & license closure | partial | SBOM verified ([RE-002-i3929-release-source-license-bom](../RE-002-i3929-release-source-license-bom/README.md)); 328/328 first-party manifests declare a license; unlinked crates and private forks remain |
 | RR-06 | Integrated executable | partial | Offline Rust 1.95.0 + LLD 22.1.2 build & 52/52 tests verified ([RE-002-i3929-release-executable-elf-audit](../RE-002-i3929-release-executable-elf-audit/README.md)); awaits async/TLS/RocksDB parity |
 | RR-07 | Docker delivery | partial | Digest-pinned offline Linux/amd64 Dockerfile verified; awaits full executable parity |
 | RR-08 | Network compatibility | open | Loopback TCP sync verified; live Mainnet/Testnet networking disabled & unauthorized |
@@ -51,7 +67,7 @@ Measured directly from the repository by [scorecard_audit.py](scorecard_audit.py
 ## Controls and limits
 
 1. Duplicate-key-safe JSON parsing (`_unique_object` hook) and live verification of every `research/progress.json` evidence file path.
-2. **Negative & corruption controls** (`scorecard_audit.py --self-test` and `tests/test_audit_i8595_component_gates_scorecard_115.py`): rejects missing progress evidence file, `identity=true` without a measured `total_function_windows` denominator, regressed `behavior` gate count, missing component in `progress.json`, external `source` in `src/hl-node/Cargo.lock`, and missing release requirement entry (6/6 fail closed).
+2. **Negative & corruption controls** (`scorecard_audit.py --self-test` and `tests/test_audit_i8595_component_gates_scorecard_115.py`): rejects missing progress evidence file, `identity=true` without a measured `total_function_windows` denominator, regressed `behavior` gate count, missing component in `progress.json`, external `source` in `src/hl-node/Cargo.lock`, missing release requirement entry, and a crate that loses its offline lock (7/7 fail closed). New crates that lock registry packages are listed, not rejected.
 3. **Limits:** This packet audits and enforces release-gate accounting invariants without claiming closure of any open `identity` gate or release requirement.
 
 ## Offline replay

@@ -1,0 +1,26 @@
+$ python3 research/work-items/RE-012-node115-net-utils-offline-lock/vendor.py --archives <27 published .crate files> --self-test
+Verified 27 vendored packages and 2207 files; 117 locked net-utils packages, 0 external sources.
+Every file matches its published archive; only the listed manifests are trimmed.
+Negative controls rejected (4/4).
+$ CARGO_HOME=<empty> cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml 
+exit 0; 48 passed, 0 failed
+$ CARGO_HOME=<empty> cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --features async-tcp
+exit 0; 94 passed, 0 failed
+$ CARGO_HOME=<empty> cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --features tcp-client
+exit 0; 107 passed, 0 failed
+$ CARGO_HOME=<empty> cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --features tcp-client,channels
+exit 0; 114 passed, 0 failed
+$ CARGO_HOME=<empty> cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --features tcp-reports
+exit 0; 102 passed, 0 failed
+$ CARGO_HOME=<empty> cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --features peer-stream
+exit 0; 105 passed, 0 failed
+$ CARGO_HOME=<empty> cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --features tokio-permits
+exit 0; 51 passed, 0 failed
+$ CARGO_HOME=<empty> cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --features profiled-lock
+exit 0; 51 passed, 0 failed
+$ CARGO_HOME=<empty> cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --features rate-files
+exit 0; 54 passed, 0 failed
+$ CARGO_HOME=<empty> cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --all-features
+exit 0; 140 passed, 0 failed
+$ CARGO_HOME=<empty> cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --release --all-features
+exit 0; 140 passed, 0 failed
