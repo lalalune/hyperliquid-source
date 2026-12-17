@@ -1,0 +1,68 @@
+15 instruction corruption controls rejected
+$ cargo +1.95.0 test --offline --locked --manifest-path /workspace/agent-4/research/work-items/RE-015-i3921-slice-b-pair-append/harness/Cargo.toml
+   Compiling node115-pair-append-model v0.1.0 (/workspace/agent-4/research/work-items/RE-015-i3921-slice-b-pair-append/harness)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+     Running unittests src/lib.rs (work/i3921-pair-append/target/debug/deps/node115_pair_append_model-55c4fbf221af4d92)
+
+running 2 tests
+test tests::boundary_matrix_and_untouched_bytes ... ok
+test tests::layout ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_pair_append_model
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ rustc +1.95.0 --crate-type lib --crate-name pair_model -O --emit=obj /workspace/agent-4/research/work-items/RE-015-i3921-slice-b-pair-append/harness/src/lib.rs -o /workspace/agent-4/work/i3921-pair-append/baseline.o
+$ rustc +1.95.0 --crate-type lib --crate-name pair_model -O --emit=obj /workspace/agent-4/research/work-items/RE-015-i3921-slice-b-pair-append/harness/src/lib.rs -o /workspace/agent-4/work/i3921-pair-append/repeat.o
+$ rustc +1.95.0 --crate-type lib --crate-name pair_model -O --emit=obj /workspace/agent-4/work/i3921-pair-append/control.rs -o /workspace/agent-4/work/i3921-pair-append/threshold-control.o
+$ rustc +1.95.0 --test /workspace/agent-4/work/i3921-pair-append/control.rs -o /workspace/agent-4/work/i3921-pair-append/control-tests
+
+running 2 tests
+test tests::layout ... ok
+test tests::boundary_matrix_and_untouched_bytes ... FAILED
+
+failures:
+
+---- tests::boundary_matrix_and_untouched_bytes stdout ----
+
+thread 'tests::boundary_matrix_and_untouched_bytes' (1241581) panicked at /workspace/agent-4/work/i3921-pair-append/control.rs:57:4:
+assertion `left == right` failed
+  left: 2
+ right: 3
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tests::boundary_matrix_and_untouched_bytes
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+{
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "source_body_bytes": 191,
+  "source_body_sha256": "f44f6040f1efa4a8081f21116c98bd7541100ab1bcf585feef6e0a453b5d72ad",
+  "target_body_bytes": 194,
+  "equal_extent": false,
+  "raw_equal": false,
+  "relocations": [
+    [
+      85,
+      9,
+      -4
+    ],
+    [
+      170,
+      9,
+      -4
+    ]
+  ],
+  "variant_bytes": 191,
+  "variant_sha256": "c81350645e022cb43b4f23014c78f4edead466189f2c094ecd766dba59062efa",
+  "two_builds_equal": true
+}
+PASS: static observations and requested source checks; 0 new matched FDEs
