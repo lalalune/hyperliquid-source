@@ -15,9 +15,9 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 185,711 | 589 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 64,305 | 328 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 663,924 | 1,835 |
-| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 1,194,407 | 2,404 |
+| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 1,206,087 | 2,424 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 216,155 | 279 |
-| [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 112,995 | 423 |
+| [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 114,000 | 425 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 138,581 | 493 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 141,558 | 621 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 121,979 | 417 |
@@ -68,12 +68,13 @@ Both complete source and target extents are authenticated. These candidates have
 | node115: per-asset notional fold: sum over ids base*10000+i of i64::try_from(px)*szi (cached or oracle.rs:433 row price, L1Map size, missing adds 0), None on overflow (extent mismatch: 675 B built vs 616 B) (0x37c1480) | risk | 616 | 675 | Unmatched; no aligned-byte comparison |
 | node115: per-user position event: user state lookup (IndexMap get wrapper 0x4716be0, LazyLock empty default), L1Map<u64,Pos> leverage/szi lookup with default-leverage fallback 0x420adb0, oracle.rs:433 row mark, push of a 0x41-byte record via 0x4483bb0 (extent mismatch: built size differs from 490 B) (0x4487db0) | risk | 490 | 553 | Unmatched; no aligned-byte comparison |
 | node115: Profiled read/write lock action factory (0x4772530) | transport | 1,203 | 1,212 | Unmatched; no aligned-byte comparison |
+| node115: per-asset mark collection fold: skip assets in a BTreeSet<u64>, index the 288-byte book row (l1/src/books.rs:14:16) and the oracle row (oracle.rs:438:18), out-of-line pricing call (GOT 0x44d9060), push (asset, Computed(f64) | Oracle(u64)) into the folder Vec (extent mismatch: built size differs from 647 B) (0x24e5d00) | risk | 647 | 636 | Unmatched; no aligned-byte comparison |
 
 ## Full target coverage
 
-Compared .text: 39,632,217/83,719,936 bytes (47.33904%). Raw-equal positions: 38,645,019/83,719,936 (46.15988%). Whole ELF reproduced: no.
+Compared .text: 39,644,902/83,719,936 bytes (47.35420%). Raw-equal positions: 38,655,717/83,719,936 (46.17265%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 96,099 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 96,121 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -4279,6 +4280,26 @@ Of 135,313 node #115 unwind-index entries, 96,099 start at the address of a comp
 | [action-wire node115-action-wire-len-guard-57c8880 (0x57c8880)](../research/work-items/RE-010-i3912-action-wire-len-guards-wave1/records.json) | `0x57c8880..0x57c8a8d` | first-party clean-room rebuild | 517/525 (98.48%) |
 | [action-wire node115-action-wire-len-guard-57c8a90 (0x57c8a90)](../research/work-items/RE-010-i3912-action-wire-len-guards-wave1/records.json) | `0x57c8a90..0x57c8c9d` | first-party clean-room rebuild | 517/525 (98.48%) |
 | [action-wire node115-action-wire-len-guard-57c8ca0 (0x57c8ca0)](../research/work-items/RE-010-i3912-action-wire-len-guards-wave1/records.json) | `0x57c8ca0..0x57c8d13` | first-party clean-room rebuild | 108/115 (93.91%) |
+| [Multisig typed recovery for Action index 1 (0x46e6ae0)](../research/work-items/RE-010-i3912-payload-recovery/records.json) | `0x46e6ae0..0x46e6d28` | first-party clean-room rebuild | 492/584 (84.25%) |
+| [Multisig typed recovery for Action index 11 (0x46e5860)](../research/work-items/RE-010-i3912-payload-recovery/records.json) | `0x46e5860..0x46e5aa8` | first-party clean-room rebuild | 492/584 (84.25%) |
+| [Multisig typed recovery for Action index 29 (0x46e5170)](../research/work-items/RE-010-i3912-payload-recovery/records.json) | `0x46e5170..0x46e53b8` | first-party clean-room rebuild | 493/584 (84.42%) |
+| [Multisig typed recovery for Action index 34 (0x46e7b10)](../research/work-items/RE-010-i3912-payload-recovery/records.json) | `0x46e7b10..0x46e7d58` | first-party clean-room rebuild | 492/584 (84.25%) |
+| [Multisig typed recovery for Action index 40 (0x46e78c0)](../research/work-items/RE-010-i3912-payload-recovery/records.json) | `0x46e78c0..0x46e7b08` | first-party clean-room rebuild | 492/584 (84.25%) |
+| [Multisig typed recovery for Action index 48 (0x46e6890)](../research/work-items/RE-010-i3912-payload-recovery/records.json) | `0x46e6890..0x46e6ad8` | first-party clean-room rebuild | 492/584 (84.25%) |
+| [Multisig typed recovery for Action index 49 (0x46e53c0)](../research/work-items/RE-010-i3912-payload-recovery/records.json) | `0x46e53c0..0x46e5608` | first-party clean-room rebuild | 492/584 (84.25%) |
+| [Multisig typed recovery for Action index 50 (0x46e5ab0)](../research/work-items/RE-010-i3912-payload-recovery/records.json) | `0x46e5ab0..0x46e5cf8` | first-party clean-room rebuild | 492/584 (84.25%) |
+| [Multisig typed recovery for Action index 51 (0x46e7420)](../research/work-items/RE-010-i3912-payload-recovery/records.json) | `0x46e7420..0x46e7668` | first-party clean-room rebuild | 492/584 (84.25%) |
+| [Multisig typed recovery for Action index 53 (0x46e61a0)](../research/work-items/RE-010-i3912-payload-recovery/records.json) | `0x46e61a0..0x46e63e8` | first-party clean-room rebuild | 492/584 (84.25%) |
+| [Multisig typed recovery for Action index 54 (0x46e6640)](../research/work-items/RE-010-i3912-payload-recovery/records.json) | `0x46e6640..0x46e6888` | first-party clean-room rebuild | 493/584 (84.42%) |
+| [Multisig typed recovery for Action index 61 (0x46e5610)](../research/work-items/RE-010-i3912-payload-recovery/records.json) | `0x46e5610..0x46e5858` | first-party clean-room rebuild | 492/584 (84.25%) |
+| [Multisig typed recovery for Action index 62 (0x46e5d00)](../research/work-items/RE-010-i3912-payload-recovery/records.json) | `0x46e5d00..0x46e5f48` | first-party clean-room rebuild | 493/584 (84.42%) |
+| [Multisig typed recovery for Action index 63 (0x46e71d0)](../research/work-items/RE-010-i3912-payload-recovery/records.json) | `0x46e71d0..0x46e7418` | first-party clean-room rebuild | 492/584 (84.25%) |
+| [Multisig typed recovery for Action index 69 (0x46e5f50)](../research/work-items/RE-010-i3912-payload-recovery/records.json) | `0x46e5f50..0x46e6198` | first-party clean-room rebuild | 492/584 (84.25%) |
+| [Multisig typed recovery for Action index 73 (0x46e4f20)](../research/work-items/RE-010-i3912-payload-recovery/records.json) | `0x46e4f20..0x46e5168` | first-party clean-room rebuild | 492/584 (84.25%) |
+| [Multisig typed recovery for Action index 75 (0x46e6d30)](../research/work-items/RE-010-i3912-payload-recovery/records.json) | `0x46e6d30..0x46e6f78` | first-party clean-room rebuild | 493/584 (84.42%) |
+| [Multisig typed recovery for Action index 76 (0x46e7670)](../research/work-items/RE-010-i3912-payload-recovery/records.json) | `0x46e7670..0x46e78b8` | first-party clean-room rebuild | 493/584 (84.42%) |
+| [Multisig typed recovery for Action index 77 (0x46e6f80)](../research/work-items/RE-010-i3912-payload-recovery/records.json) | `0x46e6f80..0x46e71c8` | first-party clean-room rebuild | 492/584 (84.25%) |
+| [Multisig typed recovery for Action index 85 (0x46e63f0)](../research/work-items/RE-010-i3912-payload-recovery/records.json) | `0x46e63f0..0x46e6638` | first-party clean-room rebuild | 492/584 (84.25%) |
 | [l1/qtys 256-bit unsigned subtraction with borrow (0x2ccdd80)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x2ccdd80..0x2ccddb1` | first-party clean-room rebuild | 49/49 (100.00%) |
 | [l1/qtys 256-bit unsigned subtraction with borrow (0x43be060)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x43be060..0x43be091` | first-party clean-room rebuild | 49/49 (100.00%) |
 | [l1/qtys 256-bit unsigned subtraction with borrow (0x564c830)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x564c830..0x564c861` | first-party clean-room rebuild | 49/49 (100.00%) |
@@ -6420,6 +6441,8 @@ Of 135,313 node #115 unwind-index entries, 96,099 start at the address of a comp
 | [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::small::TwapHeapKey as serde_core::de::Deserialize>::deserialize::__Visitor (0x1a54380)](../research/work-items/RE-008-alt-epoch-records/census.json) | `0x1a54380..0x1a560a3` | first-party clean-room rebuild | 7,101/7,459 (95.20%) |
 | [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::small::TwapHeapKey as serde_core::de::Deserialize>::deserialize::__Visitor (0x3249260)](../research/work-items/RE-008-alt-epoch-records/census.json) | `0x3249260..0x324af83` | first-party clean-room rebuild | 7,107/7,459 (95.28%) |
 | [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::small::TwapHeapKey as serde_core::de::Deserialize>::deserialize::__Visitor (0x4b43f00)](../research/work-items/RE-008-alt-epoch-records/census.json) | `0x4b43f00..0x4b45c23` | first-party clean-room rebuild | 7,110/7,459 (95.32%) |
+| [exchange context struct Serialize (hardfork_height .. mac) into serde_json PrettyFormatter (0x421d730)](../research/work-items/RE-010-i3919-exchange-context-serialize/bindings.json) | `0x421d730..0x421da5c` | first-party clean-room rebuild | 688/812 (84.73%) |
+| [serde_json SerializeStruct::serialize_field for the context system_nonce field (key constant-propagated) (0x4308110)](../research/work-items/RE-010-i3919-exchange-context-serialize/bindings.json) | `0x4308110..0x43081d1` | first-party clean-room rebuild | 165/193 (85.49%) |
 | [l1/fees binary64 descending window scan (0x36e1b10)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x36e1b10..0x36e1b81` | Rust 1.95.0 first-party fees rebuild with placed references | 113/113 (100.00%) |
 | [l1/fees BaseFeeRates fields (4f) RMP visit_str (0x23c4af0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x23c4af0..0x23c4bd2` | first-party clean-room rebuild | 202/226 (89.38%) |
 | [l1/fees BaseFeeRates fields (4f) RMP visit_str (0x36695a0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x36695a0..0x3669682` | first-party clean-room rebuild | 202/226 (89.38%) |
