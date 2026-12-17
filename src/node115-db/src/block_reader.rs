@@ -11,6 +11,7 @@ pub mod footer;
 use std::collections::BTreeMap;
 
 pub mod index_value;
+pub mod key_separator;
 pub mod stored_block;
 
 mod table;
