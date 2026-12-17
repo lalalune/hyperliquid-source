@@ -204,6 +204,41 @@ impl VoteMembership for BTreeSet<Address> {
 }
 
 impl HotStuffVoteState {
+    /// Proposal entry through membership (0x2e13ea0..0x2e14355).
+    /// A QC refresh may itself advance the round and clear the retained TC.
+    pub fn proposal_guards<P: ProposerProvider + BlockProposerProvider>(
+        &mut self,
+        rounds: &mut RoundState<Certificate>,
+        last_proposed_round: u64,
+        context: &crate::Context,
+        stakes: &impl crate::StakeSetProvider,
+        proposers: &P,
+    ) -> crate::TryProposeDecision<P::Error> {
+        if let Some(tc) = &rounds.last_tc
+            && self
+                .highest_qc
+                .as_ref()
+                .is_none_or(|old| tc.high_qc.f30 > old.summary().round)
+        {
+            self.process_certificate(rounds, proposers, tc.high_qc.clone());
+        }
+        let Some(StoredQc::Full(qc)) = &self.highest_qc else {
+            return crate::TryProposeDecision::MissingFullQc;
+        };
+        crate::wire_codec::proposal_checks(
+            proposers,
+            rounds.self_address,
+            rounds.round,
+            qc.f40,
+            Some(last_proposed_round),
+            || {
+                stakes
+                    .stake_set(context, qc.f40)
+                    .map(|set| set.stakes.contains(&rounds.self_address))
+            },
+        )
+    }
+
     /// Receive one timeout in a signer-ordered round map. Only the store
     /// path calls 0x2e112f0, using the same context as admission. Proposal
     /// scheduling remains with the caller via the check's should_try_propose.

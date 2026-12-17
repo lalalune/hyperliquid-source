@@ -241,3 +241,79 @@ fn handler_distinguishes_stake_boundaries_and_qc_short_circuit() {
     assert_eq!(state.round, 251);
     assert!(state.outbound.is_empty() && state.last_tc.is_none());
 }
+
+struct Schedule(u64, u64, Result<Address, u8>);
+impl ProposerProvider for Schedule {
+    fn proposer_for_round(&self, _: u64) -> Option<Address> {
+        Some(A)
+    }
+}
+impl BlockProposerProvider for Schedule {
+    type Error = u8;
+    fn proposer_for_block(&self, round: u64, stake: u64) -> Result<Address, u8> {
+        assert_eq!((round, stake), (self.0, self.1));
+        self.2
+    }
+}
+
+#[test]
+fn proposal_refresh_precedes_both_round_loads_and_skips_equal_tc() {
+    let f = Fixture::new();
+    let mut state = RoundState::new(A, 500);
+    let mut votes = HotStuffVoteState::default();
+    let mut old = input(A, 500).high_qc;
+    old.f40 = 17;
+    votes.process_certificate(&mut state, &f, old.clone());
+    state.last_tc = select_highest_qc_timeout(499, &[input(A, 499).into()]);
+    assert_eq!(
+        votes.proposal_guards(&mut state, 0, &CTX, &f, &Schedule(500, 17, Ok(A))),
+        TryProposeDecision::StakeLookupFailed { stake_round: 17 }
+    );
+    assert!(state.last_tc.is_some());
+    let mut newer = input(A, 701);
+    newer.high_qc.f30 = 700;
+    state.last_tc = select_highest_qc_timeout(701, &[newer.into()]);
+    assert_eq!(
+        votes.proposal_guards(&mut state, 500, &CTX, &f, &Schedule(701, 250, Ok(A))),
+        TryProposeDecision::Propose
+    );
+    assert!(state.last_tc.is_none());
+    assert_eq!(state.round, 701);
+    assert_eq!(votes.certified_blocks.get(&700), Some(&[0; 32]));
+}
+
+#[test]
+fn proposal_uses_stake_keys_only_after_leader_and_unsigned_watermark() {
+    use TryProposeDecision::*;
+    let mut f = Fixture::new();
+    f.0.stakes = StakeMap::tree([(B, 1)]);
+    let mut state = RoundState::new(A, u64::MAX);
+    let mut votes = HotStuffVoteState::default();
+    votes.process_certificate(&mut state, &f, input(A, 500).high_qc);
+    let mut other = A;
+    other[19] ^= 1;
+    for (leader, last, expected) in [
+        (Err(40), u64::MAX, ProposerLookupFailed(40)),
+        (Ok(other), u64::MAX, NotLeader { leader: other }),
+        (
+            Ok(A),
+            u64::MAX,
+            AlreadyProposedForRound {
+                last_proposed_round: u64::MAX,
+            },
+        ),
+        (Ok(A), u64::MAX - 1, SelfNotInStakeSet),
+    ] {
+        assert_eq!(
+            votes.proposal_guards(&mut state, last, &CTX, &f, &Schedule(u64::MAX, 250, leader)),
+            expected
+        );
+    }
+    state.round = 0;
+    assert_eq!(
+        votes.proposal_guards(&mut state, 0, &CTX, &f, &Schedule(0, 250, Ok(A))),
+        AlreadyProposedForRound {
+            last_proposed_round: 0
+        }
+    );
+}
