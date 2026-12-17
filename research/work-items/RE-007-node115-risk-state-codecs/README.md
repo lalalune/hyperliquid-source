@@ -5,13 +5,13 @@ Crate: `src/node115-risk-state-codecs`, rustc 1.95.0, ThinLTO, 16 codegen units,
 
 ## Result
 
-44 complete FDEs, 19004 bytes: every byte outside relocation fields is equal (17336 raw-equal bytes, 1804 bytes in relocation fields).
+43 complete FDEs, 18585 bytes: every byte outside relocation fields is equal (16974 raw-equal bytes, 1744 bytes in relocation fields).
 The relocation fields are masked, not linked: the compiled object leaves them unresolved. This is a partial packet and changes no gate.
 
 | Owner | Windows | Bytes | Raw-equal |
 |---|---:|---:|---:|
 | assets | 21 | 2961 | 2389 |
-| risk | 11 | 6257 | 5696 |
+| risk | 10 | 5838 | 5334 |
 | rust-core | 2 | 1036 | 964 |
 | vendored-crates | 10 | 8750 | 8287 |
 
@@ -75,7 +75,6 @@ The relocation fields are masked, not linked: the compiled object leaves them un
 | `0x51ada40..0x51adacd` | 141 | assets | serde Visitor::expecting of the private quantity NtliPriv: writes format!("i64<suffix> for NtliPriv") with an empty suffix |
 | `0x52998b0..0x5299c4a` | 922 | vendored-crates | <&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::collect_seq::<&alloc::vec::Vec<oracle::OracleKindMap<oracle::OraclePx>>> |
 | `0x52f9ed0..0x52fa056` | 390 | vendored-crates | <&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>> as serde_core::ser::Serializer>::serialize_newtype_struct::<[oracle::OraclePx; 3: usize]> |
-| `0x535f760..0x535f903` | 419 | risk | RawMarginTier::serialize into serde Content, as a field of a tagged enum variant, with the rmp-serde error type |
 | `0x53601d0..0x5360373` | 419 | risk | RawMarginTable::serialize into serde Content, as a field of a tagged enum variant, with the rmp-serde error type |
 | `0x53604c0..0x5360642` | 386 | risk | RawMarginTable::serialize into serde Content, as a field of a tagged enum variant, with the serde_json error type |
 | `0x5361320..0x536175e` | 1086 | risk | <oracle::OracleKindMap<alloc::vec::Vec<(oracle::Perp, qty::Px)>> as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>> |
