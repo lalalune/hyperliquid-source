@@ -334,6 +334,30 @@ fn action_with_format(
             field_u64(&mut out, mode, "t", word(8)?);
             return Some(out);
         }
+        0xbf | 0xc0 => {
+            // The address follows one or two u64s in memory, but leads on wire.
+            let (name, key, at, fields) = if tag == 0xbf {
+                ("SystemSpotSendAction", "destination", 24, 4)
+            } else {
+                ("deployerSendToEvmForFrozenUser", "frozenUser", 16, 3)
+            };
+            let address = address_hex(record.get(at..at + 20)?.try_into().ok()?);
+            let mut out = prefix.to_vec();
+            out.push(
+                if mode == ContainerMode::Map {
+                    0x80
+                } else {
+                    0x90
+                } | fields,
+            );
+            field_str(&mut out, mode, "type", name.as_bytes());
+            field_str(&mut out, mode, key, &address);
+            field_u64(&mut out, mode, "token", word(8)?);
+            if tag == 0xbf {
+                field_u64(&mut out, mode, "wei", word(16)?);
+            }
+            return Some(out);
+        }
         0xc6 => b"reassessFees",
         0xc8 => {
             // 0x291876d counts the optional destination, whose data
@@ -458,6 +482,21 @@ pub fn encode_delayed_record(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn spot_and_frozen_addresses_end_at_different_offsets() {
+        // Frozen tuple records 57 and 58 from delayed-action-wire/records.tsv.
+        for (tag, len, expected) in [
+            (0xbf, 44, &b"\x94\xb4SystemSpotSendAction\xd9\x2a0x0000000000000000000000000000000000000000\0\0"[..]),
+            (0xc0, 36, &b"\x93\xbedeployerSendToEvmForFrozenUser\xd9\x2a0x0000000000000000000000000000000000000000\0"[..]),
+        ] {
+            let mut record = vec![0; len];
+            record[0] = tag;
+            let encode = |r: &[u8]| encode_action_record(&[], ContainerMode::Array, r, 0, &[]);
+            assert_eq!(encode(&record).as_deref(), Some(expected));
+            assert_eq!(encode(&record[..len - 1]), None);
+        }
+    }
 
     #[test]
     fn asset_separator_follows_left_leaf_and_precedes_right_leaf() {
