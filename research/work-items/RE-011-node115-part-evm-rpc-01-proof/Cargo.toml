@@ -1,0 +1,18 @@
+[package]
+name = "forward-hex"
+edition = "2021"
+version = "0.1.0"
+publish = false
+
+[[bin]]
+name = "forward-hex"
+path = "probe.rs"
+
+[dependencies]
+const-hex = "=1.14.0"
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+overflow-checks = true
+lto = "thin"
+codegen-units = 16

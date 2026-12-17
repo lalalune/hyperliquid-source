@@ -1,0 +1,88 @@
+RE-015 #3921 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+FDE 0x11bedf4 0x2f063f0 0x2f06b22
+FDE 0x12aa518 0x4524e40 0x4524fb1
+FDE 0x118e550 0x2c7fd80 0x2c80666
+scan 50233ee3830cb90b0f76e54c7cf42126a433c7d336db2ad929e9565b5bc88247 1842 bytes 393 instructions 44 direct branches
+0x2c80135 ff15ed7d8603 call via 0x64e7f28 -> 0x2f063f0
+0x2f065ed RELATIVE 0x64e8ba8 -> 0x38b54b0
+0x2f06639 RELATIVE 0x64e8bb0 -> 0x3beb700
+0x2f06a48 RELATIVE 0x64e4ea8 -> 0x4524e40
+0x2f06aa2 RELATIVE 0x64e4ea8 -> 0x4524e40
+2f06645 4c01e3 add rbx, r12
+2f06648 0f80f1030000 jo 0x2f06a3f
+2f0664e 4885ed test rbp, rbp
+2f06651 0f881b040000 js 0x2f06a72
+2f06657 4889d8 mov rax, rbx
+2f0665a 4801e8 add rax, rbp
+2f0665d 4889442420 mov qword ptr [rsp + 0x20], rax
+2f06662 0f8031040000 jo 0x2f06a99
+2f0673e 488d35c3ae5503 lea rsi, [rip + 0x355aec3]
+2f06745 488b155ce75d03 mov rdx, qword ptr [rip + 0x35de75c]
+2f067f4 4c8b7c2420 mov r15, qword ptr [rsp + 0x20]
+2f067f9 4d01e7 add r15, r12
+2f067fc 0f80e5000000 jo 0x2f068e7
+2f06802 4c89f8 mov rax, r15
+2f06805 482b442438 sub rax, qword ptr [rsp + 0x38]
+2f0680a 0f8011010000 jo 0x2f06921
+2f068e7 31ff xor edi, edi
+2f068e9 ffd2 call rdx
+2f068eb 49c1ff3f sar r15, 0x3f
+2f068ef 48b80000000000000080 movabs rax, 0x8000000000000000
+2f068f9 4931c7 xor r15, rax
+2f068fc 4c03642420 add r12, qword ptr [rsp + 0x20]
+2f06901 4d0f41fc cmovno r15, r12
+2f06905 488d35fcac5503 lea rsi, [rip + 0x355acfc]
+2f0690c 488b1595e55d03 mov rdx, qword ptr [rip + 0x35de595]
+2f06913 4c89f8 mov rax, r15
+2f06916 482b442438 sub rax, qword ptr [rsp + 0x38]
+2f0691b 0f81effeffff jno 0x2f06810
+2f06921 31ff xor edi, edi
+2f06923 4989d4 mov r12, rdx
+2f06926 ffd2 call rdx
+2f06928 31c0 xor eax, eax
+2f0692a 488b4c2438 mov rcx, qword ptr [rsp + 0x38]
+2f0692f 4939cf cmp r15, rcx
+2f06932 0f99c0 setns al
+2f06935 48baffffffffffffff7f movabs rdx, 0x7fffffffffffffff
+2f0693f 4801d0 add rax, rdx
+2f06942 4929cf sub r15, rcx
+2f06945 4c0f40f8 cmovo r15, rax
+2f06949 4c89f8 mov rax, r15
+2f0694c 488d35b5ac5503 lea rsi, [rip + 0x355acb5]
+2f06953 4c89e2 mov rdx, r12
+2f06956 e9b5feffff jmp 0x2f06810
+2f06a3f 488d35c2ab5503 lea rsi, [rip + 0x355abc2]
+2f06a46 31ff xor edi, edi
+2f06a48 ff155ae45d03 call qword ptr [rip + 0x35de45a]
+2f06a4e 48c1fb3f sar rbx, 0x3f
+2f06a52 48b80000000000000080 movabs rax, 0x8000000000000000
+2f06a5c 4831d8 xor rax, rbx
+2f06a5f 4d01e5 add r13, r12
+2f06a62 4c0f40e8 cmovo r13, rax
+2f06a66 4c89eb mov rbx, r13
+2f06a69 4885ed test rbp, rbp
+2f06a6c 0f89e5fbffff jns 0x2f06657
+2f06a99 488d3568ab5503 lea rsi, [rip + 0x355ab68]
+2f06aa0 31ff xor edi, edi
+2f06aa2 ff1500e45d03 call qword ptr [rip + 0x35de400]
+2f06aa8 488b4c2420 mov rcx, qword ptr [rsp + 0x20]
+2f06aad 48c1f93f sar rcx, 0x3f
+2f06ab1 48b80000000000000080 movabs rax, 0x8000000000000000
+2f06abb 4831c8 xor rax, rcx
+2f06abe 4801eb add rbx, rbp
+2f06ac1 480f40d8 cmovo rbx, rax
+2f06ac5 48895c2420 mov qword ptr [rsp + 0x20], rbx
+2f06aca e999fbffff jmp 0x2f06668
+rejected JO -> JNO at 0x2f067fc before hash comparison
+site totals {'I': 2688, 'H': 1956, 'h': 1956, 'W': 1764, 'w': 1764, 'A': 1624}
+rustc 1.95.0 (59807616e 2026-04-14)
+src/node115-risk-candidate-scan/base.rs c48b8571991903ac054766cba230c6b64864f68c54fec5c22b9ee1bc8aba1294
+src/node115-risk-candidate-scan/lib.rs a6c49103aa8b455fad32e818ea55c0fcf90cedbcf4a2c1ba5628165fa90e9a2f
+src/node115-risk-candidate-scan/rows.rs 7aa96cb92bdc67e28c07e7cf315ce154a6eebff70c1b1674d6ccb59fa2fd27fb
+src/node115-risk-candidate-scan/tree.rs 346780116e980725691ad788652066e097565228ba39d5ab2303401a446c2d11
+rustc +1.95.0 --edition=2021 -C opt-level=0 --crate-name scan --crate-type=rlib src/node115-risk-candidate-scan/lib.rs -o work/part03/libscan.rlib
+rustc +1.95.0 --edition=2021 -C opt-level=0 research/work-items/RE-015-node115-part-info-api-03-proof/probe.rs --extern scan=work/part03/libscan.rlib -o work/part03/probe
+opt 0 10976 matched 623d00ede8114db9c766e996a0b4b98202654cd27e6f566f519d71fcd3becc9b
+rustc +1.95.0 --edition=2021 -C opt-level=3 --crate-name scan --crate-type=rlib src/node115-risk-candidate-scan/lib.rs -o work/part03/libscan.rlib
+rustc +1.95.0 --edition=2021 -C opt-level=3 research/work-items/RE-015-node115-part-info-api-03-proof/probe.rs --extern scan=work/part03/libscan.rlib -o work/part03/probe
+opt 3 10976 matched 623d00ede8114db9c766e996a0b4b98202654cd27e6f566f519d71fcd3becc9b

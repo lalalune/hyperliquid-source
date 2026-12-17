@@ -1,0 +1,27 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+rustc-demangle {'version': '0.1.27', 'features': ['rustc-dep-of-std']} b50b8869d9fc858ce7266cce0194bd74df58b9d0e3f6df3a9fc8eb470d95c09d
+rustc_demangle-146c3f1190dee2e2.rustc_demangle.c5a78273c295e539-cgu.0.rcgu.o 27060a06164f3be5b0a61e3b14e7f26e4313c06ca58ea126037f86c8ca145d37
+.text._RNvMsf_NtNtCsgEmfK2I1SDS_4core3str4iterINtB5_13SplitInternalcE4nextCsgY6Mt91CT9J_14rustc_demangle
+FDE 0xfdeb8c 0x5c4bdab 346 6893aab046497cb099951750115a0bd782254f521e9bc32226235b0b36409bb1
+FDE 0xfde898 0x5c48e75 895 f23280cb6278185c3f4cc69c81b64291c4512d8843c6d215b09a0077d91b2aba
+caller edges 0x5c48fc8 0x5c4900c 0x5c49068 internal jumps 17
+FDE 0xcc31bc 0x16817e0 200 002f50151d50c9884dc671db9023071d4db87bb150a52d4b510e653c39a293ba
+FDE 0xcc31d8 0x16818b0 215 db25eec69ea9ee2d8b67040c12a9b859a8977b5d8bb0bd34c045a6c077931df4
+metadata occurrences 1 18
+0x64c1b58 0x4473f5 /rust/deps/rustc-demangle-0.1.27/src/lib.rs 339 30
+0x64c1b70 0x4344a8 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/str/pattern.rs 461 55
+0x9a _RNvNtNtCsgEmfK2I1SDS_4core5slice6memchr14memchr_aligned -> 0x64dfcb0
+0xde bcmp -> 0x64df9f8
+0x146 .data.rel.ro..Lanon.5e37b2a355f3f40f4a08b3a945a506d5.152 -> 0x64c1b70
+0x156 _RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail -> 0x64df570
+object differences [154, 155, 156, 222, 223, 224, 326, 327, 328, 342, 343, 344] GOT-only differences [326, 327, 328]
+linked equal 346 masked 0
+corrupt byte rejected 0x0
+corrupt byte rejected 0x146
