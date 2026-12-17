@@ -1,0 +1,161 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+bc86462516263522a8613659f894484b94f8e7b262fda6d7b9a9c6ecc6f31fd7  src/node115-twap-advance/lib.rs
+d0f08c2710496d93af1632b93a729eb0d819cee4f0000c4d0213e14bcf320ca2  src/node115-twap-advance/detail.rs
+6a0f6432477ec959de9614ce8ffdf80fbb379b58d1fddb06739474cf6775beea  src/node115-twap-advance/tests/detail.rs
+3b6395a01d97036eed081e30c7c154cb64ef8bb459b7c30bd0617e8bc3f18409  src/node115-packed-millis/lib.rs
+6000 synthetic calendar and binary64 cases; sha256 6dfbf7116d830d665a40db1310e6708eec018f591b2e772064b2e068cc1d64c3
+
+running 3 tests
+test detail::packed_millis::tests::frozen_native_rows_across_five_instances ... ok
+test orders::tests::replacement_at_capacity_and_post_take_boundaries ... ok
+test orders::tests::split_ring_and_repeated_tree_transitions_preserve_sorted_values ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 7 tests
+test duration_counter_and_invalid_moments ... ok
+test heap_orders_due_then_user_then_order ... ok
+test maximum_date_uses_saturated_fallback ... ok
+test next_step_catches_up_and_updates_before_finish ... ok
+test one_pass_cap_and_max_counter_are_preserved ... ok
+test missing_user_is_inserted_and_missing_order_is_unchanged ... ok
+test independent_calendar_and_float_cases ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+
+running 2 tests
+test divergent_paths_leave_existing_order_and_event_untouched ... ok
+test append_then_replace_at_last_local_index ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test initial_step_counts_toward_finish ... ok
+test replace_after_promotion_and_advance ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test detail::packed_millis::tests::frozen_native_rows_across_five_instances ... ok
+test orders::tests::replacement_at_capacity_and_post_take_boundaries ... ok
+test orders::tests::split_ring_and_repeated_tree_transitions_preserve_sorted_values ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 7 tests
+test heap_orders_due_then_user_then_order ... ok
+test duration_counter_and_invalid_moments ... ok
+test maximum_date_uses_saturated_fallback ... ok
+test missing_user_is_inserted_and_missing_order_is_unchanged ... ok
+test next_step_catches_up_and_updates_before_finish ... ok
+test one_pass_cap_and_max_counter_are_preserved ... ok
+test independent_calendar_and_float_cases ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 2 tests
+test divergent_paths_leave_existing_order_and_event_untouched ... ok
+test append_then_replace_at_last_local_index ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test initial_step_counts_toward_finish ... ok
+test replace_after_promotion_and_advance ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+test impact_walk_0x46a6370_overflow_zero_and_exact_cap_boundaries ... ok
+test l2_bucketing_floors_bids_and_ceils_asks_deterministically ... ok
+test deterministic_open_orders_books_iter_and_modify_cloid_lifecycle ... ok
+test matching_alo_ioc_stp_oi_cap_and_zero_validation ... ok
+test trigger_book_oco_peer_isolation_and_deterministic_queries ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 12 tests
+test book_not_crossed_invariant_and_books_bounds_closure ... ok
+test five_figure_snapshot_groups_short_prices_by_mantissa ... ok
+test cloid_spot_oi_cap_trigger_oco_twap_and_schedule_cancel ... ok
+test impact_walk_l2_aggregation_and_order_price_shape_match_node115 ... ok
+test priority_level_queue_splicing_modify_sz_diff_and_layout_match_node115 ... ok
+test owner_target_snapshot_survives_slot_reuse_and_partial_fills ... ok
+test resting_reduce_only_and_margin_clamping ... ok
+test self_trade_prevention_identical_user_and_hlp_vaults ... ok
+test slab_recycling_peer_links_cancel_modify_and_books ... ok
+test tif_alo_ioc_gtc_and_fifo_matching ... ok
+test twap_advances_when_plan_yields_no_slice ... ok
+test impact_quote_only_reports_overflow_from_a_level_it_visits ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+
+running 2 tests
+test price_shape_uses_the_moved_side_price_to_select_the_tick ... ok
+test both_native_tick_helpers_agree_with_the_market_cap_path ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test a_rescheduled_slice_cannot_reenter_the_current_batch ... ok
+test inclusive_deadline_and_full_key_order_across_day_boundary ... ok
+test canceled_heads_are_removed_even_in_future_but_live_future_stops_scan ... ok
+test lookup_uses_membership_without_rechecking_order_time_or_deduplicating ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test either_missing_perp_side_advances_without_consuming_depth ... ok
+test missing_reference_reschedules_then_finishes ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test missing_take_preserves_the_user_created_by_advance ... ok
+test only_a_successful_last_take_removes_the_user ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+fixtures 8192 00d15d8ee60a7d960c2cdf10982825c98ee71c4a1691597f9dd58d4574f3bd28
+8192 detail cases passed
+{"start": 85470048, "end": 85471250, "size": 1202, "instructions": 264, "sha256": "043c43ee5cf09e4221a7c7824551e60a078c79bf53dc0fb1b227ba0db8b4cb14", "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "controls": 33, "fixtures": 8192}

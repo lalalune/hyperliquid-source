@@ -8,6 +8,7 @@ use std::{
     collections::{BTreeMap, BinaryHeap},
 };
 
+pub mod detail;
 mod orders;
 pub use orders::UserOrders;
 
