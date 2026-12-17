@@ -44,11 +44,11 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
-| node115 | rust-alloc | 5,259,046/5,328,704 (98.69%) | 5,439/8,106 (67.10%) | 8,106/8,106 (100.00%) |
-| node115 | rust-core | 5,350,616/5,426,500 (98.60%) | 9,178/13,416 (68.41%) | 13,416/13,416 (100.00%) |
+| node115 | rust-alloc | 5,260,592/5,330,334 (98.69%) | 5,439/8,109 (67.07%) | 8,109/8,109 (100.00%) |
+| node115 | rust-core | 5,351,012/5,426,920 (98.60%) | 9,178/13,418 (68.40%) | 13,418/13,418 (100.00%) |
 | node115 | rust-std | 457,686/472,591 (96.85%) | 588/1,107 (53.12%) | 1,107/1,107 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 13,082,582/13,428,479 (97.42%) | 36,112/45,606 (79.18%) | 45,606/45,606 (100.00%) |
+| node115 | vendored-crates | 13,083,508/13,429,568 (97.42%) | 36,112/45,613 (79.17%) | 45,613/45,613 (100.00%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -72,9 +72,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 37,682,771/83,719,936 bytes (45.01051%). Raw-equal positions: 36,827,997/83,719,936 (43.98952%). Whole ELF reproduced: no.
+Compared .text: 37,685,910/83,719,936 bytes (45.01426%). Raw-equal positions: 36,830,865/83,719,936 (43.99294%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 92,768 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 92,780 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -30686,6 +30686,9 @@ Of 135,313 node #115 unwind-index entries, 92,768 start at the address of a comp
 | [alloc (rustc-1.95.0-sysroot) from_iter for an L1Map row layout [stand-in types] (0x5ba5430)](../research/work-items/RE-001-node115-alt-l1map-rows/records.json) | `0x5ba5430..0x5ba5650` | sysroot-crate rebuild | 530/544 (97.43%) |
 | [alloc (rustc-1.95.0-sysroot) from_iter for an L1Map row layout [stand-in types] (0x5ba5be0)](../research/work-items/RE-001-node115-alt-l1map-rows/records.json) | `0x5ba5be0..0x5ba5d88` | sysroot-crate rebuild | 409/424 (96.46%) |
 | [alloc (rustc-1.95.0-sysroot) from_iter for an L1Map row layout [stand-in types] (0x5ba6390)](../research/work-items/RE-001-node115-alt-l1map-rows/records.json) | `0x5ba6390..0x5ba66b1` | sysroot-crate rebuild | 753/801 (94.01%) |
+| [alloc BTreeMap IntoIter::next_back, cursor of the startup height scan (0x5152d00)](../research/work-items/RE-012-node115-startup-end-height-helpers/records.json) | `0x5152d00..0x515313a` | sysroot-crate rebuild | 1,050/1,082 (97.04%) |
+| [alloc BTreeSet::from_iter over 24-byte elements (0x15b54d0)](../research/work-items/RE-012-node115-startup-end-height-helpers/records.json) | `0x15b54d0..0x15b55e2` | sysroot-crate rebuild | 248/274 (90.51%) |
+| [alloc BTreeSet::from_iter over 24-byte elements (0x15b57a0)](../research/work-items/RE-012-node115-startup-end-height-helpers/records.json) | `0x15b57a0..0x15b58b2` | sysroot-crate rebuild | 248/274 (90.51%) |
 | [DebugStruct field](../research/work-items/RE-002-node115-std-float-link/linked-comparison.json) | `0x167d950..0x167dad6` | Rust core floating point and formatting | 390/390 (100.00%) |
 | [rustc 1.95.0 _RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter19pad_formatted_parts](../research/work-items/RE-002-node115-std-table-link/linked-comparison.json) | `0x167eed0..0x167f12a` | Rust standard library dispatch tables | 602/602 (100.00%) |
 | [rustc 1.95.0 _RINvNtNtCsgEmfK2I1SDS_4core3fmt5float29float_to_decimal_common_exactdEB6_](../research/work-items/RE-002-node115-std-float-link/linked-comparison.json) | `0x167bc20..0x167c039` | Rust core floating point and formatting | 1,049/1,049 (100.00%) |
@@ -42318,6 +42321,8 @@ Of 135,313 node #115 unwind-index entries, 92,768 start at the address of a comp
 | [core (rustc-1.95.0-sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x5b1a0f0)](../research/work-items/RE-001-node115-alt-l1map-rows/records.json) | `0x5b1a0f0..0x5b1a1bb` | sysroot-crate rebuild | 179/203 (88.18%) |
 | [core (rustc-1.95.0-sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x5b1a460)](../research/work-items/RE-001-node115-alt-l1map-rows/records.json) | `0x5b1a460..0x5b1a52b` | sysroot-crate rebuild | 179/203 (88.18%) |
 | [core (rustc-1.95.0-sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x5b1a530)](../research/work-items/RE-001-node115-alt-l1map-rows/records.json) | `0x5b1a530..0x5b1a5fb` | sysroot-crate rebuild | 179/203 (88.18%) |
+| [core drop of Vec<Result<u64, anyhow::Error>> (0x5958cb0)](../research/work-items/RE-012-node115-startup-end-height-helpers/records.json) | `0x5958cb0..0x5958d82` | sysroot-crate rebuild | 198/210 (94.29%) |
+| [core drop of Vec<Result<u64, anyhow::Error>> (0x5b27790)](../research/work-items/RE-012-node115-startup-end-height-helpers/records.json) | `0x5b27790..0x5b27862` | sysroot-crate rebuild | 198/210 (94.29%) |
 | [std::sys::backtrace::__rust_end_short_backtrace for rust_oom](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c78370..0x5c78379` | Placed Rust allocation failure dispatch | 9/9 (100.00%) |
 | [std::__rust_alloc_error_handler](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c827a0..0x5c827b3` | Placed Rust allocation failure dispatch | 19/19 (100.00%) |
 | [std::process::abort](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c9b050..0x5c9b059` | Placed Rust allocation failure dispatch | 9/9 (100.00%) |
@@ -86790,6 +86795,13 @@ Of 135,313 node #115 unwind-index entries, 92,768 start at the address of a comp
 | [foundation node115-i3929-dw2-5a97ba0 (0x5a97ba0)](../research/work-items/RE-002-i3929-dep-coverage-wave2/census.json) | `0x5a97ba0..0x5a97be4` | published-crate rebuild | 55/68 (80.88%) |
 | [foundation node115-i3929-dw2-5a982f0 (0x5a982f0)](../research/work-items/RE-002-i3929-dep-coverage-wave2/census.json) | `0x5a982f0..0x5a9842a` | published-crate rebuild | 271/314 (86.31%) |
 | [foundation node115-i3929-dw2-5a98810 (0x5a98810)](../research/work-items/RE-002-i3929-dep-coverage-wave2/census.json) | `0x5a98810..0x5a9894a` | published-crate rebuild | 271/314 (86.31%) |
+| [anyhow Error::construct (0x14cc300)](../research/work-items/RE-012-node115-startup-end-height-helpers/records.json) | `0x14cc300..0x14cc39b` | published-crate rebuild | 132/155 (85.16%) |
+| [anyhow Error::construct, backtrace drop out of line (0x2a022a0)](../research/work-items/RE-012-node115-startup-end-height-helpers/records.json) | `0x2a022a0..0x2a0233d` | published-crate rebuild | 133/157 (84.71%) |
+| [anyhow Error::construct (0x14cc4f0)](../research/work-items/RE-012-node115-startup-end-height-helpers/records.json) | `0x14cc4f0..0x14cc58b` | published-crate rebuild | 132/155 (85.16%) |
+| [anyhow Error::construct (0x14cc790)](../research/work-items/RE-012-node115-startup-end-height-helpers/records.json) | `0x14cc790..0x14cc82b` | published-crate rebuild | 132/155 (85.16%) |
+| [anyhow Error::construct (0x16d49a0)](../research/work-items/RE-012-node115-startup-end-height-helpers/records.json) | `0x16d49a0..0x16d4a3b` | published-crate rebuild | 132/155 (85.16%) |
+| [anyhow Error::construct (0x4ece3f0)](../research/work-items/RE-012-node115-startup-end-height-helpers/records.json) | `0x4ece3f0..0x4ece48b` | published-crate rebuild | 132/155 (85.16%) |
+| [anyhow Error::construct, backtrace drop out of line (0x2a02340)](../research/work-items/RE-012-node115-startup-end-height-helpers/records.json) | `0x2a02340..0x2a023dd` | published-crate rebuild | 133/157 (84.71%) |
 | [compiler-builtins unsigned128 to binary64](../research/work-items/RE-004-node115-u128-binary64/records.json) | `0x63f00d0..0x63f0154` | published-artifact | 132/132 (100.00%) |
 | [Rust 1.95.0 compiler-builtins __floattidf](../research/work-items/RE-002-node115-compiler-runtime-source-cohort/build-results.json) | `0x63f0160..0x63f0208` | licensed-source build | 168/168 (100.00%) |
 | [Rust 1.95.0 _RNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma12fma_fallback](../research/work-items/RE-002-node115-public-rust-dependency-recovery/fma/fallback.json) | `0x63f0230..0x63f0679` | placed Rust sysroot source build | 1,097/1,097 (100.00%) |
