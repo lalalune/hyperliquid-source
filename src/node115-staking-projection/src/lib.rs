@@ -3,6 +3,7 @@
 #![no_std]
 #![forbid(unsafe_code)]
 
+pub mod profile_build;
 pub mod profile_insert;
 pub mod profiles;
 
