@@ -85,7 +85,7 @@ masking linked addresses. Another 20.3 MB is not yet assigned to a module or a m
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **30%** | 617 of 838 | 934 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **27%** | 147 of 230 | 290 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **22%** | 433 of 795 | 1,754 KB |
-| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **13%** | 477 of 804 | 1,130 KB |
+| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **13%** | 479 of 806 | 1,131 KB |
 
 These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.
 See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and byte counts.
