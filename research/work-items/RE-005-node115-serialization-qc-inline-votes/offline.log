@@ -1,0 +1,26 @@
+RE-005 #3929 QC inline votes
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
+python3 -B research/work-items/RE-005-node115-serialization-qc-inline-votes/rebuild.py --controls
+RE-005 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2e3c2e0 985 raw 925 non-reloc 925
+0x2318520 raw 499 matches ['0x2318520', '0x5b2d7c0']
+{'total': 2, 'zr': 1, 'zplr': 1, 'cfa_exact': 2, 'lsda_exact': 1, 'code_bytes': 1484, 'cfa_bytes': 66, 'lsda_bytes': 26}
+local comparator 984 bytes, drift relocation type 4
+two builds identical, 17 corruptions rejected
+python3 -B -m unittest tests.test_serialization_qc_inline_votes_115 -v
+test_qc_and_dedup_rebuild (tests.test_serialization_qc_inline_votes_115.InlineVotesTests.test_qc_and_dedup_rebuild) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 2.594s
+
+OK
+fcad7ea4cdd26779d9a37bbf48421701897b757a5977f0b308397c7d64a6629e  research/work-items/RE-005-node115-serialization-qc-inline-votes/records.json
+a1a9276e958f0d66d9671ba6d2ec5877f152d202924b35461cc9a1d5e4c54b2a  research/work-items/RE-005-node115-serialization-qc-inline-votes/bodies.bin
+6cca2b1592daf218296c31faa7be09cc75aea3cc6dd47a269bf5c1fdbe34c770  research/work-items/RE-005-node115-serialization-codec-wave5/harness/jem_shim.rs

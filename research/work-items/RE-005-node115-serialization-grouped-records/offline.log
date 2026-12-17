@@ -1,0 +1,30 @@
+RE-005 #3929 grouped records
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
+python3 -B research/work-items/RE-005-node115-serialization-grouped-records/rebuild.py --controls
+RE-005 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+0x2e41660 RecordHash 560 raw 532 non-reloc equal 532 unique ['0x2e41660']
+0x2e41ae0 RecordOuter 513 raw 493 non-reloc equal 493 unique ['0x2e41ae0']
+0x5968d20 RecordQc 494 raw 466 non-reloc equal 466 unique ['0x5968d20']
+{'total': 3, 'zr': 3, 'zplr': 0, 'cfa_exact': 3, 'lsda_exact': 0, 'code_bytes': 1567, 'cfa_bytes': 189, 'lsda_bytes': 0}
+RecordHash CGU1 539 non-relocation differences extent mismatch
+RecordOuter CGU1 527 non-relocation differences extent mismatch
+RecordQc CGU1 503 non-relocation differences extent mismatch
+two builds identical, 9 target mutations rejected
+python3 -B -m unittest tests.test_serialization_grouped_records_115 -v
+test_rebuild_with_controls (tests.test_serialization_grouped_records_115.GroupedRecordTests.test_rebuild_with_controls) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 2.068s
+
+OK
+a6ca8119346a6b2a4b2b825c4e45ba0e3d6ea0d8a8278725cdc9201854ef78b2  research/work-items/RE-005-node115-serialization-grouped-records/records.json
+cff892a4dd261db85c8111b5c9ebf20a60b59977016b8eaa83f3ed9242619c2f  research/work-items/RE-005-node115-serialization-grouped-records/bodies.bin
+1b2ed00301baabf9588fd5121ed6e778d736c84e35acf3cbee1d58882a892b9a  research/work-items/RE-005-node115-serialization-addr20-u64-decode/harness/bincode-fork/src/lib.rs
+55a5daeb50a7b9802d41f8f0b4a390d78cd911ecb6a992104906382478311a34  research/work-items/RE-005-node115-serialization-addr20-u64-decode/harness/bincode-fork/src/de.rs

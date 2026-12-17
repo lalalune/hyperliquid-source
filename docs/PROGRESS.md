@@ -9,7 +9,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
 | [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,288,663 | 5,730 |
-| [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 64,666 | 150 |
+| [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 94,094 | 187 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 81,468 | 112 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 122,558 | 224 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 265,313 | 662 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**381 active Rust implementation areas · 380 top-level Cargo manifests · 10939 #115 research work items.**
+**381 active Rust implementation areas · 380 top-level Cargo manifests · 10963 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 65,418,881/83,719,936 | 78.14015% |
-| Target .text bytes raw-equal | 62,721,369/83,719,936 | 74.91808% |
-| Target .text bytes relocation-qualified | 65,327,053/83,719,936 | 78.03046% |
+| Target .text bytes compared | 65,448,949/83,719,936 | 78.17606% |
+| Target .text bytes raw-equal | 62,750,066/83,719,936 | 74.95236% |
+| Target .text bytes relocation-qualified | 65,357,121/83,719,936 | 78.06638% |
 | Non-.text file-backed bytes compared | 1,896/22,176,096 | 0.00855% |
 | Non-.text file-backed bytes raw-equal | 1,896/22,176,096 | 0.00855% |
-| Whole-ELF bytes compared | 65,420,777/105,896,032 | 61.77831% |
-| Whole-ELF bytes raw-equal | 62,723,265/105,896,032 | 59.23099% |
-| First-party .text bytes compared | 18,051,290/83,719,936 | 21.56152% |
-| Indexed unwind starts with a comparison window at the same address | 123,719/135,313 | 91.43172% |
+| Whole-ELF bytes compared | 65,450,845/105,896,032 | 61.80670% |
+| Whole-ELF bytes raw-equal | 62,751,962/105,896,032 | 59.25809% |
+| First-party .text bytes compared | 18,080,718/83,719,936 | 21.59667% |
+| Indexed unwind starts with a comparison window at the same address | 123,758/135,313 | 91.46054% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 378/381 | 99.21% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,810/10,939 | 98.82% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,834/10,963 | 98.82% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -85,7 +85,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 6,838,280/7,027,128 (97.31%) | 9,814/19,367 (50.67%) | 19,356/19,367 (99.94%) |
 | node115 | rust-std | 504,812/524,692 (96.21%) | 610/1,273 (47.92%) | 1,270/1,273 (99.76%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 24,916,985/26,208,846 (95.07%) | 36,546/59,034 (61.91%) | 58,895/59,034 (99.76%) |
+| node115 | vendored-crates | 24,917,561/26,209,486 (95.07%) | 36,546/59,036 (61.90%) | 58,897/59,036 (99.76%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -129,11 +129,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 65,418,881/83,719,936 bytes (78.14015%). Raw-equal positions: 62,721,369/83,719,936 (74.91808%). Whole ELF reproduced: no.
+Compared .text: 65,448,949/83,719,936 bytes (78.17606%). Raw-equal positions: 62,750,066/83,719,936 (74.95236%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 1,896/22,176,096 bytes (0.00855%). Raw-equal positions: 1,896/22,176,096 (0.00855%).
 
-Of 135,313 node #115 unwind-index entries, 123,719 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 123,758 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -112639,6 +112639,43 @@ Of 135,313 node #115 unwind-index entries, 123,719 start at the address of a com
 | [bincode-fork two-pass encode_to_vec of a sequence of 0x178-byte elements (0x5823210)](../research/work-items/RE-005-node115-serialization-encode-to-vec/records.json) | `0x5823210..0x582347d` | first-party clean-room rebuild | 587/621 (94.52%) |
 | [bincode-fork two-pass encode_to_vec of an optional Vec of 0x190-byte block records (0x5823bc0)](../research/work-items/RE-005-node115-serialization-encode-to-vec/records.json) | `0x5823bc0..0x5823da4` | first-party clean-room rebuild | 457/484 (94.42%) |
 | [bincode-fork two-pass encode_to_vec of a Gossip EVM page reference (0x232baa0)](../research/work-items/RE-005-node115-serialization-encode-to-vec/records.json) | `0x232baa0..0x232bc0d` | first-party clean-room rebuild | 336/365 (92.05%) |
+| [bincode_fork grouped pair Decode, RecordHash layout (0x2e41660)](../research/work-items/RE-005-node115-serialization-grouped-records/records.json) | `0x2e41660..0x2e41890` | first-party clean-room rebuild | 532/560 (95.00%) |
+| [bincode_fork grouped pair Decode, RecordOuter layout (0x2e41ae0)](../research/work-items/RE-005-node115-serialization-grouped-records/records.json) | `0x2e41ae0..0x2e41ce1` | first-party clean-room rebuild | 493/513 (96.10%) |
+| [bincode_fork grouped pair Decode, RecordQc layout (0x5968d20)](../research/work-items/RE-005-node115-serialization-grouped-records/records.json) | `0x5968d20..0x5968f0e` | first-party clean-room rebuild | 466/494 (94.33%) |
+| [bincode_fork QC Decode with inline vote map normalization (0x2e3c2e0)](../research/work-items/RE-005-node115-serialization-qc-inline-votes/records.json) | `0x2e3c2e0..0x2e3c6b9` | first-party clean-room rebuild | 925/985 (93.91%) |
+| [bincode_fork timeout Decode with inline timed vote normalization (0x2e3c6c0)](../research/work-items/RE-005-node115-serialization-timeout-inline-votes/records.json) | `0x2e3c6c0..0x2e3cb5f` | first-party clean-room rebuild | 1,124/1,183 (95.01%) |
+| [bincode_fork timeout Decode with outlined timed vote normalization (0x5968f10)](../research/work-items/RE-005-node115-serialization-timeout-inline-votes/records.json) | `0x5968f10..0x5969286` | first-party clean-room rebuild | 846/886 (95.49%) |
+| [bincode_fork outlined QC vote map Decode (0x4de6470)](../research/work-items/RE-005-node115-serialization-qc-outlined-votes/records.json) | `0x4de6470..0x4de6635` | first-party clean-room rebuild | 423/453 (93.38%) |
+| [bincode_fork hash and paired maps Decode (0x5ad0aa0)](../research/work-items/RE-005-node115-serialization-paired-maps/records.json) | `0x5ad0aa0..0x5ad0d84` | first-party clean-room rebuild | 704/740 (95.14%) |
+| [bincode_fork right map Decode (0x4de6040)](../research/work-items/RE-005-node115-serialization-paired-maps/records.json) | `0x4de6040..0x4de6205` | first-party clean-room rebuild | 424/453 (93.60%) |
+| [bincode_fork twelve-tag vector writer (0x542cc40)](../research/work-items/RE-005-node115-serialization-envelope12-vec/records.json) | `0x542cc40..0x542cfc0` | first-party clean-room rebuild | 778/896 (86.83%) |
+| [bincode_fork charged 20-byte reader (0x581fec0)](../research/work-items/RE-005-node115-serialization-address20-reader/records.json) | `0x581fec0..0x581ff4d` | first-party clean-room rebuild | 141/141 (100.00%) |
+| [bincode_fork timeout vote callback (0x5820c70)](../research/work-items/RE-005-node115-serialization-address20-reader/records.json) | `0x5820c70..0x5820e45` | first-party clean-room rebuild | 465/469 (99.15%) |
+| [bincode_fork QC vote callback (0x5820e50)](../research/work-items/RE-005-node115-serialization-address20-reader/records.json) | `0x5820e50..0x582101f` | first-party clean-room rebuild | 459/463 (99.14%) |
+| [bincode_fork hash and paired signature maps Decode, first CGU (0x27392f0)](../research/work-items/RE-005-node115-serialization-greeting-maps/records.json) | `0x27392f0..0x273956a` | first-party clean-room rebuild | 598/634 (94.32%) |
+| [bincode_fork second signature map Decode, first CGU (0x2dd25f0)](../research/work-items/RE-005-node115-serialization-greeting-maps/records.json) | `0x2dd25f0..0x2dd27b5` | first-party clean-room rebuild | 417/453 (92.05%) |
+| [bincode_fork address-u64 map and address set Decode (0x2707930)](../research/work-items/RE-005-node115-serialization-greeting-maps/records.json) | `0x2707930..0x2707a91` | first-party clean-room rebuild | 327/353 (92.63%) |
+| [bincode_fork address-u64 map Decode (0x2dd27c0)](../research/work-items/RE-005-node115-serialization-greeting-maps/records.json) | `0x2dd27c0..0x2dd297d` | first-party clean-room rebuild | 409/445 (91.91%) |
+| [bincode_fork heartbeat snapshot Decode (0x2702800)](../research/work-items/RE-005-node115-serialization-heartbeat-snapshot/records.json) | `0x2702800..0x2702b58` | first-party clean-room rebuild | 817/856 (95.44%) |
+| [bincode_fork shared byte vector Decode (0x4e05f10)](../research/work-items/RE-005-node115-serialization-shared-blob/records.json) | `0x4e05f10..0x4e05fd7` | first-party clean-room rebuild | 177/199 (88.94%) |
+| [bincode_fork heartbeat optional stakes and set Decode (0x2cf04a0)](../research/work-items/RE-005-node115-serialization-heartbeat-snapshot/records.json) | `0x2cf04a0..0x2cf0785` | first-party clean-room rebuild | 695/741 (93.79%) |
+| [bincode_fork Client owner pair Decode (0x4fbad90)](../research/work-items/RE-005-node115-serialization-client-owners/records.json) | `0x4fbad90..0x4fbb008` | first-party clean-room rebuild | 568/632 (89.87%) |
+| [bincode_fork Client entry Decode (0x5ab7f10)](../research/work-items/RE-005-node115-serialization-client-owners/records.json) | `0x5ab7f10..0x5ab7f5a` | first-party clean-room rebuild | 70/74 (94.59%) |
+| [bincode_fork batch cost with native error cleanup (0x5861e30)](../research/work-items/RE-005-node115-serialization-batch-cleanup/records.json) | `0x5861e30..0x5861ec5` | first-party clean-room rebuild | 135/149 (90.60%) |
+| [bincode_fork GossipRpcResponse decoder, outlined peer map (0x2e466b0)](../research/work-items/RE-005-node115-serialization-rpc-response/records.json) | `0x2e466b0..0x2e469a9` | first-party clean-room rebuild | 709/761 (93.17%) |
+| [bincode_fork signature triple (0x542efe0)](../research/work-items/RE-005-node115-serialization-vote-triples/records.json) | `0x542efe0..0x542f1c2` | first-party clean-room rebuild | 476/482 (98.76%) |
+| [bincode_fork timed signature (0x542c290)](../research/work-items/RE-005-node115-serialization-vote-triples/records.json) | `0x542c290..0x542c4f9` | first-party clean-room rebuild | 608/617 (98.54%) |
+| [bincode_fork address signature row (0x542bfd0)](../research/work-items/RE-005-node115-serialization-vote-triples/records.json) | `0x542bfd0..0x542c28e` | first-party clean-room rebuild | 693/702 (98.72%) |
+| [bincode_fork Signed header and vector of shared byte buffers (0x5b56660)](../research/work-items/RE-005-node115-serialization-signed-bundle/records.json) | `0x5b56660..0x5b5694c` | first-party clean-room rebuild | 712/748 (95.19%) |
+| [bincode_fork greeting signature callback via 0x2cd7d90 (0x2e3c0f0)](../research/work-items/RE-005-node115-serialization-greeting-signature/records.json) | `0x2e3c0f0..0x2e3c2d2` | first-party clean-room rebuild | 474/482 (98.34%) |
+| [bincode_fork Client owner pair with direct attachment vector Decode (0x27073e0)](../research/work-items/RE-005-node115-serialization-client-specialization/records.json) | `0x27073e0..0x270765e` | first-party clean-room rebuild | 577/638 (90.44%) |
+| [bincode_fork CommitProof Decode (0x2831880)](../research/work-items/RE-005-node115-serialization-proof-block/records.json) | `0x2831880..0x2831b68` | first-party clean-room rebuild | 708/744 (95.16%) |
+| [bincode_fork BlockWire Decode with optional CommitProof (0x282daa0)](../research/work-items/RE-005-node115-serialization-proof-block/records.json) | `0x282daa0..0x282de88` | first-party clean-room rebuild | 948/1,000 (94.80%) |
+| [bincode_fork GreetingHash Decode with outlined boxed records (0x582b520)](../research/work-items/RE-005-node115-serialization-greeting-hash/records.json) | `0x582b520..0x582bce8` | first-party clean-room rebuild | 1,938/1,992 (97.29%) |
+| [bincode_fork GreetingHash Decode with inline boxed records (0x2ce1dc0)](../research/work-items/RE-005-node115-serialization-greeting-hash/records.json) | `0x2ce1dc0..0x2ce2a32` | first-party clean-room rebuild | 3,089/3,186 (96.96%) |
+| [bincode_fork address and seven-tag Msg Decode (0x2b6aea0)](../research/work-items/RE-005-node115-serialization-msg/records.json) | `0x2b6aea0..0x2b6bae9` | first-party clean-room rebuild | 3,074/3,145 (97.74%) |
+| [bincode_fork signed two-address Msg payload Decode (0x2706fa0)](../research/work-items/RE-005-node115-serialization-signed-pair/records.json) | `0x2706fa0..0x27073de` | first-party clean-room rebuild | 1,071/1,086 (98.62%) |
+| [bincode_fork signed heartbeat Msg payload Decode (0x2706b60)](../research/work-items/RE-005-node115-serialization-signed-heartbeat/records.json) | `0x2706b60..0x2706f91` | first-party clean-room rebuild | 1,051/1,073 (97.95%) |
 | [l1/c_staking StakingLink (3-variant) RMP visit_str (0x25d1ea0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x25d1ea0..0x25d1f39` | first-party clean-room rebuild | 153/153 (100.00%) |
 | [l1/c_staking StakingLink (3-variant) RMP visit_str (0x468cd50)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x468cd50..0x468cde9` | first-party clean-room rebuild | 153/153 (100.00%) |
 | [l1/c_staking StakingLink (3-variant) RMP visit_str (0x5355580)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x5355580..0x5355619` | first-party clean-room rebuild | 153/153 (100.00%) |
@@ -118810,6 +118847,8 @@ Of 135,313 node #115 unwind-index entries, 123,719 start at the address of a com
 | [VoteGlobal kkk MessagePack tagged map](../research/work-items/RE-005-i3912-tagged-vote-rmp/records.json) | `0x471d850..0x471d990` | rustc 1.95.0 ThinLTO unplaced compiler section | 288/320 (90.00%) |
 | [VoteGlobal ggg MessagePack tagged map](../research/work-items/RE-005-i3912-tagged-vote-rmp/records.json) | `0x4723da0..0x4723ee0` | rustc 1.95.0 ThinLTO unplaced compiler section | 288/320 (90.00%) |
 | [VoteGlobal fff MessagePack tagged map](../research/work-items/RE-005-i3912-tagged-vote-rmp/records.json) | `0x4728530..0x4728670` | rustc 1.95.0 ThinLTO unplaced compiler section | 288/320 (90.00%) |
+| [VoteGlobal l MessagePack tagged map](../research/work-items/RE-005-i3912-vote-collections/records.json) | `0x472dee0..0x472e020` | rustc 1.95.0 ThinLTO unplaced compiler section | 288/320 (90.00%) |
+| [VoteGlobal x MessagePack tagged map](../research/work-items/RE-005-i3912-vote-collections/records.json) | `0x4725600..0x4725740` | rustc 1.95.0 ThinLTO unplaced compiler section | 288/320 (90.00%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2920..0x38d2af8` | first-party clean-room rebuild | 410/472 (86.86%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-i3914-l1-shared-relocations-wave1/comparison.json) | `0x38d2b00..0x38d2cd8` | first-party clean-room rebuild | 461/472 (97.67%) |
 | [l1/utils rmp_keccak256 (l1/src/utils.rs:19:42)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2ce0..0x38d2ee5` | first-party clean-room rebuild | 463/517 (89.56%) |
