@@ -1,8 +1,9 @@
 //! Replays vectors produced by executing node #115 code with
 //! `tools/x86_115.py` (`research/work-items/RE-011-node115-sstore-journaled-db/emulate.py`):
 //! the folding reads `0x43c89a0` / `0x43c8f80`, the cache database `0x5441fe0`
-//! with its account constructors, and the undo arms of `0x5be3400`. Every
-//! state read the target code made is replayed in order, with its arguments.
+//! with its account constructors, the undo arms of `0x5be3400` and the SLOAD
+//! handlers `0x2993ff0` / `0x2993bd0`. Every state read and loader call the
+//! target code made is replayed in order, with its arguments.
 use node115_sstore_journaled::*;
 use std::collections::{BTreeMap, VecDeque};
 
@@ -372,4 +373,102 @@ fn undo_arms_match_executed_0x5be3400() {
     }
     assert!(case.is_none());
     assert_eq!(tally.values().sum::<usize>(), 1580);
+}
+
+fn gate_table(cold_gate: u64) -> GasTable {
+    GasTable {
+        fixed: 0,
+        set: 0,
+        reset: 0,
+        clear_refund: 0,
+        sentry: 0,
+        cold_gate,
+        cold_surcharge: 0,
+        restore_zero: 0,
+        restore_nonzero: 0,
+        host_reserve: 0,
+    }
+}
+
+/// `k<key>`, `w<word>` or `x<hex>`.
+fn stack_word(p: &Pools, s: &str) -> Word {
+    match &s[..1] {
+        "k" => p.key(&s[1..]),
+        "w" => p.word(&s[1..]),
+        "x" => parse_word(&s[1..]),
+        _ => panic!("stack word {s}"),
+    }
+}
+
+/// SLOAD handlers executed with their loader stubbed: the account lookup runs
+/// over real hashbrown images (absent, present, near-miss and second-group
+/// cases), and the loader byte and slot value are scripted.
+#[test]
+fn sload_handlers_match_executed_0x2993ff0_and_0x2993bd0() {
+    let (p, lines) = Pools::parse(include_str!("emulated-sload.txt"));
+    let mut tally = BTreeMap::new();
+    for line in lines {
+        let (x, e) = line.split_once(" | ").unwrap();
+        let x: Vec<&str> = x.split(' ').collect();
+        let e: Vec<&str> = e.split(' ').collect();
+        let label = format!("SLOAD case {} table {}", x[0], x[1]);
+        let address = p.address(x[6]);
+        let members: Vec<Address> = match x[7] {
+            "-" => vec![],
+            list => list.split(',').map(|s| p.address(s)).collect(),
+        };
+        let depth: usize = x[8].parse().unwrap();
+        let mut stack = vec![[0xa5a5_a5a5_a5a5_a5a5; 4]; depth.saturating_sub(1)];
+        let key = (depth > 0).then(|| p.key(x[9]));
+        stack.extend(key);
+        let mut i = Interpreter {
+            address,
+            stack,
+            is_static: false,
+            spec: x[2].parse().unwrap(),
+            gas_remaining: x[3].parse().unwrap(),
+            reserve: 0,
+            host_spent: 0,
+            refund: 0,
+        };
+        let call = (x[10] != "-").then(|| {
+            let f: Vec<&str> = x[10].split(':').collect();
+            let load = match f[1] {
+                "0" => Load::Warm,
+                "1" => Load::Cold,
+                "2" => Load::Skipped,
+                other => panic!("loader byte {other}"),
+            };
+            (f[0] == "1", load, p.word(f[2]))
+        });
+        let mut calls = 0;
+        let status = sload_with(&mut i, &gate_table(x[4].parse().unwrap()), |k, skip| {
+            if !members.contains(&address) {
+                return None;
+            }
+            calls += 1;
+            let (want_skip, load, value) = call.expect("the target called its loader");
+            assert_eq!((Some(*k), skip), (key, want_skip), "{label} key and skip");
+            Some((load, value))
+        });
+        assert_eq!(calls, usize::from(call.is_some()), "{label} loader calls");
+        assert_eq!(format!("{:02x}", status as u8), e[0], "{label} status");
+        assert_eq!(i.gas_remaining.to_string(), e[1], "{label} gas");
+        assert_eq!(i.stack.len(), depth, "{label} depth");
+        if depth > 0 {
+            assert_eq!(i.stack[depth - 1], stack_word(&p, e[2]), "{label} top");
+        }
+        *tally
+            .entry((x[1].to_string(), e[0].to_string()))
+            .or_insert(0) += 1;
+    }
+    assert_eq!(tally.values().sum::<usize>(), 3000);
+    for table in ["A", "B"] {
+        for status in ["00", "20", "2c", "36"] {
+            assert!(
+                tally.contains_key(&(table.to_string(), status.to_string())),
+                "{table} {status}"
+            );
+        }
+    }
 }

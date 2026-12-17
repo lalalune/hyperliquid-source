@@ -1,20 +1,23 @@
 #!/usr/bin/env python3
-"""Execute node #115 code behind the SSTORE miss path and its journal undo with
-tools/x86_115.py, and write exact vectors for `src/node115-sstore-journaled`.
+"""Execute node #115 code behind the SSTORE miss path, its journal undo and the
+SLOAD handlers with tools/x86_115.py, and write exact vectors for
+`src/node115-sstore-journaled`.
 
 Real #115 code (interpreted from the authenticated ELF, never run natively):
 cache database 0x5441fe0 with its map entry functions 0x4ef7ce0 / 0x4ef7a20
 and account constructors 0x5be5980 / 0x5be5c20; folding reads 0x43c89a0 /
 0x43c8f80; undo dispatcher 0x5be3400 (jump table 0x942248, tags 2, 8 and 9)
-with lookups 0x5be2230 / 0x5be2350. Stubbed callees, with their arguments
-checked: state reads 0x3d48970 / 0x3d48700 (scripted results, logged), slot
-insert 0x4ef8600 and table reserves 0x4efcfc0 / 0x5be4ac0 (hashbrown model),
-memcpy, sdallocx 0x635de30, the boxed-error drop and panic entry 0x1680c10.
+with lookups 0x5be2230 / 0x5be2350; SLOAD handlers 0x2993ff0 / 0x2993bd0.
+Stubbed callees, with their arguments checked: state reads 0x3d48970 /
+0x3d48700 (scripted results, logged), slot insert 0x4ef8600 and table
+reserves 0x4efcfc0 / 0x5be4ac0 (hashbrown model), memcpy, sdallocx 0x635de30,
+the boxed-error drop, panic entry 0x1680c10 and the storage loaders 0x4e33680
+/ 0x433bcf0 behind the SLOAD handlers (scripted result byte and slot).
 Memory images are synthetic: hashbrown tables built with the binary's
 folded-multiply hashes over a synthetic .bss seed. Callees that must not run
 (seed init 0x1770b40, lazy init 0x5be5ffa, Arc drop 0x5bde820) halt.
 
-    python3 emulate.py           # write tests/emulated-{reads,cache,undo}.txt
+    python3 emulate.py           # write the tests/emulated-*.txt vectors
     python3 emulate.py --check   # regenerate, compare, run code-byte controls
 """
 import argparse
@@ -44,7 +47,7 @@ GOT = {
     0x64DFA78: 0x64FFE90, 0x64E6460: 0x43C8F80, 0x64E7060: 0x43C89A0, 0x64EBC80: 0x5BE5980,
     0x64E6C80: 0x5BE5C20, 0x64DF4A0: 0x635DE30, 0x64E6C78: 0x64FDFC0, 0x64DF830: 0x1680C10,
     0x64E6C88: 0x4EFCFC0, 0x64E6C90: 0x5BE4AC0, 0x64E22E8: 0x1770B40, 0x64E4FA8: 0x5BDE820,
-    0x64BF8E8: 0x450150,
+    0x64BF8E8: 0x450150, 0x64E6D90: 0x4E33680, 0x64E6D98: 0x433BCF0,
 }
 MEMCPY_SLOT = 0x64DF508
 MEMCPY = 0x7E0000010
@@ -58,7 +61,7 @@ TLS_ROWS = (
     (0x5BE5CA7, "644c89342588faffff", "mov", X.R14),
 )
 REAL = frozenset({0x5441FE0, 0x4EF7CE0, 0x4EF7A20, 0x43C8F80, 0x43C89A0, 0x5BE5980, 0x5BE5C20,
-                  0x5BE3400, 0x5BE2230, 0x5BE2350})
+                  0x5BE3400, 0x5BE2230, 0x5BE2350, 0x2993FF0, 0x2993BD0})
 ENTRY_FILE = "/home/ubuntu/hl/code_Mainnet/z_vendor/revm-context-interface/src/journaled_state/entry.rs"
 
 
@@ -224,13 +227,14 @@ def adversarial(rng, pool, n, include, hasher, seed):
     order whose 32-bucket table has no EMPTY byte in the target's first probe
     group and keeps the target outside it, so the real probe takes its
     next-group step. Not every target admits such a table; others are tried."""
+    hashes = {x: hasher(x, seed) for x in pool}
     for _ in range(20000):
         target = rng.choice(pool)
-        h = hasher(target, seed)
+        h = hashes[target]
         window = {((h & 31) + j) & 31 for j in range(16)}
         members = rng.sample([x for x in pool if x != target], n - include) + ([target] if include else [])
         rng.shuffle(members)
-        ctrl, where = simulate([hasher(m, seed) for m in members], 32)
+        ctrl, where = simulate([hashes[m] for m in members], 32)
         if all(ctrl[i] != 0xFF for i in window) and not (include and where[members.index(target)] in window):
             return target, members
     raise Fail("no adversarial insertion order")
@@ -311,6 +315,8 @@ class Env:
         self.m.calls = {0x3D48970: self.account_read, 0x3D48700: self.storage_read, 0x4EF8600: self.slot_insert}
         self.m.slots = {MEMCPY: self.memcpy, 0x635DE30: self.dealloc, DROP_FN: self.drop,
                         0x4EFCFC0: self.reserve_accounts, 0x5BE4AC0: self.reserve_storage, 0x1680C10: self.panic}
+        for loader in (0x4E33680, 0x433BCF0):
+            self.m.slots[loader] = lambda m, loader=loader: self.loader(m, loader)
         for va in FORBIDDEN:
             self.m.calls[va] = self.forbidden
             self.m.slots[va] = self.forbidden
@@ -341,6 +347,7 @@ class Env:
         self.memory.statics[0x64FDFC8] = 0               # initialised state dword
         self.log, self.drops = [], []
         self.reads = None
+        self.expect = None
 
     def finish(self):
         self.used = self.arena.top - X.HEAP_BASE
@@ -437,6 +444,27 @@ class Env:
         for raw in rows:
             t.insert(raw)
         self.log.append(("reserve", size))
+
+    def loader(self, m, entry):
+        """Storage loader behind a SLOAD handler: checks the argument block
+        {account, journal +0x288, warm map +0x2e0, database +0x398, txid,
+        address} and the key, returns the scripted byte in dl and the slot
+        pointer in rax (an unmapped pointer when skipped)."""
+        e = self.expect
+        require(e is not None and e["loader"] == entry, "loader %#x called once, by its handler" % entry)
+        self.expect = None
+        block, key_at, rdx = m.regs[X.RDI], m.regs[X.RSI], m.regs[X.RDX]
+        r = self.memory.read
+        got = (r(block, 8), r(block + 8, 8), r(block + 0x10, 8), r(block + 0x18, 8), r(block + 0x20, 4),
+               self.memory.bytes_at(block + 0x24, 20))
+        require(got == e["block"], "loader argument block")
+        require(rdx >> 8 == 0, "skip flag is a zero-extended byte")
+        require(self.memory.bytes_at(key_at, 32) == e["key"], "loader key is the stack top")
+        dl = e["script"](rdx)
+        self.log.append(("L", rdx, dl))
+        m.regs[X.RAX] = 0x10 if dl == 2 else e["slot"]
+        m.regs[X.RDX] = (CLOBBER & ~0xFF) | dl
+        m.keep_rdx = True
 
     def reserve_accounts(self, m):
         self.reserve(m, 0xA0, 20, hash_address)
@@ -892,6 +920,217 @@ def run_undo(env, pools, count, dense=False, first=0, outcomes=None):
 
 
 # ----------------------------------------------------------------------------
+# SLOAD handlers (opcode slot 0x54)
+
+# handler, FDE end, loader, loader GOT slot, opcode table
+SLOAD = {"A": (0x2993FF0, 0x2994402, 0x4E33680, 0x64E6D90, 0x6441210),
+         "B": (0x2993BD0, 0x2993FE2, 0x433BCF0, 0x64E6D98, 0x6441F00)}
+# RIP-relative sites of the twins: offset, length, displacement offset, A target, B target
+SLOAD_RIP = ((0x093, 7, 3, 0x64DFA78, 0x64DFA78), (0x1C0, 7, 3, 0x64DFA78, 0x64DFA78),
+             (0x30E, 6, 2, 0x64E6D90, 0x64E6D98), (0x374, 6, 2, 0x64E6D90, 0x64E6D98))
+CLOBBER = 0xC1C1C1C1C1C1C1C1
+ROW_ADDRESS = b"\x5a" * 20                                              # tests/journaled.rs ADDRESS
+ROW_KEY = word_bytes(0x1111 | 0x2222 << 64 | 0x3333 << 128 | 0x4444 << 192)  # tests/journaled.rs KEY
+
+
+def sload_facts(image):
+    """FDE extents, opcode-table slots, loader slots and twin equality of the SLOAD handlers."""
+    rel = image.relative()
+    blobs = {}
+    for which, (start, end, loader, slot, table) in SLOAD.items():
+        require(image.exact_fde(start) == (start, end), "SLOAD %s FDE %#x..%#x" % (which, start, end))
+        require(rel.get(table + 0x54 * 8) == start, "table %#x opcode 0x54 -> %#x" % (table, start))
+        require(rel.get(slot) == loader, "loader slot %#x -> %#x" % (slot, loader))
+        blobs[which] = image.blob[image.offset(start):image.offset(end)]
+    require(len(blobs["A"]) == len(blobs["B"]) == 0x412, "twins of 1,042 bytes")
+    allowed = set()
+    for at, size, disp, target_a, target_b in SLOAD_RIP:
+        for which, target in (("A", target_a), ("B", target_b)):
+            d = struct.unpack_from("<i", blobs[which], at + disp)[0]
+            require(SLOAD[which][0] + at + size + d == target, "RIP target %s+%#x" % (which, at))
+        allowed.update(range(at + disp, at + disp + 4))
+    diff = {i for i in range(0x412) if blobs["A"][i] != blobs["B"][i]}
+    require(diff and diff <= allowed, "twins differ only in the four RIP displacements")
+    return len(diff)
+
+
+def put_frame(env, a, address, spec, gas, stack_words):
+    """Interpreter fields read by the handler: stack +0x28/+0x30, address +0x78, gas +0x188, spec +0x1a9."""
+    frame = a.alloc(0x1B0)
+    stack = a.alloc(32 * len(stack_words) + 32)
+    for j, raw in enumerate(stack_words):
+        env.memory.put_bytes(stack + 32 * j, raw)
+    env.memory.write(frame + 0x28, 8, stack)
+    env.memory.write(frame + 0x30, 8, len(stack_words))
+    env.memory.put_bytes(frame + 0x78, address)
+    env.memory.write(frame + 0x188, 8, gas)
+    env.memory.write(frame + 0x1A9, 1, spec)
+    return frame, stack
+
+
+def put_host(env, a, gate, txid, members, shape, rng):
+    """Host fields: parameters +0x250 (cold price +0xc8), account map +0x338 (seed +0x358), txid +0x390."""
+    host, params = a.alloc(0x3A0), a.alloc(0x160)
+    env.memory.write(host + 0x250, 8, params)
+    env.memory.write(params + 0xC8, 8, gate)
+    env.memory.write(host + 0x390, 4, txid)
+    env.memory.write(host + 0x358, 8, S_ACCOUNTS)
+    table = Table(env.memory, host + 0x338, 0xA8, 20, hash_address, S_ACCOUNTS)
+    if not members and shape == "singleton":
+        table.empty_singleton()
+    else:
+        table.allocate(a, 32 if shape == "dense" else buckets_for(len(members) + (0 if shape == "tight" else 2)))
+    for member in members:
+        put_evm_account(env, table, member, rng.getrandbits(8), [], "singleton")
+    if shape == "tombstone":
+        table.tombstone(rng)
+    accounts = {raw[:20]: at + 0x18 for at, raw in table.entries()}
+    return host, accounts
+
+
+def run_handler(env, which, frame, stack, depth, host, account, txid, address, key, slot, script):
+    """Run one handler; returns (status, gas after, top after, loader call or None)."""
+    start, _, loader, _, _ = SLOAD[which]
+    env.expect = {"loader": loader, "block": (account, host + 0x288, host + 0x2E0, host + 0x398, txid, address),
+                  "key": key, "slot": slot, "script": script}
+    a = env.arena
+    snapshot = env.memory.bytes_at(X.HEAP_BASE, a.top - X.HEAP_BASE)
+    start_log = len(env.log)
+    status = env.m.run(start, {X.RDI: frame, X.RSI: host}) & 0xFF
+    after = env.memory.bytes_at(X.HEAP_BASE, a.top - X.HEAP_BASE)
+    top_at = stack + 32 * (depth - 1)
+    allowed = [(frame + 0x188, 8)] + ([(top_at, 32)] if depth else [])
+
+    def masked(raw):
+        out = bytearray(raw)
+        for at, size in allowed:
+            out[at - X.HEAP_BASE:at - X.HEAP_BASE + size] = bytes(size)
+        return out
+    require(masked(snapshot) == masked(after), "handler wrote outside the gas word and the stack top")
+    calls = [e for e in env.log[start_log:] if e[0] == "L"]
+    require(len(calls) <= 1 and (env.expect is None) == bool(calls), "at most one loader call")
+    env.expect = None
+    top = env.memory.bytes_at(top_at, 32) if depth else None
+    return status, env.memory.read(frame + 0x188, 8), top, calls[0] if calls else None
+
+
+def run_sload(env, pools, count):
+    rng = random.Random(0x2993FF0)
+    lines, stats = [], {}
+    keys = pools["keys"][:BASE_KEYS]
+    base = pools["addresses"][:BASE_ADDRESSES]
+    every = base + pools["addresses"][BASE_ADDRESSES:]
+    for case in range(count):
+        env.reset()
+        a = env.arena
+        which = "AB"[case % 2]
+        shape = "dense" if rng.random() < 0.04 else rng.choice(("singleton", "roomy", "roomy", "tight", "tombstone"))
+        if shape == "dense":
+            address, members = adversarial(rng, every, 28 - rng.choice((0, 1, 2)), rng.random() < 0.7,
+                                           hash_address, S_ACCOUNTS)
+        else:
+            members = rng.sample(base, rng.choice((0, 1, 1, 2, 3, 5)))
+            address = rng.choice(members) if members and rng.random() < 0.75 else rng.choice(base)
+        gate = rng.choice((0, 1, 100, 2000, 2100, M64, rng.getrandbits(64), rng.getrandbits(12)))
+        gas = rng.choice((gate, gate, (gate - 1) & M64, (gate + 1) & M64, 0, M64, rng.getrandbits(64),
+                          rng.getrandbits(16)))
+        spec = rng.choice((0, 1, 5, 6, 6, 7, 7, 8, 11, 0x80, 0xFF))
+        depth = rng.choice((0, 1, 1, 1, 2, 3, 17))
+        key = rng.choice(keys)
+        stack_words = [word_bytes(rng.choice(pools["words"])) for _ in range(max(depth - 1, 0))] + ([key] if depth else [])
+        txid = rng.choice((0, 1, 0x80000000, 0xFFFFFFFF, rng.getrandbits(32)))
+        frame, stack = put_frame(env, a, address, spec, gas, stack_words)
+        host, accounts = put_host(env, a, gate, txid, members, shape, rng)
+        value, original = rng.choice(pools["words"]), rng.choice(pools["words"])
+        slot = a.alloc(0x48)
+        env.memory.put_bytes(slot, word_bytes(original) + word_bytes(value) + b"\xa5" * 8)
+        consistent = rng.random() < 0.85
+        picks = rng.choice((0, 2)), rng.choice((0, 1)), rng.choice((0, 1, 2))
+
+        def script(skip, picks=picks, consistent=consistent):
+            return (picks[0] if skip else picks[1]) if consistent else picks[2]
+
+        status, gas_after, top, call = run_handler(env, which, frame, stack, depth, host, accounts.get(address),
+                                                   txid, address, key, slot, script)
+        call_text = "-" if call is None else "%d:%d:%d" % (call[1], call[2], word_index(pools, value))
+        if top is None:
+            top_text = "-"
+        elif top == key:
+            top_text = "k%d" % index_of(pools["keys"], top)
+        elif int.from_bytes(top, "little") in pools["words"]:
+            top_text = "w%d" % word_index(pools, int.from_bytes(top, "little"))
+        else:
+            top_text = "x%064x" % int.from_bytes(top, "little")
+        member_text = ",".join(str(index_of(pools["addresses"], x)) for x in members) or "-"
+        lines.append("%d %s %d %d %d %d %d %s %d %s %s | %02x %d %s" % (
+            case, which, spec, gas, gate, txid, index_of(pools["addresses"], address), member_text, depth,
+            "%d" % index_of(pools["keys"], key) if depth else "-", call_text, status, gas_after, top_text))
+        label = "%s %02x %s" % ("spec>6" if spec > 6 else "spec<=6", status,
+                                "-" if call is None else "skip%d dl%d" % (call[1], call[2]))
+        stats[label] = stats.get(label, 0) + 1
+        env.finish()
+    return lines, stats
+
+
+def family_a_loads():
+    """Family-A load rows retained in RE-011-storage-warm-cold-115, as projected in
+    tests/journaled-family-a.txt: (case, txid, skip, dl, present after the load)."""
+    rows = []
+    for line in (TESTS / "journaled-family-a.txt").read_text().splitlines():
+        if not line.startswith("L "):
+            continue
+        x, e, words = line.split(" | ")
+        x, e = x.split(), e.split()
+        table = [int(w, 16) for w in words.split(",")] if words else []
+        present = None if e[1] == "-" else table[int(e[1].split(":")[1])]
+        rows.append((int(x[1]), int(x[2]), x[3] == "1", int(e[0]), present))
+    require(len(rows) == 1700, "1,700 family-A load rows")
+    return rows
+
+
+def run_sload_rows(env, pools, count):
+    """Handler A over the retained family-A load rows (all 1,700 by default):
+    the loader stub returns the row's byte and slot, and must receive the
+    row's skip flag."""
+    rng = random.Random(0x4E33680)
+    lines, stats = [], {}
+    for case, txid, skip, dl, present in family_a_loads()[:count]:
+        require(dl in (0, 1) or (dl == 2 and skip), "row loader byte consistent with its skip flag")
+        env.reset()
+        a = env.arena
+        if skip or rng.random() < 0.5:
+            spec = rng.choice((7, 8, 11, 0xFF))
+            gate = rng.choice((1, 100, 2000, 2100, M64))
+            gas = rng.randrange(gate) if skip else min(gate + rng.choice((0, 1, rng.getrandbits(20))), M64)
+        else:
+            spec = rng.choice((0, 1, 5, 6))
+            gate = rng.choice((0, 100, 2100, M64))
+            gas = rng.choice((0, gate, rng.getrandbits(64)))
+        depth = rng.choice((1, 1, 2, 5))
+        stack_words = [word_bytes(rng.choice(pools["words"])) for _ in range(depth - 1)] + [ROW_KEY]
+        frame, stack = put_frame(env, a, ROW_ADDRESS, spec, gas, stack_words)
+        members = [ROW_ADDRESS] + rng.sample(pools["addresses"][:BASE_ADDRESSES], rng.choice((0, 1, 3)))
+        host, accounts = put_host(env, a, gate, txid, members, rng.choice(("roomy", "tight", "tombstone")), rng)
+        slot = a.alloc(0x48)
+        original = rng.choice(pools["words"])
+        env.memory.put_bytes(slot, word_bytes(original) + word_bytes(present or 0) + b"\xa5" * 8)
+
+        def script(flag, skip=skip, dl=dl):
+            require(flag == skip, "handler skip flag equals the row's")
+            return dl
+
+        status, gas_after, top, call = run_handler(env, "A", frame, stack, depth, host, accounts[ROW_ADDRESS],
+                                                   txid, ROW_ADDRESS, ROW_KEY, slot, script)
+        require(call is not None, "row account present: loader called")
+        lines.append("%d %d %d %d %d | %02x %d %064x" % (case, spec, gas, gate, depth, status, gas_after,
+                                                        int.from_bytes(top, "little")))
+        label = "%02x dl%d" % (status, dl)
+        stats[label] = stats.get(label, 0) + 1
+        env.finish()
+    return lines, stats
+
+
+# ----------------------------------------------------------------------------
 
 
 def header(pools, title):
@@ -906,7 +1145,8 @@ def header(pools, title):
     return out
 
 
-COUNTS = {"cache": 1500, "undo": 1500, "dense": 80}
+COUNTS = {"cache": 1500, "undo": 1500, "dense": 80, "sload": 3000, "rows": 1700}
+FILES = ("emulated-reads.txt", "emulated-cache.txt", "emulated-undo.txt", "emulated-sload.txt", "emulated-sload-rows.txt")
 
 
 def build(patches=None, counts=COUNTS, image=None):
@@ -921,13 +1161,25 @@ def build(patches=None, counts=COUNTS, image=None):
     undo, undo_stats = run_undo(env, p, counts["undo"])
     more, _ = run_undo(env, p, counts["dense"], True, counts["undo"], undo_stats)
     undo += more
+    twin_bytes = sload_facts(env.image)
+    sload, sload_stats = run_sload(env, p, counts["sload"])
+    rows, row_stats = run_sload_rows(env, p, counts["rows"])
     files = {
         "emulated-reads.txt": header(p, "0x43c89a0 / 0x43c8f80 folding reads: fn address key account storage | result reads drops") + reads,
         "emulated-cache.txt": header(p, "0x5441fe0 cache database: init/call/final records per case") + cache,
         "emulated-undo.txt": header(p, "0x5be3400 undo arms 2/8/9: case n flag tag address key had | init | outcome | final") + undo,
+        "emulated-sload.txt": header(p, "SLOAD 0x2993ff0 (A) / 0x2993bd0 (B): case table spec gas gate txid address "
+                                        "accounts depth key skip:dl:value | status gas top") + sload,
+        "emulated-sload-rows.txt": ["# SLOAD 0x2993ff0 over the 1,700 family-A load rows of tests/journaled-family-a.txt",
+                                    "# generated by research/work-items/RE-011-node115-sstore-journaled-db/emulate.py from node #115",
+                                    "# %s; executed #115 code, loader stubbed with each row's result" % X.SHA256,
+                                    "# case spec gas gate depth | status gas top"] + rows,
     }
+    require(tuple(files) == FILES, "vector file set")
     texts = {name: "\n".join(lines) + "\n" for name, lines in files.items()}
     return texts, {"cache_paths": cache_stats, "undo_outcomes": {"%d %s" % k: v for k, v in sorted(undo_stats.items())},
+                   "sload_outcomes": dict(sorted(sload_stats.items())), "sload_row_outcomes": dict(sorted(row_stats.items())),
+                   "sload_twin_differing_bytes": twin_bytes,
                    "steps": env.m.steps, "executed": len(env.m.seen), "coverage": coverage(env)}
 
 
@@ -957,7 +1209,17 @@ CONTROLS = [
     ("precompile exemption compares 0x..02 (0x5be35a7)", 0x5BE35A7, "483500000003", "483500000002"),
     ("tag 9 undo leaves the slot warm (0x5be3585)", 0x5BE3588, "01", "00"),
     ("tag 8 undo writes the original (0x5be3972)", 0x5BE3972, "f30f7f4830", "f30f7f4810"),
+    ("SLOAD A modern from spec 6 (0x2994025)", 0x2994025, "80bfa901000006", "80bfa901000005"),
+    ("SLOAD A skip when gas <= price (0x29942ac setb -> setbe)", 0x29942AC, "0f92c2", "0f96c2"),
+    ("SLOAD A cold test bit 1 (0x2994389)", 0x2994389, "f6c201", "f6c202"),
+    ("SLOAD A old failure status 0x37 (0x299436f)", 0x299436F, "b036", "b037"),
+    ("SLOAD A pushes original high half (0x29943b7)", 0x29943B7, "0f104030", "0f104010"),
+    ("SLOAD B empty-stack status 0x2d (0x2993fdf)", 0x2993FDF, "b02c", "b02d"),
+    ("SLOAD B skip flag never set (0x2993e8c setb -> seto)", 0x2993E8C, "0f92c2", "0f90c2"),
 ]
+
+
+CONTROL_COUNTS = {"cache": 300, "undo": 300, "dense": 10, "sload": 600, "rows": 300}
 
 
 def patched(image, label, va, old, new):
@@ -995,7 +1257,7 @@ def main():
     if args.check:
         for name, text in texts.items():
             require((TESTS / name).read_text() == text, name + " equals the regenerated emulation")
-        for label, changed in run_controls({"cache": 300, "undo": 300, "dense": 10}):
+        for label, changed in run_controls(CONTROL_COUNTS):
             print("control rejected:", label, "->", ", ".join(changed))
         stats["controls_rejected"] = len(CONTROLS)
     else:

@@ -247,11 +247,12 @@ def check_emulation():
         texts, stats = emulate.build()
         for name, text in texts.items():
             require((CRATE / "tests" / name).read_text() == text, f"{name} equals the regenerated emulation")
-        controls = emulate.run_controls({"cache": 300, "undo": 300, "dense": 10})
+        controls = emulate.run_controls(emulate.CONTROL_COUNTS)
     except emulate.Fail as error:
         raise ValueError(f"emulation: {error}") from error
     summary = {name: {"lines": text.count("\n"), "sha256": hashlib.sha256(text.encode()).hexdigest()} for name, text in texts.items()}
     summary["executed_instructions"], summary["steps"] = stats["executed"], stats["steps"]
+    summary["sload_twin_differing_bytes"] = stats["sload_twin_differing_bytes"]
     return summary, len(controls)
 
 
