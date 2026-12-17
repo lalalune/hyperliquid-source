@@ -102,36 +102,36 @@ show the current measurements and the registry’s recorded gate decisions.
 <!-- BEGIN SWARM TRACKER -->
 ## Live completion tracker
 
-Updated hourly from `research/progress.json` and `research/catalogue/byte-coverage.json` at 2026-12-17 04:51 UTC on [`2cabc59643`](https://github.com/lalalune/hyperliquid-source/commit/2cabc5964393d1e299e2cc93061fa642f80997bf). History: [tracker packet](research/work-items/RE-001-node115-swarm-progress-tracker/history.tsv).
+Updated hourly from `research/progress.json` and `research/catalogue/byte-coverage.json` at 2026-12-17 05:15 UTC on [`5b33415148`](https://github.com/lalalune/hyperliquid-source/commit/5b33415148ca7ace8966a8210e4de875dcdbfe0b). History: [tracker packet](research/work-items/RE-001-node115-swarm-progress-tracker/history.tsv).
 
 - **Acceptance gates: 69/92 (75.00%).** The open gate of every component is `identity`. 0/23 components are complete.
-- **Byte identity of #115 `.text`: 30,244,681/83,719,936 bytes raw-equal (36.126%)**, +256,389 bytes since the previous update. Compared bytes: 30,719,103 (36.693%).
-- Unwind starts with a comparison window: 79,687/135,313 (58.89%). Commits on `main` in the last hour: 698.
+- **Byte identity of #115 `.text`: 30,901,167/83,719,936 bytes raw-equal (36.910%)**, +656,486 bytes since the previous update. Compared bytes: 31,443,237 (37.558%).
+- Unwind starts with a comparison window: 81,141/135,313 (59.97%). Commits on `main` in the last hour: 522.
 
 Byte figures include open-source dependency windows; see the generated tables below for the first-party split. A raw-equal percentage over registered windows is not a full-component denominator.
 
 | Component | Gates | Gate % | Compared bytes | Raw-equal bytes | Raw-equal % | Raw-equal windows |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| foundation | 3/4 | 75% | 587,993 | 556,430 | 94.63% | 160/839 |
-| serialization | 3/4 | 75% | 16,616 | 16,265 | 97.89% | 51/73 |
+| foundation | 3/4 | 75% | 597,917 | 564,973 | 94.49% | 164/910 |
+| serialization | 3/4 | 75% | 16,616 | 16,380 | 98.58% | 64/73 |
 | storage | 3/4 | 75% | 31,645 | 28,989 | 91.61% | 3/81 |
-| transport | 3/4 | 75% | 23,860 | 21,462 | 89.95% | 31/87 |
+| transport | 3/4 | 75% | 24,879 | 22,382 | 89.96% | 32/89 |
 | consensus | 3/4 | 75% | 111,955 | 107,275 | 95.82% | 116/302 |
 | node-runtime | 3/4 | 75% | 26,255 | 22,911 | 87.26% | 8/123 |
-| abci | 3/4 | 75% | 38,845 | 34,595 | 89.06% | 64/151 |
-| action-wire | 3/4 | 75% | 294,570 | 281,898 | 95.70% | 391/682 |
-| action-dispatch | 3/4 | 75% | 188,453 | 181,565 | 96.34% | 15/211 |
-| exchange | 3/4 | 75% | 56,885 | 52,068 | 91.53% | 127/289 |
-| orderbook | 3/4 | 75% | 112,472 | 105,715 | 93.99% | 165/424 |
-| risk | 3/4 | 75% | 116,091 | 112,754 | 97.13% | 252/523 |
-| assets | 3/4 | 75% | 54,034 | 48,995 | 90.67% | 3/250 |
-| fees | 3/4 | 75% | 39,544 | 35,994 | 91.02% | 73/158 |
-| vaults | 3/4 | 75% | 27,806 | 27,334 | 98.30% | 115/129 |
+| abci | 3/4 | 75% | 39,488 | 35,150 | 89.01% | 64/154 |
+| action-wire | 3/4 | 75% | 295,205 | 282,474 | 95.69% | 391/684 |
+| action-dispatch | 3/4 | 75% | 188,982 | 182,070 | 96.34% | 15/212 |
+| exchange | 3/4 | 75% | 57,396 | 52,549 | 91.56% | 127/290 |
+| orderbook | 3/4 | 75% | 120,065 | 112,706 | 93.87% | 165/436 |
+| risk | 3/4 | 75% | 117,071 | 113,658 | 97.08% | 252/527 |
+| assets | 3/4 | 75% | 57,516 | 52,129 | 90.63% | 3/263 |
+| fees | 3/4 | 75% | 40,714 | 37,112 | 91.15% | 73/160 |
+| vaults | 3/4 | 75% | 27,806 | 27,358 | 98.39% | 115/129 |
 | bridge | 3/4 | 75% | 50,224 | 48,875 | 97.31% | 123/144 |
 | evm | 3/4 | 75% | 58,507 | 56,102 | 95.89% | 144/189 |
 | staking | 3/4 | 75% | 127,759 | 126,404 | 98.94% | 370/425 |
-| dex-registry | 3/4 | 75% | 136,316 | 127,183 | 93.30% | 0/313 |
-| l1-shared | 3/4 | 75% | 16,471 | 14,599 | 88.63% | 2/87 |
+| dex-registry | 3/4 | 75% | 136,723 | 127,550 | 93.29% | 0/314 |
+| l1-shared | 3/4 | 75% | 17,648 | 15,654 | 88.70% | 2/90 |
 | info-api | 3/4 | 75% | 55,031 | 53,823 | 97.80% | 56/174 |
 | evm-rpc | 3/4 | 75% | 14,404 | 13,146 | 91.27% | 2/24 |
 | constants | 3/4 | 75% | 34,068 | 33,479 | 98.27% | 24/54 |
