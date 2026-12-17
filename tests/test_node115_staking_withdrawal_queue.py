@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -62,6 +63,37 @@ class TestNode115StakingWithdrawalQueue(unittest.TestCase):
 
     def test_no_pycache_in_packet_dir(self) -> None:
         self.assertFalse((PACKET_DIR / "__pycache__").exists())
+
+
+
+class Node115StakingWithdrawalQueueExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-008-node115-staking-withdrawal-queue', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _D(dict):
+            pass
+        class _S(str):
+            pass
+        tool._exact_tables()
+        with self.assertRaisesRegex(ValueError, 'must be an exact Path'):
+            tool.ElfImage('x')
+        with self.assertRaisesRegex(ValueError, 'must be an exact dict'):
+            tool._find_insn(_D({'name': 'w', 'insns': [{'va': '0x1'}]}), '0x1')
+        with self.assertRaisesRegex(ValueError, 'must be exact text'):
+            tool._find_insn({'name': 'w', 'insns': [{'va': '0x1'}]}, _S('0x1'))
+        with self.assertRaisesRegex(ValueError, 'must be an exact dict'):
+            tool.check_facts(_D())
+        with self.assertRaisesRegex(ValueError, 'must be an exact object'):
+            tool.disasm_window(1, True, 2)
+        with self.assertRaisesRegex(ValueError, 'must be an exact bool'):
+            tool.verify_all(1)
+        self.assertEqual(tool._find_insn({'name': 'w', 'insns': [{'va': '0x1'}]}, '0x1'), {'va': '0x1'})
+
 
 
 if __name__ == "__main__":
