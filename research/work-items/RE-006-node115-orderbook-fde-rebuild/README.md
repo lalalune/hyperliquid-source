@@ -263,7 +263,7 @@ by its `_t<address>` suffix.
 
 ## Results and limitations
 
-- 22 / 22 registered windows are relocation-qualified; 4 unmatched attempts are recorded in
+- 22 / 22 registered windows are relocation-qualified; 5 unmatched attempts are recorded in
   `windows.json` for this revision (below).
 - `0x22eea60` / `0x22eef90` (`topord`). Observed: both FDEs pick the side map at `book + 0xa8 + 0x20 * (side ^ 1)`,
   take its first entry (ring path inline, tree path through `0x2389af0`), unwrap the level head
@@ -355,6 +355,35 @@ by its `_t<address>` suffix.
   register allocation and the stack frame. The model keeps the return value in a stack slot
   zeroed at entry, and it splits the in-loop multiply-overflow test into two branches where
   the target keeps `seto/seta/or`. No window is claimed; tried spellings are in `offline.log`.
+- Unmatched, localized only: `0x2c6ad70` (1589 B, `l1/src/books.rs:14:16`; the same shape on
+  ExL is `0x55f77c0` and on ExM with other callees `0x55f8530`, offsets shifted by 0xb70 on ExL;
+  both not built here). Observed: arguments (result slot, exchange, mode byte, kind byte, a
+  four-reference record user/asset/selector/flag). Unless the mode byte is set or the kind is
+  one of {0, 2, 3, 4, 12, 14}, a start `Instant` is taken; otherwise the GOT helper
+  `0x1562120` (thread-RNG buffer, argument 50) decides. The asset goes through the GOT resolver
+  `0x46aac00` (arguments: asset, exchange +0x7c0, exchange +0x90; `Result` of 0x70 B with the Ok
+  niche 0x1a2, Ok payload dword tag 1 = spot / 0 = perp, word index). A clock read follows. Spot:
+  a byte at +0x42ac set gives error 0x108; else `spot_books[i]` (0x120-B entries, bounds check).
+  Perp: book from `0x276e000(i, exchange)`. Per book: the selector (tag byte, 16 cloid bytes at
+  +1, oid at +8) gives the oid directly or through two out-of-line maps at book +0x38
+  (`0x4716950`, key = 20 user bytes) and entry +0x38 (`0x4716730`, key = cloid); when the flag is
+  set a per-book check (`0x23e5e40` perp / `0x23e58f0` spot, byte result, 2 = Ok) runs; a miss or a
+  failed check gives error 0xc9 (code byte, asset dword); then the per-book cancel (`0x2c31910`
+  perp / `0x2c31ae0` spot, reason 2). The observer `Option<Box<dyn _>>` at +0x4278 gets (user,
+  failed, clock) through vtable slot +0x38; on success the word at +0xb58 is incremented
+  (saturating). The start `Instant` is then subtracted from a new clock read (`0x5c84210`)
+  and the duration is discarded. The `act` module builds 1589 B with 17 non-relocation differing
+  bytes, one instruction placed differently (`census.py --diff 0x2c6ad70`: 2 changed lines). The
+  target loads the observer vtable before computing the `failed` byte (`xor/cmp/setne`), the
+  build computes the byte first. Devices (not recovered source, see the module comments): a
+  three-variant mode enum (gives `test dl,dl`), a second user of the `L1Err` drop glue (keeps
+  `drop_in_place::<L1Err>` out of line so the cleanup pads test the tag as in the target), and a
+  `static mut` with an unreferenced pub writer that makes the perp cancel callee read-only only
+  after the ThinLTO link (the target passes the caller key to `0x2c31910` without a copy, yet
+  reloads the result tag in the shared 0xc9 error block, which needs the copy to outlive
+  post-link GVN). Shared changes: `ExM`/`ExL` gain fields at +0x7c0, +0xb58, +0x4278, +0x42ac
+  (ExM offsets), `Book` has its user map at +0x38, and `L1Err` gains 0xc9 and 0x108. All 22
+  windows rebuild unchanged. No window is claimed; tried spellings are in `offline.log`.
 - Source text that reproduces a body is not unique. The codegen-unit placement, enum
   representations and helper shapes are devices chosen to match and are not recovered source.
 - Not measured: data, vtables, unwind tables, callee identity behind relocation fields.
