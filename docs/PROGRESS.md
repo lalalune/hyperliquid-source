@@ -12,7 +12,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 17,341 | 88 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 38,025 | 88 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 32,290 | 103 |
-| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 115,876 | 309 |
+| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 116,007 | 311 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 28,549 | 127 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 320,952 | 1,099 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 683,765 | 1,449 |
@@ -21,7 +21,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 126,794 | 457 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 122,505 | 555 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 69,617 | 291 |
-| [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 41,532 | 161 |
+| [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 42,446 | 162 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 42,733 | 149 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 53,426 | 150 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 58,507 | 189 |
@@ -74,9 +74,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 32,981,635/83,719,936 bytes (39.39520%). Raw-equal positions: 32,404,195/83,719,936 (38.70547%). Whole ELF reproduced: no.
+Compared .text: 32,982,680/83,719,936 bytes (39.39645%). Raw-equal positions: 32,405,128/83,719,936 (38.70658%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 84,819 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 84,822 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -4587,6 +4587,7 @@ Of 135,313 node #115 unwind-index entries, 84,819 start at the address of a comp
 | [Mutable per-token reward claim writer](../research/work-items/RE-004-node115-reward-writer/records.json) | `0x3c17fc0..0x3c18252` | Rust 1.95.0 first-party fee ledger traversal | 621/658 (94.38%) |
 | [Incremental staking discount between two addresses](../research/work-items/RE-004-node115-stake-delta/records.json) | `0x3c154d0..0x3c15802` | Rust 1.95.0 first-party fee ledger traversal | 769/818 (94.01%) |
 | [alloc (rustc-1.95.0-sysroot) VecDeque::iter over 56-byte fee ledger rows](../research/work-items/RE-004-node115-stake-delta/records.json) | `0x4561f70..0x4561fd6` | Rust 1.95.0 alloc monomorphization | 102/102 (100.00%) |
+| [Open-order cap with compact volume fold](../research/work-items/RE-004-node115-open-order-cap/records.json) | `0x2a82220..0x2a825b2` | Rust 1.95.0 first-party open-order cap | 808/914 (88.40%) |
 | [base VecDeque bounded ring offset search (0x45514d0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x45514d0..0x4551523` | first-party clean-room rebuild | 83/83 (100.00%) |
 | [base VecDeque 80-byte two-span iterator (0x152e360)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x152e360..0x152e3d2` | first-party clean-room rebuild | 114/114 (100.00%) |
 | [base <&CodeLocation as Debug>::fmt (0x1500880)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x1500880..0x150095d` | first-party clean-room rebuild | 189/221 (85.52%) |
@@ -84918,5 +84919,7 @@ Of 135,313 node #115 unwind-index entries, 84,819 start at the address of a comp
 | [withdraw::pending (second log sink) (RE-004 i3908-b7 reconstruction; lead l1/src/spot_meta.rs)](../research/work-items/RE-004-i3908-b7-withdraw-and-burn/README.md) | `0x537d340..0x537d5df` | first-party clean-room rebuild | 599/671 (89.27%) |
 | [withdraw::withdraw (second log sink) (RE-004 i3908-b7 reconstruction; lead l1/src/spot_meta.rs)](../research/work-items/RE-004-i3908-b7-withdraw-and-burn/README.md) | `0x5479b60..0x5479de5` | first-party clean-room rebuild | 576/645 (89.30%) |
 | [withdraw::withdraw (second instance) (RE-004 i3908-b7 reconstruction; lead l1/src/spot_meta.rs)](../research/work-items/RE-004-i3908-b7-withdraw-and-burn/README.md) | `0x5479df0..0x547a075` | first-party clean-room rebuild | 577/645 (89.46%) |
+| [consensus drop_in_place of an async future (0x5a49e90): String in unresumed state, tokio JoinHandle awaited in state 3 (called from server.rs/rpc.rs poll 0x5a79730)](../research/work-items/RE-008-node115-consensus-joinhandle-future-drops-bytes/records.json) | `0x5a49e90..0x5a49ece` | first-party clean-room rebuild | 59/62 (95.16%) |
+| [consensus drop_in_place of an outer async future (0x5a42c50) awaiting the 0x5a49e90-shaped future at +0x10 (called from server.rs/rpc.rs poll 0x5a79730)](../research/work-items/RE-008-node115-consensus-joinhandle-future-drops-bytes/records.json) | `0x5a42c50..0x5a42c95` | first-party clean-room rebuild | 66/69 (95.65%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.

@@ -10,3 +10,11 @@ $ git clone --depth 1; python3 -B closure.py  [shallow clone]
 closure.py: OK 1589 targets, 992 sole-component
 $ python3 -B -m pytest -q tests/test_direct_call_closure_115.py  [shallow clone]
 4 passed in 3.89s
+$ python3 -B paths.py  [full clone, e0d16d8f0]
+paths.py: OK {'first-party-path': 69, 'fork-path': 8, 'no-location-path': 529, 'std-path-only': 119, 'vendored-path': 267}
+$ python3 -B -m pytest -q tests/test_direct_call_closure_115.py
+5 passed in 6.13s
+$ git clone --depth 1; python3 -B paths.py  [shallow clone]
+paths.py: OK {'first-party-path': 69, 'fork-path': 8, 'no-location-path': 529, 'std-path-only': 119, 'vendored-path': 267}
+$ python3 -B -m pytest -q tests/test_direct_call_closure_115.py  [shallow clone]
+5 passed in 6.16s

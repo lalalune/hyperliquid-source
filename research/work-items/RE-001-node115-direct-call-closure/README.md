@@ -45,6 +45,42 @@ Cross-check: for 0x21f7ff0, `objdump -d` over 0x1fd0000-0x5a00000 finds one call
 
 A target reached from several components counts in the middle columns of each of them. `targets.json` lists every target with its caller-owner counts.
 
+## Source-path classes of the targets (`paths.py`)
+
+Each target is labelled by the panic `Location` file strings it references through `.data.rel.ro` slots with RELATIVE relocations. The label takes the first class present in this order: first-party (relative paths such as `l1/src`, `base/src`), vendored (`code_Mainnet/z_vendor/`, `.cargo`), fork (`z_forks/`), std (`/rustc/`).
+
+| Callers | first-party-path | vendored-path | fork-path | std-path-only | no-location-path |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| all targets | 134 | 404 | 10 | 171 | 870 |
+| all sole-component targets | 69 | 267 | 8 | 119 | 529 |
+| abci | 1 | 4 | 0 | 2 | 9 |
+| action-dispatch | 23 | 1 | 0 | 8 | 83 |
+| action-wire | 6 | 13 | 0 | 0 | 200 |
+| assets | 2 | 25 | 0 | 0 | 5 |
+| bridge | 2 | 5 | 0 | 0 | 18 |
+| consensus | 2 | 1 | 3 | 4 | 5 |
+| dex-registry | 1 | 24 | 0 | 0 | 34 |
+| evm | 0 | 10 | 0 | 0 | 2 |
+| evm-rpc | 5 | 0 | 0 | 1 | 7 |
+| exchange | 3 | 44 | 0 | 2 | 0 |
+| fees | 0 | 5 | 0 | 0 | 0 |
+| foundation | 14 | 27 | 1 | 93 | 102 |
+| info-api | 5 | 4 | 0 | 2 | 19 |
+| l1-shared | 0 | 4 | 0 | 0 | 5 |
+| node-runtime | 1 | 17 | 2 | 2 | 7 |
+| orderbook | 3 | 35 | 0 | 4 | 14 |
+| risk | 1 | 23 | 0 | 0 | 1 |
+| staking | 0 | 15 | 0 | 0 | 3 |
+| storage | 0 | 1 | 0 | 1 | 8 |
+| transport | 0 | 0 | 2 | 0 | 4 |
+| vaults | 0 | 9 | 0 | 0 | 3 |
+| (several components or uncompared callers) | 65 | 137 | 2 | 52 | 341 |
+
+- Of the 992 sole-component targets, only 69 reference a first-party source path. 267 reference vendored paths, 203 of them `z_vendor/serde_json` and 51 `z_vendor/rmp-serde` (`paths.json` lists every path). 529 reference no Location at all.
+- Exchange: 44 of its 49 sole-component targets reference vendored paths and 3 reference first-party paths. Most of the direct closure of exchange into the residual is therefore serialization generics that the build instantiates for exchange types, not exchange source.
+- Consequence for the denominators: whether such instantiations belong to a component scope or to the vendored-crates dependency must be settled in SCOPE before `total_function_windows` is set. Counting every sole-component target as first-party would overstate the scope of most components.
+- Limits: a Location names the source of inlined code, so neither class proves ownership of the containing function; a function without a panic site has no label.
+
 ## Inference and limits
 
 - Sole-component targets are **scope-closure candidates**, not owned functions. A single caller does not separate first-party source from a dependency generic instantiated for the types of that component. For exchange, the sole-component targets split by neighbour bracket as dependency:vendored-crates 33, first-party:action-wire 2, mixed-or-edge 14; most sit between vendored-crate windows.
@@ -58,5 +94,6 @@ A target reached from several components counts in the middle columns of each of
 ```sh
 python3 -B research/work-items/RE-001-node115-direct-call-closure/closure.py          # recompute and compare
 python3 -B research/work-items/RE-001-node115-direct-call-closure/closure.py --write
+python3 -B research/work-items/RE-001-node115-direct-call-closure/paths.py            # Location path classes
 python3 -B -m pytest -q tests/test_direct_call_closure_115.py
 ```
