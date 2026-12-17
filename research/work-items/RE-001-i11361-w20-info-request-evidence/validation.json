@@ -1,0 +1,56 @@
+{
+  "cwd": "/home/user/jobs/4",
+  "checkout_head": "8c966af70b4be13dcd41377b0f75f1c1f6258c24",
+  "integration_reference": "e32cc41f1576485e55ccdba707da6d3eed46713e",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "tools": {
+    "python": "3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0]",
+    "capstone": "5.0.7",
+    "binutils": "GNU objdump (GNU Binutils for Ubuntu) 2.42"
+  },
+  "checks": [
+    {
+      "command": "make -j2 doctor verify",
+      "exit_code": 0,
+      "log": "work/w20-doctor-verify.log",
+      "sha256": "d42911ad6197325fee606d6a595975508cc047be6fcefccc9d760a75a7668f9d",
+      "tail": [
+        "python3 tools/verify_imports.py",
+        "Verified 39 imported files and all pinned source repositories.",
+        "python3 tools/verify_packets.py",
+        "Verified 9668 evidence-packet manifests and 70658 entries (1 grandfathered rows reference no committed file)."
+      ]
+    },
+    {
+      "command": "make -j2 reproduce",
+      "exit_code": 0,
+      "log": "work/w20-reproduce.log",
+      "sha256": "8df90fc43ec45df589cd9c1f2d1b192e53acdec5ff861ebaa259582102ac20af",
+      "tail": [
+        "Valid signature: artifacts/visor/captured/hl-visor",
+        "Pinned upstream binary, signature and public key match.",
+        "Reproduced hl-node-115 inventory.",
+        "Reproduced hl-visor inventory."
+      ]
+    },
+    {
+      "command": "python3 -B research/work-items/RE-001-i11361-w20-info-request-evidence/replay.py",
+      "exit_code": 0,
+      "result": "55 rows rederived; six corruption controls rejected"
+    }
+  ],
+  "observed_failure": {
+    "command": "python3 -B research/work-items/RE-001-i11361-w20-info-request-evidence/replay.py --write",
+    "reference": "e32cc41f1576485e55ccdba707da6d3eed46713e",
+    "exit_code": 1,
+    "assertion": "sum(status == 500 unsupported) == 41",
+    "cause": "final origin/main fetch removed WebData2, Delegations and FileSnapshot branches; actual count is 44",
+    "resolution": "reviewed git diff 73554a0fc origin/main -- src/hl-node/src/http_server.rs; updated latest-main classification to 11 answers, 44 unsupported, zero placeholders; replay passed"
+  },
+  "doctor_limitations": {
+    "analysis_ready": true,
+    "exact_rebuild_ready": false
+  },
+  "full_suite_and_catalogue": "coordinator-owned; not run by worker",
+  "scope": "static only; no build or captured execution"
+}

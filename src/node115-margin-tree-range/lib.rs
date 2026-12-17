@@ -6,6 +6,8 @@
 //! arithmetic are outside this crate. Synthetic addresses identify nodes, never
 //! dereference native pointers. `validate` states the representation premises.
 
+pub mod frame;
+
 use std::collections::{BTreeMap, BTreeSet};
 
 pub const LEAF_BYTES: usize = 0x1c4;
@@ -351,7 +353,7 @@ mod tests {
         bytes
     }
 
-    fn sample() -> Tree {
+    pub(super) fn sample() -> Tree {
         Tree::validate(
             1,
             2,
@@ -518,5 +520,132 @@ mod tests {
         let mut tree = sample();
         put(tree.nodes.get_mut(&2).unwrap(), 0x1c8, 1);
         assert!(Tree::validate(1, 2, tree.nodes).is_err());
+    }
+}
+
+#[cfg(test)]
+mod frame_tests {
+    use super::{frame::Storage, tests::sample, Bound::*, Tree};
+    const POISON: u64 = 0xdeadbeef;
+    const TREE: u64 = 1 << 63;
+
+    #[test]
+    fn tree_output_writes() {
+        let tree = sample();
+        let view = Storage {
+            tree: &tree,
+            slots: &[],
+        };
+        let mut out = [POISON; 7];
+        for bounds in [
+            (Excluded(40), Excluded(40)),
+            (Included(u64::MAX), Included(0)),
+        ] {
+            view.write_range([TREE, 99, 99, 0], bounds.0, bounds.1, &mut out)
+                .unwrap();
+            assert_eq!(out[0], 0);
+            assert_eq!(out[1..], [POISON; 6]);
+        }
+        let header = [TREE, 1, 2, 13];
+        view.write_range(header, Excluded(40), Included(40), &mut out)
+            .unwrap();
+        assert_eq!(out, [2, 0, POISON, POISON, 0, POISON, POISON]);
+        view.write_range(header, Included(40), Included(40), &mut out)
+            .unwrap();
+        assert_eq!(out, [2, 6, 0, 1, 7, 0, 0]);
+        let empty = Tree::validate(0, 0, Default::default()).unwrap();
+        Storage {
+            tree: &empty,
+            slots: &[],
+        }
+        .write_range([TREE, 0, POISON, 0], Unbounded, Unbounded, &mut out)
+        .unwrap();
+        assert_eq!(out, [2, 0, 0, 1, 0, 0, 0]);
+    }
+
+    #[test]
+    fn wrapped_endpoint_matrix() {
+        let tree = Tree::validate(0, 0, Default::default()).unwrap();
+        let mut slots = [[0; 40]; 6];
+        let keys = [0u64, 8, 8, 12, u64::MAX];
+        for (i, k) in keys.iter().enumerate() {
+            slots[(4 + i) % 6][..8].copy_from_slice(&k.to_le_bytes());
+        }
+        let view = Storage {
+            tree: &tree,
+            slots: &slots,
+        };
+        let bounds = [
+            Unbounded,
+            Included(0),
+            Excluded(0),
+            Included(8),
+            Excluded(8),
+            Included(9),
+            Excluded(9),
+            Included(u64::MAX),
+            Excluded(u64::MAX),
+        ];
+        for start in bounds {
+            for end in bounds {
+                let mut out = [POISON; 7];
+                view.write_range([6, 800, 4, 5], start, end, &mut out)
+                    .unwrap();
+                let min = match start {
+                    Included(k) | Excluded(k) => k,
+                    Unbounded => 0,
+                };
+                let max = match end {
+                    Included(k) | Excluded(k) => k,
+                    Unbounded => u64::MAX,
+                };
+                if min > max || (min == max && matches!((start, end), (Excluded(_), Excluded(_)))) {
+                    assert_eq!(out[0], 0);
+                    assert_eq!(out[1..], [POISON; 6]);
+                    continue;
+                }
+                let selected: Vec<_> = keys
+                    .iter()
+                    .enumerate()
+                    .filter_map(|(i, &k)| {
+                        let above = k > min || (k == min && !matches!(start, Excluded(_)));
+                        let below = k < max || (k == max && !matches!(end, Excluded(_)));
+                        (above && below).then_some(800 + 40 * ((4 + i as u64) % 6))
+                    })
+                    .collect();
+                assert_eq!(out[0], 1);
+                assert_eq!(out[3], 800);
+                assert_eq!(out[5..], [POISON; 2]);
+                if selected.is_empty() {
+                    assert_eq!(out[1..5], [800; 4]);
+                } else {
+                    let split = selected
+                        .windows(2)
+                        .position(|w| w[1] < w[0])
+                        .map_or(selected.len(), |i| i + 1);
+                    assert_eq!(
+                        out[1..5],
+                        [
+                            selected[0],
+                            selected[split - 1] + 40,
+                            800,
+                            800 + 40 * (selected.len() - split) as u64
+                        ]
+                    );
+                }
+            }
+        }
+        let mut out = [POISON; 7];
+        assert!(view
+            .write_range([6, 800, 4, 7], Unbounded, Unbounded, &mut out)
+            .is_err());
+        assert_eq!(out, [POISON; 7]);
+        Storage {
+            tree: &tree,
+            slots: &[],
+        }
+        .write_range([0, 8, 0, 0], Unbounded, Unbounded, &mut out)
+        .unwrap();
+        assert_eq!(out, [1, 8, 8, 8, 8, POISON, POISON]);
     }
 }

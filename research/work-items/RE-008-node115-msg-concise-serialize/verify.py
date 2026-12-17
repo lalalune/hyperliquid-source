@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Static #115 comparison of derive(Serialize) for MsgConcise (serde_json value Serializer) at 0x4ec8a50.
 Only cargo/rustc run (vendored crates, offline); the captured ELF is read, never executed, and the harness is never run."""
+import copy
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import struct
 import subprocess
@@ -174,6 +176,30 @@ def destinations(target, tslots, actual, elf, hva, body, rel):
     return notes
 
 
+def record_without_link_addresses(doc):
+    """Compare historical evidence independently of harness linker placement.
+
+    destinations() has already decoded the live call operands, resolved their
+    function symbols and checked the seven distinct target FDEs. Only the host
+    VAs in those seven notes are incidental; retain every target operand and
+    all other record fields, including relocation addends and byte hashes.
+    """
+    doc = copy.deepcopy(doc)
+    for record in doc["records"]:
+        hosts = []
+        notes = record["destinations"]
+        for i, note in enumerate(notes):
+            match = re.fullmatch(
+                r"(\+\d+ call 0x[0-9a-f]+: complete FDE \([^;\n]*\); "
+                r"harness calls serialize_newtype_variant at )0x([0-9a-f]+)", note)
+            if match:
+                hosts.append(int(match[2], 16))
+                notes[i] = match[1] + "<link-address>"
+        check(len(hosts) == CASES and len(set(hosts)) == CASES and all(hosts),
+              ("seven distinct harness link addresses", hosts))
+    return doc
+
+
 def main():
     target = Elf((ROOT / "artifacts/node/115/hl-node").read_bytes())
     check(sha(target.data) == SHA, "node 115 SHA-256")
@@ -237,7 +263,11 @@ def main():
     for fname, blob in outputs.items():
         if sys.argv[1:] == ["--write"]:
             (HERE / fname).write_bytes(blob)
-        check((HERE / fname).read_bytes() == blob, fname)
+        if fname == "records.json":
+            check(record_without_link_addresses(json.loads((HERE / fname).read_bytes())) ==
+                  record_without_link_addresses(doc), fname)
+        else:
+            check((HERE / fname).read_bytes() == blob, fname)
     print("PASS 1 window, %d B, two builds, 22 relocation destinations decoded on both sides, mutation controls" % len(body))
 
 

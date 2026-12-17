@@ -1,0 +1,38 @@
+RE-002 #3929 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Location records 54 punycode.rs:37:9*1 punycode.rs:39:5*1 punycode.rs:217:32*1 punycode.rs:226:17*1 punycode.rs:233:26*1 punycode.rs:233:42*1 punycode.rs:247:21*1 punycode.rs:261:18*1 punycode.rs:288:21*1 punycode.rs:294:17*1 punycode.rs:307:19*1 punycode.rs:371:13*1 punycode.rs:403:14*1 punycode.rs:413:13*1 punycode.rs:413:22*1 punycode.rs:422:21*1 punycode.rs:432:36*1 punycode.rs:440:37*1 punycode.rs:440:48*1 punycode.rs:443:21*1 punycode.rs:446:37*1 punycode.rs:451:9*1 punycode.rs:462:14*1 uts46.rs:221:21*2 uts46.rs:443:9*1 uts46.rs:566:48*1 uts46.rs:802:64*1 uts46.rs:808:21*1 uts46.rs:826:25*1 uts46.rs:828:37*1 uts46.rs:839:21*1 uts46.rs:866:68*1 uts46.rs:881:25*1 uts46.rs:883:37*1 uts46.rs:894:21*1 uts46.rs:905:68*1 uts46.rs:1090:37*1 uts46.rs:1112:21*1 uts46.rs:1116:17*1 uts46.rs:1122:21*1 uts46.rs:1158:55*1 uts46.rs:1216:47*1 uts46.rs:1242:45*1 uts46.rs:1246:55*1 uts46.rs:1246:56*1 uts46.rs:1272:37*1 uts46.rs:1278:36*1 uts46.rs:1285:50*1 uts46.rs:1285:51*1 uts46.rs:1294:59*1 uts46.rs:1321:54*1 uts46.rs:1332:51*1 uts46.rs:1501:44*1
+0x2e9eaf0 check_label reachable/decoded 298 303 calls -
+  RIP refs -
+0x2e9ef80 process_innermost reachable/decoded 2237 2290 calls 2e9f3b1->2ea3bb0 2e9f488->2ea1990 2e9f4d1->2e9eaf0 2ea05be->2e9eaf0 2ea08f1->2ea4130 2ea09de->2ea1990
+  RIP refs uts46.rs:221:21*1 uts46.rs:1090:37*1 uts46.rs:1112:21*1 uts46.rs:1116:17*1 uts46.rs:1122:21*1 uts46.rs:1158:55*1 uts46.rs:1216:47*1 uts46.rs:1242:45*1 uts46.rs:1246:55*1 uts46.rs:1246:56*1 uts46.rs:1272:37*1 uts46.rs:1278:36*1 uts46.rs:1285:50*1 uts46.rs:1285:51*1 uts46.rs:1294:59*1 uts46.rs:1321:54*1 uts46.rs:1332:51*1
+0x2ea1990 after_punycode_decode reachable/decoded 681 702 calls -
+  RIP refs uts46.rs:1501:44*1
+0x2ea25f0 to_ascii reachable/decoded 818 869 calls 2ea26ce->2e9ef80 2ea3082->2ea34d0
+  RIP refs uts46.rs:443:9*1 uts46.rs:566:48*1 uts46.rs:802:64*1 uts46.rs:808:21*1 uts46.rs:826:25*1 uts46.rs:828:37*1 uts46.rs:839:21*1 uts46.rs:866:68*1 uts46.rs:881:25*1 uts46.rs:883:37*1 uts46.rs:894:21*1 uts46.rs:905:68*1
+0x2ea34d0 encode_into reachable/decoded 431 441 calls -
+  RIP refs punycode.rs:37:9*1 punycode.rs:39:5*1 punycode.rs:371:13*1 punycode.rs:403:14*1 punycode.rs:413:13*1 punycode.rs:413:22*1 punycode.rs:422:21*1 punycode.rs:432:36*1 punycode.rs:440:37*1 punycode.rs:440:48*1 punycode.rs:443:21*1 punycode.rs:446:37*1 punycode.rs:451:9*1 punycode.rs:462:14*1
+0x2ea3bb0 decode reachable/decoded 346 351 calls -
+  RIP refs punycode.rs:37:9*1 punycode.rs:39:5*1 punycode.rs:217:32*1 punycode.rs:226:17*1 punycode.rs:233:26*1 punycode.rs:233:42*1 punycode.rs:247:21*1 punycode.rs:261:18*1
+0x2ea4130 decode reachable/decoded 352 354 calls -
+  RIP refs punycode.rs:37:9*1 punycode.rs:39:5*1 punycode.rs:217:32*1 punycode.rs:226:17*1 punycode.rs:233:26*1 punycode.rs:233:42*1 punycode.rs:247:21*1 punycode.rs:261:18*1
+0x5d0bf20 Host::parse reachable/decoded 401 445 calls 5d0c0c1->2ea25f0
+  RIP refs -
+URL mask 0x900000007fffffffd4008029ffffffff stack 0 0
+ff15/ff25 slot 0x64e8aa0 xref 0x5d0c0c1 relative addend 0x2ea25f0
+ff15/ff25 slot 0x64e8a98 xref 0x2ea26ce relative addend 0x2e9ef80
+1.0.3 matched records 54 / 54 reference only -
+1.0.3 to_ascii bytes target/build 3795 3712 refs shared/target/build 12 12 12
+  reference calls ['process_innermost', 'encode_into']
+1.0.3 process_innermost bytes target/build 10767 10832 refs shared/target/build 17 17 17
+  reference calls ['decode', 'after_punycode_decode', 'check_label', 'check_label', 'decode', 'after_punycode_decode']
+1.0.3 after_punycode_decode bytes target/build 3155 3249 refs shared/target/build 1 1 1
+1.0.3 check_label bytes target/build 1160 1160 refs shared/target/build 0 0 0
+  normalized mismatches 0
+1.0.3 encode_into bytes target/build 1751 1751 refs shared/target/build 14 14 14
+  normalized mismatches 0
+1.1.0 matched records 26 / 54 reference only uts46.rs:584:48*1 uts46.rs:820:64*1 uts46.rs:826:21*1 uts46.rs:844:25*1 uts46.rs:846:37*1 uts46.rs:857:21*1 uts46.rs:884:68*1 uts46.rs:899:25*1 uts46.rs:901:37*1 uts46.rs:912:21*1 uts46.rs:923:68*1 uts46.rs:1108:37*1 uts46.rs:1130:21*1 uts46.rs:1134:17*1 uts46.rs:1140:21*1 uts46.rs:1176:55*1 uts46.rs:1234:47*1 uts46.rs:1260:45*1 uts46.rs:1264:55*1 uts46.rs:1264:56*1 uts46.rs:1290:37*1 uts46.rs:1296:36*1 uts46.rs:1303:50*1 uts46.rs:1303:51*1 uts46.rs:1312:59*1 uts46.rs:1339:54*1 uts46.rs:1350:51*1 uts46.rs:1519:44*1
+1.1.0 to_ascii_from_cow bytes target/build 3795 3731 refs shared/target/build 1 12 12
+1.1.0 process_innermost bytes target/build 10767 10832 refs shared/target/build 1 17 17
+1.1.0 after_punycode_decode bytes target/build 3155 3249 refs shared/target/build 0 1 1
+1.1.0 check_label bytes target/build 1160 1160 refs shared/target/build 0 0 0
+1.1.0 encode_into bytes target/build 1751 1751 refs shared/target/build 14 14 14
+corrupt RELATIVE addend rejected, non-entry 0x2ea25f1

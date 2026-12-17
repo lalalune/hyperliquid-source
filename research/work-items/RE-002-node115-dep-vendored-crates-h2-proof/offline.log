@@ -1,0 +1,49 @@
+RE-002 #3929 Linux x86-64 node #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+h2 paths 33 occurrences 279 first 0x43062c z_forks/h2/ 0
+h2-0.3.26 81fe527a889e1532da5c525686d96d4c2e74cdd345badf8dfef9f6b39dd5f5e8
+bytes-1.11.1 1e748733b7cbc798e1434b6ac524f0c1ff2ab456fe201501e6497c8417a4fc33
+probe text 6decode 422 21f2132bcc560f298041ae9a383bf35cdb9cecc8f93fe3b8a60349aa43ea704e
+probe text 6encode 278 ddff5c8c512202f30e68d5a8ae3a4d47e5aa899cc0943995caff7106a484a26c
+raw equal 0x487490 4112 22119cb6777f129803ed4d4cb7feae54d9bb9deab9eec6dd297f1af01661ddcb
+raw equal 0x4884a0 65536 07b0307488f1fd468fb66d1694a7d412451fa29a0c050dc3d85e5c62747ed4cd
+DFA states 256 edges 4096 emit 3840 EOS errors 15
+rejected decoder bit flip at 0x4885a8 emitted octet
+0x177be90 1083 b8412921e55e9a26d8681789f8b3a3161a0a5ea6285c1d0b98188cedd0b3a704 reachable/decoded 218 231
+0x177c16c e83f140200 -> 0x179d5b0
+0x179d5b0 426 e53eca8fa6a2e48997e4c4b86481764de649039a62bd224f9f1ee25003a3a8d9 reachable/decoded 106 106
+0x179d5ed ff159d26d404 0x64dfc90 GOTPCREL RELATIVE -> 0x161d1f0 FDE size 1011
+0x179d604 488d1595aecefe 0x4884a0 PC32 table
+0x179d672 ff15f82fd404 0x64e0670 GOTPCREL RELATIVE -> 0x161da20 FDE size 175
+0x179d678 488d1521aecefe 0x4884a0 PC32 table
+0x179d6cb ff159f2fd404 0x64e0670 GOTPCREL RELATIVE -> 0x161da20 FDE size 175
+0x179d6d1 488d15c8adcefe 0x4884a0 PC32 table
+0x179d6f9 ff15e931d404 0x64e08e8 GOTPCREL RELATIVE -> 0x161d6b0 FDE size 365
+0x179d723 488d15beb1c704 0x64188e8 PC32 /home/ubuntu/hl/code_Mainnet/z_vendor/h2/src/hpack/huffman/mod.rs:79:35 DECODE_TABLE[self.state][input as usize];
+0x179d732 ff15e81ed404 0x64df620 equal RELATIVE -> 0x1680cbf FDE size 61
+0x179d738 488d15a9b1c704 0x64188e8 PC32 /home/ubuntu/hl/code_Mainnet/z_vendor/h2/src/hpack/huffman/mod.rs:79:35 DECODE_TABLE[self.state][input as usize];
+0x179d747 ff15d31ed404 0x64df620 equal RELATIVE -> 0x1680cbf FDE size 61
+0x179d74d 488d3d4cb1c704 0x64188a0 PC32 /home/ubuntu/hl/code_Mainnet/z_vendor/bytes/src/bytes_mut.rs:593:19 self.capacity() - len;
+0x179d754 ff15ee20d404 0x64df848 equal RELATIVE -> 0x1681e40 FDE size 25
+raw differences 40 other RIP bytes [388, 389, 390, 391, 409, 410, 411, 412, 422, 423, 424, 425]
+node115-thinlto-179d5b0 displacement bytes 52
+0x17acf90 993 a9cb0d05a29603751ddcf1ac30ab150dc2033d7cdfac106f0366a4b63bb87f7d reachable/decoded 249 249
+0x17acfd1 e88a07ffff -> 0x179d760
+0x179d760 412 93241249b45b771bb64410494d29097cbf08ba9d9cea18ad46dcd35f356b29d7 reachable/decoded 100 101
+0x179d788 488d15019dcefe 0x487490 PC32 table
+0x179d78f 488b2dfa24d404 0x64dfc90 GOTPCREL RELATIVE -> 0x161d1f0 FDE size 1011
+0x179d7ae 488d15db9ccefe 0x487490 PC32 table
+0x179d88c ff15de2dd404 0x64e0670 GOTPCREL RELATIVE -> 0x161da20 FDE size 175
+0x179d8b5 ff15dd1fd404 0x64df898 GOTPCREL RELATIVE -> 0x161dc50 FDE size 60
+0x179d8bb 488d3d3e6ac604 0x6404300 PC32 /home/ubuntu/hl/code_Mainnet/z_vendor/bytes/src/bytes_mut.rs:593:19 self.capacity() - len;
+0x179d8c2 ff15801fd404 0x64df848 equal RELATIVE -> 0x1681e40 FDE size 25
+0x179d8c8 488d3d496ac604 0x6404318 PC32 /home/ubuntu/hl/code_Mainnet/z_vendor/bytes/src/bytes_mut.rs:1119:23 self.cap - self.len;
+0x179d8cf ff15731fd404 0x64df848 equal RELATIVE -> 0x1681e40 FDE size 25
+0x179d8d5 488d3d846ac604 0x6404360 PC32 /home/ubuntu/hl/code_Mainnet/z_vendor/bytes/src/bytes_mut.rs:1191:20 self.len() + cnt;
+0x179d8dc ff153e1cd404 0x64df520 equal RELATIVE -> 0x1681da0 FDE size 25
+0x179d8e2 488d3dcfafc704 0x64188b8 PC32 /home/ubuntu/hl/code_Mainnet/z_vendor/h2/src/hpack/huffman/mod.rs:50:25 (bits_left - nbits);
+0x179d8e9 ff15591fd404 0x64df848 equal RELATIVE -> 0x1681e40 FDE size 25
+0x179d8ef 488d3ddaafc704 0x64188d0 PC32 /home/ubuntu/hl/code_Mainnet/z_vendor/h2/src/hpack/huffman/mod.rs:50:17 code << (bits_left - nbits);
+0x179d8f6 ff15441fd404 0x64df840 equal RELATIVE -> 0x1681e00 FDE size 25
+raw differences 40 other RIP bytes [356, 357, 358, 359, 369, 370, 371, 372, 382, 383, 384, 385, 395, 396, 397, 398, 408, 409, 410, 411]
+node115-thinlto-179d760 displacement bytes 60

@@ -1,0 +1,36 @@
+RE-001 #3906 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+FDE 0xef9fa4 [0x47172c0,0x4717433) 371B 91 instructions
+0x4717336 ba08000000 mov edx, 8
+0x471733b e860b4e7ff call 0x45927a0
+FDE 0xef9fdc [0x47175b0,0x471771b) 363B 91 instructions
+0x471761c ba10000000 mov edx, 0x10
+0x4717624 e877b1e7ff call 0x45927a0
+FDE 0xef9fc0 [0x4717440,0x47175ab) 363B 91 instructions
+0x47174ac ba14000000 mov edx, 0x14
+0x47174b4 e8e7b2e7ff call 0x45927a0
+0x47174be 48c1e738 shl rdi, 0x38
+0x47174c2 480b7c2438 or rdi, qword ptr [rsp + 0x38]
+FDE 0xed66f8 [0x45927a0,0x4592977) 471B 141 instructions
+0x45927a1 48015730 add qword ptr [rdi + 0x30], rdx
+0x459289b 4183e107 and r9d, 7
+0x45928c0 4a8b1c06 mov rbx, qword ptr [rsi + r8]
+0x4592912 4183f904 cmp r9d, 4
+0x4592918 428b1406 mov edx, dword ptr [rsi + r8]
+0x459293f 440fb71408 movzx r10d, word ptr [rax + rcx]
+0x459295d 420fb63406 movzx esi, byte ptr [rsi + r8]
+0x459296d 48895738 mov qword ptr [rdi + 0x38], rdx
+0x4592971 4c894f40 mov qword ptr [rdi + 0x40], r9
+seeds=1,2 n=8 RAX=0x2cec748fc1d07100
+seeds=1,2 n=16 RAX=0xafb0bab76c0d7d1f
+seeds=1,2 n=20 RAX=0x945f6e801a784e2a
+seeds=1,2 n=255 RAX=0xbc47cb928759e623
+seeds=1,2 n=256 RAX=0xdd84a755ad491d7b
+seeds=1,2 n=257 RAX=0x06a3ceffcf7de020
+visited 0x47172c0 91/91
+visited 0x47175b0 91/91
+visited 0x4717440 91/91
+visited 0x45927a0 75/141
+RAX stream sha256 4f42791b8c41b21dcc0393c87a074665937c5574812c350f4e3abbb365335507
+rustc 1.95.0 (59807616e 2026-04-14)
+opt0 468 matches (300 native-length, 168 synthetic), 4/4 corrupt tails rejected, first 945f6e801a784e2a -> 7d458de44ccf7492
+opt3 468 matches (300 native-length, 168 synthetic), 4/4 corrupt tails rejected, first 945f6e801a784e2a -> 7d458de44ccf7492

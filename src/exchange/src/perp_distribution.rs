@@ -6,7 +6,7 @@ use crate::{
 };
 use action_dispatch::accounts::AccountState;
 use dex_registry::{registry::Pdi, schema::DexMetadata};
-use node115_assets::{OverflowSink, PerpAsset};
+use node115_assets::{Ntl, OverflowSink, PerpAsset};
 use node115_fees::{scale_fill_fee_component, FeeDistributionRecord, SecondarySplitRow};
 use OrderError::InvalidLayout;
 
@@ -48,10 +48,8 @@ impl Exchange {
         if fill.price == 0 {
             return Ok(());
         }
-        let slot = self
-            .dex_registry
-            .get(Pdi(fill.asset.pdi().0 as usize))
-            .map_err(|_| InvalidLayout)?;
+        let pdi = fill.asset.pdi().0 as usize;
+        let slot = self.dex_registry.get(Pdi(pdi)).map_err(|_| InvalidLayout)?;
         let key = slot.clearinghouse.quote_token.0;
         let price = match &slot.metadata {
             DexMetadata::Main { .. } => accounts.vaults.price,
@@ -63,34 +61,45 @@ impl Exchange {
             _ => 1.,
         };
         let extra = scale_fill_fee_component(fill.notional, scale, price);
+        let raw = scale_fill_fee_component(fill.notional, 1., price);
         for (side, charge) in fill.sides.iter().zip(settled.applied.fees.charges) {
-            let Some(charge) = charge else { continue };
-            let secondary = match (charge.builder_amount, &side.builder) {
-                (Some(amount), Some(builder)) => {
-                    let rows = builder
-                        .shares
-                        .iter()
-                        .map(|r| SecondarySplitRow {
-                            recipient: r.builder,
-                            numerator: r.share,
-                        })
-                        .collect();
-                    Some((rows, amount, builder.builder))
-                }
-                (None, None) => None,
-                _ => return Err(InvalidLayout),
-            };
-            let record = FeeDistributionRecord {
-                primary: charge.fees.referral,
-                secondary,
-                gross: charge.fees.debit,
-                rebate: charge.fees.rebate,
-                protocol: charge.fees.trial,
-            };
-            // 0x4489b71 precedes both the checked scaler and distribution.
-            self.fee_volume_credit(accounts, side.user, key, extra, sink);
-            let scaled = record.scale_x100().map_err(|_| InvalidLayout)?;
-            self.fee_ledger.distribute(side.user, key, &scaled, sink);
+            if let Some(charge) = charge {
+                let secondary = match (charge.builder_amount, &side.builder) {
+                    (Some(amount), Some(builder)) => {
+                        let rows = builder
+                            .shares
+                            .iter()
+                            .map(|r| SecondarySplitRow {
+                                recipient: r.builder,
+                                numerator: r.share,
+                            })
+                            .collect();
+                        Some((rows, amount, builder.builder))
+                    }
+                    (None, None) => None,
+                    _ => return Err(InvalidLayout),
+                };
+                let record = FeeDistributionRecord {
+                    primary: charge.fees.referral,
+                    secondary,
+                    gross: charge.fees.debit,
+                    rebate: charge.fees.rebate,
+                    protocol: charge.fees.trial,
+                };
+                // 0x4489b71 precedes both the checked scaler and distribution.
+                self.fee_volume_credit(accounts, side.user, key, extra, sink);
+                let scaled = record.scale_x100().map_err(|_| InvalidLayout)?;
+                self.fee_ledger.distribute(side.user, key, &scaled, sink);
+            }
+            // Tag 2 skips the fee but rejoins at 0x4489dbd. Both sides add
+            // to the DEX user's scaled (+0x50) and raw (+0x58) volume.
+            let volumes = &mut self.open_orders.volumes.perpetual;
+            if volumes.len() <= pdi {
+                volumes.resize_with(pdi + 1, Default::default);
+            }
+            let totals = volumes[pdi].entry(side.user).or_default();
+            totals.scaled = Ntl(totals.scaled).sat_add(Ntl(extra), sink).0;
+            totals.raw = Ntl(totals.raw).sat_add(Ntl(raw), sink).0;
         }
         Ok(())
     }
@@ -176,3 +185,6 @@ impl Exchange {
         })
     }
 }
+
+#[cfg(test)]
+mod volume;

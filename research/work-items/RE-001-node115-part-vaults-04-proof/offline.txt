@@ -1,0 +1,86 @@
+RE-001 #3925 part-vaults-04 Linux AMD64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+3.12.3 capstone 5.0.7 pyelftools 0.32
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+rustc 1.95.0 (59807616e 2026-04-14)
+005ff59c 0000000000000050 00268e74 FDE cie=0039672c pc=00000000044ad9e0..00000000044ae31f
+005ff644 0000000000000050 00268f1c FDE cie=0039672c pc=00000000044ae810..00000000044af2e1
+44aee4c e88febffff           call 0x44ad9e0
+callee bytes 2367 instructions 543 internal jumps 75
+44ade57 4c8b8424b0000000     mov r8, qword ptr [rsp + 0xb0]
+44ade5f 488b9424b8000000     mov rdx, qword ptr [rsp + 0xb8]
+44ade67 488b8c24c0000000     mov rcx, qword ptr [rsp + 0xc0]
+44ade6f 488bb424c8000000     mov rsi, qword ptr [rsp + 0xc8]
+44ade77 4d39e0               cmp r8, r12
+44ade7a 7517                 jne 0x44ade93
+44ade93 b802000000           mov eax, 2
+44ade98 4d8d4f50             lea r9, [r15 + 0x50]
+44ade9c 4c894c2408           mov qword ptr [rsp + 8], r9
+44adea1 4889442410           mov qword ptr [rsp + 0x10], rax
+44adea6 4c89442418           mov qword ptr [rsp + 0x18], r8
+44adeab 4889542420           mov qword ptr [rsp + 0x20], rdx
+44adeb0 48894c2428           mov qword ptr [rsp + 0x28], rcx
+44adeb5 4889742430           mov qword ptr [rsp + 0x30], rsi
+44adf04 4c8dac24d0000000     lea r13, [rsp + 0xd0]
+44adf0c 488dac24f0000000     lea rbp, [rsp + 0xf0]
+44adf14 4883f802             cmp rax, 2
+44adf18 7456                 je 0x44adf70
+44adf70 488b442430           mov rax, qword ptr [rsp + 0x30]
+44adf75 4885c0               test rax, rax
+44adf78 0f8443010000         je 0x44ae0c1
+44adf7e 488b4c2428           mov rcx, qword ptr [rsp + 0x28]
+44adf83 488d5101             lea rdx, [rcx + 1]
+44adf87 488b742418           mov rsi, qword ptr [rsp + 0x18]
+44adf8c 4839f2               cmp rdx, rsi
+44adf8f ba00000000           mov edx, 0
+44adf94 480f42f2             cmovb rsi, rdx
+44adf98 488b542420           mov rdx, qword ptr [rsp + 0x20]
+44adf9d 48f7de               neg rsi
+44adfa0 4801ce               add rsi, rcx
+44adfa3 48ffc6               inc rsi
+44adfa6 4889742428           mov qword ptr [rsp + 0x28], rsi
+44adfab 48ffc8               dec rax
+44adfae 4889442430           mov qword ptr [rsp + 0x30], rax
+44adfb3 48c1e105             shl rcx, 5
+44adfb7 488b440a10           mov rax, qword ptr [rdx + rcx + 0x10]
+44adfbc 4889842490000000     mov qword ptr [rsp + 0x90], rax
+44adfc4 0f10040a             movups xmm0, xmmword ptr [rdx + rcx]
+44adfc8 0f29842480000000     movaps xmmword ptr [rsp + 0x80], xmm0
+44adfd0 f20f10440a18         movsd xmm0, qword ptr [rdx + rcx + 0x18]
+44adfd6 8b842490000000       mov eax, dword ptr [rsp + 0x90]
+44adfdd 898424e0000000       mov dword ptr [rsp + 0xe0], eax
+44adfe4 0f288c2480000000     movaps xmm1, xmmword ptr [rsp + 0x80]
+44adfec 0f298c24d0000000     movaps xmmword ptr [rsp + 0xd0], xmm1
+44adff4 0f57c9               xorps xmm1, xmm1
+44adff7 f20f114c2478         movsd qword ptr [rsp + 0x78], xmm1
+44adffd f20f100d1bb9fafb     movsd xmm1, qword ptr [rip - 0x40546e5]
+44ae005 660f2ec8             ucomisd xmm1, xmm0
+44ae009 7740                 ja 0x44ae04b
+44ae00b 66480f7ec0           movq rax, xmm0
+44ae010 48b9ffffffffffffff7f movabs rcx, 0x7fffffffffffffff
+44ae01a 4821c8               and rax, rcx
+44ae01d 48b9ffffffffffffef7f movabs rcx, 0x7fefffffffffffff
+44ae027 4839c8               cmp rax, rcx
+44ae02a 0f9fc0               setg al
+44ae02d 08d8                 or al, bl
+44ae02f 751a                 jne 0x44ae04b
+44ae031 f20f5e442470         divsd xmm0, qword ptr [rsp + 0x70]
+44ae037 660f2e05d1affafb     ucomisd xmm0, qword ptr [rip - 0x405502f]
+44ae03f 7504                 jne 0x44ae045
+44ae041 660f57c0             xorpd xmm0, xmm0
+44ae045 f20f11442478         movsd qword ptr [rsp + 0x78], xmm0
+44ae04b 4c89e7               mov rdi, r12
+44ae04e 488b742408           mov rsi, qword ptr [rsp + 8]
+44ae053 4c89ea               mov rdx, r13
+44ae056 e8f55482ff           call 0x3cd3550
+44ae097 e884bba6ff           call 0x3f19c20
+44ae09c f20f10442478         movsd xmm0, qword ptr [rsp + 0x78]
+44ae0a2 f20f1100             movsd qword ptr [rax], xmm0
+44ae0a6 488b442410           mov rax, qword ptr [rsp + 0x10]
+44ae0ab 4883f802             cmp rax, 2
+44ae0af 0f856bfeffff         jne 0x44adf20
+44ae0b5 e9b6feffff           jmp 0x44adf70
+rejected 0x44adf96 0x46
+rejected 0x44adfb6 0x4
+rejected 0x44adfd5 0x14
+cases 1655 crossing end 600 ordered writes 5775
+Rust and static reference agree 5821fbed568627cdfa43081e72f7c3c8c1785d32d391d9c4ff479d2a7eaaff14

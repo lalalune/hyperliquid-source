@@ -1,0 +1,131 @@
+python3 research/work-items/RE-008-node115-consensus-low-status-cleanup/verify.py --rebuild --write
+RE-008-node115-consensus-low-status-cleanup node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo +1.95.0 rustc --release --offline --locked -- -C link-arg=-Wl,--emit-relocs empty CARGO_HOME 1
+   Compiling shlex v2.0.1 (<repo>/src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling find-msvc-tools v0.1.18 (<repo>/src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling libc v0.2.191 (<repo>/src/net-utils/vendor/libc-0.2.191)
+   Compiling anyhow v1.0.104 (<repo>/research/work-items/RE-015-node115-info-api-identity-batch-10/harness/vendor/anyhow-1.0.104)
+   Compiling cc v1.14.0 (<repo>/src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (<repo>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling tikv-jemallocator v0.6.0 (<repo>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> <repo>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> <repo>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling status-cleanup v0.1.0 (<repo>/research/work-items/RE-008-node115-consensus-low-status-cleanup)
+    Finished `release` profile [optimized] target(s) in 27.12s
+ELF SHA-256 d4086eef47085a6d2f2482928a7218015e76bc1e0c08f84751d6b338f4f651c6
+cargo +1.95.0 rustc --release --offline --locked -- -C link-arg=-Wl,--emit-relocs empty CARGO_HOME 2
+   Compiling find-msvc-tools v0.1.18 (<repo>/src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling shlex v2.0.1 (<repo>/src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling libc v0.2.191 (<repo>/src/net-utils/vendor/libc-0.2.191)
+   Compiling anyhow v1.0.104 (<repo>/research/work-items/RE-015-node115-info-api-identity-batch-10/harness/vendor/anyhow-1.0.104)
+   Compiling cc v1.14.0 (<repo>/src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (<repo>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling tikv-jemallocator v0.6.0 (<repo>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> <repo>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> <repo>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling status-cleanup v0.1.0 (<repo>/research/work-items/RE-008-node115-consensus-low-status-cleanup)
+    Finished `release` profile [optimized] target(s) in 20.46s
+ELF SHA-256 d4086eef47085a6d2f2482928a7218015e76bc1e0c08f84751d6b338f4f651c6
+ServerValue 0x24ae640 {'bytes': 67, 'raw_equal_bytes': 59, 'relocation_bytes': 8, 'non_relocation_bytes': 59, 'equal_non_relocation_bytes': 59, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [21, 22, 23, 24, 46, 47, 48, 49], 'non_relocation_difference_offsets': []} rejected mutations 134
+StatusTail 0x2ddea00 {'bytes': 41, 'raw_equal_bytes': 37, 'relocation_bytes': 4, 'non_relocation_bytes': 37, 'equal_non_relocation_bytes': 37, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [20, 21, 22, 23], 'non_relocation_difference_offsets': []} rejected mutations 82
+In the packet directory, empty CARGO_HOME, separate CARGO_TARGET_DIR
+cargo +1.95.0 test --offline --locked
+   Compiling find-msvc-tools v0.1.18 (<repo>/src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling shlex v2.0.1 (<repo>/src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling libc v0.2.191 (<repo>/src/net-utils/vendor/libc-0.2.191)
+   Compiling anyhow v1.0.104 (<repo>/research/work-items/RE-015-node115-info-api-identity-batch-10/harness/vendor/anyhow-1.0.104)
+   Compiling cc v1.14.0 (<repo>/src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (<repo>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling tikv-jemallocator v0.6.0 (<repo>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> <repo>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> <repo>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling status-cleanup v0.1.0 (<repo>/research/work-items/RE-008-node115-consensus-low-status-cleanup)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 38.98s
+     Running unittests main.rs (<repo>/work/cleanup-probe/debug/deps/status_cleanup-08d757589995c437)
+
+running 2 tests
+test tests::allocation_and_dispatch_offsets ... ok
+test tests::independent_buffers_and_optional_dispatch ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+python3 -m unittest discover -s tests -p 'test_consensus_low_status_cleanup_115.py' -v
+test_bad_cfi (test_consensus_low_status_cleanup_115.CleanupTest.test_bad_cfi) ... ok
+test_bad_symbol_kind_or_addend (test_consensus_low_status_cleanup_115.CleanupTest.test_bad_symbol_kind_or_addend) ... ok
+test_substitute_got_destination (test_consensus_low_status_cleanup_115.CleanupTest.test_substitute_got_destination) ... ok
+test_target_and_callers (test_consensus_low_status_cleanup_115.CleanupTest.test_target_and_callers) ... RE-008-node115-consensus-low-status-cleanup node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.312s
+
+OK
+ServerValue 0x24ae640 {'bytes': 67, 'raw_equal_bytes': 59, 'relocation_bytes': 8, 'non_relocation_bytes': 59, 'equal_non_relocation_bytes': 59, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [21, 22, 23, 24, 46, 47, 48, 49], 'non_relocation_difference_offsets': []} rejected mutations 134
+StatusTail 0x2ddea00 {'bytes': 41, 'raw_equal_bytes': 37, 'relocation_bytes': 4, 'non_relocation_bytes': 37, 'equal_non_relocation_bytes': 37, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [20, 21, 22, 23], 'non_relocation_difference_offsets': []} rejected mutations 82

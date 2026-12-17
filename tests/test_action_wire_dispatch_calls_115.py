@@ -41,9 +41,12 @@ class DispatcherCalls(unittest.TestCase):
         live = {w['start']: w for w in shard['windows']}
         for i, (row, old) in enumerate(zip(self.rows, self.prev, strict=True)):
             current = live[row['start']]
-            if current['evidence'] == 'research/work-items/RE-005-i3912-action-enum-calls/comparison.json':
-                current = current['prior_candidate']
-                self.assertEqual(ROOT/current['evidence'], HERE/'comparison.json')
+            base = 'research/work-items/RE-005-i3912-action-'
+            chain = ['rmp-calls', 'enum-calls', 'dispatch-calls']
+            for step, earlier in zip(chain, chain[1:]):
+                if current['evidence'] == f'{base}{step}/comparison.json':
+                    current = current['prior_candidate']
+                    self.assertEqual(current['evidence'], f'{base}{earlier}/comparison.json')
             previous = current['prior_candidate']
             for key in ('start', 'end', 'id', 'target', 'component', 'source_kind', 'target_body_sha256'):
                 self.assertEqual(current[key], previous[key])

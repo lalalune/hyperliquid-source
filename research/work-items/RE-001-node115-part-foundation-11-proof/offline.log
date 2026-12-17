@@ -1,0 +1,101 @@
+RE-001 #3906 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+capstone 5.0.7
+FDE 0x1051374 0x1562120+469 107 instructions 5e4e501a27fc7e89e9458ea2e91ca9a9cf8455483c62b654885367474db31eed
+rejected mutated cmp rcx, 64
+FDE 0xfd79e4 0x5bb9850+349 85 instructions aa2b694e5245e5df35a4be1aacbd747e4e9a9e25f3c33d463b7394e3ef41e30e
+0x15621d2 via 0x64e0980 -> 0x5bba800
+0x1562213 via 0x64e0980 -> 0x5bba800
+0x156221e via 0x64e0988 -> 0x5bb9850
+0x1562249 via 0x64e0988 -> 0x5bb9850
+0x5bb98d1 via 0x64e0980 -> 0x5bba800
+156215c 498d4610 lea rax, [r14 + 0x10]
+1562160 498b8e10010000 mov rcx, qword ptr [r14 + 0x110]
+1562167 4883f93f cmp rcx, 0x3f
+156216b 7323 jae 0x1562190
+156216d 488d4102 lea rax, [rcx + 2]
+1562171 49898610010000 mov qword ptr [r14 + 0x110], rax
+1562178 4d8b748e10 mov r14, qword ptr [r14 + rcx*4 + 0x10]
+156217d 488b442408 mov rax, qword ptr [rsp + 8]
+1562182 48ff08 dec qword ptr [rax]
+1562185 0f85e8000000 jne 0x1562273
+156218b e9d8000000 jmp 0x1562268
+1562190 7548 jne 0x15621da
+1562192 458bbe0c010000 mov r15d, dword ptr [r14 + 0x10c]
+1562199 498dbe20010000 lea rdi, [r14 + 0x120]
+15621a0 488b1589ddf904 mov rdx, qword ptr [rip + 0x4f9dd89]
+15621a7 498b8e58010000 mov rcx, qword ptr [r14 + 0x158]
+15621ae 4885c9 test rcx, rcx
+15621b1 7e68 jle 0x156221b
+15621b3 49399660010000 cmp qword ptr [r14 + 0x160], rdx
+15621ba 785f js 0x156221b
+15621bc 4881c100ffffff add rcx, -0x100
+15621c3 49898e58010000 mov qword ptr [r14 + 0x158], rcx
+15621ca be06000000 mov esi, 6
+15621cf 4889c2 mov rdx, rax
+15621d2 ff15a8e7f704 call qword ptr [rip + 0x4f7e7a8]
+15621d8 eb4a jmp 0x1562224
+15621da 498dbe20010000 lea rdi, [r14 + 0x120]
+15621e1 488b1548ddf904 mov rdx, qword ptr [rip + 0x4f9dd48]
+15621e8 498b8e58010000 mov rcx, qword ptr [r14 + 0x158]
+15621ef 4885c9 test rcx, rcx
+15621f2 7e52 jle 0x1562246
+15621f4 49399660010000 cmp qword ptr [r14 + 0x160], rdx
+15621fb 7849 js 0x1562246
+15621fd 4881c100ffffff add rcx, -0x100
+1562204 49898e58010000 mov qword ptr [r14 + 0x158], rcx
+156220b be06000000 mov esi, 6
+1562210 4889c2 mov rdx, rax
+1562213 ff1567e7f704 call qword ptr [rip + 0x4f7e767]
+1562219 eb34 jmp 0x156224f
+156221b 4889c6 mov rsi, rax
+156221e ff1564e7f704 call qword ptr [rip + 0x4f7e764]
+1562224 49c7861001000001000000 mov qword ptr [r14 + 0x110], 1
+156222f 458b7610 mov r14d, dword ptr [r14 + 0x10]
+1562233 49c1e620 shl r14, 0x20
+1562237 4d09fe or r14, r15
+156223a 488b442408 mov rax, qword ptr [rsp + 8]
+156223f 48ff08 dec qword ptr [rax]
+1562242 752f jne 0x1562273
+1562244 eb22 jmp 0x1562268
+1562246 4889c6 mov rsi, rax
+1562249 ff1539e7f704 call qword ptr [rip + 0x4f7e739]
+156224f 49c7861001000002000000 mov qword ptr [r14 + 0x110], 2
+156225a 4d8b7610 mov r14, qword ptr [r14 + 0x10]
+15622b2 e889706504 call 0x5bb9340
+5bb98ae 498b4630 mov rax, qword ptr [r14 + 0x30]
+5bb98b2 4d897e40 mov qword ptr [r14 + 0x40], r15
+5bb98b6 480500ffffff add rax, -0x100
+5bb98bc 0f80de000000 jo 0x5bb99a0
+5bb98c2 49894638 mov qword ptr [r14 + 0x38], rax
+5bb98c6 4c89f7 mov rdi, r14
+5bb98c9 be06000000 mov esi, 6
+5bb98ce 4889da mov rdx, rbx
+5bb98d1 ff15a9709200 call qword ptr [rip + 0x9270a9]
+5bb9969 498b4630 mov rax, qword ptr [r14 + 0x30]
+5bb996d 49894638 mov qword ptr [r14 + 0x38], rax
+5bb9971 410f280424 movaps xmm0, xmmword ptr [r12]
+5bb9976 410f284c2410 movaps xmm1, xmmword ptr [r12 + 0x10]
+5bb997c 410f28542420 movaps xmm2, xmmword ptr [r12 + 0x20]
+5bb9982 410f2906 movaps xmmword ptr [r14], xmm0
+5bb9986 410f294e10 movaps xmmword ptr [r14 + 0x10], xmm1
+5bb998b 410f295620 movaps xmmword ptr [r14 + 0x20], xmm2
+5bb9990 4d897e40 mov qword ptr [r14 + 0x40], r15
+5bb9994 480500ffffff add rax, -0x100
+5bb999a 0f8122ffffff jno 0x5bb98c2
+5bb99a0 488d3d693d9000 lea rdi, [rip + 0x903d69]
+5bb99a7 ff159b5e9200 call qword ptr [rip + 0x925e9b]
+cursor, next, pair (63, 1, 0x6a9af49b8000003f)
+cursor, next, pair (64, 2, 0x53f955076a9af49b)
+cargo +1.95.0 test -j2 --offline --locked --manifest-path src/node115-rng-buffer-selection/Cargo.toml --target-dir work/f11build -- --test-threads=1
+test buffered_draw_fast_path_and_epoch_sign_bit_wraparound ... ok
+test entropy_resume_write_ordering_and_unavailable_contract ... ok
+test buffered_pairs_ignore_expired_budget_and_epoch ... ok
+test overflow_does_not_consume_the_pending_low_half ... ok
+test split_and_empty_pairs_on_both_call_edges ... ok
+test fallback_composition_updates_only_the_refill_state_and_consumes_word_zero ... ok
+test fallback_matches_the_standalone_refill_contract ... ok
+test corrupted_target_rows_are_rejected ... ok
+test safe_policy_matches_every_emulated_node115_row ... ok
+test corrupted_init_rows_are_rejected ... ok
+test thread_rng_state_matches_every_emulated_node115_row ... ok
+test composed_fallback_matches_every_emulated_refill_row ... ok

@@ -25,3 +25,6 @@ pub unsafe extern "C" fn node115_nonce_ring_is_ordered(
     }
     true
 }
+
+mod array_prefix;
+pub use array_prefix::{ArrayPrefix, read_array_prefix};

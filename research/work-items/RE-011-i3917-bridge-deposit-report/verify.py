@@ -2,6 +2,7 @@
 import argparse
 import json
 import os
+import re
 from pathlib import Path
 import struct
 import subprocess
@@ -177,6 +178,11 @@ def registry_check(report, before):
     print("Registry check passed", "before" if before else "after", "registration")
 
 
+def stable(text):
+    """Drop legacy symbol hashes: they depend on the checkout path, the bodies do not."""
+    return re.sub(r"17h[0-9a-f]{16}E", "17h<path-hash>E", text).encode()
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true")
@@ -195,7 +201,7 @@ def main():
     report["compiler"] = subprocess.check_output(["rustc", "+1.95.0", "--version"], text=True).strip()
     registry_check(report, args.before)
     for path, content in [(HERE / "bodies.bin", bodies),
-                          (HERE / "records.json", (json.dumps(report, indent=2) + "\n").encode())]:
+                          (HERE / "records.json", stable(json.dumps(report, indent=2) + "\n"))]:
         if args.write:
             path.write_bytes(content)
         require(path.read_bytes() == content, path.name + " drift")

@@ -17,7 +17,7 @@ pub struct SpecialStatus54;
 /// surrounding result dispatch, buffer handling and cleanup have returned.
 /// Status 54 branches away earlier; its behavior is intentionally not modeled.
 /// Other raw bytes are not asserted to be admitted native result variants.
-/// SSTORE provenance, gas+188, refund+1a0 and the other finalizer arm are open.
+/// See settle for the surrounding gas and refund checks on this arm.
 pub fn fold(frame: &mut FrameWords, result: CallResultWords) -> Result<(), SpecialStatus54> {
     if result.raw_status_70 == 54 {
         return Err(SpecialStatus54);
@@ -30,6 +30,50 @@ pub fn fold(frame: &mut FrameWords, result: CallResultWords) -> Result<(), Speci
     }
     Ok(())
 }
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ParentAccounting {
+    pub gas_188: u64,
+    pub reserve: FrameWords,
+    pub refund_1a0: i64,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ChildAccounting {
+    pub gas_50: u64,
+    pub reserve: CallResultWords,
+    pub refund_68: i64,
+}
+
+/// Branches away from the selected continuation, not recoverable EVM errors.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SettlementExit {
+    SpecialStatus54,
+    GasOverflow,
+    RefundOverflow,
+}
+
+/// Project accounting stores only, assuming intervening output handling succeeds.
+/// Gas overflow precedes all four stores. Refund overflow leaves the gas and
+/// reserve stores visible at the branch, without implying transaction commit.
+pub fn settle(parent: &mut ParentAccounting, child: ChildAccounting) -> Result<(), SettlementExit> {
+    let status = child.reserve.raw_status_70;
+    if matches!(status, 1..=4 | 16..=21) {
+        parent.gas_188 = parent
+            .gas_188
+            .checked_add(child.gas_50)
+            .ok_or(SettlementExit::GasOverflow)?;
+    }
+    fold(&mut parent.reserve, child.reserve).map_err(|_| SettlementExit::SpecialStatus54)?;
+    if (1..=4).contains(&status) {
+        parent.refund_1a0 = parent
+            .refund_1a0
+            .checked_add(child.refund_68)
+            .ok_or(SettlementExit::RefundOverflow)?;
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

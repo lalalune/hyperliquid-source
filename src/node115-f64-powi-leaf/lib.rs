@@ -15,15 +15,19 @@
 pub fn powi_leaf(base: f64, exponent: i32) -> f64 {
     let mut magnitude = exponent.unsigned_abs();
     let mut factor = base;
-    let mut result = if magnitude & 1 == 1 { base } else { 1.0 };
-    magnitude >>= 1;
-
-    while magnitude != 0 {
-        factor *= factor;
-        if magnitude & 1 == 1 {
-            result *= factor;
+    let mut result = 1.0;
+    // Keep bit zero in the same loop, but copy its factor without rounding.
+    let mut first = true;
+    loop {
+        if magnitude & 1 != 0 {
+            result = if first { factor } else { result * factor };
         }
         magnitude >>= 1;
+        if magnitude == 0 {
+            break;
+        }
+        first = false;
+        factor *= factor;
     }
 
     if exponent < 0 { 1.0 / result } else { result }
@@ -72,6 +76,20 @@ mod tests {
         assert_eq!(powi_leaf(-0.0, -2), f64::INFINITY);
         assert_eq!(powi_leaf(-3.0, 4), 81.0);
         assert_eq!(powi_leaf(-3.0, -3), -1.0 / 27.0);
+    }
+
+    #[test]
+    fn decimal_scale_rounds_each_step_before_reciprocation() {
+        // Probe the extracted byte maximum, independent of caller guards.
+        // Rounding 10^255 just once would end in ff63 instead of ff65.
+        assert_eq!(powi_leaf(10.0, 255).to_bits(), 0x74e1_0cb1_32c2_ff65);
+
+        // Beyond that caller's range, taking the reciprocal first would
+        // leave a nonzero subnormal at -309 instead of zero.
+        assert!(powi_leaf(10.0, 308).is_finite());
+        assert!(powi_leaf(10.0, -308).is_subnormal());
+        assert_eq!(powi_leaf(10.0, 309), f64::INFINITY);
+        assert_eq!(powi_leaf(10.0, -309).to_bits(), 0);
     }
 
     #[test]

@@ -1,0 +1,56 @@
+RE-005 #3907 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 elftools 0.32
+rustc 1.95.0 (59807616e 2026-04-14)
+0x226b570 call@0x226b694->0x22402e0 stride=48 split=0x2240340
+  22402fa 48833a02 cmp qword ptr [rdx], 2
+  22402fe 752f jne 0x224032f
+  2240300 488b4810 mov rcx, qword ptr [rax + 0x10]
+  2240304 488b5020 mov rdx, qword ptr [rax + 0x20]
+  2240308 482b4808 sub rcx, qword ptr [rax + 8]
+  224030c 48c1e904 shr rcx, 4
+  2240310 48beabaaaaaaaaaaaaaa movabs rsi, 0xaaaaaaaaaaaaaaab
+  224031a 482b5018 sub rdx, qword ptr [rax + 0x18]
+  224031e 480fafce imul rcx, rsi
+  2240322 48c1ea04 shr rdx, 4
+  2240326 480fafd6 imul rdx, rsi
+  224032a 4801ca add rdx, rcx
+  224032d eb04 jmp 0x2240333
+  224032f 488b5040 mov rdx, qword ptr [rax + 0x40]
+  2240333 48bd0000000000000080 movabs rbp, 0x8000000000000000
+  224033d 4889d1 mov rcx, rdx
+  2240340 48c1e920 shr rcx, 0x20
+  224037f 7528 jne 0x22403a9
+  2240381 488d7c2440 lea rdi, [rsp + 0x40]
+  2240386 4c89fe mov rsi, r15
+  2240389 e882783a00 call 0x25e7c10
+  22403a9 bb80000000 mov ebx, 0x80
+  22403ae bf80000000 mov edi, 0x80
+  22403b3 ff15c7f02904 call qword ptr [rip + 0x429f0c7]
+0x226dc40 call@0x226dd54->0x2269e30 stride=104 split=0x2269e90
+0x226dd70 call@0x226de84->0x221b120 stride=104 split=0x221b180
+0x2270cf0 call@0x2270e14->0x2223290 stride=48 split=0x22232f2
+0x2271df0 call@0x2271f01->0x222a7a0 stride=32 split=0x222a7ee
+0x22724c0 call@0x22725d1->0x22099e0 stride=32 split=0x2209a2e
+0x22742e0 call@0x2274404->0x22141d0 stride=48 split=0x2214230
+0x2275050 call@0x2275161->0x223c180 stride=32 split=0x223c1ce
+0x2276370 call@0x2276481->0x225afb0 stride=32 split=0x225aff4
+0x2278390 call@0x22784b4->0x2214860 stride=48 split=0x22148c2
+0x419a200 call@0x419a324->0x4148490 stride=48 split=0x41484ef
+0x419c490 call@0x419c5a4->0x4179f80 stride=104 split=0x4179fdf
+0x419ddc0 call@0x419ded1->0x418e390 stride=32 split=0x418e3d3
+0x419e700 call@0x419e814->0x4153060 stride=104 split=0x41530bf
+0x419eef0 call@0x419f001->0x4137610 stride=32 split=0x413765d
+0x41a1950 call@0x41a1a74->0x4162e10 stride=48 split=0x4162e71
+0x41a3fd0 call@0x41a40f4->0x415be90 stride=48 split=0x415beef
+0x41a58e0 call@0x41a59f1->0x4155980 stride=32 split=0x41559cd
+0x41a6a70 call@0x41a6b81->0x41665f0 stride=32 split=0x416663d
+0x52f0ef0 call@0x52f1001->0x52dff80 stride=32 split=0x52dffc4
+0x52f1d70 call@0x52f1e84->0x52e47f0 stride=104 split=0x52e4846
+0x52f1ea0 call@0x52f1fb1->0x528e670 stride=32 split=0x528e6be
+0x52f2810 call@0x52f2934->0x52b3650 stride=48 split=0x52b36a8
+0x52f3060 call@0x52f3174->0x52aa6d0 stride=104 split=0x52aa730
+0x52f55e0 call@0x52f5704->0x52cd190 stride=48 split=0x52cd1e8
+0x52f5720 call@0x52f5844->0x527e150 stride=48 split=0x527e1b0
+0x52f9560 call@0x52f9671->0x52a13a0 stride=32 split=0x52a13e4
+0x52fc330 call@0x52fc454->0x52dbda0 stride=48 split=0x52dbe00
+0x52fc470 call@0x52fc581->0x5275f60 stride=32 split=0x5275fae
+1914 matched, 422 buffered, 29/29 shift corruptions detected

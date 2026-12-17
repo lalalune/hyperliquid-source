@@ -15,7 +15,8 @@ entry point, so the observable effect is identical). The routine
 does NOT free the record itself and writes no record slot.
 
 The model is event-based: a record is a Record object holding the
-flag byte and two buffer tokens (a token string, or None for a
+flag byte and two buffer tokens (a token string, or a null qword
+-- None, or an exact int wrapping to 0 at 64-bit width -- for a
 null pointer). teardown_record returns the ordered event list:
 ("condition_variable", "destroy") and/or ("delete_array", offset,
 token). It raises on a flag byte outside 0..255 or on a non-string
@@ -27,6 +28,15 @@ FLAG_OFFSET = 0x50
 SECOND_BUFFER_OFFSET = 0x70
 FIRST_BUFFER_OFFSET = 0x80
 CONDITION_VARIABLE_OFFSET = 0xC0
+MASK64 = (1 << 64) - 1
+
+
+def _is_null_qword(value):
+    # The +0x80/+0x70 buffer slots are qword pointers: an exact-int
+    # spelling wrapping to 0 is the same null the delete[] test
+    # skips, not a live buffer. Token strings stay live.
+    return value is None or (type(value) is int
+                             and value & MASK64 == 0)
 
 
 def _byte(name, value):
@@ -42,12 +52,12 @@ class Record:
     def __init__(self, name, flag=0, buffer_80=None, buffer_70=None):
         flag = _byte("flag", flag)
         for token in (buffer_80, buffer_70):
-            if token is not None and not isinstance(token, str):
+            if not _is_null_qword(token) and not isinstance(token, str):
                 raise TypeError("buffer token must be a string or None")
         self.name = name
         self.flag = flag
-        self.buffer_80 = buffer_80
-        self.buffer_70 = buffer_70
+        self.buffer_80 = None if _is_null_qword(buffer_80) else buffer_80
+        self.buffer_70 = None if _is_null_qword(buffer_70) else buffer_70
 
 
 def teardown_record(record):
@@ -63,10 +73,10 @@ def teardown_record(record):
     events = []
     if record.flag != 0:
         events.append(("condition_variable", "destroy"))
-    if record.buffer_80 is not None:
+    if not _is_null_qword(record.buffer_80):
         events.append(("delete_array", FIRST_BUFFER_OFFSET,
                        record.buffer_80))
-    if record.buffer_70 is not None:
+    if not _is_null_qword(record.buffer_70):
         events.append(("delete_array", SECOND_BUFFER_OFFSET,
                        record.buffer_70))
     return events

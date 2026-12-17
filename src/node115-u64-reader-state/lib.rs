@@ -102,3 +102,22 @@ impl<'a> Reader<'a> {
         Ok(values)
     }
 }
+
+/// Decode the prefix observed at #115 0x5821720, returning the scalar,
+/// the following opaque bytes and the number of wire bytes consumed.
+/// The limit counts decoded sizes (8 + 32), independent of scalar width.
+pub fn decode_u64_bytes32(
+    input: &[u8],
+    limit: Option<u64>,
+) -> Result<(u64, [u8; 32], usize), Error> {
+    let mut reader = Reader::new(input, limit, 0);
+    let value = reader.read_u64()?;
+    reader.charge(32)?;
+    let remaining = reader.remaining();
+    let Some((bytes, tail)) = remaining.split_first_chunk::<32>() else {
+        return Err(Error::UnexpectedEnd {
+            additional: (32 - remaining.len()) as u64,
+        });
+    };
+    Ok((value, *bytes, input.len() - tail.len()))
+}

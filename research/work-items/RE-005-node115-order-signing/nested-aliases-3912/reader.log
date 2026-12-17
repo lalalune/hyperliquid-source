@@ -1,0 +1,165 @@
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+FDE 10d10f4 [205bdd0,205e2a2) 7f57d95265c4c92b9bd0cdaa0ce0124be21019fb5a75993486bcf506bcd85c86
+20bec59 e872d1f9ff call 205bdd0
+20c9e24 e8a71ff9ff call 205bdd0
+21f200d e8be9de6ff call 205bdd0
+5dd1fc[14] 67efa701 -> 205c163
+5dd238[0] 48efa701 -> 205c180
+205c119 ffc8                  dec eax
+205c11b 83f80e                cmp eax, 0xe
+205c11e 0f87f7070000          ja 0x205c91b
+205c124 488d0dd11058fe        lea rcx, [rip - 0x1a7ef2f]
+205c12b 48630481              movsxd rax, dword ptr [rcx + rax*4]
+205c12f 4801c8                add rax, rcx
+205c132 ffe0                  jmp rax
+205c163 49ffcd                dec r13
+205c166 4983fd09              cmp r13, 9
+205c16a 0f874b020000          ja 0x205c3bb
+205c170 488d0dc11058fe        lea rcx, [rip - 0x1a7ef3f]
+205c177 4a6304a9              movsxd rax, dword ptr [rcx + r13*4]
+205c17b 4801c8                add rax, rcx
+205c17e ffe0                  jmp rax
+205c180 410fb607              movzx eax, byte ptr [r15]
+205c184 83c09f                add eax, -0x61
+205c187 83f813                cmp eax, 0x13
+205c18a 0f872b020000          ja 0x205c3bb
+205c190 488d0dc91058fe        lea rcx, [rip - 0x1a7ef37]
+205c197 48630481              movsxd rax, dword ptr [rcx + rax*4]
+205c19b 4801c8                add rax, rcx
+205c19e ffe0                  jmp rax
+205c208 410fb607              movzx eax, byte ptr [r15]
+205c20c 83f869                cmp eax, 0x69
+205c20f 0f8488010000          je 0x205c39d
+205c215 83f863                cmp eax, 0x63
+205c218 0f845f010000          je 0x205c37d
+205c3bb b007                  mov al, 7
+205c3bd 88442441              mov byte ptr [rsp + 0x41], al
+205c3c1 c644244009            mov byte ptr [rsp + 0x40], 9
+205c3c6 488dbc2458020000      lea rdi, [rsp + 0x258]
+205c3ce e8ddca1700            call 0x21d8eb0
+205c3d3 0fb6442440            movzx eax, byte ptr [rsp + 0x40]
+205c3d8 3c09                  cmp al, 9
+205c3da 0f85a5080000          jne 0x205cc85
+205c3e0 0fb6442441            movzx eax, byte ptr [rsp + 0x41]
+205c3e5 488d0dc40e58fe        lea rcx, [rip - 0x1a7f13c]
+205c3ec 48630481              movsxd rax, dword ptr [rcx + rax*4]
+205c3f0 4801c8                add rax, rcx
+205c3f3 ffe0                  jmp rax
+5dd260[17] b4f6a701 -> 205c914
+5dd238[9] 20f0a701 -> 205c258
+5dd2b0[4] daf1a701 -> 205c48a
+205c914 b004                  mov al, 4
+205c916 e9a2faffff            jmp 0x205c3bd
+205c258 41803f72              cmp byte ptr [r15], 0x72
+205c25c 0f8559010000          jne 0x205c3bb
+205c262 41807f0165            cmp byte ptr [r15 + 1], 0x65
+205c267 0f854e010000          jne 0x205c3bb
+205c26d 41807f0264            cmp byte ptr [r15 + 2], 0x64
+205c272 0f8543010000          jne 0x205c3bb
+205c278 41807f0375            cmp byte ptr [r15 + 3], 0x75
+205c27d 0f8538010000          jne 0x205c3bb
+205c283 41807f0463            cmp byte ptr [r15 + 4], 0x63
+205c288 0f852d010000          jne 0x205c3bb
+205c28e 41807f0565            cmp byte ptr [r15 + 5], 0x65
+205c293 0f8522010000          jne 0x205c3bb
+205c299 41807f064f            cmp byte ptr [r15 + 6], 0x4f
+205c29e 0f8517010000          jne 0x205c3bb
+205c2a4 41807f076e            cmp byte ptr [r15 + 7], 0x6e
+205c2a9 0f850c010000          jne 0x205c3bb
+205c2af 41807f086c            cmp byte ptr [r15 + 8], 0x6c
+205c2b4 0f8501010000          jne 0x205c3bb
+205c2ba b004                  mov al, 4
+205c2bc 41807f0979            cmp byte ptr [r15 + 9], 0x79
+205c2c1 0f85f4000000          jne 0x205c3bb
+205c2c7 e9f1000000            jmp 0x205c3bd
+205c48a 80bc24a000000002      cmp byte ptr [rsp + 0xa0], 2
+205c492 0f8540140000          jne 0x205d8d8
+205d8e8 488d05b97958fe -> 5e52a8 72
+205d913 488d35005c3dfe -> 43351a 116475706c6963617465206669656c642060c0016000
+r reduceOnly field 4
+5dd260[19] 9ff6a701 -> 205c8ff
+5dd238[8] 03f1a701 -> 205c33b
+5dd2b0[5] 54f4a701 -> 205c704
+205c8ff b005                  mov al, 5
+205c901 e9b7faffff            jmp 0x205c3bd
+205c33b 41803f6f              cmp byte ptr [r15], 0x6f
+205c33f 757a                  jne 0x205c3bb
+205c341 41807f0172            cmp byte ptr [r15 + 1], 0x72
+205c346 7573                  jne 0x205c3bb
+205c348 41807f0264            cmp byte ptr [r15 + 2], 0x64
+205c34d 756c                  jne 0x205c3bb
+205c34f 41807f0365            cmp byte ptr [r15 + 3], 0x65
+205c354 7565                  jne 0x205c3bb
+205c356 41807f0472            cmp byte ptr [r15 + 4], 0x72
+205c35b 755e                  jne 0x205c3bb
+205c35d 41807f0554            cmp byte ptr [r15 + 5], 0x54
+205c362 7557                  jne 0x205c3bb
+205c364 41807f0679            cmp byte ptr [r15 + 6], 0x79
+205c369 7550                  jne 0x205c3bb
+205c36b 41807f0770            cmp byte ptr [r15 + 7], 0x70
+205c370 7549                  jne 0x205c3bb
+205c372 b005                  mov al, 5
+205c374 41807f0865            cmp byte ptr [r15 + 8], 0x65
+205c379 7540                  jne 0x205c3bb
+205c37b eb40                  jmp 0x205c3bd
+205c704 80bc24c000000003      cmp byte ptr [rsp + 0xc0], 3
+205c70c 0f852b120000          jne 0x205d93d
+205d94d 488d05f17858fe -> 5e5245 74
+205d978 488d359b5b3dfe -> 43351a 116475706c6963617465206669656c642060c0016000
+t orderType field 5
+5dd260[2] a6f6a701 -> 205c906
+5dd238[4] d0efa701 -> 205c208
+5dd2b0[6] 28f5a701 -> 205c7d8
+205c906 b006                  mov al, 6
+205c908 e9b0faffff            jmp 0x205c3bd
+205c37d 41807f016c            cmp byte ptr [r15 + 1], 0x6c
+205c382 7537                  jne 0x205c3bb
+205c384 41807f026f            cmp byte ptr [r15 + 2], 0x6f
+205c389 7530                  jne 0x205c3bb
+205c38b 41807f0369            cmp byte ptr [r15 + 3], 0x69
+205c390 7529                  jne 0x205c3bb
+205c392 b006                  mov al, 6
+205c394 41807f0464            cmp byte ptr [r15 + 4], 0x64
+205c399 7520                  jne 0x205c3bb
+205c39b eb20                  jmp 0x205c3bd
+205c7d8 80bc24b800000002      cmp byte ptr [rsp + 0xb8], 2
+205c7e0 0f85bc110000          jne 0x205d9a2
+205d9b2 488d05b87958fe -> 5e5371 63
+205d9dd 488d35365b3dfe -> 43351a 116475706c6963617465206669656c642060c0016000
+c cloid field 6
+205c4cf 84c0                  test al, al
+205c4d1 0f8567040000          jne 0x205c93e
+205c4d7 0fb6442441            movzx eax, byte ptr [rsp + 0x41]
+205c4dc 898424a0000000        mov dword ptr [rsp + 0xa0], eax
+205c753 e8c86cf9ff            call 0x1ff3420
+205c758 0fb6442410            movzx eax, byte ptr [rsp + 0x10]
+205c75d 3c09                  cmp al, 9
+205c75f 0f85310c0000          jne 0x205d396
+205c765 0fb6442421            movzx eax, byte ptr [rsp + 0x21]
+205c76a 888424c0000000        mov byte ptr [rsp + 0xc0], al
+205c827 e8e409fbff            call 0x200d210
+205c82c 0fb6442410            movzx eax, byte ptr [rsp + 0x10]
+205c831 3c09                  cmp al, 9
+205c833 0f85d50b0000          jne 0x205d40e
+205c839 0fb6442411            movzx eax, byte ptr [rsp + 0x11]
+205c83e 898424b8000000        mov dword ptr [rsp + 0xb8], eax
+205c845 488d442411            lea rax, [rsp + 0x11]
+205c84a 0f104001              movups xmm0, xmmword ptr [rax + 1]
+205c84e 0f298424a0010000      movaps xmmword ptr [rsp + 0x1a0], xmm0
+205ce2f 8b8c24b8000000        mov ecx, dword ptr [rsp + 0xb8]
+205ce36 80f902                cmp cl, 2
+205ce39 488b942448020000      mov rdx, qword ptr [rsp + 0x248]
+205ce41 488bb42450020000      mov rsi, qword ptr [rsp + 0x250]
+205ce49 8bbc24ac000000        mov edi, dword ptr [rsp + 0xac]
+205ce50 0f8536020000          jne 0x205d08c
+205ce56 31c9                  xor ecx, ecx
+205ce58 e93c020000            jmp 0x205d099
+205d08c 0f288424a0010000      movaps xmm0, xmmword ptr [rsp + 0x1a0]
+205d094 0f29442440            movaps xmmword ptr [rsp + 0x40], xmm0
+205d0da 0fb68424c0000000      movzx eax, byte ptr [rsp + 0xc0]
+205d0e2 4188442439            mov byte ptr [r12 + 0x39], al
+205d10d 8b8424a0000000        mov eax, dword ptr [rsp + 0xa0]
+205d114 4188442445            mov byte ptr [r12 + 0x45], al
+205d119 41884c2446            mov byte ptr [r12 + 0x46], cl
+205d11e 0f28442440            movaps xmm0, xmmword ptr [rsp + 0x40]
+205d123 410f11442447          movups xmmword ptr [r12 + 0x47], xmm0

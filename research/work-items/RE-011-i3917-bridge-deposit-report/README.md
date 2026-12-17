@@ -72,6 +72,9 @@ cargo +1.95.0 test --offline --locked --manifest-path src/bridge/Cargo.toml
 (cd "$p" && sha256sum -c MANIFEST.sha256)
 ```
 
+records.json stores symbol names with the path-dependent legacy hash
+replaced by a fixed token, so the check passes from any checkout path.
+
 [Offline log](offline.log) covers two fresh release builds with isolated
 Cargo homes, 2,458 byte flips, 16 omissions, 16 destination redirects,
 both overlap checks, two probe tests and 138 bridge tests. The initial
