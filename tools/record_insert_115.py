@@ -478,6 +478,17 @@ def record_insert(owner, out, part1, part2, keypart, typ,
     64-bit hash (data, length, seed) -> int. Returns
     (status, events) where status is 'ok', 'corruption' or
     'try_again' and events lists the phases that ran."""
+    if type(out) is not bytearray or len(out) != 16:
+        # The status store at the tail (and on the corruption
+        # arm) slice-assigns bytes 0..5 and 8..15: a short
+        # bytearray silently grows under slice assignment --
+        # a 2-byte out comes back 14 bytes, still short of the
+        # 16-byte struct -- a list takes the zero bytes as
+        # ints, and an immutable out only faults after the
+        # owner counters, bloom and min-install already ran.
+        # Refuse a malformed out before any phase mutates
+        # anything.
+        raise ValueError("out must be a 16-byte bytearray")
     events = []
     width = owner["width"]
     product = pick_product(owner, typ)
