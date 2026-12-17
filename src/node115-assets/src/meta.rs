@@ -276,6 +276,25 @@ impl SpotMeta {
         Self { universe, tokens }
     }
 
+    /// Decimal-scaled product at #115 `0x3c201e0`. The scale uses the
+    /// quote token's own wei/size decimals, not the base token's precision.
+    /// Metadata is checked even when either operand is zero. Native metadata
+    /// panics are represented by `MetaError`; arithmetic refusal returns zero.
+    /// Product overflow can cause truncation before multiplication, so this
+    /// is not generally equivalent to a wide-integer multiply then divide.
+    pub fn scaled_product(&self, pair: SpotAsset, a: u64, b: u64) -> Result<u64, MetaError> {
+        let quote = self.pair_entry(pair)?.quote;
+        let missing = MetaError::SpotTokenOutOfBounds {
+            token: quote.0,
+            len: self.tokens.len(),
+        };
+        let index = usize::try_from(quote.0).map_err(|_| missing)?;
+        let scale = self.tokens.get(index).ok_or(missing)?.wei_per_sz()?;
+        // A checked power of ten is always nonzero.
+        let divisor = core::num::NonZeroU64::new(scale).expect("power of ten is nonzero");
+        Ok(crate::scaled_product::scaled_product(a, b, divisor))
+    }
+
     fn pair_entry(&self, pair: SpotAsset) -> Result<&SpotPairMeta, MetaError> {
         let pair_idx = usize::try_from(pair.0).map_err(|_| MetaError::SpotPairOutOfBounds {
             pair: pair.0,

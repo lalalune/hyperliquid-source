@@ -1,0 +1,70 @@
+{
+  "task": "RE-001 #11362 #3929 worker09",
+  "base_commit": "2191bccd504bbec2a9438d927ed668914bf0a3c3",
+  "fetched_origin_main": "60903ab09f9b391b119211d42f43c56793bb2669",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "versions": {
+    "python": "3.12.3",
+    "capstone": "5.0.7",
+    "pyelftools": "0.33",
+    "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.42",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.42"
+  },
+  "reference_files": {
+    "src/global-constants/vendor/serde_json-1.0.152/src/de.rs": "cb55666913c47d86130e7bd48a9c35081ea9a4bb0e2c45ab6429912d905629c5",
+    "src/global-constants/vendor/serde_json-1.0.152/src/read.rs": "17a2efe49e5a6937c8d7d4a5c0b9eac84453de0f86bf8e7ee421387e82341bb3",
+    "src/node-runtime/vendor/serde_derive-1.0.229/src/de/struct_.rs": "7b26982ce59504a9bb5a18c3ab56eee2d75e70fd465774ff035d15c50452c118"
+  },
+  "commands": [
+    {
+      "command": "make -j2 doctor verify >work/w09-doctor-verify.log 2>&1",
+      "exit_code": 0
+    },
+    {
+      "command": "make -j2 reproduce >work/w09-reproduce.log 2>&1",
+      "exit_code": 0
+    },
+    {
+      "command": "python3 -B research/work-items/RE-001-i11362-w09-staking-map-owner/replay.py",
+      "exit_code": 0
+    }
+  ],
+  "logs": {
+    "w09-doctor-verify.log": {
+      "sha256": "858e379578a127e68d53d24251d7d6bab3256bdaaa943a7ef2e2610195443738",
+      "tail": [
+        "    \"started\": false",
+        "  },",
+        "  \"captured_binaries_executed\": false",
+        "}",
+        "python3 tools/verify_imports.py",
+        "Verified 39 imported files and all pinned source repositories.",
+        "python3 tools/verify_packets.py",
+        "Verified 9660 evidence-packet manifests and 70599 entries (1 grandfathered rows reference no committed file)."
+      ]
+    },
+    "w09-reproduce.log": {
+      "sha256": "8df90fc43ec45df589cd9c1f2d1b192e53acdec5ff861ebaa259582102ac20af",
+      "tail": [
+        "SHA-256 OK: artifacts/node/115/node_metadata.json",
+        "SHA-256 OK: artifacts/visor/captured/hl-visor",
+        "SHA-256 OK: artifacts/visor/captured/hl-visor.asc",
+        "Valid signature: artifacts/node/115/hl-node",
+        "Valid signature: artifacts/visor/captured/hl-visor",
+        "Pinned upstream binary, signature and public key match.",
+        "Reproduced hl-node-115 inventory.",
+        "Reproduced hl-visor inventory."
+      ]
+    }
+  },
+  "analysis_options": {
+    "readelf": [
+      "--debug-dump=frames"
+    ],
+    "capstone": "CS_ARCH_X86, CS_MODE_64; detail=True; skipdata disabled",
+    "caller_search": "all .text E8/E9 byte candidates resolved with signed rel32; validate instruction boundary from containing FDE entry",
+    "masks": [],
+    "captured_binary_executed": false
+  },
+  "latest_main_address_mentions": "origin/main:research/work-items/RE-001-node115-largest-fde-band1b/README.md:62:| 2 | `0x1d793e0..0x1d7f619` | 25,145 | `0x408014` | `b61907d78b96b2451f187bebbc48e32745b259fd8921bc0d28b1938f819ab1c2` |\norigin/main:research/work-items/RE-008-node115-profile-clock-global-default/README.md:65:| `0x1d793e0` | map | `0x1d7e340` | `0x1d7e342`, `0x1d7e347` | `0x1d7e352` `cmove`, `0x1d7e291` `xor`, spilled at `[rsp+0x2b8]` |"
+}

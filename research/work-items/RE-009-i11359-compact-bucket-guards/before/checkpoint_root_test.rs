@@ -1,0 +1,203 @@
+use global_constants::ChainName;
+use hl_node::checkpoint_root::{Node115RootReport, RootInputSource};
+use hl_node::engine::{NodeBlock, NodeEngine};
+use node115_abci::abci_hash::{
+    CaptureSlot, ReductionNode, blake3_hash, compact_exchange::FragmentError,
+};
+use node115_abci_checkpoint_replay_fixture::CompactLocalRestoreError;
+use std::{
+    fs,
+    time::{SystemTime, UNIX_EPOCH},
+};
+
+const WRITERS: &str = include_str!(
+    "../../../research/work-items/RE-009-node115-checkpoint-to-root-slots/records.json"
+);
+const LEAVES: &str = include_str!(
+    "../../../research/work-items/RE-009-node115-compact-exchange-root-fragment/reference.tsv"
+);
+
+fn compact_image() -> Vec<u8> {
+    let mut bytes = vec![0; 0x42c8];
+    for (offset, word) in [
+        (0x28, 41u64),
+        (0x4220, (-0.0f64).to_bits()),
+        (0x4228, 0x1020304050607080),
+        (0x4230, u64::MAX),
+        (0x4238, 0.125f64.to_bits()),
+        (0x4270, 37),
+    ] {
+        bytes[offset..offset + 8].copy_from_slice(&word.to_le_bytes());
+    }
+    bytes[0x42ac..0x42b0].copy_from_slice(&[0, 1, 1, 0]);
+    bytes
+}
+
+#[test]
+fn every_position_agrees_with_the_pinned_writer_join() {
+    let rows: Vec<serde_json::Value> = serde_json::from_str(WRITERS).unwrap();
+    let report = Node115RootReport::from_compact_exchange(&compact_image(), 41).unwrap();
+    let slots: Vec<_> = report.slots().collect();
+    assert_eq!(slots.len(), 59);
+    assert_eq!(slots[0].field, "locus");
+    assert!(slots[0].capture.is_none());
+    assert_eq!(rows[16]["key"], "aux");
+    let fields: Vec<_> = rows.iter().filter(|r| r["scope"] == "exchange").collect();
+    assert_eq!(fields.len(), 58);
+    for (i, row) in fields.into_iter().enumerate() {
+        let slot = slots[i + 1];
+        assert_eq!(slot.index, i + 1);
+        assert_eq!(row["index"], slot.index);
+        assert_eq!(row["key"], slot.field);
+    }
+    assert_eq!(slots[58].field, "msc");
+    assert!(slots.iter().all(|s| s.field != "aux"));
+}
+
+#[test]
+fn compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves() {
+    let mut image = compact_image();
+    for (tag, reference) in [(0u8, "None"), (1, "0")] {
+        image[0x10e8] = tag;
+        let report = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
+        assert_eq!(report.source(), RootInputSource::CompactExchange);
+        assert_eq!(report.height(), 41);
+        assert_eq!(report.missing_slots().count(), 46);
+        assert_eq!(
+            report
+                .slots()
+                .filter(|s| s.capture.is_some())
+                .map(|s| s.index)
+                .collect::<Vec<_>>(),
+            [12, 13, 15, 17, 23, 24, 25, 26, 27, 38, 46, 50, 55]
+        );
+        let text = report.to_string();
+        assert!(text.contains("missing 46/59 slots"));
+        assert!(text.contains("[34] user_to_evm_state"));
+        assert!(!text.contains("[38] evm_enabled"));
+        let mut count = 0;
+        for line in LEAVES.lines() {
+            let parts: Vec<_> = line.split_ascii_whitespace().collect();
+            if parts[0] != reference {
+                continue;
+            }
+            let mut path = parts[1].split('.');
+            let slot = report
+                .slots()
+                .nth(path.next().unwrap().parse().unwrap())
+                .unwrap();
+            let Some(CaptureSlot::Value(mut_node)) = slot.capture else {
+                panic!("missing {slot:?}")
+            };
+            let mut node = mut_node;
+            for step in path {
+                let ReductionNode::Nested(children) = node else {
+                    panic!("expected branch")
+                };
+                let index = step.parse::<u64>().unwrap();
+                node = &children.iter().find(|r| r.index == index).unwrap().value;
+            }
+            let ReductionNode::Leaf(digest) = node else {
+                panic!("expected leaf")
+            };
+            assert_eq!(
+                digest
+                    .iter()
+                    .map(|b| format!("{b:02x}"))
+                    .collect::<String>(),
+                parts[3]
+            );
+            count += 1;
+        }
+        assert_eq!(count, 10 + usize::from(tag));
+    }
+}
+
+#[test]
+fn one_materialized_flag_only_changes_its_own_capture() {
+    let mut bytes = compact_image();
+    let before = Node115RootReport::from_compact_exchange(&bytes, 41).unwrap();
+    bytes[0x42ad] = 0;
+    let after = Node115RootReport::from_compact_exchange(&bytes, 41).unwrap();
+    let changes: Vec<_> = before
+        .slots()
+        .zip(after.slots())
+        .filter_map(|(a, b)| (a != b).then_some((a.index, a.field)))
+        .collect();
+    assert_eq!(changes, [(38, "evm_enabled")]);
+    assert_eq!(
+        after.slots().nth(38).unwrap().capture,
+        Some(&CaptureSlot::Value(ReductionNode::Leaf(blake3_hash(&[0]))))
+    );
+}
+
+#[test]
+fn malformed_or_wrong_height_image_does_not_yield_a_report() {
+    let mut b = compact_image();
+    assert!(matches!(
+        Node115RootReport::from_compact_exchange(&b[..b.len() - 1], 41),
+        Err(FragmentError::Restore(
+            CompactLocalRestoreError::WrongSize { .. }
+        ))
+    ));
+    assert!(matches!(
+        Node115RootReport::from_compact_exchange(&b, 42),
+        Err(FragmentError::Restore(
+            CompactLocalRestoreError::HeightMismatch {
+                expected: 42,
+                actual: 41
+            }
+        ))
+    ));
+    b[0x42ad] = 2;
+    assert_eq!(
+        Node115RootReport::from_compact_exchange(&b, 41),
+        Err(FragmentError::InvalidFlag { slot: 38, value: 2 })
+    );
+}
+
+#[test]
+fn local_roots_and_restart_never_supply_native_captures() {
+    let nonce = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    let data = std::env::temp_dir().join(format!(
+        "hl-node-root-report-{}-{nonce}",
+        std::process::id()
+    ));
+    fs::create_dir(&data).unwrap();
+    let mut engine = NodeEngine::open_or_restore(ChainName::Local, &data).unwrap();
+    let initial = engine.abci_state_root();
+    let first = engine.node115_root_report();
+    assert_eq!(first.height(), 0);
+    assert_eq!(first.source(), RootInputSource::LocalEngine);
+    assert_eq!(first.missing_slots().count(), 59);
+    let root = engine
+        .apply_block(NodeBlock {
+            height: 1,
+            round: 2,
+            proposer_id: 1,
+            tx_payload: b"local checkpoint".to_vec(),
+            evm_kvs_writes: vec![],
+        })
+        .unwrap();
+    assert_ne!(initial, root);
+    let report = engine.node115_root_report();
+    assert_eq!(report.height(), 1);
+    assert_eq!(report.missing_slots().count(), 59);
+    assert!(
+        report
+            .to_string()
+            .contains("#115 root unavailable at height 1 (local engine), missing 59/59 slots")
+    );
+    assert_eq!(engine.compute_state_root().unwrap(), root);
+    engine.persist_checkpoint().unwrap();
+    drop(engine);
+    let restored = NodeEngine::open_or_restore(ChainName::Local, &data).unwrap();
+    assert_eq!(restored.restored_from_checkpoint(), Some(1));
+    assert_eq!(restored.abci_state_root(), root);
+    assert_eq!(restored.node115_root_report(), report);
+    drop(restored);
+    fs::remove_dir_all(data).unwrap();
+}

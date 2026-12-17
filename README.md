@@ -65,7 +65,7 @@ masking linked addresses. Another 20.0 MB is not yet assigned to a module or a m
 | --- | ---: | ---: | ---: |
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 48 of 48 | 36 KB |
 | [Serialization fork](docs/COMPONENTS.md#serialization) | **89%** | 192 of 199 | 72 KB |
-| [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **74%** | 551 of 620 | 860 KB |
+| [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **75%** | 551 of 619 | 859 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **73%** | 474 of 576 | 593 KB |
 | [Action wire and signing](docs/COMPONENTS.md#action-wire) | **68%** | 3,198 of 3,857 | 3,464 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **68%** | 255 of 294 | 265 KB |
@@ -81,7 +81,7 @@ masking linked addresses. Another 20.0 MB is not yet assigned to a module or a m
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **49%** | 674 of 813 | 460 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **47%** | 757 of 886 | 643 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **43%** | 74 of 98 | 188 KB |
-| [Info API](docs/COMPONENTS.md#info-api) | **36%** | 420 of 569 | 483 KB |
+| [Info API](docs/COMPONENTS.md#info-api) | **36%** | 420 of 571 | 487 KB |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **30%** | 631 of 841 | 935 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **28%** | 164 of 246 | 293 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **22%** | 447 of 804 | 1,755 KB |

@@ -1,0 +1,61 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "checkout_base": "8db9e73d7dc80076dc2721b58b4ba52cdb64d593",
+  "fetched_origin_main": "55710c1d70090f32f07ae1040f0c28e1297a34e4",
+  "reference_diff": "",
+  "reference_diff_command": [
+    "git",
+    "diff",
+    "--name-only",
+    "HEAD",
+    "origin/main",
+    "--",
+    "tools/x86_115.py",
+    "tools/elf_index.py",
+    "tools/fde_extents.py",
+    "provenance/artifacts.json",
+    "research/work-items/RE-012-node115-gossip-listener-replies",
+    "research/work-items/RE-012-node115-gossip-outbound-candidates",
+    "research/work-items/RE-012-node115-peer-response-queue",
+    "research/work-items/RE-012-node115-gossip-tcp-greeting"
+  ],
+  "tools": {
+    "python": "3.12.3",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+    "capstone": "5.0.7",
+    "pyelftools": "0.33",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.42",
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)"
+  },
+  "inputs_sha256": {
+    "tools/x86_115.py": "9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f",
+    "tools/elf_index.py": "3d780f5cc46ff30bd643ca117c6185855b3367f718b4329a8e30adf8d13fea03",
+    "tools/fde_extents.py": "d0e245719151e784a0eba1c7dfe3e424362610797ce3b3c71516fc517da47bb2",
+    "provenance/artifacts.json": "db95f74aaa8ceb6a1c36d3073d8a3e8073f2cfc9dfb445a4ffb2449e68da4309"
+  },
+  "checks": [
+    {
+      "command": "make doctor > work/w19-doctor.log 2>&1",
+      "exit_code": 0
+    },
+    {
+      "command": "make verify > work/w19-verify.log 2>&1",
+      "exit_code": 0
+    }
+  ],
+  "initial_harness_failures": [
+    "Unbound indirect scalar-read slot at 0x2cd7a60; bound actual RELATIVE target 0x5822490 and error helper 0x5822700.",
+    "Attempt to treat memcpy slot 0x64df508 as RELATIVE gave KeyError; explicitly modeled imported memcpy instead.",
+    "Authored integer-error expected tag 4; observed tag 3, independently confirmed full FDE 0x5822700..0x582270e."
+  ],
+  "limits": [
+    "Only packet files authored.",
+    "No full suite/catalogue run: coordinator owns those checks.",
+    "No inventory/literal analysis changed or used; make reproduce not invoked.",
+    "No compiled Rust implementation claim.",
+    "Frame prefix stops before I/O; frame reader not interpreted.",
+    "Successful post-greeting first application request remains open."
+  ],
+  "captured_binaries_executed": false,
+  "network_connections_in_replay": false
+}
