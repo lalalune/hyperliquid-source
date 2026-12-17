@@ -13,7 +13,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 49,649 | 112 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 61,529 | 137 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 190,974 | 588 |
-| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 89,617 | 375 |
+| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 90,697 | 377 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 596,692 | 1,652 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 1,474,734 | 2,189 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 246,580 | 358 |
@@ -78,9 +78,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 46,463,732/83,719,936 bytes (55.49901%). Raw-equal positions: 44,965,297/83,719,936 (53.70919%). Whole ELF reproduced: no.
+Compared .text: 46,464,812/83,719,936 bytes (55.50030%). Raw-equal positions: 44,966,228/83,719,936 (53.71030%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 102,401 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 102,403 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -12493,6 +12493,8 @@ Of 135,313 node #115 unwind-index entries, 102,401 start at the address of a com
 | [Drop of the optional child peers map (0x5a57ba0)](../research/work-items/RE-012-node115-child-peers-status/records.json) | `0x5a57ba0..0x5a57c5b` | Rust sysroot monomorphization | 180/187 (96.26%) |
 | [Arc::drop_slow of the locked child peers map (0x5a8e3c0)](../research/work-items/RE-012-node115-child-peers-status/records.json) | `0x5a8e3c0..0x5a8e4bb` | Rust sysroot monomorphization | 235/251 (93.63%) |
 | [Drain of the pending crash height record, node/src/node.rs:488 (0x5a8b130)](../research/work-items/RE-012-node115-crash-height-drain-match/records.json) | `0x5a8b130..0x5a8b3d9` | first-party clean-room rebuild | 619/681 (90.90%) |
+| [Default gossip config when none loads, node/src/gossip_config.rs:113 (0x5644c40)](../research/work-items/RE-012-node115-gossip-config-fallback-match/records.json) | `0x5644c40..0x5644fc7` | first-party clean-room rebuild | 777/903 (86.05%) |
+| [Drop of the tracked or fixed gossip config (0x56378d0)](../research/work-items/RE-012-node115-gossip-config-fallback-match/records.json) | `0x56378d0..0x5637981` | first-party clean-room rebuild | 154/177 (87.01%) |
 | [l1/book Tif RMP visit_str (0x25cee60)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x25cee60..0x25cef45` | first-party clean-room rebuild | 229/229 (100.00%) |
 | [l1/book Tif RMP visit_str (0x4447430)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x4447430..0x4447515` | first-party clean-room rebuild | 229/229 (100.00%) |
 | [l1/book Tif RMP visit_str (0x5171260)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x5171260..0x5171345` | first-party clean-room rebuild | 229/229 (100.00%) |
