@@ -16,10 +16,10 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 49,799 | 243 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 619,371 | 1,726 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 1,111,589 | 2,329 |
-| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 209,816 | 246 |
+| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 209,982 | 248 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 80,048 | 358 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 135,330 | 488 |
-| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 133,606 | 582 |
+| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 133,878 | 583 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 95,551 | 399 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 49,782 | 171 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 60,986 | 176 |
@@ -72,9 +72,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 36,653,269/83,719,936 bytes (43.78081%). Raw-equal positions: 35,888,306/83,719,936 (42.86710%). Whole ELF reproduced: no.
+Compared .text: 36,653,707/83,719,936 bytes (43.78134%). Raw-equal positions: 35,888,718/83,719,936 (42.86759%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 90,995 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 90,998 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -1945,6 +1945,8 @@ Of 135,313 node #115 unwind-index entries, 90,995 start at the address of a comp
 | [action-dispatch dex0_insert_entry admission key builder at 0x283c770](../research/work-items/RE-010-i3924-action-dispatch-admission-keys-wave1/records.json) | `0x283c770..0x283c7f9` | first-party clean-room rebuild | 129/137 (94.16%) |
 | [action-dispatch dex_name_key_7c0 dex-name key selector at 0x5349d90](../research/work-items/RE-010-i3924-action-dispatch-dex-name-keys-wave2/records.json) | `0x5349d90..0x5349eb3` | first-party clean-room rebuild | 279/291 (95.88%) |
 | [action-dispatch dex_name_key_1330 dex-name key selector at 0x5349ec0](../research/work-items/RE-010-i3924-action-dispatch-dex-name-keys-wave2/records.json) | `0x5349ec0..0x5349fe3` | first-party clean-room rebuild | 279/291 (95.88%) |
+| [Action dispatch token-key arm at 0x58693a0 (bounds check, then BTreeSet of Token key)](../research/work-items/RE-010-node115-token-keys-58693a0/records.json) | `0x58693a0..0x58693f3` | first-party rebuild | 83/83 (100.00%) |
+| [Action dispatch token-key arm twin at 0x283cbf0 (same body as 0x58693a0)](../research/work-items/RE-010-node115-token-keys-58693a0/records.json) | `0x283cbf0..0x283cc43` | first-party rebuild | 83/83 (100.00%) |
 | [l1/action AgentAction (7-variant) RMP visit_str (0x28838d0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x28838d0..0x2883a17` | first-party clean-room rebuild | 315/327 (96.33%) |
 | [l1/action AgentAction (7-variant) RMP visit_str (0x3668c00)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x3668c00..0x3668d47` | first-party clean-room rebuild | 319/327 (97.55%) |
 | [l1/action AgentAction (7-variant) RMP visit_str (0x5175f10)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x5175f10..0x5176057` | first-party clean-room rebuild | 319/327 (97.55%) |
@@ -91092,5 +91094,6 @@ Of 135,313 node #115 unwind-index entries, 90,995 start at the address of a comp
 | [action-wire EIP-712 type hash builder HyperliquidTransaction:Withdraw (6 fields, 0x4503e70)](../research/work-items/RE-005-i3912-eip712-type-builders/records.json) | `0x4503e70..0x450426c` | first-party clean-room rebuild | 897/1,020 (87.94%) |
 | [tokio (1.53.1) _ZN4core3ptr271drop_in_place$LT$tokio..runtime..task..harness..poll_future..$u7b$$u7b$closure$u7](../research/work-items/RE-009-i3910-storage-residual-rebuilds/census.json) | `0x2ab9190..0x2ab9292` | published-crate rebuild | 207/258 (80.23%) |
 | [Cached small-vault summaries reply](../research/work-items/RE-015-node115-info-api-identity-batch-6/records.json) | `0x2969340..0x29698c1` | first-party clean-room rebuild | 1,241/1,409 (88.08%) |
+| [serde-derived rmp-serde Serialize of a 0x20-byte 2-field struct (rebuilt as TaggedName): array or map length 2, then key t with the +0x18 u64-like field (write_uint 0x3d517e0, read after the key write) and key n with the String at +0x0 (write_str 0x41c6110) (0x3c057a0)](../research/work-items/RE-007-node115-risk-question-rmp/records.json) | `0x3c057a0..0x3c058b0` | first-party clean-room rebuild | 246/272 (90.44%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
