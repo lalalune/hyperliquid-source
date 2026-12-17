@@ -71,10 +71,11 @@ def raise_field70(obj, value):
     """
     current = _exact(_require(obj, 0x70), "field70") & MASK32
     incoming = _exact(value, "value") & MASK32
+    # cmovb stores only when current is below incoming; on the
+    # equal/above arms the leaf stores nothing, so the field
+    # spelling in the model dict is left exactly as it was.
     if current < incoming:
         obj[0x70] = incoming
-    else:
-        obj[0x70] = current
     return None
 
 
