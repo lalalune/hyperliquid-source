@@ -21,7 +21,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 128,267 | 460 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 125,682 | 561 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 80,815 | 319 |
-| [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 45,730 | 165 |
+| [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 49,782 | 171 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 43,985 | 151 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 55,766 | 153 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 58,507 | 189 |
@@ -74,9 +74,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 34,537,642/83,719,936 bytes (41.25378%). Raw-equal positions: 33,850,155/83,719,936 (40.43261%). Whole ELF reproduced: no.
+Compared .text: 34,541,694/83,719,936 bytes (41.25862%). Raw-equal positions: 33,853,802/83,719,936 (40.43697%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 87,373 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 87,379 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -5504,12 +5504,18 @@ Of 135,313 node #115 unwind-index entries, 87,373 start at the address of a comp
 | [Claim rewards mutable token iterator](../research/work-items/RE-001-i3913-fees-relocations-wave2/comparison.json) | `0x4506370..0x45065c0` | Rust 1.95.0 first-party mutable fee ledger iterator | 584/592 (98.65%) |
 | [Active referral discount over two token ledger layouts](../research/work-items/RE-001-i3913-fees-relocations-wave2/comparison.json) | `0x3c17390..0x3c17590` | Rust 1.95.0 first-party fee ledger traversal | 504/512 (98.44%) |
 | [Mutable per-token reward claim writer](../research/work-items/RE-001-i3913-fees-relocations-wave2/comparison.json) | `0x3c17fc0..0x3c18252` | Rust 1.95.0 first-party fee ledger traversal | 633/658 (96.20%) |
-| [Incremental staking discount between two addresses](../research/work-items/RE-001-i3913-fees-relocations-wave2/comparison.json) | `0x3c154d0..0x3c15802` | Rust 1.95.0 first-party fee ledger traversal | 779/818 (95.23%) |
+| [Incremental staking discount between two addresses](../research/work-items/RE-004-node115-stake-delta/records.json) | `0x3c154d0..0x3c15802` | Rust 1.95.0 first-party fee ledger traversal | 769/818 (94.01%) |
 | [alloc (rustc-1.95.0-sysroot) VecDeque::iter over 56-byte fee ledger rows](../research/work-items/RE-004-node115-stake-delta/records.json) | `0x4561f70..0x4561fd6` | Rust 1.95.0 alloc monomorphization | 102/102 (100.00%) |
 | [Open-order cap with compact volume fold](../research/work-items/RE-004-node115-open-order-cap/records.json) | `0x2a82220..0x2a825b2` | Rust 1.95.0 first-party open-order cap | 808/914 (88.40%) |
 | [Open-order cap with inlined count lookup (compact)](../research/work-items/RE-004-node115-open-order-cap/records.json) | `0x5495210..0x5495671` | Rust 1.95.0 first-party open-order cap | 1,005/1,121 (89.65%) |
 | [Open-order cap with inlined count lookup (extended)](../research/work-items/RE-004-node115-open-order-cap/records.json) | `0x5495680..0x5495ae1` | Rust 1.95.0 first-party open-order cap | 1,005/1,121 (89.65%) |
 | [Open-order rate budget (scaled + perp notional, stamp max)](../research/work-items/RE-004-node115-open-order-cap/records.json) | `0x2b91990..0x2b91da2` | Rust 1.95.0 first-party open-order cap | 954/1,042 (91.55%) |
+| [Referrer reward fraction with volume cutoff](../research/work-items/RE-004-node115-stake-delta/records.json) | `0x3c15810..0x3c15b93` | Rust 1.95.0 first-party fee ledger traversal | 861/899 (95.77%) |
+| [Scaled volume over a user list, compact map layout](../research/work-items/RE-004-node115-user-slice-volume/records.json) | `0x543e100..0x543e5a4` | Rust 1.95.0 first-party volume fold over indexmap 2.10.0 | 1,048/1,188 (88.22%) |
+| [Scaled volume over a user list, extended map layout](../research/work-items/RE-004-node115-user-slice-volume/records.json) | `0x543dc50..0x543e0f4` | Rust 1.95.0 first-party volume fold over indexmap 2.10.0 | 1,049/1,188 (88.30%) |
+| [Open-order row lookup, compact state layout](../research/work-items/RE-004-node115-open-order-row/records.json) | `0x2a8a770..0x2a8a8df` | Rust 1.95.0 first-party row lookup over indexmap 2.10.0 | 328/367 (89.37%) |
+| [Open-order row lookup, extended state layout](../research/work-items/RE-004-node115-open-order-row/records.json) | `0x2a8a600..0x2a8a76f` | Rust 1.95.0 first-party row lookup over indexmap 2.10.0 | 328/367 (89.37%) |
+| [Default open-order row](../research/work-items/RE-004-node115-open-order-row/records.json) | `0x3d1e770..0x3d1e79b` | Rust 1.95.0 first-party row lookup over indexmap 2.10.0 | 43/43 (100.00%) |
 | [base VecDeque bounded ring offset search (0x45514d0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x45514d0..0x4551523` | first-party clean-room rebuild | 83/83 (100.00%) |
 | [base VecDeque 80-byte two-span iterator (0x152e360)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x152e360..0x152e3d2` | first-party clean-room rebuild | 114/114 (100.00%) |
 | [base <&CodeLocation as Debug>::fmt (0x1500880)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x1500880..0x150095d` | first-party clean-room rebuild | 189/221 (85.52%) |
