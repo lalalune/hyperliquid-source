@@ -23,6 +23,87 @@ The dispatcher bytes at `0x36c3180` perform `tag - 0x86`, select index `0x14` wh
 
 Across the 92 target prefixes, 20 contain a RIP-relative indirect call whose slot has an `R_X86_64_RELATIVE` relocation; 72 begin with `mov byte ptr [rsp+disp32], 0`. The call slots resolve to 20 static addends recorded in `arms.tsv`. These are byte-level dispatch and relocation observations. They do not establish that every numeric tag is accepted, identify source-level names, explain the called methods, or prove the full semantics of any arm.
 
+## RE-005 #3912 duplicate-call controls
+
+On c3d6659cdce9b476be3652837e606af495080d1e after #10859, counting arms alone
+accepted an inventory that lost one of the measured slots or relocation addends.
+This blocked validation of the dispatcher’s 20 distinct static destinations.
+The first two call rows (tags 0x87 and 0x91) give a concrete control pair.
+GNU binutils 2.42 and Python 3.12.3, static only, no normalization.
+
+```sh
+objdump -d -Mintel --start-address=0x36c3180 --stop-address=0x36c5348 artifacts/node/115/hl-node | grep -E '36c3b09:|36c3fdd:'
+readelf -rW artifacts/node/115/hl-node | grep -E '^0*64e8e(68|88) '
+```
+
+```text
+ 36c3b09:	ff 15 59 53 e2 02    	call   QWORD PTR [rip+0x2e25359]        # 64e8e68 <__register_atfork@plt+0xf72d8>
+ 36c3fdd:	ff 15 a5 4e e2 02    	call   QWORD PTR [rip+0x2e24ea5]        # 64e8e88 <__register_atfork@plt+0xf72f8>
+00000000064e8e68  0000000000000008 R_X86_64_RELATIVE                         4426950
+00000000064e8e88  0000000000000008 R_X86_64_RELATIVE                         43d5100
+```
+
+Generate once on the base. Run the Python probe on both revisions against
+those same rows. It copies the slot (6), addend (7), or both in memory.
+Each run prints rows, unique arm VAs, calls and zero prefixes, then the
+changed columns, distinct slots, distinct addends and validator result.
+
+```sh
+mkdir -p work/3912
+python3 tools/action_wire_variant_methods_115.py --out work/3912/base
+python3 - <<'PY'
+import csv
+from tools.action_wire_variant_methods_115 import check_arm_classes
+with open('work/3912/base/arms.tsv') as f:
+    rows = list(csv.reader(f, delimiter='\t'))[1:]
+calls = [r for r in rows if r[3] == 'indirect-call']
+print(len(rows), len(set(r[2] for r in rows)), len(calls), sum(r[3]=='zero-byte-local-prefix' for r in rows))
+for cols in ((), (6,), (7,), (6,7)):
+    saved = calls[1].copy()
+    for i in cols:
+        calls[1][i] = calls[0][i]
+    print(cols, *(len(set(r[i] for r in calls)) for i in (6,7)), end=' ')
+    try:
+        print('accepted', check_arm_classes(rows))
+    except ValueError as e:
+        print('rejected', e)
+    calls[1][:] = saved
+PY
+```
+
+```text
+Base
+92 92 20 72
+() 20 20 accepted (20, 72, 0)
+(6,) 19 20 accepted (20, 72, 0)
+(7,) 20 19 accepted (20, 72, 0)
+(6, 7) 19 19 accepted (20, 72, 0)
+Fixed
+92 92 20 72
+() 20 20 accepted (20, 72, 0)
+(6,) 19 20 rejected unexpected distinct call counts: 19 slots / 20 targets
+(7,) 20 19 rejected unexpected distinct call counts: 20 slots / 19 targets
+(6, 7) 19 19 rejected unexpected distinct call counts: 19 slots / 19 targets
+```
+
+The regenerated inventory compared byte-for-byte equal. The new test
+failed all three subcases against the base validator. The 21-call control
+also retains exactly 20 distinct slots and addends.
+
+```sh
+python3 tools/action_wire_variant_methods_115.py --out work/3912/head
+diff -qr work/3912/base work/3912/head
+TMPDIR=$PWD/work/3912 python3 -m unittest tests.test_action_wire_variant_methods_115
+```
+
+```text
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.364s
+
+OK
+```
+
 ## Limits and next step
 
 The next bounded step is to trace one slot target together with its call arguments and relevant downstream body, starting with tag index `0xd1` / slot `0x64e8e48` / addend `0x442d000`. Do not infer action names from the numeric indices. This packet advances no full-scope component gate and does not claim equivalence.

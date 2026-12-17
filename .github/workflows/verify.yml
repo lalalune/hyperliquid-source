@@ -25,6 +25,8 @@ jobs:
         working-directory: research/work-items
         run: |
           for manifest in \
+            RE-012-i3911-rwlock-delay-entry/Cargo.toml \
+            RE-002-node115-rust-vendor-wave7-census/w7_stdlib_sort_btree_deque/Cargo.toml \
             RE-001-node115-first-party-debug-wave2-census/harness/Cargo.toml \
             RE-001-node115-first-party-ws-thinlto-wave1-census/harness/Cargo.toml \
             RE-004-node115-stream-e1-fees-book-logic-wave3-byte-matches/harness/Cargo.toml \

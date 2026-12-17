@@ -405,11 +405,22 @@ fn withdraw_gate_enforces_lockup_dust_leader_slack_and_kind_floor() {
 }
 
 #[test]
-fn duplicate_child_vault_equity_is_counted_once() {
-    // Withdraw gate: leader 600M + child 400M = 1B, however many times
-    // the child (or the leader itself) is listed as a child.
+fn vault_aggregation_visits_every_stored_key() {
     let vault = [0xaa; 20];
     let child = [0xdd; 20];
+    // Synthetic leaves from RE-010-node115-vault-aggregation. The first two have
+    // distinct keys. The last two deliberately violate set uniqueness.
+    for (keys, total, ratio) in [
+        (vec![child], 1_000_000_000, 0.1),
+        (vec![vault, child], 1_600_000_000, 0.0625),
+        (vec![child, child], 1_400_000_000, 100.0 / 1400.0),
+        (vec![vault, child, child], 2_000_000_000, 0.05),
+    ] {
+        check_vault_aggregation(vault, keys, total, ratio);
+    }
+}
+
+fn check_vault_aggregation(vault: [u8; 20], keys: Vec<[u8; 20]>, total: i64, ratio: f64) {
     let follower = [0xcc; 20];
     let unlock = GateDateTime {
         date_days: 739_000,
@@ -428,7 +439,7 @@ fn duplicate_child_vault_equity_is_counted_once() {
         vault_leader_key: vault,
         self_leader_key: [0xbb; 20],
         depositor: follower,
-        child_vaults: vec![child, child, vault],
+        child_vaults: keys.clone(),
         request_time: unlock,
         mode: 1,
         requested_amount: 100_000_000,
@@ -438,21 +449,14 @@ fn duplicate_child_vault_equity_is_counted_once() {
         locked_amount: 50_000_000,
         kind_flag: false,
     };
-    let equity = |addr: [u8; 20]| if addr == child { 400_000_000 } else { 600_000_000 };
-    assert_eq!(
-        evaluate_withdraw_gate(&req, &depositors, equity),
-        WithdrawGateOutcome::Admitted {
-            kind: 1,
-            shown_ratio: Some(KIND_RATIO_FLOOR),
-            taken: 100_000_000,
-            ratio: 0.1,
-            vault_equity: 1_000_000_000,
-            sum_overflows: 0,
+    let equity = |addr| {
+        if addr == vault {
+            600_000_000
+        } else {
+            400_000_000
         }
-    );
-
-    // Deposit/move core: the same listing reports the same 1B equity
-    // before the move, not 600M + 400M + 400M + 600M.
+    };
+    let withdrawal = evaluate_withdraw_gate(&req, &depositors, equity);
     let leader = [0x11; 20];
     let mut state = MoveState {
         global_balance: 500_000_000,
@@ -467,7 +471,7 @@ fn duplicate_child_vault_equity_is_counted_once() {
         bypass_leader_check: true,
         amount: 100_000_000,
         depositor_available: 1_000_000_000,
-        child_vaults: vec![child, child, vault],
+        child_vaults: keys,
         timestamp_aux: [7; 12],
     };
     let outcome = vault_move_core(&req, &mut state, equity, |st, dep, _amt, _eq, aux| {
@@ -480,13 +484,23 @@ fn duplicate_child_vault_equity_is_counted_once() {
         });
     });
     assert_eq!(
-        outcome,
-        MoveOutcome::Accepted {
-            amount_usd: 100.0,
-            vault,
-            vault_equity_before: 1_000_000_000,
-            overflows: vec![],
-        }
+        (withdrawal, outcome),
+        (
+            WithdrawGateOutcome::Admitted {
+                kind: 1,
+                shown_ratio: Some(KIND_RATIO_FLOOR),
+                taken: 100_000_000,
+                ratio,
+                vault_equity: total,
+                sum_overflows: 0,
+            },
+            MoveOutcome::Accepted {
+                amount_usd: 100.0,
+                vault,
+                vault_equity_before: total,
+                overflows: vec![],
+            }
+        )
     );
 }
 
