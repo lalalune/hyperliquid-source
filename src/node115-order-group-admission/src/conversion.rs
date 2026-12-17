@@ -119,8 +119,15 @@ impl Converted {
     /// Numeric stage after metadata lookup, before 0x5aed4a0. Requires a
     /// valid variant layout. A successful scale does not authorize an order.
     pub fn scale(row: &InputRow, asset: u64, decimals: u8) -> Result<Self, ScaleError> {
+        Self::scale_inner(row, asset, decimals).map_err(|e| match e {
+            NumericFailure::Local(error) => error,
+            NumericFailure::Trigger => ScaleError::Status(0x69),
+        })
+    }
+
+    fn scale_inner(row: &InputRow, asset: u64, decimals: u8) -> Result<Self, NumericFailure> {
         if decimals > 6 {
-            return Err(ScaleError::InvalidDecimals);
+            return Err(NumericFailure::Local(ScaleError::InvalidDecimals));
         }
         let word = |offset: usize| u64::from_le_bytes(row[offset..offset + 8].try_into().unwrap());
         let price_step = 10u64.pow(2 + u32::from(decimals));
@@ -132,15 +139,15 @@ impl Converted {
                 Ok(raw / price_step)
             }
         };
-        let price = scaled_price(word(16))?;
+        let price = scaled_price(word(16)).map_err(NumericFailure::Local)?;
         let size = word(24);
         if !size.is_multiple_of(size_step) {
-            return Err(ScaleError::Status(0x6a));
+            return Err(NumericFailure::Local(ScaleError::Status(0x6a)));
         }
         let trigger_price = if row[9] == 2 {
             0
         } else {
-            scaled_price(word(0))?
+            scaled_price(word(0)).map_err(|_| NumericFailure::Trigger)?
         };
         Ok(Self {
             asset,
@@ -718,4 +725,125 @@ fn trigger_crossing_a_decade_changes_the_tick_before_advancing() {
         ..order
     };
     assert_eq!(exact.trigger_basis(true, 0.1), 180_010);
+}
+
+enum NumericFailure {
+    Local(ScaleError),
+    Trigger,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum AdmissionError {
+    InvalidDecimals,
+    Route(RouteError),
+}
+
+/// Inputs for one resolved asset at the numeric stage of 0x517b760.
+/// Supply the corresponding market and mark rows, plus the fixed keys
+/// from 0x421a520. Scratch starts after the earlier metadata checks.
+pub struct Admission<'a> {
+    pub asset: u64,
+    pub decimals: u8,
+    pub market: Market<'a>,
+    pub dex_count: u64,
+    pub marks: &'a [[u8; 96]],
+    pub state: &'a ActivationState,
+    pub exempt: &'a [[u8; 20]; 8],
+}
+
+impl Admission<'_> {
+    /// Return the consumer's entire image, including ordinary rejections.
+    /// Only invalid metadata or unmodelled routes produce an Err.
+    pub fn convert_row(
+        &self,
+        row: &InputRow,
+        user: &[u8; 20],
+        buffers: PriceBuffers,
+        reason_tail: &[u8; 24],
+        account: impl FnOnce(&[u8; 20], u64) -> Option<u32>,
+        limit: impl FnOnce([u8; 21], u64, u64) -> u64,
+    ) -> Result<Image, AdmissionError> {
+        let PriceBuffers {
+            mut slot,
+            mut destination,
+        } = buffers;
+        let order = match Converted::scale_inner(row, self.asset, self.decimals) {
+            Ok(order) => order,
+            Err(NumericFailure::Local(ScaleError::InvalidDecimals)) => {
+                return Err(AdmissionError::InvalidDecimals)
+            }
+            Err(NumericFailure::Local(ScaleError::Status(status))) => {
+                destination[..2].copy_from_slice(&status.to_le_bytes());
+                return Ok(destination);
+            }
+            Err(NumericFailure::Trigger) => {
+                // 0x517bbe7 copies the helper's payload even for status 0x69.
+                slot[..2].copy_from_slice(&0x69u16.to_le_bytes());
+                return Ok(slot);
+            }
+        };
+        if row[9] != 2 {
+            // The overlapping stores at 0x517baa1 and 0x517baa5 leave
+            // bytes 9..16 of the helper's quotient in place.
+            let quotient = order.trigger_price.to_le_bytes();
+            slot[..8].copy_from_slice(&quotient);
+            slot[8..16].copy_from_slice(&quotient);
+            slot[8] = row[8];
+        }
+        let lookup = order.lookup(row, user, &self.market, account, reason_tail, slot);
+        let slot = match after_lookup(row, lookup, destination) {
+            Ok(slot) => slot,
+            Err(rejection) => return Ok(rejection),
+        };
+        let route = order
+            .price_route(row, *user, self.dex_count, self.marks, destination)
+            .map_err(AdmissionError::Route)?;
+        let prices = order.validate_market_prices(
+            row,
+            *user,
+            route,
+            PriceBuffers { slot, destination },
+            limit,
+        );
+        Ok(order.finish_prices(row, user, self.state, self.exempt, prices, destination))
+    }
+}
+
+#[test]
+fn price_errors_preserve_the_correct_buffer_before_market_access() {
+    let context = Admission {
+        asset: 7,
+        decimals: 0,
+        market: Market {
+            halted: &Default::default(),
+            users: &Default::default(),
+            limit: 0,
+            account_word: 0,
+            mode: 0,
+            default_enabled: 0,
+        },
+        dex_count: 0,
+        marks: &[],
+        state: &[0; 0x4e10],
+        exempt: &[[0; 20]; 8],
+    };
+    let run = |price: u64| {
+        let mut row = [0; 56];
+        row[16..24].copy_from_slice(&price.to_le_bytes());
+        context
+            .convert_row(
+                &row,
+                &[3; 20],
+                PriceBuffers {
+                    slot: [17; 112],
+                    destination: [22; 112],
+                },
+                &[0; 24],
+                |_, _| unreachable!(),
+                |_, _, _| unreachable!(),
+            )
+            .unwrap()
+    };
+    assert_eq!(run(99)[..3], [0x69, 0, 22]);
+    assert_eq!(run(100)[..3], [0x69, 0, 17]);
 }
