@@ -25,7 +25,7 @@ All 17/17 `node/src/consensus/*.rs` files in `hl-node-115.inventory.json` (`conf
 
 ## Unknowns / Limits
 
-- Cryptographic signature verification, TCP/TLS sockets, and async wall-clock timers remain abstracted behind trait/value boundaries in `src/node115-consensus`.
+- TCP/TLS sockets and async wall-clock timers remain abstracted behind trait/value boundaries in `src/node115-consensus`. Signature recovery is real secp256k1 recovery through `verification_primitives()` in `src/node115-consensus/src/signing.rs`; callers can still pass another implementation of the trait.
 - Compiled-byte identity covers 59 FDEs (`9,159 B`) and does not close the full-component `identity` gate.
 
 ## Verification

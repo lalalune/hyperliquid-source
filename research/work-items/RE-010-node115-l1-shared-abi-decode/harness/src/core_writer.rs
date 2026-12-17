@@ -1,4 +1,4 @@
-//! One decoder per CoreWriter argument tuple. `d_<address>` names the node 115 function.
+//! Instances of the l1/src/utils.rs decoder, one per CoreWriter argument tuple. `d_<address>` names the node 115 function.
 use alloy_primitives::Address;
 use alloy_sol_types::sol_data::{Address as A, Bool, Uint};
 use alloy_sol_types::SolType;
@@ -20,7 +20,7 @@ fn panic_message(payload: Box<dyn Any + Send>) -> String {
 
 /// Decode untrusted input: an ABI error and a panic both become `None`.
 /// No inline attribute: forcing it changes the stack frames of every decoder.
-fn guarded<T>(decode: impl FnOnce() -> alloy_sol_types::Result<T>) -> Option<T> {
+fn abi_decode<T>(decode: impl FnOnce() -> alloy_sol_types::Result<T>) -> Option<T> {
     match catch_unwind(AssertUnwindSafe(decode)) {
         Ok(result) => result.ok(),
         Err(payload) => {
@@ -40,7 +40,7 @@ fn decode_u64(input: &[u8]) -> alloy_sol_types::Result<(u64,)> {
 /// Actions 4 and 5.
 #[inline(never)]
 fn d_38d3880(input: &[u8]) -> Option<(u64,)> {
-    guarded(|| decode_u64(input))
+    abi_decode(|| decode_u64(input))
 }
 
 macro_rules! decoders {
@@ -48,7 +48,7 @@ macro_rules! decoders {
         $(#[doc = concat!("Action ", $action, ".")]
         #[inline(never)]
         fn $name(input: &[u8]) -> Option<$rust> {
-            guarded(|| <$sol>::abi_decode_sequence_validate(input))
+            abi_decode(|| <$sol>::abi_decode_sequence_validate(input))
         })+
         pub fn run() {
             let input = keep(&[0u8; 64][..]);
