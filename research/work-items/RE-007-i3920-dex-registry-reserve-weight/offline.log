@@ -1,0 +1,231 @@
+python3 research/work-items/RE-007-i3920-dex-registry-reserve-weight/verify.py
+RE-007-i3920-dex-registry-reserve-weight a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+GOT to FDE {'0x64e5078': '0x446bdd0', '0x64e7170': '0x447db40', '0x64e7918': '0x4479590', '0x64df6a0': '0x1680c30', '0x64df4c0': '0x1680cab'}
+PLT 0x63f0a50 -> 0x64ee178 _Unwind_Resume, vtable drop 0x44e0810 fmt 0x46ef6d0
+cargo +1.95.0 rustc --release --offline --locked -q -- -Csave-temps
+cargo +1.95.0 rustc --release --offline --locked -q -- -Csave-temps
+Two clean builds identical for both STT_FUNC bodies and RELAs
+0x58c23ca -> 0x55f5af0 1f8de6376fc695a729aefbe73f0f434a2c0af6a96718a55c1755433da060ac14 404 raw equal, 393/393 outside RELA, 15/15 destinations, 453 corruptions + swapped layout rejected
+0x58c232a -> 0x55f5cc0 3d303974fafde76a3fef04ec98f15ee80f2e708b0e5c9c9dffa5c5e6ebfece31 404 raw equal, 393/393 outside RELA, 15/15 destinations, 453 corruptions + swapped layout rejected
+0x55f5af0 1 registry hits
+0x55f5cc0 1 registry hits
+(cd research/work-items/RE-007-i3920-dex-registry-reserve-weight && cargo +1.95.0 test --offline --locked)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running unittests main.rs (work/target/debug/deps/dex_reserve-56a482238289909c)
+
+running 2 tests
+test tests::st ... ok
+test tests::st2 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+(cd src/dex-registry && cargo +1.95.0 test --offline --locked)
+   Compiling node115-date-time-display v0.1.0 (src/node115-date-time-display)
+   Compiling node115-hip3-disabled-state-codec v0.1.0 (src/node115-hip3-disabled-state-codec)
+   Compiling node115-hip3-disabled-record v0.1.0 (src/node115-hip3-disabled-record)
+   Compiling dex-registry v0.1.0 (src/dex-registry)
+warning: unused import: `BTreeMap`
+ --> tests/oi_caps_apply_emulated.rs:8:24
+  |
+8 | use std::collections::{BTreeMap, BTreeSet};
+  |                        ^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `dex-registry` (test "oi_caps_apply_emulated") generated 1 warning (run `cargo fix --test "oi_caps_apply_emulated" -p dex-registry` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.28s
+     Running unittests src/lib.rs (work/target/debug/deps/dex_registry-21abe3f7b7f4fe23)
+
+running 5 tests
+test scan::annotation_tests::keep_the_last_row_of_each_run_including_empty_labels ... ok
+test permissions::tests::empty_table_and_empty_set_deny ... ok
+test scan::tests::short_circuit_in_pair_order_then_fallbacks ... ok
+test scan::annotation_tests::annotation_namespace_and_local_bounds ... ok
+test permissions::tests::split_ring_and_tree_match_explicit_grants ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial.rs (work/target/debug/deps/adversarial-6c97dd33e52cc782)
+
+running 4 tests
+test observed_node115_strides_and_pdi_bounds ... ok
+test register_asset_helper_prefix_stake_and_creation_class_gates ... ok
+test duplicate_names_and_disabled_state_transitions_enforced ... ok
+test sub_deployers_grant_revoke_and_dex_kind_rejections ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/authorization_emulated.rs (work/target/debug/deps/authorization_emulated-e18d6bcdeaff18ac)
+
+running 1 test
+test authorization_matches_node115_dispatcher ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/behavior_emulated.rs (work/target/debug/deps/behavior_emulated-70af095748644246)
+
+running 1 test
+test replay_all_672_node115_behavior_vectors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.67s
+
+     Running tests/deploy_account_gate_emulated.rs (work/target/debug/deps/deploy_account_gate_emulated-1068d0dd14b77033)
+
+running 2 tests
+test gate_grid_matches_the_adapter ... ok
+test capture_records_agree ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (work/target/debug/deps/integration-350e682d4e133822)
+
+running 8 tests
+test asset_to_oi_cap_is_an_array_of_uint_pairs ... ok
+test all_23_hip3_deploy_actions_match_node115_name_table_bytes ... ok
+test pending_tuple_uses_hint_and_unsigned_markers_only_once ... ok
+test main_and_hip3_envelope_dynamic_field_counts_and_visitor ... ok
+test main_oi_state_fields_match_node115_helpers ... ok
+test sub_deployer_element_encodes_pair_with_lowercase_0x_addresses ... ok
+test permissions_use_outer_variant_order_before_star_subtags ... ok
+test registry_pdi_lookup_name_index_and_deployer_authorization ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/oi_caps_apply_emulated.rs (work/target/debug/deps/oi_caps_apply_emulated-7cdaf2f91f263bfd)
+
+running 1 test
+test apply_matches_node115_records ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/oi_caps_resolve_emulated.rs (work/target/debug/deps/oi_caps_resolve_emulated-acc8ed31017b03b6)
+
+running 3 tests
+test count_is_an_unsigned_word ... ok
+test resolve_matches_node115_records ... ok
+test count_before_coin_lookup ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/oi_state_emulated.rs (work/target/debug/deps/oi_state_emulated-dcdbc4fe15870119)
+
+running 3 tests
+test primitive_writers_match_node115 ... ok
+test hip3_asset_to_oi_cap_matches_node115_field_helper ... ok
+test main_envelope_matches_node115_arm ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/quote_migration_state.rs (work/target/debug/deps/quote_migration_state-147f198fd2e97e03)
+
+running 1 test
+test stable_row_migration_stages_m_and_restores_the_saved_byte_on_error ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/registration_pair.rs (work/target/debug/deps/registration_pair-8e5c541ff7d192ec)
+
+running 8 tests
+test creation_at_last_admitted_pdi_starts_empty_with_one_custom_table ... ok
+test asset_step_precedes_new_pair_commit ... ok
+test admission_before_metadata_for_staged_and_existing_pairs ... ok
+test oracle_and_perp_consume_the_same_asset_result ... ok
+test existing_pair_uses_stored_index_without_append ... ok
+test wrapped_collateral_drives_creation ... ok
+test selected_keys_and_main_names_have_distinct_sources ... ok
+test creation_seeds_asset_indices_before_first_admission ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/set_sub_deployers_action_emulated.rs (work/target/debug/deps/set_sub_deployers_action_emulated-7f5e6e7f4b14c37e)
+
+running 1 test
+test set_sub_deployers_matches_node115_dispatcher ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sub_deployer_table_decode_emulated.rs (work/target/debug/deps/sub_deployer_table_decode_emulated-cb57f8596afa4577)
+
+running 1 test
+test from_entries_matches_node115_records ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sub_deployer_table_insert_emulated.rs (work/target/debug/deps/sub_deployer_table_insert_emulated-b1e87a8f6fd1685a)
+
+running 1 test
+test set_sub_deployers_matches_node115_records ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/table_keys.rs (work/target/debug/deps/table_keys-06a40ecd2ce8d3f2)
+
+running 1 test
+test unsigned_table_membership_and_error_order ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests dex_registry
+
+running 2 tests
+test src/schema.rs - schema::MigrationRow (line 353) - compile fail ... ok
+test src/schema.rs - schema::MigrationRow (line 342) - compile fail ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+(cd src/node115-hip3-disabled-record && cargo +1.95.0 test --offline --locked)
+   Compiling node115-hip3-disabled-record v0.1.0 (src/node115-hip3-disabled-record)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.19s
+     Running unittests lib.rs (work/target/debug/deps/node115_hip3_disabled_record-7eb6864587609421)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/contract.rs (work/target/debug/deps/contract-6748554bb2e9ef20)
+
+running 3 tests
+test exact_array_timestamps_and_boolean ... ok
+test maximum_record_reaches_str8_and_preserves_field_order ... ok
+test independent_object_packing_reference ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+   Doc-tests node115_hip3_disabled_record
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+(cd src/node115-hip3-disabled-state-codec && cargo +1.95.0 test --offline --locked)
+   Compiling node115-hip3-disabled-state-codec v0.1.0 (src/node115-hip3-disabled-state-codec)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
+     Running unittests src/lib.rs (work/target/debug/deps/node115_hip3_disabled_state_codec-06e1c4a65bbf58af)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial.rs (work/target/debug/deps/adversarial-2b608906ea57a449)
+
+running 3 tests
+test append_json_preserves_existing_prefix_bytes ... ok
+test exhaustive_u8_tag_decoding_and_tagged_result_words ... ok
+test from_name_rejects_case_whitespace_and_nul_variants ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/target_vectors.rs (work/target/debug/deps/target_vectors-6dc0d8f098524cbe)
+
+running 2 tests
+test json_writer_appends_exact_unit_variant_text ... ok
+test tags_names_and_tagged_visitor_words_match_packet ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_hip3_disabled_state_codec
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
