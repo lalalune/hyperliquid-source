@@ -331,3 +331,69 @@ fn retry_at_two_seconds_discards_preconnect_items_including_first_recovery() {
         assert_eq!(worker.dropped(), 1);
     });
 }
+
+#[test]
+fn rpc_alert_distinguishes_wire_rejection_from_codec_failure() {
+    run(async {
+        let (server, address) = listener().await;
+        let mut client = Client::new(address, "a\nb".into());
+        client.connect(2.0).await.unwrap();
+        let (mut peer, _) = server.accept().await.unwrap();
+        let mut messages = vec![];
+
+        // Equality admits the body. The next header alone must be sufficient
+        // to reject the frame, even when its marker requests decompression.
+        peer.write_all(&[0, 0, 0, 2, 0, 7, 8, 255, 255, 255, 255, 1])
+            .await
+            .unwrap();
+        let data = client
+            .read_response_with_alert(
+                2,
+                6.0,
+                |msg| messages.push(msg.to_string()),
+                |bytes, limit, mode, description| {
+                    assert_eq!((limit, mode, description), (2, true, "a\nb"));
+                    Ok(bytes.to_vec())
+                },
+            )
+            .await
+            .unwrap();
+        assert_eq!(data, [7, 8]);
+        assert!(client.is_connected());
+        assert!(messages.is_empty());
+        let reject_decode = |_: &[u8], _: u64, _: bool, _: &str| -> Result<()> {
+            panic!("decoder received a rejected response")
+        };
+        let error = client
+            .read_response_with_alert(2, 6.0, |msg| messages.push(msg.to_string()), reject_decode)
+            .await
+            .unwrap_err();
+        assert_eq!(
+            messages,
+            [r#"tcp read bytes over limit @@ [desc: "a\nb"] @ [len: 4294967295] @ [max_len: 2]"#]
+        );
+        assert_eq!(
+            error.to_string(),
+            "tcp::read_bytes over limit @@ [len: 4294967295] @ [max_len: 2]"
+        );
+        assert!(!client.is_connected());
+        assert_eq!(peer.read(&mut [0]).await.unwrap(), 0);
+
+        // A declared LZ4 size above the budget is a separate failure.
+        client.connect(2.0).await.unwrap();
+        let (mut peer, _) = server.accept().await.unwrap();
+        peer.write_all(&[0, 0, 0, 4, 1, 5, 0, 0, 0]).await.unwrap();
+        let error = client
+            .read_response_with_alert(4, 6.0, |msg| messages.push(msg.to_string()), reject_decode)
+            .await
+            .unwrap_err();
+        assert_eq!(
+            error.downcast_ref::<crate::Lz4Error>(),
+            Some(&crate::Lz4Error::Decode(
+                node115_lz4_decode::DecodeError::Limit
+            ))
+        );
+        assert_eq!(messages.len(), 1);
+        assert!(!client.is_connected());
+    });
+}
