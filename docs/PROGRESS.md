@@ -19,7 +19,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 194,677 | 216 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 62,689 | 296 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 126,794 | 457 |
-| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 122,505 | 555 |
+| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 123,155 | 556 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 69,617 | 291 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 42,446 | 162 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 42,733 | 149 |
@@ -74,9 +74,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 32,993,183/83,719,936 bytes (39.40899%). Raw-equal positions: 32,414,387/83,719,936 (38.71764%). Whole ELF reproduced: no.
+Compared .text: 32,993,833/83,719,936 bytes (39.40977%). Raw-equal positions: 32,414,994/83,719,936 (38.71837%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 84,875 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 84,876 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -84974,5 +84974,6 @@ Of 135,313 node #115 unwind-index entries, 84,875 start at the address of a comp
 | [consensus drop_in_place of an async future (0x5a49e90): String in unresumed state, tokio JoinHandle awaited in state 3 (called from server.rs/rpc.rs poll 0x5a79730)](../research/work-items/RE-008-node115-consensus-joinhandle-future-drops-bytes/records.json) | `0x5a49e90..0x5a49ece` | first-party clean-room rebuild | 59/62 (95.16%) |
 | [consensus drop_in_place of an outer async future (0x5a42c50) awaiting the 0x5a49e90-shaped future at +0x10 (called from server.rs/rpc.rs poll 0x5a79730)](../research/work-items/RE-008-node115-consensus-joinhandle-future-drops-bytes/records.json) | `0x5a42c50..0x5a42c95` | first-party clean-room rebuild | 66/69 (95.65%) |
 | [alloc (rustc-1.95.0-sysroot) BTreeMap<K, V>::from_iter(VecDeque<(K, V)>) (20-byte key, 28-byte value) called from c_staking_validator_lifecycle [layout-equivalent type parameters; original node types unknown]](../research/work-items/RE-008-node115-lifecycle-btreemap-from-vecdeque/records.json) | `0x387d5c0..0x387d75b` | sysroot-crate rebuild | 377/411 (91.73%) |
+| [Result<Option<u64>, RiskError>: outcome id -> question id in the u64 map at +0x48 (unknown: Ok(None)), question in the 0x78-bucket map at +0xd8 (else 0x193/8); settling the fallback outcome (+0x30) is refused, px 0.0 gives Ok(None), px other than 1.0 is refused, and px 1.0 needs the fallback plus the question outcome set (BTreeSet at +0x38) to collect to exactly 2 ids, giving Ok(Some(fallback)) (0x3c08e50)](../research/work-items/RE-007-node115-risk-question-settle/records.json) | `0x3c08e50..0x3c090da` | first-party clean-room rebuild | 607/650 (93.38%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
