@@ -14,7 +14,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 33,824 | 104 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 123,421 | 350 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 34,478 | 154 |
-| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 356,389 | 1,143 |
+| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 377,731 | 1,283 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 1,032,856 | 2,218 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 200,429 | 218 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 65,518 | 299 |
@@ -74,9 +74,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 34,569,350/83,719,936 bytes (41.29166%). Raw-equal positions: 33,907,912/83,719,936 (40.50160%). Whole ELF reproduced: no.
+Compared .text: 34,590,692/83,719,936 bytes (41.31715%). Raw-equal positions: 33,926,642/83,719,936 (40.52397%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 87,584 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 87,724 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -1221,6 +1221,146 @@ Of 135,313 node #115 unwind-index entries, 87,584 start at the address of a comp
 | [ABCI batch output vector drop (0x5b16ef0)](../research/work-items/RE-009-node115-abci-group-placement/records.json) | `0x5b16ef0..0x5b16ff5` | first-party clean-room rebuild | 261/261 (100.00%) |
 | [ABCI reduction row drop (0x5b26420)](../research/work-items/RE-009-node115-abci-reduction-placement/records.json) | `0x5b26420..0x5b264f1` | ABCI recursive Rust reduction cleanup with independent placement | 209/209 (100.00%) |
 | [abci_digest_fmt_5b555e0](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x5b555e0..0x5b55705` | first-party clean-room rebuild | 262/293 (89.42%) |
+| [Root option, array or field visitor (0x15d1540)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x15d1540..0x15d164e` | Independent Rust 1.95.0 layout model | 234/270 (86.67%) |
+| [Root option, array or field visitor (0x22a0fa0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x22a0fa0..0x22a10b2` | Independent Rust 1.95.0 layout model | 238/274 (86.86%) |
+| [Root option, array or field visitor (0x22a11e0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x22a11e0..0x22a12f0` | Independent Rust 1.95.0 layout model | 238/272 (87.50%) |
+| [Root option, array or field visitor (0x22a12f0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x22a12f0..0x22a1400` | Independent Rust 1.95.0 layout model | 238/272 (87.50%) |
+| [Root option, array or field visitor (0x22a1400)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x22a1400..0x22a1512` | Independent Rust 1.95.0 layout model | 238/274 (86.86%) |
+| [Root option, array or field visitor (0x22a1520)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x22a1520..0x22a162d` | Independent Rust 1.95.0 layout model | 233/269 (86.62%) |
+| [Root option, array or field visitor (0x22a1630)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x22a1630..0x22a173d` | Independent Rust 1.95.0 layout model | 235/269 (87.36%) |
+| [Root option, array or field visitor (0x22a1740)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x22a1740..0x22a184d` | Independent Rust 1.95.0 layout model | 233/269 (86.62%) |
+| [Root option, array or field visitor (0x22a1850)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x22a1850..0x22a1961` | Independent Rust 1.95.0 layout model | 237/273 (86.81%) |
+| [Root option, array or field visitor (0x22a1970)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x22a1970..0x22a1a81` | Independent Rust 1.95.0 layout model | 237/273 (86.81%) |
+| [Root option, array or field visitor (0x22a1a90)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x22a1a90..0x22a1ba2` | Independent Rust 1.95.0 layout model | 238/274 (86.86%) |
+| [Root option, array or field visitor (0x22a1bb0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x22a1bb0..0x22a1cbd` | Independent Rust 1.95.0 layout model | 233/269 (86.62%) |
+| [Root option, array or field visitor (0x22a1cc0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x22a1cc0..0x22a1dd2` | Independent Rust 1.95.0 layout model | 238/274 (86.86%) |
+| [Root option, array or field visitor (0x24571f0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x24571f0..0x2457294` | Independent Rust 1.95.0 layout model | 150/164 (91.46%) |
+| [Root option, array or field visitor (0x26e6c90)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x26e6c90..0x26e6d34` | Independent Rust 1.95.0 layout model | 149/164 (90.85%) |
+| [Root option, array or field visitor (0x26e6d40)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x26e6d40..0x26e6de4` | Independent Rust 1.95.0 layout model | 150/164 (91.46%) |
+| [Root option, array or field visitor (0x2739190)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x2739190..0x2739233` | Independent Rust 1.95.0 layout model | 147/163 (90.18%) |
+| [Root option, array or field visitor (0x2739240)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x2739240..0x27392e3` | Independent Rust 1.95.0 layout model | 147/163 (90.18%) |
+| [Root option, array or field visitor (0x285e730)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x285e730..0x285e7d2` | Independent Rust 1.95.0 layout model | 150/162 (92.59%) |
+| [Root option, array or field visitor (0x285e7e0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x285e7e0..0x285e882` | Independent Rust 1.95.0 layout model | 150/162 (92.59%) |
+| [Root option, array or field visitor (0x29514e0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x29514e0..0x2951586` | Independent Rust 1.95.0 layout model | 150/166 (90.36%) |
+| [Root option, array or field visitor (0x2e4b880)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x2e4b880..0x2e4b924` | Independent Rust 1.95.0 layout model | 148/164 (90.24%) |
+| [Root option, array or field visitor (0x35c43e0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x35c43e0..0x35c4463` | Independent Rust 1.95.0 layout model | 118/131 (90.08%) |
+| [Root option, array or field visitor (0x364d3a0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x364d3a0..0x364d41a` | Independent Rust 1.95.0 layout model | 111/122 (90.98%) |
+| [Root option, array or field visitor (0x37b95c0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x37b95c0..0x37b9643` | Independent Rust 1.95.0 layout model | 118/131 (90.08%) |
+| [Root option, array or field visitor (0x39178d0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x39178d0..0x3917953` | Independent Rust 1.95.0 layout model | 119/131 (90.84%) |
+| [Root option, array or field visitor (0x3b84210)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x3b84210..0x3b84293` | Independent Rust 1.95.0 layout model | 119/131 (90.84%) |
+| [Root option, array or field visitor (0x3b84a10)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x3b84a10..0x3b84a93` | Independent Rust 1.95.0 layout model | 116/131 (88.55%) |
+| [Root option, array or field visitor (0x3d26730)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x3d26730..0x3d267b5` | Independent Rust 1.95.0 layout model | 118/133 (88.72%) |
+| [Root option, array or field visitor (0x41d5bb0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x41d5bb0..0x41d5c35` | Independent Rust 1.95.0 layout model | 117/133 (87.97%) |
+| [Root option, array or field visitor (0x41f9210)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x41f9210..0x41f9295` | Independent Rust 1.95.0 layout model | 117/133 (87.97%) |
+| [Root option, array or field visitor (0x41f9cc0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x41f9cc0..0x41f9d45` | Independent Rust 1.95.0 layout model | 117/133 (87.97%) |
+| [Root option, array or field visitor (0x4305ba0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4305ba0..0x4305c1a` | Independent Rust 1.95.0 layout model | 110/122 (90.16%) |
+| [Root option, array or field visitor (0x4305c20)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4305c20..0x4305c9a` | Independent Rust 1.95.0 layout model | 110/122 (90.16%) |
+| [Root option, array or field visitor (0x4325560)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4325560..0x43255e3` | Independent Rust 1.95.0 layout model | 117/131 (89.31%) |
+| [Root option, array or field visitor (0x43ca170)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x43ca170..0x43ca1f3` | Independent Rust 1.95.0 layout model | 118/131 (90.08%) |
+| [Root option, array or field visitor (0x43d0c10)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x43d0c10..0x43d0c93` | Independent Rust 1.95.0 layout model | 117/131 (89.31%) |
+| [Root option, array or field visitor (0x43d9e00)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x43d9e00..0x43d9e83` | Independent Rust 1.95.0 layout model | 117/131 (89.31%) |
+| [Root option, array or field visitor (0x4428490)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4428490..0x4428513` | Independent Rust 1.95.0 layout model | 115/131 (87.79%) |
+| [Root option, array or field visitor (0x443d5c0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x443d5c0..0x443d643` | Independent Rust 1.95.0 layout model | 117/131 (89.31%) |
+| [Root option, array or field visitor (0x44e9fe0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x44e9fe0..0x44ea03d` | Independent Rust 1.95.0 layout model | 85/93 (91.40%) |
+| [Root option, array or field visitor (0x44f2f40)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x44f2f40..0x44f2fc3` | Independent Rust 1.95.0 layout model | 117/131 (89.31%) |
+| [Root option, array or field visitor (0x44fd5e0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x44fd5e0..0x44fd663` | Independent Rust 1.95.0 layout model | 119/131 (90.84%) |
+| [Root option, array or field visitor (0x4512d70)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4512d70..0x4512de3` | Independent Rust 1.95.0 layout model | 99/115 (86.09%) |
+| [Root option, array or field visitor (0x4512df0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4512df0..0x4512e6c` | Independent Rust 1.95.0 layout model | 108/124 (87.10%) |
+| [Root option, array or field visitor (0x4512e70)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4512e70..0x4512ee5` | Independent Rust 1.95.0 layout model | 101/117 (86.32%) |
+| [Root option, array or field visitor (0x4512ef0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4512ef0..0x4512f64` | Independent Rust 1.95.0 layout model | 100/116 (86.21%) |
+| [Root option, array or field visitor (0x4512f70)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4512f70..0x4512fe4` | Independent Rust 1.95.0 layout model | 100/116 (86.21%) |
+| [Root option, array or field visitor (0x4512ff0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4512ff0..0x4513066` | Independent Rust 1.95.0 layout model | 102/118 (86.44%) |
+| [Root option, array or field visitor (0x4513070)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4513070..0x45130e4` | Independent Rust 1.95.0 layout model | 100/116 (86.21%) |
+| [Root option, array or field visitor (0x45130f0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x45130f0..0x4513166` | Independent Rust 1.95.0 layout model | 102/118 (86.44%) |
+| [Root option, array or field visitor (0x4513170)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4513170..0x45131e4` | Independent Rust 1.95.0 layout model | 100/116 (86.21%) |
+| [Root option, array or field visitor (0x45131f0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x45131f0..0x4513265` | Independent Rust 1.95.0 layout model | 101/117 (86.32%) |
+| [Root option, array or field visitor (0x4513270)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4513270..0x45132e3` | Independent Rust 1.95.0 layout model | 99/115 (86.09%) |
+| [Root option, array or field visitor (0x45132f0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x45132f0..0x451336c` | Independent Rust 1.95.0 layout model | 108/124 (87.10%) |
+| [Root option, array or field visitor (0x4513370)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4513370..0x45133e2` | Independent Rust 1.95.0 layout model | 98/114 (85.96%) |
+| [Root option, array or field visitor (0x45133f0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x45133f0..0x4513464` | Independent Rust 1.95.0 layout model | 100/116 (86.21%) |
+| [Root option, array or field visitor (0x4513470)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4513470..0x45134e3` | Independent Rust 1.95.0 layout model | 99/115 (86.09%) |
+| [Root option, array or field visitor (0x45134f0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x45134f0..0x451356c` | Independent Rust 1.95.0 layout model | 108/124 (87.10%) |
+| [Root option, array or field visitor (0x4513570)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4513570..0x45135e6` | Independent Rust 1.95.0 layout model | 102/118 (86.44%) |
+| [Root option, array or field visitor (0x45135f0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x45135f0..0x4513664` | Independent Rust 1.95.0 layout model | 100/116 (86.21%) |
+| [Root option, array or field visitor (0x4513670)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4513670..0x45136e4` | Independent Rust 1.95.0 layout model | 100/116 (86.21%) |
+| [Root option, array or field visitor (0x45136f0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x45136f0..0x4513766` | Independent Rust 1.95.0 layout model | 102/118 (86.44%) |
+| [Root option, array or field visitor (0x4513770)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4513770..0x45137e6` | Independent Rust 1.95.0 layout model | 102/118 (86.44%) |
+| [Root option, array or field visitor (0x45137f0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x45137f0..0x4513864` | Independent Rust 1.95.0 layout model | 100/116 (86.21%) |
+| [Root option, array or field visitor (0x4513870)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4513870..0x45138e2` | Independent Rust 1.95.0 layout model | 98/114 (85.96%) |
+| [Root option, array or field visitor (0x45138f0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x45138f0..0x4513964` | Independent Rust 1.95.0 layout model | 100/116 (86.21%) |
+| [Root option, array or field visitor (0x4513970)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4513970..0x45139e3` | Independent Rust 1.95.0 layout model | 99/115 (86.09%) |
+| [Root option, array or field visitor (0x45139f0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x45139f0..0x4513a65` | Independent Rust 1.95.0 layout model | 101/117 (86.32%) |
+| [Root option, array or field visitor (0x4513a70)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4513a70..0x4513aec` | Independent Rust 1.95.0 layout model | 108/124 (87.10%) |
+| [Root option, array or field visitor (0x4513af0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4513af0..0x4513b62` | Independent Rust 1.95.0 layout model | 98/114 (85.96%) |
+| [Root option, array or field visitor (0x4513b70)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4513b70..0x4513be2` | Independent Rust 1.95.0 layout model | 98/114 (85.96%) |
+| [Root option, array or field visitor (0x4513bf0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4513bf0..0x4513c66` | Independent Rust 1.95.0 layout model | 102/118 (86.44%) |
+| [Root option, array or field visitor (0x4513c70)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4513c70..0x4513ce4` | Independent Rust 1.95.0 layout model | 100/116 (86.21%) |
+| [Root option, array or field visitor (0x4513cf0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4513cf0..0x4513d63` | Independent Rust 1.95.0 layout model | 99/115 (86.09%) |
+| [Root option, array or field visitor (0x4513d70)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4513d70..0x4513de5` | Independent Rust 1.95.0 layout model | 101/117 (86.32%) |
+| [Root option, array or field visitor (0x4513df0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4513df0..0x4513e66` | Independent Rust 1.95.0 layout model | 102/118 (86.44%) |
+| [Root option, array or field visitor (0x4513e70)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4513e70..0x4513ee4` | Independent Rust 1.95.0 layout model | 100/116 (86.21%) |
+| [Root option, array or field visitor (0x4513ef0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4513ef0..0x4513f64` | Independent Rust 1.95.0 layout model | 100/116 (86.21%) |
+| [Root option, array or field visitor (0x4513f70)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4513f70..0x4513fe4` | Independent Rust 1.95.0 layout model | 100/116 (86.21%) |
+| [Root option, array or field visitor (0x4513ff0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4513ff0..0x4514064` | Independent Rust 1.95.0 layout model | 100/116 (86.21%) |
+| [Root option, array or field visitor (0x4514070)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4514070..0x45140e6` | Independent Rust 1.95.0 layout model | 102/118 (86.44%) |
+| [Root option, array or field visitor (0x45140f0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x45140f0..0x4514166` | Independent Rust 1.95.0 layout model | 102/118 (86.44%) |
+| [Root option, array or field visitor (0x4514170)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4514170..0x45141e6` | Independent Rust 1.95.0 layout model | 102/118 (86.44%) |
+| [Root option, array or field visitor (0x45141f0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x45141f0..0x4514262` | Independent Rust 1.95.0 layout model | 98/114 (85.96%) |
+| [Root option, array or field visitor (0x4514270)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4514270..0x45142e3` | Independent Rust 1.95.0 layout model | 99/115 (86.09%) |
+| [Root option, array or field visitor (0x45142f0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x45142f0..0x4514362` | Independent Rust 1.95.0 layout model | 98/114 (85.96%) |
+| [Root option, array or field visitor (0x4514370)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4514370..0x45143e5` | Independent Rust 1.95.0 layout model | 101/117 (86.32%) |
+| [Root option, array or field visitor (0x45143f0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x45143f0..0x4514462` | Independent Rust 1.95.0 layout model | 98/114 (85.96%) |
+| [Root option, array or field visitor (0x4514470)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4514470..0x45144e5` | Independent Rust 1.95.0 layout model | 101/117 (86.32%) |
+| [Root option, array or field visitor (0x45144f0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x45144f0..0x4514562` | Independent Rust 1.95.0 layout model | 98/114 (85.96%) |
+| [Root option, array or field visitor (0x4514570)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4514570..0x45145e4` | Independent Rust 1.95.0 layout model | 100/116 (86.21%) |
+| [Root option, array or field visitor (0x45145f0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x45145f0..0x4514663` | Independent Rust 1.95.0 layout model | 99/115 (86.09%) |
+| [Root option, array or field visitor (0x4514670)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4514670..0x45146e4` | Independent Rust 1.95.0 layout model | 100/116 (86.21%) |
+| [Root option, array or field visitor (0x45146f0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x45146f0..0x4514766` | Independent Rust 1.95.0 layout model | 102/118 (86.44%) |
+| [Root option, array or field visitor (0x4514770)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4514770..0x45147e6` | Independent Rust 1.95.0 layout model | 102/118 (86.44%) |
+| [Root option, array or field visitor (0x45147f0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x45147f0..0x4514866` | Independent Rust 1.95.0 layout model | 102/118 (86.44%) |
+| [Root option, array or field visitor (0x4514870)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4514870..0x45148e4` | Independent Rust 1.95.0 layout model | 100/116 (86.21%) |
+| [Root option, array or field visitor (0x45148f0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x45148f0..0x4514966` | Independent Rust 1.95.0 layout model | 102/118 (86.44%) |
+| [Root option, array or field visitor (0x4514970)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4514970..0x45149e6` | Independent Rust 1.95.0 layout model | 102/118 (86.44%) |
+| [Root option, array or field visitor (0x45149f0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x45149f0..0x4514a62` | Independent Rust 1.95.0 layout model | 98/114 (85.96%) |
+| [Root option, array or field visitor (0x4514a70)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4514a70..0x4514ae4` | Independent Rust 1.95.0 layout model | 100/116 (86.21%) |
+| [Root option, array or field visitor (0x4514af0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4514af0..0x4514b66` | Independent Rust 1.95.0 layout model | 102/118 (86.44%) |
+| [Root option, array or field visitor (0x4514b70)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4514b70..0x4514be3` | Independent Rust 1.95.0 layout model | 99/115 (86.09%) |
+| [Root option, array or field visitor (0x4514bf0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4514bf0..0x4514c62` | Independent Rust 1.95.0 layout model | 98/114 (85.96%) |
+| [Root option, array or field visitor (0x4514c70)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4514c70..0x4514ce6` | Independent Rust 1.95.0 layout model | 102/118 (86.44%) |
+| [Root option, array or field visitor (0x4514cf0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4514cf0..0x4514d66` | Independent Rust 1.95.0 layout model | 102/118 (86.44%) |
+| [Root option, array or field visitor (0x4514d70)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4514d70..0x4514de6` | Independent Rust 1.95.0 layout model | 102/118 (86.44%) |
+| [Root option, array or field visitor (0x4514df0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4514df0..0x4514e65` | Independent Rust 1.95.0 layout model | 101/117 (86.32%) |
+| [Root option, array or field visitor (0x459c120)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x459c120..0x459c1a3` | Independent Rust 1.95.0 layout model | 115/131 (87.79%) |
+| [Root option, array or field visitor (0x459c4a0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x459c4a0..0x459c523` | Independent Rust 1.95.0 layout model | 115/131 (87.79%) |
+| [Root option, array or field visitor (0x46f4770)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x46f4770..0x46f47ea` | Independent Rust 1.95.0 layout model | 110/122 (90.16%) |
+| [Root option, array or field visitor (0x46f47f0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x46f47f0..0x46f486a` | Independent Rust 1.95.0 layout model | 110/122 (90.16%) |
+| [Root option, array or field visitor (0x46f4870)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x46f4870..0x46f48ea` | Independent Rust 1.95.0 layout model | 110/122 (90.16%) |
+| [Root option, array or field visitor (0x46f48f0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x46f48f0..0x46f496a` | Independent Rust 1.95.0 layout model | 110/122 (90.16%) |
+| [Root option, array or field visitor (0x46f4970)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x46f4970..0x46f49ea` | Independent Rust 1.95.0 layout model | 110/122 (90.16%) |
+| [Root option, array or field visitor (0x46f49f0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x46f49f0..0x46f4a6a` | Independent Rust 1.95.0 layout model | 110/122 (90.16%) |
+| [Root option, array or field visitor (0x46f4a70)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x46f4a70..0x46f4aea` | Independent Rust 1.95.0 layout model | 110/122 (90.16%) |
+| [Root option, array or field visitor (0x46f4af0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x46f4af0..0x46f4b6a` | Independent Rust 1.95.0 layout model | 110/122 (90.16%) |
+| [Root option, array or field visitor (0x472ea70)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x472ea70..0x472eaf3` | Independent Rust 1.95.0 layout model | 115/131 (87.79%) |
+| [Root option, array or field visitor (0x4d3e9b0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4d3e9b0..0x4d3eabd` | Independent Rust 1.95.0 layout model | 233/269 (86.62%) |
+| [Root option, array or field visitor (0x4d3ebe0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4d3ebe0..0x4d3ecf2` | Independent Rust 1.95.0 layout model | 238/274 (86.86%) |
+| [Root option, array or field visitor (0x4d3ed00)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4d3ed00..0x4d3ee12` | Independent Rust 1.95.0 layout model | 238/274 (86.86%) |
+| [Root option, array or field visitor (0x4d3ee20)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4d3ee20..0x4d3ef2d` | Independent Rust 1.95.0 layout model | 233/269 (86.62%) |
+| [Root option, array or field visitor (0x4d3ef30)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4d3ef30..0x4d3f041` | Independent Rust 1.95.0 layout model | 238/273 (87.18%) |
+| [Root option, array or field visitor (0x4d3f050)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4d3f050..0x4d3f161` | Independent Rust 1.95.0 layout model | 237/273 (86.81%) |
+| [Root option, array or field visitor (0x4d3f170)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4d3f170..0x4d3f282` | Independent Rust 1.95.0 layout model | 238/274 (86.86%) |
+| [Root option, array or field visitor (0x4d3f290)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4d3f290..0x4d3f39d` | Independent Rust 1.95.0 layout model | 235/269 (87.36%) |
+| [Root option, array or field visitor (0x4d3f3a0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4d3f3a0..0x4d3f4b0` | Independent Rust 1.95.0 layout model | 240/272 (88.24%) |
+| [Root option, array or field visitor (0x4d3f4b0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4d3f4b0..0x4d3f5c0` | Independent Rust 1.95.0 layout model | 239/272 (87.87%) |
+| [Root option, array or field visitor (0x4d3f5c0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4d3f5c0..0x4d3f6d2` | Independent Rust 1.95.0 layout model | 238/274 (86.86%) |
+| [Root option, array or field visitor (0x4d3f6e0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x4d3f6e0..0x4d3f7ed` | Independent Rust 1.95.0 layout model | 233/269 (86.62%) |
+| [Root option, array or field visitor (0x5106b40)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x5106b40..0x5106be4` | Independent Rust 1.95.0 layout model | 149/164 (90.85%) |
+| [Root option, array or field visitor (0x5209840)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x5209840..0x52098e4` | Independent Rust 1.95.0 layout model | 150/164 (91.46%) |
+| [Root option, array or field visitor (0x534b640)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x534b640..0x534b6e2` | Independent Rust 1.95.0 layout model | 146/162 (90.12%) |
+| [Root option, array or field visitor (0x534b6f0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x534b6f0..0x534b792` | Independent Rust 1.95.0 layout model | 146/162 (90.12%) |
+| [Root option, array or field visitor (0x586a0b0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x586a0b0..0x586a156` | Independent Rust 1.95.0 layout model | 154/166 (92.77%) |
+| [Root option, array or field visitor (0x5ab1340)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x5ab1340..0x5ab13e4` | Independent Rust 1.95.0 layout model | 150/164 (91.46%) |
+| [Root option, array or field visitor (0x5ad0940)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x5ad0940..0x5ad09e3` | Independent Rust 1.95.0 layout model | 149/163 (91.41%) |
+| [Root option, array or field visitor (0x5ad09f0)](../research/work-items/RE-002-node115-elf-root-shapes/records.json) | `0x5ad09f0..0x5ad0a93` | Independent Rust 1.95.0 layout model | 149/163 (91.41%) |
 | [l1/action Action (92-variant) RMP visit_str (0x2ba1af0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x2ba1af0..0x2ba2bde` | first-party clean-room rebuild | 4,306/4,334 (99.35%) |
 | [l1/action Action (92-variant) RMP visit_str (0x3662730)](../research/work-items/RE-010-i3924-action-dispatch-peer-relocations/comparison.json) | `0x3662730..0x366381e` | first-party clean-room rebuild | 4,318/4,334 (99.63%) |
 | [l1/action Action (92-variant) RMP visit_str (0x4d67530)](../research/work-items/RE-010-i3924-action-dispatch-peer-relocations/comparison.json) | `0x4d67530..0x4d6861e` | first-party clean-room rebuild | 4,318/4,334 (99.63%) |
