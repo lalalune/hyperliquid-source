@@ -1,0 +1,207 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-007-i3920-dex-registry-clearinghouses-wave1",
+  "issue": "#3920",
+  "component": "dex-registry",
+  "target_release": "node-115",
+  "target_path": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "flags": [
+      "+1.95.0",
+      "--edition=2021",
+      "-C",
+      "opt-level=3",
+      "-C",
+      "overflow-checks=yes",
+      "-C",
+      "relocation-model=pie",
+      "-C",
+      "codegen-units=1"
+    ],
+    "ext_sha256": "c4dd9b2d6ccb593ce11aeb6c6dcf2c52f6884ebc1c814463f9169dc73de00f72",
+    "main_sha256": "1459d6a611287a8ae9b0b7ecffaeed40276b25b30efc77f2a5bd8879477d4a1e",
+    "forbid_unsafe_code": true,
+    "external_crates": [],
+    "double_build_deterministic": true
+  },
+  "summary": {
+    "fdes": 2,
+    "total_bytes": 784,
+    "raw_equal_bytes": 716,
+    "relocations": 19,
+    "relocation_bytes": 76,
+    "equal_non_relocation_bytes": 708,
+    "non_relocation_diffs": 0,
+    "negative_controls_rejected": 8,
+    "bodies_bin_sha256": "740e993bdcace9660cc71180ef65af38a9180edd2c24350ef29e4b01a1a216b0"
+  },
+  "records": [
+    {
+      "id": "node115-i3920-dexreg-register-cgu3-557d9f0",
+      "label": "dex-registry: clearinghouses generic dexreg_register<St> (+0x7c0) CGU3 copy (0x557d9f0)",
+      "start": 89643504,
+      "end": 89643959,
+      "start_hex": "0x557d9f0",
+      "end_hex": "0x557dbb7",
+      "size": 455,
+      "source_offset": 0,
+      "source_body_sha256": "8f5cd4368dfcde1db9152ae6d9f2e548273c982411428af2256fa640cace56e1",
+      "target_body_sha256": "f5b7c1480de54bc633b4845a912e9754113b9574646946591d3e02b53d1570e5",
+      "raw_equal_bytes": 421,
+      "relocations": [
+        {
+          "offset": 70,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x44e0810"
+        },
+        {
+          "offset": 117,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "target_va": "0x64e7b78"
+        },
+        {
+          "offset": 265,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x557ac40"
+        },
+        {
+          "offset": 392,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "target_va": "0x7d3212"
+        },
+        {
+          "offset": 399,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "target_va": "0x648c5f8"
+        },
+        {
+          "offset": 406,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "target_va": "0x648b990"
+        },
+        {
+          "offset": 422,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "target_va": "0x64df6a0"
+        },
+        {
+          "offset": 437,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x44e0810"
+        },
+        {
+          "offset": 445,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x63f0a50"
+        },
+        {
+          "offset": 451,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "target_va": "0x64df4c0"
+        }
+      ],
+      "non_relocation_diffs": 0
+    },
+    {
+      "id": "node115-i3920-dexreg-is-active-434fae0",
+      "label": "dex-registry: clearinghouses dexreg_is_active query (0x434fae0)",
+      "start": 70580960,
+      "end": 70581289,
+      "start_hex": "0x434fae0",
+      "end_hex": "0x434fc29",
+      "size": 329,
+      "source_offset": 455,
+      "source_body_sha256": "40a57b7005f0e1d142513169036cb2e03656fb9829e2d2cc583067965e024813",
+      "target_body_sha256": "5f35ca34b8e9c5a613a8aed90e15910c33beca5872c7ec0944a693ecc67617b5",
+      "raw_equal_bytes": 295,
+      "relocations": [
+        {
+          "offset": 51,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "target_va": "0x64e6a68"
+        },
+        {
+          "offset": 106,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x44e0810"
+        },
+        {
+          "offset": 270,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "target_va": "0x7d3212"
+        },
+        {
+          "offset": 277,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "target_va": "0x648c5f8"
+        },
+        {
+          "offset": 284,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "target_va": "0x648b990"
+        },
+        {
+          "offset": 298,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "target_va": "0x64df6a0"
+        },
+        {
+          "offset": 311,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x44e0810"
+        },
+        {
+          "offset": 319,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x63f0a50"
+        },
+        {
+          "offset": 325,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "target_va": "0x64df4c0"
+        }
+      ],
+      "non_relocation_diffs": 0
+    }
+  ]
+}
