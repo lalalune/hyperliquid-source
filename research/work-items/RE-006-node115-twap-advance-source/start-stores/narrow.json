@@ -1,0 +1,98 @@
+[
+  {
+    "label": "TWAP start 0x5a10870",
+    "component": "orderbook",
+    "dependency": null,
+    "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "start": 94439536,
+    "end": 94440197,
+    "size": 661,
+    "target_body_sha256": "c3463d4babf0657bcb6bf7979f804c16c62cac48ba183482bdb357e4213de086",
+    "source_sha256": "53ead8a489865db345a1583f5d6dd4012d6cd662a546561db0fe706a90e22430",
+    "source": {
+      "file": "narrow.hex",
+      "offset": 0,
+      "length": 661,
+      "sha256": "aac36a0479565946491cf2f254e0f9ff901399030860b988ffccb223f1488e16"
+    },
+    "comparison_mode": "same-size",
+    "raw_equal": false,
+    "exact_prefix": 339,
+    "raw_equal_positions": 626,
+    "non_relocation_differences": [],
+    "relocation_width": 4,
+    "relocation_only_equal": true,
+    "references": [
+      {
+        "role": "describe",
+        "target": "0x5182b60",
+        "source_offset": 339,
+        "kind": "R_X86_64_PLT32",
+        "symbol": ".text._ZN5start5local8describe17he9cecee737e91021E-0x0000000000000004"
+      },
+      {
+        "role": "grow_one",
+        "target": "0x64e5a28",
+        "source_offset": 442,
+        "kind": "R_X86_64_GOTPCREL",
+        "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h6d1efe489d884737E-0x0000000000000004"
+      },
+      {
+        "role": "memcpy",
+        "target": "0x64df508",
+        "source_offset": 472,
+        "kind": "R_X86_64_GOTPCREL",
+        "symbol": "memcpy-0x0000000000000004"
+      },
+      {
+        "role": "enqueue",
+        "target": "0x4ecb990",
+        "source_offset": 551,
+        "kind": "R_X86_64_PLT32",
+        "symbol": ".text._ZN5start5local7enqueue17ha881d0edf8be5b4aE-0x0000000000000004"
+      },
+      {
+        "role": "lookup",
+        "target": "0x4dc5ad0",
+        "source_offset": 577,
+        "kind": "R_X86_64_PLT32",
+        "symbol": ".text._ZN5start5local6lookup17h619c35d8e0a7008aE-0x0000000000000004"
+      },
+      {
+        "role": "resolve",
+        "target": "0x4da6d70",
+        "source_offset": 585,
+        "kind": "R_X86_64_PLT32",
+        "symbol": ".text._ZN5start5local7resolve17h546bdbe4a4124a2cE-0x0000000000000004"
+      },
+      {
+        "role": "insert",
+        "target": "0x4dd1790",
+        "source_offset": 609,
+        "kind": "R_X86_64_PLT32",
+        "symbol": ".text._ZN5start5local6insert17h06cc9e79373645b7E-0x0000000000000004"
+      },
+      {
+        "role": "release",
+        "target": "0x5a3e1d0",
+        "source_offset": 643,
+        "kind": "R_X86_64_PLT32",
+        "symbol": ".text._ZN5start5local7release17h856360b3ebe6092fE-0x0000000000000004"
+      },
+      {
+        "role": "_Unwind_Resume",
+        "target": "0x63f0a50",
+        "source_offset": 651,
+        "kind": "R_X86_64_PLT32",
+        "symbol": "_Unwind_Resume-0x0000000000000004"
+      },
+      {
+        "role": "panic_in_cleanup",
+        "target": "0x64df4c0",
+        "source_offset": 657,
+        "kind": "R_X86_64_GOTPCREL",
+        "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup-0x0000000000000004"
+      }
+    ]
+  }
+]
