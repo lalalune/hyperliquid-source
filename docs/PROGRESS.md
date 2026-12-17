@@ -15,11 +15,11 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 191,440 | 638 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 89,230 | 377 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 591,023 | 1,631 |
-| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 877,765 | 1,583 |
+| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 878,447 | 1,584 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 244,640 | 350 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 114,587 | 404 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 143,377 | 476 |
-| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 160,521 | 597 |
+| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 161,039 | 598 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 133,665 | 400 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 63,759 | 193 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 65,780 | 182 |
@@ -76,9 +76,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 43,242,828/83,719,936 bytes (51.65177%). Raw-equal positions: 41,998,459/83,719,936 (50.16542%). Whole ELF reproduced: no.
+Compared .text: 43,244,028/83,719,936 bytes (51.65320%). Raw-equal positions: 41,999,553/83,719,936 (50.16673%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 99,469 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 99,471 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -99570,5 +99570,7 @@ Of 135,313 node #115 unwind-index entries, 99,469 start at the address of a comp
 | [Worker build, drop_in_place<tracing::span::Span> (0x43558f0)](../research/work-items/RE-001-node115-worker-span-cleanup/records.json) | `0x43558f0..0x435596b` | Rust 1.95.0 ThinLTO worker rebuild, unplaced ET_REL section | 109/123 (88.62%) |
 | [Worker build, drop_in_place<tracing::span::Span> (0x5bcc3b0)](../research/work-items/RE-001-node115-worker-span-cleanup/records.json) | `0x5bcc3b0..0x5bcc42b` | Rust 1.95.0 ThinLTO worker rebuild, unplaced ET_REL section | 113/123 (91.87%) |
 | [action-wire subAccountTransfer arm serializer (rmp, 0x46d5940)](../research/work-items/RE-005-i3912-tagged-arm-sub-account-transfer/records.json) | `0x46d5940..0x46d5bea` | first-party clean-room rebuild | 618/682 (90.62%) |
+| [serde-derived Serialize of a one-field struct into serde_json::Serializer<&mut Vec<u8>, PrettyFormatter>: begin_object, key ntt (0x7d26bd, 3 bytes) with the field at +0x0 through serialize_entry 0x465f2b0, then the object end inline (0x4491020)](../research/work-items/RE-007-node115-risk-question-entry/records.json) | `0x4491020..0x4491226` | first-party clean-room rebuild | 475/518 (91.70%) |
+| [action-wire vaultTransfer arm serializer (rmp, 0x44c3970)](../research/work-items/RE-005-i3912-tagged-arm-vault-transfer/records.json) | `0x44c3970..0x44c3c1a` | first-party clean-room rebuild | 619/682 (90.76%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
