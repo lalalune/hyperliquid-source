@@ -11,7 +11,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,823,548 | 4,570 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 47,581 | 159 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 50,599 | 113 |
-| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 69,463 | 147 |
+| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 74,027 | 166 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 228,203 | 636 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 127,107 | 451 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 639,158 | 1,756 |
@@ -76,9 +76,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 52,240,542/83,719,936 bytes (62.39917%). Raw-equal positions: 50,416,133/83,719,936 (60.21999%). Whole ELF reproduced: no.
+Compared .text: 52,245,106/83,719,936 bytes (62.40462%). Raw-equal positions: 50,419,981/83,719,936 (60.22458%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 107,908 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 107,927 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -17019,6 +17019,25 @@ Of 135,313 node #115 unwind-index entries, 107,908 start at the address of a com
 | [IP config reader rmp failure closure: anyhow!("rmp_from_slice: {path}: {err}") (0x4773910)](../research/work-items/RE-012-node115-ip-config-reader/records.json) | `0x4773910..0x47739b3` | first-party clean-room rebuild | 128/163 (78.53%) |
 | [IP config reader JSON failure closure: anyhow!("serde_json::from_str: {path}: {err}") (0x47739c0)](../research/work-items/RE-012-node115-ip-config-reader/records.json) | `0x47739c0..0x4773a86` | first-party clean-room rebuild | 155/198 (78.28%) |
 | [IP config reader read failure closure: anyhow!("read: {path}: {err}") (0x4773b10)](../research/work-items/RE-012-node115-ip-config-reader/records.json) | `0x4773b10..0x4773b83` | first-party clean-room rebuild | 87/115 (75.65%) |
+| [transport net_utils/src/tcp/write.rs outlined encode wrapper (0x5860f30)](../research/work-items/RE-012-node115-transport-encode-and-diag-twins/windows.json) | `0x5860f30..0x58610af` | first-party clean-room rebuild | 326/383 (85.12%) |
+| [transport net_utils/src/tcp/write.rs outlined encode wrapper (0x5861230)](../research/work-items/RE-012-node115-transport-encode-and-diag-twins/windows.json) | `0x5861230..0x58613af` | first-party clean-room rebuild | 326/383 (85.12%) |
+| [transport net_utils/src/tcp/write.rs outlined encode wrapper (0x58613b0)](../research/work-items/RE-012-node115-transport-encode-and-diag-twins/windows.json) | `0x58613b0..0x586152f` | first-party clean-room rebuild | 325/383 (84.86%) |
+| [transport net_utils/src/tcp/write.rs outlined encode wrapper (0x5861530)](../research/work-items/RE-012-node115-transport-encode-and-diag-twins/windows.json) | `0x5861530..0x58616af` | first-party clean-room rebuild | 326/383 (85.12%) |
+| [transport net_utils/src/tcp/write.rs outlined encode wrapper (0x58616b0)](../research/work-items/RE-012-node115-transport-encode-and-diag-twins/windows.json) | `0x58616b0..0x586182f` | first-party clean-room rebuild | 325/383 (84.86%) |
+| [transport net_utils/src/tcp/write.rs outlined encode wrapper (0x5861830)](../research/work-items/RE-012-node115-transport-encode-and-diag-twins/windows.json) | `0x5861830..0x58619af` | first-party clean-room rebuild | 327/383 (85.38%) |
+| [transport net_utils/src/tcp/write.rs outlined encode wrapper (0x5861b30)](../research/work-items/RE-012-node115-transport-encode-and-diag-twins/windows.json) | `0x5861b30..0x5861caf` | first-party clean-room rebuild | 326/383 (85.12%) |
+| [transport net_utils/src/tcp/write.rs outlined encode wrapper (0x5861cb0)](../research/work-items/RE-012-node115-transport-encode-and-diag-twins/windows.json) | `0x5861cb0..0x5861e2f` | first-party clean-room rebuild | 326/383 (85.12%) |
+| [transport LimitedDebug 10,000-byte diagnostic formatter (0x5829720)](../research/work-items/RE-012-node115-transport-encode-and-diag-twins/windows.json) | `0x5829720..0x5829798` | first-party clean-room rebuild | 103/120 (85.83%) |
+| [transport LimitedDebug 10,000-byte diagnostic formatter (0x58297a0)](../research/work-items/RE-012-node115-transport-encode-and-diag-twins/windows.json) | `0x58297a0..0x5829818` | first-party clean-room rebuild | 103/120 (85.83%) |
+| [transport LimitedDebug 10,000-byte diagnostic formatter (0x58298a0)](../research/work-items/RE-012-node115-transport-encode-and-diag-twins/windows.json) | `0x58298a0..0x5829918` | first-party clean-room rebuild | 102/120 (85.00%) |
+| [transport LimitedDebug 10,000-byte diagnostic formatter (0x58299a0)](../research/work-items/RE-012-node115-transport-encode-and-diag-twins/windows.json) | `0x58299a0..0x5829a18` | first-party clean-room rebuild | 102/120 (85.00%) |
+| [transport LimitedDebug 10,000-byte diagnostic formatter (0x5829a20)](../research/work-items/RE-012-node115-transport-encode-and-diag-twins/windows.json) | `0x5829a20..0x5829a98` | first-party clean-room rebuild | 103/120 (85.83%) |
+| [transport LimitedDebug 10,000-byte diagnostic formatter (0x5829b20)](../research/work-items/RE-012-node115-transport-encode-and-diag-twins/windows.json) | `0x5829b20..0x5829b98` | first-party clean-room rebuild | 102/120 (85.00%) |
+| [transport LimitedDebug 10,000-byte diagnostic formatter (0x5829c20)](../research/work-items/RE-012-node115-transport-encode-and-diag-twins/windows.json) | `0x5829c20..0x5829c98` | first-party clean-room rebuild | 103/120 (85.83%) |
+| [transport LimitedDebug 10,000-byte diagnostic formatter (0x582a2a0)](../research/work-items/RE-012-node115-transport-encode-and-diag-twins/windows.json) | `0x582a2a0..0x582a318` | first-party clean-room rebuild | 102/120 (85.00%) |
+| [transport ip-config-reader helper twin (0x4773ef0)](../research/work-items/RE-012-node115-transport-encode-and-diag-twins/windows.json) | `0x4773ef0..0x4773fb6` | first-party clean-room rebuild | 155/198 (78.28%) |
+| [transport rateconfig file helper twin (0x50df4c0)](../research/work-items/RE-012-node115-transport-encode-and-diag-twins/windows.json) | `0x50df4c0..0x50df586` | first-party clean-room rebuild | 154/198 (77.78%) |
+| [transport async-greeting/channel helper twin (0x2ced620)](../research/work-items/RE-012-node115-transport-encode-and-diag-twins/windows.json) | `0x2ced620..0x2ced6b0` | first-party clean-room rebuild | 112/144 (77.78%) |
 | [l1/vault VaultRelationship (3-variant) RMP visit_str (0x28675e0)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x28675e0..0x286765e` | first-party clean-room rebuild | 126/126 (100.00%) |
 | [l1/vault VaultRelationship (3-variant) RMP visit_str (0x4447b20)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x4447b20..0x4447b9e` | first-party clean-room rebuild | 126/126 (100.00%) |
 | [l1/vault VaultRelationship (3-variant) RMP visit_str (0x4d63590)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x4d63590..0x4d6360e` | first-party clean-room rebuild | 126/126 (100.00%) |
