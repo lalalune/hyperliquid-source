@@ -93,11 +93,11 @@ def derive_anchors():
     A["value_rs_location"] = sorted(s for s in by_addend.get(vrs[0], []) if dq(s + 8, "<QII") == (len(VALUE_RS),) + VALUE_RS_LINE_COL)
     u8 = []
     for w in regw:
-        if VISIT_U8 in w["label"] and w["relocations"] is None and w["end"] - w["start"] == 114:
+        if VISIT_U8 in w["label"] and w.get("relocations") is None and w["end"] - w["start"] == 114:
             f = w["start"]
             vt = f + 0x27 + struct.unpack_from("<i", tread(f + 0x23, 4))[0]
             e = by_start.get(rel.get(vt + 24))
-            if e and e["relocations"] is None and "Visitor::expecting(tuple struct User)" in e["label"]:
+            if e and e.get("relocations") is None and "Visitor::expecting(tuple struct User)" in e["label"]:
                 u8.append(f)
     A["user_visit_u8"] = sorted(u8)
     assert len(u8) == 3, u8
