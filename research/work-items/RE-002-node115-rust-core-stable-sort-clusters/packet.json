@@ -1,0 +1,91 @@
+{
+ "id_prefix": "node115-stable-sort-cluster-",
+ "shard": "research/byte-windows/dep-rust-core-stable-sort-clusters.json",
+ "component": "foundation",
+ "dependency": "rust-core",
+ "source_kind": "Rust sysroot monomorphization",
+ "min_bytes": 100,
+ "symbol": "4core5slice4sort",
+ "exclude": [
+  "insertion_sort_shift_left"
+ ],
+ "label": "core (rustc 1.95.0) %(function)s for a stand-in element: %(instance)s (%(start)s)",
+ "labels": [
+  [
+   "a56",
+   "56 bytes, u64 at 0x28"
+  ],
+  [
+   "b168",
+   "168 bytes, u64 at 0x48"
+  ],
+  [
+   "c224",
+   "224 bytes, u64 at 0xd0"
+  ],
+  [
+   "d168",
+   "168 bytes, u64 at 0x78 then u64 at 0x70"
+  ],
+  [
+   "f64a",
+   "64 bytes, [u8; 20] at 0 then u64 at 0x18"
+  ],
+  [
+   "g32",
+   "32 bytes, Option<u64> at 0x10 with None as 0"
+  ],
+  [
+   "i16",
+   "16 bytes, i32/u32/u32 behind a reference at 8"
+  ],
+  [
+   "j64",
+   "64 bytes, i32/u32/u32 at 0x30"
+  ],
+  [
+   "k616",
+   "616 bytes, nested fieldless enum at 0"
+  ],
+  [
+   "l64",
+   "64 bytes, 256-bit unsigned integer at 0"
+  ],
+  [
+   "m32",
+   "32 bytes, order-mapped f64 at 0 then [u8; 20]"
+  ],
+  [
+   "n32",
+   "32 bytes, order-mapped f64 at 0 then Option<[u8; 20]>"
+  ],
+  [
+   "o88",
+   "88 bytes, string at 0 then u64 at 0x20"
+  ],
+  [
+   "q112",
+   "112 bytes, [u8; 32] at 0, u64 at 0x20, u64 at 0x28"
+  ],
+  [
+   "r32",
+   "32 bytes, descending, enum {empty, bool} at 0"
+  ],
+  [
+   "t72",
+   "72 bytes, u64 at 0x40"
+  ],
+  [
+   "u32",
+   "32 bytes, descending, u64 at 0 then [u8; 20]"
+  ],
+  [
+   "h352",
+   "352 bytes, descending, u64 chosen by a five-variant enum at 0x10"
+  ],
+  [
+   "e304",
+   "304 bytes, out-of-line comparator"
+  ]
+ ]
+}
