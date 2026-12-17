@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify five node 115 FDEs of the evm-rpc untagged JsonRpcResult deserializer and its drops
+"""Verify six node 115 FDEs of the evm-rpc untagged JsonRpcResult deserializer and its drops
 against a clean-room rustc 1.95.0 ThinLTO rebuild (Refs 3922). MIT.
 WINDOWS rows are (start, end, symbol key, type, callers, caller note)."""
 import argparse, glob, hashlib, json, os, subprocess, sys, tempfile
@@ -16,16 +16,19 @@ BIN = "h1751380"
 ANCHOR = "parse_resp"
 ANCHORS = ("parse_resp",)
 WINDOW_ANCHOR = {}
-TOOLCHAIN = "rustc 1.95.0, release opt-level 3, lto=thin, codegen-units 256, overflow-checks, tikv-jemallocator 0.6.0, serde 1.0.229, serde_json 1.0.154 (preserve_order, raw_value, unbounded_depth), indexmap 2.7.1, hashbrown 0.15.2, alloy-primitives 1.6.1; JsonRpcResult is flattened into a placeholder outer struct"
+TOOLCHAIN = "rustc 1.95.0, release opt-level 3, lto=thin, codegen-units 256, overflow-checks, tikv-jemallocator 0.6.0, serde 1.0.229, serde_json 1.0.154 (preserve_order, raw_value, unbounded_depth), indexmap 2.10.0, hashbrown 0.15.2 (inline-more, allocator-api2), allocator-api2 0.2.18, alloy-primitives 1.6.1; JsonRpcResult is flattened into a placeholder outer struct"
 OUTER = "outer response visitor FDE 0x1707010..0x17077b2"
 DESER = "JsonRpcResult::deserialize FDE 0x1751380..0x17514d6"
 ERRDE = "JsonRpcError visitors FDE 0x16fe920..0x16ff3b2 and 0x1700bd0..0x1700d8d; landing pad of 0x16fdf90"
 WINDOWS = [
     (0x1751380, 0x17514D6, "JsonRpcResult$GT$11deserialize17h", "JsonRpcResult::deserialize::<FlatMapDeserializer<serde_json::Error>>", [0x17074EE], OUTER),
-    (0x16FDBA0, 0x16FDF82, "deserialize_any17h226e22345d29e4c4", "ContentRefDeserializer::deserialize_any, visitor of the JsonRpcResult::Result variant", [0x175140E], DESER),
-    (0x16FDF90, 0x16FE4D2, "deserialize_any17h4e5e6ea900b91943", "ContentRefDeserializer::deserialize_any, visitor of the JsonRpcResult::Error variant", [0x1751436], DESER),
+    (0x16FDBA0, 0x16FDF82, "deserialize_any17ha4682a6f259de949", "ContentRefDeserializer::deserialize_any, visitor of the JsonRpcResult::Result variant", [0x175140E], DESER),
+    (0x16FDF90, 0x16FE4D2, "deserialize_any17hb2d67c00070fb827", "ContentRefDeserializer::deserialize_any, visitor of the JsonRpcResult::Error variant", [0x1751436], DESER),
     (0x1703D20, 0x1703DE4, "drop_in_place$LT$core..result..Result$LT$h1751380..rpc..JsonRpcResult$C$serde_json..error..Error$GT$$GT$17h", "drop_in_place::<Result<JsonRpcResult, serde_json::Error>> (copy in the outer visitor CGU; 0x174d1d0 is the registered first copy)", [0x1707725, 0x170775D], OUTER),
     (0x17048C0, 0x17048F7, "drop_in_place$LT$h1751380..rpc..JsonRpcError$GT$17h", "drop_in_place::<JsonRpcError>", [0x16FE4BF, 0x16FF30F, 0x16FF321, 0x1700D5F], ERRDE),
+    (0x17044A0, 0x1704641, "drop_in_place$LT$serde_json..value..Value$GT$17h", "drop_in_place::<serde_json::Value> (copy in this CGU)",
+     [0x16FE493, 0x1700D4B, 0x1707602, 0x16FEEDF, 0x16FF377, 0x1703A83, 0x1703DA4, 0x17048F2],
+     "0x16fdf90 landing pad, 0x1700bd0, 0x1707010, 0x16fe920, tail jmps from 0x1703d20 and 0x17048c0; all callers lie in 0x16fd260..0x17077b2"),
 ]
 # The caller of 0x16fdba0 and 0x16fdf90 names the enum: lea rdi at 0x175144c and mov esi,0x3d at 0x1751453.
 MESSAGE_LEA = 0x175144C

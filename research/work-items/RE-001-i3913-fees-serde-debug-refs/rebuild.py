@@ -845,6 +845,9 @@ def derive_and_build(
     for w in registry["windows"]:
         if w.get("component") != "fees" or w.get("target") != "node115":
             continue
+        # Dependency-tagged windows (e.g. alloc FDE twins filed under fees) are not first-party.
+        if w.get("dependency"):
+            continue
         if "expecting" in w["label"].lower():
             continue
         if w["start"] in batch1_business_starts:

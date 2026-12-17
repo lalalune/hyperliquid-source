@@ -1,0 +1,16 @@
+# cargo test --offline --features async-tcp --test tcp_greeting_write, 16 runs each; counts of result lines (finish times dropped)
+# before: io-release test on port 4115, new vector test skipped (--skip rejection_encoder_rows_are_the_frame_bodies)
+      7   left: 1034
+      7  right: 1029
+      7 test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out
+      9 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out
+# after: io-release test on port 4120, new vector test skipped
+     16 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out
+# after: all tests
+     16 test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+# earlier probe, io-release test on port 4115, all tests, 12 runs (thread ids dropped)
+      3   left: 1034
+      3  right: 1029
+      3 test result: FAILED. 9 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+      9 test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+      3 thread 'compression_uses_encoded_size_and_listener_port' panicked at tests/tcp_greeting_write.rs:191:13:

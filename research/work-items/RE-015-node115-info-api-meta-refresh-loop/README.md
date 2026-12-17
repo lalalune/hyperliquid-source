@@ -87,3 +87,9 @@ from `src/net-utils/src/tcp/listener.rs` on the vendored tokio 1.53.1. The query
 bash research/work-items/RE-015-node115-info-api-meta-refresh-loop/reproduce.sh
 python3 -m unittest tests.test_info_api_meta_refresh_loop_115 -v
 ```
+
+## Superseded (2026-12-17)
+
+0x2a6a7e0 was rebuilt by commit 5f4d2375f5 (another info-api worker): the remaining block-placement
+residue described above goes away when the crate is compiled with edition 2024. This packet stays as the
+record of the partial result and its negative controls; it registers no window and its counts are unchanged.

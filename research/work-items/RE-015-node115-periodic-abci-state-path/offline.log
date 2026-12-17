@@ -131,3 +131,43 @@ $ overlaps.py
 # audit follow-up 2026-12-17: the overlaps.py lines above ran an uncommitted local copy; it is now committed as tools/byte_window_overlaps.py (also catches non-adjacent overlaps). Rerun at 60c748e272:
 $ python3 tools/byte_window_overlaps.py
 [exit 0, no output]
+
+audit follow-up 2026-12-17 (run 11): relocation-qualified source, linked.bin removed, window moved to abci
+$ python3 research/work-items/RE-015-node115-periodic-abci-state-path/verify.py --build
+warning: unexpected `cfg` condition value: `bench`
+   --> /home/user/hl/src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+build: fn _ZN10abci_paths24periodic_abci_state_path17hcfb501aadfc97406E 315 B sha256 dec43b6e0b30d69fb39fc5bf3117b0d02926bce517b83fdabb052be72ec5fc5e
+build: caller _ZN3app25periodic_abci_state_paths17he89bee39adb5862cE 501 B sha256 e18c420d3f738c4252008424ac15bc8d652815cec18c4452d1524c9e30e591bc
+fn 0x38d8100..0x38d823b 315 B masked_equal=True operands=17 relocation_fields=15 raw_equal_bytes=257 relocation_qualified=True
+caller 0x38d8240 node 470 B ours 501 B positional masked-equal 221 (not matched)
+[exit 0]
+$ python3 research/work-items/RE-015-node115-periodic-abci-state-path/verify.py --check
+check: records.json reproduces
+fn 0x38d8100..0x38d823b 315 B masked_equal=True operands=17 relocation_fields=15 raw_equal_bytes=257 relocation_qualified=True
+$ python3 -c relocations
+26 9 -4 _ZN16global_constants13static_config13STATIC_CONFIG17ha3f714
+54 2 236 
+66 2 -4 
+78 2 700 
+90 2 -4 .Lanon.7dc25bccfd5340ff69e763d8aa68e23e.2
+97 9 -4 _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner
+140 9 -4 _ZN54_$LT$liner_date..Day$u20$as$u20$core..fmt..Display$GT$3
+162 9 -4 _RNvXsd_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impyNtB9_7Display3
+174 2 -4 .Lanon.7dc25bccfd5340ff69e763d8aa68e23e.3
+208 9 -4 _rjem_sdallocx
+249 2 12 
+256 2 52 
+272 9 -4 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4
+303 9 -4 _rjem_sdallocx
+311 4 -4 _Unwind_Resume
+$ python3 tools/byte_window_overlaps.py
+[exit 0, output above if any]

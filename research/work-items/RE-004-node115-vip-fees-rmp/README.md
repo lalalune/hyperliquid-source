@@ -1,4 +1,4 @@
-# RE-004: node 115 VIP fee struct rmp-serde serializer (two ThinLTO copies)
+# RE-004: node 115 VIP fee struct rmp-serde serializer
 
 - Component: fees (issue 3913)
 - Target: Linux x86-64 hl-node 115, SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
@@ -32,7 +32,6 @@ harness/src/main.rs, module vip. Two source details are needed for identity and 
 | Window | Bytes | Raw-equal | Relocation-qualified | Relocations |
 | --- | ---: | ---: | --- | ---: |
 | node115-fees-vip-fees-rmp-5496770 | 418 | 376 | yes | 12 |
-| node115-fees-vip-fees-rmp-2764f60 | 418 | 370 | yes | 12 |
 
 Each relocation is bound: string fields must point at the exact name bytes, and every call field must land
 on an FDE start with one destination per callee label. All 418 one-bit corruptions of each target body are
@@ -50,3 +49,12 @@ rejected. Negative control (verify.py --build): ntl_cutoff as a plain u64 gives 
 
 python3 verify.py (replay, no build) and python3 verify.py --build (needs the pinned crates in the local
 cargo cache; cargo runs with --offline --locked). No target execution and no Hyperliquid network access.
+
+## Twin withdrawn (audit rule h, 2026-12-17)
+
+- The same-size copy at 0x2764f60 was registered earlier as window node115-fees-vip-fees-rmp-2764f60 by reusing this source. Its strings
+  are the same, but its calls land on other rmp helper copies whose bodies differ from the canonical
+  callees (verify.py prints the callee pairs and sizes; e.g. write_map_len 0x57ce100 735 B vs 0x25e7670
+  713 B). It is a different monomorphization, so relocation masking hid different callees. The window
+  is removed from research/byte-windows/fp-fees.json and is no longer credited; it stays 418 B, 370 B
+  raw-equal to the rebuilt body as an observation only. The Result table above lists the credited window.

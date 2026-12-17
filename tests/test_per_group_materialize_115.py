@@ -226,5 +226,26 @@ class MaterializeTests(unittest.TestCase):
         self.assertNotIn("movq", blob)
 
 
+
+class TestSizeOnlyAllocator(unittest.TestCase):
+    def test_size_only_allocator_is_wrapped(self):
+        sizes = []
+
+        def allocator(size):
+            sizes.append(size)
+            return ("buf", size)
+
+        out = {}
+        result = subject.materialize(
+            out,
+            {"byte_span": 8,
+             "elements": [make_element()]},
+            allocator)
+        self.assertEqual(sizes, [80, 5])
+        self.assertEqual(out, {"count": 1, "buffer": ("buf", 80)})
+        self.assertEqual(len(result["slots"]), 1)
+        self.assertEqual(result["concats"], [b"ABCDE"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

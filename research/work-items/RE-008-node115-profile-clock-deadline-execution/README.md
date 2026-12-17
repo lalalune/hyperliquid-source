@@ -281,13 +281,12 @@ chrono-based wrapper. The crate's `JailingTime::cooldown_deadline` was not cover
   fallback value is clamped to 0 or to `u64::MAX` µs. So no control targets it.
 - Rows where a time that is strictly earlier than the start reaches the clock are not covered. The clocks
   compare against `now`, which callers supply.
-- Not established: the global clock reads its last-change time at `+0x350` with no presence test. The model
-  instead stores `last_global_signer_or_ip_change: Option<JailingTime>` and skips the global check on `None`. If
-  the target initializes `+0x350` to a real time, the two agree whenever that time plus the cooldown is not later
-  than `now`. They would differ only for very large global cooldowns, where `start + ≈292 years` from the
-  initial value is still in the future. The initial value was not traced here.
+- Resolved by [RE-008-node115-profile-clock-global-default](../RE-008-node115-profile-clock-global-default/README.md):
+  the global clock reads its last-change time at `+0x350` with no presence test, and every #115 deserializer of the
+  state writes that field (key `lsc`) as the parsed time, or `1970-01-01T00:00:00` when the key is absent. The
+  model's `None`, which skips the global check, differs from #115 when the global cooldown reaches past `now` from
+  1970.
 - Not identified: `0x5543ac0`/`0x5513620` and their callers `0x54a3a00`/`0x54a2f90`, and state type A.
 
-Next question: what does the global last-change field at state `+0x350..+0x35c` hold before the first signer or
-IP change? Trace its writers, including the deserializer and the initializer, and compare them with the model's
-`None`.
+Next question: answered by RE-008-node115-profile-clock-global-default. The field starts at
+`1970-01-01T00:00:00`.

@@ -48,3 +48,8 @@ One **new window** `node115-re004-ntl-avail-assets-446bdd0`; the extent was not 
 
 Toolchain: rustc 1.95.0, opt-level=3, overflow-checks, lto=thin, codegen-units=256 for hl_nb_l1, no external crates.
 Harness source is `forbid(unsafe_code)` clean-room Rust under MIT.
+
+## Commit title correction (audit 2026-12-17)
+
+The landing commit 1414aa73e0 says "byte-for-byte". The evidence (table above, offline.log) is a
+relocation-qualified match: 326/393 bytes raw-equal, every differing byte inside a relocation field.

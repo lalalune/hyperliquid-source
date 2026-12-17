@@ -185,15 +185,26 @@ pub fn select_vault_summaries(
 
 /// The small-vault summary cache: one record vector, replaced as a whole.
 ///
-/// A request runs `num_vaults`, `small_vault_summaries_get_len`, and on a count mismatch
-/// `compute_small_vault_summaries` and `small_vault_summaries_update`, then reads the clock and
-/// runs `small_vault_summaries_get`.
-#[derive(Clone, Debug, Default, PartialEq)]
+/// It is created once, at startup, holding a complete build (`from_startup_build`); there is no
+/// unbuilt state. A request runs `num_vaults`, `small_vault_summaries_get_len`, and on a count
+/// mismatch `compute_small_vault_summaries` and `small_vault_summaries_update`, then reads the
+/// clock and runs `small_vault_summaries_get`.
+#[derive(Clone, Debug, PartialEq)]
 pub struct VaultSummaryCache {
     summaries: Vec<VaultSummary>,
 }
 
 impl VaultSummaryCache {
+    /// The cache as node startup creates it, holding `summaries`, a complete build. Both #115
+    /// init futures (`0x2aeaef0`, `0x2cb6500`) poll the inner `compute_small_vault_summaries`
+    /// future (vtable `0x6442ac0`, poll `0x2979c10` -> `0x29b1d20` -> builder `0x2a58040`, the
+    /// builder a request runs on a count mismatch) and pass its Ready vector unchanged to the
+    /// constructor `0x2504af0`, which stores it as the record vector (`C + 0x6b0`). An empty
+    /// vector stands for a startup build that produced no records.
+    pub fn from_startup_build(summaries: Vec<VaultSummary>) -> Self {
+        Self { summaries }
+    }
+
     pub fn summaries(&self) -> &[VaultSummary] {
         &self.summaries
     }
@@ -391,7 +402,7 @@ mod tests {
 
     #[test]
     fn equal_vault_count_keeps_stale_records() {
-        let mut cache = VaultSummaryCache::default();
+        let mut cache = VaultSummaryCache::from_startup_build(Vec::new());
         assert!(cache.is_empty());
         assert!(!cache.refresh(0, || unreachable!()));
         assert!(cache.refresh(2, || vec![cached([1; 20], 1), cached([2; 20], 2)]));

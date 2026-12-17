@@ -83,9 +83,13 @@ constants. Everything else that matches is tagged as a dependency.
 ```sh
 p=research/work-items/RE-008-alt-vote-trackers
 export CARGO_TARGET_DIR=$PWD/work/target-alt-votes RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0"
-(cd $p/harness && cargo +1.95.0 build --release --offline --locked)
-python3 research/work-items/RE-008-alt-state-decoders/census.py --packet $p --verify --rebuild $CARGO_TARGET_DIR/release/deps
+(cd $p/harness && cargo +1.95.0 fetch --locked && cargo +1.95.0 build --release --offline --locked --target x86_64-unknown-linux-gnu)
+python3 research/work-items/RE-008-alt-state-decoders/census.py --packet $p --verify --rebuild $CARGO_TARGET_DIR/x86_64-unknown-linux-gnu/release/deps
 python3 -B -m unittest -v tests/test_alt_state_decoders_115.py
 ```
+
+The rebuild needs a Linux x86-64 host (or an x86_64-unknown-linux-gnu cross linker): on other hosts the objects are not
+the ones the census compares. [offline.log](offline.log) holds the raw output of this replay: rustc 1.95.0
+(59807616e, LLVM 22.1.2), the build, object hashes and `verified 1195 windows 1393490 bytes 1310033 raw-equal`.
 
 No captured program is executed.

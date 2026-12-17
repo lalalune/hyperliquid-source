@@ -6,3 +6,83 @@ VERIFIED RE-001-i3925-vaults-action-and-subaccount-serialize: 22/22 vaults FDEs,
 $ python3 research/work-items/RE-001-i3925-vaults-action-and-subaccount-serialize/register.py   (first run, then a rerun)
 4 unclaimed of 22 records: 4 added, 0 replaced
 4 unclaimed of 22 records: 0 added, 4 replaced
+
+$ python3 research/work-items/RE-001-i3925-vaults-action-and-subaccount-serialize/rebuild_check.py   (2026-12-17, review follow-up for 67a1197118; full output)
+$ rustc +1.95.0 -vV
+  release: 1.95.0
+  LLVM version: 22.1.2
+  rustc 1.95.0 (59807616e 2026-04-14)
+$ cargo +1.95.0 -V
+  cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+  cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+env CARGO_TARGET_DIR=<tmpdir>/t RUSTFLAGS="-C save-temps"
+$ cargo +1.95.0 build --release --offline --locked --manifest-path research/work-items/RE-001-i3925-vaults-action-and-subaccount-serialize/harness/Cargo.toml
+  Compiling hl_node115_vaults_action_ser v0.1.0 (/home/user/hl/research/work-items/RE-001-i3925-vaults-action-and-subaccount-serialize/harness)
+  Finished `release` profile [optimized] target(s) in 23.79s
+build a: 48 objects, 22/22 records matched, bodies sha256=309344197a573bd767f556cd9a2645604eebd0f1d10bc64d53501f09b30a0060
+build a: every rebuilt body equal to committed bodies.bin: True
+env CARGO_TARGET_DIR=<tmpdir>/t RUSTFLAGS="-C save-temps"
+$ cargo +1.95.0 build --release --offline --locked --manifest-path research/work-items/RE-001-i3925-vaults-action-and-subaccount-serialize/harness/Cargo.toml
+  Compiling hl_node115_vaults_action_ser v0.1.0 (/home/user/hl/research/work-items/RE-001-i3925-vaults-action-and-subaccount-serialize/harness)
+  Finished `release` profile [optimized] target(s) in 18.62s
+build b: 48 objects, 22/22 records matched, bodies sha256=309344197a573bd767f556cd9a2645604eebd0f1d10bc64d53501f09b30a0060
+build b: every rebuilt body equal to committed bodies.bin: True
+double build: bodies byte-identical: True
+0x366b850 412 B: 13 relocation fields resolved; 3 rodata consts equal of 3; callee sizes equal 2 of 10 known; consistent 13 of 13
+  +51  PLT32         0x3d4f6d0      _ZN3rmp6encode13write_map_len17h6062b17fac367e33E  size t=713 h=670
+  +98  PLT32         0x3d50270      _ZN3rmp6encode15write_array_len17h4c83f3d17b82af00E  size t=713 h=670
+  +130 PC32          0x79c5d5       anon.5c172bf8e9fb6f3e716a61620a929c40.74.llvm.17376193469961317983  const='n' eq=True
+  +143 PLT32         0x41c6110      _ZN3rmp6encode3str9write_str17hbe5e830b584b3b7dE  size t=1270 h=1287
+  +167 PLT32         0x41c6110      _ZN3rmp6encode3str9write_str17hbe5e830b584b3b7dE  size t=1270 h=1287
+  +191 PC32          0x79cc47       anon.5c172bf8e9fb6f3e716a61620a929c40.75.llvm.17376193469961317983  const='s' eq=True
+  +204 PLT32         0x41c6110      _ZN3rmp6encode3str9write_str17hbe5e830b584b3b7dE  size t=1270 h=1287
+  +257 GOTPCREL      0x2eabb50      _ZN10impl_serde9serialize10to_hex_raw17h9a5864a4fc059d9cE  size t=398 h=398
+  +268 PLT32         0x41c6110      _ZN3rmp6encode3str9write_str17hbe5e830b584b3b7dE  size t=1270 h=1287
+  +288 PC32          0x79c6e1       anon.5c172bf8e9fb6f3e716a61620a929c40.76.llvm.17376193469961317983  const='m' eq=True
+  +301 PLT32         0x41c6110      _ZN3rmp6encode3str9write_str17hbe5e830b584b3b7dE  size t=1270 h=1287
+  +353 GOTPCREL      0x2eabb50      _ZN10impl_serde9serialize10to_hex_raw17h9a5864a4fc059d9cE  size t=398 h=398
+  +364 PLT32         0x41c6110      _ZN3rmp6encode3str9write_str17hbe5e830b584b3b7dE  size t=1270 h=1287
+0x366b9f0 726 B: 12 relocation fields resolved; 0 rodata consts equal of 0; callee sizes equal 12 of 12 known; consistent 12 of 12
+  +142 PLT32         0x41c6610      _ZN3rmp6encode3str9write_str17h528bc9fad3df6527E  size t=532 h=532
+  +253 GOTPCREL      0x2eabb50      _ZN10impl_serde9serialize10to_hex_raw17h9a5864a4fc059d9cE  size t=398 h=398
+  +264 PLT32         0x41c6610      _ZN3rmp6encode3str9write_str17h528bc9fad3df6527E  size t=532 h=532
+  +378 GOTPCREL      0x2eabb50      _ZN10impl_serde9serialize10to_hex_raw17h9a5864a4fc059d9cE  size t=398 h=398
+  +389 PLT32         0x41c6610      _ZN3rmp6encode3str9write_str17h528bc9fad3df6527E  size t=532 h=532
+  +457 PLT32         0x43bd910      _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h511144aee05a3b06E  size t=142 h=142
+  +493 PLT32         0x43bd910      _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h511144aee05a3b06E  size t=142 h=142
+  +542 PLT32         0x43bd910      _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h511144aee05a3b06E  size t=142 h=142
+  +585 PLT32         0x43bd910      _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h511144aee05a3b06E  size t=142 h=142
+  +630 PLT32         0x43bd910      _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h511144aee05a3b06E  size t=142 h=142
+  +670 PLT32         0x43bd910      _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h511144aee05a3b06E  size t=142 h=142
+  +709 PLT32         0x43bd910      _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h511144aee05a3b06E  size t=142 h=142
+0x4d6df50 412 B: 13 relocation fields resolved; 3 rodata consts equal of 3; callee sizes equal 2 of 10 known; consistent 13 of 13
+  +51  PLT32         0x57ce100      _ZN3rmp6encode13write_map_len17h6062b17fac367e33E  size t=735 h=670
+  +98  PLT32         0x57ceba0      _ZN3rmp6encode15write_array_len17h4c83f3d17b82af00E  size t=735 h=670
+  +130 PC32          0x9160e2       anon.5c172bf8e9fb6f3e716a61620a929c40.74.llvm.17376193469961317983  const='n' eq=True
+  +143 PLT32         0x57cf860      _ZN3rmp6encode3str9write_str17hbe5e830b584b3b7dE  size t=1201 h=1287
+  +167 PLT32         0x57cf860      _ZN3rmp6encode3str9write_str17hbe5e830b584b3b7dE  size t=1201 h=1287
+  +191 PC32          0x9160e0       anon.5c172bf8e9fb6f3e716a61620a929c40.75.llvm.17376193469961317983  const='s' eq=True
+  +204 PLT32         0x57cf860      _ZN3rmp6encode3str9write_str17hbe5e830b584b3b7dE  size t=1201 h=1287
+  +257 GOTPCREL      0x2eabb50      _ZN10impl_serde9serialize10to_hex_raw17h9a5864a4fc059d9cE  size t=398 h=398
+  +268 PLT32         0x57cf860      _ZN3rmp6encode3str9write_str17hbe5e830b584b3b7dE  size t=1201 h=1287
+  +288 PC32          0x916814       anon.5c172bf8e9fb6f3e716a61620a929c40.76.llvm.17376193469961317983  const='m' eq=True
+  +301 PLT32         0x57cf860      _ZN3rmp6encode3str9write_str17hbe5e830b584b3b7dE  size t=1201 h=1287
+  +353 GOTPCREL      0x2eabb50      _ZN10impl_serde9serialize10to_hex_raw17h9a5864a4fc059d9cE  size t=398 h=398
+  +364 PLT32         0x57cf860      _ZN3rmp6encode3str9write_str17hbe5e830b584b3b7dE  size t=1201 h=1287
+0x4d6e440 726 B: 12 relocation fields resolved; 0 rodata consts equal of 0; callee sizes equal 9 of 12 known; consistent 12 of 12
+  +142 PLT32         0x57cf5d0      _ZN3rmp6encode3str9write_str17h528bc9fad3df6527E  size t=650 h=532
+  +253 GOTPCREL      0x2eabb50      _ZN10impl_serde9serialize10to_hex_raw17h9a5864a4fc059d9cE  size t=398 h=398
+  +264 PLT32         0x57cf5d0      _ZN3rmp6encode3str9write_str17h528bc9fad3df6527E  size t=650 h=532
+  +378 GOTPCREL      0x2eabb50      _ZN10impl_serde9serialize10to_hex_raw17h9a5864a4fc059d9cE  size t=398 h=398
+  +389 PLT32         0x57cf5d0      _ZN3rmp6encode3str9write_str17h528bc9fad3df6527E  size t=650 h=532
+  +457 PLT32         0x5963a10      _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h511144aee05a3b06E  size t=142 h=142
+  +493 PLT32         0x5963a10      _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h511144aee05a3b06E  size t=142 h=142
+  +542 PLT32         0x5963a10      _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h511144aee05a3b06E  size t=142 h=142
+  +585 PLT32         0x5963a10      _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h511144aee05a3b06E  size t=142 h=142
+  +630 PLT32         0x5963a10      _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h511144aee05a3b06E  size t=142 h=142
+  +670 PLT32         0x5963a10      _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h511144aee05a3b06E  size t=142 h=142
+  +709 PLT32         0x5963a10      _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h511144aee05a3b06E  size t=142 h=142
+fields resolved: 50; failures: 0
+exit=0
+$ python3 tools/vaults_registry_i3925.py --overlaps
+node115 window overlaps: 0

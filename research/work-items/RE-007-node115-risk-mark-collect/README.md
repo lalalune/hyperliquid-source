@@ -1,13 +1,14 @@
-# RE-007: node 115 per-asset mark collection fold 0x24e5d00, its rayon helper 0x29f9d30 and join closure 0x2951bf0 (extent mismatch, partial)
+# RE-007: node 115 per-asset mark collection fold 0x24e5d00 and its rayon split/join chain (extent mismatch, partial)
 
 Target: node 115 (a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301),
 complete .eh_frame FDEs 0x24e5d00..0x24e5f87 (647 B), 0x29f9d30..0x29fa058 (808 B) and
-0x2951bf0..0x2952242 (1618 B), component risk.
+0x2951bf0..0x2952242 (1618 B), 0x2a15d80..0x2a15faa (554 B) and 0x2a17750..0x2a17900 (432 B),
+component risk.
 
 Result: **partial, not a match.** The clean-room rebuild in
-src/node115-risk-mark-collect compiles 0x24e5d00 to 636 B, 0x29f9d30 to 565 B and 0x2951bf0
-to 1218 B. All three windows are registered with comparison_mode extent-mismatch. That adds 3073
-target bytes (647 + 808 + 1618) to the measured risk denominator as unmatched. It gives no
+src/node115-risk-mark-collect compiles these five functions to 636, 565, 1218, 543 and 690 B.
+All five windows are registered with comparison_mode extent-mismatch. That adds 4059 target bytes
+(647 + 808 + 1618 + 554 + 432) to the measured risk denominator as unmatched. It gives no
 aligned-byte credit.
 
 ## Observed in the target (calls.py, offline.log)
@@ -20,6 +21,8 @@ aligned-byte credit.
   direct call to 0x63f0a50.
 - The direct callers of 0x29f9d30 are 0x2951da8 and 0x2951f82 (both inside 0x2951bf0), 0x2a03e16 and
   0x2a1542a. The direct callers of 0x2951bf0 are 0x29f9eb7 (inside the helper), 0x2a15e17 and 0x2a177e9.
+- 0x2a15d80 and 0x2a17750 have no direct callers. Each calls 0x2951bf0. 0x2a15d80 then calls 0x5bc0de0,
+  which the registered window 0x2a153d0 (a caller of the helper) also calls. 0x2a17750 calls 0x2a0ea10 instead.
 - The two bounds-panic locations are decoded from the target:
   l1/src/books.rs:14:16 and l1/src/clearinghouse/oracle/oracle.rs:438:18.
 

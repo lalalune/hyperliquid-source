@@ -1,0 +1,10 @@
+fde	0x58619b0	0x5861b2f	383
+census	0x58619b0	rel32 0x5a646b2	lea -	RELATIVE -
+census	0x4e49fc0	rel32 0x58619e0	lea -	RELATIVE -
+caller	0x5a64647	mov word ptr [rbx + 0x490], 0
+caller	0x5a64656	xor eax, eax
+caller	0x5a6465b	jmp 0x5a646a8
+caller	0x5a64693	movzx eax, byte ptr [rbx + 0x491]
+caller	0x5a646af	movzx edx, al
+caller	0x5a646b2	call 0x58619b0
+caller	writes_covering_future+0x491	0x5a64647:mov word ptr [rbx + 0x490], 0

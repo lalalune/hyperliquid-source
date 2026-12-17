@@ -10,6 +10,8 @@
 //! not holding the bool across it, dropped on its own.
 //! 0x5b133d0: drop of Box<Bg>, Bg a 0x2a00-byte stand-in whose drop stays out of line (in the target the boxed
 //! value is a future, drop 0x5b0aa00).
+//! 0x2aa29c0 / 0x2c8e900: drops of Box<Bg2> / Box<Bg3>, two distinct 0x1158-byte stand-ins with outlined drops
+//! (distinct so rustc does not merge the two identical drop functions).
 use std::hint::black_box;
 use std::sync::Arc;
 use std::collections::{BTreeMap, HashMap};
@@ -63,8 +65,12 @@ pub async fn y3<T>(a: u64, a2: u64, a3: u64, a4: u64, t: T, k: u64, q: u64, b: b
 pub async fn y4<T>(t: T, k1: u64, k2: u64, k3: u64, k4: u64, k5: u64, c: bool) -> usize { let o = OuterG { f: t, inner: mi(1 + c as u64) }; let z = [k1 ^ 1, k2 ^ 2, k3 ^ 3, k4 ^ 4, k5 ^ 5]; std::future::ready(()).await; eatq(o) + 0 + black_box(z)[4] as usize }
 pub struct Bg { pub a: F, pub g: G, pub g2: G, pub g3: G, pub e: E, pub e2: E, pub pad: [u64; 1149] }
 #[inline(never)] pub fn eatb(b: Box<Bg>) -> usize { let r = black_box(&b) as *const Box<Bg> as usize; if black_box(r) == 7 { panic!("b") } r }
+pub struct Bg2 { pub a: F, pub g: G, pub g2: G, pub g3: G, pub e: E, pub e2: E, pub pad: [u64; 360] }
+pub struct Bg3 { pub a: F, pub g: G, pub g2: G, pub g3: G, pub g4: G, pub e: E, pub pad: [u64; 350] }
+#[inline(never)] pub fn eatb2<B>(b: Box<B>) -> usize { let r = black_box(&b) as *const Box<B> as usize; if black_box(r) == 7 { panic!("b2") } r }
 static NN: u64 = 5;
 fn main() {
+    let nc = black_box(9u64); black_box(eatb2(Box::new(Bg2 { a: mf(nc), g: mg(nc), g2: mg(nc), g3: mg(nc), e: me(nc), e2: me(nc), pad: [nc; 360] }))); black_box(eatb2(Box::new(Bg3 { a: mf(nc), g: mg(nc), g2: mg(nc), g3: mg(nc), g4: mg(nc), e: me(nc), pad: [nc; 350] })));
     let nb = black_box(7u64); black_box(eatb(Box::new(Bg { a: mf(nb), g: mg(nb), g2: mg(nb), g3: mg(nb), e: me(nb), e2: me(nb), pad: [nb; 1149] })));
     let n4 = black_box(6u64); black_box(eatx(y4(mf(n4), n4, n4, n4, n4, n4, n4 == 1))); black_box(rt_poll(y4(mf(n4), n4, n4, n4, n4, n4, n4 == 2)));
     let n3 = black_box(4u64); black_box(eatx(y3(n3, n3, n3, n3, fut([n3; 11]), n3, n3, n3 == 1))); black_box(rt_poll(y3(n3, n3, n3, n3, fut([n3; 11]), n3, n3, n3 == 2)));

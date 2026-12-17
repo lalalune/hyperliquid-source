@@ -1,0 +1,24 @@
+$ python3 research/work-items/RE-010-node115-unplaced-relocations/build.py
+{"windows": 17, "bytes": 3040, "raw_equal": 2918, "relocation": 132}
+token-keys-58693a0 0x283cbf0 79/83 raw, 1 reloc fields
+token-keys-58693a0 0x58693a0 79/83 raw, 1 reloc fields
+asset-keys-285c210 0x285c210 213/225 raw, 3 reloc fields
+asset-keys-285c210 0x58c08c0 213/225 raw, 3 reloc fields
+reserve-weight-handlers 0x285e2d0 150/153 raw, 1 reloc fields
+reserve-weight-handlers 0x58c2300 149/153 raw, 1 reloc fields
+reserve-weight-handlers 0x58c23a0 149/153 raw, 1 reloc fields
+result-wrap-handlers 0x273fdb0 205/208 raw, 1 reloc fields
+result-wrap-handlers 0x534bc90 205/208 raw, 1 reloc fields
+result-wrap-handlers 0x534bd60 205/208 raw, 1 reloc fields
+result-wrap-handlers 0x543ae20 162/169 raw, 2 reloc fields
+user-flag-entry-532fc60 0x532fc60 96/104 raw, 2 reloc fields
+name-length-5342d80 0x5342d80 169/173 raw, 1 reloc fields
+name-stamp-532ebc0 0x532ebc0 177/181 raw, 1 reloc fields
+link-pair-58c06e0 0x58c06e0 225/232 raw, 2 reloc fields
+spec-clone-58c39e0 0x58c39e0 221/234 raw, 4 reloc fields
+class-gate-52562e0 0x52562e0 221/248 raw, 7 reloc fields
+exit=0
+$ python3 -m pytest -q tests/test_action_dispatch_unplaced_relocations_115.py
+...                                                                      [100%]
+3 passed in 0.45s
+exit=0
