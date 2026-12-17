@@ -246,6 +246,28 @@ def test_fields_and_returns_are_exact_integers():
     assert len(obj["list2"]) == 1 and obj["size"] == 1
 
 
+def test_refused_transfer_restores_popped_payload():
+    # The pop precedes the transfer, so a transfer refusal
+    # (malformed aggregate return, count or target) must restore
+    # the payload, the size field and the refcount instead of
+    # losing the node between the two structures.
+    for coll, target, agg in (
+            (make_collection(), [100], lambda p: "x"),
+            (make_collection(count="x"), [100], lambda p: 1),
+            (make_collection(), [True], lambda p: 1)):
+        payload = make_payload(1)
+        obj = {"list2": [payload], "size": 1}
+        try:
+            drain(obj, coll, target, 0, lambda o, a: 1, agg)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("refused transfer accepted")
+        assert obj["list2"] == [payload] and obj["size"] == 1
+        assert payload["refcount"] == 1
+        assert coll["inline"] == [] and coll["vector"] == []
+
+
 def test_packet_records_match_windows():
     records = json.loads((PACKET / "records.json").read_text())
     assert records["task_id"] == "RE-001"
