@@ -1,0 +1,90 @@
+# RE-010 #3924 • Inner router frame layout and withdrawal fold
+
+Component action-dispatch, Linux x86-64 node #115 only, SHA-256
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
+Static observation and independent Rust comparison. No gate, registry or
+byte-credit change. The parent rebuild and its sibling packets are unchanged.
+
+## Replay from the repository root
+
+```sh
+q=research/work-items/RE-010-node115-dispatch-switches/frame-layout
+python3 "$q/variants.py" > "$q/offline.log"
+(cd "$q" && sha256sum -c MANIFEST.sha256)
+```
+
+rustc 1.95.0, edition 2021, opt-level 3, overflow checks (the parent
+`verify.FLAGS`), Capstone 5.0.7. The script copies
+`src/action-dispatch/src/dispatch.rs` into a temporary directory under
+`work/`, applies each transform cumulatively (every anchor must occur
+exactly once), builds the parent `slots.rs`/`roots.rs` harness and runs its
+Rust tests at every step. It reads the target only through the parent
+digest check. `variants.json` keeps every unequal hunk for both routers.
+
+## Question
+
+The parent packet left the direct router `[0x2bdbaa0,0x2bdcb65)` and the
+timed router `[0x55f99b0,0x55faa79)` unmatched (4,173/4,293 and
+4,177/4,297 bytes). Which source differences account for the residue?
+
+## Observations
+
+Instruction comparison masks only RIP-relative memory operands and direct
+call/branch targets;
+all other operands, including every stack displacement, are compared as
+text. This is a shape measure, not byte credit.
+
+| Step (cumulative) | Direct bytes | Shape-equal / 1,010 | Timed bytes | Shape-equal / 1,013 | Frame |
+|---|---:|---:|---:|---:|---|
+| baseline | 4,173 | 971 | 4,177 | 974 | 0x128 |
+| CUserModify key by value into an inlined helper | 4,161 | 976 | 4,165 | 979 | 0x118 |
+| plus three owned-key fold arms through helpers | 4,179 | 991 | 4,183 | 994 | 0x118 |
+| plus CWithdraw explicit `match` | 4,317 | 994 | 4,321 | 997 | 0x198 |
+
+* Baseline: `let user = *u` in arm 63 loses its lifetime markers in LLVM
+  IR, so stack colouring keeps a separate 20-byte slot (`[rsp+0x110]`) where
+  the target reuses `[rsp]` (`0x2bdc1f8`, `0x2bdcb1b`). Passing `*u` by value
+  into an inlined helper gives `sub rsp, 0x118` and both target operands.
+* The target places the 20-byte key copy for arms ValidatorSignWithdrawal,
+  VoteEthFinalizedWithdrawal and Bole at `[rsp+0xf0]`
+  (`0x2bdbd5a`, `0x2bdc2fd`, `0x2bdc8c6`); the rebuild reused the reply
+  buffer at `[rsp+0x70]`. Routing these three by-value calls through inlined
+  helpers reproduces all three placements and the timer slots (end
+  `[rsp+0x108]`, start copy `[rsp+0xf0]`). After this step every
+  non-relocated, non-branch operand in both routers agrees with the target;
+  three hunks remain per router (timed: `0x55f9cc9`, `0x55fa29e`). They are the CWithdraw fold duplicate
+  (`0x2bdc3a2..0x2bdc40d`), the SendToEvmWithData check
+  `cmp; jne 0x2bdc8ee` at `0x2bdbdcd`, and the rebuild-only
+  `mov byte [rsp+0x70], 0xf` on the 0x92 path (the target jumps to the
+  shared `mov al, 0xf` at `0x2bdc948`).
+* Matching the CWithdraw result explicitly (`Ok(()) => fold(Ok(()))`,
+  `Err(e) => fold(Err(e))`) reproduces the target control flow of that arm:
+  `cmp; je` to the Noop store block `0x2bdbb2f`, an inline 112-byte copy and
+  a constant 0xf store. The callee-result alloca then has no lifetime markers
+  in the IR, so it gets its own 112-byte slot at `[rsp+0x120]` and the frame
+  grows to 0x198. Nine further operand hunks per router follow from that slot.
+* The central switch body is byte-identical to the baseline at every step,
+  and the parent Rust cases pass at every step.
+
+## Inferences (not established)
+
+The helper shapes are consistent with the original arms passing an owned
+key into a separately written, inlined function. Names, parameter order and
+helper boundaries are not observable. The withdrawal result is probably
+matched explicitly in the original; the exact form that keeps the result in
+`[rsp]` is unknown. Rejected forms (all built, none closer): folding over a
+merged `Result`, closure or `?` returns, `r @ Err(_)`, `if let`, `map_or_else`,
+inlined/always-inlined helpers, inverted conditions, cold or out-of-line
+error constructors, a direct `Reply::Err` constructor, edition 2024 and a
+`Drop` error type.
+
+## Limits and next step
+
+No router is byte-equal; extents still differ, so the registry keeps
+`extent-mismatch` and no aligned or normalized credit is claimed.
+`src/action-dispatch/src/dispatch.rs` is not modified, because the sibling
+`result-flow` and `return-flow` packets pin Rust offsets of the current
+build. Next: find the CWithdraw form that keeps its result temporary
+colourable into `[rsp]`, then the source of the SendToEvmWithData check
+duplication; apply the full set to `dispatch.rs` only together with a
+refresh of the parent and sibling packets.
