@@ -541,3 +541,66 @@ impl<'a> Transfer<'a> {
         })
     }
 }
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Movement {
+    Debit([u8; 20], u64),
+    Credit([u8; 20], u64),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SettlementEvent {
+    DebitOverflow,
+    CreditOverflow,
+    Weight(WeightOverflow),
+    Record(RecordOverflow),
+}
+
+impl Admitted<'_> {
+    /// Continue at #115 0x44aed88. Each helper may change context+0x4a8,
+    /// so read the signed balance after it returns. Supply the indexed view
+    /// as it stands after credit. On a conversion stop the context effects
+    /// have already occurred, but the weight map has not been written.
+    pub fn settle_indexed(
+        self,
+        balance: &mut i64,
+        mut apply: impl FnMut(Movement, &mut i64),
+        post_credit: &amount::IndexedAmounts<'_>,
+        parameters: &[[u64; 12]],
+        map: &mut BTreeMap<[u8; 20], Value>,
+        aux: [u8; 12],
+        mut report: impl FnMut(SettlementEvent),
+    ) -> Result<f64, amount::BaseStop> {
+        let t = self.transfer;
+        let amount = t.delta as u64; // Nonnegative by admission.
+        apply(Movement::Debit(t.source, amount), balance);
+        *balance = balance.checked_sub(t.delta).unwrap_or_else(|| {
+            report(SettlementEvent::DebitOverflow);
+            i64::MIN
+        });
+        apply(Movement::Credit(t.vault, amount), balance);
+        *balance = balance.checked_add(t.delta).unwrap_or_else(|| {
+            report(SettlementEvent::CreditOverflow);
+            i64::MAX
+        });
+
+        let owner = AmountOwner {
+            key: t.vault,
+            mode: t.mode as u32,
+            children: Some(t.children),
+        };
+        let change = WeightChange::prepare_indexed(
+            self.initial,
+            t.delta,
+            owner,
+            post_credit,
+            parameters,
+            |event| report(SettlementEvent::Weight(event)),
+        )?;
+        Ok(change
+            .settle_transfer(map, t.source, aux, |event| {
+                report(SettlementEvent::Record(event))
+            })
+            .expect("admission checked the amount sign"))
+    }
+}
