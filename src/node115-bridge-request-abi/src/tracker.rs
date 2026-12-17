@@ -1,4 +1,4 @@
-//! Logical tag-one tracker through the selection write at 0x368b4be.
+//! Logical tag-one tracker through the owned return at 0x368b948.
 //! Only states with empty secondary stores are represented.
 extern crate alloc;
 use self::alloc::collections::BTreeMap;
@@ -20,6 +20,14 @@ pub struct WithdrawalTracker(pub BTreeMap<WithdrawalKey, WithdrawalGroup>);
 pub enum TrackResult {
     LimitReached,
     Pair(SelectionUpdate),
+}
+
+/// Initialized fields of a selected tag-one return. The secondary store
+/// is empty in this projection. No native pointers or padding are exposed.
+#[derive(Debug, PartialEq, Eq)]
+pub struct WithdrawalSelection {
+    pub primary: WithdrawalStore,
+    pub nested: WithdrawalKey,
 }
 
 impl WithdrawalTracker {
@@ -50,6 +58,18 @@ impl WithdrawalTracker {
         history: &WithdrawalHistory,
         epoch: u64,
     ) -> Option<TrackResult> {
+        self.track_with_selection(request, history, epoch)
+            .map(|(result, _)| result)
+    }
+
+    /// Retain the owned result of 0x368acd0. Only a new quorum crossing
+    /// copies the updated pair. Later writes cannot mutate this snapshot.
+    pub fn track_with_selection(
+        &mut self,
+        request: &WithdrawalInputs,
+        history: &WithdrawalHistory,
+        epoch: u64,
+    ) -> Option<(TrackResult, Option<WithdrawalSelection>)> {
         if request.tagged[0] != 1 {
             return None;
         }
@@ -58,7 +78,7 @@ impl WithdrawalTracker {
             .get(&epoch)
             .is_some_and(|entry| entry.contains_key(signer))
         {
-            return Some(TrackResult::Pair(SelectionUpdate::SignerMissing));
+            return Some((TrackResult::Pair(SelectionUpdate::SignerMissing), None));
         }
         let keys = request.keys;
         let outer = self.0.get(&keys.outer);
@@ -66,20 +86,40 @@ impl WithdrawalTracker {
             .and_then(|group| group.selection)
             .is_some_and(|selected| selected != keys.nested)
         {
-            return Some(TrackResult::Pair(SelectionUpdate::Conflict));
+            return Some((TrackResult::Pair(SelectionUpdate::Conflict), None));
         }
         if !outer.is_some_and(|group| group.pairs.contains_key(&keys.nested))
             && self.pending_votes(signer) >= 2200
         {
-            return Some(TrackResult::LimitReached);
+            return Some((TrackResult::LimitReached, None));
         }
         let group = self.0.entry(keys.outer).or_default();
         let store = group
             .pairs
             .entry(keys.nested)
             .or_insert_with(|| WithdrawalStore::Ring(Default::default()));
-        request
-            .apply_withdrawal_history(&mut group.selection, store, history, epoch, &mut [0; 112])
-            .map(TrackResult::Pair)
+        let update = request.apply_withdrawal_history(
+            &mut group.selection,
+            store,
+            history,
+            epoch,
+            &mut [0; 112],
+        )?;
+        let snapshot = (update == SelectionUpdate::Selected).then(|| WithdrawalSelection {
+            nested: request.keys.nested,
+            primary: match store {
+                WithdrawalStore::Ring(rows) => WithdrawalStore::Ring(copy_primary(rows)),
+                WithdrawalStore::Tree(rows) => WithdrawalStore::Tree(rows.clone()),
+            },
+        });
+        Some((TrackResult::Pair(update), snapshot))
     }
+}
+
+use self::alloc::collections::VecDeque;
+use crate::WithdrawalRow;
+
+#[inline(never)]
+fn copy_primary(rows: &VecDeque<WithdrawalRow>) -> VecDeque<WithdrawalRow> {
+    rows.clone()
 }

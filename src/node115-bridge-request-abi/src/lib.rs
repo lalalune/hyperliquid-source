@@ -188,7 +188,7 @@ mod stake;
 pub use stake::{WithdrawalHistory, WithdrawalStakes};
 
 mod tracker;
-pub use tracker::{TrackResult, WithdrawalGroup, WithdrawalTracker};
+pub use tracker::{TrackResult, WithdrawalGroup, WithdrawalSelection, WithdrawalTracker};
 
 mod pair;
 pub use pair::{nested_position, outer_position, NativeWithdrawalKey, NestedRing, OuterRing};
