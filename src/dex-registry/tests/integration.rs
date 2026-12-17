@@ -611,3 +611,80 @@ fn registry_pdi_lookup_name_index_and_deployer_authorization() {
         Err(RegistryError::DexDisabled(DisabledState::ValidatorDisabled))
     );
 }
+
+/// RE-007-node115-hip3-oi-cap-pairs: #115 writes `asset_to_oi_cap` through the
+/// array header `0x25e7c10` and the pair writer `0x22877f0` (`0x92`, uint key,
+/// uint value), not as a MessagePack map.
+#[test]
+fn asset_to_oi_cap_is_an_array_of_uint_pairs() {
+    let schema = |caps: BTreeMap<u32, u64>| Hip3Schema {
+        name: String::new(),
+        full_name: String::new(),
+        deployer: [0; 20],
+        oracle_updater: None,
+        fee_recipient: None,
+        asset_to_oi_cap: caps,
+        sub_deployers: SubDeployers::default(),
+    };
+    // Array mode: name, full_name, deployer (str8, 42 bytes), two nils, the
+    // pairs, then an empty sub_deployers sequence.
+    let array_bytes = |oi: &[u8]| {
+        let mut want = vec![0x97, 0xa0, 0xa0, 0xd9, 0x2a];
+        want.extend_from_slice(b"0x");
+        want.extend_from_slice(&[b'0'; 40]);
+        want.extend_from_slice(&[0xc0, 0xc0]);
+        want.extend_from_slice(oi);
+        want.push(0x90);
+        want
+    };
+    let encode = |s: &Hip3Schema, mode| {
+        let mut out = Vec::new();
+        s.encode_msgpack(mode, &mut out);
+        out
+    };
+
+    assert_eq!(encode(&schema(BTreeMap::new()), WireMode::Array), array_bytes(&[0x90]));
+    assert_eq!(
+        encode(&schema(BTreeMap::from([(0, 100_000)])), WireMode::Array),
+        array_bytes(&[0x91, 0x92, 0x00, 0xce, 0x00, 0x01, 0x86, 0xa0])
+    );
+
+    // Unsigned widths of the shared writer, for keys and values alike.
+    let widths = BTreeMap::from([
+        (1, 0x7f),
+        (2, 0x80),
+        (0x100, 0xffff),
+        (0x1_0000, 0x1_0000_0000),
+        (u32::MAX, u64::MAX),
+    ]);
+    let mut oi = vec![0x95];
+    oi.extend_from_slice(&[0x92, 0x01, 0x7f]);
+    oi.extend_from_slice(&[0x92, 0x02, 0xcc, 0x80]);
+    oi.extend_from_slice(&[0x92, 0xcd, 0x01, 0x00, 0xcd, 0xff, 0xff]);
+    oi.extend_from_slice(&[0x92, 0xce, 0x00, 0x01, 0x00, 0x00]);
+    oi.extend_from_slice(&[0xcf, 0, 0, 0, 1, 0, 0, 0, 0]);
+    oi.extend_from_slice(&[0x92, 0xce, 0xff, 0xff, 0xff, 0xff, 0xcf]);
+    oi.extend_from_slice(&[0xff; 8]);
+    assert_eq!(encode(&schema(widths), WireMode::Array), array_bytes(&oi));
+
+    // Header boundary at 16 entries: 0x9f, then 0xdc with a big-endian u16.
+    for (n, header) in [(15_u32, vec![0x9f]), (16, vec![0xdc, 0x00, 0x10])] {
+        let caps: BTreeMap<u32, u64> = (0..n).map(|k| (k, 0)).collect();
+        let mut oi = header;
+        for k in 0..n {
+            oi.extend_from_slice(&[0x92, k as u8, 0x00]);
+        }
+        assert_eq!(encode(&schema(caps), WireMode::Array), array_bytes(&oi));
+    }
+
+    // Map mode keeps the same pair array after the inline 15-byte key.
+    let map = encode(&schema(BTreeMap::from([(7, 9)])), WireMode::Map);
+    let key = b"\xafasset_to_oi_cap";
+    let at = map
+        .windows(key.len())
+        .position(|w| w == key)
+        .expect("asset_to_oi_cap key")
+        + key.len();
+    assert_eq!(&map[at..at + 4], &[0x91, 0x92, 0x07, 0x09]);
+    assert_eq!(&map[at + 4..], b"\xadsub_deployers\x90");
+}

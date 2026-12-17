@@ -158,16 +158,27 @@ impl Hip3Schema {
         if map {
             msgpack::write_str(out, b"asset_to_oi_cap");
         }
-        msgpack::write_map_len(out, self.asset_to_oi_cap.len());
-        for (&asset, &cap) in &self.asset_to_oi_cap {
-            msgpack::write_u64(out, u64::from(asset));
-            msgpack::write_u64(out, cap);
-        }
+        encode_oi_cap_pairs(&self.asset_to_oi_cap, out);
 
         if map {
             msgpack::write_str(out, b"sub_deployers");
         }
         self.sub_deployers.encode_msgpack(out);
+    }
+}
+
+/// `asset_to_oi_cap` as node #115 writes it: the map loop `0x2202220` emits an
+/// array header (`0x25e7c10`), never a map header, and each entry writer
+/// `0x22877f0` emits `0x92` followed by the key and the value, each an unsigned
+/// integer read as a full qword. Entries are written in ascending key order here;
+/// the native ring-buffer form keeps its own order. See
+/// `research/work-items/RE-007-node115-hip3-oi-cap-pairs`.
+fn encode_oi_cap_pairs(caps: &BTreeMap<u32, u64>, out: &mut Vec<u8>) {
+    msgpack::write_array_len(out, caps.len());
+    for (&asset, &cap) in caps {
+        msgpack::write_array_len(out, 2);
+        msgpack::write_u64(out, u64::from(asset));
+        msgpack::write_u64(out, cap);
     }
 }
 
