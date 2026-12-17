@@ -281,10 +281,6 @@ class TupleThresholdTests(unittest.TestCase):
                 subject.model(*args)
 
 
-if __name__ == '__main__':
-    unittest.main()
-
-
 class TupleThresholdShapeTests(unittest.TestCase):
     def test_non_sequence_triples_refused(self):
         # Triples are three u32 fields: operands that merely iterate as
@@ -297,3 +293,6 @@ class TupleThresholdShapeTests(unittest.TestCase):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 subject.model(good, bad, 10, 5, 0)
         self.assertEqual(subject.model((5, 1, 2), good, 10, 5, 0), 2)
+
+if __name__ == '__main__':
+    unittest.main()
