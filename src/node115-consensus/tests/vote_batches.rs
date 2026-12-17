@@ -82,6 +82,7 @@ fn committed_boundary_and_each_single_bit_miss_allow_vote() {
             1
         } else {
             key[bit / 8] ^= 1 << (bit % 8);
+            state.local_tx_sizes.insert(key, 1);
             2
         };
         state
@@ -207,4 +208,55 @@ fn committed_header_is_compared_but_its_parent_is_ignored() {
         .unwrap()
         .timestamp_nanos = 0;
     assert_eq!(vote(&mut genesis), TryVoteOutcome::NonIncreasingTimestamp);
+}
+
+#[test]
+fn every_uncommitted_batch_must_be_local_but_only_candidate_bytes_count() {
+    let absent = [11; 32];
+    for n in [2, 3] {
+        let mut state = chain();
+        state
+            .pending_blocks
+            .get_mut(&[n; 32])
+            .unwrap()
+            .tx_hashes
+            .push(absent);
+        assert_eq!(vote(&mut state), TryVoteOutcome::MissingTxBatch(absent));
+        assert_eq!((state.last_voted_round, state.min_vote_time_nanos), (2, 3));
+        state.local_tx_sizes.insert(absent, MAX_BLOCK_TX_BYTES);
+        assert!(matches!(
+            vote(&mut state),
+            TryVoteOutcome::VoteEmitted { .. }
+        ));
+    }
+    let mut state = chain();
+    state
+        .pending_blocks
+        .get_mut(&[1; 32])
+        .unwrap()
+        .tx_hashes
+        .push(absent);
+    assert!(matches!(
+        vote(&mut state),
+        TryVoteOutcome::VoteEmitted { .. }
+    ));
+}
+
+#[test]
+fn availability_precedes_time_on_the_same_header_only() {
+    let mut state = chain();
+    let parent = state.pending_blocks.get_mut(&[3; 32]).unwrap();
+    parent.tx_hashes = vec![[12; 32], [11; 32]];
+    parent.timestamp_nanos = 4;
+    assert_eq!(vote(&mut state), TryVoteOutcome::NonIncreasingTimestamp);
+    state
+        .pending_blocks
+        .get_mut(&[3; 32])
+        .unwrap()
+        .timestamp_nanos = 2;
+    assert_eq!(vote(&mut state), TryVoteOutcome::MissingTxBatch([12; 32]));
+    state.local_tx_sizes.insert([12; 32], 0);
+    assert_eq!(vote(&mut state), TryVoteOutcome::MissingTxBatch([11; 32]));
+    state.local_tx_sizes.insert([11; 32], 1);
+    assert_eq!(vote(&mut state), TryVoteOutcome::NonIncreasingTimestamp);
 }

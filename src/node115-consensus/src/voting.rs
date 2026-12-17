@@ -217,16 +217,16 @@ impl HotStuffVoteState {
             return TryVoteOutcome::NoBlockForCurrentRound;
         };
 
-        for tx_hash in &block.tx_hashes {
-            if !self.local_tx_sizes.contains_key(tx_hash) {
-                return TryVoteOutcome::MissingTxBatch(*tx_hash);
-            }
-        }
-
         // 0x2e07f51 moves the parent into the cursor. The committed
         // header supplies a lower bound but is not itself walked.
         let mut child = &block;
         while child.block_round > self.committed_round {
+            // The lookup loop at 0x2e07d80 runs before each parent lookup.
+            for tx_hash in &child.tx_hashes {
+                if !self.local_tx_sizes.contains_key(tx_hash) {
+                    return TryVoteOutcome::MissingTxBatch(*tx_hash);
+                }
+            }
             if child.parent_hash == GENESIS_HASH {
                 if child.timestamp_nanos == 0 {
                     return TryVoteOutcome::NonIncreasingTimestamp;

@@ -1,0 +1,35 @@
+
+running 9 tests
+test ancestor_hit_stops_vote_before_state_updates ... ok
+test committed_header_is_compared_but_its_parent_is_ignored ... ok
+test availability_precedes_time_on_the_same_header_only ... FAILED
+test every_uncommitted_batch_must_be_local_but_only_candidate_bytes_count ... FAILED
+test later_ancestor_hit_precedes_final_size_check_but_follows_availability ... ok
+test state_batch_hit_blocks_vote_without_an_ancestor_match ... ok
+test timestamps_must_increase_on_every_uncommitted_edge ... ok
+test committed_boundary_and_each_single_bit_miss_allow_vote ... ok
+test state_lookup_checks_all_bytes_and_preserves_batch_order ... ok
+
+failures:
+
+---- availability_precedes_time_on_the_same_header_only stdout ----
+
+thread 'availability_precedes_time_on_the_same_header_only' (31234) panicked at tests/vote_batches.rs:256:5:
+assertion `left == right` failed
+  left: NonIncreasingTimestamp
+ right: MissingTxBatch([12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12])
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- every_uncommitted_batch_must_be_local_but_only_candidate_bytes_count stdout ----
+
+thread 'every_uncommitted_batch_must_be_local_but_only_candidate_bytes_count' (31237) panicked at tests/vote_batches.rs:223:9:
+assertion `left == right` failed
+  left: VoteEmitted { block_round: 4, block_hash: [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4], next_leader_round: 5, recipient: [7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7], new_min_vote_time_nanos: 50000004 }
+ right: MissingTxBatch([11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11])
+
+
+failures:
+    availability_precedes_time_on_the_same_header_only
+    every_uncommitted_batch_must_be_local_but_only_candidate_bytes_count
+
+test result: FAILED. 7 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
