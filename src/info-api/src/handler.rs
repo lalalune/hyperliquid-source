@@ -33,7 +33,10 @@ use crate::router::{
     HTTP_STATUS_OK,
 };
 
-/// Exact error prefix emitted when a non-loopback peer invokes `fileSnapshot` (`.rodata` `0x4359a1`).
+/// Tail of the node's log line for a skipped `fileSnapshot` write (`.rodata` `0x4359a1`).
+///
+/// This server answers such a request with status 403 and this text. The node does not: it logs the
+/// line and sends its normal reply, whose encoding is unresolved. See [`crate::service::file_snapshot`].
 pub const NOT_FROM_LOCALHOST_PREFIX: &str = "not from localhost: ";
 
 /// Perp universe asset descriptor served by `meta` / `allPerpMetas`.
