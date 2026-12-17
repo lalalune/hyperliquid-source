@@ -317,7 +317,9 @@ pub fn reconcile_pro_rata_distribution(
     max_clawback_frac: f64,
 ) -> Result<Vec<(Address, u64)>, SpotClearinghouseError> {
     if holders.len() >= 2 {
-        holders.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
+        // #115 0x4370e1f and 0x4370e69 leave equal weights in input order.
+        // This determines which tied holder receives the shortfall at 0x3bfd848.
+        holders.sort_by(|a, b| b.1.cmp(&a.1));
     }
 
     let mut total_holder_wei = 0u64;
