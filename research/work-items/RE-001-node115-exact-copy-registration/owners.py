@@ -1,8 +1,10 @@
 """Which component a copy belongs to, from the copy's own evidence.
 
 A copy inherits the owner of its source window only when nothing about the copy itself names one. Evidence, in
-this order: a reviewed caller chain with key literals (REVIEWED); a proved row of RE-001-node115-function-owners that rests on the function's own type string or panic
-Locations; the other methods of a vtable that holds the copy; the functions that reference the copy.
+this order: a reviewed caller chain with key literals (REVIEWED); the variant names that a derived Debug body
+prints; a row of the storage owner audit; a proved row of RE-001-node115-function-owners that rests on the
+function's own type string or panic Locations; the other methods of a vtable that holds the copy; the functions
+that reference the copy.
 """
 from bisect import bisect_right
 from collections import Counter, defaultdict
@@ -15,6 +17,23 @@ from equiv import ROOT
 
 TABLE = ROOT / 'research/work-items/RE-001-node115-function-owners/owners.tsv.gz'
 OWN = ('own-type', 'own-location', 'crate-location')
+AUDIT = ROOT / 'research/work-items/RE-009-i3910-storage-owner-audit/audit.tsv'
+# The derived Debug of a fieldless enum is the same 44 bytes for every enum; only its two name tables differ.
+# First variants -> (component, dependency or None, enum). The variant lists are read from the node. That they
+# belong to the named enum is an inference from the published crate sources, except for LogSettings: its Debug
+# body 0x1544270 prints this enum as the `level` field.
+ENUMS = {
+    ('EmptyHost', 'IdnaError', 'InvalidPort'): ('foundation', 'vendored-crates', 'url ParseError'),
+    ('Idle', 'Busy', 'Disabled'): ('foundation', 'vendored-crates', 'hyper h1 KA'),
+    ('Size', 'SizeLws', 'Extension'): ('foundation', 'vendored-crates', 'hyper ChunkedState'),
+    ('Start', 'Size', 'SizeLws'): ('foundation', 'vendored-crates', 'hyper ChunkedState with Start'),
+    ('InactiveStreamId', 'UnexpectedFrameType', 'PayloadTooBig'): ('foundation', 'vendored-crates', 'h2 UserError'),
+    ('User', 'Library', 'Remote'): ('foundation', 'vendored-crates', 'h2 Initiator'),
+    ('Data', 'Headers', 'Priority'): ('foundation', 'vendored-crates', 'h2 frame Kind'),
+    ('Call', 'CallCode', 'DelegateCall'): ('foundation', 'vendored-crates', 'revm CallScheme'),
+    ('NotFound', 'PermissionDenied', 'ConnectionRefused'): ('foundation', 'rust-std', 'std io ErrorKind'),
+    ('Error', 'Warn', 'Info'): ('foundation', None, 'level enum of LogSettings'),
+}
 SYSROOT = {'sysroot:core': 'rust-core', 'sysroot:alloc': 'rust-alloc', 'sysroot:std': 'rust-std'}
 # Containers, codecs and small shared types. Their callers say who uses the code, not whose it is.
 SHARED = ('foundation', 'serialization', 'l1-shared', 'constants')
@@ -40,6 +59,9 @@ class Owners:
         self.im = im
         with gzip.open(TABLE, 'rt') as f:
             self.table = {int(r['start_va'], 16): r for r in csv.DictReader(f, delimiter='\t')}
+        with AUDIT.open() as f:
+            self.audit = {int(r['start'], 16): r for r in csv.DictReader(f, delimiter='\t')
+                          if r['state'] == 'registered' and r['owner']}
         self.registered = {w['start']: w for w in windows}
         self.slots, self.callers = defaultdict(list), defaultdict(set)
         wanted = set(starts)
@@ -107,6 +129,31 @@ class Owners:
             q += 8
         return (p, out) if out and (slot == p or p + 24 <= slot < q) else None
 
+    def enum_names(self, s):
+        """Variant names printed by s, if s is the 44-byte derived Debug of a fieldless enum; else None."""
+        im = self.im
+        if im.frames[s] - s != 44:
+            return None
+        data = sorted(x[2] for x in im.refs(s)[1] if x[1] != 'c')
+        if len(data) != 2:
+            return None
+        for lengths, offsets in (data, data[::-1]):
+            out = []
+            while len(out) < 64:
+                i = len(out)
+                if lengths < offsets <= lengths + 8 * i or offsets < lengths <= offsets + 4 * i:
+                    break
+                n, d = im.read(lengths + 8 * i, 8), im.read(offsets + 4 * i, 4)
+                if not n or not d or not 0 < int.from_bytes(n, 'little') < 60:
+                    break
+                name = im.read(offsets + struct.unpack('<i', d)[0], int.from_bytes(n, 'little'))
+                if not name or not re.fullmatch(rb'[A-Za-z_][A-Za-z0-9_]*', name):
+                    break
+                out.append(name.decode())
+            if len(out) > 1:
+                return out
+        return None
+
     def place(self, r):
         """(component, dependency or None, rule, evidence) for record r."""
         s, inherited = r['start'], r['component']
@@ -115,6 +162,13 @@ class Owners:
             return component, None, 'reviewed', {'keys': keys, 'chain': list(chain)}
         if 'dependency' in r:
             return inherited, r['dependency'], 'dependency', 'shared upstream code; the component is the research allocation'
+        names = self.enum_names(s)
+        own = names and ENUMS.get(tuple(names[:3]))
+        if own:
+            return own[0], own[1], 'enum-names', own[2] + ': ' + ' '.join(names)
+        if s in self.audit:
+            t = self.audit[s]
+            return t['owner'], None, 'owner-audit', t['rule'] + ': ' + t['basis']
         t = self.table[s]
         if t['class'] == 'proved' and t['rule'] in OWN:
             kind, name = t['owner'].split(':', 1)
