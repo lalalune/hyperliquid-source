@@ -227,3 +227,76 @@ fn percentile_pairs_gate_weighted_rewards() {
         assert!(response.contains(expected), "{values} -> {response}");
     }
 }
+
+/// Stored blocks `heights` with base fee 7, gas used 1 and gas limit 2.
+fn stored(heights: &[u64]) -> InMemoryEvmRpcBackend {
+    let mut backend = InMemoryEvmRpcBackend::new(ChainName::Mainnet);
+    for &number in heights {
+        backend.insert_block(block(number, (7, 1, 2), None, None, vec![]));
+    }
+    backend
+}
+
+#[test]
+fn a_block_missing_from_the_range_rejects_the_request() {
+    // Future cases of RE-011-node115-fee-history-range-rows: the #115 scan returns only the
+    // stored heights of the range, the reader 0x2a0acc0 (0x2a0b0ec) and the future (0x2a205d0)
+    // compare the row count with the range length, and tag 9 becomes code -32602 with the
+    // message `invalid block range`. No partial history is returned.
+    let invalid = r#""error":{"code":-32602,"message":"invalid block range"}"#;
+    for (case, heights, params) in [
+        ("gap-middle", &[8u64, 10][..], r#"["0x3","0xa"]"#),
+        ("gap-newest", &[8, 9], r#"["0x3","0xa"]"#),
+        ("gap-oldest", &[9, 10], r#"["0x3","0xa"]"#),
+        ("all-missing", &[1, 2, 3], r#"["0x3","0xa"]"#),
+        ("capped-gap", &[2, 3, 5, 6], r#"["0x9","0x6"]"#),
+        ("near-genesis-gap", &[1], r#"["0x5","0x1"]"#),
+        ("single-missing", &[9, 11], r#"["0x1","0xa"]"#),
+        ("gap-with-rewards", &[8, 10], r#"["0x3","0xa",[10,90]]"#),
+    ] {
+        let response = fee_history(stored(heights), params);
+        assert!(response.contains(invalid), "{case}: {response}");
+        assert!(!response.contains("oldestBlock"), "{case}: {response}");
+    }
+}
+
+#[test]
+fn complete_ranges_ignore_neighbouring_blocks() {
+    // `neighbours-outside`, `capped-complete` (count 9 capped to 5) and `near-genesis`.
+    for (case, heights, params, oldest, ratios) in [
+        (
+            "neighbours-outside",
+            &[6u64, 7, 8, 9, 10, 11, 12][..],
+            r#"["0x3","0xa"]"#,
+            "0x8",
+            3,
+        ),
+        (
+            "capped-complete",
+            &[1, 2, 3, 4, 5, 6],
+            r#"["0x9","0x6"]"#,
+            "0x2",
+            5,
+        ),
+        ("near-genesis", &[0, 1], r#"["0x5","0x1"]"#, "0x0", 2),
+    ] {
+        let response = fee_history(stored(heights), params);
+        let expected = format!(r#""gasUsedRatio":[{}],"#, vec!["0.5"; ratios].join(","));
+        assert!(response.contains(&expected), "{case}: {response}");
+        assert!(
+            response.contains(&format!(r#""oldestBlock":"{oldest}""#)),
+            "{case}: {response}"
+        );
+    }
+}
+
+#[test]
+fn percentile_order_is_checked_before_the_range_read() {
+    // The pair check 0x2a20078..0x2a200b2 precedes the read: with a gap in the range, a
+    // descending pair still yields tag 0x17, `invalid reward percentiles`.
+    let response = fee_history(stored(&[8, 10]), r#"["0x3","0xa",[60,50]]"#);
+    assert!(
+        response.contains(r#""error":{"code":-32602,"message":"invalid reward percentiles"}"#),
+        "{response}"
+    );
+}
