@@ -164,6 +164,40 @@ impl VoteMembership for BTreeSet<Address> {
 }
 
 impl HotStuffVoteState {
+    /// Replace pending blocks from decoded physical slots at state+0x2c0.
+    /// The logical key is the supplied block hash. Spare slots are ignored.
+    /// Reject malformed bounds or nonascending live keys before changing state.
+    pub fn load_pending_ring(
+        &mut self,
+        slots: &[PendingBlockHeader],
+        head: usize,
+        len: usize,
+    ) -> Option<()> {
+        if len > slots.len() {
+            return None;
+        }
+        let mut pending = BTreeMap::new();
+        if len != 0 {
+            // 0x2e07ae8 normalizes once, then visits the tail before the prefix.
+            let start = head.checked_sub(slots.len()).unwrap_or(head);
+            if start >= slots.len() {
+                return None;
+            }
+            let (prefix, tail) = slots.split_at(start);
+            for block in tail.iter().chain(prefix).take(len) {
+                if pending
+                    .last_key_value()
+                    .is_some_and(|(key, _)| *key >= block.block_hash)
+                {
+                    return None;
+                }
+                pending.insert(block.block_hash, block.clone());
+            }
+        }
+        self.pending_blocks = pending;
+        Some(())
+    }
+
     /// Reconstructs `0x2e1fe30` (`record_qc_and_check_equivocation`).
     pub fn record_qc_and_check_equivocation(
         &mut self,
