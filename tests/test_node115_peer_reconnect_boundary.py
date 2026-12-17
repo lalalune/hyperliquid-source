@@ -2,6 +2,7 @@
 import importlib.util
 import json
 import subprocess
+import os
 import sys
 from pathlib import Path
 import unittest
@@ -60,6 +61,37 @@ class NativeBoundary(unittest.TestCase):
         data[self.elf.offset(0x5a87a37, 1)] ^= 1
         with self.assertRaisesRegex(ValueError, "target digest"):
             v.authenticate(data)
+
+
+
+class Node115PeerReconnectBoundaryExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-001-node115-peer-reconnect-boundary', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _B(bytes):
+            pass
+        class _S(str):
+            pass
+        tool._exact_tables()
+        with self.assertRaisesRegex(ValueError, 'must be an exact bool'):
+            tool.require(1, _S('msg'))
+        with self.assertRaisesRegex(ValueError, 'must be exact bytes'):
+            tool.authenticate(_B(b'abcd'))
+        with self.assertRaisesRegex(ValueError, 'must be an exact object'):
+            tool.rip(1, 0x1000, b'\x48')
+        with self.assertRaisesRegex(ValueError, 'must be an exact integer'):
+            tool.rip(object(), True, b'\x48')
+        with self.assertRaisesRegex(ValueError, 'must be exact bytes'):
+            tool.rip(object(), 0x1000, _B(b'\x48'))
+        with self.assertRaisesRegex(ValueError, 'must be an exact object'):
+            tool.verify_sites(1)
+        self.assertIsNone(tool.require(True, 'msg'))
+
 
 
 if __name__ == "__main__":
