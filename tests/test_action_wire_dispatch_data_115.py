@@ -35,7 +35,8 @@ class ActionDispatcherData(unittest.TestCase):
         for i, row in enumerate(self.rows):
             window = live[row['start']]
             base = 'research/work-items/RE-005-i3912-action-'
-            for step, earlier in [('enum-calls', 'dispatch-calls'), ('dispatch-calls', 'dispatch-data')]:
+            chain = ['rmp-calls', 'enum-calls', 'dispatch-calls', 'dispatch-data']
+            for step, earlier in zip(chain, chain[1:]):
                 if window['evidence'] == f'{base}{step}/comparison.json':
                     window = window['prior_candidate']
                     self.assertEqual(window['evidence'], f'{base}{earlier}/comparison.json')

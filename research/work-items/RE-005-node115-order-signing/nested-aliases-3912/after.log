@@ -1,0 +1,31 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+e64b7574e0f5ffcb68abfd236a3c24d2c49dbd8b59dcb2f52110769f2123611e  src/action-wire/src/user/orders.rs
+6c67e503d9f2b43cd673ae8e12d5c8904edc0e316b9674cb849328d44e2bcede  src/action-wire/tests/order_signing.rs
+21f8670c05875b2fbca5236953f0897ecacf9828628839adfb7c8d401ed6ce9b  research/work-items/RE-005-node115-order-signing/orders.tsv
+cargo +1.95.0 test --manifest-path src/action-wire/Cargo.toml --offline --locked --test order_signing nested_order_tail_aliases
+   Compiling action-wire v0.1.0
+    Finished `test` profile [unoptimized] target(s) in 17.60s
+     Running tests/order_signing.rs
+
+running 2 tests
+test nested_order_tail_aliases_are_exact_and_local ... ok
+test nested_order_tail_aliases ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+rustfmt +1.95.0 --edition 2021 --check on both edited Rust files passed
+cargo +1.95.0 test --manifest-path src/action-wire/Cargo.toml --offline --locked --test order_signing -- nested_ limit_px_ orders_require_exact order_aliases_asset_stays order_aliases_require
+    Finished `test` profile [unoptimized] target(s) in 17.55s
+     Running tests/order_signing.rs
+
+running 7 tests
+test limit_px_is_only_the_price_key ... ok
+test order_aliases_asset_stays_in_nested_order ... ok
+test nested_limit_px_in_modify_batch_and_placement ... ok
+test nested_order_tail_aliases_are_exact_and_local ... ok
+test order_aliases_require_exact_keys_and_values ... ok
+test orders_require_exact_decimal_fields_enums_and_collection_sizes ... ok
+test nested_order_tail_aliases ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
