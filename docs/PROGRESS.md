@@ -13,7 +13,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 51,847 | 141 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 62,629 | 140 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 188,749 | 630 |
-| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 86,720 | 373 |
+| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 88,565 | 376 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 590,811 | 1,630 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 876,743 | 1,581 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 244,640 | 350 |
@@ -44,8 +44,8 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
-| node115 | rust-alloc | 5,378,337/5,457,463 (98.55%) | 5,500/8,491 (64.77%) | 8,301/8,491 (97.76%) |
-| node115 | rust-core | 5,556,318/5,643,755 (98.45%) | 9,440/14,601 (64.65%) | 14,305/14,601 (97.97%) |
+| node115 | rust-alloc | 5,378,572/5,457,714 (98.55%) | 5,500/8,492 (64.77%) | 8,302/8,492 (97.76%) |
+| node115 | rust-core | 5,558,117/5,645,593 (98.45%) | 9,440/14,603 (64.64%) | 14,307/14,603 (97.97%) |
 | node115 | rust-std | 473,448/489,957 (96.63%) | 593/1,159 (51.16%) | 1,150/1,159 (99.22%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 14,521,394/15,000,405 (96.81%) | 36,402/49,147 (74.07%) | 48,640/49,147 (98.97%) |
@@ -77,9 +77,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 41,298,015/83,719,936 bytes (49.32877%). Raw-equal positions: 40,210,951/83,719,936 (48.03032%). Whole ELF reproduced: no.
+Compared .text: 41,301,949/83,719,936 bytes (49.33347%). Raw-equal positions: 40,214,657/83,719,936 (48.03474%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 98,284 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 98,290 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -10367,6 +10367,11 @@ Of 135,313 node #115 unwind-index entries, 98,284 start at the address of a comp
 | [drop_in_place::<S472> (0x5a4eea0)](../research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave10/records.json) | `0x5a4eea0..0x5a4f078` | first-party clean-room rebuild | 464/472 (98.31%) |
 | [drop_in_place::<S612> (0x5a54730)](../research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave10/records.json) | `0x5a54730..0x5a54994` | first-party clean-room rebuild | 612/612 (100.00%) |
 | [Delayed channel worker with inlined send and receive, node/src/channel.rs (0x5a71040)](../research/work-items/RE-012-node115-channel-forwarder-inlined/records.json) | `0x5a71040..0x5a7172a` | first-party clean-room rebuild | 1,567/1,770 (88.53%) |
+| [Child peers status log task, node/src/gossip_rpc.rs (0x5a61e40)](../research/work-items/RE-012-node115-child-peers-status/records.json) | `0x5a61e40..0x5a6221b` | first-party clean-room rebuild | 897/987 (90.88%) |
+| [Child peers status log task future drop (0x5a56fa0)](../research/work-items/RE-012-node115-child-peers-status/records.json) | `0x5a56fa0..0x5a571a3` | first-party clean-room rebuild | 466/515 (90.49%) |
+| [Copy of the child peers map under its read lock (0x4fac310)](../research/work-items/RE-012-node115-child-peers-status/records.json) | `0x4fac310..0x4fac467` | first-party clean-room rebuild | 309/343 (90.09%) |
+| [Drop of the optional child peers map (0x5a57ba0)](../research/work-items/RE-012-node115-child-peers-status/records.json) | `0x5a57ba0..0x5a57c5b` | Rust sysroot monomorphization | 180/187 (96.26%) |
+| [Arc::drop_slow of the locked child peers map (0x5a8e3c0)](../research/work-items/RE-012-node115-child-peers-status/records.json) | `0x5a8e3c0..0x5a8e4bb` | Rust sysroot monomorphization | 235/251 (93.63%) |
 | [l1/book Tif RMP visit_str (0x25cee60)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x25cee60..0x25cef45` | first-party clean-room rebuild | 229/229 (100.00%) |
 | [l1/book Tif RMP visit_str (0x4447430)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x4447430..0x4447515` | first-party clean-room rebuild | 229/229 (100.00%) |
 | [l1/book Tif RMP visit_str (0x5171260)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x5171260..0x5171345` | first-party clean-room rebuild | 229/229 (100.00%) |
@@ -44474,6 +44479,7 @@ Of 135,313 node #115 unwind-index entries, 98,284 start at the address of a comp
 | [core (rustc-1.95.0-sysroot) sort for an L1Map row layout [stand-in types] (0x3e24300)](../research/work-items/RE-001-node115-alt-l1map-bulk/records.json) | `0x3e24300..0x3e24a33` | sysroot-crate rebuild | 1,799/1,843 (97.61%) |
 | [core (rustc-1.95.0-sysroot) quicksort for an L1Map row layout [stand-in types] (0x4271b10)](../research/work-items/RE-001-node115-alt-l1map-bulk/records.json) | `0x4271b10..0x42721b6` | sysroot-crate rebuild | 1,632/1,702 (95.89%) |
 | [core (rustc-1.95.0-sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x57dd490)](../research/work-items/RE-001-node115-alt-l1map-bulk/records.json) | `0x57dd490..0x57dd530` | sysroot-crate rebuild | 151/160 (94.38%) |
+| [Iterator::eq_by of two child peers maps (0x4e56dc0)](../research/work-items/RE-012-node115-child-peers-status/records.json) | `0x4e56dc0..0x4e57433` | Rust sysroot monomorphization | 1,619/1,651 (98.06%) |
 | [std::sys::backtrace::__rust_end_short_backtrace for rust_oom](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c78370..0x5c78379` | Placed Rust allocation failure dispatch | 9/9 (100.00%) |
 | [std::__rust_alloc_error_handler](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c827a0..0x5c827b3` | Placed Rust allocation failure dispatch | 19/19 (100.00%) |
 | [std::process::abort](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c9b050..0x5c9b059` | Placed Rust allocation failure dispatch | 9/9 (100.00%) |
