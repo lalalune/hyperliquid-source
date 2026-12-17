@@ -50,3 +50,20 @@ Lane: denominator growth across the upper half of #115 `.text`
 
     python3 build.py    # from twins.json + edges.json + registered sibling sources
     python3 verify.py   # digests, qualification, edges, 686 negative controls
+
+## Rule (h) retirement (2026-12-17)
+
+An audit (`../RE-001-node115-upper-twins/rule_h_audit.py`, output
+`../RE-001-node115-upper-twins/rule-h-audit.json` and `rule-h-audit.log`)
+found that relocation masking hid different callees or data in most records
+of this packet: 402 of 475 records
+(146,757 bytes) have at least one PC-relative relocation field
+that resolves to a different address in twin and sibling. Reusing the
+sibling's source for such a twin is not allowed (rule (h)), so their windows
+were removed from the registry. They stay listed in `comparison.json` as
+unregistered records; `retired_starts` in the audit names them.
+
+73 records (15,128 bytes) resolve every
+masked site to the same address; 47 of them remain
+registered (the rest were retired earlier for collisions with other packets).
+Counts and statements above this section predate the audit.

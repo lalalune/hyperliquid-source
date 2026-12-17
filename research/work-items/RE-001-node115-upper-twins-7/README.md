@@ -44,3 +44,20 @@ RE-011-alt-evm-decoders: 0x3da5c30, 0x4358000, 0x59583b0, 0x5b4f780. 3 come
 from RE-002-node115-deps-wave-alloy-serde: 0x4854640, 0x4865030, 0x4e176c0.
 The 7 records stay in comparison.json but are not registered; 92 registered
 windows remain from this packet.
+
+## Rule (h) retirement (2026-12-17)
+
+An audit (`../RE-001-node115-upper-twins/rule_h_audit.py`, output
+`../RE-001-node115-upper-twins/rule-h-audit.json` and `rule-h-audit.log`)
+found that relocation masking hid different callees or data in most records
+of this packet: 87 of 99 records
+(15,723 bytes) have at least one PC-relative relocation field
+that resolves to a different address in twin and sibling. Reusing the
+sibling's source for such a twin is not allowed (rule (h)), so their windows
+were removed from the registry. They stay listed in `comparison.json` as
+unregistered records; `retired_starts` in the audit names them.
+
+12 records (2,899 bytes) resolve every
+masked site to the same address; 12 of them remain
+registered (the rest were retired earlier for collisions with other packets).
+Counts and statements above this section predate the audit.

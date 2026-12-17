@@ -29,6 +29,7 @@ if str(ROOT / "tools") not in sys.path:
 import byte_progress  # noqa: E402
 
 # Non-bridge registered witnesses (all in foundation)
+RETIRED_WITNESS_VAS = {"btreemap_drop_5250060": 0x5250060}
 WITNESS_IDS = {
     "jemalloc_sdallocx_fn": "node115-native-w3-tls-0320",
     "panic_in_cleanup_fn": "node115-std-1680cab",
@@ -130,6 +131,10 @@ def resolve_witnesses(elf: bytes, secs: dict[str, tuple[int, int, int, int, int]
     by_id = {w["id"]: w for w in windows if w.get("target") == "node115"}
     w_vas: dict[str, int] = {}
     for key, wid in WITNESS_IDS.items():
+        if wid not in by_id and key in RETIRED_WITNESS_VAS:
+            # The twin window was retired under rule (h); only the callee VA is needed here.
+            w_vas[key] = RETIRED_WITNESS_VAS[key]
+            continue
         check(wid in by_id, f"Missing registered witness {wid}")
         w = by_id[wid]
         check(w.get("component") != "bridge", f"Witness {wid} must be non-bridge")
