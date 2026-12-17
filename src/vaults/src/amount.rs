@@ -76,7 +76,8 @@ pub enum ConversionMode {
 /// One row consumed by the base-conversion entry body.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ConversionRow {
-    pub tag: u8,
+    pub tag: u32,
+    /// Only the low dword is stored at row +4.
     pub divisor: u64,
     pub offset: i64,
     pub multiplier: i64,
@@ -131,16 +132,19 @@ where
     let product = product128 as i64;
     let magnitude = product.unsigned_abs();
 
+    // 0x448b847 and 0x448b868 load a dword. Mode 4 compares it
+    // against the zero-extended low byte of r8 (0x448b86d).
+    let divisor = u64::from(row.divisor as u32);
     let quotient = match mode {
         ConversionMode::Zero => 0,
         ConversionMode::DirectDivisor => {
-            if row.divisor == 0 {
+            if divisor == 0 {
                 return Err(ConversionStop::DivideByZeroHalt);
             }
-            magnitude / row.divisor
+            magnitude / divisor
         }
         ConversionMode::CappedDivisor => {
-            let d = row.divisor.min(cap_divisor);
+            let d = divisor.min(u64::from(cap_divisor as u8));
             if d == 0 {
                 return Err(ConversionStop::DivideByZeroHalt);
             }
@@ -252,4 +256,42 @@ where
     }
 
     Ok(acc)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn conversion_reads_dword_tags_and_divisors_and_byte_caps() {
+        let row = ConversionRow {
+            tag: 0x101,
+            divisor: (1 << 32) + 13,
+            offset: 7,
+            multiplier: -3,
+            precision: 0,
+        };
+        let entry = |mode, cap| base_entry_amount(row, 101, mode, cap, |_, _, _| unreachable!());
+        let direct = entry(ConversionMode::DirectDivisor, 0).unwrap();
+        assert!(!direct.carries_offset);
+        assert_eq!((direct.first, direct.second), (-303, 23));
+        assert_eq!(
+            entry(ConversionMode::CappedDivisor, 259).unwrap().second,
+            101
+        );
+        assert_eq!(
+            entry(ConversionMode::CappedDivisor, 256),
+            Err(ConversionStop::DivideByZeroHalt)
+        );
+        let skipped = accumulate_base_conversion(
+            5,
+            false,
+            &[(0, ConversionRow { tag: 256, ..row })],
+            &[],
+            ConversionMode::DirectDivisor,
+            0,
+            |_, _, _| unreachable!(),
+        );
+        assert_eq!(skipped.unwrap().signed_total, 5);
+    }
 }
