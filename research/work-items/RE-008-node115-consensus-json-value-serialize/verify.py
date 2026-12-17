@@ -25,6 +25,18 @@ TARGETS = [
          name="derive(Serialize) for RoundJail {round, round_to_jailed_validators}"),
     dict(start=0x4ec9510, token="cons..OutMsgConcise$GT$9serialize", cases=9,
          name="derive(Serialize) for the 9-variant enum OutMsgConcise"),
+    dict(start=0x4ec8350, token="cons..S1$GT$9serialize",
+         name="derive(Serialize) for the consensus struct {round, last_vote_round, last_commit_round, qc_round, jailed_validators}"),
+    dict(start=0x4ec8580, token="cons..S2$GT$9serialize",
+         name="derive(Serialize) for the consensus struct {hardfork, round, certified_parent_round, committed_round, block_hash, signers}"),
+    dict(start=0x4ec87d0, token="cons..S3$GT$9serialize",
+         name="derive(Serialize) for the consensus struct {round, high_qc_round, hardfork, validator_to_attested_round}"),
+    dict(start=0x4ec9310, token="cons..S4$GT$9serialize",
+         name="derive(Serialize) for the consensus struct {prev_round, round, reason}"),
+    dict(start=0x4ec9970, token="cons..S5$GT$9serialize",
+         name="derive(Serialize) for the consensus struct {validator, round, hardfork, high_qc_round}"),
+    dict(start=0x4ec9b90, token="cons..S6$GT$9serialize",
+         name="derive(Serialize) for the consensus struct {round, time, txs, proof_len, txs_len}"),
 ]
 EXPECT = {
     "Serializer$GT$13serialize_map": 0x5c558a0,
@@ -207,6 +219,33 @@ def constant16(target, elf, td, hd):
     return "; ".join(out)
 
 
+def normalized(elf, va, n):
+    """Capstone listing with in-function branches as offsets and every other branch/RIP reference absolute."""
+    import capstone
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+    md.detail = True
+    out = []
+    for i in md.disasm(elf.read(va, n), va):
+        s = i.mnemonic + " " + i.op_str
+        if i.group(capstone.CS_GRP_JUMP) or i.group(capstone.CS_GRP_CALL):
+            try:
+                d = int(i.op_str, 16)
+                s = i.mnemonic + " " + (("+%d" % (d - va)) if va <= d < va + n else hex(d))
+            except ValueError:
+                pass
+        for op in i.operands:
+            if op.type == capstone.x86.X86_OP_MEM and op.mem.base == capstone.x86.X86_REG_RIP:
+                s = i.mnemonic + " ripref " + hex(i.address + i.size + op.mem.disp)
+        out.append(s)
+    return out
+
+
+def twins(target, fde_ends, a, b):
+    """Two #115 functions are identical-code twins: same FDE length and the same normalized listing."""
+    na, nb = fde_ends[a] - a, fde_ends[b] - b
+    return na == nb and normalized(target, a, na) == normalized(target, b, nb)
+
+
 def code_meaning(elf, dest, fde_starts, is_target):
     """Name (harness) or address (target) of a code destination; PLT entries resolve to the imported name."""
     if elf.section_of(dest) in (".plt", ".plt.sec"):
@@ -227,7 +266,8 @@ def got_meaning(elf, slot, fde_starts, is_target):
     return name
 
 
-def decode(target, elf, tva, hva, actual, body, rel, pairs, fde_starts, cases=0):
+def decode(target, elf, tva, hva, actual, body, rel, pairs, fde_ends, cases=0):
+    fde_starts = set(fde_ends)
     """Decode every relocation field on both sides and require the same meaning."""
     notes = []
     for r in rel:
@@ -262,8 +302,14 @@ def decode(target, elf, tva, hva, actual, body, rel, pairs, fde_starts, cases=0)
             continue
         else:
             check(False, ("unexpected relocation", r))
-        check(pairs.setdefault(hm, tm) == tm, ("one harness destination maps to two #115 destinations", hm))
-        back = [h for h, t in pairs.items() if t == tm]
+        seen = pairs.setdefault(hm, [tm])
+        if tm not in seen:
+            check(isinstance(tm, int) and all(isinstance(x, int) and twins(target, fde_ends, x, tm) for x in seen),
+                  ("one harness destination maps to two #115 destinations that are not twins", hm, tm, seen))
+            seen.append(tm)
+            notes.append("+%d %#x is an identical-code twin of %s (same FDE length and normalized listing)"
+                         % (off, tm, ", ".join("%#x" % x for x in seen[:-1])))
+        back = [h for h, t in pairs.items() if tm in t]
         check(len(back) == 1, ("two harness destinations map to one #115 destination", back))
         short = hm.split("17h")[0]
         exp = [v for k, v in EXPECT.items() if k in short]
@@ -279,7 +325,7 @@ def shape_check(target, elf, fde_ends, pairs):
     out = []
     for tva, token in SHAPE_EQUAL.items():
         tn = fde_ends[tva] - tva
-        names = [h for h, t in pairs.items() if t == tva]
+        names = [h for h, t in pairs.items() if tva in t]
         check(len(names) == 1 and token in names[0], ("paired callee", hex(tva), names))
         cands = [(n, v, s) for n, k, v, s in elf.syms if k == 2 and n == names[0] and s]
         check(len(cands) == 1 and cands[0][2] == tn, ("shape-equal callee size", token, cands))
@@ -321,7 +367,7 @@ def main():
             check(compare(bytes(bad), actual, fields)["relocation_qualified"] == (i in masked), ("mutation", i))
         print("mutation controls: %d single-bit flips; only the %d relocation-field bytes are tolerated"
               % (len(body), len(masked)))
-        notes = decode(target, elf, tva, va, actual, body, rel, pairs, fde_starts, t.get("cases", 0))
+        notes = decode(target, elf, tva, va, actual, body, rel, pairs, fde_ends, t.get("cases", 0))
         for n in notes:
             print("  " + n)
         archived = bytearray(body)

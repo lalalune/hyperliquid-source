@@ -1,0 +1,513 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "role": "rmp_l1map_validator_to_state_serialize_field_5675e90",
+      "symbol": "_ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h3b7294b0a33e1bc2E",
+      "start": 90660496,
+      "end": 90660794,
+      "target_body_sha256": "68ea7ef5966f885d8bf031ba64c7e283ba7a79a5eb8f6b2362b56f5b6b18233c",
+      "source_offset": 0,
+      "source_length": 298,
+      "source_body_sha256": "3a17b506bb6c3adb8daa069a163bd19f0de61fa7efb997a961d22832cb7e2a43",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 282,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 298,
+        "raw_equal_bytes": 287,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 286,
+        "equal_non_relocation_bytes": 286,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          33,
+          34,
+          35,
+          36,
+          55,
+          56,
+          57,
+          282,
+          283,
+          284,
+          285
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "links": [
+        {
+          "offset": 33,
+          "kind": 2,
+          "instruction": "0x5675eae",
+          "source_symbol": "anon.5a5ba18ff0e7e468014fb07e6c4a8a67.172.llvm.12947230424028770131",
+          "effective_va": "0x929516",
+          "destination": "0x929516",
+          "rodata": "validator_to_state"
+        },
+        {
+          "offset": 55,
+          "kind": 4,
+          "instruction": "0x5675ec6",
+          "source_symbol": "_ZN3rmp6encode3str9write_str17h67a706a7e271362dE",
+          "effective_va": "0x57cf860",
+          "destination": "0x57cf860",
+          "callee": "rmp str writer",
+          "callee_body_bytes": 1201
+        },
+        {
+          "offset": 282,
+          "kind": 4,
+          "instruction": "0x5675fa9",
+          "source_symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17hf1bdb2e1c8dcc177E",
+          "effective_va": "0x52d60f0",
+          "destination": "0x52d60f0",
+          "callee": "rmp collect_seq over the L1Map pair iterator",
+          "callee_body_bytes": 2320
+        }
+      ],
+      "call_sites": [
+        "0x5675622"
+      ],
+      "caller_windows": [
+        [
+          "node115-fp-i3923-abci-w10-56751e0"
+        ]
+      ],
+      "caller_chain": [
+        {
+          "path": [
+            "0x5675e90"
+          ],
+          "site": "0x5675622",
+          "windows": [
+            [
+              "node115-fp-i3923-abci-w10-56751e0",
+              "abci"
+            ]
+          ]
+        }
+      ],
+      "collect_seq": "0x52d60f0",
+      "collect_seq_bytes": 2320,
+      "row_literals": [],
+      "key": "validator_to_state",
+      "row_stride": 48
+    },
+    {
+      "role": "rmp_l1map_user_states_serialize_field_56733f0",
+      "symbol": "_ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17hd1c04df11cefa117E",
+      "start": 90649584,
+      "end": 90649882,
+      "target_body_sha256": "9f09498db247199698e404dea842144831b19d46e08f77da5629bd44cd6539f0",
+      "source_offset": 298,
+      "source_length": 298,
+      "source_body_sha256": "db40a2d5a85dccd21092577f78336f866f293b4500d9084f11d30953fa75e93f",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 282,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 298,
+        "raw_equal_bytes": 287,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 286,
+        "equal_non_relocation_bytes": 286,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          33,
+          34,
+          35,
+          36,
+          55,
+          56,
+          57,
+          282,
+          283,
+          284,
+          285
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "links": [
+        {
+          "offset": 33,
+          "kind": 2,
+          "instruction": "0x567340e",
+          "source_symbol": "anon.5a5ba18ff0e7e468014fb07e6c4a8a67.159.llvm.12947230424028770131",
+          "effective_va": "0x9290e5",
+          "destination": "0x9290e5",
+          "rodata": "user_states"
+        },
+        {
+          "offset": 55,
+          "kind": 4,
+          "instruction": "0x5673426",
+          "source_symbol": "_ZN3rmp6encode3str9write_str17h67a706a7e271362dE",
+          "effective_va": "0x57cf860",
+          "destination": "0x57cf860",
+          "callee": "rmp str writer",
+          "callee_body_bytes": 1201
+        },
+        {
+          "offset": 282,
+          "kind": 4,
+          "instruction": "0x5673509",
+          "source_symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h073fcf97d04c19a8E",
+          "effective_va": "0x52a2760",
+          "destination": "0x52a2760",
+          "callee": "rmp collect_seq over the L1Map pair iterator",
+          "callee_body_bytes": 2320
+        }
+      ],
+      "call_sites": [
+        "0x567558a"
+      ],
+      "caller_windows": [
+        [
+          "node115-fp-i3923-abci-w10-56751e0"
+        ]
+      ],
+      "caller_chain": [
+        {
+          "path": [
+            "0x56733f0"
+          ],
+          "site": "0x567558a",
+          "windows": [
+            [
+              "node115-fp-i3923-abci-w10-56751e0",
+              "abci"
+            ]
+          ]
+        }
+      ],
+      "collect_seq": "0x52a2760",
+      "collect_seq_bytes": 2320,
+      "row_literals": [],
+      "key": "user_states",
+      "row_stride": 48
+    },
+    {
+      "role": "rmp_l1map_retired_signers_serialize_field_56739b0",
+      "symbol": "_ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h10efd8b3e4f902c6E",
+      "start": 90651056,
+      "end": 90651342,
+      "target_body_sha256": "bb365b7896e6281e61c97be933ecf6c80f9c96b269966dd097e0f8666fa805ee",
+      "source_offset": 596,
+      "source_length": 286,
+      "source_body_sha256": "be0ccdb67835b3f2a3b93c506f6f8cd278992223a0e960941a47c36da0a3fc73",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 270,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 286,
+        "raw_equal_bytes": 275,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 274,
+        "equal_non_relocation_bytes": 274,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          33,
+          34,
+          35,
+          36,
+          55,
+          56,
+          57,
+          270,
+          271,
+          272,
+          273
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "links": [
+        {
+          "offset": 33,
+          "kind": 2,
+          "instruction": "0x56739ce",
+          "source_symbol": "anon.5a5ba18ff0e7e468014fb07e6c4a8a67.146.llvm.12947230424028770131",
+          "effective_va": "0x92944f",
+          "destination": "0x92944f",
+          "rodata": "retired_signers"
+        },
+        {
+          "offset": 55,
+          "kind": 4,
+          "instruction": "0x56739e6",
+          "source_symbol": "_ZN3rmp6encode3str9write_str17h67a706a7e271362dE",
+          "effective_va": "0x57cf860",
+          "destination": "0x57cf860",
+          "callee": "rmp str writer",
+          "callee_body_bytes": 1201
+        },
+        {
+          "offset": 270,
+          "kind": 4,
+          "instruction": "0x5673abd",
+          "source_symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h2a4412f8273ecd2cE",
+          "effective_va": "0x52e9950",
+          "destination": "0x52e9950",
+          "callee": "rmp collect_seq over the L1Map pair iterator",
+          "callee_body_bytes": 2320
+        }
+      ],
+      "call_sites": [
+        "0x56754df"
+      ],
+      "caller_windows": [
+        [
+          "node115-fp-i3923-abci-w10-56751e0"
+        ]
+      ],
+      "caller_chain": [
+        {
+          "path": [
+            "0x56739b0"
+          ],
+          "site": "0x56754df",
+          "windows": [
+            [
+              "node115-fp-i3923-abci-w10-56751e0",
+              "abci"
+            ]
+          ]
+        }
+      ],
+      "collect_seq": "0x52e9950",
+      "collect_seq_bytes": 2320,
+      "row_literals": [],
+      "key": "retired_signers",
+      "row_stride": 56
+    },
+    {
+      "role": "rmp_l1map_proposals_serialize_field_5676c30",
+      "symbol": "_ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17hd215f0ea04f1eff2E",
+      "start": 90663984,
+      "end": 90664282,
+      "target_body_sha256": "f43b1e6f1d3a009da6e3b82a94fde945a69d5c16de7f2f15447275b69fada20b",
+      "source_offset": 882,
+      "source_length": 298,
+      "source_body_sha256": "742b172b7ada2f4df86e165335b9c147f08293b772f9076479d7dad5fef85549",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 282,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 298,
+        "raw_equal_bytes": 287,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 286,
+        "equal_non_relocation_bytes": 286,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          33,
+          34,
+          35,
+          36,
+          55,
+          56,
+          57,
+          282,
+          283,
+          284,
+          285
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "links": [
+        {
+          "offset": 33,
+          "kind": 2,
+          "instruction": "0x5676c4e",
+          "source_symbol": "anon.5a5ba18ff0e7e468014fb07e6c4a8a67.120.llvm.12947230424028770131",
+          "effective_va": "0x9293f1",
+          "destination": "0x9293f1",
+          "rodata": "proposals"
+        },
+        {
+          "offset": 55,
+          "kind": 4,
+          "instruction": "0x5676c66",
+          "source_symbol": "_ZN3rmp6encode3str9write_str17h67a706a7e271362dE",
+          "effective_va": "0x57cf860",
+          "destination": "0x57cf860",
+          "callee": "rmp str writer",
+          "callee_body_bytes": 1201
+        },
+        {
+          "offset": 282,
+          "kind": 4,
+          "instruction": "0x5676d49",
+          "source_symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h36da920bf1c668faE",
+          "effective_va": "0x52a1d50",
+          "destination": "0x52a1d50",
+          "callee": "rmp collect_seq over the L1Map pair iterator",
+          "callee_body_bytes": 1722
+        }
+      ],
+      "call_sites": [
+        "0x5675413"
+      ],
+      "caller_windows": [
+        [
+          "node115-fp-i3923-abci-w10-56751e0"
+        ]
+      ],
+      "caller_chain": [
+        {
+          "path": [
+            "0x5676c30"
+          ],
+          "site": "0x5675413",
+          "windows": [
+            [
+              "node115-fp-i3923-abci-w10-56751e0",
+              "abci"
+            ]
+          ]
+        }
+      ],
+      "collect_seq": "0x52a1d50",
+      "collect_seq_bytes": 1722,
+      "row_literals": [],
+      "key": "proposals",
+      "row_stride": 160
+    }
+  ],
+  "census": {
+    "rmp_l1map_validator_to_state_serialize_field_5675e90": [
+      "0x2ce83c0",
+      "0x3d35ef0",
+      "0x5675e90"
+    ],
+    "rmp_l1map_user_states_serialize_field_56733f0": [
+      "0x2ce8bb0",
+      "0x3d2eab0",
+      "0x56733f0"
+    ],
+    "rmp_l1map_retired_signers_serialize_field_56739b0": [
+      "0x2ce9cc0",
+      "0x3d32c00",
+      "0x56739b0"
+    ],
+    "rmp_l1map_proposals_serialize_field_5676c30": [
+      "0x2ce9e40",
+      "0x3d30a90",
+      "0x5676c30"
+    ]
+  },
+  "controls": [
+    {
+      "control": "Serialize passes the bare two-variant iterator to collect_seq, without the IterWrap newtype",
+      "body_bytes": [
+        291,
+        300,
+        315
+      ],
+      "relocation_qualified": {
+        "0x5675e90": false,
+        "0x56733f0": false,
+        "0x56739b0": false,
+        "0x5676c30": false
+      }
+    },
+    {
+      "control": "validator_to_state rows L1Map<VsKey, [u64; 2]> (40-byte rows)",
+      "body_bytes": [
+        271,
+        280,
+        286,
+        289,
+        298
+      ],
+      "relocation_qualified": {
+        "0x5675e90": false
+      }
+    },
+    {
+      "control": "proposals rows L1Map<PrKey, [u64; 16]> (152-byte rows)",
+      "body_bytes": [
+        271,
+        280,
+        286,
+        295,
+        298
+      ],
+      "relocation_qualified": {
+        "0x5676c30": false
+      }
+    }
+  ]
+}

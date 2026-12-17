@@ -211,8 +211,8 @@ fn members_vote_with_their_accounts() {
     assert_eq!(balance(&mut engine, USER), Some(5_000_000));
 }
 
-/// The first send of an account that a deposit made has a fee, which is not
-/// implemented, also if the other account exists.
+/// The first send of an account that a deposit made has a fee, also if the
+/// other account exists. `activation_fee.rs` has where it goes.
 #[test]
 fn a_deposited_account_owes_the_fee() {
     let dir = Dir::new("fee");
@@ -224,11 +224,11 @@ fn a_deposited_account_owes_the_fee() {
     engine.l1_validators_mut().store = Some(store(&[(signer(&deposit, NOW), 1), ([1; 20], 0), ([2; 20], 0)]));
     assert_eq!(run(&mut engine, &[(&deposit, NOW)], NOW).unwrap(), [APPLIED]);
     let mut engine = dir.restart(engine);
-    let refused = run(&mut engine, &[(&body, NOW)], NOW).unwrap_err();
-    assert!(refused.contains("the fee for a new account is not implemented"), "{refused}");
-    engine.l1_validators_mut().unpaid.clear();
     assert_eq!(run(&mut engine, &[(&body, NOW)], NOW).unwrap(), [APPLIED]);
-    assert_eq!(balance(&mut engine, KNOWN), Some(1_500_000));
+    assert_eq!((balance(&mut engine, from), balance(&mut engine, KNOWN)), (Some(4_500_000), Some(500_000)));
+    // The only validator with stake gets all of it, so nothing is left for the fee routes.
+    assert_eq!(balance(&mut engine, signer(&deposit, NOW)), Some(1_000_000));
+    assert!(engine.l1_validators().unpaid.is_empty());
 }
 
 #[test]

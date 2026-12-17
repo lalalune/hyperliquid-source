@@ -11,7 +11,7 @@ NODE = ROOT / "artifacts/node/115/hl-node"
 sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import compare  # noqa: E402
 
-EXPECTED = [(0x4ec8170, 469, 413, 14), (0x4ec9510, 1116, 904, 53)]
+EXPECTED = [(0x4ec8170, 469, 413, 14), (0x4ec9510, 1116, 904, 53), (0x4ec8350, 556, 476, 20), (0x4ec8580, 589, 501, 22), (0x4ec87d0, 527, 455, 18), (0x4ec9310, 504, 440, 16), (0x4ec9970, 530, 458, 18), (0x4ec9b90, 559, 479, 20)]
 
 
 def target_body(start, end):
@@ -61,7 +61,7 @@ class ConsensusJsonValueSerialize115(unittest.TestCase):
     def test_verify_reproduces_records(self):
         r = subprocess.run([sys.executable, "-B", str(PACKET / "verify.py")], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr[-2000:])
-        self.assertIn("PASS 2 windows, 1585 B", r.stdout)
+        self.assertIn("PASS 8 windows, 4850 B", r.stdout)
 
 
 if __name__ == "__main__":

@@ -17,6 +17,7 @@ use dex_registry::registry::Pdi;
 use exchange::action_dispatch::accounts::AccountState;
 use exchange::action_dispatch::schedule_cancel::Volume;
 use exchange::action_dispatch::vault::FeeRoutes;
+use exchange::action_dispatch::withdraw::FeeShares;
 use exchange::orchestrator::{Exchange, PerpDexClearinghouse};
 use exchange::perp_fill_margin::PerpFill;
 use exchange::perp_order_ids::PerpInsertion;
@@ -29,6 +30,7 @@ use node115_assets::PerpAsset;
 use node115_assets::qtys::NoopOverflowSink;
 use node115_base::bucket_guard::BucketGuard;
 use node115_fees::credit::compute_fill_fee_triple;
+use node115_staking::EpochSnapshot;
 use node115_position_transition::{Fill, Origin, Row, select_side};
 
 use crate::funding::Funding;
@@ -321,6 +323,34 @@ impl Deref for Venue {
 impl DerefMut for Venue {
     fn deref_mut(&mut self) -> &mut Exchange {
         &mut self.ex
+    }
+}
+
+impl Venue {
+    /// Share a fee that was debited (`0x4482950`).
+    pub fn pay_fee(&mut self, fee: u64, epoch: Option<&EpochSnapshot>) -> Result<(), String> {
+        self.share_fee(FeeShares::split(fee, epoch).ok_or("a fee out of range")?)
+    }
+
+    /// The validators of the active epoch get their shares first, and the rest
+    /// goes to the fee routes (`0x4479590`).
+    pub fn share_fee(&mut self, shares: FeeShares) -> Result<(), String> {
+        let funding = &mut main_dex(&mut self.ex)?.funding;
+        for (signer, share) in shares.validators {
+            let balance = &mut funding.accounts.entry(signer).or_default().cross_balance;
+            *balance = balance.saturating_add_unsigned(share);
+        }
+        if shares.rest != 0 {
+            if !self.live.trades {
+                return Err("a fee without the fee routes of trades".into());
+            }
+            let accounts = &mut self.live.accounts;
+            let paid = self.ex.perp_fee_distribution(PerpAsset(0), accounts, [0, shares.rest]);
+            let paid = paid.map_err(|e| format!("{e:?}"))?;
+            paid.credit(&mut main_dex(&mut self.ex)?.funding);
+            accounts.vaults.fee_value = paid.fee_value;
+        }
+        Ok(())
     }
 }
 

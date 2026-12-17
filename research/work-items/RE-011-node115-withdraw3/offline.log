@@ -29,3 +29,22 @@ $ cargo +1.95.0 test --offline --locked (bridge, action-dispatch, hl-node: passe
 125 0
 295 0
 241 0
+
+$ deliberate faults in the hl-node code (2026-12-17)
+killed   last_sends.get(&user).copied().unwrap_or(0) -> 0
+killed   bridge_balance: bridge.bal -> bridge_balance: u64::MAX
+killed   bridge.bal, fee, .. -> bridge.bal, fee: 0, ..
+killed   validators.epoch().as_ref() -> None
+killed   balance.saturating_sub(delta) -> balance.saturating_sub(net as i64)
+killed   venue.share_fee(fee)?; -> 
+killed   destination, net, nonce) -> destination, amount, nonce)
+killed   destination, net, nonce) -> user, net, nonce)
+killed   last_sends.insert(user, nonce); -> 
+killed   validators.unpaid.remove(&user); -> 
+killed   withdrawable: usd::withdrawable(house, user)? -> withdrawable: u64::MAX
+killed   && let Some(fee) = ledgers.withdraw_fee => -> && let Some(fee) = ledgers.withdraw_fee.or(Some(0)) =>
+killed   out.withdraw_fee = take(input)?; -> let _ = take::<Option<u64>>(input)?;
+killed   if shares.rest != 0 { -> if true {
+14/14 killed
+$ cargo +1.95.0 test --offline --locked (hl-node: passed failed)
+284 0

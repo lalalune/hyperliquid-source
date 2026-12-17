@@ -2,8 +2,9 @@
 """RE-004: move the assets twin windows that check.py marks different out of the byte-window registry.
 
 Reads verdicts.json (check.py --json), removes every window with "different": true from the shard or
-inline list that holds it, and appends the full removed record to retired.json. Running it again is a
-no-op once the windows are gone. Usage: retire.py [--dry-run]
+inline list that holds it, and appends the full removed record to retired.json. Site classes of
+records already in retired.json are refreshed from verdicts.json. Running it again changes nothing
+once the windows are gone. Usage: retire.py [--dry-run]
 """
 import json
 import sys
@@ -45,6 +46,10 @@ def main():
             retired["retired"].append({"id": w["id"], "start": w["start"], "end": w["end"], "bytes": w["end"] - w["start"],
                                        "reference": v["reference"], "registry_file": where, "sites": v["sites"],
                                        "examples": v["examples"], "record": w})
+    for r in retired["retired"]:
+        v = verdicts.get(r["id"])
+        if v is not None:
+            r["sites"], r["examples"], r["reference"] = v["sites"], v["examples"], v["reference"]
     missing = drop - {w["id"] for _, w in removed} - have
     if missing:
         raise SystemExit("not in registry and not retired: " + ", ".join(sorted(missing)))

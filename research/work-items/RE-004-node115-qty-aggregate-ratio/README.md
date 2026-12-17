@@ -10,6 +10,10 @@ Issue: 3908 (assets / fixed-point quantities, RE-004). Target: Linux x86-64 node
 | 0x22f0280..0x22f046a | 490 B | 462 B | yes |
 | 0x5afb3b0..0x5afb59a | 490 B | 469 B | yes |
 
+**Retired (rule h):** the 0x5afb3b0 window left the registry in RE-004-node115-rule-h-retire. Its panic
+Location table at 0x64bc890 names l1/src/bridge2.rs where 0x22f0280 names l1/src/clearinghouse/oracle/oracle.rs,
+so the shared source does not build that body. Only 0x22f0280 stays credited.
+
 Two **new windows** (`node115-re004-qtyagg-assets-22f0280`, `node115-re004-qtyagg-assets-5afb3b0`), 980 B in total,
 both reproduced by one compiled body (`bodies.bin`, 490 B). Neither extent was in the registry or shards before
 (census.py refuses overlaps) and `overlaps.py` printed nothing after registration. A relocation-masked scan of all
