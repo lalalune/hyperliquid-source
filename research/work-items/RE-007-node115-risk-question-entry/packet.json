@@ -78,6 +78,13 @@
     "itoa",
     2
    ]
+  },
+  {
+   "id": "node115-risk-question-entry-4491020",
+   "function": "..Ntt$GT$9serialize",
+   "start": "0x4491020",
+   "role": "serde-derived Serialize of a one-field struct into serde_json::Serializer<&mut Vec<u8>, PrettyFormatter>: begin_object, key ntt (0x7d26bd, 3 bytes) with the field at +0x0 through serialize_entry 0x465f2b0, then the object end inline",
+   "attribution": "Reached from the question/outcome book serializer 0x3c0b390 through the registered key-folded serialize_field 0x3d2d0e0 (3-byte key at 0x7ba9ca). The field type is unknown beyond its registered serializer 0x465f2b0 (an enum over ring-buffer storage of 0x98-byte elements); the rebuild uses VecDeque<OutcomeSpec> as a stand-in, which only changes the call target. The struct name Ntt is a stand-in."
   }
  ]
 }

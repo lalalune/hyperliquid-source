@@ -146,6 +146,16 @@ pub struct SettledOutcomeHistory {
     pub sqpq: std::collections::VecDeque<Qid>,
 }
 
+/// One-field struct of the question/outcome book (0x4491020, reached through the key-folded
+/// serialize_field 0x3d2d0e0 of 0x3c0b390). Its single key is ntt; the field type is unknown: the
+/// target serializes it through 0x465f2b0 (an enum over ring-buffer storage of 0x98-byte elements).
+/// VecDeque<OutcomeSpec> is a stand-in whose serialize_entry is likewise not inlined.
+#[derive(Serialize, Default)]
+pub struct Ntt {
+    #[serde(rename = "ntt")]
+    pub ntt: std::collections::VecDeque<OutcomeSpec>,
+}
+
 /// Pair lists of Question and OutcomeSpec records outside SettledOutcomeHistory (node 0x466e1a0, 0x464fb00).
 pub fn entry<T: Serialize, K: Serialize>(m: &mut PrettyMap<'static>, k: &str, v: &PairMap<T, K>) -> Result<(), serde_json::Error> {
     m.serialize_entry(k, v)
@@ -168,6 +178,7 @@ fn main() {
     black_box(entry::<OutcomeSpec, _> as fn(&mut PrettyMap<'static>, &str, &PairMap<OutcomeSpec>) -> _);
     black_box(values::compact_u64 as fn(&mut serde_json::Serializer<&'static mut Vec<u8>>, u64) -> _);
     black_box(entry::<Qid, Qv> as fn(&mut PrettyMap<'static>, &str, &PairMap<Qid, Qv>) -> _);
+    black_box(<Ntt as Serialize>::serialize::<&'static mut Pretty<'static>> as fn(&Ntt, &'static mut Pretty<'static>) -> Result<(), serde_json::Error>);
     black_box(collect as fn(&mut Pretty<'static>, &std::net::Ipv4Addr) -> _);
     black_box(compact_u64 as fn(&mut serde_json::Serializer<&'static mut Vec<u8>>, u64) -> _);
 }
