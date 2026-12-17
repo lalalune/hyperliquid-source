@@ -258,7 +258,7 @@ price-run digests, 3/3 reference counts, 96/96 corruption controls rejected;
 price groups above and the ten spec-dependent opcodes re-derived from the
 regenerated builds (2/2 price-claim controls rejected); 11/11 code-byte
 controls change the vectors. Rust: 512 executed table builds and 3,000
-executed loop runs match; 3/3 dispatch tests and the crate's other 15 tests
+executed loop runs match; 3/3 dispatch tests and the crate's other 16 tests
 pass in debug and release. Mutations: see `mutations.json` (13/13 rule
 mutations and 11/11 target-code controls fail the crate). The third dispatch
 test composes the validated parts (static charge, then the SLOAD/SSTORE
