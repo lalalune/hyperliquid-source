@@ -14,7 +14,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 77,037 | 176 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 287,783 | 718 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 141,686 | 477 |
-| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 651,104 | 1,798 |
+| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 651,363 | 1,800 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 2,338,363 | 3,120 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 539,062 | 546 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 383,549 | 431 |
@@ -74,9 +74,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 55,218,721/83,719,936 bytes (65.95648%). Raw-equal positions: 53,192,475/83,719,936 (63.53621%). Whole ELF reproduced: no.
+Compared .text: 55,218,980/83,719,936 bytes (65.95679%). Raw-equal positions: 53,192,712/83,719,936 (63.53649%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 111,748 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 111,750 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -91044,6 +91044,8 @@ Of 135,313 node #115 unwind-index entries, 111,748 start at the address of a com
 | [ABCI Exchange vpv map field (0x56762d0)](../research/work-items/RE-009-node115-abci-high-exchange-versions/README.md) | `0x56762d0..0x56763ee` | clean-room rust reconstruction | 276/286 (96.50%) |
 | [ABCI Exchange direct version and time (0x55e7ed0)](../research/work-items/RE-009-node115-abci-high-exchange-versions/README.md) | `0x55e7ed0..0x55e80e9` | clean-room rust reconstruction | 496/537 (92.36%) |
 | [ABCI Exchange buffered version and time (0x55e83b0)](../research/work-items/RE-009-node115-abci-high-exchange-versions/README.md) | `0x55e83b0..0x55e860b` | clean-room rust reconstruction | 572/603 (94.86%) |
+| [ABCI Exchange direct abstraction field (0x5675cd0)](../research/work-items/RE-009-node115-abci-high-exchange-abstraction/README.md) | `0x5675cd0..0x5675d2c` | clean-room rust reconstruction | 80/92 (86.96%) |
+| [ABCI Exchange buffered abstraction field (0x5673b90)](../research/work-items/RE-009-node115-abci-high-exchange-abstraction/README.md) | `0x5673b90..0x5673c37` | clean-room rust reconstruction | 157/167 (94.01%) |
 | [l1/action Action (92-variant) RMP visit_str (0x2ba1af0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x2ba1af0..0x2ba2bde` | first-party clean-room rebuild | 4,306/4,334 (99.35%) |
 | [l1/action Action (92-variant) RMP visit_str (0x3662730)](../research/work-items/RE-010-i3924-action-dispatch-peer-relocations/comparison.json) | `0x3662730..0x366381e` | first-party clean-room rebuild | 4,318/4,334 (99.63%) |
 | [l1/action Action (92-variant) RMP visit_str (0x4d67530)](../research/work-items/RE-010-i3924-action-dispatch-peer-relocations/comparison.json) | `0x4d67530..0x4d6861e` | first-party clean-room rebuild | 4,318/4,334 (99.63%) |
