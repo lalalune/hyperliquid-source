@@ -183,5 +183,53 @@ class X4DrainReachabilityStaticTest(unittest.TestCase):
             subject.owners(bytes(data))
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        m = subject
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        class AliasDict(dict): pass
+        class AliasList(list): pass
+        for make in (lambda: m.read(True, b'x', 1),
+                     lambda: m.read(0x1000, LyingBytes(b'x'), 1),
+                     lambda: m.read(0x1000, b'x', 1.0),
+                     lambda: m.check(1, 'x'),
+                     lambda: m.check(True, AliasStr('x')),
+                     lambda: m.sha(LyingBytes(b'x')),
+                     lambda: m.owners(LyingBytes(b'x')),
+                     lambda: m.check_pins('x'),
+                     lambda: m.rela_entries(LyingBytes(b'x')),
+                     lambda: m.slots('x'),
+                     lambda: m._fde_lookup(AliasList([])),
+                     lambda: m.reference_census(LyingBytes(b'x')),
+                     lambda: m._uleb(LyingBytes(b'\x01'), 0),
+                     lambda: m._uleb(b'\x01', True),
+                     lambda: m._enc_read(b'x', 0, True, 0),
+                     lambda: m.parse_lsda(b'x', True, 0),
+                     lambda: m.parse_lsda(LyingBytes(b'x'), 0, 0),
+                     lambda: m.lsda_tables('x'),
+                     lambda: m.covering(AliasList([]), 0x1000),
+                     lambda: m.covering([], True),
+                     lambda: m.objdump_range(b'x', True, 1),
+                     lambda: m.exports(b'x', AliasStr('drain_x4')),
+                     lambda: m.body_branches(AliasStr('')),
+                     lambda: m._direct_target(AliasStr('5cd8580')),
+                     lambda: m.unwind_audit(b'x', AliasDict({}), {}),
+                     lambda: m.unwind_audit(b'x', {}, AliasDict({})),
+                     lambda: m.analyze(LyingBytes(b'x')),
+                     lambda: m.frame_lines('x'),
+                     lambda: m.generate(LyingBytes(b'x'))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        m.check(True, 'x')
+        self.assertEqual(len(m.sha(b'x')), 64)
+        self.assertEqual(m._uleb(b'\x81\x01', 0), (129, 2))
+        self.assertEqual(m.covering([{'start': '0x1000', 'end': '0x2000'}], 0x1500),
+                         {'start': '0x1000', 'end': '0x2000'})
+        self.assertEqual(m.body_branches(''), [])
+        self.assertEqual(m._direct_target('5cd8580 <drain>'), 0x5cd8580)
+        self.assertIsNone(m._direct_target('rax'))
+
+
 if __name__ == '__main__':
     unittest.main()
