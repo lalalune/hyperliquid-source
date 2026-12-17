@@ -1,0 +1,30 @@
+$ python3 -B research/work-items/RE-008-node115-consensus-high-proposer-scratch/verify.py
+RE-008-node115-consensus-high-proposer-scratch a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) GNU readelf (GNU Binutils for Ubuntu) 2.42
+two fresh offline builds 1505 becd0ebb5df457b1714bff79d574e2c20fb0f132b33cccb5edeb2d1907195e8c
+_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17hed950914b00fa117E 0x329a0
+source_dest {'sort4_stable': '0x31a50', 'memcmp': '0xbb0c8', 'memcpy': '0xbada0', '_RNvNtNtNtNtCsgEmfK2I1SDS_4core5slice4sort6shared9smallsort22panic_on_ord_violation': '0xbaf30', '_Unwind_Resume': '0xb2720', 'unwind_slot': '0xbb538'}
+target_dest {'sort4_stable': '0x53df410', 'memcmp': '0x64dfb50', 'memcpy': '0x64df508', '_RNvNtNtNtNtCsgEmfK2I1SDS_4core5slice4sort6shared9smallsort22panic_on_ord_violation': '0x64dfb58', '_Unwind_Resume': '0x63f0a50', 'unwind_slot': '0x64ee178'}
+0x54011a0 {'raw_difference_offsets': [104, 105, 106, 115, 116, 117, 367, 368, 369, 370, 501, 502, 503, 504, 784, 785, 786, 787, 915, 916, 917, 918, 1195, 1196, 1197, 1198, 1297, 1298, 1299, 1300, 1467, 1468, 1469, 1470, 1493, 1494, 1495, 1496, 1501, 1502, 1503], 'equal_non_relocation_bytes': 1461, 'raw_equal_bytes': 1464} mutations rejected 3010
+$ python3 -B -m unittest -v tests/test_consensus_high_proposer_{scratch,pivots,order}_115.py
+test_scratch (tests.test_consensus_high_proposer_scratch_115.Scratch.test_scratch) ... ok
+test_wrong_four_row_and_unwind_destinations (tests.test_consensus_high_proposer_scratch_115.Scratch.test_wrong_four_row_and_unwind_destinations) ... ok
+test_wrong_kind_and_callee (tests.test_consensus_high_proposer_scratch_115.Scratch.test_wrong_kind_and_callee) ... ok
+test_node_and_archive (tests.test_consensus_high_proposer_pivots_115.ProposerPivots.test_node_and_archive) ... ok
+test_recursive_call_is_unmasked (tests.test_consensus_high_proposer_pivots_115.ProposerPivots.test_recursive_call_is_unmasked) ... ok
+test_reject_missing_edge (tests.test_consensus_high_proposer_pivots_115.ProposerPivots.test_reject_missing_edge) ... ok
+test_reject_relocation_substitution (tests.test_consensus_high_proposer_pivots_115.ProposerPivots.test_reject_relocation_substitution) ... ok
+test_complete_comparison (tests.test_consensus_high_proposer_order_115.ProposerOrder.test_complete_comparison) ... ok
+test_wrong_got_and_truncated_body (tests.test_consensus_high_proposer_order_115.ProposerOrder.test_wrong_got_and_truncated_body) ... ok
+test_wrong_kind_symbol_and_addend (tests.test_consensus_high_proposer_order_115.ProposerOrder.test_wrong_kind_symbol_and_addend) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 4.143s
+
+OK
+0x54011a0 {'raw_difference_offsets': [104, 105, 106, 115, 116, 117, 367, 368, 369, 370, 501, 502, 503, 504, 784, 785, 786, 787, 915, 916, 917, 918, 1195, 1196, 1197, 1198, 1297, 1298, 1299, 1300, 1467, 1468, 1469, 1470, 1493, 1494, 1495, 1496, 1501, 1502, 1503], 'equal_non_relocation_bytes': 1461, 'raw_equal_bytes': 1464} mutations rejected 3010
+0x4e675f0 {'raw_difference_offsets': [144, 145, 146, 147, 198, 199, 200, 201, 231, 232, 233, 234], 'equal_non_relocation_bytes': 259, 'raw_equal_bytes': 259} mutations rejected 542
+0x4e69260 {'raw_difference_offsets': [205, 206, 207, 208, 283, 284, 285, 286, 345, 346, 347, 348], 'equal_non_relocation_bytes': 394, 'raw_equal_bytes': 394} mutations rejected 812
+0x53df410 {'raw_difference_offsets': [46, 47, 48, 49, 99, 100, 101, 102, 187, 188, 189, 190, 239, 240, 241, 242, 314, 315, 316, 317], 'equal_non_relocation_bytes': 424, 'raw_equal_bytes': 424} mutations rejected 888
+0x53df9f0 {'raw_difference_offsets': [107, 108, 109, 110, 217, 218, 219, 220, 478, 479, 480, 481, 581, 582, 583, 584, 765, 766, 767, 768], 'equal_non_relocation_bytes': 875, 'raw_equal_bytes': 875} mutations rejected 1790
+0x53ddc30 {'raw_difference_offsets': [110, 111, 112, 113, 223, 224, 225, 226], 'equal_non_relocation_bytes': 432, 'raw_equal_bytes': 432} mutations rejected 880
+0x53eaec0 {'raw_difference_offsets': [171, 172, 173, 174, 304, 305, 306, 307], 'equal_non_relocation_bytes': 373, 'raw_equal_bytes': 373} mutations rejected 762
