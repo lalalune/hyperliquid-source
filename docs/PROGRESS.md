@@ -8,7 +8,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 1,986,431 | 2,348 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 1,986,999 | 2,349 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 39,749 | 175 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 49,323 | 114 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 56,925 | 132 |
@@ -72,9 +72,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 39,750,133/83,719,936 bytes (47.47989%). Raw-equal positions: 38,754,743/83,719,936 (46.29094%). Whole ELF reproduced: no.
+Compared .text: 39,750,701/83,719,936 bytes (47.48057%). Raw-equal positions: 38,755,294/83,719,936 (46.29160%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 96,422 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 96,423 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -8644,6 +8644,7 @@ Of 135,313 node #115 unwind-index entries, 96,422 start at the address of a comp
 | [foundation L1Map::remove for an L1Map row layout [stand-in types] (0x4dde450)](../research/work-items/RE-001-node115-alt-l1map-ops/records.json) | `0x4dde450..0x4dde7db` | first-party clean-room rebuild | 888/907 (97.91%) |
 | [foundation L1Map::remove for an L1Map row layout [stand-in types] (0x4ddfa30)](../research/work-items/RE-001-node115-alt-l1map-ops/records.json) | `0x4ddfa30..0x4ddfdbb` | first-party clean-room rebuild | 888/907 (97.91%) |
 | [foundation L1Map::get for an L1Map row layout [stand-in types] (0x4de3ad0)](../research/work-items/RE-001-node115-alt-l1map-ops/records.json) | `0x4de3ad0..0x4de3bf7` | first-party clean-room rebuild | 288/295 (97.63%) |
+| [Moving-average row lookup through L1Map::get with a nonnegative filter (0x5a327a0)](../research/work-items/RE-001-node115-foundation-ema-lookup/records.json) | `0x5a327a0..0x5a329d8` | first-party clean-room rebuild | 551/568 (97.01%) |
 | [info_server InfoRequest (55-variant) JSON visit_str (0x2744200)](../research/work-items/RE-015-alt-info-selector/linked-comparison.json) | `0x2744200..0x2744bfa` | first-party clean-room rebuild | 2,554/2,554 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ActiveAssetData) (0x27737f0)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x27737f0..0x2773809` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ApprovedBuilders) (0x2773a30)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x2773a30..0x2773a49` | first-party clean-room rebuild | 25/25 (100.00%) |
