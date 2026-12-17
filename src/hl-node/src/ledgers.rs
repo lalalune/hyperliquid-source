@@ -47,6 +47,7 @@ use crate::funding::Funding;
 use crate::schedule_cancel::{self, Tracker};
 use crate::trades::Trading;
 use crate::spot_send::TokenIds;
+use crate::sub_accounts::SubAccounts;
 use crate::validators;
 
 type Address = [u8; 20];
@@ -115,6 +116,7 @@ pub(crate) struct Ledgers {
     pub l1_validators: L1Validators,
     /// `bridge2_withdraw_fee` of the main DEX, at +0x4c0, in 10^-6 USD.
     pub withdraw_fee: Option<u64>,
+    pub sub_accounts: SubAccounts,
 }
 
 pub(crate) fn put<T: Encode>(out: &mut Vec<u8>, value: T) {
@@ -372,6 +374,7 @@ impl Ledgers {
             epochs: EpochTracker::default(),
             l1_validators: L1Validators::default(),
             withdraw_fee: None,
+            sub_accounts: SubAccounts::default(),
         }
     }
 
@@ -486,6 +489,7 @@ impl Ledgers {
             self.l1_validators.encode(),
             withdraw_fee,
             FeeTiers::encode(self.perps.trading.as_ref().and_then(|trading| trading.fee_tiers.as_ref())),
+            self.sub_accounts.encode(),
         ];
         while sections.last().is_some_and(|bytes| bytes.iter().all(|&byte| byte == 0)) {
             sections.pop();
@@ -630,6 +634,9 @@ impl Ledgers {
         {
             out.perps.trading.as_mut().ok_or("fees without trades")?.fee_tiers = Some(tiers);
         }
+        if !input.is_empty() {
+            out.sub_accounts = SubAccounts::decode(input)?;
+        }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {
             return Err("ledger encoding is not canonical".into());
@@ -770,6 +777,7 @@ mod tests {
         l.scheduled_cancels = schedule_cancel::sample();
         l.l1_validators = L1Validators::sample();
         l.withdraw_fee = Some(1_000_000);
+        l.sub_accounts = SubAccounts::sample();
         l
     }
 
@@ -868,9 +876,14 @@ mod tests {
 
     /// The state before daily volumes and the fees that follow from them were stored.
     fn without_fee_tiers() -> Ledgers {
-        let mut ledgers = full();
+        let mut ledgers = without_sub_accounts();
         ledgers.perps.trading.as_mut().unwrap().fee_tiers = None;
         ledgers
+    }
+
+    /// The state before sub-accounts were stored.
+    fn without_sub_accounts() -> Ledgers {
+        Ledgers { sub_accounts: SubAccounts::default(), ..full() }
     }
 
     /// The state before the leverage of accounts was stored.
@@ -969,6 +982,7 @@ mod tests {
         assert_eq!(after.scheduled_cancels, before.scheduled_cancels);
         assert_eq!(after.l1_validators, before.l1_validators);
         assert_eq!(after.withdraw_fee, before.withdraw_fee);
+        assert_eq!(after.sub_accounts, before.sub_accounts);
         assert_eq!(after.usd_sends, before.usd_sends);
         assert_eq!(after.token_ids, before.token_ids);
         assert_eq!(after.settings, before.settings);
@@ -1013,6 +1027,7 @@ mod tests {
             without_l1_validators(),
             without_withdraw_fee(),
             without_fee_tiers(),
+            without_sub_accounts(),
         ]
         .map(|ledgers| ledgers.encode());
         assert!(earlier.iter().chain([&bytes]).is_sorted_by(|a, b| a.len() < b.len()));
