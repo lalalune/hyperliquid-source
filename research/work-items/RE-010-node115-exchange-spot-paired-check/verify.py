@@ -1,7 +1,7 @@
 """RE-010. Outcome check on the shared paired operation exit on #115."""
 import argparse
 from collections import Counter
-from dataclasses import dataclass,replace
+from dataclasses import dataclass
 import importlib.util
 import json
 from pathlib import Path
@@ -175,3 +175,62 @@ def run(binary,name,expected):
 
 
 
+def bindings(image):
+    rel=image.relative()
+    require(all(rel.get(k,k)==v for k,v in SLOTS.items()),"reply slots")
+    edges=[]
+    sites=[(0x2c22790,0x2c24870,0x64e7ad8),(0x55556a0,0x555778b,0x64e7ad8),
+           (0x55581e0,0x555a2cb,0x64e7ad8),(0x469f430,0x469f757,0x64e4ee8),
+           (0x469f430,0x469f789,0x64e4ee8)]
+    sites.extend((MAIN,pc,dest) for pc,dest in [(0x3c09155,0x47172c0),(0x3c09165,0x3ed2180),
+        (0x3c09205,0x64e4ea8),(0x3c092ce,0x47172c0),(0x3c092e1,0x3ed2280),
+        (0x3c0933b,0x469f430),(0x3c09355,0x469f430)])
+    for parent,pc,dest in sites:
+        n=6 if dest in SLOTS else 5
+        raw=blob(image,pc,n)
+        require(image.fde(pc)[0]==parent and raw[:-4]==(b"\xff\x15" if n==6 else b"\xe8")
+                and pc+n+struct.unpack("<i",raw[-4:])[0]==dest,f"reply edge {pc:#x}")
+        edges.append([hex(parent),hex(pc),raw.hex(),hex(rel.get(dest,dest))])
+    return dict(edges=edges,slots={hex(k):hex(v) for k,v in SLOTS.items()})
+
+
+def controls(image,expected):
+    tasks=list(cases())
+    outputs=expected["spot"]
+    records=[]
+    for address,i,old,new in [
+        (0x3c09194,11,0xa2,0xa3),(0x3c091d4,13,0x60,0x68),(0x3c091de,0,0x72,0x73),
+        (0x3c09242,11,5,4),(0x3c09245,0,1,0),(0x3c0925a,19,0x58,0x50),
+        (0x3c09266,1,3,2),(0x3c09347,17,32,0),(0x3c09351,17,1,0),
+        (0x3c09369,2,4,3),(0x3c09387,0,0x25,0x24),(0x469f4db,7,0,2),
+        (0x469f72f,19,0x95,0x94),(0x469f739,19,0x45,0x44),(0x469f73d,17,0x75,0x74),
+        (0x469f747,14,0x74,0x75),(0x469f774,29,0x74,0x75),(0x469f7e6,14,0x45,0x44),
+        (0x3c06ad1,15,8,7),(0x3c06af9,14,9,7)]:
+        require(blob(image,address,1)[0]==old,f"mutation source {address:#x}: {blob(image,address,1).hex()}")
+        changed=Replay(image,{address:new}).probe(tasks[i])
+        require(changed!=outputs[i],f"undetected {address:#x} {i} {changed}")
+        records.append(dict(at=hex(address),index=i,original=old,replacement=new,before=outputs[i],after=changed))
+    return records
+
+
+def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--save",action="store_true")
+    args=parser.parse_args()
+    image=p.load()
+    checked=bindings(image)
+    result,expected=target(image)
+    result.update(checked)
+    result["rust"]=compare(expected)
+    result["mutations"]=controls(image,expected)
+    print(TARGET,len(expected["spot"]),"paired reply checks,",len(result["mutations"]),"changes detected")
+    path=HERE/"records.json"
+    body=json.dumps(result,sort_keys=True,indent=2)+"\n"
+    if args.save:
+        path.write_text(body)
+    else:
+        require(body==path.read_text(),"replay drift")
+
+
+if __name__=="__main__":
+    main()

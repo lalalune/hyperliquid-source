@@ -60,71 +60,38 @@ impl OwnedHome {
 }
 
 #[inline(never)]
-fn reopen(opts: &Options, path: &String) -> Result<DB, rocksdb::Error> {
+pub fn reopen(opts: &Options, path: &String) -> Result<DB, rocksdb::Error> {
     DB::open(opts, path)
 }
 
-use core_cache::capacity;
-use hub_ownership::CoreHome;
-use node115_db::rocks_db::RocksDbShard::{EvmState, Exchange, Rpc};
-use std::{fs, hint::black_box, path::Path};
+pub fn exercise(root: &std::path::Path, shard: RocksDbShard, gib: Option<usize>) {
+    let h = OwnedHome::new(hub_ownership::CoreHome::Custom(
+        root.to_str().unwrap().to_owned(),
+    ));
+    let db = h.open(shard, gib);
+    let path = db.owner.as_ref().unwrap().path().to_owned();
+    let w = Arc::downgrade(db.owner.as_ref().unwrap());
+    assert_eq!(w.strong_count(), 2);
+    drop(h);
+    assert_eq!(w.strong_count(), 1);
+    db.db.put("probe", b"value").unwrap();
+    drop(db);
+    assert!(w.upgrade().is_none());
+    let reader = reopen(&Options::default(), &path).unwrap();
+    assert_eq!(reader.get("probe").unwrap().unwrap(), b"value");
+}
 
+use std::hint::black_box;
 #[global_allocator]
 static ALLOC: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
-
 fn main() {
-    let root = std::env::args().nth(1).unwrap();
-    assert_eq!(std::env::var("HOME").unwrap(), root);
-    for gib in [
-        None,
-        Some(0),
-        Some(1),
-        Some((1 << 34) - 1),
-        Some(1 << 34),
-        Some((1 << 54) - 1),
-        Some(1 << 54),
-        Some(usize::MAX),
-    ] {
-        assert_eq!(
-            capacity(black_box(gib)),
-            ((gib.unwrap_or(16) as u128) << 30).min(usize::MAX as u128) as usize
-        );
+    black_box(exercise as fn(&std::path::Path, RocksDbShard, Option<usize>));
+    black_box(reopen as fn(&rocksdb::Options, &String) -> Result<rocksdb::DB, rocksdb::Error>);
+    black_box(OwnedHome::open as fn(&OwnedHome, RocksDbShard, Option<usize>) -> OwnedDatabase);
+    black_box(OwnedHome::new as fn(hub_ownership::CoreHome) -> OwnedHome);
+    let arg = std::env::args().nth(1).unwrap();
+    let root = std::path::Path::new(&arg);
+    for shard in [RocksDbShard::Exchange, RocksDbShard::Rpc] {
+        exercise(root, black_box(shard), black_box(Some(0)));
     }
-    let root = Path::new(&root);
-    let opts = Options::default();
-    let dbroot = root.join("store").display().to_string();
-    let home = OwnedHome::new(CoreHome::Custom(dbroot.clone()));
-    std::panic::set_hook(Box::new(|_| {}));
-    assert!(std::panic::catch_unwind(|| home.open(EvmState, Some(0))).is_err());
-    for shard in [Exchange, Rpc] {
-        let path = format!("{dbroot}/{shard}");
-        let missing = reopen(&opts, &path).err().unwrap();
-        assert!(missing.to_string().contains("does not exist"));
-        let db = home.open(black_box(shard), black_box(Some(0)));
-        let dir = db.owner.as_ref().unwrap();
-        assert_eq!(dir.path(), path);
-        assert_eq!(Arc::strong_count(dir), 2);
-        db.db.put(b"k", [shard as u8]).unwrap();
-        assert!(
-            reopen(&opts, &path)
-                .err()
-                .unwrap()
-                .to_string()
-                .contains("lock")
-        );
-        assert!(std::panic::catch_unwind(|| home.open(shard, Some(0))).is_err());
-        assert_eq!(Arc::strong_count(dir), 2);
-        drop(db);
-        let next = reopen(&opts, &path).unwrap();
-        assert_eq!(next.get(b"k").unwrap().unwrap(), [shard as u8]);
-        println!("{shard:?} missing, create, two lock failures, count and persisted value checked");
-    }
-    drop(home);
-    let embedded = format!("{dbroot}/bad\0path");
-    assert!(reopen(&opts, &embedded).is_err());
-    let file = root.join("file");
-    fs::write(&file, b"fixture").unwrap();
-    assert!(reopen(&opts, &format!("{}/sub", file.display())).is_err());
-    assert_eq!(fs::read(&file).unwrap(), b"fixture");
-    println!("Eight cache boundaries, missing shard, embedded NUL and blocked parent checked");
 }

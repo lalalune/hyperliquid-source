@@ -1,0 +1,19 @@
+$ python3 -B research/work-items/RE-008-node115-consensus-timed-map/replay_map.py
+
+running 5 tests
+test map_cases::borrowed_timeout_partial_count ... ok
+test map_cases::ordered_keys_and_values ... ok
+test map_cases::timeout_after_removal_and_reinsertion ... ok
+test tests::nanosecond_count_overflow_after_the_prefix ... ok
+test tests::projected_writes_and_counts ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+control differing bytes outside relocations 196
+0x51ffde0 raw 920 / 940 6 RELAs, full layout equal, opcode, displacement and pointer controls rejected
+{'0x1680c10': 'node115-std-1680c10', '0x58221e0': 'node115-fp-w6-serialization-58221e0', '0x5822910': 'node115-fp-w6-serialization-5822910', '0x59681d0': 'node115-fp-consensus-signing-59681d0'}
+{'total': 300, 'matched': 286, 'total_bytes': 121063, 'matched_bytes': 111238}
+$ sha256sum research/work-items/RE-008-node115-consensus-timed-map/bodies.bin research/work-items/RE-008-node115-consensus-timed-map/records.json
+220fd9e427285a4500b72e9d05f8cb1b3fdec4a8d063accaff0a9e7b81efeed7  research/work-items/RE-008-node115-consensus-timed-map/bodies.bin
+0feb6034274569e9ee4c3a6c0eb96fb87806c4303ecd5e0f1f2f1901e6f611fc  research/work-items/RE-008-node115-consensus-timed-map/records.json

@@ -12,7 +12,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 14,462 | 63 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 33,997 | 85 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 32,010 | 88 |
-| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 101,039 | 277 |
+| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 101,979 | 278 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 23,899 | 115 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 42,639 | 150 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 221,569 | 676 |
@@ -103,9 +103,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 26,653,211/83,719,936 bytes (31.83616%). Raw-equal positions: 24,666,452/83,719,936 (29.46306%). Whole ELF reproduced: no.
+Compared .text: 26,654,151/83,719,936 bytes (31.83728%). Raw-equal positions: 24,667,372/83,719,936 (29.46416%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 69,320 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 69,321 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -60959,6 +60959,7 @@ Of 135,313 node #115 unwind-index entries, 69,320 start at the address of a comp
 | [foundation curl output with guard (0x1535e50)](../research/work-items/RE-001-node115-foundation-curl-output/records.json) | `0x1535e50..0x1535f10` | first-party clean-room rebuild | 155/192 (80.73%) |
 | [foundation curl output retry (0x1561bb0)](../research/work-items/RE-001-node115-foundation-curl-output/records.json) | `0x1561bb0..0x1561f02` | first-party clean-room rebuild | 760/850 (89.41%) |
 | [foundation prepared curl drop (0x15380c0)](../research/work-items/RE-001-node115-foundation-curl-output/records.json) | `0x15380c0..0x1538154` | first-party clean-room rebuild | 128/148 (86.49%) |
+| [Consensus timeout_write (0x51ffde0)](../research/work-items/RE-008-node115-consensus-timed-map/records.json) | `0x51ffde0..0x520018c` | independent Rust bincode-fork timed vote map writer | 920/940 (97.87%) |
 | [rmp-serde (1.3.0) _ZN105_$LT$$RF$mut$u20$rmp_serde..decode..Deserializer$LT$R$C$C$GT$$u20$as$u20$serde_core..de..Deserializer$GT$16deserialize_enum17he66c4218dd34b8f1E](../research/work-items/RE-005-node115-wave20-rmp-serde-a-census/windows.json) | `0x149ec40..0x149edd4` | published-crate rebuild | 374/404 (92.57%) |
 | [rmp-serde (1.3.0) _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h832a031a2f9d61d1E](../research/work-items/RE-005-node115-wave20-rmp-serde-a-census/windows.json) | `0x14b1920..0x14b1f23` | published-crate rebuild | 1,471/1,539 (95.58%) |
 | [rmp (0.8.14) _ZN3rmp6encode3str9write_str17hd6065b10f889bfd1E](../research/work-items/RE-002-node115-rmp-encode-link/linked-comparison.json) | `0x159f520..0x159f9c0` | Rust rmp 0.8.14 encoding | 1,184/1,184 (100.00%) |
