@@ -1,0 +1,82 @@
+# RE-006: node #115 order-book FDEs rebuilt with the workspace ThinLTO + jemalloc profile
+
+- Component ID: `orderbook` (acceptance issue 3915, task RE-006)
+- Target: Linux x86-64 `hl-node` #115, `artifacts/node/115/hl-node`, SHA-256
+  `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
+- Question: which still-unmatched FDEs of `RE-006-node115-orderbook-closure` can be reproduced
+  byte-for-byte, at their exact `.eh_frame` extent, from independently authored Rust?
+- Claim status: observation (byte comparison) for the listed windows; names, types and field
+  meanings are inferences. No gate is requested and `identity` stays open.
+
+## Result
+
+**7 windows / 2,584 B, all complete FDEs, 0 non-relocation differences, 2,352 B raw-equal.**
+Five windows (1,984 B) are first-party functions. Two (600 B) are sysroot generics instantiated
+over reconstructed closures; they carry a `dependency` tag and get no first-party credit.
+
+| Target FDE | Size | Reconstruction (`harness/l1/src`) | Kind |
+|---|---:|---|---|
+| `0x2c31ae0`, `0x5573bb0` (spot books at `+0x3ad8`), `0x5573680` (`+0x4648`) | 3 x 392 | `spot_cancel.rs` | first-party |
+| `0x556c5e0` (`+0x3ad8`), `0x556c780` (`+0x4648`) | 2 x 404 | `order_quote.rs` | first-party |
+| `0x46deb90` | 285 | `refpx.rs` closure in `<[usize; 2]>::map` | `rust-core` |
+| `0x5b840b0` | 315 | `with_books.rs` closure in `Vec::from_iter` | `rust-alloc` |
+
+Closure inventory after this packet: 39 / 180 FDEs have a window; 141 (738,564 B) do not.
+
+## Recovered semantics
+
+- **Spot cancel** (`0x2c31ae0` family). An empty batch of 0x2c8-byte events is live across
+  `books.get(asset).unwrap()` (`books.rs:19:47`). The book routine (`0x23cdf70` / `0x58e0b40`)
+  receives `(book, oid, user, exchange, &mut events, flag)` and returns a byte where 2 means done.
+  The caller then always appends event discriminant 3 with inner niche `0x8000000000000002`,
+  commits the batch (`0x241a3c0` / `0x593be40`), and returns `Ok` (tag `0x1a2`), or tag `0xc9`
+  with that byte at `+2` and a `u32` from `0x46aae30(1, asset, exchange + 0x90)` at `+4`.
+- **Order quote** (`0x556c5e0` family). `books[asset]` (`books.rs:14:16`), then order id to entry
+  index (`0x4ef4010`), entry `value` (stride 0x18, `+0x10`), and slab slot (stride 0x110, tag 2
+  vacant). The slot owner (`+0xf8`, 20 B) must equal the caller's user. The quote callee takes
+  `limit_px` (`+0xb0`) and `sz` (`+0xe0`); a missing order, other owner or error gives 0.
+- **Reference price pair** (`0x46deb90`). For each of two assets: read the book's `+0x108` price;
+  if the asset is the skipped one return it, otherwise call the GOT-indirect adjustment, whose
+  zero value at `+8` selects `Err(u8)`.
+- **Book list** (`0x5b840b0`). Collects `(asset, &books[asset])` pairs.
+
+The two `spot` offsets match the perp dex vectors already recorded at `+0x3ac0` / `+0x4630`
+in `RE-006-node115-orderbook-fde-rebuild`: the spot `Books` vector follows directly.
+
+## Reproduce
+
+```sh
+(cd research/work-items/RE-006-node115-orderbook-ws-thinlto/harness && cargo +1.95.0 fetch --locked)
+PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-006-node115-orderbook-ws-thinlto/census.py --rebuild
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests.test_orderbook_ws_thinlto_115 -v
+(cd research/work-items/RE-006-node115-orderbook-ws-thinlto && sha256sum -c MANIFEST.sha256)
+```
+
+`--generate` rewrites `windows.json` and `bodies.bin`; `--register` applies them to
+`research/byte-windows.json`. Toolchain: `rustc 1.95.0 (59807616e 2026-04-14)`, `opt-level = 3`,
+`overflow-checks = true`, `lto = "thin"`, `codegen-units = 256` for the `l1` harness crate, and the
+locked `tikv-jemallocator 0.6.0` global allocator (the profile established by
+`RE-004-node115-wave20-fp-l1-census`). Bodies are read from the post-ThinLTO objects. No captured
+binary is executed.
+
+## Comparison and modelling assumptions
+
+- Extents are complete FDEs from `tools/fde_extents.py` and must equal the closure record. Only the
+  four-byte fields of recorded `PC32`, `PLT32`, `GOTPCREL`, `GOTPCRELX` and `REX_GOTPCRELX`
+  relocations are masked; every other byte must be equal.
+- `targets.json` binds each FDE to one compiled symbol; a body from another symbol is rejected.
+- Out-of-line callees (`cancel.rs`, `margin.rs`, `events.rs`, `ext/`) are placeholders that model
+  only signature and linkage. Callee identity, `Location` contents, vtables and unwind tables are
+  not compared.
+- The `spot_cancel` bodies are private functions with a direct caller. LLVM's argument promotion
+  then drops `sret`, which removes the `mov rax, rbx` return copy, as in the target.
+- `pair_px` and `with_books` use one closure twice so the sysroot generic stays out of line.
+- Source text that reproduces a body is not unique; these devices are not recovered source.
+
+## Negative results and controls
+
+- `0x2360700` (307 B) has the semantics of `0x5b840b0`, but this source gives the 315-byte form:
+  the target keeps the capacity in `rax` and does not duplicate the empty-list test. Calling the
+  index helper from another codegen unit did not change that. It stays unmatched.
+- The tests require failure for a flipped non-relocation byte, a shifted window, a dropped
+  relocation record and swapped compiled symbols.
