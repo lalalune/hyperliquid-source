@@ -19,14 +19,14 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 171,536 | 179 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 55,010 | 283 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 111,830 | 421 |
-| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 113,964 | 515 |
+| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 114,281 | 516 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 53,119 | 249 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 35,138 | 149 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 27,806 | 129 |
-| [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 45,628 | 139 |
+| [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 46,994 | 141 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 38,693 | 154 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 124,790 | 417 |
-| [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 129,284 | 292 |
+| [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 130,052 | 294 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 12,166 | 79 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 45,593 | 168 |
 | [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 14,404 | 24 |
@@ -45,7 +45,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
 | node115 | rust-alloc | 4,769,033/4,826,351 (98.81%) | 4,146/7,086 (58.51%) | 7,086/7,086 (100.00%) |
-| node115 | rust-core | 4,815,571/4,857,052 (99.15%) | 7,689/10,633 (72.31%) | 10,633/10,633 (100.00%) |
+| node115 | rust-core | 4,815,660/4,857,141 (99.15%) | 7,690/10,634 (72.32%) | 10,634/10,634 (100.00%) |
 | node115 | rust-std | 439,804/452,313 (97.23%) | 553/1,019 (54.27%) | 1,019/1,019 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 10,846,100/11,086,764 (97.83%) | 34,651/42,465 (81.60%) | 42,465/42,465 (100.00%) |
@@ -90,9 +90,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 30,231,694/83,719,936 bytes (36.11051%). Raw-equal positions: 29,768,513/83,719,936 (35.55726%). Whole ELF reproduced: no.
+Compared .text: 30,234,234/83,719,936 bytes (36.11354%). Raw-equal positions: 29,770,962/83,719,936 (35.56018%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 78,909 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 78,915 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -16307,8 +16307,8 @@ Of 135,313 node #115 unwind-index entries, 78,909 start at the address of a comp
 | [assets qtys::scale_one_minus_frac (RE-004-node115-stream-e1-orderbook-assets-logic-byte-matches)](../research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json) | `0x2bde660..0x2bde713` | first-party clean-room rebuild | 143/179 (79.89%) |
 | [assets SpotMeta::set_full_name (RE-004-node115-stream-e1-orderbook-assets-logic-byte-matches)](../research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json) | `0x2c54190..0x2c5425e` | first-party clean-room rebuild | 178/206 (86.41%) |
 | [transport transport gossip <ClientBlocksError as bincode_fork::Decode>::decode::<DecoderImpl<SliceReader, Configuration>> (0x2e464f0) (RE-005-node115-transport-runtime-logic-byte-matches)](../research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json) | `0x2e464f0..0x2e466a7` | first-party clean-room rebuild | 400/439 (91.12%) |
-| [vaults SubAccountTracker::master_lookup (l1/src/sub_account.rs) (RE-007-node115-risk-exchange-vaults-logic-byte-matches)](../research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json) | `0x366af60..0x366b035` | first-party clean-room rebuild | 198/213 (92.96%) |
-| [vaults SubAccountTracker::is_sub_account (l1/src/sub_account.rs) (RE-007-node115-risk-exchange-vaults-logic-byte-matches)](../research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json) | `0x366b040..0x366b0c6` | first-party clean-room rebuild | 127/134 (94.78%) |
+| [vaults SubAccountTracker::master_lookup (l1/src/sub_account.rs) (RE-007-node115-risk-exchange-vaults-logic-byte-matches)](../research/work-items/RE-001-i3925-sub-account-lookup-relocations/comparison.json) | `0x366af60..0x366b035` | first-party clean-room rebuild | 213/213 (100.00%) |
+| [vaults SubAccountTracker::is_sub_account (l1/src/sub_account.rs) (RE-007-node115-risk-exchange-vaults-logic-byte-matches)](../research/work-items/RE-001-i3925-sub-account-lookup-relocations/comparison.json) | `0x366b040..0x366b0c6` | first-party clean-room rebuild | 134/134 (100.00%) |
 | [risk SpotClearinghouse::check_zero_balances (l1/src/spot_clearinghouse/spot_clearinghouse.rs) (RE-007-node115-risk-exchange-vaults-logic-byte-matches)](../research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json) | `0x3bf48e0..0x3bf4948` | first-party clean-room rebuild | 96/104 (92.31%) |
 | [risk SpotClearinghouse::user_state (l1/src/spot_clearinghouse/spot_clearinghouse.rs) (RE-007-node115-risk-exchange-vaults-logic-byte-matches)](../research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json) | `0x3bf4c30..0x3bf4ca2` | first-party clean-room rebuild | 83/114 (72.81%) |
 | [risk SpotClearinghouse::burn_user_token (l1/src/spot_clearinghouse/spot_clearinghouse.rs) (RE-007-node115-risk-exchange-vaults-logic-byte-matches)](../research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json) | `0x3bfa340..0x3bfa3f4` | first-party clean-room rebuild | 160/180 (88.89%) |
@@ -79024,5 +79024,11 @@ Of 135,313 node #115 unwind-index entries, 78,909 start at the address of a comp
 | [Bridge ABI address and fixed 32-byte pair encoder](../research/work-items/RE-011-node115-bridge-identity-batch-5/records.json) | `0x4302cd0..0x4302e41` | Rust 1.95.0 clean-room ABI tuple encoder and ELF-based placement | 369/369 (100.00%) |
 | [Bridge validator set update tuple encoder](../research/work-items/RE-011-node115-bridge-identity-batch-6/records.json) | `0x44e8f00..0x44e9694` | Rust 1.95.0 token conversion and ELF-based placement | 1,940/1,940 (100.00%) |
 | [Bridge validator set partial token cleanup](../research/work-items/RE-011-node115-bridge-identity-batch-6/records.json) | `0x44e1830..0x44e19c1` | Rust 1.95.0 token conversion and ELF-based placement | 401/401 (100.00%) |
+| [SpotClearinghouse hold release (hold -= wei, floor 0 with reporter) (0x3c0daf0)](../research/work-items/RE-007-node115-risk-spot-hold-release/records.json) | `0x3c0daf0..0x3c0dc2d` | first-party clean-room rebuild | 286/317 (90.22%) |
+| [l1/dex_registry zipped (perp_dexes, clearinghouses) user-state scan closure (0x2c774c0)](../research/work-items/RE-007-node115-dex-registry-user-state-scan/records.json) | `0x2c774c0..0x2c77640` | first-party clean-room rebuild | 338/384 (88.02%) |
+| [l1/dex_registry zipped (perp_dexes, clearinghouses) user-state scan closure (0x560f890)](../research/work-items/RE-007-node115-dex-registry-user-state-scan/records.json) | `0x560f890..0x560fa10` | first-party clean-room rebuild | 348/384 (90.62%) |
+| [Bridge validator set temporary ownership adapter](../research/work-items/RE-011-node115-bridge-identity-batch-7/records.json) | `0x3676390..0x3676427` | Rust 1.95.0 validator set hash assembly and ELF-based placement | 151/151 (100.00%) |
+| [Bridge validator set ABI hash builder](../research/work-items/RE-011-node115-bridge-identity-batch-7/records.json) | `0x3b5eaf0..0x3b5efaf` | Rust 1.95.0 validator set hash assembly and ELF-based placement | 1,215/1,215 (100.00%) |
+| [Bridge validator set unwind cleanup](../research/work-items/RE-011-node115-bridge-identity-batch-7/records.json) | `0x36dc810..0x36dc869` | Rust 1.95.0 validator set hash assembly and ELF-based placement | 89/89 (100.00%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
