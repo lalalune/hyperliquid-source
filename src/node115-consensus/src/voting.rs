@@ -7,7 +7,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::block_rules::BlockProposerProvider;
+use crate::block_rules::{BlockJustification, BlockProposerProvider, ConsensusBlock};
 use crate::round_progression::{
     Address, AdvanceRoundReport, ProposerProvider, RoundState, advance_round,
 };
@@ -36,6 +36,35 @@ pub struct PendingBlockHeader {
     pub validator_set_round: u64,
     pub timestamp_nanos: u64,
     pub tx_hashes: Vec<[u8; 32]>,
+}
+
+impl PendingBlockHeader {
+    /// Project a decoded block into the vote path. Hash and time are supplied
+    /// separately because ConsensusBlock models only block validation fields.
+    pub fn from_block(block: &ConsensusBlock, block_hash: [u8; 32], timestamp_nanos: u64) -> Self {
+        // The TC supplies the routing round even when an extra QC supplies the link.
+        let (parent_round, certificate) = match &block.justification {
+            BlockJustification::Qc(qc) => (qc.f30, qc),
+            BlockJustification::Tc { tc, extra_qc } => {
+                (tc.round, extra_qc.as_ref().unwrap_or(&tc.high_qc))
+            }
+        };
+        // 0x5960913..0x596092d differs from block proposer validation.
+        let validator_set_round = if certificate.f38.saturating_add(1) == certificate.f30 {
+            certificate.f38
+        } else {
+            certificate.f40
+        };
+        Self {
+            block_hash,
+            parent_hash: certificate.hash,
+            parent_round,
+            block_round: parent_round.saturating_add(1),
+            validator_set_round,
+            timestamp_nanos,
+            tx_hashes: block.tx_hashes.clone(),
+        }
+    }
 }
 
 /// Quorum Certificate summary processed by `0x2e08750` (`process_qc`).
