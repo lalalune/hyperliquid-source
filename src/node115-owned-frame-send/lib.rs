@@ -5,8 +5,8 @@ use node115_write_progress::{BOUNDS_FAILURE, CONTINUE, TRANSFORM, advance, charg
 use std::borrow::Cow;
 use std::cell::Cell;
 use std::io::{self, Write};
-use std::sync::Mutex;
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Mutex, MutexGuard};
 use std::task::{Poll as Task, Waker};
 use std::time::Duration;
 
@@ -885,6 +885,7 @@ impl TimerWheel {
 /// Timer fields under exclusive access. The registered tick can differ
 /// from the current deadline when the latter has been extended.
 pub struct TimerRecord {
+    location: Option<Arc<AtomicU64>>,
     pub registered: u64,
     pub state: u64,
     pub waker: Option<Waker>,
@@ -895,6 +896,7 @@ pub struct TimerRecord {
 impl TimerRecord {
     pub fn new(tick: u64, waker: Option<Waker>) -> Self {
         Self {
+            location: None,
             registered: tick,
             state: tick,
             waker,
@@ -979,12 +981,12 @@ impl TimerQueue {
                 }
                 if deadline <= tick {
                     entry.state = u64::MAX - 1;
-                    entry.registered = u64::MAX;
+                    entry.set_registered(u64::MAX);
                     self.pending.push_back(entry);
                     self.wheel.pending_head = true;
                     self.wheel.pending_tail = true;
                 } else {
-                    entry.registered = deadline;
+                    entry.set_registered(deadline);
                     let dest = ((deadline ^ tick).ilog2() / 6).min(5);
                     self.place(dest as usize, ((deadline >> (6 * dest)) & 63) as u32, entry);
                 }
@@ -998,10 +1000,14 @@ impl TimerRecord {
     /// Exclusive snapshot of the wake registration interlock at 0x5ceaaa1.
     /// A busy registrar retains the handle and observes the pending wake bit.
     pub fn fire(&mut self) -> Option<Waker> {
+        self.finish(0)
+    }
+
+    fn finish(&mut self, status: u8) -> Option<Waker> {
         if self.state == u64::MAX {
             return None;
         }
-        self.result = 0;
+        self.result = status;
         self.state = u64::MAX;
         if self.wake_state != 0 {
             self.wake_state |= 2;
@@ -1139,4 +1145,144 @@ impl TimerRecord {
         }
         Task::Ready(())
     }
+}
+
+impl TimerQueue {
+    /// Insert a detached entry (0x5cf6880). Return the requested tick on
+    /// success, or transfer the elapsed entry back for immediate completion.
+    pub fn insert_timer(&mut self, mut entry: TimerRecord) -> Result<u64, TimerRecord> {
+        let tick = entry.state;
+        assert!(tick != u64::MAX, "Timer already fired");
+        entry.set_registered(tick);
+        let elapsed = self.elapsed();
+        if tick <= elapsed {
+            return Err(entry);
+        }
+        let level = ((tick ^ elapsed).ilog2() / 6).min(5);
+        let slot = (tick >> (6 * level)) & 63;
+        self.place(level as usize, slot as u32, entry);
+        Ok(tick)
+    }
+}
+
+/// Register a detached chunk timer (0x5cea881 onward). Supply shutdown
+/// as sampled under exclusive access. The driver unpark callback runs
+/// under the lock and must not reenter it. A returned entry is detached,
+/// while a queued entry passes to process_timers.
+pub fn arm_timer(
+    driver: &Mutex<TimerDriver>,
+    entry: TimerRecord,
+    tick: u64,
+    shutdown: bool,
+    unpark: &dyn Fn(),
+) -> Option<TimerRecord> {
+    arm_locked(driver.lock().unwrap(), entry, tick, shutdown, unpark)
+}
+
+/// Stable identity for one timer across moves between FIFO lists. The
+/// shared tick is only a lookup hint. Check identity under the driver lock.
+pub struct TimerHandle(Arc<AtomicU64>);
+
+impl TimerRecord {
+    pub fn track(&mut self) -> TimerHandle {
+        TimerHandle(
+            self.location
+                .get_or_insert_with(|| Arc::new(AtomicU64::new(self.registered)))
+                .clone(),
+        )
+    }
+
+    fn set_registered(&mut self, tick: u64) {
+        self.registered = tick;
+        if let Some(location) = &self.location {
+            location.store(tick, Ordering::Relaxed);
+        }
+    }
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct NotQueued;
+
+impl TimerQueue {
+    fn unlink(&mut self, id: &TimerHandle) -> Result<TimerRecord, NotQueued> {
+        let registered = id.0.load(Ordering::Relaxed);
+        let take = |list: &mut TimerList| {
+            let i = list.iter().position(|e| {
+                e.location
+                    .as_ref()
+                    .is_some_and(|key| Arc::ptr_eq(key, &id.0))
+            })?;
+            list.remove(i)
+        };
+        if registered == u64::MAX {
+            let entry = take(&mut self.pending).ok_or(NotQueued)?;
+            self.wheel.pending_head = !self.pending.is_empty();
+            self.wheel.pending_tail = self.wheel.pending_head;
+            return Ok(entry);
+        }
+        // 0x5cea7fa selects the level using registration, not current state.
+        let level = (((registered ^ self.elapsed()) | 63).ilog2() / 6).min(5) as usize;
+        let slot = ((registered >> (6 * level)) & 63) as usize;
+        let list = &mut self.slots[level][slot];
+        let entry = take(list).ok_or(NotQueued)?;
+        if list.is_empty() {
+            self.wheel.occupied[level] ^= 1 << slot;
+        }
+        Ok(entry)
+    }
+}
+
+/// Reregister a still-linked timer under one lock. For an already returned
+/// record the owner must use arm_timer instead.
+pub fn rearm_timer(
+    driver: &Mutex<TimerDriver>,
+    id: &TimerHandle,
+    tick: u64,
+    shutdown: bool,
+    unpark: &dyn Fn(),
+) -> Result<Option<TimerRecord>, NotQueued> {
+    let mut guard = driver.lock().unwrap();
+    let entry = guard.queue.unlink(id)?;
+    Ok(arm_locked(guard, entry, tick, shutdown, unpark))
+}
+
+fn arm_locked(
+    mut guard: MutexGuard<'_, TimerDriver>,
+    mut entry: TimerRecord,
+    tick: u64,
+    shutdown: bool,
+    unpark: &dyn Fn(),
+) -> Option<TimerRecord> {
+    if !shutdown {
+        entry.state = tick;
+        match guard.queue.insert_timer(entry) {
+            Ok(requested) => {
+                if requested < guard.cached_tick || guard.cached_tick == 0 {
+                    unpark();
+                }
+                return None;
+            }
+            Err(elapsed) => entry = elapsed,
+        }
+    }
+    let notify = entry.finish(u8::from(shutdown));
+    drop(guard);
+    if let Some(handle) = notify {
+        handle.wake();
+    }
+    Some(entry)
+}
+
+/// Clear a linked chunk timer during cleanup (0x5ceafd0). Unlike deadline
+/// expiry, cancellation drops a claimed waker under the lock without waking.
+/// A busy registrar retains its handle in the returned record.
+pub fn cancel_timer(
+    driver: &Mutex<TimerDriver>,
+    id: &TimerHandle,
+) -> Result<TimerRecord, NotQueued> {
+    let mut guard = driver.lock().unwrap();
+    let mut entry = guard.queue.unlink(id)?;
+    drop(entry.fire());
+    drop(guard);
+    Ok(entry)
 }

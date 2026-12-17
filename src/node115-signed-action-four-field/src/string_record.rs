@@ -45,6 +45,147 @@ pub fn encode_string_record(
     };
 
     let action = word(0)?;
+    if action == 0xdf {
+        // 0x2916104 compares a dword, leaving padding before the string.
+        let key = match u32::from_le_bytes(record.get(8..12)?.try_into().ok()?) {
+            0 => "pct",
+            1 => "px",
+            _ => return None,
+        };
+        let asset = u32::from_le_bytes(record.get(88..92)?.try_into().ok()?);
+        let buy = *record.get(92)?;
+        let reduce = *record.get(93)?;
+        if buy > 1 || reduce > 1 {
+            return None;
+        }
+        let map = mode == ContainerMode::Map;
+        let mut out = prefix.to_vec();
+        out.push(if map { 0x87 } else { 0x97 });
+        field_str(&mut out, mode, "type", b"trailingStop");
+        field_u64(&mut out, mode, "asset", asset.into());
+        if map {
+            write_str(&mut out, b"isBuy");
+        }
+        out.push(0xc2 | buy);
+        field_str(&mut out, mode, "sz", span(40)?);
+        if map {
+            write_str(&mut out, b"reduceOnly");
+        }
+        out.push(0xc2 | reduce);
+        if map {
+            write_str(&mut out, b"retracement");
+        }
+        out.push(0x81);
+        field_str(&mut out, ContainerMode::Map, key, span(16)?);
+        if map {
+            write_str(&mut out, b"activationPx");
+        }
+        // 0x293d204 skips both pointer and length for the absent price.
+        if word(64)? == 1 << 63 {
+            out.push(0xc0);
+        } else {
+            write_str(&mut out, span(64)?);
+        }
+        return Some(out);
+    }
+    if action == 0xde {
+        // 0x269fc21 tests overflow of 0 - capacity. Only i64::MIN
+        // skips the descriptor. The outer tagged map is unconditional.
+        let mut out = prefix.to_vec();
+        out.push(0x82);
+        field_str(
+            &mut out,
+            ContainerMode::Map,
+            "type",
+            b"activateOutcomeDeployer",
+        );
+        if word(8)? == 1 << 63 {
+            write_str(&mut out, b"deactivate");
+            out.push(0xc0);
+        } else {
+            write_str(&mut out, b"activate");
+            out.push(if mode == ContainerMode::Map {
+                0x81
+            } else {
+                0x91
+            });
+            field_str(&mut out, mode, "venueName", span(8)?);
+        }
+        return Some(out);
+    }
+    if action == 0xd6 {
+        // 0x29156b9 compares only the low dword. Ignore padding and
+        // leave the payload unread for None, which still emits a field.
+        let gas = match u32::from_le_bytes(record.get(8..12)?.try_into().ok()?) {
+            0 => None,
+            1 => Some(word(16)?),
+            _ => return None,
+        };
+        let slot = word(48)?;
+        let ip = span(24)?;
+        let mut out = prefix.to_vec();
+        out.push(if mode == ContainerMode::Map {
+            0x84
+        } else {
+            0x94
+        });
+        field_str(&mut out, mode, "type", b"gossipPriorityBid");
+        field_u64(&mut out, mode, "slotId", slot);
+        field_str(&mut out, mode, "ip", ip);
+        if mode == ContainerMode::Map {
+            write_str(&mut out, b"maxGas");
+        }
+        match gas {
+            Some(value) => super::write_u64(&mut out, value),
+            None => out.push(0xc0),
+        }
+        return Some(out);
+    }
+    if action == 0xda {
+        // 0x29acd36 reads a single role byte after the token.
+        let role = match record.get(16)? {
+            0 => "technical",
+            1 => "treasury",
+            _ => return None,
+        };
+        let mut out = prefix.to_vec();
+        out.push(if mode == ContainerMode::Map {
+            0x83
+        } else {
+            0x93
+        });
+        field_str(&mut out, mode, "type", b"authorizeAqav2Role");
+        field_u64(&mut out, mode, "token", word(8)?);
+        field_str(&mut out, mode, "role", role.as_bytes());
+        return Some(out);
+    }
+    if matches!(action, 0xdc | 0xdd) {
+        // 0x28ff2d0 and 0x29aba80 put height first on the wire.
+        // Only the digest preserves storage order and leading zeroes.
+        let v = *record.get(112)?;
+        let (name, key) = if action == 0xdc {
+            ("voteL1Hash", "l1Hash")
+        } else {
+            ("voteAbciDigest", "abciDigest")
+        };
+        let map = mode == ContainerMode::Map;
+        let mut out = prefix.to_vec();
+        out.push(if map { 0x84 } else { 0x94 });
+        field_str(&mut out, mode, "type", name.as_bytes());
+        field_u64(&mut out, mode, "height", word(40)?);
+        field_str(&mut out, mode, key, &fixed_hex::<66>(&record[8..40]));
+        if map {
+            write_str(&mut out, b"signature");
+        }
+        // Shared nested writer 0x2dd30f0 takes two LE U256s and one byte.
+        out.push(if map { 0x83 } else { 0x93 });
+        for (key, at) in [("r", 48), ("s", 80)] {
+            let value = u256_hex(record[at..at + 32].try_into().ok()?);
+            field_str(&mut out, mode, key, &value);
+        }
+        field_u64(&mut out, mode, "v", u64::from(v));
+        return Some(out);
+    }
     if action == 0xcc {
         // 0x24110d0 reads the numeric rate before advancing to the builder.
         let builder = address_hex(record.get(16..36)?.try_into().ok()?);
@@ -545,7 +686,12 @@ pub fn encode_string_record(
 
 // 0x24a5850 passes a zero trim flag to 0x2eabb50.
 pub(super) fn address_hex(bytes: &[u8; 20]) -> [u8; 42] {
-    let mut text = [0; 42];
+    fixed_hex(bytes)
+}
+
+fn fixed_hex<const N: usize>(bytes: &[u8]) -> [u8; N] {
+    assert_eq!(N, 2 + 2 * bytes.len());
+    let mut text = [0; N];
     text[..2].copy_from_slice(b"0x");
     for (digits, byte) in text[2..].chunks_exact_mut(2).zip(bytes) {
         digits[0] = super::hex_digit(byte >> 4);
@@ -610,6 +756,117 @@ mod tests {
     }
 
     use super::*;
+    #[test]
+    fn trailing_stop_retains_nested_map_and_absent_price() {
+        let mut r = [0; 94];
+        r[0] = 0xdf;
+        let encode = |r: &[u8]| crate::encode_action_record(&[], ContainerMode::Array, r, 0, &[]);
+        assert_eq!(
+            encode(&r).unwrap(),
+            b"\x97\xactrailingStop\0\xc2\xa0\xc2\x81\xa3pct\xa0\xa0"
+        );
+        r[8] = 1;
+        r[12..16].fill(0xff);
+        r[71] = 0x80;
+        r[72..88].fill(0xff);
+        assert_eq!(
+            encode(&r).unwrap(),
+            b"\x97\xactrailingStop\0\xc2\xa0\xc2\x81\xa2px\xa0\xc0"
+        );
+        assert!(encode(&r[..93]).is_none());
+        r[9] = 1;
+        assert!(encode(&r).is_none());
+    }
+
+    #[test]
+    fn outcome_deployer_empty_venue_is_still_active() {
+        let mut r = [0; 32];
+        r[0] = 0xde;
+        let encode = |r: &[u8]| crate::encode_action_record(&[], ContainerMode::Array, r, 0, &[]);
+        assert_eq!(
+            encode(&r).unwrap(),
+            b"\x82\xa4type\xb7activateOutcomeDeployer\xa8activate\x91\xa0"
+        );
+        assert!(encode(&r[..31]).is_none());
+        r[15] = 0x80;
+        assert_eq!(
+            encode(&r[..16]).unwrap(),
+            b"\x82\xa4type\xb7activateOutcomeDeployer\xaadeactivate\xc0"
+        );
+        assert!(encode(&r[..15]).is_none());
+        r[8] = 1;
+        assert!(encode(&r[..16]).is_none());
+    }
+
+    #[test]
+    fn aqav2_role_follows_the_full_token() {
+        let mut r = [0; 17];
+        r[0] = 0xda;
+        let encode = |r: &[u8]| crate::encode_action_record(&[], ContainerMode::Array, r, 0, &[]);
+        assert_eq!(
+            encode(&r).unwrap(),
+            b"\x93\xb2authorizeAqav2Role\0\xa9technical"
+        );
+        r[15] = 1;
+        r[16] = 1;
+        assert_eq!(
+            encode(&r).unwrap(),
+            b"\x93\xb2authorizeAqav2Role\xcf\x01\0\0\0\0\0\0\0\xa8treasury"
+        );
+        assert!(encode(&r[..16]).is_none());
+        r[16] = 2;
+        assert!(encode(&r).is_none());
+    }
+
+    #[test]
+    fn priority_bid_retains_absent_gas_position() {
+        let mut r = [0; 56];
+        r[0] = 0xd6;
+        let encode = |r: &[u8]| crate::encode_action_record(&[], ContainerMode::Array, r, 0, &[]);
+        r[12..24].fill(0xff);
+        assert_eq!(encode(&r).unwrap(), b"\x94\xb1gossipPriorityBid\0\xa0\xc0");
+        r[8] = 1;
+        r[16..24].copy_from_slice(&256u64.to_le_bytes());
+        assert_eq!(
+            encode(&r).unwrap(),
+            b"\x94\xb1gossipPriorityBid\0\xa0\xcd\x01\0"
+        );
+        assert!(encode(&r[..55]).is_none());
+        r[8] = 2;
+        assert!(encode(&r).is_none());
+    }
+
+    #[test]
+    fn vote_digest_and_signature_have_different_hex_rules() {
+        for (tag, name) in [
+            (0xdc, &b"\xaavoteL1Hash"[..]),
+            (0xdd, b"\xaevoteAbciDigest"),
+        ] {
+            let mut r = [0; 113];
+            r[0] = tag;
+            let encode =
+                |r: &[u8]| crate::encode_action_record(&[], ContainerMode::Array, r, 0, &[]);
+            // Parent frozen tuples at indices 86 and 87.
+            let expected = [
+                &b"\x94"[..],
+                name,
+                b"\0\xd9B0x0000000000000000000000000000000000000000000000000000000000000000",
+                b"\x93\xa30x0\xa30x0\0",
+            ]
+            .concat();
+            assert_eq!(encode(&r).unwrap(), expected);
+            for end in 0..113 {
+                assert_eq!(encode(&r[..end]), None);
+            }
+            r[39] = 0xab;
+            r[49] = 1;
+            r[80] = 15;
+            r[112] = 128;
+            assert!(encode(&r)
+                .unwrap()
+                .ends_with(b"ab\x93\xa50x100\xa30xf\xcc\x80"));
+        }
+    }
 
     #[test]
     fn system_builder_fee_uses_numeric_rate_and_fixed_address() {

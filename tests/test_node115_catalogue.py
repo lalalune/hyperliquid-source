@@ -58,8 +58,8 @@ class CatalogueTests(unittest.TestCase):
 
     def stage_registry(self, folder):
         root = Path(folder)
-        registry = json.loads((ROOT / 'research/byte-windows.json').read_text())
-        paths = set(registry['evidence_sha256']) | {'research/byte-windows.json', 'provenance/artifacts.json'}
+        registry = byte_progress.load_registry(ROOT, 'research/byte-windows.json')
+        paths = set(registry['evidence_sha256']) | {'provenance/artifacts.json'}
         paths |= {t['path'] for t in registry['targets'].values()}
         for path in paths:
             dest = root / path
@@ -77,6 +77,9 @@ class CatalogueTests(unittest.TestCase):
                     shutil.copyfile(ROOT / path, dest)
             else:
                 dest.write_bytes((ROOT / path).read_bytes())
+        dest_reg = root / 'research/byte-windows.json'
+        dest_reg.parent.mkdir(parents=True, exist_ok=True)
+        dest_reg.write_text(json.dumps(registry, separators=(',', ':')) + '\n')
         return root, registry
 
     def test_work_item_manifests_count_both_spellings_once_per_packet(self):
@@ -291,6 +294,37 @@ class CatalogueTests(unittest.TestCase):
         self.assertIsNone(vendor_census.relaxed_match(mov, lea, [(3, 9, -4)], mask))           # not GOTPCRELX
         self.assertIsNone(vendor_census.relaxed_match(mov, lea[:-1] + b'\x91', [(3, 42, -4)], mask))
         self.assertIsNone(vendor_census.relaxed_match(mov, lea, [(3, 42, -4)], mask | {1}))    # overlap
+
+    def test_sharded_registry_merges_shards_and_inline_and_rejects_bad_shards(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            base = byte_progress.load_registry(ROOT, 'research/byte-windows.json')
+            sample = base['windows'][:2]
+            (root / 'research/byte-windows').mkdir(parents=True)
+            (root / 'research/byte-windows/s1.json').write_text(
+                json.dumps({'schema_version': 1, 'windows': [sample[0]]}))
+            index = {k: v for k, v in base.items() if k != 'windows'}
+            index['shards'] = ['research/byte-windows/s1.json']
+            index['windows'] = [sample[1]]
+            (root / 'research/byte-windows.json').write_text(json.dumps(index))
+            loaded = byte_progress.load_registry(root, 'research/byte-windows.json')
+            self.assertEqual([w['id'] for w in loaded['windows']], [sample[0]['id'], sample[1]['id']])
+            self.assertNotIn('shards', loaded)
+            # Duplicate shard rejected
+            index['shards'] = ['research/byte-windows/s1.json', 'research/byte-windows/s1.json']
+            (root / 'research/byte-windows.json').write_text(json.dumps(index))
+            with self.assertRaisesRegex(ValueError, 'Duplicate shard'):
+                byte_progress.load_registry(root, 'research/byte-windows.json')
+            # Missing shard rejected
+            index['shards'] = ['research/byte-windows/missing.json']
+            (root / 'research/byte-windows.json').write_text(json.dumps(index))
+            with self.assertRaisesRegex(ValueError, 'Missing/external byte evidence'):
+                byte_progress.load_registry(root, 'research/byte-windows.json')
+            # Path traversal outside root rejected
+            index['shards'] = ['../outside.json']
+            (root / 'research/byte-windows.json').write_text(json.dumps(index))
+            with self.assertRaisesRegex(ValueError, 'Missing/external byte evidence'):
+                byte_progress.load_registry(root, 'research/byte-windows.json')
 
     def test_multi_copy_windows_are_native_and_fully_explained(self):
         census = json.loads((ROOT / 'research/work-items/RE-002-node115-vendor-census/census.json').read_text())

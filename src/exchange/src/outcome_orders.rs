@@ -7,6 +7,8 @@ use crate::{
 use action_dispatch::{accounts::AccountState, outcome::State};
 use node115_assets::{Side, SpotAsset};
 
+mod spot_paired_check;
+
 pub(crate) const OUTCOME_UNIT: u64 = 100_000_000;
 pub(crate) const OUTCOME_TICK: u64 = 1_000;
 const INDEX_START: u32 = 100_000_000;

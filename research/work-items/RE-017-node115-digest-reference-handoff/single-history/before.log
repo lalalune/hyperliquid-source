@@ -1,0 +1,15 @@
+   Compiling node115-digest-reference-handoff v0.1.0 (src/node115-digest-reference-handoff)
+error[E0599]: no method named `apply_single_history` found for struct `node115_digest_reference_handoff::timer::PendingProducer` in the current scope
+  --> tests/single_history.rs:30:39
+   |
+30 |                 let status = producer.apply_single_history(
+   |                              ---------^^^^^^^^^^^^^^^^^^^^
+   |
+help: there is a method `apply_single` with a similar name
+   |
+30 -                 let status = producer.apply_single_history(
+30 +                 let status = producer.apply_single(
+   |
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `node115-digest-reference-handoff` (test "single_history") due to 1 previous error

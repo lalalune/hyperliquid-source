@@ -223,3 +223,64 @@ fn map_tail_checks_wait_for_end_and_restore_depth_once() {
     );
     assert_eq!((at, depth), (input.len(), Some(9)));
 }
+
+#[test]
+fn map_record_projection_preserves_unresolved_tail() {
+    let mut record = [0xad; 0xba0];
+    MapStep::Field(7).project_record(&mut record, None, None);
+    assert_eq!(record, [0xad; 0xba0]);
+    let complete = MapStep::Complete(node115_chain_name_codec::ChainName::Testnet);
+    complete.project_record(&mut record, None, None);
+    assert_eq!(record[0xb9a], 2);
+    assert_eq!(&record[0xa58..0xa60], &0x3fd999999999999au64.to_le_bytes());
+    assert_eq!(&record[0xa72..0xa78], &[0, 0xad, 0xad, 0xad, 0xad, 0xad]);
+    complete.project_record(&mut record, Some(&[9; 32]), Some(&[7; 64]));
+    assert_eq!(&record[0x9f8..0xa18], &[9; 32]);
+    assert_eq!(&record[0xa38..0xa78], &[7; 64]);
+}
+
+#[test]
+fn chain_and_required_pdl_share_the_sequence() {
+    use node115_chain_name_codec::ChainName;
+    let (mut at, mut depth) = (0, Some(3));
+    assert_eq!(
+        read_sequence_chain_pdl(br#","Local",false]"#, &mut at, &mut depth),
+        Some(Ok((ChainName::Local, false)))
+    );
+    assert_eq!((at, depth), (14, Some(3)));
+    at = 0;
+    assert_eq!(
+        read_sequence_chain_pdl(br#","Local",42]"#, &mut at, &mut depth),
+        None
+    );
+    assert_eq!((at, depth), (0, Some(3)));
+    let err = read_sequence_chain_pdl(br#","Local"]"#, &mut at, &mut depth)
+        .unwrap()
+        .unwrap_err();
+    assert_eq!(
+        err.diagnostic,
+        Diagnostic::Message("invalid length 6, expected struct Locus with 16 elements")
+    );
+    assert_eq!((at, depth), (9, Some(4)));
+}
+
+#[test]
+fn absent_ua_r_reaches_the_next_required_element() {
+    let (mut at, mut depth) = (0, Some(1));
+    let data = br#","Mainnet",true ]"#;
+    let err = read_sequence_slots(
+        data,
+        &mut at,
+        &mut depth,
+        |_, _, _| panic!(),
+        |_, _, _| panic!(),
+        |_, _, _| panic!(),
+    )
+    .unwrap()
+    .unwrap_err();
+    assert_eq!(
+        err.diagnostic,
+        Diagnostic::Message("invalid length 8, expected struct Locus with 16 elements")
+    );
+    assert_eq!((at, depth), (data.len(), Some(2)));
+}

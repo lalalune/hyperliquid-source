@@ -20,6 +20,7 @@ pub struct Sending<F, T> {
 pub struct Receive {
     pub socket: Socket,
     pub limit: u64,
+    mode: u8,
 }
 impl Receive {
     pub fn admits(&self, length: u32) -> bool {
@@ -82,6 +83,7 @@ where
         match result {
             Ok(WritePoll::Complete) => Step::Receive(Receive {
                 socket,
+                mode,
                 limit: if mode == 0 { 1000 } else { 4_000_000_000 },
             }),
             Ok(WritePoll::Pending) => {

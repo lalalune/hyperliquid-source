@@ -458,6 +458,14 @@ impl PendingStorage {
     }
 }
 
+fn live_heights(rows: &[[u8; 104]]) -> impl Iterator<Item = u64> + '_ {
+    rows.iter()
+        .take_while(|row| {
+            u64::from_le_bytes(row[8..16].try_into().unwrap()) != 0x8000_0000_0000_0001
+        })
+        .map(|row| u64::from_le_bytes(row[..8].try_into().unwrap()))
+}
+
 /// Fields at tracker +0x60, +0x80 and +0x90 on the 0x5afa3b0 path.
 /// Keep the last field as a word: a match overwrites both bytes.
 pub struct PendingProducer {
@@ -478,13 +486,7 @@ impl PendingProducer {
         now: Clock,
         rows: &[[u8; 104]],
     ) -> Option<usize> {
-        let keys = rows
-            .iter()
-            .take_while(|row| {
-                u64::from_le_bytes(row[8..16].try_into().unwrap()) != 0x8000_0000_0000_0001
-            })
-            .map(|row| u64::from_le_bytes(row[..8].try_into().unwrap()));
-        self.apply_selected(&mut tracker.heights, state_key, now, keys)
+        self.apply_selected(&mut tracker.heights, state_key, now, live_heights(rows))
     }
 
     /// Apply the completed recheck batch directly to the original vote
@@ -593,13 +595,44 @@ impl PendingProducer {
         record: impl FnOnce(u8),
         force: impl Fn(),
     ) -> Option<[u8; 3]> {
-        let marker = u64::from_le_bytes(vote.result[..8].try_into().unwrap());
+        vote.finish(record, |key| {
+            self.apply_selected_lazy(heights, state_key, now, [key], force)
+        })
+    }
+
+    /// The same result path with the physical history representation at +0x18.
+    /// 0x5376580 can replace a tree with a flat suffix before the next batch.
+    /// Pass a valid ordered history after admission, as for apply_history_rows.
+    pub fn apply_single_history(
+        &mut self,
+        history: &mut VoteHistory,
+        state_key: u64,
+        now: Clock,
+        vote: SingleVoteResult<'_>,
+        record: impl FnOnce(u8),
+        force: impl Fn(),
+    ) -> Option<[u8; 3]> {
+        vote.finish(record, |key| {
+            self.apply_and_prune(state_key, now, [key], force, |cutoff| {
+                *history = history.split_off(cutoff);
+            })
+        })
+    }
+}
+
+impl SingleVoteResult<'_> {
+    fn finish(
+        self,
+        record: impl FnOnce(u8),
+        update: impl FnOnce(u64) -> Option<usize>,
+    ) -> Option<[u8; 3]> {
+        let marker = u64::from_le_bytes(self.result[..8].try_into().unwrap());
         let live = marker != 0x8000_0000_0000_0001;
         if live {
-            if vote.result[64..] != *vote.submitted {
+            if self.result[64..] != *self.submitted {
                 record(10);
             }
-            self.apply_selected_lazy(heights, state_key, now, [vote.height], force)?;
+            update(self.height)?;
         }
         Some([0xa2, 1, u8::from(live)])
     }
@@ -614,4 +647,63 @@ pub struct HistoryRow(pub u64, pub [u64; 9]);
 #[inline(never)]
 fn history_rank(rows: &VecDeque<HistoryRow>, key: &u64) -> usize {
     rows.partition_point(|row| row.0 < *key)
+}
+
+/// Tracker +0x18 after selection. Flat input must be strictly ordered.
+/// The nine words are opaque except for the tree iterator stop marker.
+pub enum VoteHistory {
+    Tree(BTreeMap<u64, [u64; 9]>),
+    Flat(VecDeque<HistoryRow>),
+}
+
+impl VoteHistory {
+    /// Keep the prefix here and return the inclusive suffix. The sentinel
+    /// tree branch at 0x4de5751 and 0x4de5864 tests each side separately.
+    pub fn split_off(&mut self, cutoff: u64) -> Self {
+        match self {
+            Self::Flat(rows) => Self::Flat(rows.split_off(history_rank(rows, &cutoff))),
+            Self::Tree(tree) => {
+                let right = tree.split_off(&cutoff);
+                if tree.len() < 32 {
+                    *self = Self::demote(core::mem::take(tree));
+                }
+                if right.len() < 32 {
+                    Self::demote(right)
+                } else {
+                    Self::Tree(right)
+                }
+            }
+        }
+    }
+
+    fn demote(tree: BTreeMap<u64, [u64; 9]>) -> Self {
+        // 0x5b8e9c4 reserves for the entire side. 0x5b8eb3a can
+        // terminate before the corresponding 80-byte store.
+        let mut rows = VecDeque::with_capacity(tree.len());
+        for (key, value) in tree {
+            if value[0] == 0x8000_0000_0000_0001 {
+                break;
+            }
+            rows.push_back(HistoryRow(key, value));
+        }
+        Self::Flat(rows)
+    }
+}
+
+impl PendingProducer {
+    /// Continue the completed 0x5373e40 batch through 0x5376fc0.
+    /// Supply the shared force operation as in apply_selected_lazy.
+    /// Each returned descriptor replaces the history for the next row.
+    pub fn apply_history_rows(
+        &mut self,
+        history: &mut VoteHistory,
+        state_key: u64,
+        now: Clock,
+        rows: &[[u8; 104]],
+        force: impl Fn(),
+    ) -> Option<usize> {
+        self.apply_and_prune(state_key, now, live_heights(rows), force, |cutoff| {
+            *history = history.split_off(cutoff);
+        })
+    }
 }

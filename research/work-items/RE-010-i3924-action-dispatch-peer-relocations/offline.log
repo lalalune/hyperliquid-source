@@ -1,12 +1,10 @@
-$ python3 research/work-items/RE-010-i3924-action-dispatch-peer-relocations/rebuild.py --check --stage-check
-CHECK PASS: action-dispatch zero-peeking relocations: 110/173 windows upgraded (134511 B), 2 newly 100% raw-equal (490 B), 974/1094 slots placed (120 rejected), 883 surviving relocs, +3772 raw-equal B (127512 -> 131284); rules={'heldout_symbol_band4': 135, 'heldout_symbol_global': 176, 'peer_witness': 663}; controls={'bitflip_rejected': 110, 'bitflip_tested': 110, 'reversibility_verified': 110, 'shift_plus8_rejected': 974, 'shift_plus8_tested': 974}
-STAGE CHECK PASS: action-dispatch windows=181 raw_equal_windows=10 bytes=180126 raw_equal_bytes=175009 relocation_bytes=5492
-$ python3 -O -m unittest -v tests/test_action_dispatch_i3924_peer_relocations_115.py
+CHECK PASS: action-dispatch zero-peeking relocations: 110/173 windows upgraded (134511 B), 2 newly 100% raw-equal (490 B), 975/1095 slots placed (120 rejected), 882 surviving relocs, +3776 raw-equal B (127512 -> 131288); rules={'heldout_symbol_band4': 135, 'heldout_symbol_global': 177, 'peer_witness': 663}; controls={'bitflip_rejected': 110, 'bitflip_tested': 110, 'reversibility_verified': 110, 'shift_plus8_rejected': 975, 'shift_plus8_tested': 975}
+STAGE CHECK PASS: action-dispatch windows=181 raw_equal_windows=10 bytes=180126 raw_equal_bytes=175013 relocation_bytes=5488
 test_committed_artifacts_match_fresh_blind_derivation (tests.test_action_dispatch_i3924_peer_relocations_115.ActionDispatchPeerRelocationsTests.test_committed_artifacts_match_fresh_blind_derivation) ... ok
 test_negative_controls_shift_bitflip_and_reversibility (tests.test_action_dispatch_i3924_peer_relocations_115.ActionDispatchPeerRelocationsTests.test_negative_controls_shift_bitflip_and_reversibility) ... ok
 test_staged_byte_progress_load_coverage_passes (tests.test_action_dispatch_i3924_peer_relocations_115.ActionDispatchPeerRelocationsTests.test_staged_byte_progress_load_coverage_passes) ... ok
 
 ----------------------------------------------------------------------
-Ran 3 tests in 24.437s
+Ran 3 tests in 36.441s
 
 OK

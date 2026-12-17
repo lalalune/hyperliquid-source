@@ -1058,7 +1058,7 @@ fn seek_exchange_preserves_dispatch_position_and_scalar_eof() {
             Ok(MapExchange { remaining: 0 }),
             b"!",
         ),
-        (b"\x81\xc0", Ok(DeferredKey { pairs: 1 }), &[0xc0]),
+        (b"\x81\xca", Ok(DeferredKey { pairs: 1 }), &[0xca]),
         (b"\x81\xc1!", Err(DecoderError::Rmp([0xc102, 0, 0, 0])), b"!"),
         (b"\x81\x00!", Ok(MapExchange { remaining: 0 }), b"!"),
         (
@@ -1159,5 +1159,70 @@ fn container_keys_fail_before_children_and_keep_the_depth_charge() {
                 })
                 .unwrap();
         }
+    }
+}
+
+#[test]
+fn signed_keys_reject_zero_and_preserve_negative_values() {
+    for (key, value) in [
+        (&[0xd0, 0][..], 0),
+        (&[0xe0][..], -32),
+        (&[0xd1, 0xff, 0x7f][..], -129),
+        (&[0xd3, 128, 0, 0, 0, 0, 0, 0, 0][..], i64::MIN),
+    ] {
+        let bytes = [&[0x81][..], key, &[0xc1]].concat();
+        CheckpointFormat::Rmp
+            .decode_loaded(Ok::<_, ()>(bytes), |mut input| {
+                let err = input.seek_exchange(|message| {
+                    assert_eq!(
+                        message,
+                        format!("invalid type: integer `{value}`, expected field identifier")
+                    );
+                    42
+                });
+                assert!(matches!(err, Err(DecoderError::Rmp([6, _, 42, _]))));
+                assert!(matches!(
+                    input,
+                    DecoderInput::Rmp {
+                        span_10: [0xc1],
+                        word_22: 31,
+                        ..
+                    }
+                ));
+                Ok(())
+            })
+            .unwrap();
+    }
+}
+
+#[test]
+fn unit_and_boolean_keys_stop_before_the_value() {
+    for (marker, kind) in [
+        (0xc0, "unit value"),
+        (0xc2, "boolean `false`"),
+        (0xc3, "boolean `true`"),
+    ] {
+        let bytes = vec![0x82, 1, 0xc0, marker, 0xc1];
+        CheckpointFormat::Rmp
+            .decode_loaded(Ok::<_, ()>(bytes), |mut input| {
+                let err = input.seek_exchange(|message| {
+                    assert_eq!(
+                        message,
+                        format!("invalid type: {kind}, expected field identifier")
+                    );
+                    27
+                });
+                assert!(matches!(err, Err(DecoderError::Rmp([6, _, 27, _]))));
+                assert!(matches!(
+                    input,
+                    DecoderInput::Rmp {
+                        span_10: [0xc1],
+                        word_22: 31,
+                        ..
+                    }
+                ));
+                Ok(())
+            })
+            .unwrap();
     }
 }

@@ -1,0 +1,1335 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "stats": {
+    "windows": 29,
+    "bytes": 7540,
+    "gain": 622,
+    "fields": 166
+  },
+  "records": [
+    {
+      "id": "node115-fp-w8-consensus-4e05490",
+      "start": 81810576,
+      "end": 81810768,
+      "writer": "opt_bq",
+      "mode": "size",
+      "fields": [
+        {
+          "offset": 78,
+          "role": "signed",
+          "destination": 92443328
+        },
+        {
+          "offset": 112,
+          "role": "qc",
+          "destination": 93743312
+        },
+        {
+          "offset": 182,
+          "role": "add",
+          "destination": 105582320
+        },
+        {
+          "offset": 188,
+          "role": "overflow",
+          "destination": 105772320
+        }
+      ],
+      "source": {
+        "path": "research/work-items/RE-008-alt-consensus-encode/linked.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "b71c8a7a8b3e85834b6b562c3f9bd2fcb25c7dfda52c56edb87327c69e1eeb71"
+      },
+      "prior_sha256": "974d7edf22d046bba54825dcb684346417e0f0b849e0346654185c6c60fe16f7",
+      "gain": 14
+    },
+    {
+      "id": "node115-fp-w8-consensus-4e05550",
+      "start": 81810768,
+      "end": 81810895,
+      "writer": "opt_qc",
+      "mode": "size",
+      "fields": [
+        {
+          "offset": 63,
+          "role": "qc",
+          "destination": 93743312
+        },
+        {
+          "offset": 117,
+          "role": "add",
+          "destination": 105582320
+        },
+        {
+          "offset": 123,
+          "role": "overflow",
+          "destination": 105772320
+        }
+      ],
+      "source": {
+        "path": "research/work-items/RE-008-alt-consensus-encode/linked.bin",
+        "encoding": "binary",
+        "offset": 192,
+        "body_sha256": "70d110995ca225e398f62047a053863ace6ab98aa99f59a97cec012dff8673b2"
+      },
+      "prior_sha256": "a1603f85aa3c74f9e9bf7a53de76e4bbaefa1a4b71e6e2a3e7337e937710c3fa",
+      "gain": 11
+    },
+    {
+      "id": "node115-fp-w8-consensus-4e055d0",
+      "start": 81810896,
+      "end": 81811187,
+      "writer": "opt_bq",
+      "mode": "vec",
+      "fields": [
+        {
+          "offset": 101,
+          "role": "signed",
+          "destination": 92443152
+        },
+        {
+          "offset": 135,
+          "role": "qc",
+          "destination": 93743664
+        },
+        {
+          "offset": 226,
+          "role": "reserve",
+          "destination": 93731344
+        },
+        {
+          "offset": 272,
+          "role": "reserve",
+          "destination": 93731344
+        }
+      ],
+      "source": {
+        "path": "research/work-items/RE-008-alt-consensus-encode/linked.bin",
+        "encoding": "binary",
+        "offset": 319,
+        "body_sha256": "97f52c723693316d6301b4ba0df078b650cfdccabea0f23660d550ddbf3c330f"
+      },
+      "prior_sha256": "e1eacda4b63139dde8890466d6ac00043f34704431e0652b9db20f55ac7b798c",
+      "gain": 12
+    },
+    {
+      "id": "node115-fp-w8-consensus-4e05700",
+      "start": 81811200,
+      "end": 81811420,
+      "writer": "opt_qc",
+      "mode": "vec",
+      "fields": [
+        {
+          "offset": 83,
+          "role": "qc",
+          "destination": 93743664
+        },
+        {
+          "offset": 155,
+          "role": "reserve",
+          "destination": 93731344
+        },
+        {
+          "offset": 201,
+          "role": "reserve",
+          "destination": 93731344
+        }
+      ],
+      "source": {
+        "path": "research/work-items/RE-008-alt-consensus-encode/linked.bin",
+        "encoding": "binary",
+        "offset": 610,
+        "body_sha256": "44589f1266b7e9db9172f92eb233f0cfac6d456256aa8674f49a0d424d89720f"
+      },
+      "prior_sha256": "bc273e6e8fc3e6bfb130ea671275842d71149284e451190af9240b33c192d217",
+      "gain": 9
+    },
+    {
+      "id": "node115-fp-w8-consensus-4e057e0",
+      "start": 81811424,
+      "end": 81811767,
+      "writer": "opt_hmt",
+      "mode": "vec",
+      "fields": [
+        {
+          "offset": 127,
+          "role": "map_tree",
+          "destination": 85981072
+        },
+        {
+          "offset": 153,
+          "role": "map_queue",
+          "destination": 92433856
+        },
+        {
+          "offset": 181,
+          "role": "set",
+          "destination": 88265408
+        },
+        {
+          "offset": 277,
+          "role": "reserve",
+          "destination": 93731344
+        },
+        {
+          "offset": 323,
+          "role": "reserve",
+          "destination": 93731344
+        }
+      ],
+      "source": {
+        "path": "research/work-items/RE-008-alt-consensus-encode/linked.bin",
+        "encoding": "binary",
+        "offset": 830,
+        "body_sha256": "f14c7ecf1b3ff258b31ab98b5cf63712cf4a0cfc1c9c60403452a6df8fde974d"
+      },
+      "prior_sha256": "ec5414745ba5c257e47b231f6cb3c30daba053ad541a444ee8b99904a3f30863",
+      "gain": 15
+    },
+    {
+      "id": "node115-fp-w8-consensus-4e05940",
+      "start": 81811776,
+      "end": 81811907,
+      "writer": "opt_qc",
+      "mode": "refsize",
+      "fields": [
+        {
+          "offset": 67,
+          "role": "qc",
+          "destination": 93742960
+        },
+        {
+          "offset": 121,
+          "role": "add",
+          "destination": 105582320
+        },
+        {
+          "offset": 127,
+          "role": "overflow",
+          "destination": 105772320
+        }
+      ],
+      "source": {
+        "path": "research/work-items/RE-008-alt-consensus-encode/linked.bin",
+        "encoding": "binary",
+        "offset": 1173,
+        "body_sha256": "199a5124c2644f605d6015f1edd6fc7d0870190dd9df076133633aea86582304"
+      },
+      "prior_sha256": "fd702e11fa810dc4e076fe7fb41616876be575f3cdcb67e7af4614e6797cdc24",
+      "gain": 11
+    },
+    {
+      "id": "node115-fp-w8-consensus-4e059d0",
+      "start": 81811920,
+      "end": 81812162,
+      "writer": "opt_hmt",
+      "mode": "size",
+      "fields": [
+        {
+          "offset": 107,
+          "role": "map_tree",
+          "destination": 85983632
+        },
+        {
+          "offset": 133,
+          "role": "map_queue",
+          "destination": 92433184
+        },
+        {
+          "offset": 161,
+          "role": "set",
+          "destination": 88266848
+        },
+        {
+          "offset": 232,
+          "role": "add",
+          "destination": 105582320
+        },
+        {
+          "offset": 238,
+          "role": "overflow",
+          "destination": 105772320
+        }
+      ],
+      "source": {
+        "path": "research/work-items/RE-008-alt-consensus-encode/linked.bin",
+        "encoding": "binary",
+        "offset": 1304,
+        "body_sha256": "b72d7076d2ccb9866586b453a57f744699cff0d966282a92f448fc3195612281"
+      },
+      "prior_sha256": "688e9e0deaaef09ba256b50fc1485074b9238842d472c9f58a7919a0c3170e79",
+      "gain": 17
+    },
+    {
+      "id": "node115-fp-w8-consensus-4e05ad0",
+      "start": 81812176,
+      "end": 81812493,
+      "writer": "opt_hs",
+      "mode": "vec",
+      "fields": [
+        {
+          "offset": 97,
+          "role": "inner",
+          "destination": 94166848
+        },
+        {
+          "offset": 133,
+          "role": "map_tree",
+          "destination": 85981072
+        },
+        {
+          "offset": 160,
+          "role": "ring",
+          "destination": 92438128
+        },
+        {
+          "offset": 252,
+          "role": "reserve",
+          "destination": 93731344
+        },
+        {
+          "offset": 298,
+          "role": "reserve",
+          "destination": 93731344
+        }
+      ],
+      "source": {
+        "path": "research/work-items/RE-008-alt-consensus-encode/linked.bin",
+        "encoding": "binary",
+        "offset": 1546,
+        "body_sha256": "e2e21c24a25ba2d73c800cbf7f923f894ca30505eac02bfd9ce94a877b6cad8a"
+      },
+      "prior_sha256": "ecaa0c7a02bd889d5dcdb715aef6932063bc79eb282bed198ad5fc5fd0414de8",
+      "gain": 15
+    },
+    {
+      "id": "node115-fp-w8-consensus-5966770",
+      "start": 93742960,
+      "end": 93743299,
+      "writer": "qc",
+      "mode": "refsize",
+      "fields": [
+        {
+          "offset": 35,
+          "role": "compact",
+          "destination": 92416080
+        },
+        {
+          "offset": 64,
+          "role": "compact",
+          "destination": 92416080
+        },
+        {
+          "offset": 93,
+          "role": "compact",
+          "destination": 92416080
+        },
+        {
+          "offset": 122,
+          "role": "compact",
+          "destination": 92416080
+        },
+        {
+          "offset": 147,
+          "role": "compact",
+          "destination": 92416080
+        },
+        {
+          "offset": 172,
+          "role": "hash",
+          "destination": 92415072
+        },
+        {
+          "offset": 207,
+          "role": "qc_tree",
+          "destination": 85980176
+        },
+        {
+          "offset": 302,
+          "role": "qc_queue",
+          "destination": 92435456
+        }
+      ],
+      "source": {
+        "path": "research/work-items/RE-008-alt-consensus-encode/linked.bin",
+        "encoding": "binary",
+        "offset": 1863,
+        "body_sha256": "9ab94492d1ca4a2349fea98b431c7a1405247670195c2092b6a894d8929aedbc"
+      },
+      "prior_sha256": "74faf8c825a61f4057ecdae0a7c16eaf18854b8d2ed1933bf29de5168762bfad",
+      "gain": 32
+    },
+    {
+      "id": "node115-fp-w8-consensus-59668d0",
+      "start": 93743312,
+      "end": 93743651,
+      "writer": "qc",
+      "mode": "size",
+      "fields": [
+        {
+          "offset": 35,
+          "role": "compact",
+          "destination": 92416912
+        },
+        {
+          "offset": 64,
+          "role": "compact",
+          "destination": 92416912
+        },
+        {
+          "offset": 93,
+          "role": "compact",
+          "destination": 92416912
+        },
+        {
+          "offset": 122,
+          "role": "compact",
+          "destination": 92416912
+        },
+        {
+          "offset": 147,
+          "role": "compact",
+          "destination": 92416912
+        },
+        {
+          "offset": 172,
+          "role": "hash",
+          "destination": 92414832
+        },
+        {
+          "offset": 207,
+          "role": "qc_tree",
+          "destination": 85987664
+        },
+        {
+          "offset": 302,
+          "role": "qc_queue",
+          "destination": 92435888
+        }
+      ],
+      "source": {
+        "path": "research/work-items/RE-008-alt-consensus-encode/linked.bin",
+        "encoding": "binary",
+        "offset": 2202,
+        "body_sha256": "32f5a31aa2330b5288ae5769a5008523217420b0fbcbb940a5f7b58d3c733a35"
+      },
+      "prior_sha256": "6c8e59febf7fee1c8ab610b8cdc21a195ea3a58e5f053206f4ab004e914a2bd8",
+      "gain": 32
+    },
+    {
+      "id": "node115-fp-w8-consensus-5966a30",
+      "start": 93743664,
+      "end": 93744003,
+      "writer": "qc",
+      "mode": "vec",
+      "fields": [
+        {
+          "offset": 35,
+          "role": "compact",
+          "destination": 92416272
+        },
+        {
+          "offset": 64,
+          "role": "compact",
+          "destination": 92416272
+        },
+        {
+          "offset": 93,
+          "role": "compact",
+          "destination": 92416272
+        },
+        {
+          "offset": 122,
+          "role": "compact",
+          "destination": 92416272
+        },
+        {
+          "offset": 147,
+          "role": "compact",
+          "destination": 92416272
+        },
+        {
+          "offset": 172,
+          "role": "hash",
+          "destination": 92414560
+        },
+        {
+          "offset": 207,
+          "role": "qc_tree",
+          "destination": 85981856
+        },
+        {
+          "offset": 302,
+          "role": "qc_queue",
+          "destination": 92431824
+        }
+      ],
+      "source": {
+        "path": "research/work-items/RE-008-alt-consensus-encode/linked.bin",
+        "encoding": "binary",
+        "offset": 2541,
+        "body_sha256": "931b260795897ca872ab600dd65520dfbfa9bfb1ffd9eb4c1b5169000c1bb75d"
+      },
+      "prior_sha256": "6c8e59febf7fee1c8ab610b8cdc21a195ea3a58e5f053206f4ab004e914a2bd8",
+      "gain": 32
+    },
+    {
+      "id": "node115-fp-w8-consensus-5966b90",
+      "start": 93744016,
+      "end": 93744321,
+      "writer": "bh",
+      "mode": "vec",
+      "fields": [
+        {
+          "offset": 28,
+          "role": "address",
+          "destination": 92414432
+        },
+        {
+          "offset": 61,
+          "role": "compact",
+          "destination": 92416272
+        },
+        {
+          "offset": 90,
+          "role": "compact",
+          "destination": 92416272
+        },
+        {
+          "offset": 115,
+          "role": "compact",
+          "destination": 92416272
+        },
+        {
+          "offset": 140,
+          "role": "compact",
+          "destination": 92416272
+        },
+        {
+          "offset": 165,
+          "role": "compact",
+          "destination": 92416272
+        },
+        {
+          "offset": 189,
+          "role": "hash",
+          "destination": 92414560
+        }
+      ],
+      "source": {
+        "path": "research/work-items/RE-008-alt-consensus-encode/linked.bin",
+        "encoding": "binary",
+        "offset": 2880,
+        "body_sha256": "e677af3bf2918df3af763abbef8303417acc511081ca921cf54eff4485eb02ed"
+      },
+      "prior_sha256": "427b9cd29afbe0d1f2761e33469f3c45913381dfc7860bb9ef2e91ac19660f48",
+      "gain": 28
+    },
+    {
+      "id": "node115-fp-w8-consensus-5966cd0",
+      "start": 93744336,
+      "end": 93744637,
+      "writer": "bh",
+      "mode": "size",
+      "fields": [
+        {
+          "offset": 24,
+          "role": "address",
+          "destination": 92414880
+        },
+        {
+          "offset": 57,
+          "role": "compact",
+          "destination": 92416912
+        },
+        {
+          "offset": 86,
+          "role": "compact",
+          "destination": 92416912
+        },
+        {
+          "offset": 111,
+          "role": "compact",
+          "destination": 92416912
+        },
+        {
+          "offset": 136,
+          "role": "compact",
+          "destination": 92416912
+        },
+        {
+          "offset": 161,
+          "role": "compact",
+          "destination": 92416912
+        },
+        {
+          "offset": 185,
+          "role": "hash",
+          "destination": 92414832
+        }
+      ],
+      "source": {
+        "path": "research/work-items/RE-008-alt-consensus-encode/linked.bin",
+        "encoding": "binary",
+        "offset": 3185,
+        "body_sha256": "6204a49903717f3d762bd8ce8be700d0044d3be2d1707daaf8e2c59910dcba76"
+      },
+      "prior_sha256": "fa67a41a2064d8e4eed45249ee94910c66e4e380d4ceaf9edb4bed6109c2d439",
+      "gain": 28
+    },
+    {
+      "id": "node115-fp-w8-consensus-5966e40",
+      "start": 93744704,
+      "end": 93745236,
+      "writer": "blk",
+      "mode": "refsize",
+      "fields": [
+        {
+          "offset": 58,
+          "role": "compact",
+          "destination": 92416080
+        },
+        {
+          "offset": 106,
+          "role": "hash",
+          "destination": 92415072
+        },
+        {
+          "offset": 148,
+          "role": "timestamp",
+          "destination": 82619024
+        },
+        {
+          "offset": 185,
+          "role": "zero",
+          "destination": 4562540
+        },
+        {
+          "offset": 196,
+          "role": "word",
+          "destination": 92414304
+        },
+        {
+          "offset": 228,
+          "role": "qc",
+          "destination": 93742960
+        },
+        {
+          "offset": 335,
+          "role": "one",
+          "destination": 4563036
+        },
+        {
+          "offset": 346,
+          "role": "word",
+          "destination": 92414304
+        },
+        {
+          "offset": 375,
+          "role": "compact",
+          "destination": 92416080
+        },
+        {
+          "offset": 400,
+          "role": "qc",
+          "destination": 93742960
+        },
+        {
+          "offset": 428,
+          "role": "timed",
+          "destination": 81684032
+        },
+        {
+          "offset": 459,
+          "role": "optional",
+          "destination": 81811776
+        },
+        {
+          "offset": 522,
+          "role": "add",
+          "destination": 105582320
+        },
+        {
+          "offset": 528,
+          "role": "overflow",
+          "destination": 105772320
+        }
+      ],
+      "source": {
+        "path": "research/work-items/RE-008-alt-consensus-encode/linked.bin",
+        "encoding": "binary",
+        "offset": 3486,
+        "body_sha256": "04eecc4a74e65cb627df996f7e1a17faa7b37fc1cbe51f10f5d5445ae1b70ac3"
+      },
+      "prior_sha256": "bd6ae69ee2bfc5f009b15e160a8351977607a2217e87c00f6980a5327ee5ecc8",
+      "gain": 54
+    },
+    {
+      "id": "node115-fp-w8-consensus-5967060",
+      "start": 93745248,
+      "end": 93745806,
+      "writer": "blk",
+      "mode": "vec",
+      "fields": [
+        {
+          "offset": 34,
+          "role": "address",
+          "destination": 92414432
+        },
+        {
+          "offset": 67,
+          "role": "compact",
+          "destination": 92416272
+        },
+        {
+          "offset": 122,
+          "role": "hash",
+          "destination": 92414560
+        },
+        {
+          "offset": 164,
+          "role": "timestamp",
+          "destination": 82619296
+        },
+        {
+          "offset": 201,
+          "role": "zero",
+          "destination": 4562540
+        },
+        {
+          "offset": 212,
+          "role": "word",
+          "destination": 92413744
+        },
+        {
+          "offset": 244,
+          "role": "qc",
+          "destination": 93743664
+        },
+        {
+          "offset": 374,
+          "role": "one",
+          "destination": 4563036
+        },
+        {
+          "offset": 385,
+          "role": "word",
+          "destination": 92413744
+        },
+        {
+          "offset": 414,
+          "role": "compact",
+          "destination": 92416272
+        },
+        {
+          "offset": 439,
+          "role": "qc",
+          "destination": 93743664
+        },
+        {
+          "offset": 467,
+          "role": "timed",
+          "destination": 81684128
+        },
+        {
+          "offset": 498,
+          "role": "optional",
+          "destination": 81811200
+        }
+      ],
+      "source": {
+        "path": "research/work-items/RE-008-alt-consensus-encode/linked.bin",
+        "encoding": "binary",
+        "offset": 4018,
+        "body_sha256": "282efc31007652c7cb683db808a7f887da16531512a63737c0e8a48c4880d8e4"
+      },
+      "prior_sha256": "d4d6a35b35bd28b86365887cb3dbe16fe2829bf2f24e73aa3e20ce88c11fa1b5",
+      "gain": 52
+    },
+    {
+      "id": "node115-fp-w8-consensus-5967290",
+      "start": 93745808,
+      "end": 93746350,
+      "writer": "blk",
+      "mode": "size",
+      "fields": [
+        {
+          "offset": 27,
+          "role": "address",
+          "destination": 92414880
+        },
+        {
+          "offset": 60,
+          "role": "compact",
+          "destination": 92416912
+        },
+        {
+          "offset": 106,
+          "role": "hash",
+          "destination": 92414832
+        },
+        {
+          "offset": 148,
+          "role": "timestamp",
+          "destination": 82619568
+        },
+        {
+          "offset": 185,
+          "role": "zero",
+          "destination": 4562540
+        },
+        {
+          "offset": 196,
+          "role": "word",
+          "destination": 92414176
+        },
+        {
+          "offset": 228,
+          "role": "qc",
+          "destination": 93743312
+        },
+        {
+          "offset": 358,
+          "role": "one",
+          "destination": 4563036
+        },
+        {
+          "offset": 369,
+          "role": "word",
+          "destination": 92414176
+        },
+        {
+          "offset": 398,
+          "role": "compact",
+          "destination": 92416912
+        },
+        {
+          "offset": 423,
+          "role": "qc",
+          "destination": 93743312
+        },
+        {
+          "offset": 451,
+          "role": "timed",
+          "destination": 81684080
+        },
+        {
+          "offset": 482,
+          "role": "optional",
+          "destination": 81810768
+        }
+      ],
+      "source": {
+        "path": "research/work-items/RE-008-alt-consensus-encode/linked.bin",
+        "encoding": "binary",
+        "offset": 4576,
+        "body_sha256": "109403eaf0cb7e2be9318787be4ae47878c49f0609dcb7204a648f35351ee715"
+      },
+      "prior_sha256": "311e3c2fe7eb4dea91bd44adbafcf7dc6f93aa0b0d015ad4a9a2d456036a7bb3",
+      "gain": 52
+    },
+    {
+      "id": "node115-fp-w8-consensus-59676c0",
+      "start": 93746880,
+      "end": 93747130,
+      "writer": "tcv",
+      "mode": "vec",
+      "fields": [
+        {
+          "offset": 31,
+          "role": "address",
+          "destination": 92414432
+        },
+        {
+          "offset": 60,
+          "role": "compact",
+          "destination": 92416272
+        },
+        {
+          "offset": 85,
+          "role": "compact",
+          "destination": 92416272
+        },
+        {
+          "offset": 110,
+          "role": "compact",
+          "destination": 92416272
+        },
+        {
+          "offset": 134,
+          "role": "qc",
+          "destination": 93743664
+        }
+      ],
+      "source": {
+        "path": "research/work-items/RE-008-alt-consensus-encode/linked.bin",
+        "encoding": "binary",
+        "offset": 5118,
+        "body_sha256": "77cf7d3d511563965bec527d88133bfbb28d4e8ad8de39fc4c76b46b5d863df7"
+      },
+      "prior_sha256": "d47ec80fbf9d63ddd30bc824dba519c31877dad7ccf31b6564a3eb17922687e9",
+      "gain": 20
+    },
+    {
+      "id": "node115-fp-w8-consensus-59677c0",
+      "start": 93747136,
+      "end": 93747379,
+      "writer": "tcv",
+      "mode": "size",
+      "fields": [
+        {
+          "offset": 24,
+          "role": "address",
+          "destination": 92414880
+        },
+        {
+          "offset": 53,
+          "role": "compact",
+          "destination": 92416912
+        },
+        {
+          "offset": 78,
+          "role": "compact",
+          "destination": 92416912
+        },
+        {
+          "offset": 103,
+          "role": "compact",
+          "destination": 92416912
+        },
+        {
+          "offset": 127,
+          "role": "qc",
+          "destination": 93743312
+        }
+      ],
+      "source": {
+        "path": "research/work-items/RE-008-alt-consensus-encode/linked.bin",
+        "encoding": "binary",
+        "offset": 5368,
+        "body_sha256": "19b0768d8b618620744dc687fa0abc33537efc85cb89bd87b7faffa16f8f5da9"
+      },
+      "prior_sha256": "f15e90dc5be7750a204d57df439d35e492196856f2db629707141ee5a65c6345",
+      "gain": 20
+    },
+    {
+      "id": "node115-fp-w8-consensus-5967d90",
+      "start": 93748624,
+      "end": 93748853,
+      "writer": "to",
+      "mode": "vec",
+      "fields": [
+        {
+          "offset": 26,
+          "role": "address",
+          "destination": 92414432
+        },
+        {
+          "offset": 54,
+          "role": "compact",
+          "destination": 92416272
+        },
+        {
+          "offset": 79,
+          "role": "compact",
+          "destination": 92416272
+        },
+        {
+          "offset": 104,
+          "role": "compact",
+          "destination": 92416272
+        },
+        {
+          "offset": 129,
+          "role": "compact",
+          "destination": 92416272
+        }
+      ],
+      "source": {
+        "path": "research/work-items/RE-008-alt-consensus-encode/linked.bin",
+        "encoding": "binary",
+        "offset": 5611,
+        "body_sha256": "4394999c6b5cf5fba3ea6b6f90888e80d201e48fb3a336cec30c2aedbfbfcf27"
+      },
+      "prior_sha256": "f06f52fb9d90dcba717837058476f165e6e801accc8ac84108d9a662cc8ccb58",
+      "gain": 20
+    },
+    {
+      "id": "node115-fp-w8-consensus-5967e80",
+      "start": 93748864,
+      "end": 93749089,
+      "writer": "to",
+      "mode": "size",
+      "fields": [
+        {
+          "offset": 22,
+          "role": "address",
+          "destination": 92414880
+        },
+        {
+          "offset": 50,
+          "role": "compact",
+          "destination": 92416912
+        },
+        {
+          "offset": 75,
+          "role": "compact",
+          "destination": 92416912
+        },
+        {
+          "offset": 100,
+          "role": "compact",
+          "destination": 92416912
+        },
+        {
+          "offset": 125,
+          "role": "compact",
+          "destination": 92416912
+        }
+      ],
+      "source": {
+        "path": "research/work-items/RE-008-alt-consensus-encode/linked.bin",
+        "encoding": "binary",
+        "offset": 5840,
+        "body_sha256": "b409fb1f14290787e983a41e80c7ea479700032a6ee3d9ff57af29d2c561a8f0"
+      },
+      "prior_sha256": "2097402beb8854a93b356e61ce6e833067a3096735aca3a47f9137d4ae6f00c2",
+      "gain": 20
+    },
+    {
+      "id": "node115-fp-w8-consensus-5967f70",
+      "start": 93749104,
+      "end": 93749406,
+      "writer": "sig",
+      "mode": "size",
+      "fields": [
+        {
+          "offset": 32,
+          "role": "compact",
+          "destination": 92416912
+        },
+        {
+          "offset": 61,
+          "role": "compact",
+          "destination": 92416912
+        },
+        {
+          "offset": 90,
+          "role": "compact",
+          "destination": 92416912
+        },
+        {
+          "offset": 119,
+          "role": "compact",
+          "destination": 92416912
+        },
+        {
+          "offset": 144,
+          "role": "compact",
+          "destination": 92416912
+        },
+        {
+          "offset": 169,
+          "role": "compact",
+          "destination": 92416912
+        },
+        {
+          "offset": 194,
+          "role": "compact",
+          "destination": 92416912
+        },
+        {
+          "offset": 219,
+          "role": "compact",
+          "destination": 92416912
+        },
+        {
+          "offset": 292,
+          "role": "add",
+          "destination": 105582320
+        },
+        {
+          "offset": 298,
+          "role": "overflow",
+          "destination": 105772320
+        }
+      ],
+      "source": {
+        "path": "research/work-items/RE-008-alt-consensus-encode/linked.bin",
+        "encoding": "binary",
+        "offset": 6065,
+        "body_sha256": "c7c2d50c5570e46b310e35f4471cef51783083c429f7f2f8786b4616c4f6f35e"
+      },
+      "prior_sha256": "32a0b8e4088041691eb478e45cc78497b8215b16567140acc734e4fe2e6ef88e",
+      "gain": 38
+    },
+    {
+      "id": "node115-fp-w8-consensus-59680a0",
+      "start": 93749408,
+      "end": 93749707,
+      "writer": "sig",
+      "mode": "refsize",
+      "fields": [
+        {
+          "offset": 29,
+          "role": "compact",
+          "destination": 92416080
+        },
+        {
+          "offset": 58,
+          "role": "compact",
+          "destination": 92416080
+        },
+        {
+          "offset": 87,
+          "role": "compact",
+          "destination": 92416080
+        },
+        {
+          "offset": 116,
+          "role": "compact",
+          "destination": 92416080
+        },
+        {
+          "offset": 141,
+          "role": "compact",
+          "destination": 92416080
+        },
+        {
+          "offset": 166,
+          "role": "compact",
+          "destination": 92416080
+        },
+        {
+          "offset": 191,
+          "role": "compact",
+          "destination": 92416080
+        },
+        {
+          "offset": 216,
+          "role": "compact",
+          "destination": 92416080
+        },
+        {
+          "offset": 289,
+          "role": "add",
+          "destination": 105582320
+        },
+        {
+          "offset": 295,
+          "role": "overflow",
+          "destination": 105772320
+        }
+      ],
+      "source": {
+        "path": "research/work-items/RE-008-alt-consensus-encode/linked.bin",
+        "encoding": "binary",
+        "offset": 6367,
+        "body_sha256": "004854a492518ab48e6f2e5ad94addef11ff2b195992aeb592e0325aa2962ecf"
+      },
+      "prior_sha256": "9d99afa0ca2ec25c93607ae74d249747a601859b8a93d2903fb8f517f3191ee1",
+      "gain": 38
+    },
+    {
+      "id": "node115-fp-w8-consensus-59cdf40",
+      "start": 94166848,
+      "end": 94167098,
+      "writer": "hinner",
+      "mode": "vec",
+      "fields": [
+        {
+          "offset": 26,
+          "role": "opt_map",
+          "destination": 81811424
+        },
+        {
+          "offset": 85,
+          "role": "set",
+          "destination": 88265408
+        },
+        {
+          "offset": 206,
+          "role": "reserve",
+          "destination": 93731344
+        },
+        {
+          "offset": 240,
+          "role": "reserve",
+          "destination": 93731344
+        }
+      ],
+      "source": {
+        "path": "research/work-items/RE-008-alt-consensus-encode/linked.bin",
+        "encoding": "binary",
+        "offset": 6666,
+        "body_sha256": "6c6a73702a8ccc3b15af08fd0aef88592eda71a9d7bdeed381537687c99c9577"
+      },
+      "prior_sha256": "659b5972d6cfc875d9503e1cad80dbea5117697b96fc24275e2e609b5b67c070",
+      "gain": 16
+    },
+    {
+      "id": "node115-fp-w9-consensus-4de6640",
+      "start": 81684032,
+      "end": 81684073,
+      "writer": "l1map",
+      "mode": "refsize",
+      "fields": [
+        {
+          "offset": 19,
+          "role": "timed_tree",
+          "destination": 85986912
+        },
+        {
+          "offset": 32,
+          "role": "timed_queue",
+          "destination": 92437648
+        }
+      ],
+      "source": {
+        "path": "research/work-items/RE-008-alt-consensus-encode/linked.bin",
+        "encoding": "binary",
+        "offset": 6916,
+        "body_sha256": "3d2b77589631ff847c8159424e93fe927c36d7b97a3b08cd952982a51d19c73d"
+      },
+      "prior_sha256": "8617668ff8f2e3f61b5710e439744356a21c306b1744196148486e5df7c6dce2",
+      "gain": 6
+    },
+    {
+      "id": "node115-fp-w9-consensus-4de6670",
+      "start": 81684080,
+      "end": 81684121,
+      "writer": "l1map",
+      "mode": "size",
+      "fields": [
+        {
+          "offset": 19,
+          "role": "timed_tree",
+          "destination": 85985296
+        },
+        {
+          "offset": 32,
+          "role": "timed_queue",
+          "destination": 92432288
+        }
+      ],
+      "source": {
+        "path": "research/work-items/RE-008-alt-consensus-encode/linked.bin",
+        "encoding": "binary",
+        "offset": 6957,
+        "body_sha256": "10820def2fb7dde94cdae9ee005a86f32cad16ed6d2edda8df2bf50a7a89dea2"
+      },
+      "prior_sha256": "8617668ff8f2e3f61b5710e439744356a21c306b1744196148486e5df7c6dce2",
+      "gain": 6
+    },
+    {
+      "id": "node115-fp-w9-consensus-4de66a0",
+      "start": 81684128,
+      "end": 81684169,
+      "writer": "l1map",
+      "mode": "vec",
+      "fields": [
+        {
+          "offset": 19,
+          "role": "timed_tree",
+          "destination": 85982688
+        },
+        {
+          "offset": 32,
+          "role": "timed_queue",
+          "destination": 92431296
+        }
+      ],
+      "source": {
+        "path": "research/work-items/RE-008-alt-consensus-encode/linked.bin",
+        "encoding": "binary",
+        "offset": 6998,
+        "body_sha256": "d5571c24234a030f0cdb0d9015caeb0d8fe41893261c14885839c5d24023401d"
+      },
+      "prior_sha256": "8617668ff8f2e3f61b5710e439744356a21c306b1744196148486e5df7c6dce2",
+      "gain": 6
+    },
+    {
+      "id": "node115-fp-w9-consensus-5829040",
+      "start": 92442688,
+      "end": 92442855,
+      "writer": "signed_block",
+      "mode": "refsize",
+      "fields": [
+        {
+          "offset": 86,
+          "role": "signature",
+          "destination": 93749408
+        },
+        {
+          "offset": 107,
+          "role": "block",
+          "destination": 93744704
+        }
+      ],
+      "source": {
+        "path": "research/work-items/RE-008-alt-consensus-encode/linked.bin",
+        "encoding": "binary",
+        "offset": 7039,
+        "body_sha256": "c0c201674f4284f0f419a1616bc7f69b0ec4755fbe423830b30f0d05dde6ccf0"
+      },
+      "prior_sha256": "1b1d64f6dbea02f6c241e062f5a7e8ac7a7c9bbdfc4f75fd7e3bd93a14fbd2d4",
+      "gain": 6
+    },
+    {
+      "id": "node115-fp-w9-consensus-5829210",
+      "start": 92443152,
+      "end": 92443319,
+      "writer": "signed_block",
+      "mode": "vec",
+      "fields": [
+        {
+          "offset": 86,
+          "role": "signature",
+          "destination": 93749712
+        },
+        {
+          "offset": 107,
+          "role": "block",
+          "destination": 93745248
+        }
+      ],
+      "source": {
+        "path": "research/work-items/RE-008-alt-consensus-encode/linked.bin",
+        "encoding": "binary",
+        "offset": 7206,
+        "body_sha256": "02371e988225c1e7fc2720d68743bfcb22265c5e61fde7f1194aee882faa4eea"
+      },
+      "prior_sha256": "1b1d64f6dbea02f6c241e062f5a7e8ac7a7c9bbdfc4f75fd7e3bd93a14fbd2d4",
+      "gain": 6
+    },
+    {
+      "id": "node115-fp-w9-consensus-58292c0",
+      "start": 92443328,
+      "end": 92443495,
+      "writer": "signed_block",
+      "mode": "size",
+      "fields": [
+        {
+          "offset": 86,
+          "role": "signature",
+          "destination": 93749104
+        },
+        {
+          "offset": 107,
+          "role": "block",
+          "destination": 93745808
+        }
+      ],
+      "source": {
+        "path": "research/work-items/RE-008-alt-consensus-encode/linked.bin",
+        "encoding": "binary",
+        "offset": 7373,
+        "body_sha256": "f055f67b5c368985699e5cfbbac2836a146572b1e1aca330ee3fb2a92c824a08"
+      },
+      "prior_sha256": "1b1d64f6dbea02f6c241e062f5a7e8ac7a7c9bbdfc4f75fd7e3bd93a14fbd2d4",
+      "gain": 6
+    }
+  ]
+}

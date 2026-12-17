@@ -51,3 +51,11 @@ The verifier now recognizes only that pinned experiment on #115 and
 requires the exact owned interval and identical ELF and linked body hashes.
 All 175 are independently covered by the unmasked Wave 12 comparison.
 The RE-006 masked results remain unchanged and add no ranges to this census.
+
+## Registry replay after 7df1729940
+
+RE-002 integration on 83b6521d44 moved the Rust windows into external
+shards. Reading only the index returned none of the 3,536 Wave 12 owners
+and prevented the overlap and previous-candidate checks. The verifier
+and its companion tests now use the repository's checked registry reader
+to include both external and inline entries. No comparison mask changed.

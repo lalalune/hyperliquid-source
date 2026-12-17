@@ -113,20 +113,14 @@ impl NvStreamCandidates {
     /// retrying. None exposes an empty root snapshot without busy-looping.
     pub fn attempt<T>(
         &mut self,
-        mut random_word: impl FnMut() -> u64,
+        random_word: impl FnMut() -> u64,
         connect: impl FnOnce(Ipv4Addr, Chain, TcpGreeting) -> Result<T, NodeError>,
         query_peers: impl FnOnce(Ipv4Addr) -> Result<Vec<PeerEntry>, NodeError>,
     ) -> Option<Result<(Ipv4Addr, T), CandidateFailure>> {
         if self.queue.is_empty() {
             self.queue.extend(self.roots.iter().copied());
         }
-        // 0x5646050 shuffles all remaining keys, including any appended
-        // since the last attempt. 0x5a854b2 pops at the circular head.
-        for i in (1..self.queue.len()).rev() {
-            let j = sample_index(i + 1, &mut random_word);
-            self.queue.swap(i, j);
-        }
-        let ip = self.queue.pop_front()?;
+        let ip = shuffle_pop_peer(&mut self.queue, random_word)?;
         Some(match connect(ip, self.chain, self.greeting) {
             Ok(stream) => Ok((ip, stream)),
             Err(error) => {
@@ -155,6 +149,20 @@ impl NvStreamCandidates {
             }
         })
     }
+}
+
+/// Shuffle the remaining IPv4 deque, then consume the head. Both live
+/// (0x5646050 / 0x5a854b2) and catch-up (0x2cad810 / 0x2ad7ac4)
+/// do this. The caller decides when to refill and which roots to use.
+pub fn shuffle_pop_peer(
+    queue: &mut VecDeque<Ipv4Addr>,
+    mut random_word: impl FnMut() -> u64,
+) -> Option<Ipv4Addr> {
+    for i in (1..queue.len()).rev() {
+        let j = sample_index(i + 1, &mut random_word);
+        queue.swap(i, j);
+    }
+    queue.pop_front()
 }
 
 // 0x5a8a350 calls the word generator until the low product is inside

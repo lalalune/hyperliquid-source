@@ -1,0 +1,20 @@
+     Running tests/integration.rs (src/node115-fees/target/debug/deps/integration-59266a950c7c423d)
+
+running 1 test
+test fee_trial_referral_claim_and_builder_cap_match_node115 ... FAILED
+
+failures:
+
+---- fee_trial_referral_claim_and_builder_cap_match_node115 stdout ----
+
+thread 'fee_trial_referral_claim_and_builder_cap_match_node115' (144354) panicked at tests/integration.rs:832:67:
+called `Result::unwrap()` on an `Err` value: TooManyBuildersApproved
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    fee_trial_referral_claim_and_builder_cap_match_node115
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test integration`

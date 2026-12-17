@@ -29,13 +29,12 @@ impl PositionRing {
     /// Both inputs are sorted unique rings of at most 64 rows, tags 0 or 1.
     /// The occupied pass removes shared rows, so every residual is vacant.
     pub fn combine_physical(
-        mut self,
-        mut source: Self,
-        mut active: u64,
+        self,
+        source: Self,
+        active: u64,
         report: impl FnMut(u64, Saturation),
     ) -> Result<Storage, UpdateError> {
-        self.merge_shared(&mut source, &mut active, report);
-        self.insert_residuals(source.visits().copied(), active)
+        Storage::Ring { rows: self, active }.combine_ring(source, report)
     }
 
     fn insert_residuals(
@@ -79,26 +78,71 @@ fn decode(bytes: &[u8; 64]) -> Position {
     }
 }
 
-fn collect_ring(
-    image: &[u8],
-    length: usize,
-    mut release: impl FnMut(usize, usize),
-) -> Result<PositionRing, UpdateError> {
-    let mut slots = Vec::with_capacity(length);
-    tree::consume_order(image, |visit| match visit {
-        tree::Visit::Release { node, size } => release(node, size),
-        tree::Visit::Row { key, bytes, .. } => {
-            slots.push(crate::ring::Entry {
-                key,
-                row: decode(&bytes),
-            });
+impl PositionRing {
+    /// Collect a complete tree iterator as at 0x3db0ea0. The first tag 2
+    /// stops writes, but the iterator still drains and releases all nodes.
+    /// Requires a structurally valid disjoint image. The spare slots in
+    /// this offline representation have no observable target contents.
+    pub fn collect_tree(
+        image: &[u8],
+        mut release: impl FnMut(usize, usize),
+    ) -> Result<Self, UpdateError> {
+        let length = u64::from_le_bytes(
+            image
+                .get(24..32)
+                .ok_or(UpdateError::InvalidImage)?
+                .try_into()
+                .unwrap(),
+        ) as usize;
+        if length > image.len() / 72 {
+            return Err(UpdateError::InvalidImage);
         }
-    })?;
-    PositionRing::from_slots(slots, 0, length).ok_or(UpdateError::InvalidImage)
+        let mut slots = Vec::with_capacity(length);
+        let mut live = None;
+        tree::consume_order(image, |visit| match visit {
+            tree::Visit::Release { node, size } => release(node, size),
+            tree::Visit::Row { key, bytes, .. } if live.is_none() => {
+                let entry = crate::ring::Entry {
+                    key,
+                    row: decode(&bytes),
+                };
+                if bytes[..4] == 2u32.to_le_bytes() {
+                    live = Some(slots.len());
+                    // The model stores initialized slots up to capacity.
+                    slots.resize(length, entry);
+                } else {
+                    slots.push(entry);
+                }
+            }
+            tree::Visit::Row { .. } => {}
+        })?;
+        let live = live.unwrap_or(length);
+        Self::from_slots(slots, 0, live).ok_or(UpdateError::InvalidImage)
+    }
 }
 
-fn demote(image: &[u8], length: usize) -> Result<PositionRing, UpdateError> {
-    collect_ring(image, length, |_, _| {})
+/// Offset namespace of a retired node in a physical merge.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TreeOwner {
+    Source,
+    Snapshot,
+    Destination,
+}
+
+/// Ring buffers retired during the two position traversals.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RingOwner {
+    Snapshot,
+    Source,
+}
+
+fn demote(
+    image: &[u8],
+    release: &mut impl FnMut(TreeOwner, usize, usize),
+) -> Result<PositionRing, UpdateError> {
+    PositionRing::collect_tree(image, |node, size| {
+        release(TreeOwner::Destination, node, size)
+    })
 }
 
 impl Storage {
@@ -110,7 +154,7 @@ impl Storage {
         source: PositionRing,
         report: impl FnMut(u64, Saturation),
     ) -> Result<Self, UpdateError> {
-        self.combine_source(MergeSource::Ring(source), report, |_, _| {})
+        self.combine_source(MergeSource::Ring(source), report, |_, _, _| {}, |_, _| {})
     }
 
     /// Merge two sorted unique collections (tags 0/1). Only the
@@ -130,27 +174,63 @@ impl Storage {
         self,
         source: Storage,
         report: impl FnMut(u64, Saturation),
-        release: impl FnMut(usize, usize),
+        mut release: impl FnMut(usize, usize),
     ) -> Result<Self, UpdateError> {
-        self.combine_source(source.try_into()?, report, release)
+        self.combine_with_tree_releases(source, report, |owner, node, size| {
+            if owner == TreeOwner::Source {
+                release(node, size)
+            }
+        })
     }
 
-    fn combine_source(
+    /// Report (owner, image offset, allocation bytes) in traversal order.
+    /// The snapshot uses merge_snapshot offsets. Only successful merges
+    /// of valid images are modeled. Ring storage and unwind are excluded.
+    pub fn combine_with_tree_releases(
+        self,
+        source: Storage,
+        report: impl FnMut(u64, Saturation),
+        release: impl FnMut(TreeOwner, usize, usize),
+    ) -> Result<Self, UpdateError> {
+        self.combine_with_releases(source, report, release, |_, _| {})
+    }
+
+    /// Observe tree nodes and the ring buffers retired at iterator exhaustion.
+    /// The ring callback receives the owner and allocation size in bytes.
+    /// Excludes growth, promotion temporaries and unwind.
+    pub fn combine_with_releases(
+        self,
+        source: Storage,
+        report: impl FnMut(u64, Saturation),
+        tree_release: impl FnMut(TreeOwner, usize, usize),
+        ring_release: impl FnMut(RingOwner, usize),
+    ) -> Result<Self, UpdateError> {
+        self.combine_source(source.try_into()?, report, tree_release, ring_release)
+    }
+
+    fn combine_source<F: FnMut(TreeOwner, usize, usize)>(
         self,
         mut source: MergeSource,
         mut report: impl FnMut(u64, Saturation),
-        mut release: impl FnMut(usize, usize),
+        mut release: F,
+        mut ring_release: impl FnMut(RingOwner, usize),
     ) -> Result<Self, UpdateError> {
+        let mut retire = |owner, capacity: usize| {
+            if capacity != 0 {
+                ring_release(owner, capacity * size_of::<crate::ring::Entry>());
+            }
+        };
         let mut image = match self {
             Self::Ring {
                 mut rows,
                 mut active,
             } => {
-                if let MergeSource::Ring(ring) = source {
-                    return rows.combine_physical(ring, active, report);
-                }
-                for entry in rows.snapshot().visits() {
-                    if let Some(other) = source.remove_with_release(entry.key, &mut release) {
+                let snapshot = rows.snapshot();
+                let capacity = snapshot.shape().0;
+                for entry in snapshot.into_visits() {
+                    if let Some(other) = source.remove_with_release(entry.key, |node, size| {
+                        release(TreeOwner::Source, node, size)
+                    }) {
                         let row = rows.occupied(entry.key).ok_or(UpdateError::InvalidImage)?;
                         if let Some(next) =
                             crate::book::merge_occupied(row, Some(&other), active, |event| {
@@ -161,7 +241,14 @@ impl Storage {
                         }
                     }
                 }
-                return rows.insert_residuals(source.residuals(release), active);
+                retire(RingOwner::Snapshot, capacity);
+                let capacity = source.ring_capacity();
+                let result = rows.insert_residuals(
+                    source.residuals(|node, size| release(TreeOwner::Source, node, size)),
+                    active,
+                )?;
+                retire(RingOwner::Source, capacity);
+                return Ok(result);
             }
             Self::Tree(image) => image,
         };
@@ -176,9 +263,11 @@ impl Storage {
         let length = u64::from_le_bytes(image[24..32].try_into().unwrap());
         let mut ring = None;
         let mut status = Ok(());
-        let mut apply = |entry: crate::ring::Entry| -> Result<(), UpdateError> {
+        let mut apply = |entry: crate::ring::Entry, release: &mut F| -> Result<(), UpdateError> {
             let key = entry.key;
-            let Some(other) = source.remove_with_release(entry.key, &mut release) else {
+            let Some(other) = source.remove_with_release(entry.key, |node, size| {
+                release(TreeOwner::Source, node, size)
+            }) else {
                 return Ok(());
             };
             let mut row = entry.row;
@@ -190,7 +279,7 @@ impl Storage {
             if length < 32 {
                 let rows = match &mut ring {
                     Some(rows) => rows,
-                    None => ring.insert(demote(&image, length as usize)?),
+                    None => ring.insert(demote(&image, release)?),
                 };
                 *rows.occupied(key).ok_or(UpdateError::InvalidImage)? = row;
             } else {
@@ -204,29 +293,42 @@ impl Storage {
             Ok(())
         };
         tree::consume_order(&snapshot, |visit| {
-            if let tree::Visit::Row { key, bytes, .. } = visit {
-                if status.is_ok() {
-                    status = apply(crate::ring::Entry {
-                        key,
-                        row: decode(&bytes),
-                    });
+            if status.is_err() {
+                return;
+            }
+            match visit {
+                tree::Visit::Release { node, size } => release(TreeOwner::Snapshot, node, size),
+                tree::Visit::Row { key, bytes, .. } => {
+                    status = apply(
+                        crate::ring::Entry {
+                            key,
+                            row: decode(&bytes),
+                        },
+                        &mut release,
+                    );
                 }
             }
         })?;
         status?;
-        let mut residuals = source.residuals(release).peekable();
-        if length < 32 && ring.is_none() && residuals.peek().is_some() {
-            ring = Some(demote(&image, length as usize)?);
+        // A nonempty valid tree yields its leftmost row before any release.
+        // An empty tree can still own a root, drained below without writing.
+        if length < 32 && ring.is_none() && !source.is_empty() {
+            ring = Some(demote(&image, &mut release)?);
         }
-        if let Some(rows) = ring {
-            return rows.insert_residuals(residuals, active);
-        }
-        for entry in residuals {
-            tree::upsert_growing(&mut image, 8, entry.key, payload(&entry.row))?;
-            active = active.saturating_add(u64::from(entry.row.size != 0));
-        }
-        image[32..40].copy_from_slice(&active.to_le_bytes());
-        Ok(Self::Tree(image))
+        let capacity = source.ring_capacity();
+        let residuals = source.residuals(|node, size| release(TreeOwner::Source, node, size));
+        let result = if let Some(rows) = ring {
+            rows.insert_residuals(residuals, active)?
+        } else {
+            for entry in residuals {
+                tree::upsert_growing(&mut image, 8, entry.key, payload(&entry.row))?;
+                active = active.saturating_add(u64::from(entry.row.size != 0));
+            }
+            image[32..40].copy_from_slice(&active.to_le_bytes());
+            Self::Tree(image)
+        };
+        retire(RingOwner::Source, capacity);
+        Ok(result)
     }
 }
 
@@ -275,6 +377,21 @@ impl TryFrom<Storage> for MergeSource {
 }
 
 impl MergeSource {
+    // Removal may have converted a tree into a ring since entry.
+    fn ring_capacity(&self) -> usize {
+        match self {
+            Self::Ring(rows) => rows.shape().0,
+            Self::Tree(_) => 0,
+        }
+    }
+
+    fn is_empty(&self) -> bool {
+        match self {
+            Self::Ring(rows) => rows.shape().2 == 0,
+            Self::Tree(rows) => rows.is_empty(),
+        }
+    }
+
     // Both representations drain in ascending unsigned order.
     fn residuals(
         self,
@@ -314,7 +431,8 @@ impl MergeSource {
                 let len = rows.len();
                 if len < 32 {
                     *self = Self::Ring(
-                        collect_ring(rows.image(), len, release).expect("validated source tree"),
+                        PositionRing::collect_tree(rows.image(), release)
+                            .expect("validated source tree"),
                     );
                 }
                 result

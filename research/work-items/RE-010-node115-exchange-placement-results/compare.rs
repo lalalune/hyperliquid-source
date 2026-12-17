@@ -27,8 +27,8 @@ fn registry() -> Exchange {
             DexMetadata::Main {
                 asset_to_recent_oi: vec![],
                 override_max_oi_per_second: vec![],
-                reset_recent_oi_bucket_guard: vec![],
-                assets_at_open_interest_cap: vec![],
+                reset_recent_oi_bucket_guard: Default::default(),
+                assets_at_open_interest_cap: Default::default(),
             },
             Default::default(),
         )

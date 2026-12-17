@@ -20,8 +20,13 @@ use std::net::IpAddr;
 use global_constants::ChainName;
 use node115_json_error_position::position as json_error_position;
 use node115_json_string_scanner::{scan as scan_json_string, Output as ScanOutput};
+use node115_replica_response_json::entry::write_quoted_text;
 
 use crate::request::{parse_info_request_kind, InfoRequestKind, RequestParseError};
+use crate::response::vault_summaries::{
+    creation_cutoff, write_address, write_vault_summaries, VaultRelationship, VaultSummary,
+    VaultSummaryCache, VaultSummarySource,
+};
 use crate::response::DelegatorSummary;
 use crate::router::{
     check_request_access, sanitize_elapsed_secs, RequestAccess, HANDLE_REQUEST_RATE_LIMITER,
@@ -155,6 +160,63 @@ impl AbstractionState {
     }
 }
 
+/// Snapshot of a vault and the signed result of its equity query (0x2ed7922).
+#[derive(Clone, Debug)]
+pub struct VaultSnapshot {
+    pub name: String,
+    pub vault_address: [u8; 20],
+    pub leader: [u8; 20],
+    pub is_closed: bool,
+    pub relationship: VaultRelationship,
+    pub create_time_millis: u64,
+    pub equity: i64,
+}
+
+impl VaultSnapshot {
+    fn summary(&self) -> VaultSummary {
+        VaultSummary::from_source(
+            &VaultSummarySource {
+                name: &self.name,
+                vault_address: self.vault_address,
+                leader: self.leader,
+                is_closed: self.is_closed,
+                relationship: &self.relationship,
+                create_time_millis: self.create_time_millis,
+            },
+            self.equity,
+        )
+    }
+}
+
+/// One entry from the owner's extra agent vector at 0x2b7c650.
+/// Date words come from offsets 24, 28 and 32 of a 56-byte source row.
+#[derive(Clone, Debug)]
+pub struct ExtraAgentSnapshot {
+    pub name: String,
+    pub address: [u8; 20],
+    /// Zero means absent. Otherwise year, ordinal and four calendar flag bits.
+    pub packed_date: i32,
+    pub seconds: u32,
+    pub nanoseconds: u32,
+}
+
+impl ExtraAgentSnapshot {
+    // 0x294a930 preserves the option tag even when the timestamp clamps to zero.
+    fn valid_until(&self) -> Option<u64> {
+        if self.packed_date == 0 {
+            return None;
+        }
+        let years = i64::from(self.packed_date >> 13) - 1;
+        let ordinal = i64::from((self.packed_date >> 4) & 0x1ff);
+        let days = years * 365 + years.div_euclid(4) - years.div_euclid(100)
+            + years.div_euclid(400)
+            + ordinal
+            - 719_163;
+        let seconds = days * 86_400 + i64::from(self.seconds);
+        Some((seconds * 1_000 + i64::from(self.nanoseconds / 1_000_000)).max(0) as u64)
+    }
+}
+
 /// Read-only ABCI state snapshot consumed by `InfoApiServer` across all 55 `InfoRequestKind` variants.
 #[derive(Clone, Debug)]
 pub struct InfoStateSnapshot {
@@ -162,16 +224,23 @@ pub struct InfoStateSnapshot {
     pub height: u64,
     pub exchange_time_ms: u64,
     pub perp_universe: Vec<PerpMetaEntry>,
+    /// Vaults in table iteration order. None supplies only the precomputed cache.
+    pub vaults: Option<Vec<VaultSnapshot>>,
+    pub vault_cache: VaultSummaryCache,
+    /// Injected wall clock at the cache read, independent of the exchange timestamp.
+    pub vault_now_ms: u64,
     pub spot_meta_json: String,
     pub clearinghouse_states: BTreeMap<[u8; 20], PerpClearinghouseSummary>,
     pub spot_balances: BTreeMap<[u8; 20], Vec<SpotBalanceSummary>>,
     pub open_orders: BTreeMap<[u8; 20], Vec<OpenOrderSummary>>,
     pub delegator_summaries: BTreeMap<[u8; 20], DelegatorSummary>,
     pub max_builder_fees: BTreeMap<([u8; 20], [u8; 20]), u64>,
+    pub extra_agents: BTreeMap<[u8; 20], Vec<ExtraAgentSnapshot>>,
     pub abstraction: AbstractionState,
     pub user_roles: BTreeMap<[u8; 20], String>,
     pub perp_dexs: Vec<String>,
     pub perps_at_oi_cap: Vec<String>,
+    /// Aggregate snapshot index. Per-user responses use the owner-keyed fee map.
     pub approved_builders: Vec<[u8; 20]>,
 }
 
@@ -182,12 +251,16 @@ impl InfoStateSnapshot {
             height,
             exchange_time_ms,
             perp_universe: Vec::new(),
+            vaults: None,
+            vault_cache: VaultSummaryCache::default(),
+            vault_now_ms: exchange_time_ms,
             spot_meta_json: r#"{"tokens":[],"universe":[]}"#.to_string(),
             clearinghouse_states: BTreeMap::new(),
             spot_balances: BTreeMap::new(),
             open_orders: BTreeMap::new(),
             delegator_summaries: BTreeMap::new(),
             max_builder_fees: BTreeMap::new(),
+            extra_agents: BTreeMap::new(),
             abstraction: AbstractionState::default(),
             user_roles: BTreeMap::new(),
             perp_dexs: vec![String::new()],
@@ -281,7 +354,7 @@ impl InfoApiServer {
         response
     }
 
-    fn dispatch_kind(&self, kind: InfoRequestKind, body: &[u8]) -> InfoHttpResponse {
+    fn dispatch_kind(&mut self, kind: InfoRequestKind, body: &[u8]) -> InfoHttpResponse {
         match kind {
             InfoRequestKind::FileSnapshot => {
                 // Localhost gate already verified above.
@@ -308,6 +381,88 @@ impl InfoApiServer {
                 status: HTTP_STATUS_OK,
                 body: format!("[{}]", self.format_perp_meta_json()),
             },
+            InfoRequestKind::ExtraAgents => {
+                use std::io::Write as _;
+                let user = match extract_required_user_address(body) {
+                    Ok(address) => address,
+                    Err(response) => return response,
+                };
+                let mut json = vec![b'['];
+                // 0x294a930 copies all entries, including expired ones, in input order.
+                for agent in self.snapshot.extra_agents.get(&user).into_iter().flatten() {
+                    if json.len() > 1 {
+                        json.push(b',');
+                    }
+                    json.extend_from_slice(br#"{"name":"#);
+                    write_quoted_text(&mut json, &agent.name).expect("Vec write");
+                    json.extend_from_slice(br#","address":"#);
+                    write_address(&mut json, &agent.address).expect("Vec write");
+                    json.extend_from_slice(br#","validUntil":"#);
+                    match agent.valid_until() {
+                        Some(ms) => write!(json, "{ms}").expect("Vec write"),
+                        None => json.extend_from_slice(b"null"),
+                    }
+                    json.push(b'}');
+                }
+                json.push(b']');
+                InfoHttpResponse {
+                    status: HTTP_STATUS_OK,
+                    body: String::from_utf8(json).expect("agent JSON is UTF-8"),
+                }
+            }
+            InfoRequestKind::LeadingVaults => {
+                let user = match extract_required_user_address(body) {
+                    Ok(address) => address,
+                    Err(response) => return response,
+                };
+                // 0x23703e0 scans the table directly, bypassing the summary cache.
+                // The snapshot models well-formed rows with key == vault_address.
+                let rows = self.snapshot.vaults.as_deref().unwrap_or_default();
+                let mut json = vec![b'['];
+                for vault in rows {
+                    if vault.leader != user || vault.is_closed {
+                        continue;
+                    }
+                    if json.len() > 1 {
+                        json.push(b',');
+                    }
+                    json.extend_from_slice(br#"{"address":"#);
+                    write_address(&mut json, &vault.vault_address).expect("Vec write");
+                    json.extend_from_slice(br#","name":"#);
+                    write_quoted_text(&mut json, &vault.name).expect("Vec write");
+                    json.push(b'}');
+                }
+                json.push(b']');
+                InfoHttpResponse {
+                    status: HTTP_STATUS_OK,
+                    body: String::from_utf8(json).expect("vault JSON is UTF-8"),
+                }
+            }
+            InfoRequestKind::VaultSummaries => {
+                let leader = match top_level_value(body, "leader") {
+                    None => None,
+                    Some(value) if value.starts_with(b"null") => None,
+                    Some(_) => match extract_required_address_field(body, "leader") {
+                        Ok(address) => Some(address),
+                        Err(response) => return response,
+                    },
+                };
+                // 0x29694b4 skips both compute and update on equal counts,
+                // even if the supplied vault fields or equity have changed.
+                if let Some(vaults) = &self.snapshot.vaults {
+                    self.snapshot.vault_cache.refresh(vaults.len(), || {
+                        vaults.iter().map(VaultSnapshot::summary).collect()
+                    });
+                }
+                let cutoff = creation_cutoff(self.snapshot.vault_now_ms);
+                let rows = self.snapshot.vault_cache.get(leader.as_ref(), cutoff);
+                let mut json = Vec::new();
+                write_vault_summaries(&mut json, &rows).expect("Vec write");
+                InfoHttpResponse {
+                    status: HTTP_STATUS_OK,
+                    body: String::from_utf8(json).expect("vault JSON is UTF-8"),
+                }
+            }
             InfoRequestKind::SpotMeta => InfoHttpResponse {
                 status: HTTP_STATUS_OK,
                 body: self.snapshot.spot_meta_json.clone(),
@@ -500,20 +655,12 @@ impl InfoApiServer {
                     body: arr,
                 }
             }
-            InfoRequestKind::ApprovedBuilders => {
-                let mut arr = String::from("[");
-                for (i, addr) in self.snapshot.approved_builders.iter().enumerate() {
-                    if i != 0 {
-                        arr.push(',');
-                    }
-                    arr.push_str(&json_quote(&encode_0x_addr(addr)));
-                }
-                arr.push(']');
-                InfoHttpResponse {
-                    status: HTTP_STATUS_OK,
-                    body: arr,
-                }
-            }
+            InfoRequestKind::ApprovedBuilders => approved_builders_response(body, |user| {
+                self.snapshot
+                    .max_builder_fees
+                    .range((user, [0; 20])..=(user, [u8::MAX; 20]))
+                    .map(|(&(_, builder), _)| builder)
+            }),
             InfoRequestKind::WebData2 | InfoRequestKind::WebData3 => {
                 let user = match extract_required_user_address(body) {
                     Ok(u) => u,
@@ -539,10 +686,7 @@ impl InfoApiServer {
             InfoRequestKind::OutcomeMeta
             | InfoRequestKind::OutcomeDeployerLimits
             | InfoRequestKind::ActiveAssetData
-            | InfoRequestKind::VaultSummaries
             | InfoRequestKind::UserVaultEquities
-            | InfoRequestKind::LeadingVaults
-            | InfoRequestKind::ExtraAgents
             | InfoRequestKind::SubAccounts
             | InfoRequestKind::SubAccounts2
             | InfoRequestKind::UserFees
@@ -624,6 +768,36 @@ fn format_parse_error(body: &[u8], err: &RequestParseError) -> String {
     }
 }
 
+/// Node #115 approvedBuilders. Resolve only the requested owner's entries
+/// (0x2ef4050), retaining map order. The writer at 0x2eb1d90 takes 20-byte
+/// keys and emits quoted, full-width lowercase addresses without fee values.
+pub fn approved_builders_response<I>(
+    body: &[u8],
+    lookup: impl FnOnce([u8; 20]) -> I,
+) -> InfoHttpResponse
+where
+    I: IntoIterator<Item = [u8; 20]>,
+{
+    let user = match extract_required_user_address(body) {
+        Ok(user) => user,
+        Err(response) => return response,
+    };
+    let mut body = String::from("[");
+    for (index, builder) in lookup(user).into_iter().enumerate() {
+        if index != 0 {
+            body.push(',');
+        }
+        body.push('"');
+        body.push_str(&encode_0x_addr(&builder));
+        body.push('"');
+    }
+    body.push(']');
+    InfoHttpResponse {
+        status: HTTP_STATUS_OK,
+        body,
+    }
+}
+
 fn extract_required_user_address(body: &[u8]) -> Result<[u8; 20], InfoHttpResponse> {
     extract_required_address_field(body, "user")
 }
@@ -643,6 +817,19 @@ fn extract_required_address_field(body: &[u8], field: &str) -> Result<[u8; 20], 
 
 /// Extract a top-level JSON string field using node #115's strict `node115-json-string-scanner`.
 pub fn extract_top_level_string_field(body: &[u8], target_key: &str) -> Option<String> {
+    let value = top_level_value(body, target_key)?;
+    if value.first() != Some(&b'"') {
+        return None;
+    }
+    let mut scratch = Vec::new();
+    let mut cursor = 1;
+    let bytes = match scan_json_string(value, &mut cursor, &mut scratch).ok()? {
+        ScanOutput::Borrowed(b) | ScanOutput::Scratch(b) => b.to_vec(),
+    };
+    String::from_utf8(bytes).ok()
+}
+
+fn top_level_value<'a>(body: &'a [u8], target_key: &str) -> Option<&'a [u8]> {
     let mut cursor = 0usize;
     while cursor < body.len() && matches!(body[cursor], b' ' | b'\t' | b'\n' | b'\r') {
         cursor += 1;
@@ -676,15 +863,7 @@ pub fn extract_top_level_string_field(body: &[u8], target_key: &str) -> Option<S
                     cursor += 1;
                 }
                 if key == target_key.as_bytes() {
-                    if body.get(cursor) != Some(&b'"') {
-                        return None;
-                    }
-                    cursor += 1;
-                    scratch.clear();
-                    let val = match scan_json_string(body, &mut cursor, &mut scratch).ok()? {
-                        ScanOutput::Borrowed(b) | ScanOutput::Scratch(b) => b.to_vec(),
-                    };
-                    return String::from_utf8(val).ok();
+                    return body.get(cursor..);
                 }
                 // Skip non-matching value
                 match body.get(cursor)? {

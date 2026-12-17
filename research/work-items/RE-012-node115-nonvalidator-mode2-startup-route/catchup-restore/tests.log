@@ -1,0 +1,46 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+3d4b3b09d73f0a91302828b57d59be29079b6b6100ce2fd367aefc5f9cf05aa6  src/hl-node/Cargo.lock
+974d7e609975fe072627b887285d801d02e5684d4afb4ba85d795602115e75dd  src/hl-node/src/cli.rs
+876afd6639db7ca6466c48eeeb7eb5802b170505f21dccc0cac5638cfde2a35e  src/hl-node/tests/gossip_checkpoint.rs
+a4163d107ba261fb3cdd87d5db8ef3e39a8920123eaee522e0574235f2cead14  src/node-runtime/src/connections/startup.rs
+97d10f5ef31712532a84c3458f4692372d25cf4ec55fbe2b7182b91e6e91c7ba  src/node-runtime/src/connections/evm_kvs.rs
+bfaf6982dbecbfbfe28b5d22a9c1d458de32ab7a4272fc2e2576bafd5f024c63  src/node-runtime/src/connections/checkpoint.rs
+running 1 test
+test mode_two_keeps_the_selected_connection_through_restore ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.01s
+running 11 tests
+test chain_gate_precedes_loading_and_listener ... ok
+test checkpoint::fresh_checks_chain_but_stale_and_missing_seed_the_child ... ok
+test alerter_records_use_provider_order_and_independent_fallbacks ... ok
+test decimal_rejections_do_not_replace_an_earlier_index ... ok
+test mode_two_checks_both_directories_only_after_explicit_enable ... ok
+test ready::absent_vector_selects_chain_table_after_bind ... ok
+test checkpoint::root_deadline_and_freeze_are_applied_once_before_retries ... ok
+test checkpoint::override_snapshot_is_owned_and_preserves_failed_and_repeated_roots ... ok
+test required_policy_crosses_first_poll_or_stops_startup ... ok
+test checkpoint::selected_override_survives_file_removal_and_wait_interruption ... ok
+test ready::pending_listener_defers_override_and_retains_policy ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test mode_two_keeps_the_selected_connection_through_restore ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.01s
+running 11 tests
+test chain_gate_precedes_loading_and_listener ... ok
+test alerter_records_use_provider_order_and_independent_fallbacks ... ok
+test checkpoint::fresh_checks_chain_but_stale_and_missing_seed_the_child ... ok
+test checkpoint::root_deadline_and_freeze_are_applied_once_before_retries ... ok
+test decimal_rejections_do_not_replace_an_earlier_index ... ok
+test ready::absent_vector_selects_chain_table_after_bind ... ok
+test checkpoint::selected_override_survives_file_removal_and_wait_interruption ... ok
+test checkpoint::override_snapshot_is_owned_and_preserves_failed_and_repeated_roots ... ok
+test mode_two_checks_both_directories_only_after_explicit_enable ... ok
+test required_policy_crosses_first_poll_or_stops_startup ... ok
+test ready::pending_listener_defers_override_and_retains_policy ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+python3 tools/verify_packets.py
+Verified 7837 evidence-packet manifests and 55018 entries (0 grandfathered rows reference no committed file).
+python3 tools/catalogue.py --check
+Stale catalogue: README.md; run make catalogue
+make: *** [Makefile:32: catalogue-check] Error 1

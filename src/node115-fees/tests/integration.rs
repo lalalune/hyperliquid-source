@@ -818,36 +818,42 @@ fn fee_trial_referral_claim_and_builder_cap_match_node115() {
             .is_ok()
     );
 
-    // 5. 10-builder per-user approval cap (`0x3c1a510`: `0xa` -> `0x13c`)
+    // 5. The unsigned JA at 0x3c1a60f tests the count before any builder lookup.
     let mut reg = BuilderFeeRegistry::default();
-    for i in 1..=MAX_APPROVED_BUILDERS {
-        assert_eq!(
-            approve_builder_fee_capped(&mut reg, alice, addr(100 + i as u8), 0.0005),
-            Ok(())
-        );
+    for i in 1..=10 {
+        approve_builder_fee_capped(&mut reg, alice, addr(100 + i), 0.0005).unwrap();
     }
-    // 11th distinct builder rejected (`0x13c`)
-    assert_eq!(
-        approve_builder_fee_capped(&mut reg, alice, addr(200), 0.0005),
-        Err(FeeLifecycleError::TooManyBuildersApproved)
-    );
-    assert_eq!(
-        FeeLifecycleError::TooManyBuildersApproved.status_word(),
-        Some(ERR_TOO_MANY_BUILDERS)
-    );
-    // Updating existing builder or removing via 0.0 succeeds
-    assert_eq!(
-        approve_builder_fee_capped(&mut reg, alice, addr(101), 0.0002),
-        Ok(())
-    );
-    assert_eq!(
-        approve_builder_fee_capped(&mut reg, alice, addr(101), 0.0),
-        Ok(())
-    );
-    assert_eq!(
-        approve_builder_fee_capped(&mut reg, alice, addr(200), 0.0005),
-        Ok(())
-    );
+    let key = addr(101);
+    let mut neighbor = key;
+    neighbor[19] ^= 1;
+    approve_builder_fee_capped(&mut reg, alice, key, 0.0002).unwrap();
+    assert_eq!(reg.approvals.len(), 10);
+    assert_eq!(reg.approvals[&(alice, key)], 0.0002);
+    approve_builder_fee_capped(&mut reg, alice, neighbor, 0.0003).unwrap();
+    assert_eq!(reg.approvals.len(), 11);
+    assert_eq!(MAX_APPROVED_BUILDERS, 11);
+    assert_eq!(reg.approvals[&(alice, neighbor)], 0.0003);
+
+    let full = reg.clone();
+    for builder in [key, neighbor, addr(200)] {
+        let error = approve_builder_fee_capped(&mut reg, alice, builder, 0.0004).unwrap_err();
+        assert_eq!(error, FeeLifecycleError::TooManyBuildersApproved);
+        assert_eq!(error.status_word(), Some(ERR_TOO_MANY_BUILDERS));
+        assert_eq!(ERR_TOO_MANY_BUILDERS, 0x13c);
+        assert_eq!(reg, full);
+    }
+    approve_builder_fee_capped(&mut reg, alice, addr(200), 0.0).unwrap();
+    assert_eq!(reg, full);
+    let mut other = alice;
+    other[19] ^= 1;
+    approve_builder_fee_capped(&mut reg, other, key, 0.0001).unwrap();
+    approve_builder_fee_capped(&mut reg, alice, key, 0.0).unwrap();
+    assert!(!reg.approvals.contains_key(&(alice, key)));
+    assert_eq!(reg.approvals[&(other, key)], 0.0001);
+    approve_builder_fee_capped(&mut reg, alice, neighbor, 0.0004).unwrap();
+    assert_eq!(reg.approvals[&(alice, neighbor)], 0.0004);
+    approve_builder_fee_capped(&mut reg, alice, addr(200), 0.0005).unwrap();
+    assert_eq!(reg.approvals.len(), 12);
 }
 
 #[test]

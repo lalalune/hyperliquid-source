@@ -1,0 +1,38 @@
+Exploratory layout only, Rust 1.95.0, edition 2021, optimization 3, overflow checks, ThinLTO, 16 CGUs, import limit 65
+Unmodified STT_FUNC and disassembly of this section from the relocatable object
+0000000000000000 0000000000000076 T _ZN56_$LT$probe..Element$u20$as$u20$serde..ser..Serialize$GT$9serialize17h94657f164248e6c6E
+
+Disassembly of section .text._ZN56_$LT$probe..Element$u20$as$u20$serde..ser..Serialize$GT$9serialize17h94657f164248e6c6E:
+
+0000000000000000 <_ZN56_$LT$probe..Element$u20$as$u20$serde..ser..Serialize$GT$9serialize17h94657f164248e6c6E>:
+   0:	81 3f a1 00 00 00    	cmp    DWORD PTR [rdi],0xa1
+   6:	75 6b                	jne    73 <_ZN56_$LT$probe..Element$u20$as$u20$serde..ser..Serialize$GT$9serialize17h94657f164248e6c6E+0x73>
+   8:	48 83 ec 48          	sub    rsp,0x48
+   c:	48 83 c7 08          	add    rdi,0x8
+  10:	48 8d 05 00 00 00 00 	lea    rax,[rip+0x0]        # 17 <_ZN56_$LT$probe..Element$u20$as$u20$serde..ser..Serialize$GT$9serialize17h94657f164248e6c6E+0x17>
+			13: R_X86_64_PC32	.rodata..Lanon.7077b373cb1f483f9caa4e371b2a584c.137-0x4
+  17:	48 89 44 24 08       	mov    QWORD PTR [rsp+0x8],rax
+  1c:	48 c7 44 24 10 06 00 	mov    QWORD PTR [rsp+0x10],0x6
+  23:	00 00
+  25:	48 8d 05 00 00 00 00 	lea    rax,[rip+0x0]        # 2c <_ZN56_$LT$probe..Element$u20$as$u20$serde..ser..Serialize$GT$9serialize17h94657f164248e6c6E+0x2c>
+			28: R_X86_64_PC32	.rodata..Lanon.7077b373cb1f483f9caa4e371b2a584c.167-0x4
+  2c:	48 89 44 24 18       	mov    QWORD PTR [rsp+0x18],rax
+  31:	48 c7 44 24 20 0a 00 	mov    QWORD PTR [rsp+0x20],0xa
+  38:	00 00
+  3a:	48 8d 05 00 00 00 00 	lea    rax,[rip+0x0]        # 41 <_ZN56_$LT$probe..Element$u20$as$u20$serde..ser..Serialize$GT$9serialize17h94657f164248e6c6E+0x41>
+			3d: R_X86_64_PC32	.Lanon.7077b373cb1f483f9caa4e371b2a584c.138-0x4
+  41:	48 89 44 24 28       	mov    QWORD PTR [rsp+0x28],rax
+  46:	48 c7 44 24 30 04 00 	mov    QWORD PTR [rsp+0x30],0x4
+  4d:	00 00
+  4f:	48 8d 05 00 00 00 00 	lea    rax,[rip+0x0]        # 56 <_ZN56_$LT$probe..Element$u20$as$u20$serde..ser..Serialize$GT$9serialize17h94657f164248e6c6E+0x56>
+			52: R_X86_64_PC32	.rodata..Lanon.7077b373cb1f483f9caa4e371b2a584c.168-0x4
+  56:	48 89 44 24 38       	mov    QWORD PTR [rsp+0x38],rax
+  5b:	48 c7 44 24 40 0a 00 	mov    QWORD PTR [rsp+0x40],0xa
+  62:	00 00
+  64:	48 8d 74 24 08       	lea    rsi,[rsp+0x8]
+  69:	e8 00 00 00 00       	call   6e <_ZN56_$LT$probe..Element$u20$as$u20$serde..ser..Serialize$GT$9serialize17h94657f164248e6c6E+0x6e>
+			6a: R_X86_64_PLT32	_ZN59_$LT$probe..spot..Spot$u20$as$u20$serde..ser..Serialize$GT$9serialize17h40b56f87633664e4E-0x4
+  6e:	48 83 c4 48          	add    rsp,0x48
+  72:	c3                   	ret
+  73:	b0 01                	mov    al,0x1
+  75:	c3                   	ret

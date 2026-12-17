@@ -1,0 +1,131 @@
+cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-001-node115-first-party-serialize-census/harness/Cargo.toml
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling serde_core v1.0.229
+   Compiling find-msvc-tools v0.1.16
+   Compiling autocfg v1.5.1
+   Compiling shlex v2.0.1
+   Compiling serde v1.0.229
+   Compiling libc v0.2.191
+   Compiling serde_json v1.0.140
+   Compiling cc v1.12.0
+   Compiling ryu v1.0.23
+   Compiling itoa v1.0.19
+   Compiling byteorder v1.5.0
+   Compiling memchr v2.8.3
+   Compiling num-traits v0.2.19
+   Compiling syn v3.0.10
+   Compiling rmp v0.8.15
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling serde_derive v1.0.229
+   Compiling rmp-serde v1.3.0
+   Compiling tikv-jemallocator v0.6.0
+   Compiling hl_node115_serialize_census v0.0.0 (/workspace/workers/consensus-evm-alt/research/work-items/RE-001-node115-first-party-serialize-census/harness)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 27.36s
+     Running unittests src/main.rs (work/target-consensus-evm-alt/debug/deps/hl_node115_serialize_census-000995ea3f9b7e59)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-001-node115-first-party-serialize-wave2-census/harness/Cargo.toml
+   Compiling hl_node115_serialize_wave2_census v0.0.0 (/workspace/workers/consensus-evm-alt/research/work-items/RE-001-node115-first-party-serialize-wave2-census/harness)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.30s
+     Running unittests src/main.rs (work/target-consensus-evm-alt/debug/deps/hl_node115_serialize_wave2_census-7f47f6df57d00a83)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-001-node115-first-party-serialize-wave3-census/harness/Cargo.toml
+   Compiling hl_node115_serialize_wave3_census v0.0.0 (/workspace/workers/consensus-evm-alt/research/work-items/RE-001-node115-first-party-serialize-wave3-census/harness)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.37s
+     Running unittests src/main.rs (work/target-consensus-evm-alt/debug/deps/hl_node115_serialize_wave3_census-3ee193eec603cff6)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-001-node115-first-party-serialize-wave4-census/harness/Cargo.toml
+   Compiling hl_node115_serialize_wave4_census v0.0.0 (/workspace/workers/consensus-evm-alt/research/work-items/RE-001-node115-first-party-serialize-wave4-census/harness)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.36s
+     Running unittests src/main.rs (work/target-consensus-evm-alt/debug/deps/hl_node115_serialize_wave4_census-4561cd140c8eb4c3)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-001-node115-first-party-serialize-wave5-census/harness/Cargo.toml
+   Compiling hl_node115_serialize_wave5_census v0.0.0 (/workspace/workers/consensus-evm-alt/research/work-items/RE-001-node115-first-party-serialize-wave5-census/harness)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.27s
+     Running unittests src/main.rs (work/target-consensus-evm-alt/debug/deps/hl_node115_serialize_wave5_census-0ec77bb3ae93891b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/rmp.rs (work/target-consensus-evm-alt/debug/deps/hl_node115_serialize_wave5_rmp-19c1574ed4481d71)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+python3 -m unittest -v tests/test_alt_serializer_reserve_115.py tests/test_first_party_serialize{,_wave2,_wave3,_wave4,_wave5}_census_115.py tests/test_alt_info_selector_115.py
+test_peer_replay (tests.test_alt_serializer_reserve_115.SerializerReserve.test_peer_replay) ... ok
+test_require_distinct_unanimous_callers (tests.test_alt_serializer_reserve_115.SerializerReserve.test_require_distinct_unanimous_callers) ... ok
+test_all_records_strict_first_party_and_anchored (tests.test_first_party_serialize_census_115.FirstPartySerializeCensus115Test.test_all_records_strict_first_party_and_anchored) ... ok
+test_cli_verify_self_test (tests.test_first_party_serialize_census_115.FirstPartySerializeCensus115Test.test_cli_verify_self_test) ... ok
+test_dry_run_byte_progress_load_coverage (tests.test_first_party_serialize_census_115.FirstPartySerializeCensus115Test.test_dry_run_byte_progress_load_coverage) ... ok
+test_manifest_and_forbid_unsafe (tests.test_first_party_serialize_census_115.FirstPartySerializeCensus115Test.test_manifest_and_forbid_unsafe) ... ok
+test_verify_and_negative_controls (tests.test_first_party_serialize_census_115.FirstPartySerializeCensus115Test.test_verify_and_negative_controls) ... ok
+test_all_records_strict_first_party_and_rodata_anchored (tests.test_first_party_serialize_wave2_census_115.FirstPartySerializeWave2Census115Test.test_all_records_strict_first_party_and_rodata_anchored) ... ok
+test_cli_verify_self_test (tests.test_first_party_serialize_wave2_census_115.FirstPartySerializeWave2Census115Test.test_cli_verify_self_test) ... ok
+test_manifest_and_forbid_unsafe (tests.test_first_party_serialize_wave2_census_115.FirstPartySerializeWave2Census115Test.test_manifest_and_forbid_unsafe) ... ok
+test_verify_and_negative_controls (tests.test_first_party_serialize_wave2_census_115.FirstPartySerializeWave2Census115Test.test_verify_and_negative_controls) ... ok
+test_zero_overlap_against_byte_windows (tests.test_first_party_serialize_wave2_census_115.FirstPartySerializeWave2Census115Test.test_zero_overlap_against_byte_windows) ... ok
+test_all_records_strict_first_party_and_rodata_anchored (tests.test_first_party_serialize_wave3_census_115.FirstPartySerializeWave3Census115Test.test_all_records_strict_first_party_and_rodata_anchored) ... ok
+test_cli_verify_self_test (tests.test_first_party_serialize_wave3_census_115.FirstPartySerializeWave3Census115Test.test_cli_verify_self_test) ... ok
+test_manifest_and_forbid_unsafe (tests.test_first_party_serialize_wave3_census_115.FirstPartySerializeWave3Census115Test.test_manifest_and_forbid_unsafe) ... ok
+test_verify_and_negative_controls (tests.test_first_party_serialize_wave3_census_115.FirstPartySerializeWave3Census115Test.test_verify_and_negative_controls) ... ok
+test_zero_overlap_against_byte_windows (tests.test_first_party_serialize_wave3_census_115.FirstPartySerializeWave3Census115Test.test_zero_overlap_against_byte_windows) ... ok
+test_all_records_strict_first_party_and_rodata_anchored (tests.test_first_party_serialize_wave4_census_115.FirstPartySerializeWave4Census115Test.test_all_records_strict_first_party_and_rodata_anchored) ... ok
+test_cli_verify_self_test (tests.test_first_party_serialize_wave4_census_115.FirstPartySerializeWave4Census115Test.test_cli_verify_self_test) ... ok
+test_manifest_and_forbid_unsafe (tests.test_first_party_serialize_wave4_census_115.FirstPartySerializeWave4Census115Test.test_manifest_and_forbid_unsafe) ... ok
+test_verify_and_negative_controls (tests.test_first_party_serialize_wave4_census_115.FirstPartySerializeWave4Census115Test.test_verify_and_negative_controls) ... ok
+test_zero_overlap_against_byte_windows (tests.test_first_party_serialize_wave4_census_115.FirstPartySerializeWave4Census115Test.test_zero_overlap_against_byte_windows) ... ok
+test_all_records_strict_first_party_and_rodata_anchored (tests.test_first_party_serialize_wave5_census_115.FirstPartySerializeWave5Census115Test.test_all_records_strict_first_party_and_rodata_anchored) ... ok
+test_cli_verify_self_test (tests.test_first_party_serialize_wave5_census_115.FirstPartySerializeWave5Census115Test.test_cli_verify_self_test) ... ok
+test_manifest_and_forbid_unsafe (tests.test_first_party_serialize_wave5_census_115.FirstPartySerializeWave5Census115Test.test_manifest_and_forbid_unsafe) ... ok
+test_verify_and_negative_controls (tests.test_first_party_serialize_wave5_census_115.FirstPartySerializeWave5Census115Test.test_verify_and_negative_controls) ... ok
+test_zero_overlap_against_byte_windows (tests.test_first_party_serialize_wave5_census_115.FirstPartySerializeWave5Census115Test.test_zero_overlap_against_byte_windows) ... ok
+test_peer_key_mismatch (tests.test_alt_info_selector_115.InfoSelector.test_peer_key_mismatch) ... ok
+test_rebuild_and_link (tests.test_alt_info_selector_115.InfoSelector.test_rebuild_and_link) ... ok
+
+----------------------------------------------------------------------
+Ran 29 tests in 69.629s
+
+OK
+RE-008-alt-serializer-reserve a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+{"windows": 163, "exact": 3, "fields": 997, "gain": 3698, "masked": 1674, "bytes": 95272} all field and opcode mutations rejected
+RE-015-alt-info-selector a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+{"bytes": 3642, "gain": 240, "fields": 60} all field and opcode mutations rejected
+python3 -B research/work-items/RE-008-node115-consensus-signing-bindings/references.py
+helper intersection {'dependency': 77, 'unmapped': 173, 'first-party': 46, 'extent-mismatch': 4}
+helpers.tsv 300 9a863b327651b903653312a203031f3ae307fae20c95b942c6221bd70bba5ab6
+windows.tsv 258 fc79e29f6ae328687ec0af8c884d22f55205e47f67f73dcbca3c3627fd621950
+operands.tsv 2467 50a49fa20c175b00df7ce307f236173993645eb329484d641968fe0f5746c70b
+targets.tsv 559 04cad451a589152f258e0511b34f4cd71f587867b7e2cad56db5c66daf73fe6a
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+references {'.data.rel.ro': 330, '.text': 1039, '.got': 487, '.rodata': 600, '.plt': 11}
+destinations {'.rodata': 193, '.text': 279, '.plt': 1, '.data.rel.ro': 69, '.got': 17}
+distinct FDEs 300 external symbols 3 Location candidates 26
+python3 -B -m unittest -v tests/test_evm_i3918_remaining_relocations_115.py
+test_deterministic_rebuild_and_negative_controls (tests.test_evm_i3918_remaining_relocations_115.TestEvmRemainingRelocations115.test_deterministic_rebuild_and_negative_controls) ... ok
+test_manifest_integrity (tests.test_evm_i3918_remaining_relocations_115.TestEvmRemainingRelocations115.test_manifest_integrity) ... ok
+test_staged_byte_progress_and_post_merge_idempotency (tests.test_evm_i3918_remaining_relocations_115.TestEvmRemainingRelocations115.test_staged_byte_progress_and_post_merge_idempotency) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 16.438s
+
+OK

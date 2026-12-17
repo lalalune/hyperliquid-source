@@ -1,0 +1,33 @@
+   Compiling node115-staking-projection v0.1.0 (src/node115-staking-projection)
+   Compiling node115-staking v0.1.0 (src/node115-staking)
+   Compiling bridge v0.1.0 (src/bridge)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.11s
+     Running tests/finalization_replay.rs (src/bridge/target/debug/deps/finalization_replay-cf987908c66d4290)
+
+running 2 tests
+test absent_after_removal_returns_lookup_error ... FAILED
+test membership_change_cannot_itself_finalize ... FAILED
+
+failures:
+
+---- absent_after_removal_returns_lookup_error stdout ----
+
+thread 'absent_after_removal_returns_lookup_error' (158589) panicked at tests/finalization_replay.rs:88:10:
+called `Result::unwrap_err()` on an `Ok` value: NoOp { ok_discriminant: 418 }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- membership_change_cannot_itself_finalize stdout ----
+
+thread 'membership_change_cannot_itself_finalize' (158590) panicked at tests/finalization_replay.rs:47:9:
+assertion `left == right` failed
+  left: QuorumReached { votes: 2, ok_discriminant: 418 }
+ right: Pending { votes: 2, ok_discriminant: 418 }
+
+
+failures:
+    absent_after_removal_returns_lookup_error
+    membership_change_cannot_itself_finalize
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test finalization_replay`

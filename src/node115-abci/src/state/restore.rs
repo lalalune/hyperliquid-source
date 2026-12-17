@@ -204,6 +204,35 @@ impl<'a> DecoderInput<'a> {
             match self.read_root_key()? {
                 RootKey::Exchange => return Ok(MapExchange { remaining }),
                 RootKey::Deferred => {
+                    // 0x33e4c40 routes even signed zero to an invalid-type
+                    // visitor. Only unsigned zero selects Exchange.
+                    if matches!(
+                        self,
+                        Self::Rmp {
+                            byte_20: 1,
+                            argument: 0,
+                            span_10: [0xc0 | 0xc2 | 0xc3 | 0xd0..=0xd3 | 0xe0..=0xff, ..],
+                            ..
+                        }
+                    ) {
+                        use CheckpointScalar::*;
+                        let CheckpointPrefix::Scalar(key) = self.read_prefix()? else {
+                            unreachable!()
+                        };
+                        let invalid = |kind: std::fmt::Arguments<'_>| {
+                            format!("invalid type: {kind}, expected field identifier")
+                        };
+                        let message = match key {
+                            Null => invalid(format_args!("unit value")),
+                            Bool(b) => invalid(format_args!("boolean `{b}`")),
+                            I8(n) => invalid(format_args!("integer `{n}`")),
+                            I16(n) => invalid(format_args!("integer `{n}`")),
+                            I32(n) => invalid(format_args!("integer `{n}`")),
+                            I64(n) => invalid(format_args!("integer `{n}`")),
+                            _ => unreachable!(),
+                        };
+                        return Err(DecoderError::owned_rmp(message, store));
+                    }
                     // Container keys require the caller's diagnostic store.
                     // Both visitors reject before reading any children.
                     if matches!(

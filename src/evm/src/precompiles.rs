@@ -214,7 +214,8 @@ pub enum SnapshotRead {
 }
 
 /// Follow the node #115 dispatcher at 0x38be030 in a contiguous capture.
-/// The remaining callbacks receive the original input and gas. They return
+/// Position reads reach the external provider only for admitted markets.
+/// External callbacks receive the original input and gas. They return
 /// None if their state is unavailable.
 pub fn dispatch_snapshot_read(
     image: &[u8],
@@ -240,7 +241,11 @@ pub fn dispatch_snapshot_read(
         Some(false) => {}
     }
     let result = match suffix {
-        0x0806 | 0x0807 => capture.perp_price(context, suffix, input, gas_limit),
+        0x0800 | 0x0813 | 0x0806 | 0x0807 => {
+            capture.perp_read(context, suffix, input, gas_limit, || {
+                other(suffix, input, gas_limit)
+            })
+        }
         0x0808 => SpotSnapshot::execute_context(image, base, context, input, gas_limit),
         0x0809 => {
             // 0x38e3b9d reads the block only after phase one, even
@@ -259,14 +264,59 @@ pub fn dispatch_snapshot_read(
 }
 
 impl SpotSnapshot<'_> {
-    // 0x38e76f0 and 0x38e8e40 share the group/market bounds but
-    // select different qwords of the same price record.
-    fn perp_price(
+    // 0x4716be0 compares the full key inline for a singleton IndexMap.
+    // Larger maps and default construction on a miss still need the provider.
+    fn position_record(&self, row: u64, address: [u8; 20], asset: u64) -> Option<Option<[u8; 64]>> {
+        if self.word(row, 0x70)? != 1 {
+            return Some(None);
+        }
+        let user = self.word(row, 0x68)?;
+        if self.read::<20>(user, 0x80)? != address {
+            return Some(None);
+        }
+        if self.word(user, 0)? != 1 << 63 {
+            return Some(None);
+        }
+        // 0x4205210: eleven 64-byte values, eleven u64 keys, then
+        // the node length. Only internal nodes have edges.
+        let mut node = self.word(user, 8)?;
+        if node == 0 {
+            return Some(None);
+        }
+        let mut height = self.word(user, 16)?;
+        if height >= 64 {
+            return None;
+        }
+        loop {
+            let len = usize::from(u16::from_le_bytes(self.read(node, 0x322)?));
+            if len > 11 {
+                return None;
+            }
+            let mut i = 0;
+            while i < len {
+                match asset.cmp(&self.word(node, 0x2c8 + 8 * i)?) {
+                    std::cmp::Ordering::Equal => return Some(Some(self.read(node, i * 64)?)),
+                    std::cmp::Ordering::Less => break,
+                    std::cmp::Ordering::Greater => i += 1,
+                }
+            }
+            if height == 0 {
+                return Some(None);
+            }
+            node = self.word(node, 0x328 + 8 * i)?;
+            height -= 1;
+        }
+    }
+
+    // Position helper 0x38bebf0 and price callbacks 0x38e76f0 and
+    // 0x38e8e40 check the same group and market lengths.
+    fn perp_read(
         &self,
         context: u64,
         suffix: u16,
         input: &[u8],
         gas_limit: u64,
+        position: impl FnOnce() -> Option<ReadPrecompileOutput>,
     ) -> Option<ReadPrecompileOutput> {
         use crate::system::{decode_integer_read, IntegerReadInput};
         use ReadPrecompileOutput::{Error, OutOfGas};
@@ -275,8 +325,12 @@ impl SpotSnapshot<'_> {
             return Some(OutOfGas);
         }
         let state = self.word(context, 8)?;
-        let Some(Ok(IntegerReadInput::Index(asset))) = decode_integer_read(suffix, input) else {
-            return Some(Error("Invalid input".into()));
+        let (asset, account) = match decode_integer_read(suffix, input) {
+            Some(Ok(IntegerReadInput::Index(asset))) => (asset, None),
+            Some(Ok(IntegerReadInput::AddressAndValue(address, asset))) => {
+                (u32::try_from(asset).ok()?, Some(address))
+            }
+            _ => return Some(Error("Invalid input".into())),
         };
         let group = u64::from(asset / 10_000);
         let market = u64::from(asset % 10_000);
@@ -291,6 +345,12 @@ impl SpotSnapshot<'_> {
         let row = groups.checked_add(group * 0x510)?;
         if market >= self.word(row, 0x10)? {
             return Some(range());
+        }
+        if let Some(address) = account {
+            return match self.position_record(row, address, u64::from(asset))? {
+                Some(record) => position_output(record, input.len(), gas_limit),
+                None => position(),
+            };
         }
         // A short parallel vector reaches a native bounds panic, not
         // the ordinary range error. Reject this inconsistent capture.
@@ -427,6 +487,38 @@ impl SpotReadState<'_> {
         self.encoded_spot(asset)
             .ok_or_else(|| ReadPrecompileOutput::Error("Invalid spot".into()))
     }
+}
+
+// 0x38bede0 projects the native record before both callbacks ABI-encode it.
+fn position_output(record: [u8; 64], len: usize, gas_limit: u64) -> Option<ReadPrecompileOutput> {
+    let tag = record[0];
+    if tag > 1 {
+        return None;
+    }
+    let gas_used = read_precompile_total_gas(len, 160)?;
+    if gas_limit < gas_used {
+        return Some(ReadPrecompileOutput::OutOfGas);
+    }
+    let mut bytes = vec![0; 160];
+    let mut write_signed = |start: usize, offset: usize| {
+        let mut word = [0; 8];
+        word.copy_from_slice(&record[offset..offset + 8]);
+        let value = i64::from_le_bytes(word);
+        if value < 0 {
+            bytes[start..start + 24].fill(0xff);
+        }
+        bytes[start + 24..start + 32].copy_from_slice(&value.to_be_bytes());
+    };
+    write_signed(0, 16);
+    if tag != 0 {
+        write_signed(64, 8);
+    }
+    bytes[56..64].copy_from_slice(&record[48..56]);
+    bytes[56..64].reverse();
+    bytes[124..128].copy_from_slice(&record[4..8]);
+    bytes[124..128].reverse();
+    bytes[159] = tag;
+    Some(ReadPrecompileOutput::Ok { gas_used, bytes })
 }
 
 fn spot_output(len: usize, gas_limit: u64, value: u64) -> ReadPrecompileOutput {

@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Verify the RE-006 node #115 modify-row cancel/replace packet against the pinned ELF.
 
-Static decoding only: no captured code is executed or emulated. Every claim in
-records.json is re-derived from the authenticated binary; each corruption
-control overlays bytes in memory and must be rejected by the semantic checks.
+Static decoding, plus short runs of six cancel wrappers in the shared offline
+interpreter (tools/x86_115.py). The target is never executed natively. Every
+claim in records.json is re-derived from the authenticated binary; each
+corruption control overlays bytes in memory and must be rejected by the
+semantic checks.
 """
 import argparse
 import bisect
@@ -32,10 +34,10 @@ def require(condition, label):
 
 
 class Image:
-    def __init__(self, data, overlay=None):
+    def __init__(self, data, overlays=()):
         self.data = data
         self.secs = sections(data)
-        self.overlay = overlay  # (va, bytes) or None
+        self.overlays = list(overlays)  # [(va, bytes), ...]
         self._cache = {}
 
     def get(self, va, size):
@@ -43,8 +45,7 @@ class Image:
             if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']:
                 off = s['offset'] + va - s['address']
                 raw = bytearray(self.data[off:off + size])
-                if self.overlay:
-                    o_va, o_bytes = self.overlay
+                for o_va, o_bytes in self.overlays:
                     for i, b in enumerate(o_bytes):
                         rel = o_va + i - va
                         if 0 <= rel < size:
@@ -229,22 +230,29 @@ def check_literals(ctx, packet):
 
 
 FAMILY = {
+    'rax': {'rax', 'eax', 'ax', 'al', 'ah'},
+    'rbx': {'rbx', 'ebx', 'bx', 'bl', 'bh'},
     'rcx': {'rcx', 'ecx', 'cx', 'cl', 'ch'},
     'rdx': {'rdx', 'edx', 'dx', 'dl', 'dh'},
     'rsi': {'rsi', 'esi', 'si', 'sil'},
-    'r14': {'r14', 'r14d', 'r14w', 'r14b'},
-    'rbx': {'rbx', 'ebx', 'bx', 'bl', 'bh'},
-    'r12': {'r12', 'r12d', 'r12w', 'r12b'},
-    'r13': {'r13', 'r13d', 'r13w', 'r13b'},
+    'rdi': {'rdi', 'edi', 'di', 'dil'},
+    'rbp': {'rbp', 'ebp', 'bp', 'bpl'},
 }
+for _n in range(8, 16):
+    FAMILY[f'r{_n}'] = {f'r{_n}', f'r{_n}d', f'r{_n}w', f'r{_n}b'}
 CALLER_SAVED = {'rax', 'rcx', 'rdx', 'rsi', 'rdi', 'r8', 'r9', 'r10', 'r11'}
+
+
+def written_families(ins, reg_names):
+    """The protected registers (by family) that the instruction writes at any width."""
+    _, written = ins.regs_access()
+    names = {ins.reg_name(r) for r in written}
+    return {r for r in reg_names if names & FAMILY[r]}
 
 
 def writes_reg(ins, reg_names):
     """True when the instruction writes any width of a protected register."""
-    _, written = ins.regs_access()
-    names = {ins.reg_name(r) for r in written}
-    return any(names & FAMILY[r] for r in reg_names)
+    return bool(written_families(ins, reg_names))
 
 
 def writes_stack(ins, lo, hi):
@@ -264,13 +272,18 @@ def trace_path(ctx, path):
     consecutive hops are joined by the last instruction's jmp, jcc or fallthrough.
     Protected registers/stack slots must not be written by caller instructions on
     the walk; callee-saved registers may cross calls, caller-saved ones may not
-    (except at the final instruction, which is the consuming call).
+    (except at the final instruction, which is the consuming call). A walk may
+    name the instructions that define a protected register ('allowed_writes':
+    address -> registers); each such instruction is also pinned by an insns fact,
+    and any other write to that register on the walk is rejected.
     """
     name = path['name']
     rows, _ = ctx.decode(int(path['fde'], 16))
     index = {r.address: i for i, r in enumerate(rows)}
     hops = [(int(s, 16), int(e, 16)) for s, e in path['hops']]
     regs = path.get('preserve_registers', [])
+    allowed = {int(a, 16): set(r) for a, r in path.get('allowed_writes', {}).items()}
+    defined = set()
     slots = [(int(s, 16), int(s, 16) + n) for s, n in path.get('preserve_stack', [])]
     calls, decisions, frame = [], [], []
     final = hops[-1][1]
@@ -295,8 +308,11 @@ def trace_path(ctx, path):
                     require(not set(regs) & CALLER_SAVED, f'caller-saved register across call {name}')
                 t = direct_target(ins)
                 calls.append(f'{ins.address:#x}->{t:#x}' if t is not None else f'{ins.address:#x}->indirect')
-            elif regs and writes_reg(ins, regs):
+            elif regs and written_families(ins, regs) - allowed.get(ins.address, set()):
                 raise ValueError(f'path register write {name} {ins.address:#x}')
+            elif regs and ins.address in allowed:
+                require(allowed[ins.address] <= written_families(ins, regs), f'path definition {name} {ins.address:#x}')
+                defined.add(ins.address)
             if slots and any(writes_stack(ins, lo, hi) for lo, hi in slots):
                 raise ValueError(f'path stack write {name} {ins.address:#x}')
         if k + 1 < len(hops):
@@ -312,6 +328,7 @@ def trace_path(ctx, path):
                 decisions.append(f'{ins.address:#x}:{"taken" if nxt == t else "fallthrough"}')
             else:
                 require(nxt == fall, f'path fallthrough edge {name}')
+    require(defined == set(allowed), f'path definitions on walk {name}')
     # A frame pointer materialized on the walk could let a callee (or a write
     # through that register) reach a preserved slot. Writes are assumed never to
     # precede the pointer, so only pointers below a slot's end are a risk; each
@@ -339,20 +356,310 @@ def check_paths(ctx, packet):
 
 
 def check_reciprocals(ctx, packet):
-    """movabs/mul/shr sequences that implement exact unsigned division for all u64."""
+    """movabs/mul/shr sequences that implement exact unsigned division for all u64.
+
+    Besides the constant and the shift, each row pins the register the constant is
+    loaded into, the dividend move into RAX (and its source), the MUL operand, the
+    move of the high product half out of RDX and the shifted register. Between
+    `linear_from` and the shift the code must be branch- and call-free, and the
+    constant register (from the movabs, when it is in that window), RAX (dividend
+    to MUL), RDX (MUL to quotient move) and the quotient register (to the shift)
+    must not be written in between.
+    """
     for row in packet['reciprocals']:
-        fde = int(row['fde'], 16)
+        label, fde = row['label'], int(row['fde'], 16)
         mov = ctx.insn(fde, int(row['movabs'], 16))
         shr = ctx.insn(fde, int(row['shr'], 16))
-        require(mov.mnemonic == 'movabs' and mov.operands[1].type == X86_OP_IMM, f'reciprocal constant {row["label"]}')
-        require(shr.mnemonic == 'shr' and shr.operands[1].type == X86_OP_IMM, f'reciprocal shift {row["label"]}')
+        require(mov.mnemonic == 'movabs' and mov.operands[1].type == X86_OP_IMM, f'reciprocal constant {label}')
+        require(shr.mnemonic == 'shr' and shr.operands[1].type == X86_OP_IMM, f'reciprocal shift {label}')
         m, s, d = mov.operands[1].imm & (2 ** 64 - 1), 64 + shr.operands[1].imm, row['divisor']
         # m = ceil(2^s / d) and m*d - 2^s <= 2^(s-64) make floor(n*m / 2^s) == n // d for all n < 2^64.
-        require(m == -(-(1 << s) // d) and m * d - (1 << s) <= 1 << (s - 64), f'reciprocal exactness {row["label"]}')
-        require(hex(m) == row['constant'] and s == row['total_shift'], f'reciprocal values {row["label"]}')
+        require(m == -(-(1 << s) // d) and m * d - (1 << s) <= 1 << (s - 64), f'reciprocal exactness {label}')
+        require(hex(m) == row['constant'] and s == row['total_shift'], f'reciprocal values {label}')
+        reg, q = row['register'], row['quotient_register']
+        require(mov.reg_name(mov.operands[0].reg) == reg, f'reciprocal constant register {label}')
+        dividend = ctx.insn(fde, int(row['dividend'], 16))
+        mul = ctx.insn(fde, int(row['mul'], 16))
+        quot = ctx.insn(fde, int(row['quotient'], 16))
+        require(norm_text(dividend) == f'mov rax, {row["dividend_source"]}', f'reciprocal dividend {label}')
+        require(norm_text(mul) == f'mul {reg}', f'reciprocal multiplier {label}')
+        require(norm_text(quot) == f'mov {q}, rdx', f'reciprocal quotient move {label}')
+        require(shr.reg_name(shr.operands[0].reg) == q, f'reciprocal shifted register {label}')
+        rows, _ = ctx.decode(fde)
+        index = {r.address: i for i, r in enumerate(rows)}
+        lo, hi = index[int(row['linear_from'], 16)], index[shr.address]
+        anchors = {name: index[ins.address] for name, ins in
+                   (('movabs', mov), ('dividend', dividend), ('mul', mul), ('quotient', quot))}
+        require(lo <= anchors['dividend'] < anchors['mul'] < anchors['quotient'] < hi, f'reciprocal order {label}')
+        guards = [('dividend', 'mul', 'rax'), ('dividend', 'mul', reg), ('mul', 'quotient', 'rdx'),
+                  ('quotient', None, q)]
+        if lo <= anchors['movabs']:
+            guards.append(('movabs', 'mul', reg))
+        for i in range(lo, hi + 1):
+            ins = rows[i]
+            require(ins.address == shr.address or not (ins.group(capstone.CS_GRP_JUMP) or ins.mnemonic in BRANCH_STOP
+                                                       or ins.mnemonic == 'call'), f'reciprocal linear {label}')
+            for first, last, r in guards:
+                if anchors[first] < i < (anchors[last] if last else hi) and writes_reg(ins, [r]):
+                    raise ValueError(f'reciprocal operand overwritten {label} {ins.address:#x}')
 
 
-def families(ctx, packet, relocs, text, hashes=True):
+class RefScan:
+    """Every .text instruction whose rel32 or RIP-relative disp32 resolves into a watched range.
+
+    Each 4-byte window of .text is read as a signed displacement that ends an
+    instruction, either last or followed by a 1-, 2- or 4-byte immediate. A window
+    that resolves into a watched range is a candidate. It counts only when decoding
+    its FDE from the start gives an instruction that covers the window and whose
+    branch target or RIP-relative operand lies in the range. A candidate outside
+    every FDE is reported as such. Candidates come from the authenticated image once.
+    For an overlay, windows touching a patched byte are re-read from the overlaid
+    image, and every candidate is re-decoded from it.
+    """
+    IMMEDIATES = (0, 1, 2, 4)
+
+    def __init__(self, image, text, ranges, relocs):
+        self.base, self.size = text['address'], text['size']
+        self.ranges = sorted(ranges)
+        self.relocs = relocs
+        self.candidates = self._scan(image.get(self.base, self.size))
+
+    def _scan(self, raw):
+        out = set()
+        n = len(raw)
+        try:
+            import numpy as np
+        except ImportError:  # pure-Python fallback: same windows, much slower
+            for p in range(n - 3):
+                disp = struct.unpack_from('<i', raw, p)[0]
+                for imm in self.IMMEDIATES:
+                    t = self.base + p + 4 + imm + disp
+                    if any(lo <= t < hi for lo, hi in self.ranges):
+                        out.add(self.base + p)
+            return out
+        buf = np.frombuffer(raw, dtype=np.uint8)
+        chunk = 1 << 23
+        for s in range(0, n - 3, chunk):
+            e = min(n - 3, s + chunk)
+            w = (buf[s:e].astype(np.int64) | (buf[s + 1:e + 1].astype(np.int64) << 8) |
+                 (buf[s + 2:e + 2].astype(np.int64) << 16) | (buf[s + 3:e + 3].astype(np.int64) << 24))
+            w = np.where(w >= 1 << 31, w - (1 << 32), w)
+            p = np.arange(s, e, dtype=np.int64) + self.base
+            for imm in self.IMMEDIATES:
+                t = p + 4 + imm + w
+                hit = np.zeros(e - s, dtype=bool)
+                for lo, hi in self.ranges:
+                    hit |= (t >= lo) & (t < hi)
+                out.update(int(x) for x in p[hit])
+        return out
+
+    def sites(self, ctx, lo, hi):
+        require((lo, hi) in self.ranges, f'unwatched reference range {lo:#x}')
+        windows = set(self.candidates)
+        for va, patch in ctx.image.overlays:
+            for wv in range(max(self.base, va - 3), min(self.base + self.size - 4, va + len(patch)) + 1):
+                disp = struct.unpack('<i', ctx.image.get(wv, 4))[0]
+                if any(lo <= wv + 4 + imm + disp < hi for imm in self.IMMEDIATES):
+                    windows.add(wv)
+        found = set()
+        for wv in windows:
+            f = ctx.fde_of(wv)
+            if f is None:
+                found.add(f'outside-fde@{wv:#x}')
+                continue
+            rows, _ = ctx.decode(f['start'])
+            starts = [r.address for r in rows]
+            i = bisect.bisect_right(starts, wv) - 1
+            if i < 0 or not rows[i].address <= wv < rows[i].address + rows[i].size:
+                continue
+            ins, target = rows[i], None
+            for op in ins.operands:
+                if op.type == X86_OP_MEM and op.mem.base == X86_REG_RIP:
+                    target = ins.address + ins.size + op.mem.disp
+            if target is None and (ins.group(capstone.CS_GRP_JUMP) or ins.mnemonic == 'call'):
+                target = direct_target(ins)
+            if target is not None and lo <= target < hi:
+                found.add(f'{ins.mnemonic}@{ins.address:#x}')
+        return sorted(found, key=lambda s: int(s.split('@')[1], 16))
+
+    def relocation_hits(self, lo, hi):
+        return sorted(f'{slot:#x}' for slot, (_, addend) in self.relocs.items() if lo <= addend < hi)
+
+
+def check_gates(ctx, packet, refs):
+    """Mode-gated bodies: with ESI == 0 the body returns before its first memory access.
+
+    For each body: the decoded prologue ends in `test esi, esi; je E`, and E starts a
+    straight epilogue (`add rsp`, pops, `ret`). Every rel32 or RIP-relative reference
+    to the body start, and every relocation addend there, is a recorded direct call.
+    Each call is directly preceded by `xor esi, esi`. Its FDE has no direct branch
+    to the call and no register-indirect jump. The panic template is referenced only
+    from the gated bodies.
+    """
+    gated = set()
+    for row in packet['gates']:
+        label, fde = row['label'], int(row['fde'], 16)
+        gated.add(fde)
+        rows, by_addr = ctx.decode(fde)
+        n = len(row['prologue'])
+        require([norm_text(r) for r in rows[:n]] == row['prologue'], f'gate prologue {label}')
+        gate = rows[n - 1]
+        epilogue_at = int(row['epilogue_at'], 16)
+        require(gate.mnemonic == 'je' and gate.address == int(row['branch'], 16)
+                and direct_target(gate) == epilogue_at, f'gate branch {label}')
+        require(norm_text(rows[n - 2]) == 'test esi, esi', f'gate test {label}')
+        require(epilogue_at in by_addr, f'gate epilogue start {label}')
+        start = rows.index(by_addr[epilogue_at])
+        epilogue = rows[start:start + len(row['epilogue'])]
+        require([norm_text(r) for r in epilogue] == row['epilogue'], f'gate epilogue {label}')
+        require(epilogue[-1].mnemonic == 'ret' and all(
+            a.address + a.size == b.address for a, b in zip(epilogue, epilogue[1:])), f'gate epilogue shape {label}')
+        require(refs.sites(ctx, fde, fde + 1) == row['callers'], f'gate references {label}')
+        require(refs.relocation_hits(fde, fde + 1) == [], f'gate relocations {label}')
+        for site in row['callers']:
+            mnemonic, address = site.split('@')
+            address = int(address, 16)
+            require(mnemonic == 'call', f'gate caller kind {label}')
+            f = ctx.fde_of(address)
+            crows, _ = ctx.decode(f['start'])
+            k = [r.address for r in crows].index(address)
+            prev = crows[k - 1]
+            require(norm_text(prev) == 'xor esi, esi' and prev.address + prev.size == address,
+                    f'gate caller mode {label} {site}')
+            require(not any(direct_target(r) == address for r in crows
+                            if r.group(capstone.CS_GRP_JUMP)), f'gate caller entered past mode {label} {site}')
+            require(not any(r.mnemonic == 'jmp' and direct_target(r) is None for r in crows),
+                    f'gate caller indirect jump {label} {site}')
+    tpl = packet['gate_template']
+    lo = int(tpl['va'], 16)
+    hi = lo + tpl['range']
+    require(ctx.image.get(lo, len(tpl['prefix'])) == tpl['prefix'].encode('latin-1'), 'gate template bytes')
+    # The message text exists once in the whole file, so no other copy can carry it.
+    require(ctx.image.data.count(tpl['prefix'][1:].encode()) == 1, 'gate template unique in file')
+    sites = refs.sites(ctx, lo, hi)
+    require(sites == tpl['sites'], 'gate template references')
+    require(all(ctx.fde_of(int(s.split('@')[1], 16))['start'] in gated for s in sites), 'gate template owner')
+    require(refs.relocation_hits(lo, hi) == [], 'gate template relocations')
+
+
+def check_import_calls(ctx, packet, relocs):
+    """Indirect calls through a GLOB_DAT/JUMP_SLOT slot bound to a named dynamic symbol."""
+    dynsym = [s for s in ctx.image.secs if s['name'] == '.dynsym'][0]
+    dynstr = [s for s in ctx.image.secs if s['name'] == '.dynstr'][0]
+    data = ctx.image.data
+    for row in packet['import_calls']:
+        ins = ctx.insn(int(row['fde'], 16), int(row['address'], 16))
+        mem = [o for o in ins.operands if o.type == X86_OP_MEM and o.mem.base == X86_REG_RIP]
+        require(ins.mnemonic == 'call' and len(mem) == 1, f'import call shape {row["label"]}')
+        slot = ins.address + ins.size + mem[0].mem.disp
+        require(slot == int(row['slot'], 16), f'import call slot {row["label"]}')
+        r = relocs.get(slot)
+        require(r is not None and (r[0] & 0xffffffff) == row['type'], f'import call relocation {row["label"]}')
+        name_off = struct.unpack_from('<I', data, dynsym['offset'] + 24 * (r[0] >> 32))[0]
+        start = dynstr['offset'] + name_off
+        require(data[start:data.index(b'\0', start)].decode() == row['symbol'], f'import call symbol {row["label"]}')
+
+
+def check_frame_slots(ctx, packet):
+    """Whole-FDE census of writes to one stack slot.
+
+    Lists every RSP-based write that overlaps [lo, hi), every RSP-based pointer
+    below hi that is materialized (through it a callee could reach the slot),
+    and every instruction other than push, pop, call and ret that changes RSP.
+    """
+    for row in packet['frame_slots']:
+        label, fde = row['label'], int(row['fde'], 16)
+        lo, hi = int(row['lo'], 16), int(row['hi'], 16)
+        rows, _ = ctx.decode(fde)
+        writes, low, adjust = [], [], []
+        for ins in rows:
+            if ins.mnemonic != 'lea' and writes_stack(ins, lo, hi):
+                writes.append(f'{ins.address:#x}')
+            if ins.mnemonic == 'lea':
+                for op in ins.operands:
+                    if op.type == X86_OP_MEM and op.mem.base == X86_REG_RSP and op.mem.disp < hi:
+                        low.append(f'{ins.address:#x}:rsp+{op.mem.disp:#x}')
+            elif ins.mnemonic == 'mov' and ins.op_str.endswith(', rsp'):
+                low.append(f'{ins.address:#x}:rsp')
+            if ins.mnemonic not in ('push', 'pop', 'call', 'ret'):
+                _, written = ins.regs_access()
+                if any(ins.reg_name(r) == 'rsp' for r in written):
+                    adjust.append(f'{ins.address:#x}')
+            require(not ins.mnemonic.startswith(('rep', 'stos', 'movs')) or 'xmm' in ins.op_str,
+                    f'frame slot string op {label} {ins.address:#x}')
+        require(writes == row['writes'], f'frame slot writes {label}')
+        require(low == row['low_pointers'], f'frame slot pointers {label}')
+        require(adjust == row['rsp_writes'], f'frame slot rsp writes {label}')
+
+
+class Emulator:
+    """Runs short #115 routines in the shared offline interpreter (tools/x86_115.py).
+
+    Nothing is executed natively: the interpreter decodes the pinned ELF bytes, and
+    every call leaving the routine goes to a recording stub. Overlays from a control
+    become interpreter byte patches.
+    """
+
+    def __init__(self, data):
+        import x86_115
+        self.x = x86_115
+        self.image = x86_115.Image(data)
+        self.relative = self.image.relative()
+
+    def run_cancel_wrapper(self, row, overlays):
+        x = self.x
+        patches = {va + i: b for va, raw in overlays for i, b in enumerate(raw)}
+        m = x.Machine(self.image, patches)
+        m.memory.reset()
+        base = x.HEAP_BASE
+        book, user, keylane, copy, oids, extra, ex, journal = (base + k * 0x1000 for k in range(1, 9))
+        identity = bytes(range(0x41, 0x55))  # 20-byte user identity
+        m.memory.put_bytes(user, identity)
+        oid_values = [int(o, 16) for o in row['oids']]
+        for i, o in enumerate(oid_values):
+            m.memory.write(oids + 8 * i, 8, o)
+        m.memory.write(copy + 0x30, 8, len(oid_values))  # Vec<u64> capacity
+        m.memory.write(copy + 0x38, 8, oids)              # pointer
+        m.memory.write(copy + 0x40, 8, len(oid_values))  # length
+        m.memory.write(copy + 0x58, 8, 1)                 # second Vec: capacity 1 (32-byte elements)
+        m.memory.write(copy + 0x60, 8, extra)
+        names = {book: 'book', user: 'user', keylane: 'keylane', copy: 'copy', oids: 'oids',
+                 extra: 'extra', ex: 'exchange', journal: 'journal'}
+        events = []
+
+        def cancel(mm):
+            r = mm.regs
+            who = names.get(r[x.RSI], 'other')
+            if who == 'other' and m.memory.bytes_at(r[x.RSI], 20) == identity:
+                who = 'user-copy'
+            events.append('cancel(%s,%s,%#x,%s,%s,%d)' % (
+                names.get(r[x.RDI], '%#x' % r[x.RDI]), who, r[x.RDX], names.get(r[x.RCX], '%#x' % r[x.RCX]),
+                names.get(r[x.R8], '%#x' % r[x.R8]), r[x.R9] & 0xffffffff))
+
+        def dealloc(mm):
+            r = mm.regs
+            events.append('dealloc(%s,%#x,%d)' % (names.get(r[x.RDI], '%#x' % r[x.RDI]), r[x.RSI],
+                                                    r[x.RDX] & 0xffffffff))
+
+        dealloc_slot = int(row['dealloc_slot'], 16)
+        m.memory.statics[dealloc_slot] = self.relative[dealloc_slot]
+        m.slots = {self.relative[dealloc_slot]: dealloc}
+        m.calls = {int(row['callee'], 16): cancel}
+        m.run(int(row['fde'], 16), {x.RDI: book, x.RSI: user, x.RDX: keylane, x.RCX: copy, x.R8: ex,
+                                    x.R9: journal})
+        return events
+
+
+def check_emulation(packet, emulator, overlays):
+    for row in packet['emulation']:
+        try:
+            events = emulator.run_cancel_wrapper(row, overlays)
+        except emulator.x.Halt as exc:
+            raise ValueError(f'emulation halted {row["label"]}: {exc}')
+        require(events == row['events'], f'emulation events {row["label"]}')
+
+
+def families(ctx, packet, relocs, text, refs, emulator, hashes=True):
     return [
         ('fdes', lambda: check_fdes(ctx, packet, hashes)),
         ('calls', lambda: check_calls(ctx, packet)),
@@ -364,11 +671,15 @@ def families(ctx, packet, relocs, text, hashes=True):
         ('twin', lambda: check_twin(ctx, packet)),
         ('paths', lambda: check_paths(ctx, packet)),
         ('reciprocals', lambda: check_reciprocals(ctx, packet)),
+        ('gates', lambda: check_gates(ctx, packet, refs)),
+        ('import_calls', lambda: check_import_calls(ctx, packet, relocs)),
+        ('frame_slots', lambda: check_frame_slots(ctx, packet)),
+        ('emulation', lambda: check_emulation(packet, emulator, ctx.image.overlays)),
     ]
 
 
-def check_all(ctx, packet, relocs, text, hashes=True):
-    for _, run in families(ctx, packet, relocs, text, hashes):
+def check_all(ctx, packet, relocs, text, refs, emulator, hashes=True):
+    for _, run in families(ctx, packet, relocs, text, refs, emulator, hashes):
         run()
 
 
@@ -396,17 +707,24 @@ def main():
     relocs = relocations(image)
     text = [s for s in image.secs if s['name'] == '.text'][0]
     md = decoder()
-    check_all(Ctx(image, fdes, md), packet, relocs, text)
+    ranges = [(int(r['fde'], 16), int(r['fde'], 16) + 1) for r in packet['gates']]
+    template = packet['gate_template']
+    ranges.append((int(template['va'], 16), int(template['va'], 16) + template['range']))
+    refs = RefScan(image, text, ranges, relocs)
+    emulator = Emulator(data)
+    check_all(Ctx(image, fdes, md), packet, relocs, text, refs, emulator)
     rejected = []
     for control in packet['controls']:
-        address = int(control['address'], 16)
-        replacement = bytes.fromhex(control['replacement_hex'])
-        require(image.get(address, len(replacement)) != replacement, 'control must change bytes')
-        altered = Ctx(Image(data, (address, replacement)), fdes, md)
+        # One overlay, or several ('patches') when codegen twins must change together.
+        patches = control.get('patches') or [[control['address'], control['replacement_hex']]]
+        patches = [(int(a, 16), bytes.fromhex(x)) for a, x in patches]
+        for address, replacement in patches:
+            require(image.get(address, len(replacement)) != replacement, 'control must change bytes')
+        altered = Ctx(Image(data, patches), fdes, md)
         # Body hashes are deliberately skipped for overlays: each corruption must
         # be caught by a semantic fact family, evaluated independently.
         hits = []
-        for family, run in families(altered, packet, relocs, text, hashes=False):
+        for family, run in families(altered, packet, relocs, text, refs, emulator, hashes=False):
             try:
                 run()
             except ValueError as exc:
@@ -425,6 +743,11 @@ def main():
         'twins': [[t['a'], t['b'], t['instructions'], len(t['differences'])] for t in packet['twins']],
         'literal_facts': len(packet['literals']), 'paths': len(packet['paths']),
         'reciprocals': len(packet['reciprocals']),
+        'gates': [[r['fde'], r['callers']] for r in packet['gates']],
+        'gate_template_references': packet['gate_template']['sites'],
+        'import_calls': len(packet['import_calls']),
+        'frame_slots': len(packet['frame_slots']),
+        'emulation': [[r['fde'], r['events']] for r in packet['emulation']],
         'controls_rejected': rejected,
         'scope': 'selected static facts and call edges; not runtime or whole-component equivalence',
     }

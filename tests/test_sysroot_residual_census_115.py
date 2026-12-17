@@ -37,7 +37,7 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
         cls.secs = sections(cls.node)
         cls.census = json.loads((PACKET / 'census.json').read_text())
         cls.blob = (PACKET / 'bodies.bin').read_bytes()
-        cls.registry = json.loads((ROOT / 'research/byte-windows.json').read_text())
+        cls.registry = byte_progress.load_registry(ROOT)
 
     def read(self, va, n):
         for s in self.secs:
@@ -375,14 +375,19 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
                 self.assertNotIn(int(va, 16), matched, va)
                 # Subsequent storage and Foundation builds resolved some
                 # previously uncovered FDEs. Verify their exact target bodies
-                # without changing the original classification.
+                # without changing the original classification. 7 more were
+                # covered by RE-001-node115-upper-twins masked-twin windows.
                 start = int(va, 16)
                 if is_covered(start):
                     w = by_start[start]
                     self.assertFalse(w['id'].startswith(PREFIX))
                     self.assertEqual(sha(self.read(start, w['end'] - start)), w['target_body_sha256'])
                     later[va] = w['id']
-        self.assertEqual(len(later), 54)
+        # RE-004 independently identified the reward iterator alongside
+        # the seven upper-half twins and the original 54 later placements.
+        self.assertEqual({int(k, 16) for k, v in later.items() if v == 'node115-fees-reward-rows-4506370'},
+                         {0x4506370})
+        self.assertEqual(len(later), 62)
         counts = {k: sum(v['verdict'] == k for v in second.values()) for k in ('std', 'non-sysroot', 'undetermined')}
         self.assertEqual(counts, {'std': 1008, 'non-sysroot': 376, 'undetermined': 805})
 

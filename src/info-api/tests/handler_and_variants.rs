@@ -212,3 +212,46 @@ fn adversarial_localhost_gate_json_errors_and_elapsed_sanitization() {
     }
     let _ = InfoRequestKind::Meta;
 }
+
+#[test]
+fn approved_builders_reads_only_the_requested_owner_in_key_order() {
+    let mut srv = seeded_info_server();
+    let ip = IpAddr::V4(Ipv4Addr::LOCALHOST);
+    let owner = [0x11; 20];
+    let mut other = owner;
+    other[19] ^= 1;
+    srv.snapshot.max_builder_fees.clear();
+    srv.snapshot.max_builder_fees.insert((other, [7; 20]), 99);
+    srv.snapshot.approved_builders.push([7; 20]);
+    let request = br#"{"type":"approvedBuilders","user":"0x1111111111111111111111111111111111111111"}"#;
+    assert_eq!(srv.handle_post(ip, request, 0.0).body, "[]");
+
+    let mut key = [0; 20];
+    key[19] = 0xab;
+    for builder in [[0xff; 20], key, [0; 20]] {
+        srv.snapshot.max_builder_fees.insert((owner, builder), 9);
+    }
+    let response = srv.handle_post(ip, request, 0.0);
+    assert_eq!(response.status, 200);
+    assert_eq!(
+        response.body,
+        r#"["0x0000000000000000000000000000000000000000","0x00000000000000000000000000000000000000ab","0xffffffffffffffffffffffffffffffffffffffff"]"#
+    );
+    assert_eq!(srv.active_snapshot_readers(), 0);
+}
+
+#[test]
+fn approved_builders_requires_a_top_level_address_before_lookup() {
+    use info_api::handler::approved_builders_response;
+    for bad in [
+        r#"{"type":"approvedBuilders"}"#,
+        r#"{"type":"approvedBuilders","user":"0x00"}"#,
+        r#"{"type":"approvedBuilders","user":"0x111111111111111111111111111111111111111G"}"#,
+        r#"{"type":"approvedBuilders","nested":{"user":"0x1111111111111111111111111111111111111111"}}"#,
+    ] {
+        let result = approved_builders_response(bad.as_bytes(), |_| -> Vec<[u8; 20]> {
+            panic!("invalid owner must not trigger a lookup")
+        });
+        assert_eq!(result.status, 422);
+    }
+}

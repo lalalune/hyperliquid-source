@@ -42,3 +42,92 @@ fn timeout_digest(pair: [u64; 2], round: u64, row: &TimeoutRow) -> [u8; 32] {
     }
     keccak256(&preimage)
 }
+
+/// Bridge for replay_timeout_ring_join on a stable worker pool when every
+/// queued child is reclaimed locally. Supply the observed pool size and
+/// initialized scratch for each reached nonempty fold by (start VA, count).
+/// Success exposes only the tag to the join. Failure forwards all 72 bytes.
+pub fn timeout_local_bridge<'a>(
+    curve: &'a impl Secp256k1,
+    workers: usize,
+    scratch: impl FnMut(u64, usize) -> [u8; 72] + 'a,
+) -> impl FnMut(&StakeSet, [u64; 2], u64, u64, &[TimeoutRow]) -> [u8; 72] + 'a {
+    timeout_scheduled_bridge(curve, workers, |_, _| TimeoutChild::Reclaimed, scratch)
+}
+
+/// Observed disposition of a queued right span. Both stolen cases assume
+/// one subtree completes before the other's first cancellation load.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TimeoutChild {
+    Reclaimed,
+    StolenLeftFirst,
+    StolenRightFirst,
+}
+
+/// Replay nested steals inside one inline bridge on a stable pool.
+/// For each split supply the disposition by queued (address, count).
+/// The caller supplies a feasible serialized schedule, never overlapping
+/// recoveries. The initial bridge has not migrated.
+pub fn timeout_scheduled_bridge<'a>(
+    curve: &'a impl Secp256k1,
+    workers: usize,
+    mut schedule: impl FnMut(u64, usize) -> TimeoutChild + 'a,
+    mut scratch: impl FnMut(u64, usize) -> [u8; 72] + 'a,
+) -> impl FnMut(&StakeSet, [u64; 2], u64, u64, &[TimeoutRow]) -> [u8; 72] + 'a {
+    move |set, pair, round, base, rows| {
+        let mut result = [0; 72];
+        result[0] = 46;
+        if !rows.is_empty() {
+            fold_spans(
+                base,
+                rows,
+                workers,
+                workers,
+                false,
+                &mut schedule,
+                &mut |address, span| {
+                    timeout_lane(curve, scratch(address, span.len()))(
+                        &mut result,
+                        set,
+                        pair,
+                        round,
+                        span,
+                    );
+                    result[0] == 46
+                },
+            );
+        }
+        result
+    }
+}
+
+fn fold_spans(
+    base: u64,
+    rows: &[TimeoutRow],
+    workers: usize,
+    budget: usize,
+    migrated: bool,
+    schedule: &mut impl FnMut(u64, usize) -> TimeoutChild,
+    fold: &mut impl FnMut(u64, &[TimeoutRow]) -> bool,
+) -> bool {
+    if rows.len() < 2 || (budget == 0 && !migrated) {
+        return fold(base, rows);
+    }
+    // The queued entry at 0x5664d78 sets DL even with exhausted budget.
+    // 0x5b37d9c applies the unsigned maximum after halving.
+    let child = (budget / 2).max(if migrated { workers } else { 0 });
+    let half = rows.len() / 2;
+    let (left, right) = rows.split_at(half);
+    let queued = base + 104 * half as u64;
+    let disposition = schedule(queued, right.len());
+    let direct = (base, left, false);
+    let job = (queued, right, disposition != TimeoutChild::Reclaimed);
+    let order = if disposition == TimeoutChild::StolenRightFirst {
+        [job, direct]
+    } else {
+        [direct, job]
+    };
+    order.into_iter().all(|(address, span, stolen)| {
+        fold_spans(address, span, workers, child, stolen, schedule, fold)
+    })
+}

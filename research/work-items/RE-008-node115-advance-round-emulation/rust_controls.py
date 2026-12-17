@@ -22,6 +22,41 @@ CONTROLS = [
      "        .proposer_for_round(new_round)", "        .proposer_for_round(cur_round)"),
     ("M4 keep the timeout counter",
      "    state.timeout_counter = 0;", "    state.timeout_counter = state.timeout_counter;"),
+    # Review finding 1 (mutation R2): test the last voted round before the skipped round.
+    ("M5 rank the voted test ahead of the skipped-round test",
+     "        Some(if cert_round != cur_round {\n"
+     "            AdvanceTransitionKind::SkippedRound\n"
+     "        } else if state.last_voted_round == cur_round {\n"
+     "            AdvanceTransitionKind::SameRoundVoted\n",
+     "        Some(if state.last_voted_round == cur_round {\n"
+     "            AdvanceTransitionKind::SameRoundVoted\n"
+     "        } else if cert_round != cur_round {\n"
+     "            AdvanceTransitionKind::SkippedRound\n"),
+    # Review finding 2 (mutation R1): clear the leader timer byte when this node does not lead.
+    ("M6 clear the leader timer flag for another leader",
+     "    if is_next_proposer {\n        state.leader_timer_enabled = true;\n    }\n",
+     "    state.leader_timer_enabled = is_next_proposer;\n"),
+    ("M7 toggle the primary timer flag",
+     "    state.primary_timer_enabled = true;\n",
+     "    state.primary_timer_enabled = !state.primary_timer_enabled;\n"),
+    ("M8 compare the last voted round with the old round for the vote delay",
+     "    if !has_tc && state.last_voted_round != cert_round {",
+     "    if !has_tc && state.last_voted_round != cur_round {"),
+    ("M9 apply the vote delay with pacing off",
+     "        let delay = if pacing { VOTE_PACING_DELAY_NANOS } else { 0 };",
+     "        let delay = if pacing || true { VOTE_PACING_DELAY_NANOS } else { 0 };"),
+    ("M10 treat a leap second like any other second",
+     "    if frac >= 1_000_000_000 {\n        // A leap second",
+     "    if false {\n        // A leap second"),
+    ("M11 keep a year's date on its last ordinal",
+     "    let next = if ordinal < days_in_year {",
+     "    let next = if ordinal <= days_in_year {"),
+    ("M12 skip the seed copy into an unset shared mark",
+     "    if *shared == CertifiedMark::Unset {\n        *shared = seed;\n    }\n",
+     ""),
+    ("M13 update the shared mark without a seed",
+     "    if seed == CertifiedMark::Unset {\n        return;\n    }\n",
+     ""),
 ]
 
 

@@ -350,6 +350,13 @@ fn admission_before_metadata_for_staged_and_existing_pairs() {
     let mut retained = 0;
     for (name, flag, value, error, accesses) in [
         (
+            "bad:A",
+            1,
+            "0.42",
+            Some(Admission(AdmissionError::Prefix)),
+            0,
+        ),
+        (
             "xyz:C",
             1,
             "?",
@@ -357,6 +364,13 @@ fn admission_before_metadata_for_staged_and_existing_pairs() {
             0,
         ),
         ("xyz:A", 1, "0.42", None, 2),
+        (
+            "bad:B",
+            1,
+            "0.42",
+            Some(Admission(AdmissionError::Prefix)),
+            0,
+        ),
         (
             "xyz:A",
             0,
@@ -388,7 +402,7 @@ fn admission_before_metadata_for_staged_and_existing_pairs() {
         let record = row(name.as_bytes(), flag);
         let request = AssetRequest {
             rules: Admission {
-                prefix: "xyz",
+                prefix: "bad",
                 kind: 0,
                 require_flag: true,
             },
@@ -453,7 +467,7 @@ fn admission_before_metadata_for_staged_and_existing_pairs() {
 #[test]
 fn selected_keys_and_main_names_have_distinct_sources() {
     use dex_registry::registry::{
-        admission::{Admission, AssetRequest, RegistrationFailure},
+        admission::{AssetRequest, RegistrationFailure},
         asset::{AssetFailure, AssetMetadata, AssetRecord},
         oracle::{AppendError, Clearinghouse},
         tables::{IndexedMetadata, MarginTables},
@@ -502,16 +516,25 @@ fn selected_keys_and_main_names_have_distinct_sources() {
                 .unwrap();
             for key in [50, 51] {
                 let record = row(name.as_bytes(), key);
-                let request = AssetRequest {
-                    rules: Admission {
-                        prefix: "xyz",
-                        kind: 0,
-                        require_flag: true,
-                    },
-                    record: &record,
-                    value: "0.42",
-                    stamp: [7; 12],
-                };
+                let mut exchange = vec![0; 0x42af];
+                exchange[0x42ae] = 0x80;
+                exchange[0x60..0x6c].copy_from_slice(&[7 + i as u8; 12]);
+                assert!(
+                    AssetRequest::from_exchange(&exchange[..0x42ae], "bad", &record, "0.42")
+                        .is_none()
+                );
+                let request =
+                    AssetRequest::from_exchange(&exchange, "bad", &record, "0.42").unwrap();
+                exchange[0x3ad0] = 1;
+                exchange[0xb8] = 1;
+                assert!(
+                    CreationInputs::from_exchange(&exchange[..0x3ad7], "Example", 0, 1, &[0])
+                        .is_none()
+                );
+                let creation =
+                    CreationInputs::from_exchange(&exchange, "Example", 0, 1, &[0]).unwrap();
+                assert_eq!(creation.exchange_b9a, request.rules.kind);
+                exchange.fill(0);
                 let mut step = request.indexed_step(
                     |_| {
                         assert_eq!(key, 51);
@@ -522,7 +545,10 @@ fn selected_keys_and_main_names_have_distinct_sources() {
                 let actual = reg.register_after_stake(
                     &route,
                     "xyz",
-                    inputs,
+                    || {
+                        assert_eq!(i, 0);
+                        (creation, inputs().1, inputs().2)
+                    },
                     |p, _, _| (p, pair(ts, state(p, vec![], tables(51)))),
                     &mut step,
                 );
@@ -541,6 +567,11 @@ fn selected_keys_and_main_names_have_distinct_sources() {
                 if n > 0 {
                     let slot = reg.get(Pdi(1)).unwrap();
                     let c = &slot.clearinghouse;
+                    for (index, lanes) in c.oracle.iter().enumerate() {
+                        assert_eq!(lanes[0].stamp, [7 + index as u8; 12]);
+                        assert_eq!(lanes[1].stamp, lanes[0].stamp);
+                        assert_ne!(lanes[2].stamp, lanes[0].stamp);
+                    }
                     assert_eq!(
                         [
                             slot.asset_entries.len(),
@@ -569,4 +600,56 @@ fn selected_keys_and_main_names_have_distinct_sources() {
             }
         }
     }
+}
+
+#[test]
+fn wrapped_collateral_drives_creation() {
+    use dex_registry::registry::{
+        collect_ring_collateral, AssetRegistration, AssetRegistrationRoute,
+    };
+    let mut exchange = [0u8; 0x3ad8];
+    exchange[0xb8] = 10;
+    exchange[0x3ad0] = 1;
+    exchange[0x378] = 5;
+    exchange[0x388] = 3;
+    exchange[0x390] = 4;
+    let mut rows = [3u64, 2, 5, 2, 4].map(|index| {
+        let mut row = [0xff; 16];
+        row[..8].copy_from_slice(&index.to_le_bytes());
+        row[8] = 0;
+        row
+    });
+    rows[4][8] = 0x80;
+    let supported = collect_ring_collateral(&exchange, &rows).unwrap();
+    assert_eq!(supported, [2, 3, 2]);
+    let registry = DexRegistry::<()>::new();
+    let new = AssetRegistration {
+        route: AssetRegistrationRoute::PrepareNew,
+        caller: [0; 20],
+        deployer: [1; 20],
+    };
+    for index in 2..=5 {
+        let outcome = registry.after_registration_stake(&new, "xyz", || {
+            CreationInputs::from_exchange(&exchange, "Example", index, 0, &supported).unwrap()
+        });
+        assert_eq!(
+            outcome,
+            if index < 4 {
+                Ok(AssetRegistrationRoute::PrepareNew)
+            } else {
+                Err(RegistryError::UnsupportedCollateral)
+            }
+        );
+    }
+    assert!(collect_ring_collateral(&exchange[..0x397], &rows).is_none());
+    assert!(collect_ring_collateral(&exchange, &rows[..4]).is_none());
+    exchange[0x388] = 5;
+    assert!(collect_ring_collateral(&exchange, &rows).is_none());
+    exchange[0x388] = 0;
+    exchange[0x390] = 6;
+    assert!(collect_ring_collateral(&exchange, &rows).is_none());
+    exchange[0x390] = 0;
+    assert_eq!(collect_ring_collateral(&exchange, &[]), Some(vec![]));
+    exchange[0x378..0x380].copy_from_slice(&(1u64 << 63).to_le_bytes());
+    assert!(collect_ring_collateral(&exchange, &[]).is_none());
 }

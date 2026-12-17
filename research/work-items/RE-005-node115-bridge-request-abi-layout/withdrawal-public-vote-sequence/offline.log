@@ -1,0 +1,107 @@
+bash research/work-items/RE-005-node115-bridge-request-abi-layout/withdrawal-public-vote-sequence/run.sh
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+6cb91fc8a5094b199299e34fe9f3dafec69de82baf049873e3d9d138858ad554  src/node115-bridge-request-abi/Cargo.lock
+79863807af0fd89850f00073f7d81ff7e20d0242d2c62c956cb12a94725e9e26  src/node115-bridge-request-abi/src/handoff.rs
+ba9ff73752ee24a97d02a2a6bfab7b3d1e99a461170c29cf4312004dbb7330d8  src/node115-bridge-request-abi/src/lib.rs
+aa8c0d09bf5848c46da0113246f36ba15d14b0cd17c0fad8fd6e022b86952ed2  src/node115-bridge-request-abi/src/pair.rs
+c609e2961194e91c936a18b37558bfb06560d71dc85be8c8a5ae74d93ca8800d  src/node115-bridge-request-abi/src/quorum.rs
+043810e902a0b76c0d152c77868876f46d4660103555234c29cdcc985a0018d4  src/node115-bridge-request-abi/src/reply.rs
+ce76ea1ff0df944181165356491d5d42b7488aca8f5e18390813bc87b23c4c9f  src/node115-bridge-request-abi/src/ring.rs
+40ba7c7b35038ee3f951dce7f18588d675fd7731d174c44c9eb928bd4ab6e5ee  src/node115-bridge-request-abi/src/slots.rs
+341a68f2509b0bdaed9e673bf18f40acd57836e9674486f6a180fd563771b74a  src/node115-bridge-request-abi/src/stake.rs
+4825b3648dfb3931953f3884e7163a2644e9469ffd366e3ca93411bec7415dc3  src/node115-bridge-request-abi/src/tracker.rs
+057ac4075d18a27e4d55cb0321ec42e896459bbc00547c0fd84b620239a64847  src/node115-consensus/Cargo.lock
+63f472efa0dbafd3f548483cc50a350cf411c72f38aa4900bd633b1d8e78a734  src/node115-consensus/src/signing.rs
+4bc8f79ec2935293685666658870bb7d30760edcc6a786ddca690c98e896d6e1  tools/action_wire_signing_digest_115.py
+82d760651e080b5b661790c3be1b12f86e33d592689ced0403cf8a45c1c7b41e  research/work-items/RE-005-node115-action-signing/verify.py
+604a89b0a501747143fbaf85908eeff6f91225bf427223d5a271795f51ee06aa  research/work-items/RE-005-node115-action-signing/recovery.py
+4468b15edb63ca573ce77e2aaacd40f926b11026c198dfde5e51b8a3d809d5c9  research/work-items/RE-010-node115-action-public-recovery/traces.py
+11bdec02dd91f53ee65cf7188c057a982374f2379b5809a40ec18fcb459735f8
+warning: `secp256k1-sys` (lib) generated 101 warnings
+warning: `secp256k1` (lib) generated 7 warnings
+    Finished `release` profile [optimized] target(s) in 11.45s
+RE-005 #3917 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x44d7210 0x44d7860 5b92235dfc2d108a77b0768652dc38f45091110a6fe25441f5a2cae8cbd9049e
+FDE 0x4526e40 0x45270f8 b25844580051cda07e5b7816c94b322d9290c5f8106106ae7e874aced1b31728
+FDE 0x4526230 0x4526e40 8e56fba4fbaac39aebb955a134d0278060538272a41cac1c1110dd2e3b2a0f92
+FDE 0x46e1cb0 0x46e2214 9ceeb4ff9b4e65a0a20ee830f5cf2843ed447897eac69d43e4ba6462bdf185d7
+FDE 0x169e950 0x169f713 bbba5a7cda8a2037b49b3614a781fc0821dac23743b5801b4c2013be7a7b65e9
+FDE 0x1536a90 0x1536f6f ac047dc176fdd876c26af3e448e1b391be9e71e9a922c906fba6ac51c5ff1c89
+FDE 0x368acd0 0x368b9c4 5f2f69047c27f47657d8dc6266a7d234118926443d4adf2de8da3ab8bd526b96
+call 0x44d72ed ff15f5370102 0x64eaae8 0x4526e40
+call 0x4526e5a ff15083dfc01 0x64eab68 0x4526230
+call 0x4526eec ff156ea1fb01 0x64e1060 0x154ad50
+call 0x44d73c1 ff1511970002 0x64e0ad8 0x1536a90
+0x44d73c7 807c2470017540488b44247866c7037e0048894308
+0x44d7480 740a66c7032e01e950ffffff
+0x368b41f 49833c24000f84d10000004c89ff488bb42460030000e856b9ffff89c3
+0x368b469 8d942400020000488b8c24c0000000e8d328650084db0f855cf9ffff4c89ff488bb42460030000e8fbb8ffff84c00f8444f9ff
+0x44d7765 e866351bff4883c41066c703a201
+0x422e24d ba030000004889d848f7e24939c44819d10f92c0eb0231c0
+0x466f0d b'Bridge2Testnet' 08cfc1b6b2dcf36a1480b99353a354aa8ac56f89
+hash lengths [224, 64, 8, 1, 82, 160, 41, 1, 96, 66] d1172d772d7afd492883c74ae86d41b9c11ffcdfa052feaa439aaa50cb7bd535
+hash lengths [224, 64, 8, 1, 82, 160, 41, 1, 96, 66] d4e6d45db703714dffcb22713d94230b91c68aa47c448c4e945e8daa47b35e86
+hash lengths [224, 64, 8, 1, 82, 160, 41, 1, 96, 66] f5a912ec4f57bf942cf2ed7bc54f638a665e8c7ae7d352e6aaab524168268836
+0x466ed5 b'Bridge2Mainnet' 2df1c51e09aecf9cacb7bc98cb1742757f163df7
+hash lengths [224, 64, 8, 1, 82, 160, 41, 1, 96, 66] 40809a4187db60ca3c176dfe35d4b0ff15d216a7403f993fc86a22a0a9c3ec7e
+hash lengths [224, 64, 8, 1, 82, 160, 41, 1, 96, 66] dee0174cf62f13507ff1d7a63cf7a6c0cdbd20b1cc58cd88d70b3fe0d84dffbf
+hash lengths [224, 64, 8, 1, 82, 160, 41, 1, 96, 66] 40e6651f2f787173c72f10e42b067ee6eeb95f5a82c098f953b261acb0b81e9f
+calls and outcomes Counter({'parse,recover,serialize': 54, (1, 'a201'): 24, (0, '7e00'): 18, (0, '2e01'): 12, 'error': 6, 'parse,error': 6, 'parse,recover,error': 6, (2, 'a201'): 6})
+interpreted additional callees 0x141c980 0x141e0e0 0x141e3a0 0x141e8f0 0x14c51c0 0x14ceb60 0x14cef90 0x1538a50 0x1546aa0 0x15472b0 0x167e9d0 0x1680500 0x1686260 0x1689420 0x169bf30 0x169c190 0x169c900 0x169c970 0x169cb40 0x169d050 0x169dcc0 0x169df80 0x169e1d0 0x169e5a0 0x169e650 0x169e6d0 0x169e930 0x16a0810 0x16a0900 0x16a0ff0 0x16a1440 0x16a1660 0x16a16f0 0x16a22c0 0x1778c60 0x3d8fae0 0x4302cd0 0x44e5db0 0x44e96a0 0x4526230 0x4526e40 0x46e1cb0
+vectors ecc98eb47501976570c4c541ff28374d30eeeb932cb2f105b7db468808e087a0 input c93279ba975bcefd943ec9e4086cf753c69e30790c453db0f46aff50bf9ec416 expected d56b5182053e6abe4ade8c5ff94d13b11c985f82be8d22b1e8967d15120b47cc
+before 60 64188 038f0c921ec0c218aa1ee0f3aca65076844be89f4bc9c7df49240bdb360cdf55
+first difference 292 got 5200454950373132446f6d61696e2873 expected 080045786368616e6765010031520045
+opt0 60 64188 d56b5182053e6abe4ade8c5ff94d13b11c985f82be8d22b1e8967d15120b47cc
+opt3 60 64188 d56b5182053e6abe4ade8c5ff94d13b11c985f82be8d22b1e8967d15120b47cc
+bash research/work-items/RE-005-node115-bridge-request-abi-layout/withdrawal-compact-recovery/run.sh
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+opt 0 cases 5120 bytes 1438720 b86fa685f9c848674c0837d25d1677251459bfdf34c8effb8b2ac58940019b1b
+opt 3 cases 5120 bytes 1438720 b86fa685f9c848674c0837d25d1677251459bfdf34c8effb8b2ac58940019b1b
+bash research/work-items/RE-005-node115-bridge-request-abi-layout/withdrawal-roster-caller/run.sh
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+opt 0 cases 3936 bytes 984000 d2f1391ee34d59d459a46418938fbb823856bbd1b6715c02bcab65e853cc27dd
+opt 3 cases 3936 bytes 984000 d2f1391ee34d59d459a46418938fbb823856bbd1b6715c02bcab65e853cc27dd
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+ 169eb06:	ff 15 3c 16 e4 04    	call   QWORD PTR [rip+0x4e4163c]        # 64e0148 <__register_atfork@plt+0xee5b8>
+ 169eb34:	ff 15 16 16 e4 04    	call   QWORD PTR [rip+0x4e41616]        # 64e0150 <__register_atfork@plt+0xee5c0>
+ 169ecd3:	ff 15 6f 14 e4 04    	call   QWORD PTR [rip+0x4e4146f]        # 64e0148 <__register_atfork@plt+0xee5b8>
+ 169ed01:	ff 15 49 14 e4 04    	call   QWORD PTR [rip+0x4e41449]        # 64e0150 <__register_atfork@plt+0xee5c0>
+ 169f114:	ff 15 2e 10 e4 04    	call   QWORD PTR [rip+0x4e4102e]        # 64e0148 <__register_atfork@plt+0xee5b8>
+ 169f142:	ff 15 08 10 e4 04    	call   QWORD PTR [rip+0x4e41008]        # 64e0150 <__register_atfork@plt+0xee5c0>
+ 169f2c3:	ff 15 7f 0e e4 04    	call   QWORD PTR [rip+0x4e40e7f]        # 64e0148 <__register_atfork@plt+0xee5b8>
+ 169f2f1:	ff 15 59 0e e4 04    	call   QWORD PTR [rip+0x4e40e59]        # 64e0150 <__register_atfork@plt+0xee5c0>

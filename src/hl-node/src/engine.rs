@@ -23,7 +23,7 @@ use clearinghouse::liquidation::{
 };
 use clearinghouse::margin_user_state::MarginStateError;
 use clearinghouse::spot_clearinghouse::{
-    SpotBalance, SpotClearinghouse, SpotClearinghouseError, SpotTokenSpec, TokenGenesis,
+    SpotBalance, SpotClearinghouseError, SpotTokenSpec, TokenGenesis,
 };
 use evm::system::{
     CoreWriterFrame, CoreWriterFrameError, EvmBlockKind, parse_core_writer_frame,
@@ -58,7 +58,6 @@ use node115_abci::state::{
 use node115_assets::pdi::Side;
 use node115_assets::qtys::{NoopOverflowSink, Ntl, Px, Sz};
 use node115_base::bucket_guard::BucketGuard;
-use node115_base::l1_map::L1Map;
 use node115_base::runtime_utils::{
     ChainKind as BaseChainKind, ProductionGuard, QuorumPolicy, WalletAddress,
 };
@@ -69,12 +68,12 @@ use node115_consensus::commit::{
 };
 use node115_db::db_home::{DbHome, DbHomeError, LoadLatestCheckpointError};
 use node115_db::rocks_db::{
-    PersistentShardKvStore, RocksDbShard, RocksDbTooLargeError, validate_tcp_rocksdb_size,
+    DbWriteBatchOp, PersistentShardKvStore, RocksDbShard, RocksDbTooLargeError, validate_tcp_rocksdb_size,
 };
 use node115_fees::lifecycle::{
     FeeLifecycleError, approve_builder_fee_capped, is_zero_fee_system_address,
 };
-use node115_fees::tiers::{BuilderFeeRegistry, FeeSchedule};
+use node115_fees::tiers::FeeSchedule;
 use node115_orderbook::Books;
 use node115_orderbook::impact_walk::{aggregate_l2_levels, impact_walk_levels};
 use node115_orderbook::matching::L2Level;
@@ -87,15 +86,22 @@ use node115_staking::stake_requirement::{
     StakeRequirementCategory, StakeRequirementError, category_required_stake,
     unit_stake_requirement,
 };
-use node115_staking::withdrawal_queue::{
-    QueuedWithdrawal, WithdrawalQueueError, WithdrawalQueueState,
-};
+use node115_staking::withdrawal_queue::{QueuedWithdrawal, WithdrawalQueueError};
+
+use crate::checkpoint_dir;
+use crate::ledgers::Ledgers;
 
 /// Magic header for `checkpoint.bin` written under `DbHome::checkpoint_dir_for_height`.
 const CHECKPOINT_MAGIC: [u8; 8] = *b"HLN115CP";
 
+/// Account state stored beside `checkpoint.bin`. Older checkpoints lack it.
+const LEDGERS_FILE: &str = "ledgers.bin";
+
+/// Column family shared by live EVM state and gossip snapshots.
+const EVM_KV_FAMILY: &str = "default";
+
 /// Maximum decompressed local checkpoint payload admitted for restore (16 MiB).
-const MAX_CHECKPOINT_BYTES: u64 = 16 * 1024 * 1024;
+pub(crate) const MAX_CHECKPOINT_BYTES: u64 = 16 * 1024 * 1024;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct NodeBlock {
@@ -442,6 +448,37 @@ fn new_abci_state(checkpoint_path: PathBuf, height: u64, round: u64) -> AbciStat
     )
 }
 
+/// Return the live EVM store to the state being resumed. Blocks write to it
+/// before their checkpoint exists, so a kill leaves it ahead. Node #115 also
+/// rebuilds its live `EvmState` from the selected checkpoint (`0x44681e0`).
+fn reset_live_store(
+    db_home: &DbHome,
+    store: PersistentShardKvStore,
+    expected: &BTreeMap<Vec<u8>, Vec<u8>>,
+) -> Result<PersistentShardKvStore, EngineError> {
+    if store.len_in_cf(EVM_KV_FAMILY) == expected.len()
+        && expected.iter().all(|(k, v)| store.get(EVM_KV_FAMILY, k) == Some(v.as_slice()))
+    {
+        return Ok(store);
+    }
+    // A kill after the removal repeats this reset on the next start.
+    match fs::remove_file(store.root_dir().join(format!("{EVM_KV_FAMILY}.kv"))) {
+        Err(error) if error.kind() != std::io::ErrorKind::NotFound => return Err(error.into()),
+        _ => {}
+    }
+    let mut store = PersistentShardKvStore::open(db_home.root(), RocksDbShard::EvmState)?;
+    let puts: Vec<_> = expected
+        .iter()
+        .map(|(key, value)| DbWriteBatchOp::Put {
+            cf: EVM_KV_FAMILY.to_string(),
+            key: key.clone(),
+            value: value.clone(),
+        })
+        .collect();
+    store.write_batch(&puts)?;
+    Ok(store)
+}
+
 fn encode_kv_entry(k: &[u8], v: &[u8]) -> Vec<u8> {
     let mut buf = Vec::with_capacity(16 + k.len() + v.len());
     buf.extend_from_slice(&(k.len() as u64).to_le_bytes());
@@ -477,31 +514,49 @@ pub const BINARY_HARDFORK_VERSION: u64 = 1;
 pub struct NodeEngine {
     chain: ChainName,
     db_home: DbHome,
-    evm_kv_store: PersistentShardKvStore,
+    /// Absent while blocks are replayed on a detached engine.
+    evm_kv_store: Option<PersistentShardKvStore>,
     abci_state: AbciState,
     binary_hardfork_version: u64,
     state_time: (u64, u64),
     feature_version: u8,
-    using_big_blocks: bool,
     blocks_digest: [u8; 32],
     evm_kvs: BTreeMap<Vec<u8>, Vec<u8>>,
     lt_hashes: LtHashes,
     applied_blocks: Vec<NodeBlock>,
     books: Books<u32>,
     twap_engine: TwapEngine,
-    trigger_book: TriggerBook,
     commit_store: TwoChainCommitStore,
     bucket_guard: BucketGuard,
     last_begin_block_phases: Vec<&'static str>,
     next_bole_oid: u64,
-    withdrawal_queue: WithdrawalQueueState,
-    spot_clearinghouse: SpotClearinghouse,
-    builder_fee_registry: BuilderFeeRegistry,
-    user_nonces: L1Map<[u8; 20], u64>,
+    ledgers: Ledgers,
     bridge2_state: Bridge2State,
     evm_state: EvmStateAdapter,
     abci_state_root: [u8; 32],
     restored_from_checkpoint: Option<u64>,
+}
+
+/// Access to the trigger orders, which are part of the state root.
+pub struct TriggerBookMut<'a>(&'a mut NodeEngine);
+
+impl std::ops::Deref for TriggerBookMut<'_> {
+    type Target = TriggerBook;
+    fn deref(&self) -> &TriggerBook {
+        &self.0.ledgers.triggers
+    }
+}
+
+impl std::ops::DerefMut for TriggerBookMut<'_> {
+    fn deref_mut(&mut self) -> &mut TriggerBook {
+        &mut self.0.ledgers.triggers
+    }
+}
+
+impl Drop for TriggerBookMut<'_> {
+    fn drop(&mut self) {
+        self.0.refresh_state_root();
+    }
 }
 
 impl NodeEngine {
@@ -512,10 +567,41 @@ impl NodeEngine {
     pub fn open_or_restore(chain: ChainName, data_dir: &Path) -> Result<Self, EngineError> {
         let db_home = DbHome::new(data_dir)?;
         fs::create_dir_all(db_home.checkpoint_subdir())?;
-        let evm_kv_store = PersistentShardKvStore::open(db_home.root(), RocksDbShard::EvmState)?;
+        checkpoint_dir::recover(&db_home.checkpoint_subdir())?;
+        let store = PersistentShardKvStore::open(db_home.root(), RocksDbShard::EvmState)?;
+        let mut engine = Self::load_checkpoint(chain, db_home)?;
+        // Only a verified checkpoint may replace the live store.
+        engine.evm_kv_store = Some(reset_live_store(&engine.db_home, store, &engine.evm_kvs)?);
+        Ok(engine)
+    }
 
+    /// Read the last checkpoint without changing anything in `data_dir`, so a
+    /// node may be using it. Returned changes are not stored in the EVM store.
+    pub fn inspect(chain: ChainName, data_dir: &Path) -> Result<Self, EngineError> {
+        Self::load_checkpoint(chain, DbHome::new(data_dir)?)
+    }
+
+    /// A second engine at the last checkpoint of this one, for replaying blocks
+    /// that may have to be discarded. It does not write to the live EVM store.
+    pub(crate) fn detached(&self) -> Result<Self, EngineError> {
+        Self::load_checkpoint(self.chain, self.db_home.clone())
+    }
+
+    /// Continue from a detached engine whose checkpoint is already stored.
+    /// State outside checkpoints (books, TWAPs, bridge and EVM adapter) starts
+    /// empty, as it does after a restart.
+    /// After an error this engine has no live store and must not be used.
+    pub(crate) fn adopt(&mut self, mut next: Self) -> Result<(), EngineError> {
+        if let Some(store) = self.evm_kv_store.take() {
+            next.evm_kv_store = Some(reset_live_store(&next.db_home, store, &next.evm_kvs)?);
+        }
+        *self = next;
+        Ok(())
+    }
+
+    fn load_checkpoint(chain: ChainName, db_home: DbHome) -> Result<Self, EngineError> {
         match db_home.load_latest_checkpoint_with_payload_file("checkpoint.bin") {
-            Ok(candidate) => Self::restore_checkpoint(chain, db_home, evm_kv_store, candidate.height),
+            Ok(candidate) => Self::restore_checkpoint(chain, db_home, candidate.height),
             Err(
                 LoadLatestCheckpointError::OuterDirDoesNotExist { .. }
                 | LoadLatestCheckpointError::NoCheckpointsToLoad { .. },
@@ -524,27 +610,22 @@ impl NodeEngine {
                 let mut engine = Self {
                     chain,
                     db_home,
-                    evm_kv_store,
+                    evm_kv_store: None,
                     abci_state: new_abci_state(cp_root, 0, 0),
                     binary_hardfork_version: BINARY_HARDFORK_VERSION,
                     state_time: (0, 0),
                     feature_version: REQUIRED_FEATURE_VERSION,
-                    using_big_blocks: false,
                     blocks_digest: blake3_hash(&[chain_to_u8(chain)]),
                     evm_kvs: BTreeMap::new(),
                     lt_hashes: LtHashes::new(),
                     applied_blocks: Vec::new(),
                     books: Books::new(),
                     twap_engine: TwapEngine::new(),
-                    trigger_book: TriggerBook::new(),
                     commit_store: TwoChainCommitStore::new(0, 0),
                     bucket_guard: BucketGuard::new(60_000),
                     last_begin_block_phases: Vec::new(),
                     next_bole_oid: 1,
-                    withdrawal_queue: WithdrawalQueueState::default(),
-                    spot_clearinghouse: SpotClearinghouse::new(),
-                    builder_fee_registry: BuilderFeeRegistry::default(),
-                    user_nonces: L1Map::new(),
+                    ledgers: Ledgers::default(),
                     bridge2_state: Bridge2State::new(
                         chain,
                         canonical_bridge2_address(chain).unwrap_or([0u8; 20]),
@@ -567,7 +648,6 @@ impl NodeEngine {
     fn restore_checkpoint(
         chain: ChainName,
         db_home: DbHome,
-        evm_kv_store: PersistentShardKvStore,
         height: u64,
     ) -> Result<Self, EngineError> {
         let cp_dir = db_home.checkpoint_dir_for_height(height);
@@ -631,31 +711,43 @@ impl NodeEngine {
             )?,
         };
 
+        // The root below covers these bytes, including their absence.
+        let ledger_path = cp_dir.join(LEDGERS_FILE);
+        let ledgers = match fs::read(&ledger_path) {
+            Ok(bytes) => Ledgers::decode(&bytes).map_err(|e| {
+                EngineError::CheckpointLoad(format!("{}: {e}", ledger_path.display()))
+            })?,
+            // An earlier format kept these ledgers outside the state root.
+            Err(_) if cp_dir.join("domain_state.json").exists() => {
+                return Err(EngineError::CheckpointLoad(format!(
+                    "{}: domain_state.json is no longer supported",
+                    cp_dir.display()
+                )));
+            }
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => Ledgers::default(),
+            Err(err) => return Err(err.into()),
+        };
+
         let evm_kvs: BTreeMap<Vec<u8>, Vec<u8>> = rec.evm_kvs.into_iter().collect();
         let mut engine = Self {
             chain,
             db_home,
-            evm_kv_store,
-            abci_state: new_abci_state(cp_dir.clone(), rec.height, rec.round),
+            evm_kv_store: None,
+            abci_state: new_abci_state(cp_dir, rec.height, rec.round),
             binary_hardfork_version: BINARY_HARDFORK_VERSION,
             state_time: (rec.height, 0),
             feature_version: REQUIRED_FEATURE_VERSION,
-            using_big_blocks: false,
             blocks_digest: rec.blocks_digest,
             evm_kvs,
             lt_hashes,
             applied_blocks: rec.applied_blocks,
             books: Books::new(),
             twap_engine: TwapEngine::new(),
-            trigger_book: TriggerBook::new(),
             commit_store: TwoChainCommitStore::new(committed_round.unwrap_or(rec.round), rec.round),
             bucket_guard: BucketGuard::new(60_000),
             last_begin_block_phases: Vec::new(),
             next_bole_oid: 1,
-            withdrawal_queue: WithdrawalQueueState::default(),
-            spot_clearinghouse: SpotClearinghouse::new(),
-            builder_fee_registry: BuilderFeeRegistry::default(),
-            user_nonces: L1Map::new(),
+            ledgers,
             bridge2_state: Bridge2State::new(
                 chain,
                 canonical_bridge2_address(chain).unwrap_or([0u8; 20]),
@@ -706,97 +798,7 @@ impl NodeEngine {
             }
         }
 
-        let domain_path = cp_dir.join("domain_state.json");
-        match fs::read(&domain_path) {
-            Ok(bytes) => {
-                let snap: DomainStateSnapshot = serde_json::from_slice(&bytes).map_err(|e| {
-                    EngineError::CheckpointLoad(format!("{}: {e}", domain_path.display()))
-                })?;
-                engine.restore_domain_state(snap, &domain_path)?;
-            }
-            Err(err) if err.kind() == std::io::ErrorKind::NotFound => {}
-            Err(err) => return Err(err.into()),
-        }
-
         Ok(engine)
-    }
-
-    fn restore_domain_state(
-        &mut self,
-        snap: DomainStateSnapshot,
-        path: &Path,
-    ) -> Result<(), EngineError> {
-        self.using_big_blocks = snap.using_big_blocks;
-        for tok in snap.spot_tokens {
-            self.spot_clearinghouse.tokens.push(SpotTokenSpec {
-                name: tok.name,
-                sz_decimals: tok.sz_decimals,
-                wei_decimals: tok.wei_decimals,
-            });
-        }
-        for bal in snap.spot_balances {
-            let user = parse_hex_20(&bal.user).ok_or_else(|| {
-                EngineError::CheckpointLoad(format!("{}: invalid spot user address", path.display()))
-            })?;
-            self.spot_clearinghouse
-                .user_states
-                .entry(user)
-                .or_default()
-                .insert(
-                    bal.token,
-                    SpotBalance {
-                        total: bal.total,
-                        hold: bal.hold,
-                        entry_ntl: bal.entry_ntl,
-                    },
-                );
-        }
-        for (user_hex, nonce) in snap.user_nonces {
-            let user = parse_hex_20(&user_hex).ok_or_else(|| {
-                EngineError::CheckpointLoad(format!("{}: invalid nonce user address", path.display()))
-            })?;
-            self.user_nonces.insert(user, nonce);
-        }
-        for (user_hex, wei) in snap.staking_balances {
-            let user = parse_hex_20(&user_hex).ok_or_else(|| {
-                EngineError::CheckpointLoad(format!("{}: invalid staking user address", path.display()))
-            })?;
-            self.withdrawal_queue.user_balances.insert(user, wei);
-        }
-        for (user_hex, builder_hex, rate) in snap.builder_fees {
-            let user = parse_hex_20(&user_hex).ok_or_else(|| {
-                EngineError::CheckpointLoad(format!("{}: invalid builder-fee user address", path.display()))
-            })?;
-            let builder = parse_hex_20(&builder_hex).ok_or_else(|| {
-                EngineError::CheckpointLoad(format!("{}: invalid builder address", path.display()))
-            })?;
-            self.builder_fee_registry.approvals.insert((user, builder), rate);
-        }
-        for trig in snap.trigger_orders {
-            let user = parse_hex_20(&trig.user).ok_or_else(|| {
-                EngineError::CheckpointLoad(format!("{}: invalid trigger user address", path.display()))
-            })?;
-            let side = if trig.is_bid { Side::Bid } else { Side::Ask };
-            let tpsl = if trig.is_tp { Tpsl::Tp } else { Tpsl::Sl };
-            self.trigger_book.insert(TriggerOrder {
-                oid: trig.oid,
-                user,
-                side,
-                limit_px: Px(trig.limit_px),
-                sz: Sz(trig.sz),
-                reduce_only: trig.reduce_only,
-                is_position_tpsl: trig.is_position_tpsl,
-                trigger: TriggerCondition {
-                    is_market: trig.is_market,
-                    trigger_px: Px(trig.trigger_px),
-                    tpsl,
-                },
-                timestamp: trig.timestamp,
-                cloid: None,
-                peer_oid: trig.peer_oid,
-            });
-        }
-        Ok(())
     }
 
     pub fn chain(&self) -> ChainName {
@@ -828,15 +830,16 @@ impl NodeEngine {
     }
 
     pub fn using_big_blocks(&self) -> bool {
-        self.using_big_blocks
+        self.ledgers.using_big_blocks
     }
 
     pub fn set_using_big_blocks(&mut self, enabled: bool) {
-        self.using_big_blocks = enabled;
+        self.ledgers.using_big_blocks = enabled;
+        self.refresh_state_root();
     }
 
     pub fn evm_block_gas_limit(&self) -> u64 {
-        EvmBlockKind::from_using_big_blocks(self.using_big_blocks).gas_limit()
+        EvmBlockKind::from_using_big_blocks(self.ledgers.using_big_blocks).gas_limit()
     }
 
     /// Validate a `CoreWriter` (`0x3333...3333`) v1 `RawAction` frame (`evm::system`).
@@ -865,8 +868,9 @@ impl NodeEngine {
     }
 
     pub fn credit_staking_balance(&mut self, user: StakingAddress, wei: u64) {
-        let entry = self.withdrawal_queue.user_balances.entry(user).or_insert(0);
+        let entry = self.ledgers.withdrawals.user_balances.entry(user).or_insert(0);
         *entry = entry.saturating_add(wei);
+        self.refresh_state_root();
     }
 
     pub fn queue_staking_withdrawal(
@@ -875,12 +879,20 @@ impl NodeEngine {
         user: StakingAddress,
         amount: u64,
     ) -> Result<JailingTime, WithdrawalQueueError> {
-        self.withdrawal_queue
-            .queue_withdrawal(chain_to_staking_chain(self.chain), now, user, amount)
+        let queued = self.ledgers.withdrawals.queue_withdrawal(
+            chain_to_staking_chain(self.chain),
+            now,
+            user,
+            amount,
+        );
+        self.refresh_state_root();
+        queued
     }
 
     pub fn drain_mature_staking_withdrawals(&mut self, now: JailingTime) -> Vec<QueuedWithdrawal> {
-        self.withdrawal_queue.drain_mature_withdrawals(now)
+        let drained = self.ledgers.withdrawals.drain_mature_withdrawals(now);
+        self.refresh_state_root();
+        drained
     }
 
     pub fn abci_state_root(&self) -> [u8; 32] {
@@ -926,8 +938,9 @@ impl NodeEngine {
         &mut self.twap_engine
     }
 
-    pub fn trigger_book_mut(&mut self) -> &mut TriggerBook {
-        &mut self.trigger_book
+    /// The state root follows when the returned guard is dropped.
+    pub fn trigger_book_mut(&mut self) -> TriggerBookMut<'_> {
+        TriggerBookMut(self)
     }
 
     pub fn active_twap_count(&self) -> usize {
@@ -935,7 +948,7 @@ impl NodeEngine {
     }
 
     pub fn active_trigger_count(&self) -> usize {
-        self.trigger_book.len()
+        self.ledgers.triggers.len()
     }
 
     pub fn last_begin_block_phases(&self) -> &[&'static str] {
@@ -943,7 +956,7 @@ impl NodeEngine {
     }
 
     pub fn pending_staking_withdrawals_count(&self) -> usize {
-        self.withdrawal_queue.pending_by_user.len()
+        self.ledgers.withdrawals.pending_by_user.len()
     }
 
     /// Evaluate clearinghouse liquidation/backstop/ADL status (`clearinghouse::liquidation`).
@@ -1002,7 +1015,7 @@ impl NodeEngine {
         oids.iter()
             .copied()
             .filter(|oid| {
-                self.trigger_book
+                self.ledgers.triggers
                     .get(*oid)
                     .is_some_and(|ord| ord.trigger.should_trigger(ord.side, mark_px))
             })
@@ -1011,7 +1024,7 @@ impl NodeEngine {
 
     /// Both live state and gossip snapshots use the EVM shard's default family.
     pub fn persistent_evm_storage_get(&self, key: &[u8]) -> Option<&[u8]> {
-        self.evm_kv_store.get("default", key)
+        self.evm_kv_store.as_ref()?.get(EVM_KV_FAMILY, key)
     }
 
     /// Enforce node #115's 100 GB TCP-streamed RocksDB ceiling (`0x5a69415`).
@@ -1100,17 +1113,19 @@ impl NodeEngine {
 
     /// Record a per-user nonce in the node #115 hybrid `L1Map` (`base/src/l1_map`).
     pub fn record_user_nonce(&mut self, user: [u8; 20], nonce: u64) -> Option<u64> {
-        self.user_nonces.insert(user, nonce)
+        let previous = self.ledgers.nonces.insert(user, nonce);
+        self.refresh_state_root();
+        previous
     }
 
     /// Read a user's last recorded nonce from the hybrid `L1Map`.
     pub fn user_nonce(&self, user: &[u8; 20]) -> Option<u64> {
-        self.user_nonces.get(user).copied()
+        self.ledgers.nonces.get(user).copied()
     }
 
     /// Returns `true` once `user_nonces` has promoted from `Small(VecDeque)` to `Large(BTreeMap)`.
     pub fn user_nonces_is_large(&self) -> bool {
-        self.user_nonces.is_large()
+        self.ledgers.nonces.is_large()
     }
 
     /// Keccak-256 of the exact signing preimage returned here (0x36aa9a0).
@@ -1168,16 +1183,20 @@ impl NodeEngine {
 
     /// Register a spot token spec in `SpotClearinghouse`, returning its assigned token index.
     pub fn register_spot_token(&mut self, spec: SpotTokenSpec) -> usize {
-        let idx = self.spot_clearinghouse.tokens.len();
-        self.spot_clearinghouse.tokens.push(spec);
+        let idx = self.ledgers.spot.tokens.len();
+        self.ledgers.spot.tokens.push(spec);
+        self.refresh_state_root();
         idx
+    }
+
+    pub fn spot_token_count(&self) -> usize {
+        self.ledgers.spot.tokens.len()
     }
 
     /// Stage pre-genesis allocation data for `token` in `SpotClearinghouse`.
     pub fn stage_spot_token_genesis(&mut self, token: usize, genesis: TokenGenesis) {
-        self.spot_clearinghouse
-            .token_to_genesis
-            .insert(token, genesis);
+        self.ledgers.spot.token_to_genesis.insert(token, genesis);
+        self.refresh_state_root();
     }
 
     /// Credit a user's `SpotBalance` in `SpotClearinghouse` (`0x3bfa910`) and return the updated balance.
@@ -1188,14 +1207,17 @@ impl NodeEngine {
         delta_wei: u64,
     ) -> Result<SpotBalance, SpotClearinghouseError> {
         let bal = self
-            .spot_clearinghouse
+            .ledgers
+            .spot
             .user_states
             .entry(user)
             .or_default()
             .entry(token)
             .or_default();
-        bal.apply_delta(token, false, delta_wei, false, |_| None)?;
-        Ok(*bal)
+        let applied = bal.apply_delta(token, false, delta_wei, false, |_| None);
+        let balance = *bal;
+        self.refresh_state_root();
+        applied.map(|_| balance)
     }
 
     /// Validate that `token` is eligible for genesis (`0x3bfa810`).
@@ -1203,7 +1225,7 @@ impl NodeEngine {
         &self,
         token: usize,
     ) -> Result<usize, SpotClearinghouseError> {
-        self.spot_clearinghouse.validate_token_before_genesis(token)
+        self.ledgers.spot.validate_token_before_genesis(token)
     }
 
     /// Validate genesis max supply (`>= 100M lots`), Hyperliquidity 1% rule (`"HYPE"` exempt),
@@ -1215,7 +1237,7 @@ impl NodeEngine {
         no_hyperliquidity: bool,
         enforce_hyperliquidity_min: bool,
     ) -> Result<(), SpotClearinghouseError> {
-        self.spot_clearinghouse
+        self.ledgers.spot
             .validate_genesis_supply_and_hyperliquidity(
                 token,
                 max_supply_wei,
@@ -1231,7 +1253,10 @@ impl NodeEngine {
         builder: [u8; 20],
         max_fee_rate: f64,
     ) -> Result<(), FeeLifecycleError> {
-        approve_builder_fee_capped(&mut self.builder_fee_registry, user, builder, max_fee_rate)
+        let approved =
+            approve_builder_fee_capped(&mut self.ledgers.builder_fees, user, builder, max_fee_rate);
+        self.refresh_state_root();
+        approved
     }
 
     /// Check whether `user` is one of node #115's zero-fee system addresses (`[0xff; 20]` / `[0xfe; 20]`).
@@ -1260,15 +1285,15 @@ impl NodeEngine {
     }
 
     pub fn spot_tokens(&self) -> &[SpotTokenSpec] {
-        &self.spot_clearinghouse.tokens
+        &self.ledgers.spot.tokens
     }
 
     pub fn spot_user_balances(&self, user: &[u8; 20]) -> Vec<(usize, SpotBalance)> {
-        self.spot_clearinghouse.user_balances(user)
+        self.ledgers.spot.user_balances(user)
     }
 
     pub fn spot_hold_fits_total(&self, user: &[u8; 20], token: usize, wei: u64) -> bool {
-        self.spot_clearinghouse.spot_hold_fits_total(user, token, wei)
+        self.ledgers.spot.spot_hold_fits_total(user, token, wei)
     }
 
     pub fn spot_available_covering(
@@ -1277,7 +1302,7 @@ impl NodeEngine {
         token: usize,
         wei: u64,
     ) -> Result<u64, u8> {
-        self.spot_clearinghouse.spot_available_covering(user, token, wei)
+        self.ledgers.spot.spot_available_covering(user, token, wei)
     }
 
     pub fn books(&self) -> &Books<u32> {
@@ -1297,7 +1322,7 @@ impl NodeEngine {
     }
 
     pub fn trigger_orders_for_user(&self, user: &[u8; 20]) -> Vec<&TriggerOrder> {
-        self.trigger_book.orders_for_user(user)
+        self.ledgers.triggers.orders_for_user(user)
     }
 
     pub fn book_bbo(&self, asset: u32) -> (Option<Px>, Option<Px>) {
@@ -1325,7 +1350,7 @@ impl NodeEngine {
     }
 
     pub fn staking_user_balance(&self, user: &[u8; 20]) -> u64 {
-        self.withdrawal_queue
+        self.ledgers.withdrawals
             .user_balances
             .get(user)
             .copied()
@@ -1333,14 +1358,14 @@ impl NodeEngine {
     }
 
     pub fn staking_pending_for_user(&self, user: &[u8; 20]) -> u64 {
-        self.withdrawal_queue
+        self.ledgers.withdrawals
             .pending_by_user
             .get(user)
             .map_or(0, |v| v.pending_count)
     }
 
     pub fn approved_builders_for_user(&self, user: &[u8; 20]) -> Vec<([u8; 20], f64)> {
-        self.builder_fee_registry
+        self.ledgers.builder_fees
             .approvals
             .iter()
             .filter_map(|((u, b), &rate)| if u == user { Some((*b, rate)) } else { None })
@@ -1348,7 +1373,7 @@ impl NodeEngine {
     }
 
     pub fn approved_builder_fee(&self, user: &[u8; 20], builder: &[u8; 20]) -> Option<f64> {
-        self.builder_fee_registry
+        self.ledgers.builder_fees
             .approvals
             .get(&(*user, *builder))
             .copied()
@@ -1466,7 +1491,7 @@ impl NodeEngine {
         HyperEvmBlockEnv::build(
             self.latest_height(),
             timestamp,
-            EvmBlockKind::from_using_big_blocks(self.using_big_blocks),
+            EvmBlockKind::from_using_big_blocks(self.ledgers.using_big_blocks),
             raw_base_fee_wei,
             spec_id,
             0,
@@ -1506,7 +1531,8 @@ impl NodeEngine {
         let mut snap = InfoStateSnapshot::new(self.chain, self.latest_height(), exchange_time_ms);
 
         let tokens: Vec<SpotToken<'_>> = self
-            .spot_clearinghouse
+            .ledgers
+            .spot
             .tokens
             .iter()
             .enumerate()
@@ -1536,12 +1562,13 @@ impl NodeEngine {
             snap.spot_meta_json = json;
         }
 
-        for (&user, balances) in &self.spot_clearinghouse.user_states {
+        for (&user, balances) in &self.ledgers.spot.user_states {
             let entries = balances
                 .iter()
                 .map(|(&tok_idx, bal)| {
                     let coin = self
-                        .spot_clearinghouse
+                        .ledgers
+                        .spot
                         .tokens
                         .get(tok_idx)
                         .map_or_else(|| format!("TOK{tok_idx}"), |s| s.name.clone());
@@ -1576,9 +1603,10 @@ impl NodeEngine {
             }
         }
 
-        for (&user, &undelegated) in &self.withdrawal_queue.user_balances {
+        for (&user, &undelegated) in &self.ledgers.withdrawals.user_balances {
             let n_pending = self
-                .withdrawal_queue
+                .ledgers
+                .withdrawals
                 .pending_by_user
                 .get(&user)
                 .map_or(0, |v| v.pending_count);
@@ -1594,7 +1622,7 @@ impl NodeEngine {
         }
 
         let mut builders = BTreeSet::new();
-        for (&(user, builder), &rate) in &self.builder_fee_registry.approvals {
+        for (&(user, builder), &rate) in &self.ledgers.builder_fees.approvals {
             let bps_tenths = (rate.max(0.0) * 100_000.0).round() as u64;
             snap.max_builder_fees.insert((user, builder), bps_tenths);
             builders.insert(builder);
@@ -1616,10 +1644,10 @@ impl NodeEngine {
             "evm_kv_count": self.evm_kv_count(),
             "using_big_blocks": self.using_big_blocks(),
             "evm_block_gas_limit": self.evm_block_gas_limit(),
-            "spot_token_count": self.spot_clearinghouse.tokens.len(),
-            "staking_users_count": self.withdrawal_queue.user_balances.len(),
-            "builder_approvals_count": self.builder_fee_registry.approvals.len(),
-            "user_nonces_count": self.user_nonces.len(),
+            "spot_token_count": self.ledgers.spot.tokens.len(),
+            "staking_users_count": self.ledgers.withdrawals.user_balances.len(),
+            "builder_approvals_count": self.ledgers.builder_fees.approvals.len(),
+            "user_nonces_count": self.ledgers.nonces.len(),
             "lt_hashes": {
                 "accounts": format_hex_32(&acc_cs),
                 "contracts": format_hex_32(&ctr_cs),
@@ -1630,85 +1658,15 @@ impl NodeEngine {
 "
     }
 
-    fn build_domain_state_snapshot(&self) -> DomainStateSnapshot {
-        let spot_tokens = self
-            .spot_clearinghouse
-            .tokens
-            .iter()
-            .map(|t| PersistedSpotToken {
-                name: t.name.clone(),
-                sz_decimals: t.sz_decimals,
-                wei_decimals: t.wei_decimals,
-            })
-            .collect();
-        let mut spot_balances = Vec::new();
-        for (user, per_tok) in &self.spot_clearinghouse.user_states {
-            let user_hex = format_hex_20(user);
-            for (&token, bal) in per_tok {
-                spot_balances.push(PersistedSpotBalance {
-                    user: user_hex.clone(),
-                    token,
-                    total: bal.total,
-                    hold: bal.hold,
-                    entry_ntl: bal.entry_ntl,
-                });
-            }
-        }
-        let mut user_nonces: Vec<(String, u64)> = self
-            .user_nonces
-            .iter()
-            .map(|(u, &n)| (format_hex_20(u), n))
-            .collect();
-        user_nonces.sort_by(|a, b| a.0.cmp(&b.0));
-        let staking_balances = self
-            .withdrawal_queue
-            .user_balances
-            .iter()
-            .map(|(u, &w)| (format_hex_20(u), w))
-            .collect();
-        let builder_fees = self
-            .builder_fee_registry
-            .approvals
-            .iter()
-            .map(|((u, b), &rate)| (format_hex_20(u), format_hex_20(b), rate))
-            .collect();
-        let trigger_orders = self
-            .trigger_book
-            .iter()
-            .map(|o| PersistedTriggerOrder {
-                oid: o.oid,
-                user: format_hex_20(&o.user),
-                is_bid: o.side == Side::Bid,
-                limit_px: o.limit_px.0,
-                sz: o.sz.0,
-                reduce_only: o.reduce_only,
-                is_position_tpsl: o.is_position_tpsl,
-                is_market: o.trigger.is_market,
-                trigger_px: o.trigger.trigger_px.0,
-                is_tp: o.trigger.tpsl == Tpsl::Tp,
-                timestamp: o.timestamp,
-                peer_oid: o.peer_oid,
-            })
-            .collect();
-        DomainStateSnapshot {
-            using_big_blocks: self.using_big_blocks,
-            spot_tokens,
-            spot_balances,
-            user_nonces,
-            staking_balances,
-            builder_fees,
-            trigger_orders,
-        }
-    }
-
     fn upsert_evm_kv(&mut self, k: Vec<u8>, v: Vec<u8>) -> Result<(), EngineError> {
         let old_enc = self.evm_kvs.get(&k).map(|old_v| encode_kv_entry(&k, old_v));
         let new_enc = encode_kv_entry(&k, &v);
         self.lt_hashes
             .storage_hash
             .replace(old_enc.as_deref(), &new_enc);
-        self.evm_kv_store
-            .put("default", k.clone(), v.clone())?;
+        if let Some(store) = &mut self.evm_kv_store {
+            store.put(EVM_KV_FAMILY, k.clone(), v.clone())?;
+        }
         self.evm_kvs.insert(k, v);
         Ok(())
     }
@@ -1825,7 +1783,8 @@ impl NodeEngine {
             .flatten()
             .unwrap_or(0);
         let mut ob_buf = Vec::new();
-        ob_buf.extend_from_slice(&(self.books.len() as u64).to_le_bytes());
+        // Books are not stored, so a root over their number could not be restored.
+        ob_buf.extend_from_slice(&0u64.to_le_bytes());
         ob_buf.extend_from_slice(&scale.to_le_bytes());
         ob_buf.extend_from_slice(&scaled_sample.to_le_bytes());
         let orderbook_digest = blake3_hash(&ob_buf);
@@ -1846,12 +1805,12 @@ impl NodeEngine {
         (evm_kvs_digest, orderbook_digest, staking_digest, bridge_digest)
     }
 
-    /// Compute the exact 32-byte node #115 BLAKE3 reduction-tree state root
-    /// (`node115_abci::abci_hash::compute_reduction_tree_root`).
+    /// Hash this engine's state with the #115 BLAKE3 reduction tree. The leaves
+    /// are local, so the result is not comparable with a #115 state root.
     pub fn compute_state_root(&self) -> Result<[u8; 32], EngineError> {
         let (evm_kvs_digest, orderbook_digest, staking_digest, bridge_digest) =
             self.compute_slot_digests();
-        let rows = [
+        let mut rows = vec![
             ReductionRow {
                 index: 0,
                 value: ReductionNode::Leaf(self.blocks_digest),
@@ -1873,8 +1832,20 @@ impl NodeEngine {
                 value: ReductionNode::Leaf(bridge_digest),
             },
         ];
+        let ledgers = self.ledgers.encode();
+        if !ledgers.is_empty() {
+            rows.push(ReductionRow {
+                index: 5,
+                value: ReductionNode::Leaf(blake3_hash(&ledgers)),
+            });
+        }
         compute_reduction_tree_root(&rows)
             .map_err(|e| EngineError::Codec(format!("reduction tree encode failed: {e:?}")))
+    }
+
+    fn refresh_state_root(&mut self) {
+        self.abci_state_root =
+            self.compute_state_root().expect("fixed 32-byte leaves always encode");
     }
 
     /// Persist a verifiable checkpoint (`checkpoint.bin` + `lt_hashes.json`) under
@@ -1916,13 +1887,7 @@ impl NodeEngine {
         let compressed = net_utils::compress_prepend_size(&raw)
             .map_err(|e| EngineError::Codec(format!("checkpoint lz4 failed: {e:?}")))?;
 
-        let cp_dir = self.db_home.checkpoint_dir_for_height(self.latest_height());
-        fs::create_dir_all(&cp_dir)?;
-        let cp_path = cp_dir.join("checkpoint.bin");
-        fs::write(&cp_path, compressed)?;
-
         let (acc_cs, ctr_cs, stg_cs) = self.lt_hashes.checksums();
-        let lt_path = self.db_home.lt_hashes_path(self.latest_height());
         let lt_json = format!(
             "{{\"chain\":\"{}\",\"height\":{},\"round\":{},\"lt_hash_lanes\":{},\"abci_state_root\":\"{}\",\"evm_kvs_digest\":\"{}\",\"accounts_hash\":{{\"n_elements\":{},\"n_bytes\":{},\"checksum\":\"{}\"}},\"contracts_hash\":{{\"n_elements\":{},\"n_bytes\":{},\"checksum\":\"{}\"}},\"storage_hash\":{{\"n_elements\":{},\"n_bytes\":{},\"checksum\":\"{}\"}}}}\n",
             self.chain_display(),
@@ -1941,8 +1906,6 @@ impl NodeEngine {
             self.lt_hashes.storage_hash.n_bytes,
             format_hex_32(&stg_cs),
         );
-        fs::write(lt_path, lt_json)?;
-
         let meta_json = format!(
             "{{\"height\":{},\"round\":{},\"hardfork_version\":{},\"committed_round\":{}}}\n",
             self.latest_height(),
@@ -1950,14 +1913,19 @@ impl NodeEngine {
             self.binary_hardfork_version,
             self.commit_store.committed_round,
         );
-        fs::write(cp_dir.join("abci_state_meta.json"), meta_json)?;
-        let domain_snap = self.build_domain_state_snapshot();
-        let domain_json = serde_json::to_string(&domain_snap)
-            .map_err(|e| EngineError::Codec(format!("domain state encode failed: {e}")))?;
-        fs::write(cp_dir.join("domain_state.json"), format!("{domain_json}
-"))?;
-        fs::write(cp_dir.join("CHECKPOINT_COMPLETE"), b"")?;
-
+        let ledgers = self.ledgers.encode();
+        let cp_dir = self.db_home.checkpoint_dir_for_height(self.latest_height());
+        checkpoint_dir::publish(
+            &cp_dir,
+            &[
+                ("checkpoint.bin", &compressed),
+                // Written even when empty, so that it always replaces an older one.
+                (LEDGERS_FILE, &ledgers),
+                ("lt_hashes.json", lt_json.as_bytes()),
+                ("abci_state_meta.json", meta_json.as_bytes()),
+                ("CHECKPOINT_COMPLETE", b""),
+            ],
+        )?;
         Ok(cp_dir)
     }
 }
@@ -1976,56 +1944,6 @@ where
     // Missing fields on older checkpoints use the serde default. If a
     // watermark is present, it has to be a numeric round.
     serde::Deserialize::deserialize(deserializer).map(Some)
-}
-
-#[derive(serde::Serialize, serde::Deserialize, Default)]
-struct DomainStateSnapshot {
-    #[serde(default)]
-    using_big_blocks: bool,
-    #[serde(default)]
-    spot_tokens: Vec<PersistedSpotToken>,
-    #[serde(default)]
-    spot_balances: Vec<PersistedSpotBalance>,
-    #[serde(default)]
-    user_nonces: Vec<(String, u64)>,
-    #[serde(default)]
-    staking_balances: Vec<(String, u64)>,
-    #[serde(default)]
-    builder_fees: Vec<(String, String, f64)>,
-    #[serde(default)]
-    trigger_orders: Vec<PersistedTriggerOrder>,
-}
-
-#[derive(serde::Serialize, serde::Deserialize)]
-struct PersistedTriggerOrder {
-    oid: u64,
-    user: String,
-    is_bid: bool,
-    limit_px: u64,
-    sz: u64,
-    reduce_only: bool,
-    is_position_tpsl: bool,
-    is_market: bool,
-    trigger_px: u64,
-    is_tp: bool,
-    timestamp: u64,
-    peer_oid: Option<u64>,
-}
-
-#[derive(serde::Serialize, serde::Deserialize)]
-struct PersistedSpotToken {
-    name: String,
-    sz_decimals: u8,
-    wei_decimals: u8,
-}
-
-#[derive(serde::Serialize, serde::Deserialize)]
-struct PersistedSpotBalance {
-    user: String,
-    token: usize,
-    total: u64,
-    hold: u64,
-    entry_ntl: u64,
 }
 
 #[derive(serde::Deserialize)]

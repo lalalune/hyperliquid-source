@@ -89,15 +89,20 @@ pub struct RestoredGossipState<S> {
     pub evm_bytes: u64,
 }
 
-struct AdmittedState {
-    serialized_state: ByteVec,
-    height: u64,
-    hash: Box<GreetingHash>,
-    l1_hash: [u8; 32],
-    abci_digest: [u8; 32],
+/// Greeting payload after quorum and linked hash checks, before restore.
+#[derive(Debug)]
+pub struct AdmittedState {
+    pub serialized_state: ByteVec,
+    pub height: u64,
+    pub hash: Box<GreetingHash>,
+    pub l1_hash: [u8; 32],
+    pub abci_digest: [u8; 32],
 }
 
 impl EvmCheckpointHome {
+    /// 0x2b686fc selects this ceiling for a state request.
+    pub const STATE_GREETING_LIMIT: u64 = 4_000_000_000;
+
     /// Request state on an already connected stream. The quorum callback
     /// must check the indicated evidence against the local trust configuration
     /// for the supplied height and L1 hash. A positive decision alone does
@@ -138,13 +143,33 @@ impl EvmCheckpointHome {
         store: &mut impl EvmCheckpointStore,
         restore: &mut R,
     ) -> Result<RestoredGossipState<R::State>, NodeError> {
+        let admitted = Self::state_greeting(stream, group, quorum)?;
+        self.restore_admitted(
+            admitted,
+            |limit| stream.recv_limited_bincode(limit).map_err(|e| e.to_string()),
+            chain,
+            store,
+            restore,
+        )
+    }
+
+    /// Continue a checked greeting on its original connection. The reader
+    /// must enforce the supplied limit on both framing and decoding.
+    pub fn restore_admitted<R: GossipStateRestore>(
+        &self,
+        admitted: AdmittedState,
+        mut read: impl FnMut(u64) -> Result<net_utils::EvmKvsMsg, String>,
+        chain: Chain,
+        store: &mut impl EvmCheckpointStore,
+        restore: &mut R,
+    ) -> Result<RestoredGossipState<R::State>, NodeError> {
         let AdmittedState {
             serialized_state,
             height,
             hash,
             abci_digest,
             ..
-        } = Self::state_greeting(stream, group, quorum)?;
+        } = admitted;
         // 0x2ad8f28 launches the decoder before the first directory probe.
         let worker = std::thread::spawn(move || {
             let decoded = R::decode(&serialized_state.0);
@@ -152,7 +177,7 @@ impl EvmCheckpointHome {
         });
         // On this edge the receiver already cleaned up the failed height.
         // Dropping the handle detaches the thread (0x2ada121).
-        let evm_bytes = self.receive(height, stream, store)?;
+        let evm_bytes = self.receive_from(height, &mut read, store)?;
         let result = (|| {
             let (decoded, serialized_state) = worker.join().map_err(|_| NodeError::ThreadJoin)?;
             let (found, decoded) =
@@ -197,7 +222,7 @@ impl EvmCheckpointHome {
     fn state_greeting(
         stream: &mut FramedTcpStream,
         group: BroadcastGroup,
-        mut quorum: impl FnMut(&StateVote, StateQuorum<'_>) -> bool,
+        quorum: impl FnMut(&StateVote, StateQuorum<'_>) -> bool,
     ) -> Result<AdmittedState, NodeError> {
         stream
             .send_bincode(TcpGreeting {
@@ -208,8 +233,16 @@ impl EvmCheckpointHome {
             .map_err(|e| NodeError::Gossip(e.to_string()))?;
         // 0x2b686fc selects this limit for both framing and bincode.
         let reply = stream
-            .recv_limited_bincode(4_000_000_000)
+            .recv_limited_bincode(Self::STATE_GREETING_LIMIT)
             .map_err(|e| NodeError::Gossip(e.to_string()))?;
+        Self::admit_state_reply(reply, quorum)
+    }
+
+    /// Apply state greeting checks to an already decoded connector reply.
+    pub fn admit_state_reply(
+        reply: AbciStreamGreeting,
+        mut quorum: impl FnMut(&StateVote, StateQuorum<'_>) -> bool,
+    ) -> Result<AdmittedState, NodeError> {
         let (serialized_state, height, hash) = match reply {
             AbciStreamGreeting::Kind0 { blob, height, hash } => (blob, height, hash),
             AbciStreamGreeting::Kind1 { .. } | AbciStreamGreeting::Kind3 => {

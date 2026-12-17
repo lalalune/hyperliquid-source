@@ -902,3 +902,139 @@ impl BaseLedger {
         Ok((difference.max(0) as u64).saturating_sub(withheld))
     }
 }
+
+/// Diagnostics from the three stages of ledger-backed admission, in call order.
+#[derive(Debug, PartialEq, Eq)]
+pub enum LedgerAdmissionEvent {
+    Amount([u8; 20], amount::IndexedOverflow),
+    Guard(AdmissionEvent),
+    Capacity(CapacityOverflow),
+}
+
+impl<'a> Transfer<'a> {
+    /// Read the vault and children from the same ledger as the source.
+    /// Only a successful admission may proceed to Admitted::settle_ledger.
+    /// The reserve lookup addresses the separate table at owner+0xa8.
+    pub fn admit_ledger(
+        self,
+        map: &BTreeMap<[u8; 20], Value>,
+        ledger: &BaseLedger,
+        inputs: &LedgerInputs<'_>,
+        cap: u8,
+        reserve: impl FnOnce([u8; 20]) -> Option<u64>,
+        report: impl FnMut(LedgerAdmissionEvent),
+    ) -> Result<Admitted<'a>, AdmissionStop<CapacityStop>> {
+        use LedgerAdmissionEvent::*;
+        // The three callbacks run sequentially and share the diagnostic sink.
+        let report = std::cell::RefCell::new(report);
+        self.admit_by_address(
+            map,
+            |key| {
+                ledger
+                    .amount(key, inputs, |e| report.borrow_mut()(Amount(key, e)))
+                    .map_err(CapacityStop::Position)
+            },
+            |source| {
+                ledger.capacity(
+                    source,
+                    inputs.parameters,
+                    cap,
+                    |key| reserve_exempt(&key),
+                    reserve,
+                    |e| report.borrow_mut()(Capacity(e)),
+                )
+            },
+            |e| report.borrow_mut()(Guard(e)),
+        )
+    }
+}
+
+impl<'a> Transfer<'a> {
+    /// #115 0x44aec00 -> 0x446bdd0. Keep the reserve probe lazy so that
+    /// earlier stops and exempt sources never inspect its buckets.
+    pub fn admit_indexed(
+        self,
+        map: &BTreeMap<[u8; 20], Value>,
+        ledger: &BaseLedger,
+        inputs: &LedgerInputs<'_>,
+        cap: u8,
+        reserves: &amount::ReserveIndex<'_>,
+        report: impl FnMut(LedgerAdmissionEvent),
+    ) -> Result<Admitted<'a>, AdmissionStop<CapacityStop>> {
+        self.admit_ledger(
+            map,
+            ledger,
+            inputs,
+            cap,
+            |key| reserves.lookup(&key),
+            report,
+        )
+    }
+}
+
+/// Mutable state shared by the admission and settlement phases of 0x44ae810.
+pub struct TransferState<'a> {
+    pub balance: &'a mut i64,
+    pub ledger: &'a mut BaseLedger,
+    pub weights: &'a mut BTreeMap<[u8; 20], Value>,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum TransferEvent {
+    Admission(LedgerAdmissionEvent),
+    Settlement(LedgerEvent),
+}
+
+/// Paths that do not return a tagged result to the caller.
+#[derive(Debug, PartialEq, Eq)]
+pub enum TransferStop {
+    Admission(CapacityStop),
+    NegativeAmount,
+    AfterCredit(amount::BaseStop),
+}
+
+impl Transfer<'_> {
+    /// Write the observed output prefix. Rejections leave the amount and
+    /// bytes beyond the reason intact. Stops leave the whole prefix intact,
+    /// even if settlement already changed the ledger.
+    pub fn execute_indexed(
+        self,
+        state: TransferState<'_>,
+        inputs: &LedgerInputs<'_>,
+        cap: u8,
+        reserves: &amount::ReserveIndex<'_>,
+        aux: [u8; 12],
+        output: &mut [u8; 36],
+        mut report: impl FnMut(TransferEvent),
+    ) -> Result<(), TransferStop> {
+        let vault = self.vault;
+        let admission =
+            self.admit_indexed(state.weights, state.ledger, inputs, cap, reserves, |e| {
+                report(TransferEvent::Admission(e))
+            });
+        let admitted = match admission {
+            Ok(token) => token,
+            Err(AdmissionStop::Rejected(reason)) => {
+                output[16..18].copy_from_slice(&reason.to_le_bytes());
+                output[..8].copy_from_slice(&0x8000_0000_0000_0019u64.to_le_bytes());
+                return Ok(());
+            }
+            Err(AdmissionStop::NegativeAmountPanic) => return Err(TransferStop::NegativeAmount),
+            Err(AdmissionStop::Lookup(stop)) => return Err(TransferStop::Admission(stop)),
+        };
+        let amount = admitted
+            .settle_ledger(
+                state.balance,
+                state.ledger,
+                inputs,
+                state.weights,
+                aux,
+                |e| report(TransferEvent::Settlement(e)),
+            )
+            .map_err(TransferStop::AfterCredit)?;
+        output[16..].copy_from_slice(&vault);
+        output[..8].copy_from_slice(&0x8000_0000_0000_0004u64.to_le_bytes());
+        output[8..16].copy_from_slice(&amount.to_le_bytes());
+        Ok(())
+    }
+}

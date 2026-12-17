@@ -1,5 +1,5 @@
 //! Timeout verification at 0x5960390 for initialized ring and tree snapshots.
-use crate::TimeoutRow;
+use crate::{TimeoutChild, TimeoutRow, timeout_scheduled_bridge};
 use node115_nested_certificate_decision::{
     Context, StakeSetProvider, quorum::quorum, stake::StakeSet,
 };
@@ -173,4 +173,115 @@ fn verify(
         reduce(out, set, context.pair, round, &rows);
     }
     Some(())
+}
+
+/// Replay the outer inline join when the current worker reclaims the queued
+/// job (0x59df3b5). The bridge receives the numeric snapshot address and
+/// initialized rows for each uncancelled span, including an empty suffix.
+/// It must return an ordinary TC bridge result (46 or cancellation error 9).
+/// The two calls share the same stake and message context.
+#[allow(clippy::too_many_arguments)]
+pub fn replay_timeout_ring_join(
+    out: &mut [u8; 72],
+    tc: &[u8; 144],
+    state: u64,
+    context: &Context,
+    provider: &impl StakeSetProvider,
+    lookup: [u8; 72],
+    slots: &[[u8; 104]],
+    high: impl FnOnce(&mut [u8; 72], &[u8; 104], u64),
+    bridge: impl FnMut(&StakeSet, [u64; 2], u64, u64, &[TimeoutRow]) -> [u8; 72],
+) -> Option<()> {
+    replay_ring_order(
+        out,
+        tc,
+        state,
+        context,
+        provider,
+        lookup,
+        slots,
+        high,
+        TimeoutChild::Reclaimed,
+        bridge,
+    )
+}
+
+/// Replay a wrapped or contiguous TC through recovery on a stable pool.
+/// Supply the outer queued span's disposition separately from nested split
+/// decisions. Each observed subtree finishes before its sibling starts.
+/// Even when stolen, the outer job starts a fresh, unmigrated bridge.
+#[allow(clippy::too_many_arguments)]
+pub fn replay_timeout_scheduled_ring(
+    out: &mut [u8; 72],
+    tc: &[u8; 144],
+    state: u64,
+    context: &Context,
+    provider: &impl StakeSetProvider,
+    lookup: [u8; 72],
+    slots: &[[u8; 104]],
+    high: impl FnOnce(&mut [u8; 72], &[u8; 104], u64),
+    outer: TimeoutChild,
+    curve: &impl node115_nested_certificate_decision::recover::Secp256k1,
+    workers: usize,
+    schedule: impl FnMut(u64, usize) -> TimeoutChild,
+    scratch: impl FnMut(u64, usize) -> [u8; 72],
+) -> Option<()> {
+    replay_ring_order(
+        out,
+        tc,
+        state,
+        context,
+        provider,
+        lookup,
+        slots,
+        high,
+        outer,
+        timeout_scheduled_bridge(curve, workers, schedule, scratch),
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn replay_ring_order(
+    out: &mut [u8; 72],
+    tc: &[u8; 144],
+    state: u64,
+    context: &Context,
+    provider: &impl StakeSetProvider,
+    lookup: [u8; 72],
+    slots: &[[u8; 104]],
+    high: impl FnOnce(&mut [u8; 72], &[u8; 104], u64),
+    outer: TimeoutChild,
+    mut bridge: impl FnMut(&StakeSet, [u64; 2], u64, u64, &[TimeoutRow]) -> [u8; 72],
+) -> Option<()> {
+    replay_timeout_ring(
+        out,
+        tc,
+        state,
+        context,
+        provider,
+        lookup,
+        slots,
+        high,
+        |out, set, pair, round, rows| {
+            // Admission checked nonempty storage, head and both endpoints.
+            let base = u64::from_le_bytes(tc[112..120].try_into().unwrap());
+            let head = usize::from_le_bytes(tc[120..128].try_into().unwrap());
+            let start = head % slots.len();
+            let (first, second) = rows.split_at(rows.len().min(slots.len() - start));
+            let mut spans = [(base + 104 * start as u64, first), (base, second)];
+            if outer == TimeoutChild::StolenRightFirst {
+                spans.reverse();
+            }
+            for (address, span) in spans {
+                let result = bridge(set, pair, round, address, span);
+                if result[0] != 46 {
+                    // An earlier failure sets the shared byte. The other
+                    // bridge then returns success without reading its rows.
+                    *out = result;
+                    return;
+                }
+            }
+            out[0] = 46;
+        },
+    )
 }

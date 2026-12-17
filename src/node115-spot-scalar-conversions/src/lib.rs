@@ -524,6 +524,10 @@ pub enum QuantityContinuation {
     Queued,
     RingRemoval(Result<RemovedQuantity, u16>),
     TreeRemoval(Result<RemovedQuantity, u16>),
+    /// Converted route, [0x2d3047e, 0x2d3062e): the tag-4 record (not
+    /// modelled) is appended first, then 0x2d2d020 receives the owner,
+    /// account and key as at 0x2d32b38. An error result is only dropped.
+    ConvertedRemoval(Result<RemovedQuantity, u16>),
 }
 
 impl SideTwoStore {
@@ -590,6 +594,7 @@ impl SideTwoStore {
     /// Continue the second lookup under the same assumptions as
     /// dispatch_quantities and remove_side_two. Times are the first
     /// candidate, context time and adjusted candidate, in that order.
+    /// Only a lookup miss takes no action.
     pub fn schedule_quantities(
         &mut self,
         event: SideTwoEvent<'_>,
@@ -602,6 +607,9 @@ impl SideTwoStore {
         let (effect, action) =
             self.dispatch_quantities(event, pairs, tokens, first, context, adjusted)?;
         let next = match action {
+            None if matches!(effect, QuantityEffect::Converted(_)) => {
+                QuantityContinuation::ConvertedRemoval(self.remove_quantity(key))
+            }
             None => QuantityContinuation::NoAction,
             Some(SideTwoAction::Queue(entry)) => {
                 enqueue_side_two(heap, &entry);
@@ -729,5 +737,96 @@ impl SideTwoStore {
             _ => None,
         };
         Ok((effect, next, entry))
+    }
+}
+
+/// Outer map at owner +24. Keys compare as twenty unsigned bytes.
+/// As with SideTwoStore, ring entries must be sorted and unique.
+pub enum SideTwoAccounts {
+    Ring(std::collections::VecDeque<([u8; 20], SideTwoStore)>),
+    Tree(std::collections::BTreeMap<[u8; 20], SideTwoStore>),
+}
+
+impl SideTwoAccounts {
+    fn demote_small_tree(&mut self) {
+        if let Self::Tree(tree) = self {
+            if tree.len() < 32 {
+                *self = Self::Ring(std::mem::take(tree).into_iter().collect());
+            }
+        }
+    }
+
+    /// Second-store branch of 0x2d2d020, after the first store returned
+    /// tag two. This lookup never inserts a vacant account. Only a
+    /// successful final removal reaches the outer erase at 0x2d2d743.
+    pub fn remove_quantity(&mut self, account: [u8; 20], key: u64) -> Result<RemovedQuantity, u16> {
+        let removed = match self {
+            Self::Ring(rows) => {
+                let index = rows
+                    .binary_search_by_key(&account, |row| row.0)
+                    .map_err(|_| 212u16)?;
+                let removed = rows[index].1.remove_quantity(key)?;
+                if removed.cleanup_account {
+                    rows.remove(index);
+                }
+                removed
+            }
+            Self::Tree(tree) => {
+                let mut entry = match tree.entry(account) {
+                    std::collections::btree_map::Entry::Occupied(entry) => entry,
+                    _ => return Err(212),
+                };
+                let removed = entry.get_mut().remove_quantity(key)?;
+                if removed.cleanup_account {
+                    entry.remove();
+                    self.demote_small_tree();
+                }
+                removed
+            }
+        };
+        Ok(removed)
+    }
+
+    /// Entry at 0x2dba200 followed by or_default at 0x2423d30.
+    /// Even a subsequent quantity miss leaves a newly inserted account.
+    pub fn account(&mut self, key: [u8; 20]) -> &mut SideTwoStore {
+        let empty = || SideTwoStore::Ring(SideTwoRing::new());
+        self.demote_small_tree();
+        let mut index = 0;
+        if let Self::Ring(rows) = self {
+            match rows.binary_search_by_key(&key, |row| row.0) {
+                Ok(i) => index = i,
+                Err(i) if rows.len() < 64 => {
+                    rows.insert(i, (key, empty()));
+                    index = i;
+                }
+                Err(_) => *self = Self::Tree(std::mem::take(rows).into_iter().collect()),
+            }
+        }
+        match self {
+            Self::Ring(rows) => &mut rows[index].1,
+            Self::Tree(tree) => tree.entry(key).or_insert_with(empty),
+        }
+    }
+
+    /// Resolve the account before the first quantity lookup at 0x2d301fe.
+    /// The second entry probe uses the same key with no intervening outer edits.
+    pub fn dispatch_quantities(
+        &mut self,
+        event: SideTwoEvent<'_>,
+        pairs: &[[u64; 2]],
+        tokens: &[Decimals],
+        first: [u8; 12],
+        context_time: [u8; 12],
+        adjusted: [u8; 12],
+    ) -> Result<(QuantityEffect, Option<SideTwoAction>), Stop> {
+        self.account(event.account).dispatch_quantities(
+            event,
+            pairs,
+            tokens,
+            first,
+            context_time,
+            adjusted,
+        )
     }
 }

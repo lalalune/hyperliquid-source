@@ -1,0 +1,35 @@
+index rule 0x36b1600 Action::serialize (this packet): 1 selector(s) tag - 0x86, below -> 20; table 0x799f5c, 92 entries -> 92 distinct targets
+index rule 0x2bce570 serializer copy (RE-010-action-serialize-tag-dispatch-115): 1 selector(s) tag - 0x86, below -> 20; table 0x60974c, 92 entries -> 92 distinct targets
+index rule 0x36aef70 serializer copy (RE-010-action-serialize-tag-dispatch-115): 1 selector(s) tag - 0x86, below -> 20; table 0x799dec, 92 entries -> 92 distinct targets
+index rule 0x36b3f80 serializer copy (RE-010-action-serialize-tag-dispatch-115): 1 selector(s) tag - 0x86, below -> 20; table 0x79a0cc, 92 entries -> 92 distinct targets
+index rule 0x4d84400 serializer copy (RE-010-action-serialize-tag-dispatch-115): 1 selector(s) tag - 0x86, below -> 20; table 0x914824, 92 entries -> 92 distinct targets
+index rule 0x4d86d80 serializer copy (RE-010-action-serialize-tag-dispatch-115): 1 selector(s) tag - 0x86, below -> 20; table 0x914994, 92 entries -> 92 distinct targets
+index rule 0x4d89700 serializer copy (RE-010-action-serialize-tag-dispatch-115): 1 selector(s) tag - 0x86, below -> 20; table 0x914b04, 92 entries -> 92 distinct targets
+index rule 0x36c3180 method dispatcher (action-wire-variant-dispatch-crosswalk-115): 1 selector(s) tag - 0x86, below -> 20; table 0x79b120, 92 entries -> 92 distinct targets
+index rule 0x2bda7c0 central router (action-dispatch-router-115, router.rs): 2 selector(s) tag - 0x86, below -> 20; table 0x609f00, 92 entries -> 92 distinct targets
+index rule 0x2bdbaa0 direct switch (RE-010-node115-dispatch-switches-aligned): 2 selector(s) tag - 0x86, below -> 20; table 0x60a360, 92 entries -> 92 distinct targets
+index rule 0x55f99b0 timed router (action-dispatch-timed-router-115): 1 selector(s) tag - 0x86, below -> 20; table 0x927b08, 92 entries -> 92 distinct targets
+index rule 0x2bdb5b0 selector (action-dispatch-tag-tables-115): 1 selector(s) tag - 0x86, below -> 20; table 0x60a080, 92 entries -> 36 distinct targets
+index rule 0x36c30f0 classifier (action-dispatch-tag-tables-115, admission.rs): 1 selector(s) tag - 0x86, below -> 20; table 0x79afb0, 92 entries -> 7 distinct targets
+index rule (13 dispatchers): 13 agree, 0 contradict
+variants.rs constants: 1 agree, 0 contradict
+variants.rs: 92 agree, 0 contradict
+RE-010 six serializer copies: 92 agree, 0 contradict
+RE-010 tool decode of 0x36b1600: 227 agree, 0 contradict
+form-A/B serializer copies found: 1 agree, 0 contradict
+11 serializer copies (RE-010 tool): 92 agree, 0 contradict
+crosswalk 0x36c3180: 92 agree, 0 contradict
+visit_bytes 5 deserializer copies: 92 agree, 0 contradict
+type-matcher 2 copies: 92 agree, 0 contradict
+serde VARIANTS slices (ELF): 94 agree, 0 contradict
+router-115 0x2bda7c0: 92 agree, 0 contradict
+router.rs ROUTER_ARMS: 92 agree, 0 contradict
+timed-router-115 0x55f99b0: 92 agree, 0 contradict
+dispatch-switches-aligned: 92 agree, 0 contradict
+admission handlers: 92 agree, 0 contradict
+tag-tables selector+classifier: 92 agree, 0 contradict
+dispatch.rs handlers!: 92 agree, 0 contradict
+digest-vote-action-tags: 6 agree, 0 contradict
+admission.rs MULTISIG_ARM_INDEX: 1 agree, 0 contradict
+router.rs/admission.rs doc index names: 13 agree, 0 contradict
+PASS: no contradictions; negative controls rejected: 91 adjacent name swaps, 10 arm-kind changes, 13 default-index changes

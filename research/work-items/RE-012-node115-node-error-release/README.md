@@ -9,6 +9,10 @@
 
 ## Answer
 
+The [cleanup lowering packet](../RE-012-node115-gossip-cleanup-lowering/README.md)
+found no match for `0x2cbfc40` in 14 configurations. It names a different unit
+split as untested; that is what matches here.
+
 The earlier [ownership packet](../RE-012-node115-gossip-error-ownership/README.md)
 recovered the error layouts but could not match the code that frees them. Its
 probe was compiled as one codegen unit, because rustc silently uses one unit

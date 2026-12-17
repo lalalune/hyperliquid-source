@@ -63,7 +63,7 @@ class TestCollectionsMonomorphCensus115(unittest.TestCase):
     def test_nested_driftsort_placement_requires_matching_extent_and_digest(self):
         from census_evidence import own_placements
         uid = 'node115-coll-w12-5cc8b40'
-        db = json.loads((ROOT / 'research/byte-windows.json').read_bytes())
+        db = byte_progress.load_registry(ROOT)
         row, = [r for r in db['windows'] if r['id'] == uid]
         db['windows'] = [row]
         prior = row['prior_candidate']

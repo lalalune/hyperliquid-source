@@ -1,0 +1,120 @@
+{
+ "artifact_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "census": {
+  "relocations": [],
+  "rip_refs": [
+   "0x2aeb919",
+   "0x2aeb936",
+   "0x2aeb93f",
+   "0x2aeb951",
+   "0x2aee7a9",
+   "0x2aee7c8",
+   "0x2cb6f39",
+   "0x2cb6f56",
+   "0x2cb6f5f",
+   "0x2cb6f71",
+   "0x2cb9d0e",
+   "0x2cb9d2d"
+  ],
+  "unconfirmed": [],
+  "window": [
+   "0x64fdbb0",
+   "0x64fdbd0"
+  ]
+ },
+ "gates": [
+  {
+   "body": "0x2aeaef0",
+   "branch": "jne",
+   "branch_at": "0x2aeb90e",
+   "branch_bytes": "0f859a010000",
+   "branch_target": "0x2aebaae",
+   "cmp_at": "0x2aeb90a",
+   "cmp_bytes": "807b7203",
+   "cmp_imm": 3,
+   "cmp_operand": "byte [rbx+0x72]",
+   "cold_block": [
+    "0x2aee7a9",
+    "0x2aee7fa"
+   ],
+   "copy_at": [
+    "0x2aeaf5e",
+    "0x2aeaf62"
+   ],
+   "fde_end": "0x2af0654",
+   "gated_block": [
+    "0x2aeb914",
+    "0x2aeb958"
+   ],
+   "landing_pads": 168,
+   "set_loads": [
+    [
+     "0x2aeb919",
+     "0x64fdbc8"
+    ],
+    [
+     "0x2aeb936",
+     "0x64fdbb0"
+    ],
+    [
+     "0x2aeb93f",
+     "0x64fdbb8"
+    ],
+    [
+     "0x2aeb951",
+     "0x64fdbc0"
+    ]
+   ],
+   "set_read_when": "equal",
+   "state0_arm": "0x2aeaf5e",
+   "state_table": "0x6041ec"
+  },
+  {
+   "body": "0x2cb6500",
+   "branch": "jne",
+   "branch_at": "0x2cb6f2e",
+   "branch_bytes": "0f859a010000",
+   "branch_target": "0x2cb70ce",
+   "cmp_at": "0x2cb6f2a",
+   "cmp_bytes": "807b7203",
+   "cmp_imm": 3,
+   "cmp_operand": "byte [rbx+0x72]",
+   "cold_block": [
+    "0x2cb9d0e",
+    "0x2cb9d5f"
+   ],
+   "copy_at": [
+    "0x2cb656e",
+    "0x2cb6572"
+   ],
+   "fde_end": "0x2cbbbdf",
+   "gated_block": [
+    "0x2cb6f34",
+    "0x2cb6f78"
+   ],
+   "landing_pads": 169,
+   "set_loads": [
+    [
+     "0x2cb6f39",
+     "0x64fdbc8"
+    ],
+    [
+     "0x2cb6f56",
+     "0x64fdbb0"
+    ],
+    [
+     "0x2cb6f5f",
+     "0x64fdbb8"
+    ],
+    [
+     "0x2cb6f71",
+     "0x64fdbc0"
+    ]
+   ],
+   "set_read_when": "equal",
+   "state0_arm": "0x2cb656e",
+   "state_table": "0x60bb44"
+  }
+ ],
+ "packet": "RE-015-node115-locus-chain-field-and-gate"
+}

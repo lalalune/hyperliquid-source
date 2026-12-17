@@ -145,6 +145,62 @@ pub struct CreationInputs<'a> {
     pub supported_collateral: &'a [u64],
 }
 
+/// Collect the supported indices passed to the new-pair search at 0x446a1f0.
+/// For the two-span variant the caller supplies the resolved allocation
+/// referenced by exchange +0x380. Never dereference a captured pointer.
+/// The alternate iterator (capacity sentinel), malformed headers and
+/// incomplete backing storage are outside this projection.
+pub fn collect_ring_collateral(exchange: &[u8], storage: &[[u8; 16]]) -> Option<Vec<u64>> {
+    let word = |offset| {
+        let bytes = exchange.get(offset..offset + 8)?.try_into().ok()?;
+        usize::try_from(u64::from_le_bytes(bytes)).ok()
+    };
+    let capacity = word(0x378)?;
+    let len = word(0x390)?;
+    if capacity == 1 << 63 || len > capacity {
+        return None;
+    }
+    if len == 0 {
+        return Some(Vec::new());
+    }
+    let head = word(0x388)?;
+    let rows = storage.get(..capacity)?;
+    if head >= capacity {
+        return None;
+    }
+    let (front, back) = rows.split_at(head);
+    let mut supported = Vec::new();
+    for row in back.iter().chain(front).take(len) {
+        if row[8] == 0 {
+            supported.push(u64::from_le_bytes(row[..8].try_into().unwrap()));
+        }
+    }
+    Some(supported)
+}
+
+impl<'a> CreationInputs<'a> {
+    /// Snapshot both vector lengths and the same kind used by asset admission.
+    /// #115 0x4469de0 receives exchange+0x3ac0 through the vector pair and
+    /// exchange+0x90 through the creation argument. Short views return None.
+    pub fn from_exchange(
+        exchange: &[u8],
+        full_name: &'a str,
+        collateral: u64,
+        flag_4d: u8,
+        supported_collateral: &'a [u64],
+    ) -> Option<Self> {
+        Some(Self {
+            perp_count: usize::from_le_bytes(exchange.get(0x3ad0..0x3ad8)?.try_into().ok()?),
+            full_name,
+            collateral,
+            asset_count: u64::from_le_bytes(exchange.get(0xb8..0xc0)?.try_into().ok()?),
+            flag_4d,
+            exchange_b9a: *exchange.get(0xb9a)?,
+            supported_collateral,
+        })
+    }
+}
+
 /// Return byte of the name validator shared with venue registration.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[repr(u8)]
@@ -219,6 +275,11 @@ pub trait RegistrationAssetStep<C> {
 
     /// 0x447d760 receives the selected clearinghouse and Main.
     fn check(&mut self, selected: &C, main: &C) -> Result<[u64; 2], Self::Error>;
+    /// The live or staged slot owns the schema referenced by selected +0x4a0.
+    fn check_slot(&mut self, slot: &PerpDexSlot<C>, main: &C) -> Result<[u64; 2], Self::Error> {
+        self.check(&slot.clearinghouse, main)
+    }
+
     /// 0x446bf60 receives the two success words from check.
     fn apply(&mut self, selected: &mut C, checked: [u64; 2]) -> Result<[u64; 2], Self::Error>;
 }
@@ -625,8 +686,8 @@ impl<C> DexRegistry<C> {
         };
         let mut staged = match prepared {
             PreparedRegistration::Existing(pdi) => {
-                let selected = &self.get(pdi).map_err(Registry)?.clearinghouse;
-                let checked = asset.check(selected, main).map_err(Asset)?;
+                let selected = self.get(pdi).map_err(Registry)?;
+                let checked = asset.check_slot(selected, main).map_err(Asset)?;
                 apply(asset, self.get_mut(pdi).map_err(Registry)?, checked)?;
                 return Ok(pdi);
             }
@@ -651,7 +712,7 @@ impl<C> DexRegistry<C> {
                 }
             }
         };
-        let checked = asset.check(&staged.clearinghouse, main).map_err(Asset)?;
+        let checked = asset.check_slot(&staged, main).map_err(Asset)?;
         apply(asset, &mut staged, checked)?;
         let pdi = staged.pdi;
         if pdi.0 != self.len() {

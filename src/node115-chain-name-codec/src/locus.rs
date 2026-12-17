@@ -59,32 +59,113 @@ pub fn read_sequence_chain(
     if *cursor > input.len() {
         return None;
     }
-    let mut at = skip(input, *cursor);
-    let code = match input.get(at) {
-        None => 2,
-        Some(b']') => {
-            *cursor = at;
-            return Some(SequenceChain::InvalidLength(
-                "invalid length 5, expected struct Locus with 16 elements",
-            ));
+    let mut at = *cursor;
+    let result = match sequence_more(input, &mut at) {
+        Ok(false) => {
+            SequenceChain::InvalidLength("invalid length 5, expected struct Locus with 16 elements")
         }
+        Ok(true) => SequenceChain::Value(read_next_chain_value(input, &mut at, remaining)?),
+        Err((code, line, column)) => SequenceChain::Separator { code, line, column },
+    };
+    *cursor = at;
+    Some(result)
+}
+
+fn sequence_more(input: &[u8], cursor: &mut usize) -> Result<bool, (usize, usize, usize)> {
+    *cursor = skip(input, *cursor);
+    let code = match input.get(*cursor) {
+        None => 2,
+        Some(b']') => return Ok(false),
         Some(b',') => {
-            at = skip(input, at + 1);
-            match input.get(at) {
+            *cursor = skip(input, *cursor + 1);
+            match input.get(*cursor) {
                 None => 5,
                 Some(b']') => 21,
-                Some(_) => {
-                    let value = read_next_chain_value(input, &mut at, remaining)?;
-                    *cursor = at;
-                    return Some(SequenceChain::Value(value));
-                }
+                Some(_) => return Ok(true),
             }
         }
         Some(_) => 7,
     };
-    *cursor = at;
-    let (line, column) = reader_position(&input[..at + usize::from(at < input.len())]);
-    Some(SequenceChain::Separator { code, line, column })
+    let (line, column) = reader_position(&input[..*cursor + usize::from(*cursor < input.len())]);
+    Err((code, line, column))
+}
+
+/// Read one positional field. Only a successful end check yields absence.
+/// Keep the explicit error exit for the two #115 pdl code comparisons.
+#[inline(always)]
+#[allow(clippy::needless_return)]
+pub fn sequence_element<S, T, E>(
+    state: &mut S,
+    more: impl FnOnce(&mut S) -> Result<bool, E>,
+    read: impl FnOnce(&mut S) -> Result<T, E>,
+) -> Result<Option<T>, E> {
+    if more(state)? {
+        match read(state) {
+            Err(e) => return Err(e),
+            Ok(b) => Ok(Some(b)),
+        }
+    } else {
+        Ok(None)
+    }
+}
+
+/// Resume after five elements and leave the cursor before uaR. A wrong
+/// value type needs a separate visitor and leaves all caller state intact.
+pub fn read_sequence_chain_pdl(
+    input: &[u8],
+    cursor: &mut usize,
+    remaining: &mut Option<u8>,
+) -> Option<Result<(ChainName, bool), LocusError>> {
+    let (mut at, mut depth) = (*cursor, *remaining);
+    let result = match read_locus_chain(ChainSite::Sequence, input, &mut at, &mut depth)? {
+        Err(e) => Err(e),
+        Ok(name) => {
+            let value = sequence_element(
+                &mut at,
+                |pos| {
+                    sequence_more(input, pos).map_err(|(c, l, k)| Some(LocusError::syntax(c, l, k)))
+                },
+                |pos| {
+                    let (word, flag): (&[u8], bool) = match input.get(*pos) {
+                        Some(b't') => (b"true", true),
+                        Some(b'f') => (b"false", false),
+                        _ => return Err(None),
+                    };
+                    for expected in word {
+                        let code = match input.get(*pos) {
+                            None => 5,
+                            Some(actual) => {
+                                *pos += 1;
+                                if actual == expected {
+                                    continue;
+                                }
+                                9
+                            }
+                        };
+                        let (line, col) = reader_position(&input[..*pos]);
+                        return Err(Some(LocusError::syntax(code, line, col)));
+                    }
+                    Ok(flag)
+                },
+            );
+            let error = match value {
+                Ok(Some(flag)) => {
+                    (*cursor, *remaining) = (at, depth);
+                    return Some(Ok((name, flag)));
+                }
+                Ok(None) => {
+                    LocusError::message("invalid length 6, expected struct Locus with 16 elements")
+                }
+                Err(error) => error?,
+            };
+            Err(
+                finish_locus(Container::Sequence, input, &mut at, &mut depth, Err(error))?
+                    .unwrap_err(),
+            )
+        }
+    };
+    (*cursor, *remaining) = (at, depth);
+    Some(result)
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -120,6 +201,16 @@ pub fn finish_locus(
     remaining: &mut Option<u8>,
     visit: Result<ChainName, LocusError>,
 ) -> Option<Result<ChainName, LocusError>> {
+    finish_visit(form, input, cursor, remaining, visit)
+}
+
+fn finish_visit<T>(
+    form: Container,
+    input: &[u8],
+    cursor: &mut usize,
+    remaining: &mut Option<u8>,
+    visit: Result<T, LocusError>,
+) -> Option<Result<T, LocusError>> {
     if *cursor > input.len() {
         return None;
     }
@@ -415,4 +506,105 @@ impl MapProgress {
         (*self, *cursor, *remaining) = (state, at, depth);
         Some(result)
     }
+}
+
+impl MapStep {
+    /// Project the chain and both defaultable map slots into a partial
+    /// record. Present inputs are opaque successful reader outputs, never
+    /// dereferenced. This byte projection does not transfer ownership.
+    /// A pending field leaves the entire record untouched.
+    pub fn project_record(
+        &self,
+        record: &mut [u8; 0xba0],
+        ua_r: Option<&[u8; 32]>,
+        msc: Option<&[u8; 64]>,
+    ) {
+        let Self::Complete(name) = self else { return };
+        store_chain(record, *name);
+        let ua = &mut record[0x9f8..0xa18];
+        if let Some(value) = ua_r {
+            ua.copy_from_slice(value);
+        } else {
+            ua.fill(0);
+            ua[8..16].copy_from_slice(&8u64.to_le_bytes());
+        }
+        let slot = &mut record[0xa38..0xa78];
+        if let Some(value) = msc {
+            slot.copy_from_slice(value);
+        } else {
+            // The final five bytes come from scratch with no established
+            // default. Only project the known prefix through the flag byte.
+            slot[..59].fill(0);
+            slot[8..16].copy_from_slice(&8u64.to_le_bytes());
+            slot[32..40].copy_from_slice(&0.4f64.to_le_bytes());
+        }
+    }
+}
+
+/// The part of a completed positional record supplied by chain, pdl,
+/// uaR and msc. Reader output bytes are opaque and convey no ownership.
+#[derive(Debug, Eq, PartialEq)]
+pub struct SequenceSlots {
+    pub chain: ChainName,
+    pub pdl: bool,
+    pub ua_r: [u8; 32],
+    pub msc: Option<[u8; 64]>,
+}
+
+impl SequenceSlots {
+    pub fn project_record(&self, record: &mut [u8; 0xba0]) {
+        MapStep::Complete(self.chain).project_record(record, Some(&self.ua_r), self.msc.as_ref());
+        record[0xb98] = self.pdl.into();
+        if self.msc.is_none() {
+            // Only the sequence keeps the low five bytes of the absence
+            // tag in the result scratch slot through the final copy.
+            record[0xa73..0xa78].copy_from_slice(&[1, 0, 0, 0, 0]);
+        }
+    }
+}
+
+/// Continue after the first five elements. uaR and msc callbacks start
+/// on a value and return its successful reader bytes or visitor error.
+/// The middle callback consumes the seven required siblings including
+/// their separators. All callbacks leave the next delimiter unread.
+/// Cursor and depth are local until the supported path finishes.
+pub fn read_sequence_slots(
+    input: &[u8],
+    cursor: &mut usize,
+    remaining: &mut Option<u8>,
+    ua_r: impl FnOnce(&[u8], &mut usize, &mut Option<u8>) -> Result<[u8; 32], LocusError>,
+    middle: impl FnOnce(&[u8], &mut usize, &mut Option<u8>) -> Result<(), LocusError>,
+    msc: impl FnOnce(&[u8], &mut usize, &mut Option<u8>) -> Result<[u8; 64], LocusError>,
+) -> Option<Result<SequenceSlots, LocusError>> {
+    let (mut at, mut depth) = (*cursor, *remaining);
+    let (name, pdl) = match read_sequence_chain_pdl(input, &mut at, &mut depth)? {
+        Ok(pair) => pair,
+        Err(e) => {
+            (*cursor, *remaining) = (at, depth);
+            return Some(Err(e));
+        }
+    };
+    let more = |pos: &mut usize| {
+        if *pos > input.len() {
+            return Err(LocusError::syntax(2, 0, 0));
+        }
+        sequence_more(input, pos).map_err(|(c, l, k)| LocusError::syntax(c, l, k))
+    };
+    let visit = (|| {
+        let ua_r = sequence_element(&mut at, more, |pos| ua_r(input, pos, &mut depth))?
+            .ok_or_else(|| {
+                LocusError::message("invalid length 8, expected struct Locus with 16 elements")
+            })?;
+        middle(input, &mut at, &mut depth)?;
+        let msc = sequence_element(&mut at, more, |pos| msc(input, pos, &mut depth))?;
+        Ok(SequenceSlots {
+            chain: name,
+            pdl,
+            ua_r,
+            msc,
+        })
+    })();
+    let result = finish_visit(Container::Sequence, input, &mut at, &mut depth, visit)?;
+    (*cursor, *remaining) = (at, depth);
+    Some(result)
 }

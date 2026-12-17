@@ -199,7 +199,9 @@ DATES = [
     (1969, 365, 86_399, 999_000_000), (2024, 366, 86_399, 1_999_999_999), (2026, 350, 43_200, 123_456_789),
     (-401, 120, 5, 7), (262_143, 365, 86_399, 999_999_999),
 ]
-EQUITIES = [0, 1, -1, 1_000_000, 123_456_789_012, I64_MAX, I64_MIN, (1 << 53) + 1, -(10 ** 15) - 1]
+EQUITIES = [0, 1, -1, 1_000_000, 123_456_789_012, I64_MAX, I64_MIN, (1 << 53) + 1, -(10 ** 15) - 1,
+            # equity / 1e6 and equity * (1 / 1e6) round differently for these (review of df1092088, mutation M3)
+            5, 15, -15, 123_456_789_012_342]
 RELATIONSHIPS = [(0, 0, 0, 0), (1, 0, 0, 0), (2, 0, 0, 0), (2, H + 0x7000, 2, 9)]
 NAMES_USED = [b"", b"Alpha", b"x" * 31, b"Beta \"vault\""]
 
@@ -251,7 +253,8 @@ def vectors(ximg, patches=None):
     return out
 
 
-# (name, code patches {VA: byte}) or (name, data VA, replacement bytes); each must change the vectors.
+# (name, code patches {VA: byte}), (name, data VA, replacement bytes) or (name, [(VA, replacement bytes), ...]) applied
+# to one image; each must change the vectors.
 EMULATION_CONTROLS = [
     ("read filter jae -> jb", {0x294EFB5: 0x72}),
     ("leader record offset 0x5c -> 0x5d", {0x294EFAC: 0x5D}),
@@ -264,4 +267,6 @@ EMULATION_CONTROLS = [
     ("handler window 0x6ddd00 -> 0x6ddd01", {0x29696CB: 0x01}),
     ("handler clamp cmovle -> cmovg", {0x29696C6: 0x4F}),
     ("tvl divisor 1e6 -> 1e5", 0x4599A0, struct.pack("<d", 1e5)),
+    # divsd (f2 0f 5e) -> mulsd (f2 0f 59) and the constant 1e6 -> 1e-6: multiplication by the reciprocal.
+    ("tvl divsd by 1e6 -> mulsd by 1e-6", [(0x2ED7A4E, b"\x59"), (0x4599A0, struct.pack("<d", 1e-6))]),
 ]

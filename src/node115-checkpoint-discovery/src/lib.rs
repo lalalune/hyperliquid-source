@@ -13,6 +13,17 @@ use std::path::{Path, PathBuf};
 mod limited_display;
 use limited_display::LimitedDisplay;
 
+mod predicate;
+use predicate::matches_kind;
+
+#[allow(dead_code)]
+#[path = "../../node115-base/src/build_mode.rs"]
+mod build_mode;
+
+fn initialize_arguments() {
+    let _ = build_mode::cached_arguments();
+}
+
 #[derive(Debug, PartialEq, Eq)]
 pub struct Candidate {
     pub height: u64,
@@ -61,8 +72,8 @@ impl std::error::Error for ScanError {
     }
 }
 
-fn canonical_paths(directory: &Path) -> Result<Vec<String>, ScanError> {
-    if !directory.is_dir() {
+fn canonical_paths(directory: &Path, initialize: &impl Fn()) -> Result<Vec<String>, ScanError> {
+    if !matches_kind::<true>(directory, initialize) {
         return Err(ScanError::Missing(directory.to_owned()));
     }
     let rows: Vec<_> = fs::read_dir(directory)
@@ -109,7 +120,10 @@ fn canonical_paths(directory: &Path) -> Result<Vec<String>, ScanError> {
 
 // 0x446916b parses the last component again. The rejected vector borrows
 // whole String records, including distinct rows with equal canonical names.
-fn scan_markers(paths: &[String]) -> (Vec<Candidate>, Vec<&String>) {
+fn scan_markers(
+    paths: &[String],
+    initialize: impl Fn(),
+) -> (Vec<Candidate>, Vec<&String>) {
     let mut completed = Vec::new();
     let mut rejected = Vec::new();
     for name in paths {
@@ -117,24 +131,40 @@ fn scan_markers(paths: &[String]) -> (Vec<Candidate>, Vec<&String>) {
             continue;
         };
         let path = Path::new(name);
-        if path.join("CHECKPOINT_COMPLETE").is_file()
-            || path.join("CHECKPOINT_COMPLETE_EVMSTATE").is_file()
+        if matches_kind::<false>(&path.join("CHECKPOINT_COMPLETE"), &initialize)
+            || matches_kind::<false>(&path.join("CHECKPOINT_COMPLETE_EVMSTATE"), &initialize)
         {
             completed.push(Candidate {
                 height,
                 path: path.to_owned(),
             });
         } else {
+            // Both Once reads precede even the capacity check for this borrow.
+            // 0x4469394 and 0x446939e each have a separate slow path.
+            initialize();
+            initialize();
             rejected.push(name);
         }
+    }
+    if !completed.is_empty() {
+        // 0x4469471 skips this check for the two-vector diagnostic.
+        initialize();
     }
     (completed, rejected)
 }
 
 /// Typed view retaining the canonical paths for callers inspecting failures.
 pub fn scan(directory: &Path) -> Result<Vec<Candidate>, ScanError> {
-    let paths = canonical_paths(directory)?;
-    let (completed, _) = scan_markers(&paths);
+    scan_with_mode(directory, initialize_arguments)
+}
+
+/// Use the database owner's argument cache for the marker loop and success path.
+pub fn scan_with_mode(
+    directory: &Path,
+    initialize: impl Fn(),
+) -> Result<Vec<Candidate>, ScanError> {
+    let paths = canonical_paths(directory, &initialize)?;
+    let (completed, _) = scan_markers(&paths, initialize);
     if completed.is_empty() {
         return Err(ScanError::NoComplete(paths));
     }
@@ -144,8 +174,16 @@ pub fn scan(directory: &Path) -> Result<Vec<Candidate>, ScanError> {
 /// Render the scan failure before releasing the borrowed list and its owners.
 /// This projects the message only, without the native error object or backtrace.
 pub fn scan_message(directory: &Path) -> Result<Vec<Candidate>, String> {
-    let paths = canonical_paths(directory).map_err(|error| error.to_string())?;
-    let (completed, rejected) = scan_markers(&paths);
+    scan_message_with_mode(directory, initialize_arguments)
+}
+
+/// Use the database owner's argument cache for the marker loop and success path.
+pub fn scan_message_with_mode(
+    directory: &Path,
+    initialize: impl Fn(),
+) -> Result<Vec<Candidate>, String> {
+    let paths = canonical_paths(directory, &initialize).map_err(|error| error.to_string())?;
+    let (completed, rejected) = scan_markers(&paths, initialize);
     if completed.is_empty() {
         return Err(LimitedDisplay(format_args!(
             "unable to load any current checkpoint from {paths:?} {rejected:?}"
@@ -181,7 +219,9 @@ mod tests {
     fn rejected_rows_borrow_each_owner_and_skip_invalid_suffixes() {
         let paths =
             ["7", "7", "", "18446744073709551616", "+", "0"].map(|s| format!("missing\0/{s}"));
-        let (accepted, rejected) = scan_markers(&paths);
+        let reads = std::cell::Cell::new(0);
+        let (accepted, rejected) = scan_markers(&paths, || reads.set(reads.get() + 1));
+        assert_eq!(reads.get(), 6);
         assert!(accepted.is_empty());
         assert_eq!(rejected.len(), 3);
         for (row, owner) in rejected.into_iter().zip([0, 1, 5]) {

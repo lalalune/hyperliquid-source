@@ -17,6 +17,7 @@ use std::{
     fs,
     net::{Ipv4Addr, TcpStream},
     path::{Path, PathBuf},
+    sync::atomic::{AtomicU64, Ordering},
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 
@@ -40,7 +41,10 @@ impl Fixture {
             .duration_since(UNIX_EPOCH)
             .unwrap()
             .as_nanos();
-        let root = std::env::temp_dir().join(format!("gossip-{}-{nanos}", std::process::id()));
+        // Concurrent checkpoint readers can start on the same clock tick.
+        static NEXT: AtomicU64 = AtomicU64::new(0);
+        let id = NEXT.fetch_add(1, Ordering::Relaxed);
+        let root = std::env::temp_dir().join(format!("gossip-{}-{nanos}-{id}", std::process::id()));
         fs::create_dir(&root).unwrap();
         let home = DbHome::new(&root).unwrap();
         let directory = home.checkpoint_dir_for_height(37);
@@ -713,4 +717,99 @@ fn a_rejected_cache_and_remote_policy_leave_the_bootstrap_empty() {
             "wait 5s"
         ]
     );
+}
+
+#[cfg(unix)]
+#[test]
+fn mode_two_keeps_the_selected_connection_through_restore() {
+    use hl_node::cli::CheckpointHandoff;
+    use node_runtime::GossipConfigInner;
+    // Independent BLAKE3 fixture in RE-012 catchup-restore/fixture.py.
+    const ROOT: [u8; 32] = [
+        117, 172, 94, 62, 201, 171, 247, 234, 222, 16, 109, 82, 155, 228, 124, 19, 193, 23, 175,
+        237, 197, 156, 154, 237, 239, 17, 224, 129, 7, 193, 82, 111,
+    ];
+    const LINKED: [u8; 32] = [
+        71, 252, 243, 205, 108, 75, 63, 174, 114, 148, 88, 196, 133, 38, 143, 71, 29, 227, 35, 168,
+        36, 162, 137, 4, 14, 13, 161, 54, 158, 65, 99, 184,
+    ];
+    let handoff = CheckpointHandoff::Missing(GossipConfigInner {
+        root_node_ips: vec![Ipv4Addr::new(192, 0, 2, 9)],
+        try_new_peers: false,
+        chain: Chain::Testnet,
+        reserved_peer_ips: vec![],
+        n_gossip_peers: 8,
+        split_client_blocks: true,
+    });
+    let mut peers = handoff.catch_up_peers().unwrap();
+    for (corrupt, empty, chain, reads, events, error) in [
+        (true, false, Chain::Testnet, 0, "", "link"),
+        (false, true, Chain::Testnet, 1, "", "page"),
+        (false, false, Chain::Mainnet, 2, "B", "chain"),
+        (false, false, Chain::Testnet, 2, "BC", "ok"),
+    ] {
+        let mut storage = Fixture::new();
+        let mut restore = Restore {
+            directory: storage.directory.clone(),
+            events: String::new(),
+            chain,
+        };
+        let mut count = 0;
+        let read = |limit| {
+            assert_eq!(limit, 4_000_000);
+            count += 1;
+            Ok(match count {
+                1 if empty => EvmKvsMsg::Batch(vec![]),
+                1 => EvmKvsMsg::Batch(vec![(ByteVec(b"state".to_vec()), ByteVec(vec![12]))]),
+                2 => EvmKvsMsg::Done,
+                _ => panic!("read beyond Done"),
+            })
+        };
+        let result = peers
+            .restore_state(
+                || 0,
+                |request| {
+                    assert_eq!(request.peer.to_string(), "192.0.2.9:4001");
+                    assert_eq!(request.reply_limit, 4_000_000_000);
+                    let reply = AbciStreamGreeting::Kind0 {
+                        blob: ByteVec(vec![0x92, 37, 12 ^ u8::from(corrupt)]),
+                        height: 37,
+                        hash: Box::new(GreetingHash::Maps {
+                            first: LINKED,
+                            left: vec![],
+                            right: vec![],
+                            last: ROOT,
+                        }),
+                    };
+                    Ok((reply, read))
+                },
+                |vote, gate| {
+                    assert!(matches!(gate, StateQuorum::Maps { .. }));
+                    check_vote(vote, &LINKED);
+                    true
+                },
+                &storage.receiver(),
+                &mut storage,
+                &mut restore,
+            )
+            .unwrap();
+        assert_eq!((count, restore.events.as_str()), (reads, events));
+        assert_eq!(storage.compacted, reads == 2);
+        assert_eq!(storage.directory.exists(), error == "ok");
+        match error {
+            "link" => assert!(matches!(result, Err(NodeError::L1HashMismatch { .. }))),
+            "page" => assert_eq!(result, Err(NodeError::EvmKvsRead("empty kv batch".into()))),
+            "chain" => assert_eq!(result, Err(NodeError::Chain)),
+            "ok" => {
+                let joined = result.unwrap();
+                assert_eq!(
+                    (joined.state, joined.height, joined.evm_bytes),
+                    ((37, 12), 37, 38)
+                );
+                assert_eq!(joined.serialized_state.0, [0x92, 37, 12]);
+                assert!(storage.marker().is_file());
+            }
+            _ => unreachable!(),
+        }
+    }
 }

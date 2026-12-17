@@ -200,6 +200,8 @@ const COMMON_VALUES: &[&str] = &[
     "replica-cmds-style",
     "data-dir",
     "http-bind",
+    "loopback-listen",
+    "loopback-peers",
 ];
 
 fn flags_for(sub: Subcommand) -> &'static [&'static str] {
@@ -535,7 +537,10 @@ pub fn help_text() -> String {
          \x20   --write-misc-events, --write-hip3-oracle-updates, --write-user-clearinghouse-states <VAL>,\n\
          \x20   --write-system-and-core-writer-actions, --disable-output-file-buffering,\n\
          \x20   --batch-by-block, --stream-with-block-info, --serve-evm-rpc (alias --serve-eth-rpc),\n\
-         \x20   --serve-info, --replica-cmds-style <actions|recent-actions|actions-and-responses>, --dry-run\n",
+         \x20   --serve-info, --replica-cmds-style <actions|recent-actions|actions-and-responses>, --dry-run\n\
+         \nLOCAL OPTIONS (not part of node #115):\n\
+         \x20   --http-bind <IP:PORT> (serve local state, no live peers), --data-dir <DIR>,\n\
+         \x20   --loopback-listen <127.x.x.x>, --loopback-peers <127.x.x.x,...>\n",
     );
     out
 }
@@ -739,6 +744,119 @@ pub enum CheckpointHandoff {
     Fresh(node_runtime::LocalAbciCheckpoint),
     Stale(node_runtime::GossipConfigInner),
     Missing(node_runtime::GossipConfigInner),
+}
+
+/// The catch-up child holds the original snapshot separately from its
+/// shuffled queue. No status results or live override reads enter a refill.
+#[cfg(unix)]
+pub struct CatchUpPeers<'a> {
+    config: &'a node_runtime::GossipConfigInner,
+    queue: std::collections::VecDeque<std::net::Ipv4Addr>,
+}
+
+#[cfg(unix)]
+impl CheckpointHandoff {
+    pub fn catch_up_peers(&self) -> Option<CatchUpPeers<'_>> {
+        let config = match self {
+            Self::Fresh(_) => return None,
+            Self::Stale(config) | Self::Missing(config) => config,
+        };
+        Some(CatchUpPeers {
+            config,
+            queue: config.root_node_ips.iter().copied().collect(),
+        })
+    }
+}
+
+#[cfg(unix)]
+impl CatchUpPeers<'_> {
+    /// One selection at 0x2ad7790. Call again only on a retry edge.
+    /// Surface an empty snapshot instead of looping on invalid input.
+    pub fn select_peer(
+        &mut self,
+        random_word: impl FnMut() -> u64,
+    ) -> Option<(std::net::Ipv4Addr, node_runtime::Chain)> {
+        if self.queue.is_empty() {
+            self.queue.extend(self.config.root_node_ips.iter().copied());
+        }
+        let ip = node_runtime::peer_sync::shuffle_pop_peer(&mut self.queue, random_word)?;
+        Some((ip, self.config.chain))
+    }
+}
+
+/// Mode-2 state request at 0x2ad7ff7. The connector owns I/O and
+/// scheduling. Its outer timeout differs from the per-chunk deadline.
+#[cfg(unix)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct CatchUpRequest {
+    pub peer: std::net::SocketAddrV4,
+    pub timeout: std::time::Duration,
+    pub greeting: net_utils::gossip::TcpGreeting,
+    pub reply_limit: u64,
+}
+
+#[cfg(unix)]
+impl CatchUpPeers<'_> {
+    /// Consume one peer even if the exchange or admission fails. The
+    /// caller supplies one decoded reply and the local trust decisions.
+    /// Success stops before state decoding and checkpoint storage.
+    pub fn request_state(
+        &mut self,
+        random_word: impl FnMut() -> u64,
+        exchange: impl FnOnce(
+            CatchUpRequest,
+        ) -> Result<net_utils::AbciStreamGreeting, node_runtime::NodeError>,
+        quorum: impl FnMut(&node_runtime::StateVote, node_runtime::StateQuorum<'_>) -> bool,
+    ) -> Option<Result<node_runtime::connections::AdmittedState, node_runtime::NodeError>> {
+        let request = self.next_request(random_word)?;
+        Some(exchange(request).and_then(|reply| {
+            node_runtime::EvmCheckpointHome::admit_state_reply(reply, quorum)
+        }))
+    }
+
+    /// One attempt on the selected peer. The exchange returns the reply
+    /// and its continuation together. Never reselect a peer for EVM pages.
+    /// The reader must enforce each supplied frame and decode limit.
+    pub fn restore_state<R, Read>(
+        &mut self,
+        random_word: impl FnMut() -> u64,
+        exchange: impl FnOnce(
+            CatchUpRequest,
+        ) -> Result<(net_utils::AbciStreamGreeting, Read), node_runtime::NodeError>,
+        quorum: impl FnMut(&node_runtime::StateVote, node_runtime::StateQuorum<'_>) -> bool,
+        home: &node_runtime::EvmCheckpointHome,
+        store: &mut impl node_runtime::EvmCheckpointStore,
+        restore: &mut R,
+    ) -> Option<Result<node_runtime::RestoredGossipState<R::State>, node_runtime::NodeError>>
+    where
+        R: node_runtime::GossipStateRestore,
+        Read: FnMut(u64) -> Result<net_utils::EvmKvsMsg, String>,
+    {
+        let request = self.next_request(random_word)?;
+        Some(exchange(request).and_then(|(reply, read)| {
+            let admitted = node_runtime::EvmCheckpointHome::admit_state_reply(reply, quorum)?;
+            home.restore_admitted(admitted, read, self.config.chain, store, restore)
+        }))
+    }
+
+    fn next_request(&mut self, random_word: impl FnMut() -> u64) -> Option<CatchUpRequest> {
+        use net_utils::gossip::{BroadcastGroup, TcpGreeting, TcpId};
+        use node_runtime::{EvmCheckpointHome, NodePort};
+
+        let (ip, _) = self.select_peer(random_word)?;
+        // 0x2af4ce0 and 0x2af4ce9 supply (1, 0) regardless of the
+        // split_client_blocks setting used by the live stream.
+        Some(CatchUpRequest {
+            peer: std::net::SocketAddrV4::new(ip, NodePort::Gossip.port()),
+            timeout: std::time::Duration::from_secs(60),
+            greeting: TcpGreeting {
+                send_abci: true,
+                broadcast_group: BroadcastGroup::Default,
+                id: TcpId::Live,
+            },
+            reply_limit: EvmCheckpointHome::STATE_GREETING_LIMIT,
+        })
+    }
 }
 
 #[cfg(unix)]

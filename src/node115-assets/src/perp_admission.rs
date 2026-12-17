@@ -78,3 +78,9 @@ impl PerpMeta {
         }
     }
 }
+
+mod wire;
+pub use wire::{WirePriceError, WirePriceState};
+
+mod registry;
+pub use registry::{DexPrices, RowPriceError, admit_row_prices};

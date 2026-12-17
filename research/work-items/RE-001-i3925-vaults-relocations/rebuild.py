@@ -45,6 +45,11 @@ TARGET_REL = "artifacts/node/115/hl-node"
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 TARGET_SIZE = 105_896_032
 PACKET_REL = "research/work-items/RE-001-i3925-vaults-relocations"
+LATER_PACKET_RELS = (
+    "research/work-items/RE-001-i3925-vaults-remaining-relocations/",
+    "research/work-items/RE-001-i3925-sub-account-lookup-relocations/",
+    "research/work-items/RE-001-i3925-vaults-debug-literals/",
+)
 
 # Schema field/variant lists for the 13 `RE-001-node115-first-party-byte-census` vaults
 # FieldVisitor/VariantVisitor windows (which share the same structs as serde-thinlto/wave2/wave3).
@@ -236,7 +241,7 @@ def classify_serde_err_helper(blob: bytes, text: dict, rodata: dict, va: int) ->
 def load_original_vaults_window(w: dict) -> dict:
     """Return the underlying unlinked vaults window (unwrapping prior_candidate if already upgraded)."""
     cur = w
-    while "prior_candidate" in cur and cur["evidence"].startswith(PACKET_REL):
+    while "prior_candidate" in cur and cur["evidence"].startswith((PACKET_REL + "/",) + LATER_PACKET_RELS):
         cur = cur["prior_candidate"]
     return cur
 

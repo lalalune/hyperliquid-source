@@ -1,0 +1,196 @@
+f169e0788fbb9f72dbaf48028c2f4b1295b984f8
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+5301ace308d25a2fab3a0249d8dda7d2745546d9b88657d2411343bfa361777b  src/node115-digest-reference-handoff/timer.rs
+672ba657e13bb45095634481e1c11f48f71f8b585546665686191192ee554d86  src/node115-digest-reference-handoff/tests/single_history.rs
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+5afaca4 4881ea50c30000 sub rdx, 0xc350
+5afacab 480f42d0 cmovb rdx, rax
+5afacce e86db887ff call 0x5376540
+5afad05 0f954502 setne byte ptr [rbp + 2]
+5376580 e8dbdfa6ff call 0x4de4560
+mutation rejected 0x5afab8f
+mutation rejected 0x5afaba0
+mutation rejected 0x5afaba6
+mutation rejected 0x5afac05
+mutation rejected 0x5afac0e
+mutation rejected 0x5afac1c
+mutation rejected 0x5afac24
+mutation rejected 0x5afac29
+mutation rejected 0x5afac32
+mutation rejected 0x5afac4a
+mutation rejected 0x5afac5d
+mutation rejected 0x5afad81
+mutation rejected 0x5afac82
+mutation rejected 0x5afac93
+mutation rejected 0x5afac95
+mutation rejected 0x5afaca4
+mutation rejected 0x5afacab
+mutation rejected 0x5afacce
+mutation rejected 0x5376580
+mutation rejected 0x5afad05
+mutation rejected 0x5afad09
+both demotion paths reproduced
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.60s
+135 single-to-batch transitions
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+mutation rejected 0x4de0562 jno 0x4de05f7
+mutation rejected 0x4de05fa call 0x57f1690
+mutation rejected 0x57f16f7 call 0x57d44d0
+mutation rejected 0x57f178c call 0x57d44d0
+mutation rejected 0x57f16fe je 0x57f171c
+mutation rejected 0x57f1793 jne 0x57f17b0
+mutation rejected 0x57f1805 mov qword ptr [r15 + 0x10], rax
+mutation rejected 0x57f180e movups xmmword ptr [r15], xmm0
+mutation rejected 0x57f1848 mov qword ptr [r14 + 0x18], r13
+mutation rejected 0x57d4698 call 0x5377df0
+mutation rejected 0x57d46a6 je 0x57d4a48
+mutation rejected 0x57d472c mov rcx, qword ptr [rax + 0x58]
+mutation rejected 0x57d490c jmp 0x57d4a48
+mutation rejected 0x57d4968 call 0x5b7a830
+mutation rejected 0x57d497f call 0x4dc0330
+mutation rejected 0x57d4a48 xor eax, eax
+mutation rejected 0x4de0792 mov rax, qword ptr [rbx + 0x18]
+mutation rejected 0x4de079c cmp rax, 0x20
+mutation rejected 0x4de07a0 setb dl
+mutation rejected 0x4de0815 call 0x5b86860
+mutation rejected 0x4de0827 mov qword ptr [rsp + 0x18], 0
+mutation rejected 0x4de08d0 movups xmmword ptr [rbx + 0x10], xmm1
+mutation rejected 0x51dc680 movzx r14d, word ptr [rdi + 0xe4]
+mutation rejected 0x51dc4d3 add rcx, 0xf0
+mutation rejected 0x51dc6b8 lea rdx, [r14 + 1]
+mutation rejected 0x5b86994 mov ecx, dword ptr [rax + rsi*4 + 0x60]
+mutation rejected 0x5b8699a je 0x5b869bb
+mutation rejected 0x5b8699c mov rdx, qword ptr [rax + rdx*8 + 8]
+mutation rejected 0x5b869a1 mov rax, qword ptr [rax + rsi*4 + 0x64]
+mutation rejected 0x5b869b5 add r13, 0x18
+mutation rejected 0x5b869e8 mov qword ptr [rbx + 0x10], rax
+mutation rejected 0x43bbf0d lea rax, [rsi + rsi]
+mutation rejected 0x43bbf11 cmp rax, 5
+mutation rejected 0x43bbf15 mov r14d, 4
+mutation rejected 0x43bbf1b cmovae r14, rax
+mutation rejected 0x43bbf2c mov r9d, 0x18
+mutation rejected 0x43bbf49 mov qword ptr [rbx], r14
+mutation rejected 0x57fe5f2 jbe 0x57fe646
+mutation rejected 0x57fe600 cmp rdx, rax
+mutation rejected 0x57fe603 setbe sil
+mutation rejected 0x57fe61b jne 0x57fe64c
+mutation rejected 0x57fe642 mov qword ptr [rbx + 0x10], r14
+mutation rejected 0x57ec750 jae 0x57ec799
+mutation rejected 0x4dbe393 je 0x4dbe426
+mutation rejected 0x4dbe526 mov qword ptr [r14], rbx
+mutation rejected 0x4dbe5f8 call 0x51ef9a0
+mutation rejected 0x4dbe623 mov dword ptr [rax], 0
+mutation rejected 0x5afa3d4 call 0x5373e40
+mutation rejected 0x5afa3e8 imul rbx, rcx, 0x68
+mutation rejected 0x5afa415 mov rax, qword ptr [r14 + 0x10]
+mutation rejected 0x5afa41e add r14, 0x60
+mutation rejected 0x5afa435 mov rax, qword ptr [r12 - 0x60]
+mutation rejected 0x5afa43a movabs rcx, 0x8000000000000001
+mutation rejected 0x5afa447 je 0x5afa589
+mutation rejected 0x5afa44d mov r13, qword ptr [r12 - 0x68]
+mutation rejected 0x5afa498 cmova rax, r13
+mutation rejected 0x5afa4a0 mov qword ptr [r15 + 0x80], rax
+mutation rejected 0x5afa4cb call 0x4dbe1e0
+mutation rejected 0x5afa4d0 cmp r13, qword ptr [rsp + 0x10]
+mutation rejected 0x5afa4d5 jne 0x5afa4e1
+mutation rejected 0x5afa4d7 mov word ptr [r15 + 0x90], 1
+mutation rejected 0x5afa4e1 sub r13, 0xc350
+mutation rejected 0x5afa4ed cmovb r13, rax
+mutation rejected 0x5afa50f call 0x5376f80
+mutation rejected 0x5afa539 add r12, 0x68
+mutation rejected 0x5afa541 jne 0x5afa430
+mutation rejected 0x5376fc0 call 0x4de55d0
+mutation rejected 0x5376ff4 movupd xmmword ptr [rbp + 0x18], xmm0
+mutation rejected 0x4de568a call 0x57f2890
+mutation rejected 0x4de59eb mov qword ptr [r14 + 0x18], r13
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.42s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `release` profile [optimized] target(s) in 3.93s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.90s
+mutation rejected 0x537402d
+mutation rejected 0x537418d
+mutation rejected 0x53742bb
+mutation rejected 0x537482f
+mutation rejected 0x537485b
+mutation rejected 0x5374869
+mutation rejected 0x5374872
+mutation rejected 0x53748b2
+mutation rejected 0x537497a
+mutation rejected 0x5374a15
+mutation rejected 0x5374a53
+mutation rejected 0x5373fae
+mutation rejected 0x5373fb8
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.30s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `release` profile [optimized] target(s) in 4.24s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.56s
+    Finished `release` profile [optimized] target(s) in 2.13s
+    Finished `release` profile [optimized] target(s) in 2.08s
+0x57f2890 250 0 ecfbd246a0c49a58e8269266f3792f829b33bfa12e3099916dd3df705e430bf8 250
+0x4ca3b70 293 0 3d1742fed779a02f1fe1d31119e2c4ef527545ed7cfe52435ef4d4a6662a0fd3 293
+0x4ca4580 3136 2761 193b834d3f38532bcf9dacea1c79481b66691cc4877d88a51ae66186e2c4f192 0
+0x51e32b0 823 831 c3158e9d2521984ab44e6cdf46db3e3310554728976b30b2ccddb1a4820c021d 0
+0x4de55d0 994 1192 070ad43a1e6ed3ec378513c9f778f747683286aad76068325447bc6991a20459 0
+0x5b8e9b0 677 595 9df346ddc34fd00f9affa9aef82d361e1dd5813b776f0f900bcd9ea7fa3909be 0

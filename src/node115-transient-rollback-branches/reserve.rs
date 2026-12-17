@@ -562,3 +562,294 @@ impl CheckpointOwner<'_> {
             .map_err(CheckpointError::Journal)
     }
 }
+
+pub mod frame {
+    //! Selected first-frame paths in #115 0x29837a0.
+    use super::{
+        CheckpointError, CheckpointOwner, Image, LogDrop, RestoreState, SizedRelease,
+        TransientImages,
+    };
+
+    pub struct Frame<'a, 'r> {
+        pub owner: &'a mut CheckpointOwner<'r>,
+        saved: [usize; 3],
+    }
+
+    impl<'r> CheckpointOwner<'r> {
+        /// At 0x2983f54, after admission. None projects the overflow edge.
+        pub fn enter_frame(&mut self) -> Option<Frame<'_, 'r>> {
+            let saved = [self.log_len, self.journal.length, self.secondary_len];
+            self.depth = self.depth.checked_add(1)?;
+            Some(Frame { owner: self, saved })
+        }
+    }
+
+    #[derive(Debug, PartialEq, Eq)]
+    pub enum ProviderExit {
+        Continue,
+        Special,
+        // Descriptor at the join at 0x2984abf.
+        Commit([usize; 3]),
+        Revert([usize; 3]),
+    }
+
+    #[derive(Debug, PartialEq, Eq)]
+    pub enum FrameError<E> {
+        ShortLogs,
+        Collect(E),
+        Revert(CheckpointError<E>),
+    }
+
+    /// Storage and callbacks shared by first-frame rollback sites.
+    pub struct Undo<'a, 'b, A, R, D, O> {
+        pub images: &'b mut TransientImages<'a>,
+        pub state: &'b mut RestoreState,
+        pub allocate: A,
+        pub release: R,
+        pub drop_log: D,
+        pub other: O,
+    }
+
+    impl Frame<'_, '_> {
+        /// Zero and 0x38 stop at their separate continuations. The collect
+        /// hook includes replacement of the initially empty descriptor.
+        pub fn provider<'a, E>(
+            self,
+            status: u8,
+            collect: impl FnOnce(&[[usize; 10]]) -> Result<[usize; 3], E>,
+            undo: Undo<
+                'a,
+                '_,
+                impl FnMut(usize, usize) -> Option<Image<'a>>,
+                impl FnMut(SizedRelease),
+                impl FnMut(LogDrop<'_>) -> Result<(), E>,
+                impl FnMut(&[u8; 88], bool) -> Result<(), E>,
+            >,
+        ) -> Result<ProviderExit, FrameError<E>> {
+            match status {
+                0 => Ok(ProviderExit::Continue),
+                0x38 => Ok(ProviderExit::Special),
+                1..=4 => {
+                    self.owner.depth = self.owner.depth.saturating_sub(1);
+                    Ok(ProviderExit::Commit([0, 8, 0]))
+                }
+                _ => {
+                    if self.owner.log_len < self.saved[0] {
+                        return Err(FrameError::ShortLogs);
+                    }
+                    let suffix = &self.owner.logs[self.saved[0]..self.owner.log_len];
+                    let descriptor = collect(suffix).map_err(FrameError::Collect)?;
+                    self.owner
+                        .revert_checkpoint(
+                            self.saved,
+                            (undo.images, undo.state),
+                            undo.allocate,
+                            undo.release,
+                            undo.drop_log,
+                            undo.other,
+                        )
+                        .map_err(FrameError::Revert)?;
+                    Ok(ProviderExit::Revert(descriptor))
+                }
+            }
+        }
+    }
+    /// Selected fields of a resolved 168-byte account row.
+    pub struct Account {
+        pub address: crate::Address,
+        pub balance: [u64; 4],
+        pub flags: u8,
+    }
+
+    #[derive(Debug, PartialEq, Eq)]
+    #[repr(u8)]
+    pub enum Transfer {
+        Insufficient = 0,
+        Overflow = 1,
+        Proceed = 3,
+    }
+
+    #[derive(Debug, PartialEq, Eq)]
+    pub enum AccountFault {
+        Missing(crate::Address),
+        Unsupported(u8),
+    }
+
+    /// Account projection of the 0x5be3400 callback. Supply unique resolved
+    /// rows. A missing key projects the native failure edge at that lookup.
+    pub fn revert_account(
+        accounts: &mut [&mut Account],
+        row: &[u8; 88],
+        modern: bool,
+    ) -> Result<(), AccountFault> {
+        fn lookup<'a>(
+            accounts: &'a mut [&mut Account],
+            key: crate::Address,
+        ) -> Result<&'a mut Account, AccountFault> {
+            accounts
+                .iter_mut()
+                .find(|a| a.address == key)
+                .map(|a| &mut **a)
+                .ok_or(AccountFault::Missing(key))
+        }
+        // Tag 1 has an extra mode byte before the two keys.
+        let start = if row[0] == 1 { 2 } else { 1 };
+        let first: crate::Address = row[start..start + 20].try_into().unwrap();
+        match row[0] {
+            2 => {
+                if !(modern && first[..19] == [0; 19] && first[19] == 3) {
+                    lookup(accounts, first)?.flags &= !4;
+                }
+            }
+            0 => lookup(accounts, first)?.flags |= 0x10,
+            3 => {
+                let account = lookup(accounts, first)?;
+                for (out, bytes) in account.balance.iter_mut().zip(row[24..56].chunks_exact(8)) {
+                    *out = u64::from_le_bytes(bytes.try_into().unwrap());
+                }
+            }
+            1 | 4 => {
+                let second = row[start + 20..start + 40].try_into().unwrap();
+                let amount = core::array::from_fn(|i| {
+                    let offset = 48 + i * 8;
+                    u64::from_le_bytes(row[offset..offset + 8].try_into().unwrap())
+                });
+                // Both arithmetic chains discard the final carry. The first
+                // write is visible even if the second lookup fails.
+                let from = lookup(accounts, first)?;
+                if row[0] == 1 {
+                    from.flags &= match row[1] {
+                        0 => 0xbd,
+                        1 => 0xbf,
+                        _ => 0xff,
+                    };
+                }
+                from.balance = arithmetic(from.balance, amount, false).0;
+                // Only tag 1 tests identity before the shared subtract tail.
+                if row[0] == 1 && first == second {
+                    return Ok(());
+                }
+                let to = lookup(accounts, second)?;
+                to.balance = arithmetic(to.balance, amount, true).0;
+            }
+            tag => return Err(AccountFault::Unsupported(tag)),
+        }
+        Ok(())
+    }
+
+    fn adjust(balance: [u64; 4], amount: [u64; 4], debit: bool) -> Option<[u64; 4]> {
+        let (result, carry) = arithmetic(balance, amount, debit);
+        (!carry).then_some(result)
+    }
+
+    fn arithmetic(balance: [u64; 4], amount: [u64; 4], debit: bool) -> ([u64; 4], bool) {
+        let op = if debit {
+            u64::overflowing_sub
+        } else {
+            u64::overflowing_add
+        };
+        let mut carry = false;
+        let result = core::array::from_fn(|i| {
+            let (partial, first) = op(balance[i], amount[i]);
+            let (word, second) = op(partial, u64::from(carry));
+            carry = first || second;
+            word
+        });
+        (result, carry)
+    }
+
+    fn touch(account: &mut Account, rows: &mut [[u8; 88]], len: &mut usize) {
+        if account.flags & 4 == 0 {
+            let row = &mut rows[*len];
+            row[0] = 2;
+            row[1..21].copy_from_slice(&account.address);
+            *len += 1;
+            account.flags |= 4;
+        }
+    }
+
+    impl<'r> Frame<'_, 'r> {
+        /// Selected 0x2970750 helper with successful lookups and growth.
+        /// Supply replacement backing with room for three more rows. Padding
+        /// outside semantic fields is opaque. For equal keys only from is read
+        /// for the balance. Account reversal remains the caller's callback.
+        pub fn transfer(
+            &mut self,
+            from: &mut Account,
+            to: &mut Account,
+            amount: [u64; 4],
+            rows: &'r mut [[u8; 88]],
+        ) -> Transfer {
+            let journal = &mut self.owner.journal;
+            if from.address == to.address {
+                return if adjust(from.balance, amount, true).is_some() {
+                    Transfer::Proceed
+                } else {
+                    Transfer::Insufficient
+                };
+            }
+            let mut len = journal.length;
+            assert!(rows.len().saturating_sub(len) >= 3);
+            rows[..len].copy_from_slice(&journal.records[..len]);
+            let status = if amount == [0; 4] {
+                touch(to, rows, &mut len);
+                Transfer::Proceed
+            } else {
+                touch(from, rows, &mut len);
+                if let Some(debit) = adjust(from.balance, amount, true) {
+                    from.balance = debit;
+                    touch(to, rows, &mut len);
+                    if let Some(credit) = adjust(to.balance, amount, false) {
+                        to.balance = credit;
+                        let row = &mut rows[len];
+                        row[0] = 4;
+                        row[1..21].copy_from_slice(&from.address);
+                        row[21..41].copy_from_slice(&to.address);
+                        for (word, out) in amount.iter().zip(row[48..80].chunks_exact_mut(8)) {
+                            out.copy_from_slice(&word.to_le_bytes());
+                        }
+                        len += 1;
+                        Transfer::Proceed
+                    } else {
+                        Transfer::Overflow
+                    }
+                } else {
+                    Transfer::Insufficient
+                }
+            };
+            journal.records = rows;
+            journal.length = len;
+            status
+        }
+
+        /// The early failure path has no provider log collection. The inner
+        /// result contains either the live frame or the translated status byte.
+        pub fn finish_transfer<'a, E>(
+            self,
+            status: Transfer,
+            undo: Undo<
+                'a,
+                '_,
+                impl FnMut(usize, usize) -> Option<Image<'a>>,
+                impl FnMut(SizedRelease),
+                impl FnMut(LogDrop<'_>) -> Result<(), E>,
+                impl FnMut(&[u8; 88], bool) -> Result<(), E>,
+            >,
+        ) -> Result<Result<Self, u8>, CheckpointError<E>> {
+            let translated = match status {
+                Transfer::Proceed => return Ok(Ok(self)),
+                Transfer::Insufficient => 0x12,
+                Transfer::Overflow => 0x30,
+            };
+            self.owner.revert_checkpoint(
+                self.saved,
+                (undo.images, undo.state),
+                undo.allocate,
+                undo.release,
+                undo.drop_log,
+                undo.other,
+            )?;
+            Ok(Err(translated))
+        }
+    }
+}

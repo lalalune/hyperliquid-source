@@ -12,6 +12,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::jailing::{Address, JailingTime};
+use crate::snapshot::{history::StakeHistory, membership::StakeRow};
 
 /// Native action-error / success tags verified in `0x2c68bb0`, `0x3c34fd0`,
 /// `0x4221f40`, `0x4221510`, and `0x4225a30`.
@@ -74,7 +75,7 @@ pub enum DelegationMode {
     Undelegate { min_self_delegation: u64 },
     /// `mode = 1`: unchecked undelegate bypassing lockup and `min_self_delegation`.
     UncheckedUndelegate,
-    /// `mode = 2`: delegate; `no_lockup` (bit 0 at `[rdx+0x08]`) bypasses disabled checks and lockup extension.
+    /// `mode = 2`: delegate; `no_lockup` (bit 0 at `[rdx+0x08]`) bypasses the profile flag and lockup extension.
     Delegate { no_lockup: bool },
 }
 
@@ -221,6 +222,22 @@ impl DelegationState {
         amount: u64,
         is_undelegate_raw: u8,
     ) -> Result<(), DelegationError> {
+        self.handle_token_delegate_at(chain, now, user, validator, amount, is_undelegate_raw, None)
+    }
+
+    /// Supply history and its query clock together for live execution.
+    /// Only detached inputs use the pre-resolved current_epoch field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn handle_token_delegate_at(
+        &mut self,
+        chain: StakingChain,
+        now: JailingTime,
+        user: Address,
+        validator: Address,
+        amount: u64,
+        is_undelegate_raw: u8,
+        history: Option<(&StakeHistory<StakeRow>, u64)>,
+    ) -> Result<(), DelegationError> {
         if !self.native_token_exists {
             return Err(DelegationError::NativeTokenMissing);
         }
@@ -258,7 +275,7 @@ impl DelegationState {
             _ => DelegationMode::UncheckedUndelegate,
         };
 
-        self.delegate_or_undelegate(chain, now, user, validator, amount, mode)
+        self.delegate_or_undelegate_at(chain, now, user, validator, amount, mode, history)
     }
 
     /// Reconstructs `0x3c34fd0` (`c_staking::delegate_or_undelegate`) + `0x4221f40` / `0x4221510`
@@ -272,23 +289,42 @@ impl DelegationState {
         amount: u64,
         mode: DelegationMode,
     ) -> Result<(), DelegationError> {
+        self.delegate_or_undelegate_at(chain, now, user, validator, amount, mode, None)
+    }
+
+    /// Supply history and its query clock together for live execution.
+    /// Only detached inputs use the pre-resolved current_epoch field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn delegate_or_undelegate_at(
+        &mut self,
+        chain: StakingChain,
+        now: JailingTime,
+        user: Address,
+        validator: Address,
+        amount: u64,
+        mode: DelegationMode,
+        history: Option<(&StakeHistory<StakeRow>, u64)>,
+    ) -> Result<(), DelegationError> {
         if !self.active_stakes.contains_key(&validator) {
             return Err(DelegationError::UnknownValidator);
         }
-        let current_epoch = self
-            .current_epoch
-            .ok_or(DelegationError::MissingEpochState)?;
+        // 0x3c35145..0x3c35163 consumes the key, even for an empty row.
+        let current_epoch = match history {
+            Some((rows, clock)) => rows.resolve(clock).map(|(&key, _)| key),
+            None => self.current_epoch,
+        }
+        .ok_or(DelegationError::MissingEpochState)?;
 
         match mode {
             DelegationMode::Delegate { no_lockup } => {
-                if !no_lockup {
-                    let info = self
-                        .validators
-                        .get(&validator)
-                        .ok_or(DelegationError::UnknownValidator)?;
-                    if info.profile_disabled || info.delegations_disabled {
-                        return Err(DelegationError::ValidatorDelegationsDisabled);
-                    }
+                // The no-lockup edge at 0x3c35189 rejoins at the +0x288
+                // lookup. Its runtime flag at +0x18 still gates this mode.
+                let info = self
+                    .validators
+                    .get(&validator)
+                    .ok_or(DelegationError::UnknownValidator)?;
+                if (!no_lockup && info.profile_disabled) || info.delegations_disabled {
+                    return Err(DelegationError::ValidatorDelegationsDisabled);
                 }
                 let available = self.available_to_delegate(&user);
                 self.delegate_core(

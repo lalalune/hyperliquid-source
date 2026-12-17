@@ -19,9 +19,7 @@ SPEC.loader.exec_module(mod)
 class ActionWireRemainingRelocationsTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.placed, cls.rejected, cls.comp, cls.delta = mod.run_placement(
-            ROOT, ROOT / "research/byte-windows.json"
-        )
+        cls.placed, cls.rejected, cls.comp, cls.delta = mod.run_placement(ROOT)
         cls.comp_bytes = (json.dumps(cls.comp, indent=2) + "\n").encode("utf-8")
         cls.delta["evidence_sha256"] = {
             f"{mod.PACKET_REL}/comparison.json": mod.sha256_bytes(cls.comp_bytes),

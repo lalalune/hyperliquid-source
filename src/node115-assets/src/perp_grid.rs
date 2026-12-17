@@ -64,3 +64,31 @@ impl PerpMeta {
         })
     }
 }
+
+/// Defined result fields of #115 0x25da0b0. Plain orders only carry the
+/// low selector byte. The other eight payload bytes are not order data.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum OrderKind {
+    Plain(u8),
+    Trigger { price: Px, market: u8, kind: u8 },
+}
+
+impl PerpMeta {
+    /// Read the ten meaningful bytes of the native order union. Preserve
+    /// the trigger discriminator even though both variants use one grid.
+    pub fn convert_order_kind(
+        &self,
+        asset: PerpAsset,
+        wire: &[u8; 10],
+    ) -> Result<OrderKind, GridError> {
+        if wire[9] == 2 {
+            return Ok(OrderKind::Plain(wire[0]));
+        }
+        let raw = u64::from_le_bytes(wire[..8].try_into().unwrap());
+        Ok(OrderKind::Trigger {
+            price: self.price_from_wire(asset, raw)?,
+            market: wire[8],
+            kind: wire[9],
+        })
+    }
+}

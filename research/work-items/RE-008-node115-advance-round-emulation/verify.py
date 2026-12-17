@@ -47,6 +47,12 @@ SELF = bytes(range(0x31, 0x31 + 20))
 OTHER = bytes(range(0x61, 0x61 + 20))
 NOW_SECS, NOW_NANOS = 5000, 250_000_000
 DATE_2026_12_16 = 2026 << 13 | 350 << 4 | 0o12
+# Packed dates (year << 13 | ordinal << 4 | year flags) for the date-roll vectors; the last is
+# the date of NaiveDateTime::MAX at .rodata 0x4679d0.
+DATE_2026_12_31 = 2026 << 13 | 365 << 4 | 0o12
+DATE_2028_12_30 = 2028 << 13 | 365 << 4 | 0o04
+DATE_2028_12_31 = 2028 << 13 | 366 << 4 | 0o04
+DATE_MAX = 262142 << 13 | 365 << 4 | 0o16
 
 STATE = x.HEAP_BASE + 0x10000
 STATE_SIZE = 0x1000
@@ -200,9 +206,11 @@ def tc_bytes(round_, present):
 def cases():
     """cur/voted: state+0xae0/+0xae8; leader: round whose proposer is this node (None: never,
     "error": the lookup fails); local/cell: (tag, value) at state+0x78 and in the shared cell;
-    now: (seconds, nanoseconds) of the time of day at state+0xba0."""
+    date/now: packed date at state+0xb9c and (seconds, nanoseconds) of the time of day at
+    state+0xba0; timers: pre-state bytes at +0xaa0 (primary timer armed) and +0xac0 (leader
+    timer armed)."""
     base = dict(cur=10, voted=9, tc=False, leader=None, pacing=True, local=(2, 0), cell=(2, 0),
-                now=(100, 0))
+                date=DATE_2026_12_16, now=(100, 0), timers=(0, 0))
     rows = [
         ("A01", dict(cert=9)),
         ("A02", dict(cert=9, tc=True)),
@@ -227,6 +235,36 @@ def cases():
         ("A21", dict(cert=12, local=(1, 5), cell=(2, 0))),
         ("A22", dict(cert=12, local=(0, 0), cell=(0, 99))),
         ("A23", dict(cert=0, cur=0, voted=0, tc=True, leader=1)),
+        # Review finding 1: a TC for a later round while +0xae8 equals the current round.
+        # The kind is 2 because `cmove` at 0x2e199ef tests cert == cur before voted == cur.
+        ("A24", dict(cert=12, tc=True, voted=10)),
+        ("A25", dict(cert=12, tc=True, voted=10, leader=13)),
+        # Review finding 2: both timer bytes armed before the call. The only stores are
+        # `mov byte [r15+0xaa0], 1` (0x2e19e63) and `mov byte [r15+0xac0], 1` (0x2e19f45).
+        ("A26", dict(cert=12, timers=(1, 1))),
+        ("A27", dict(cert=12, leader="error", timers=(1, 1))),
+        ("A28", dict(cert=12, leader=13, timers=(1, 1))),
+        ("A29", dict(cert=10, tc=True, voted=10, timers=(1, 1))),
+        ("A30", dict(cert=9, tc=True, timers=(1, 1))),
+        # Minimum vote time boundaries: leap second kept, left and left exactly, a whole-second
+        # carry, year ends (common, leap Dec 30 and Dec 31), the NaiveDateTime::MAX fallback,
+        # pacing off inside a leap second, and a last voted round above the certificate.
+        ("A31", dict(cert=12, now=(59, 1_500_000_000))),
+        ("A32", dict(cert=12, now=(59, 1_960_000_000))),
+        ("A33", dict(cert=12, now=(59, 1_950_000_000))),
+        ("A34", dict(cert=12, now=(100, 950_000_000))),
+        ("A35", dict(cert=12, date=DATE_2026_12_31, now=(86_399, 990_000_000))),
+        ("A36", dict(cert=12, date=DATE_2028_12_30, now=(86_399, 990_000_000))),
+        ("A37", dict(cert=12, date=DATE_2028_12_31, now=(86_399, 990_000_000))),
+        ("A38", dict(cert=12, date=DATE_MAX, now=(86_399, 990_000_000))),
+        ("A39", dict(cert=12, pacing=False, now=(59, 1_500_000_000))),
+        ("A40", dict(cert=12, voted=13)),
+        # Shared cell: a tag-0 seed fills an unset cell, an unset seed disables the update even
+        # below the certificate, a stale certificate skips it, and the TC path updates it.
+        ("A41", dict(cert=12, local=(0, 7), cell=(2, 0))),
+        ("A42", dict(cert=12, local=(2, 0), cell=(1, 5))),
+        ("A43", dict(cert=9, local=(0, 0), cell=(1, 5))),
+        ("A44", dict(cert=10, tc=True, voted=10, local=(0, 0), cell=(2, 0))),
     ]
     return [(ident, {**base, **over}) for ident, over in rows]
 
@@ -249,7 +287,7 @@ def setup(run):
     w(STATE + 0xB90, 4, 0x11)
     w(STATE + 0xB94, 4, 0x22)
     w(STATE + 0xB98, 4, 0x33)
-    w(STATE + 0xB9C, 4, DATE_2026_12_16)
+    w(STATE + 0xB9C, 4, c["date"])
     w(STATE + 0xBA0, 4, c["now"][0])
     w(STATE + 0xBA4, 4, c["now"][1])
     # Local value at state+0x78 (tag dword, value at +0x80) and the cell behind the lock at state+0xa8.
@@ -275,8 +313,8 @@ def setup(run):
     mem.put_bytes(STATE + 0x838, b"\x5a" * 0x90)
     w(STATE + 0x8C8, 8, 6)
     w(STATE + 0x8D0, 2, 0x0101)
-    w(STATE + 0xAA0, 1, 0)
-    w(STATE + 0xAC0, 1, 0)
+    w(STATE + 0xAA0, 1, c["timers"][0])
+    w(STATE + 0xAC0, 1, c["timers"][1])
     mem.put_bytes(TC, tc_bytes(c["cert"], c["tc"]))
 
 
@@ -340,8 +378,8 @@ def describe(out):
     return fields
 
 
-COLUMNS = ("id", "cur_round", "last_voted", "cert_round", "tc", "leader_of", "pacing", "now", "local",
-           "cell_in",
+COLUMNS = ("id", "cur_round", "last_voted", "cert_round", "tc", "leader_of", "pacing", "date", "now",
+           "local", "cell_in", "timers_in",
            "al", "new_round", "timeouts", "last_tc", "counter", "flags", "primary", "leader", "min_vote", "cell",
            "effects")
 
@@ -351,7 +389,8 @@ def advance_table(img, patches=None):
     for ident, case in cases():
         head = (ident, str(case["cur"]), str(case["voted"]), str(case["cert"]), "some" if case["tc"] else "none",
                 "none" if case["leader"] is None else str(case["leader"]), str(int(case["pacing"])),
-                "%d.%09d" % case["now"], "%d:%d" % case["local"], "%d:%d" % case["cell"])
+                "%#x" % case["date"], "%d.%09d" % case["now"], "%d:%d" % case["local"], "%d:%d" % case["cell"],
+                "%d:%d" % case["timers"])
         try:
             fields = describe(run_case(img, ident, case, patches))
             rows.append(head + tuple(fields[c] for c in COLUMNS[len(head):]))
@@ -424,7 +463,7 @@ def derive(img):
     with local_forms():
         table = advance_table(img)
         for row in table:
-            require(row[10] != "halt", f"{row[0]} halted: {row[-1]}")
+            require(row[COLUMNS.index("al")] != "halt", f"{row[0]} halted: {row[-1]}")
         local = [("local_decode", f"{va:#x}", raw, f"{op}/{width}", f"{a} {b}")
                  for va, (raw, op, width, a, b) in sorted(LOCAL_SITES.items())]
         controls = control_table(img, table)

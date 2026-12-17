@@ -5,7 +5,7 @@
 //! - `0x3c12800..0x3c12af5` (`state.rs:76..82`): persisted height verification `[S+0x28]`
 //! - `0x3c13520..0x3c13609` (`state.rs:123:37`): loader handoff tag `1` (`0x3c1353b`)
 //! - `0x26a2c80..0x26a326e` (`state.rs:151`): `/dev/null` skip + `.rmp` vs pretty-JSON serialization
-//! - `0x22ed1f0..0x22ed70a` (`state.rs:201`): `assertion failed: freeze_height >= self.locus.context.height()`
+//! - `0x22ed1f0..0x22ed70a` (`state.rs:201`): periodic state save and link warning
 //! - `0x22ec9b0..0x22ed1ec` (`state.rs:460`): action success status `0x1a2` (`0x22ec9c9`)
 
 use std::fmt;
@@ -13,6 +13,7 @@ use std::fs::{self, File};
 use std::io::{self, Write};
 use std::path::Path;
 
+pub mod diagnostic;
 pub mod expected;
 pub mod named_checkpoint;
 pub mod read;
@@ -374,7 +375,7 @@ fn extract_opt_u64_field(src: &str, key: &str) -> Option<Option<u64>> {
     }
 }
 
-/// Enforces the `l1/src/abci/state.rs:201` invariant (`0x22ed1f0`):
+/// Local freeze-height check. The periodic save FDE at 0x22ed1f0 logs a link instead.
 /// `freeze_height >= current_height`.
 pub fn validate_freeze_height(
     freeze_height: u64,
@@ -407,6 +408,8 @@ pub struct AbciState {
     pub actions: ActionState,
     /// Absent in legacy fixtures providing only a height, round and pair.
     pub clocks: Option<CheckpointClocks>,
+    /// Raw Locus chn from compact state. Synthetic fixtures supply it at admission.
+    pub(crate) restored_chain_tag: Option<u8>,
 }
 
 impl AbciState {
@@ -421,6 +424,7 @@ impl AbciState {
             periodic_root_cadence,
             actions: ActionState::default(),
             clocks: None,
+            restored_chain_tag: None,
         }
     }
 
@@ -467,6 +471,7 @@ impl AbciState {
             word(0x39c8),
             hardfork_height,
         );
+        state.restored_chain_tag = Some(image[0xb9a]);
         state.actions = ActionState {
             index_tag: word(0),
             index: word(8),
@@ -554,6 +559,7 @@ impl AbciState {
                 payload_actions,
             });
         }
+        let restored_chain_tag = self.restored_chain_tag.unwrap_or(restored_chain_tag);
         if restored_chain_tag != REQUIRED_REPLAY_CHAIN.tag() {
             return Err(ApplyBlockPreconditionError::FeatureVersionMismatch {
                 expected: REQUIRED_REPLAY_CHAIN.tag(),

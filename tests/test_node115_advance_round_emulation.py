@@ -29,9 +29,11 @@ class AdvanceRoundEmulation(unittest.TestCase):
             self.assertEqual((PACKET / name).read_text(encoding="utf-8"), text, name)
 
     def test_vector_counts_and_controls(self):
-        rows = [line.split("\t") for line in self.texts["advance.tsv"].splitlines()[1:]]
-        self.assertEqual(len(rows), 23)
-        self.assertEqual(sum(row[10] == "0" for row in rows), 3)
+        lines = self.texts["advance.tsv"].splitlines()
+        al = lines[0].split("\t").index("al")
+        rows = [line.split("\t") for line in lines[1:]]
+        self.assertEqual(len(rows), 44)
+        self.assertEqual(sum(row[al] == "0" for row in rows), 5)
         controls = [line.split("\t") for line in self.texts["controls.tsv"].splitlines()[1:]]
         self.assertEqual(len(controls), 12)
         self.assertTrue(all(int(row[5]) > 0 for row in controls))

@@ -59,19 +59,42 @@ impl super::EvmRawTx<'_> {
     /// The data newtype at 0x226b6b0 uses the human-readable flag. Use
     /// a map and binary mode for the L1 signing body.
     pub fn encode(&self, mode: ContainerMode, data: DataMode) -> Result<Vec<u8>, LengthOverflow> {
-        let mut out = Writer {
-            bytes: vec![if mode == ContainerMode::Map {
-                0x82
-            } else {
-                0x92
-            }],
-            mode,
-        };
-        out.key("type")?;
-        out.string("evmRawTx")?;
-        out.key("data")?;
-        out.value(Field::Bytes(self.data), data)?;
-        Ok(out.bytes)
+        let mut out = Vec::new();
+        self.try_write(mode, data, |chunk| {
+            out.extend_from_slice(chunk);
+            Ok::<_, std::convert::Infallible>(())
+        })
+        .map_err(|error| match error {
+            WriteFailure::LengthOverflow => LengthOverflow,
+            WriteFailure::Marker(never) | WriteFailure::Data(never) => match never {},
+        })?;
+        Ok(out)
+    }
+
+    /// Borrowed tag 0x8e writer at #115 VA 0x29aabd0. The sink accepts
+    /// one whole chunk at a time. Earlier chunks survive a later error.
+    pub fn try_write<E>(
+        &self,
+        mode: ContainerMode,
+        data: DataMode,
+        mut write: impl FnMut(&[u8]) -> Result<(), E>,
+    ) -> Result<(), WriteFailure<E>> {
+        let named = mode == ContainerMode::Map;
+        write(&[if named { 0x82 } else { 0x92 }]).map_err(WriteFailure::Marker)?;
+        if named {
+            write_blob(b"type", true, &mut write)?;
+        }
+        write_blob(b"evmRawTx", true, &mut write)?;
+        if named {
+            write_blob(b"data", true, &mut write)?;
+        }
+        match data {
+            DataMode::Binary => write_blob(self.data, false, &mut write),
+            DataMode::Hex => {
+                let text = prefixed_hex(self.data).map_err(|_| WriteFailure::LengthOverflow)?;
+                write_blob(text.as_bytes(), true, &mut write)
+            }
+        }
     }
 }
 
@@ -368,19 +391,68 @@ pub enum BroadcasterWrite<'a> {
     Address(&'a crate::Address),
 }
 
-impl BroadcasterWrite<'_> {
-    pub fn append(self, bytes: &mut Vec<u8>, data: DataMode) {
-        let mut out = Writer {
-            bytes: std::mem::take(bytes),
-            mode: ContainerMode::Map,
+/// MessagePack writers distinguish a failed marker from a failed length
+/// or body. A length outside the wire format is rejected before the marker.
+#[derive(Debug, PartialEq, Eq)]
+pub enum WriteFailure<E> {
+    Marker(E),
+    Data(E),
+    LengthOverflow,
+}
+
+fn write_blob<E>(
+    bytes: &[u8],
+    text: bool,
+    write: &mut impl FnMut(&[u8]) -> Result<(), E>,
+) -> Result<(), WriteFailure<E>> {
+    use WriteFailure::*;
+    let n = u32::try_from(bytes.len()).map_err(|_| LengthOverflow)?;
+    if text && n < 32 {
+        write(&[0xa0 | n as u8]).map_err(Marker)?;
+    } else {
+        let first = if text { 0xd9 } else { 0xc4 };
+        let (marker, width) = match n {
+            0..=255 => (first, 1),
+            256..=65535 => (first + 1, 2),
+            _ => (first + 2, 4),
         };
-        match self {
-            Self::Name(name) => out.string(name).expect("fixed broadcaster name"),
-            Self::MapOne => out.bytes.push(0x81),
-            Self::Evm(id) => out.value(Field::Bytes(id), data).unwrap(),
-            Self::Address(a) => out.value(Field::Address(*a), data).unwrap(),
-        }
-        *bytes = out.bytes;
+        write(&[marker]).map_err(Marker)?;
+        write(&n.to_be_bytes()[4 - width..]).map_err(Data)?;
+    }
+    if !bytes.is_empty() {
+        write(bytes).map_err(Data)?;
+    }
+    Ok(())
+}
+
+impl BroadcasterWrite<'_> {
+    /// Emit each independently fallible chunk in target order. A sink
+    /// implementing Vec growth must accept or reject each slice as a unit.
+    pub fn try_write<E>(
+        self,
+        data: DataMode,
+        mut write: impl FnMut(&[u8]) -> Result<(), E>,
+    ) -> Result<(), WriteFailure<E>> {
+        let hex = match self {
+            Self::MapOne => return write(&[0x81]).map_err(WriteFailure::Marker),
+            Self::Name(name) => return write_blob(name.as_bytes(), true, &mut write),
+            Self::Evm(id) if data == DataMode::Binary => return write_blob(id, false, &mut write),
+            Self::Evm(id) => prefixed_hex(id),
+            Self::Address(a) => prefixed_hex(a),
+        };
+        write_blob(
+            hex.expect("fixed broadcaster width").as_bytes(),
+            true,
+            &mut write,
+        )
+    }
+
+    pub fn append(self, bytes: &mut Vec<u8>, data: DataMode) {
+        self.try_write(data, |chunk| {
+            bytes.extend_from_slice(chunk);
+            Ok::<_, std::convert::Infallible>(())
+        })
+        .expect("fixed broadcaster name");
     }
 }
 

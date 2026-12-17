@@ -45,7 +45,7 @@ pub fn recover(input: &str) -> Message<'_> {
 #[derive(Debug, PartialEq)]
 #[repr(C)]
 pub struct Custom {
-    tag: usize,
+    pub(crate) tag: usize,
     pub text: Box<str>,
     pub line: usize,
     pub column: usize,

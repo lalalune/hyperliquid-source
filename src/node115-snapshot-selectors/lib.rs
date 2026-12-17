@@ -529,3 +529,132 @@ pub fn finish_selector(
     }
     Ok(())
 }
+
+/// Memory reads for the two normal-return ring helpers. Addresses are
+/// opaque, including the allocation token used by SelectorEffects::release.
+pub trait RingEffects: OutputEffects {
+    fn block_size(&mut self, address: u64) -> u64;
+    fn block_address(&mut self, address: u64) -> u64;
+}
+
+/// Implementation of AccumulatorEffects::discard_ring for a four-word
+/// accumulator. The caller supplies a valid bounded ring and the helper
+/// address selected by finish_selector. Unknown helpers have no effects.
+/// The caller retains responsibility for releasing the outer allocation.
+pub fn discard_snapshot_ring(
+    va: u64,
+    [capacity, base, head, length]: [u64; 4],
+    effects: &mut impl RingEffects,
+) -> Option<()> {
+    let payload = match va {
+        0x25006c0 => 0x24a9b70,
+        0x24ff0b0 => 0x24aa210,
+        _ => return None,
+    };
+    if length == 0 {
+        return Some(());
+    }
+    let start = if head >= capacity {
+        head - capacity
+    } else {
+        head
+    };
+    let first = length.min(capacity.wrapping_sub(start));
+    for (offset, count) in [(start, first), (0, length - first)] {
+        let mut entry = base.wrapping_add(offset.wrapping_mul(96));
+        for _ in 0..count {
+            let bytes = effects.block_size(entry);
+            if bytes != 0 {
+                let address = effects.block_address(entry.wrapping_add(8));
+                effects.release([address, bytes, 0]);
+            }
+            effects.discard_field(payload, entry.wrapping_add(24));
+            entry = entry.wrapping_add(96);
+        }
+    }
+    Some(())
+}
+
+/// Reads from bounded, valid snapshot structures using opaque address tokens.
+pub trait PayloadEffects: OutputEffects {
+    fn word(&mut self, address: u64) -> u64;
+}
+
+/// Handles the two payload calls made by discard_snapshot_ring. Other
+/// discard_field calls remain with the caller, including the inner record.
+pub fn discard_snapshot_payload(
+    va: u64,
+    payload: u64,
+    effects: &mut impl PayloadEffects,
+) -> Option<()> {
+    let stride = match va {
+        0x24a9b70 => 208,
+        0x24aa210 => 200,
+        _ => return None,
+    };
+    let first = effects.word(payload);
+    let shifted = first == 1 << 63;
+    let mut header = payload.wrapping_add(if shifted { 8 } else { 0 });
+    for index in 0..if shifted { 2 } else { 3 } {
+        let base = effects.word(header.wrapping_add(8));
+        let count = effects.word(header.wrapping_add(16));
+        let mut record = base;
+        for _ in 0..count {
+            let offset = if effects.word(record) == 0 { 32 } else { 8 };
+            effects.discard_field(0x230af10, record.wrapping_add(offset));
+            record = record.wrapping_add(stride);
+        }
+        // Only the unshifted first capacity was saved across the loop.
+        let capacity = if index == 0 && !shifted {
+            first
+        } else {
+            effects.word(header)
+        };
+        if capacity != 0 {
+            effects.release([base, capacity.wrapping_mul(stride), 0]);
+        }
+        header = header.wrapping_add(24);
+    }
+    Some(())
+}
+
+/// Normal return from 0x230af10. The caller supplies a valid, acyclic
+/// record tree with depth bounded by the available call stack.
+fn discard_record(address: u64, effects: &mut impl PayloadEffects) {
+    fn block(field: u64, effects: &mut impl PayloadEffects) {
+        let size = effects.word(field);
+        if size != 0 {
+            let token = effects.word(field.wrapping_add(8));
+            effects.release([token, size, 0]);
+        }
+    }
+    block(address, effects);
+    block(address.wrapping_add(24), effects);
+    let base = effects.word(address.wrapping_add(56));
+    let length = effects.word(address.wrapping_add(64));
+    let mut child = base;
+    for _ in 0..length {
+        discard_record(child, effects);
+        child = child.wrapping_add(168);
+    }
+    let capacity = effects.word(address.wrapping_add(48));
+    if capacity != 0 {
+        effects.release([base, capacity.wrapping_mul(168), 0]);
+    }
+    block(address.wrapping_add(72), effects);
+}
+
+/// Implementation of OutputEffects::discard_field for retained output
+/// and both ring payloads. Unknown targets leave the fixture untouched.
+pub fn discard_snapshot_field(
+    va: u64,
+    address: u64,
+    effects: &mut impl PayloadEffects,
+) -> Option<()> {
+    if va == 0x230af10 {
+        discard_record(address, effects);
+        Some(())
+    } else {
+        discard_snapshot_payload(va, address, effects)
+    }
+}

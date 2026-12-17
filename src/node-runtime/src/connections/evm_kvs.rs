@@ -42,13 +42,21 @@ fn received_charge(mut total: u64, rows: &[Row]) -> Result<u64, NodeError> {
 /// owns checkpoint initialization and finalization and retains the stream.
 pub fn recv_evm_kvs_pages(
     stream: &mut FramedTcpStream,
-    mut submit: impl FnMut(Vec<(ByteVec, ByteVec)>) -> Result<(), String>,
+    submit: impl FnMut(Vec<(ByteVec, ByteVec)>) -> Result<(), String>,
+) -> Result<u64, NodeError> {
+    receive_pages(
+        |limit| stream.recv_limited_bincode(limit).map_err(|e| e.to_string()),
+        submit,
+    )
+}
+
+pub(super) fn receive_pages(
+    mut read: impl FnMut(u64) -> Result<EvmKvsMsg, String>,
+    mut submit: impl FnMut(Vec<Row>) -> Result<(), String>,
 ) -> Result<u64, NodeError> {
     let mut total = 0;
     loop {
-        let msg = stream
-            .recv_limited_bincode(READ_LIMIT)
-            .map_err(|err| NodeError::EvmKvsRead(err.to_string()))?;
+        let msg = read(READ_LIMIT).map_err(NodeError::EvmKvsRead)?;
         match msg {
             EvmKvsMsg::Done => return Ok(total),
             EvmKvsMsg::Batch(rows) => {

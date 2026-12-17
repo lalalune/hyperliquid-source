@@ -186,7 +186,8 @@ pub struct RpcBlock {
     pub gas_used: u64,
     pub base_fee_per_gas: u64,
     pub tx_hashes: Vec<[u8; 32]>,
-    pub system_tx_hashes: Vec<[u8; 32]>,
+    /// Decoded rows in archive order, separate from ordinary transaction lookup.
+    pub system_transactions: Vec<RpcTransaction>,
 }
 
 /// Stored transaction record.
@@ -311,6 +312,19 @@ impl InMemoryEvmRpcBackend {
                 gas_limit: b.gas_limit,
                 base_fee_per_gas: b.base_fee_per_gas,
             })
+    }
+
+    // Positional number visitors pass decoded text directly to 0x143e0e0,
+    // including 66-byte strings. Only BlockId visitors divert those to hashes.
+    fn archive_block(&self, param: &JsonVal) -> Result<Option<&RpcBlock>, RpcError> {
+        let selector = param
+            .as_str()
+            .and_then(|text| parse_number_text(text).ok())
+            .and_then(crate::block_read::BlockSelector::from_number)
+            .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
+        Ok(selector
+            .height(self.latest_block_number())
+            .and_then(|height| self.blocks_by_number.get(&height)))
     }
 
     pub fn resolve_block_param(&self, param: &JsonVal) -> Result<u64, RpcError> {
@@ -629,8 +643,7 @@ impl EvmRpcServer {
                     return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
                 };
                 let full_txs = params.get(1).and_then(JsonVal::as_bool).unwrap_or(false);
-                let num = self.backend.resolve_block_param(blk_param)?;
-                Ok(match self.backend.blocks_by_number.get(&num) {
+                Ok(match self.backend.archive_block(blk_param)? {
                     Some(b) => self.format_block_json(b, full_txs),
                     None => "null".to_string(),
                 })
@@ -652,8 +665,7 @@ impl EvmRpcServer {
                 let Some(blk_param) = params.first() else {
                     return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
                 };
-                let num = self.backend.resolve_block_param(blk_param)?;
-                Ok(match self.backend.blocks_by_number.get(&num) {
+                Ok(match self.backend.archive_block(blk_param)? {
                     Some(b) => format!(r#""{:#x}""#, b.tx_hashes.len()),
                     None => "null".to_string(),
                 })
@@ -681,16 +693,13 @@ impl EvmRpcServer {
                 let Some(blk_param) = params.first() else {
                     return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
                 };
-                let num = self.backend.resolve_block_param(blk_param)?;
+                let block = self.backend.archive_block(blk_param)?;
                 let idx = params
                     .get(1)
                     .and_then(JsonVal::as_u64_strict)
                     .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?
                     as usize;
-                let tx = self
-                    .backend
-                    .blocks_by_number
-                    .get(&num)
+                let tx = block
                     .and_then(|b| b.tx_hashes.get(idx))
                     .and_then(|h| self.backend.transactions.get(h));
                 Ok(match tx {
@@ -748,11 +757,10 @@ impl EvmRpcServer {
                 let Some(blk_param) = params.first() else {
                     return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
                 };
-                let num = self.backend.resolve_block_param(blk_param)?;
-                let Some(blk) = self.backend.blocks_by_number.get(&num) else {
-                    return Ok("[]".to_string());
+                let Some(blk) = self.backend.archive_block(blk_param)? else {
+                    return Ok("null".to_string());
                 };
-                Ok(format_hash_array(&blk.system_tx_hashes))
+                Ok(format_system_transactions(blk))
             }
             "eth_getSystemTxsByBlockHash" => {
                 let hash = parse_hash32_param(params.first())?;
@@ -762,9 +770,9 @@ impl EvmRpcServer {
                     .get(&hash)
                     .and_then(|n| self.backend.blocks_by_number.get(n))
                 else {
-                    return Ok("[]".to_string());
+                    return Ok("null".to_string());
                 };
-                Ok(format_hash_array(&blk.system_tx_hashes))
+                Ok(format_system_transactions(blk))
             }
             "eth_feeHistory" => self.handle_fee_history(params),
             "eth_call" => self.handle_eth_call(params),
@@ -1104,7 +1112,24 @@ fn error_envelope(id_json: &str, code: i32, message: &str) -> String {
     )
 }
 
+// #115 0x232dff0 stages fresh metadata for each system row before serialization.
+fn format_system_transactions(block: &RpcBlock) -> String {
+    let mut out = String::from("[");
+    for (index, tx) in block.system_transactions.iter().enumerate() {
+        if index != 0 {
+            out.push(',');
+        }
+        out.push_str(&format_tx_at(tx, &block.hash, block.number, index as u64));
+    }
+    out.push(']');
+    out
+}
+
 fn format_tx_json(tx: &RpcTransaction) -> String {
+    format_tx_at(tx, &tx.block_hash, tx.block_number, tx.tx_index)
+}
+
+fn format_tx_at(tx: &RpcTransaction, hash: &[u8; 32], number: u64, index: u64) -> String {
     let to_json = match tx.to {
         Some(addr) => json_quote(&encode_0x_bytes(&addr)),
         None => "null".to_string(),
@@ -1112,9 +1137,9 @@ fn format_tx_json(tx: &RpcTransaction) -> String {
     format!(
         r#"{{"hash":"{}","blockHash":"{}","blockNumber":"{:#x}","transactionIndex":"{:#x}","from":"{}","to":{},"value":"{:#x}","gas":"{:#x}","gasPrice":"{:#x}","nonce":"{:#x}","input":"{}"}}"#,
         encode_0x_bytes(&tx.hash),
-        encode_0x_bytes(&tx.block_hash),
-        tx.block_number,
-        tx.tx_index,
+        encode_0x_bytes(hash),
+        number,
+        index,
         encode_0x_bytes(&tx.from),
         to_json,
         tx.value,

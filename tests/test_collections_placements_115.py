@@ -8,6 +8,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
+from byte_progress import load_registry
 from elf_index import sections
 from fde_extents import fde_extents
 
@@ -31,7 +32,7 @@ class CollectionPlacements115(unittest.TestCase):
         text, = [s for s in sections(image) if s['name'] == '.text']
         bias = text['offset'] - text['address']
         frames = {f['start']: f['end'] for f in fde_extents(image)[1] if f['section'] == '.text'}
-        db = json.loads((ROOT / 'research/byte-windows.json').read_bytes())
+        db = load_registry(ROOT)
         registered = {w['id']: w for w in db['windows'] if w['target'] == 'node115'}
         seen = set()
         total = fields = selected = 0

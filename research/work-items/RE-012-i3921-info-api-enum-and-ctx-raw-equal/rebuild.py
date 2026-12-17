@@ -243,6 +243,12 @@ def build_or_check(check_only: bool) -> None:
 
     for wid in TARGET_WINDOW_IDS:
         base = by_id[wid]
+        # Replay the original partially linked inputs after a subsequent placement.
+        while base.get("prior_candidate") and not base["relocations"]:
+            prior = base["prior_candidate"]
+            for key in ("id", "component", "target", "start", "end", "target_body_sha256"):
+                check(prior[key] == base[key], f"Replacement identity mismatch for {wid}")
+            base = prior
         s, e = base["start"], base["end"]
         sz = e - s
         tbody = data[ttext["offset"] + (s - ttext["address"]) : ttext["offset"] + (e - ttext["address"])]

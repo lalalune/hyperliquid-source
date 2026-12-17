@@ -1,90 +1,65 @@
-# RE-012 (#3929) Linux/amd64 Source-Built Docker Delivery & Offline Acceptance Log
-# Target: artifacts/node/115/hl-node (a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301)
-# Docker: client=29.7.0 server=29.7.0
-# Dockerfile sha256: 2ff133c1a21b199ae63aca66b88f226e429e6e02320f28d5195fff739d16c4d7  src/hl-node/Dockerfile
-=== [1/4] Two independent --no-cache --network=none Linux/amd64 source builds ===
-#12 36.26     Finished `release` profile [optimized] target(s) in 36.18s
-#15 naming to docker.io/library/hl-node115:s8-repro-1 done
-#12 36.81     Finished `release` profile [optimized] target(s) in 36.68s
-#15 naming to docker.io/library/hl-node115:s8-repro-2 done
-Trial 1 binary: dd3802bb16789bfb684a3acd39ffd3750c6acfb668a0064efe626e38874783e7  /usr/local/bin/hl-node
-Trial 2 binary: dd3802bb16789bfb684a3acd39ffd3750c6acfb668a0064efe626e38874783e7  /usr/local/bin/hl-node
+# RE-012-i3929-hl-node-docker-delivery Acceptance Run (Batch 7 — 100% Offline MIT Lib Closure + S7 Engines)
+target_artifact=artifacts/node/115/hl-node
+target_sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+docker_version=Docker version 29.7.0, build c1eba93
+image_1=sha256:6d26733085b8a12019ff7be34409e5eb14c4c6341523ea0af379c7b0250c4de8
+image_2=sha256:d108b45f3e0bc4df99d8974872a7f6534250c773b279b0d8180421de3064fcc7
+binary_sha256_1=9463d87b02c4456abb55df69d692eb51b0c58aee1ab8659b0b4b0966b6545a39
+binary_sha256_2=9463d87b02c4456abb55df69d692eb51b0c58aee1ab8659b0b4b0966b6545a39
 Reproducible binary SHA-256 MATCH!
-=== [2/4] Image platform, unprivileged user, version & healthcheck ===
-id=sha256:d16bc93868cd14a49fa53a2ca0a9b03b1275b1bd60fc510bc73a22ff6da2b83c platform=linux/amd64 user=hluser health=["CMD","/usr/local/bin/hl-node","--version"] volumes={"/home/hluser/hl/data":{}}
+platform=linux/amd64 user=hluser
 uid=10000(hluser) gid=10000(hluser) groups=10000(hluser)
 hl-node 28076c144c66d3f34ca321ac85ca19f461ade137|2026-10-25 16:48:13 +0800|uncommitted=false
-=== [3/4] Boot #1: Live offline HTTP server + /health + /info + /evm + clean /shutdown ===
--- GET /health --
+=== 3. Boot #1: live offline --network=none container (/health, /info, /evm single+batch+413, /shutdown) ===
+hl-node 0.1.0 serving: bind=127.0.0.1:4001 chain=Testnet subcommand=run-non-validator height=0 abci_root=0xf336ef6d55f286370a8705a6ff1a455a5ce5062582916f0b76e836e9382971ee serve_info=true serve_evm_rpc=true subsystems=26
+--- GET /health ---
 HTTP/1.1 200 OK
 Content-Type: application/json
 Content-Length: 252
 Connection: close
 
 {"status":"ok","chain":"Testnet","height":0,"round":0,"committedRound":0,"abciStateRoot":"0xf336ef6d55f286370a8705a6ff1a455a5ce5062582916f0b76e836e9382971ee","evmKvCount":0,"evmBlockGasLimit":3000000,"serveInfo":true,"serveEvmRpc":true,"subsystems":26}
--- POST /info exchangeStatus --
+--- POST /info exchangeStatus ---
 HTTP/1.1 200 OK
 Content-Type: application/json
 Content-Length: 487
 Connection: close
 
 {"type":"exchangeStatus","chain":"Testnet","height":0,"round":0,"committedRound":0,"abciStateRoot":"0xf336ef6d55f286370a8705a6ff1a455a5ce5062582916f0b76e836e9382971ee","books":0,"activeTriggers":0,"activeTwaps":0,"beginBlockPhases":0,"ltHashes":{"accounts":"0xbe2a8de3dcf46c94ce85cdc8e07ac308f4d8a95490d956c38d780fd610db0813","contracts":"0xbe2a8de3dcf46c94ce85cdc8e07ac308f4d8a95490d956c38d780fd610db0813","storage":"0xbe2a8de3dcf46c94ce85cdc8e07ac308f4d8a95490d956c38d780fd610db0813"}}
--- POST /evm eth_chainId --
+--- POST /evm eth_chainId ---
 HTTP/1.1 200 OK
 Content-Type: application/json
 Content-Length: 41
 Connection: close
 
 {"jsonrpc":"2.0","id":1,"result":"0x3e6"}
--- POST /evm eth_blockNumber --
+--- POST /evm JSON-RPC 2.0 batch ---
 HTTP/1.1 200 OK
 Content-Type: application/json
-Content-Length: 39
+Content-Length: 85
 Connection: close
 
-{"jsonrpc":"2.0","id":2,"result":"0x0"}
--- POST /shutdown --
+[{"jsonrpc":"2.0","id":10,"result":"0x3e6"},{"jsonrpc":"2.0","id":11,"result":"0x0"}]
+--- POST /evm oversized >1 MiB (HTTP 413 negative control) ---
+HTTP/1.1 413 Payload Too Large
+Content-Type: application/json
+Content-Length: 75
+Connection: close
+
+{"error":"request body exceeds 1048576 byte limit","contentLength":1048577}
+--- POST /shutdown ---
 HTTP/1.1 200 OK
 Content-Type: application/json
 Content-Length: 26
 Connection: close
 
-{"status":"shutting_down"}
+{"status":"shutting_down"}hl-node 0.1.0 shutdown complete: height=0 abci_root=0xf336ef6d55f286370a8705a6ff1a455a5ce5062582916f0b76e836e9382971ee
+
 Container exit code after /shutdown: 0
-hl-node 0.1.0 serving: bind=127.0.0.1:3001 chain=Testnet subcommand=run-non-validator height=0 abci_root=0xf336ef6d55f286370a8705a6ff1a455a5ce5062582916f0b76e836e9382971ee serve_info=true serve_evm_rpc=true subsystems=26
-hl-node 0.1.0 shutdown complete: height=0 abci_root=0xf336ef6d55f286370a8705a6ff1a455a5ce5062582916f0b76e836e9382971ee
-=== [4/4] Boot #2: Persistent volume restart recovery, translate-abci-state & corruption control ===
-/home/hluser/hl/data
-/home/hluser/hl/data/checkpoint
-/home/hluser/hl/data/checkpoint/0
-/home/hluser/hl/data/checkpoint/0/abci_state_meta.json
-/home/hluser/hl/data/checkpoint/0/checkpoint.bin
-/home/hluser/hl/data/checkpoint/0/CHECKPOINT_COMPLETE
-/home/hluser/hl/data/checkpoint/0/domain_state.json
-/home/hluser/hl/data/checkpoint/0/lt_hashes.json
-/home/hluser/hl/data/EvmState
+=== 4. Boot #2: clean restart recovery from persistent volume ===
 hl-node 0.1.0 check-reachability ok: chain=Testnet height=0 round=0 committed_round=0 evm_kvs=0 abci_root=0xf336ef6d55f286370a8705a6ff1a455a5ce5062582916f0b76e836e9382971ee
-hl-node 0.1.0 translate-abci-state ok: chain=Testnet height=0 out=/home/hluser/hl/data/state-summary.json
-{
-  "abci_state_root": "0xf336ef6d55f286370a8705a6ff1a455a5ce5062582916f0b76e836e9382971ee",
-  "builder_approvals_count": 0,
-  "chain": "Testnet",
-  "committed_round": 0,
-  "evm_block_gas_limit": 3000000,
-  "evm_kv_count": 0,
-  "hardfork_version": 1,
-  "height": 0,
-  "lt_hashes": {
-    "accounts": "0xbe2a8de3dcf46c94ce85cdc8e07ac308f4d8a95490d956c38d780fd610db0813",
-    "contracts": "0xbe2a8de3dcf46c94ce85cdc8e07ac308f4d8a95490d956c38d780fd610db0813",
-    "storage": "0xbe2a8de3dcf46c94ce85cdc8e07ac308f4d8a95490d956c38d780fd610db0813"
-  },
-  "round": 0,
-  "spot_token_count": 0,
-  "staking_users_count": 0,
-  "user_nonces_count": 0,
-  "using_big_blocks": false
-}
-error: check-reachability failed: lt_hashes.json verification failed at /home/hluser/hl/data/checkpoint/0/lt_hashes.json: expected value at line 1 column 1
+hl-node 0.1.0 translate-abci-state ok: chain=Testnet height=0 out=/home/hluser/hl/data/translated.json
+=== 5. Negative control: corrupt lt_hashes.json fail-closed exit 4 ===
+error: check-reachability failed: lt_hashes.json verification failed at /home/hluser/hl/data/checkpoint/0/lt_hashes.json: key must be a string at line 1 column 2
 Negative control (corrupted lt_hashes.json) exit code: 4
 REPRO_DOCKER_ACCEPTANCE_PASSED

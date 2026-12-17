@@ -285,7 +285,7 @@ fn read_precompile_dispatcher_enforces_gas_abi_and_output_length_bounds() {
 
     // Fixed-output mismatch caught as UnexpectedError
     assert!(matches!(
-        dispatch_read_precompile(0x0800, &[], 100_000, &provider),
+        dispatch_read_precompile(0x0800, &[0; 64], 100_000, &provider),
         ReadPrecompileOutput::UnexpectedError(_)
     ));
 

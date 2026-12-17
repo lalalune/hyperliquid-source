@@ -1,0 +1,288 @@
+[
+  {
+    "label": "narrow",
+    "component": "orderbook",
+    "dependency": null,
+    "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "start": 94439536,
+    "end": 94440197,
+    "source_file": "narrow.hex",
+    "source_offset": 0,
+    "source_body_sha256": "aac36a0479565946491cf2f254e0f9ff901399030860b988ffccb223f1488e16",
+    "source_sha256": "ce79005697fc904ee74a37ec9dd51d6a44a62c52290f703699a07477f7b682f4",
+    "target_body_sha256": "c3463d4babf0657bcb6bf7979f804c16c62cac48ba183482bdb357e4213de086",
+    "raw_equal_positions": 626,
+    "placed_equal_positions": 661,
+    "relocations": [
+      {
+        "source_offset": 339,
+        "kind": "R_X86_64_PLT32",
+        "symbol": ".text._ZN6joined8describe17hc1d2ebda9b3edf18E",
+        "addend": -4,
+        "target": 85470048,
+        "displacement": -8969831,
+        "width": 4
+      },
+      {
+        "source_offset": 442,
+        "kind": "R_X86_64_GOTPCREL",
+        "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h56357b5f0bb9b1a7E",
+        "addend": -4,
+        "target": 105798184,
+        "displacement": 11358202,
+        "width": 4
+      },
+      {
+        "source_offset": 472,
+        "kind": "R_X86_64_GOTPCREL",
+        "symbol": "memcpy",
+        "addend": -4,
+        "target": 105772296,
+        "displacement": 11332284,
+        "width": 4
+      },
+      {
+        "source_offset": 551,
+        "kind": "R_X86_64_PLT32",
+        "symbol": "_ZN5alloc11collections11binary_heap23BinaryHeap$LT$T$C$A$GT$4push17hf4ca1c84e979ae28E",
+        "addend": -4,
+        "target": 82622864,
+        "displacement": -11817227,
+        "width": 4
+      },
+      {
+        "source_offset": 577,
+        "kind": "R_X86_64_PLT32",
+        "symbol": "_ZN6joined5local6lookup17hb6d514024cfa6f1fE",
+        "addend": -4,
+        "target": 81550032,
+        "displacement": -12890085,
+        "width": 4
+      },
+      {
+        "source_offset": 585,
+        "kind": "R_X86_64_PLT32",
+        "symbol": "_ZN6joined5local7resolve17hdbede657f9b37173E",
+        "addend": -4,
+        "target": 81423728,
+        "displacement": -13016397,
+        "width": 4
+      },
+      {
+        "source_offset": 609,
+        "kind": "R_X86_64_PLT32",
+        "symbol": "_ZN6joined4tree6insert17h9180840afc66a662E",
+        "addend": -4,
+        "target": 81598352,
+        "displacement": -12841797,
+        "width": 4
+      },
+      {
+        "source_offset": 643,
+        "kind": "R_X86_64_PLT32",
+        "symbol": "_ZN6joined5local7release17h74f75c4c27635443E",
+        "addend": -4,
+        "target": 94626256,
+        "displacement": 186073,
+        "width": 4
+      },
+      {
+        "source_offset": 651,
+        "kind": "R_X86_64_PLT32",
+        "symbol": "_Unwind_Resume",
+        "addend": -4,
+        "target": 104794704,
+        "displacement": 10354513,
+        "width": 4
+      },
+      {
+        "source_offset": 657,
+        "kind": "R_X86_64_GOTPCREL",
+        "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+        "addend": -4,
+        "target": 105772224,
+        "displacement": 11332027,
+        "width": 4
+      }
+    ],
+    "entry_source_sha256": "7181bdd6de9e4e2ab023f938520864fdd2caad3273596c279b97504d34623d6a"
+  },
+  {
+    "label": "narrow-push",
+    "component": "orderbook",
+    "dependency": "alloc",
+    "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "start": 82622864,
+    "end": 82623310,
+    "source_file": "narrow-push.hex",
+    "source_offset": 0,
+    "source_body_sha256": "30cbd38646c9e78220b5216484416152d525aa30f8ac208e15f7d50ac644baf5",
+    "source_sha256": "ce79005697fc904ee74a37ec9dd51d6a44a62c52290f703699a07477f7b682f4",
+    "target_body_sha256": "636ece33f997404a8e9443cadaa4f7f049bbf2932d91ff7c0c5f1562beb6b28b",
+    "raw_equal_positions": 438,
+    "placed_equal_positions": 446,
+    "relocations": [
+      {
+        "source_offset": 34,
+        "kind": "R_X86_64_GOTPCREL",
+        "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17ha2b192be4c0ac63cE",
+        "addend": -4,
+        "target": 105798680,
+        "displacement": 23175778,
+        "width": 4
+      },
+      {
+        "source_offset": 336,
+        "kind": "R_X86_64_GOTPCREL",
+        "symbol": "memcmp",
+        "addend": -4,
+        "target": 105773904,
+        "displacement": 23150700,
+        "width": 4
+      }
+    ]
+  },
+  {
+    "label": "wide",
+    "component": "orderbook",
+    "dependency": null,
+    "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "start": 94440208,
+    "end": 94440869,
+    "source_file": "wide.hex",
+    "source_offset": 0,
+    "source_body_sha256": "8ce1f931ae01f0bc55d48bbf0e9f277bf381ef7311edcfde96bb2266e39b4a43",
+    "source_sha256": "78ba98a69b69a78dc9273c6146d22381d3e17616c8210e775b39aea2053b933e",
+    "target_body_sha256": "68ffc46870fe70490e9df8f8f38e301fbe5aea50683f6df84fbccba112026a89",
+    "raw_equal_positions": 626,
+    "placed_equal_positions": 661,
+    "relocations": [
+      {
+        "source_offset": 339,
+        "kind": "R_X86_64_PLT32",
+        "symbol": ".text._ZN6joined8describe17h30520b93b106ec9bE",
+        "addend": -4,
+        "target": 85468736,
+        "displacement": -8971815,
+        "width": 4
+      },
+      {
+        "source_offset": 442,
+        "kind": "R_X86_64_GOTPCREL",
+        "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h56357b5f0bb9b1a7E",
+        "addend": -4,
+        "target": 105795464,
+        "displacement": 11354810,
+        "width": 4
+      },
+      {
+        "source_offset": 472,
+        "kind": "R_X86_64_GOTPCREL",
+        "symbol": "memcpy",
+        "addend": -4,
+        "target": 105772296,
+        "displacement": 11331612,
+        "width": 4
+      },
+      {
+        "source_offset": 551,
+        "kind": "R_X86_64_PLT32",
+        "symbol": "_ZN5alloc11collections11binary_heap23BinaryHeap$LT$T$C$A$GT$4push17hf4ca1c84e979ae28E",
+        "addend": -4,
+        "target": 82622864,
+        "displacement": -11817899,
+        "width": 4
+      },
+      {
+        "source_offset": 577,
+        "kind": "R_X86_64_PLT32",
+        "symbol": "_ZN6joined5local6lookup17hb6d514024cfa6f1fE",
+        "addend": -4,
+        "target": 81535040,
+        "displacement": -12905749,
+        "width": 4
+      },
+      {
+        "source_offset": 585,
+        "kind": "R_X86_64_PLT32",
+        "symbol": "_ZN6joined5local7resolve17hdbede657f9b37173E",
+        "addend": -4,
+        "target": 81425248,
+        "displacement": -13015549,
+        "width": 4
+      },
+      {
+        "source_offset": 609,
+        "kind": "R_X86_64_PLT32",
+        "symbol": "_ZN6joined4tree6insert17h9180840afc66a662E",
+        "addend": -4,
+        "target": 81623040,
+        "displacement": -12817781,
+        "width": 4
+      },
+      {
+        "source_offset": 643,
+        "kind": "R_X86_64_PLT32",
+        "symbol": "_ZN6joined5local7release17h74f75c4c27635443E",
+        "addend": -4,
+        "target": 94636768,
+        "displacement": 195913,
+        "width": 4
+      },
+      {
+        "source_offset": 651,
+        "kind": "R_X86_64_PLT32",
+        "symbol": "_Unwind_Resume",
+        "addend": -4,
+        "target": 104794704,
+        "displacement": 10353841,
+        "width": 4
+      },
+      {
+        "source_offset": 657,
+        "kind": "R_X86_64_GOTPCREL",
+        "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+        "addend": -4,
+        "target": 105772224,
+        "displacement": 11331355,
+        "width": 4
+      }
+    ],
+    "entry_source_sha256": "7181bdd6de9e4e2ab023f938520864fdd2caad3273596c279b97504d34623d6a"
+  },
+  {
+    "label": "wide-push",
+    "component": "orderbook",
+    "dependency": "alloc",
+    "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "start": 82622864,
+    "end": 82623310,
+    "source_file": "wide-push.hex",
+    "source_offset": 0,
+    "source_body_sha256": "30cbd38646c9e78220b5216484416152d525aa30f8ac208e15f7d50ac644baf5",
+    "source_sha256": "78ba98a69b69a78dc9273c6146d22381d3e17616c8210e775b39aea2053b933e",
+    "target_body_sha256": "636ece33f997404a8e9443cadaa4f7f049bbf2932d91ff7c0c5f1562beb6b28b",
+    "raw_equal_positions": 438,
+    "placed_equal_positions": 446,
+    "relocations": [
+      {
+        "source_offset": 34,
+        "kind": "R_X86_64_GOTPCREL",
+        "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17ha2b192be4c0ac63cE",
+        "addend": -4,
+        "target": 105798680,
+        "displacement": 23175778,
+        "width": 4
+      },
+      {
+        "source_offset": 336,
+        "kind": "R_X86_64_GOTPCREL",
+        "symbol": "memcmp",
+        "addend": -4,
+        "target": 105773904,
+        "displacement": 23150700,
+        "width": 4
+      }
+    ]
+  }
+]

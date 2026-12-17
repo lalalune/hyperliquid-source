@@ -575,8 +575,12 @@ def derive_and_place(registry_path: Path = BYTE_WINDOWS_PATH) -> dict:
     info_windows = []
     for w in registry["windows"]:
         if w.get("component") == "info-api" and w.get("id", "").startswith(prior_prefixes):
-            if w.get("evidence") == own_evidence and isinstance(w.get("prior_candidate"), dict):
-                info_windows.append(w["prior_candidate"])
+            # Later placements can wrap this packet. Replay the original inputs.
+            candidate = w
+            while candidate.get("evidence") != own_evidence and isinstance(candidate.get("prior_candidate"), dict):
+                candidate = candidate["prior_candidate"]
+            if candidate.get("evidence") == own_evidence and isinstance(candidate.get("prior_candidate"), dict):
+                info_windows.append(candidate["prior_candidate"])
             else:
                 info_windows.append(w)
     info_windows.sort(key=lambda w: w["start"])

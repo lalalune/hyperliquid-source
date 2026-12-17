@@ -6,9 +6,12 @@
 //! * `0x54c7b10` (daily driver) sums the exchange-wide 14-day lane, runs `0x54c2af0` for every
 //!   user in parallel and writes each returned 0x98-byte record into the fee tracker user map
 //!   (`+0x00 = 1`, value `+0x08..+0x80` = record `+0x08..+0x80`, `0x54c8213..0x54c827f`).
-//! * `0x54c2af0` sums the user's and its sub-accounts' 14-day windows (`0x3674670`, spot lanes
-//!   doubled when tracker `+0xac` is set), selects the VIP and MM rows, applies the stake
-//!   discount and returns records only for accounts whose state changed.
+//! * `0x54c2af0` first looks the user up in the exchange index at `+0x3ca0` (`0x54c2b5b..0x54c2be6`).
+//!   A key of that index gets the empty record vector (`0x54c3396`) before any state read, window
+//!   or selection. Otherwise it sums the user's and its sub-accounts' 14-day windows
+//!   (`0x3674670`, spot lanes doubled when tracker `+0xac` is set), selects the VIP and MM rows,
+//!   applies the stake discount and emits a record for each sub-account, then the user, whose
+//!   current state differs from the selected one.
 //! * `0x3c15ba0` later reads value `+0x08` (cross) or `+0x10` (add) of an active record, or the
 //!   tracker base rates `+0x68`/`+0x70`, and turns the rate into a debit or rebate.
 //!
@@ -17,7 +20,7 @@
 //! established here. Rate lanes follow the quote: lane 0 is read when the quote's cross flag
 //! (input `+0x3c`) is set, lane 1 otherwise; lanes 2 and 3 are the spot pair.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::num::NonZeroU32;
 
 use crate::UserAddress;
@@ -344,9 +347,33 @@ impl FeeStateMap {
         changed
     }
 
-    /// Applies one user's selected state as `0x54c2af0` emits it: each sub-account record
-    /// first (`0x54c3f25..0x54c4152`), then the user (`0x54c4158..0x54c42f7`). Returns the
-    /// addresses whose record was emitted, in emission order.
+    /// `0x54c2af0` for one user. `index` holds the keys of the exchange index at `+0x3ca0`
+    /// (`+0x4820` in `0x54c4510`): an IndexMap whose 48-byte buckets hold the hash, the 20-byte
+    /// key at `+8` and 20 more bytes, searched directly when it has one key and through
+    /// `0x4717440`/`0x3ed25b0` otherwise. A key returns no records before the state read at
+    /// `0x54c2c2b`, so `select` is not called and no window or report happens. Otherwise
+    /// `select` receives the user's current state and its result is applied as
+    /// [`Self::apply_user`] does. That the index maps sub-accounts to their master is inferred
+    /// (RE-010 packets see it reject StartFeeTrial with `0xea` and sub-account creation with
+    /// `0xe7`), not established here.
+    pub fn select_user<E>(
+        &mut self,
+        user: UserAddress,
+        subs: &[UserAddress],
+        index: &BTreeSet<UserAddress>,
+        select: impl FnOnce(&FeeState) -> Result<FeeState, E>,
+    ) -> Result<Vec<UserAddress>, E> {
+        if index.contains(&user) {
+            return Ok(Vec::new());
+        }
+        let new = select(&self.current(&user))?;
+        Ok(self.apply_user(user, subs, new))
+    }
+
+    /// Applies the selected state of a user that passed the index gate of
+    /// [`Self::select_user`]: each sub-account record first (`0x54c3f25..0x54c4152`), then the
+    /// user (`0x54c4158..0x54c42f7`). Returns the addresses whose record was emitted, in
+    /// emission order.
     pub fn apply_user(
         &mut self,
         user: UserAddress,

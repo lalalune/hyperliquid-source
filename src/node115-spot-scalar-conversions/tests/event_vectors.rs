@@ -2,10 +2,13 @@
 //! event body 0x2d301b0 with the VecDeque search 0x24cd630 from its own bytes,
 //! and the clock block [0x2d36d3d, 0x2d36ddf). Producer and evidence:
 //! research/work-items/RE-004-node115-spot-quantity-event-replay/verify.py.
+//! Column `calls` lists the stubbed calls after the lookup, including the
+//! removal 0x2d2d020 that follows a conversion.
 
 use node115_spot_scalar_conversions::indexed::{LinkTable, batch_output};
 use node115_spot_scalar_conversions::{
-    Decimals, QuantityEffect, SideTwoRing, SideTwoStore, side_two_scalars,
+    Decimals, QuantityContinuation, QuantityEffect, SideTwoEvent, SideTwoRing, SideTwoStore,
+    side_two_scalars,
 };
 
 const EVENTS: &str = include_str!("event_vectors.tsv");
@@ -69,24 +72,33 @@ fn rows(text: &str) -> Vec<[u8; 648]> {
         .collect()
 }
 
-/// Replays one vector; `Err` names the first disagreement.
-fn check(line: &str) -> Result<&str, String> {
-    let f: Vec<&str> = line.split('\t').collect();
+/// Keys, selected index and the store laid out before the event.
+fn store_of(f: &[&str]) -> (Vec<u64>, Option<usize>, SideTwoStore) {
     let [start, stride, count]: [&str; 3] = f[2].split(':').collect::<Vec<_>>().try_into().unwrap();
     let (start, stride, count) = (hex(start), hex(stride), count.parse::<usize>().unwrap());
     let keys: Vec<u64> = (0..count as u64).map(|i| start + stride * i).collect();
     let sel = (f[7] != "-").then(|| f[7].parse::<usize>().unwrap());
+    let entries = keys.iter().enumerate().map(|(i, &k)| {
+        let (w48, w56) = match sel {
+            Some(s) if s == i => (hex(f[8]), hex(f[9])),
+            _ => other_words(i),
+        };
+        (k, value(i, w48, w56))
+    });
+    let store = match f[0] {
+        "ring" => SideTwoStore::Ring(entries.collect::<SideTwoRing>()),
+        _ => SideTwoStore::Tree(entries.collect()),
+    };
+    (keys, sel, store)
+}
+
+/// Replays one vector; `Err` names the first disagreement.
+fn check(line: &str) -> Result<&str, String> {
+    let f: Vec<&str> = line.split('\t').collect();
+    let (keys, sel, mut store) = store_of(&f);
     let words = |i: usize| match sel {
         Some(s) if s == i => (hex(f[8]), hex(f[9])),
         _ => other_words(i),
-    };
-    let entries = keys.iter().enumerate().map(|(i, &k)| {
-        let (w48, w56) = words(i);
-        (k, value(i, w48, w56))
-    });
-    let mut store = match f[0] {
-        "ring" => SideTwoStore::Ring(entries.collect::<SideTwoRing>()),
-        _ => SideTwoStore::Tree(entries.collect()),
     };
     let (lookup, tag, word) = (hex(f[3]), f[4].parse::<u16>().unwrap(), hex(f[5]));
     let effect = store
@@ -166,6 +178,41 @@ fn corrupted_expectations_are_rejected() {
         }
     }
     assert!(rejected.iter().all(|&n| n > 0), "{rejected:?}");
+}
+
+#[test]
+fn converted_route_removes_like_machine_replay() {
+    // #115 calls 0x2d2d020 (owner, account, key) only after a conversion,
+    // once its tag-4 record is pushed. The removal body is not replayed.
+    let mut removed = 0;
+    for (n, line) in data(EVENTS).enumerate() {
+        let f: Vec<&str> = line.split('\t').collect();
+        let (keys, sel, mut store) = store_of(&f);
+        let rows = rows(f[6]);
+        let event = SideTwoEvent {
+            account: [0; 20],
+            key: hex(f[3]),
+            tag: f[4].parse().unwrap(),
+            word: hex(f[5]),
+            rows: &rows,
+        };
+        let (_, next) = store
+            .schedule_quantities(event, &PAIRS, &TOKENS, [[0; 12]; 3], &mut Vec::new())
+            .unwrap();
+        let native = f[15].split(',').any(|call| call == "remove");
+        match next {
+            QuantityContinuation::ConvertedRemoval(result) => {
+                assert!(native, "vector {n}: no native removal\n{line}");
+                let s = sel.unwrap();
+                let removed_value = result.unwrap_or_else(|e| panic!("vector {n}: {e}")).value;
+                assert_eq!(removed_value, value(s, hex(f[8]), hex(f[9])), "vector {n}");
+                assert!(store.selected(keys[s]).is_none(), "vector {n}: key kept");
+                removed += 1;
+            }
+            other => assert!(!native, "vector {n}: native removal, model {other:?}\n{line}"),
+        }
+    }
+    assert_eq!(removed, 333);
 }
 
 #[test]

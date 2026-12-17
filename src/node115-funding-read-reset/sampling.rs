@@ -46,3 +46,70 @@ impl Sampling {
         Some(auxiliary)
     }
 }
+
+impl Sampling {
+    /// For a nonempty pass, apply the owner's +0x4200 threshold. Supply
+    /// the packed-date difference at 0x162a290 (latest minus first) as
+    /// floor seconds and normalized nanos. None preserves its fault edge.
+    /// A zero first date has already been replaced by sample().
+    pub fn auxiliary_gate(
+        &self,
+        threshold: f64,
+        difference: impl FnOnce(FundingTime, FundingTime) -> Option<(i64, u32)>,
+    ) -> Option<(f64, bool)> {
+        let (seconds, nanos) = difference(self.latest, self.first)?;
+        // A negative floor second remains nonpositive even after adding
+        // the fraction. Its signed remainder conversion clamps to +0.
+        let elapsed = if seconds < 0 {
+            0.0
+        } else {
+            seconds as f64 + f64::from(nanos) / 1_000_000_000.0
+        };
+        Some((elapsed, elapsed > threshold))
+    }
+
+    /// Visit the admitted map without deleting suppressed entries. The
+    /// mode is the byte reached through the caller's stack +0x388 pointer.
+    pub fn auxiliary_entries(
+        auxiliary: &BTreeMap<u64, u64>,
+        mode: u8,
+    ) -> impl Iterator<Item = (&u64, &u64)> {
+        auxiliary
+            .iter()
+            .filter(move |&(&key, _)| mode != 2 || !matches!(key, 125 | 135))
+    }
+}
+
+/// State at the temporary set handoff, before the caller drops it.
+#[derive(Debug, PartialEq, Eq)]
+pub enum AuxiliarySelection<'a> {
+    DifferenceFault,
+    Skipped,
+    Built(std::collections::BTreeSet<&'a u64>),
+}
+
+impl Sampling {
+    /// Complete the auxiliary branch for the map returned by sample().
+    /// An empty input bypasses time arithmetic. A nonempty input can
+    /// pass the threshold and still produce an empty set in mode two.
+    pub fn select_auxiliary<'a>(
+        &self,
+        auxiliary: &'a BTreeMap<u64, u64>,
+        mode: u8,
+        threshold: f64,
+        difference: impl FnOnce(FundingTime, FundingTime) -> Option<(i64, u32)>,
+    ) -> AuxiliarySelection<'a> {
+        if auxiliary.is_empty() {
+            return AuxiliarySelection::Skipped;
+        }
+        match self.auxiliary_gate(threshold, difference) {
+            None => AuxiliarySelection::DifferenceFault,
+            Some((_, false)) => AuxiliarySelection::Skipped,
+            Some((_, true)) => AuxiliarySelection::Built(
+                Self::auxiliary_entries(auxiliary, mode)
+                    .map(|(key, _)| key)
+                    .collect(),
+            ),
+        }
+    }
+}

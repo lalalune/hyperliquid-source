@@ -2,7 +2,7 @@
 # host: Ubuntu 24.04 x86-64, Python 3.12.3, capstone 5.0.7, numpy 2.3.5
 $ python3 research/work-items/RE-012-consensus-connection-builder-115/verify.py --controls
 {
- "facts": 283,
+ "facts": 289,
  "census": {
   "0x2af8be0": [
    [
@@ -64,42 +64,71 @@ $ python3 research/work-items/RE-012-consensus-connection-builder-115/verify.py 
   ]
  }
 }
-controls rejected: 25/25
-   port word store moved to +0x392 -> builder 0x29f7565: 'mov word ptr [rsp + 0x502], r12w' != 'mov word ptr [rsp + 0x500], r12w'
-   port word load from stream+0x92 -> builder 0x29f73d0: 'movzx r12d, word ptr [rsp + 0x16a]' != 'movzx r12d, word ptr [rsp + 0x168]'
-   future copy length 0x90 -> builder 0x29f7523: 'mov edx, 0x90' != 'mov edx, 0x98'
-   future state byte 1 -> builder 0x29f765f: 'mov byte ptr [rsp + 0x514], 1' != 'mov byte ptr [rsp + 0x514], 0'
-   key port moved to +0x5c -> builder 0x29f740c: 'mov word ptr [rsp + 0x5c], r12w' != 'mov word ptr [rsp + 0x5e], r12w'
-   registry read from input+0x120 -> builder 0x29f7322: 'mov rbx, qword ptr [r14 + 0x120]' != 'mov rbx, qword ptr [r14 + 0x128]'
-   flag constant 0 -> server 0x2afaa6e: 'mov byte ptr [rsp + 0x1e8], 0' != 'mov byte ptr [rsp + 0x1e8], 1'
-   builder input registry from server+0x100 -> server 0x2afa94c: 'mov rbp, qword ptr [rbx + 0x100]' != 'mov rbp, qword ptr [rbx + 0x108]'
-   spawn copy length 0x3a0 -> spawn 0x2b13a7d: 'mov edx, 0x3a0' != 'mov edx, 0x3a8'
-   select arm index 2 -> select 0x2cde383: 'mov ecx, 2' != 'mov ecx, 1'
-   acceptor port from listener+0x24 -> acceptor 0x2cc0ca9: 'mov ecx, dword ptr [rax + 0x24]' != 'mov ecx, dword ptr [rax + 0x20]'
-   acceptor listener spill +0xf0 -> acceptor 0x2cc063f: 'mov qword ptr [rbx + 0xf0], rdx' != 'mov qword ptr [rbx + 0xf8], rdx'
-   constructor stores +0x92 -> stream_new 0x4784da7: 'mov word ptr [r14 + 0x92], bp' != 'mov word ptr [r14 + 0x90], bp'
-   dispatch entry 1 aliases entry 0 -> select dispatch table ['0x2afa3ca', '0x2afa3ca', '0x2afa5bc', '0x2afad17']
-   server call retargeted to external builder -> server 0x2afaa79: 'call 0x29f7780' != 'call 0x29f7280'
-   extra caller of the builder -> reference census 0x29f7280: [('0x2afaa79', 'call'), ('0x2afad4c', 'call')]
-   vtable poll slot retargeted -> vtable 0x64497e0[0]
-   RELATIVE pointer to the builder -> RELATIVE slot 0x7ffffff0 names 0x29f7280
-   teardown key reads +0x392 -> connection_poll 0x2af9712: 'movzx eax, word ptr [rbx + 0x392]' != 'movzx eax, word ptr [rbx + 0x390]'
-   frame check reads +0xd4 -> connection_poll 0x2af8e0a: 'mov r12d, dword ptr [rbx + 0xd4]' != 'mov r12d, dword ptr [rbx + 0xd0]'
-   select second arm polls the first state -> select 0x2cde248: 'mov rsi, r15' != 'mov rsi, r13'
-   extra store over the future port word -> store census builder 0x29f7513: {44004662: [1282, 1], 44004669: [1283, 1], 44004677: [1284, 4], 44004690: [1288, 8], 44004702: [1296, 4], 44004709: [1280, 2], 4
-   store over the port word after hop 3 -> port word after hop 3: store at 0x2afa8a0
-   rbp clobbered before the tag store -> builder: 0x29f74a3 writes rbp
-   extra store to the acceptor listener spill -> member stores acceptor rbx+0xf8: ['0x2cc058b', '0x2cc0625', '0x2cc063f']
+controls rejected: 43/43; must-accept controls accepted: 1/1
+   port word store moved to +0x392 -> rejected ['facts', 'stores'] builder 0x29f7565: 'mov word ptr [rsp + 0x502], r12w' != 'mov word ptr [rsp + 0x500], r12w'
+   port word load from stream+0x92 -> rejected ['facts'] builder 0x29f73d0: 'movzx r12d, word ptr [rsp + 0x16a]' != 'movzx r12d, word ptr [rsp + 0x168]'
+   future copy length 0x90 -> rejected ['facts'] builder 0x29f7523: 'mov edx, 0x90' != 'mov edx, 0x98'
+   future state byte 1 -> rejected ['facts'] builder 0x29f765f: 'mov byte ptr [rsp + 0x514], 1' != 'mov byte ptr [rsp + 0x514], 0'
+   key port moved to +0x5c -> rejected ['facts', 'stores'] builder 0x29f740c: 'mov word ptr [rsp + 0x5c], r12w' != 'mov word ptr [rsp + 0x5e], r12w'
+   registry read from input+0x120 -> rejected ['facts'] builder 0x29f7322: 'mov rbx, qword ptr [r14 + 0x120]' != 'mov rbx, qword ptr [r14 + 0x128]'
+   flag constant 0 -> rejected ['facts'] server 0x2afaa6e: 'mov byte ptr [rsp + 0x1e8], 0' != 'mov byte ptr [rsp + 0x1e8], 1'
+   builder input registry from server+0x100 -> rejected ['facts'] server 0x2afa94c: 'mov rbp, qword ptr [rbx + 0x100]' != 'mov rbp, qword ptr [rbx + 0x108]'
+   spawn copy length 0x3a0 -> rejected ['facts'] spawn 0x2b13a7d: 'mov edx, 0x3a0' != 'mov edx, 0x3a8'
+   select arm index 2 -> rejected ['facts'] select 0x2cde383: 'mov ecx, 2' != 'mov ecx, 1'
+   acceptor port from listener+0x24 -> rejected ['facts'] acceptor 0x2cc0ca9: 'mov ecx, dword ptr [rax + 0x24]' != 'mov ecx, dword ptr [rax + 0x20]'
+   acceptor listener spill +0xf0 -> rejected ['facts', 'members'] acceptor 0x2cc063f: 'mov qword ptr [rbx + 0xf0], rdx' != 'mov qword ptr [rbx + 0xf8], rdx'
+   constructor stores +0x92 -> rejected ['facts'] stream_new 0x4784da7: 'mov word ptr [r14 + 0x92], bp' != 'mov word ptr [r14 + 0x90], bp'
+   dispatch entry 1 aliases entry 0 -> rejected ['table'] select dispatch table ['0x2afa3ca', '0x2afa3ca', '0x2afa5bc', '0x2afad17']
+   server call retargeted to external builder -> rejected ['census.call', 'facts'] server 0x2afaa79: 'call 0x29f7780' != 'call 0x29f7280'
+   extra caller of the builder -> rejected ['census.call'] reference census 0x29f7280: [('0x2afaa79', 'call'), ('0x2afad4c', 'call')]
+   vtable poll slot retargeted -> rejected ['relative_census', 'vtables.slots'] vtable 0x64497e0[0]
+   RELATIVE pointer to the builder -> rejected ['relative_census'] RELATIVE slot 0x7ffffff0 names 0x29f7280
+   teardown key reads +0x392 -> rejected ['facts'] connection_poll 0x2af9712: 'movzx eax, word ptr [rbx + 0x392]' != 'movzx eax, word ptr [rbx + 0x390]'
+   frame check reads +0xd4 -> rejected ['facts'] connection_poll 0x2af8e0a: 'mov r12d, dword ptr [rbx + 0xd4]' != 'mov r12d, dword ptr [rbx + 0xd0]'
+   select second arm polls the first state -> rejected ['facts'] select 0x2cde248: 'mov rsi, r15' != 'mov rsi, r13'
+   extra store over the future port word -> rejected ['stores'] store census builder 0x29f7513: {44004662: [1282, 1], 44004669: [1283, 1], 44004677: [1284, 4], 44004690: [1288, 8], 44004702: [1296, 4], 44004709: [1280, 2], 4
+   store over the port word after hop 3 -> rejected ['untouched'] port word after hop 3: store at 0x2afa8a0
+   rbp clobbered on the admitted path (xor ebp, ebp at 0x29f7504) -> rejected ['registers'] builder: 0x29f7504 writes ['ebp'] on a path 0x29f734e -> ['0x29f738b', '0x29f743e', '0x29f7602']
+   rbp clobbered on the unlock slow path that rejoins 0x29f7513 -> rejected ['registers'] builder: 0x29f76c6 writes ['rbp'] on a path 0x29f734e -> ['0x29f738b', '0x29f743e', '0x29f7602']
+   prologue branch 0x2afa16a into the IPv4 admission path (start does not dominate) -> rejected ['registers'] 0x2afa37c does not dominate ['0x2afa760', '0x2afa8b0', '0x2afaa3b']
+   rbp loaded over the peer address in the acceptor (0x2cc0c79) -> rejected ['registers.linear'] acceptor: 0x2cc0c79 writes ['rbp']
+   call before the acceptor listener spill clobbers rdx (0x2cc0616) -> rejected ['registers.linear'] acceptor: 0x2cc0616 writes ['dh', 'dl', 'dx', 'edx', 'rdx']
+   extra store to the acceptor listener slot +0xf8 -> rejected ['members'] member stores acceptor rbx+0xf8: ['0x2cc058b', '0x2cc063f', '0x2cc064d']
+   conditional exit inside the future block (jne at 0x29f757b) -> rejected ['straight.branch'] branch in builder 0x29f7513
+   extra call inside the future block (0x29f756e) -> rejected ['straight.calls'] calls in builder 0x29f7513
+   unlock slow path rejoins inside the future block -> rejected ['straight.into'] branch into builder 0x29f7513..0x29f7676 from ['0x29f76d1']
+   select arm 0 result joins the arm 1 copy -> rejected ['branch_sources'] branches to select 0x2cde36c from ['0x2cde259', '0x2cde276', '0x2cde2db']
+   tail jump to the builder from the select -> rejected ['census.jmp'] reference census 0x29f7280: [('0x2afaa79', 'call'), ('0x2cde276', 'jmp')]
+   listener label first byte 'C' -> rejected ['rip.bytes'] string 0x606201
+   poll vtable trailer 0x3e0 -> 0x3e8 -> rejected ['vtables.trailer'] vtable 0x64497e0[7] constant
+   memcpy GLOB_DAT slot names __libc_start_main -> rejected ['rip.import'] import slot 0x64df508
+   poll vtable slot 1 retargeted -> rejected ['vtables.slots'] vtable 0x64497e0[1]
+   stream constructor slot retargeted -> rejected ['rip.relative'] relative slot 0x64e7540
+   spawn Location path literal 'N' -> rejected ['rip.location'] literal 0x432bae
+   spawn Location line 606 -> rejected ['location'] builder spawn Location (28, 606, 5)
+   RIP reference to the poll vtable (0x2afad1e) -> rejected ['census.rip'] reference census 0x64497e0: [('0x2afad1e', 'rip'), ('0x2cd23b4', 'rip')]
+   builder FDE end shortened to 0x29f7770 -> rejected ['fde'] FDE extent builder
+   rbp clobbered on the count>=2 rejection path (0x29f74a3, no later rbp use) -> ACCEPTED [] 
+families with a sole control: 23 / 23
 OK
-exit=0
-$ python3 research/work-items/RE-012-consensus-connection-builder-115/verify.py
+$ python3 research/work-items/RE-012-consensus-connection-builder-115/mutants.py
+unmutated verify.py: passes: OK
+S1 STRAIGHT = []: killed: ValueError: controls misclassified: [['conditional exit inside the future block (jne at 0x29f757b)', 'ACCEPTED', '', []], ['extra call inside the future block (0x29f756e)', 'ACCEPTED', '', []], ['unlo
+S2 BRANCH_SOURCES = []: killed: ValueError: controls misclassified: [['select arm 0 result joins the arm 1 copy', 'ACCEPTED', '', []]]
+S4 RIP target-content checks skipped: killed: ValueError: controls misclassified: [["listener label first byte 'C'", 'ACCEPTED', '', []], ['memcpy GLOB_DAT slot names __libc_start_main', 'ACCEPTED', '', []], ['stream constructor slot retargeted',
+S5 vtable trailer constants skipped: killed: ValueError: controls misclassified: [['poll vtable trailer 0x3e0 -> 0x3e8', 'ACCEPTED', '', []]]
+S8 census counts only E8: killed: ValueError: controls misclassified: [['tail jump to the builder from the select', 'ACCEPTED', '', []]]
+S7 facts compare mnemonics only: killed: ValueError: controls misclassified: [['port word load from stream+0x92', 'ACCEPTED', '', []], ['future copy length 0x90', 'ACCEPTED', '', []], ['future state byte 1', 'ACCEPTED', '', []], ['registry r
+register path writes skipped: killed: ValueError: controls misclassified: [['rbp clobbered on the admitted path (xor ebp, ebp at 0x29f7504)', 'ACCEPTED', '', []], ['rbp clobbered on the unlock slow path that rejoins 0x29f7513', 'ACCEPTED'
+dominance skipped: killed: ValueError: controls misclassified: [['prologue branch 0x2afa16a into the IPv4 admission path (start does not dominate)', 'ACCEPTED', '', []]]
+calls do not clobber caller-saved registers: killed: ValueError: controls misclassified: [['call before the acceptor listener spill clobbers rdx (0x2cc0616)', 'ACCEPTED', '', []]]
+linear acceptor registers skipped: killed: ValueError: controls misclassified: [['rbp loaded over the peer address in the acceptor (0x2cc0c79)', 'ACCEPTED', '', []], ['call before the acceptor listener spill clobbers rdx (0x2cc0616)', 'ACCEPTE
+store censuses skipped: killed: ValueError: controls misclassified: [['extra store over the future port word', 'ACCEPTED', '', []]]
+untouched checks skipped: killed: ValueError: controls misclassified: [['store over the port word after hop 3', 'ACCEPTED', '', []]]
+member censuses skipped: killed: ValueError: controls misclassified: [['extra store to the acceptor listener slot +0xf8', 'ACCEPTED', '', []]]
+RELATIVE census skipped: killed: ValueError: controls misclassified: [['RELATIVE pointer to the builder', 'ACCEPTED', '', []]]
+Location fields skipped: killed: ValueError: controls misclassified: [['spawn Location line 606', 'ACCEPTED', '', []]]
+dispatch table skipped: killed: ValueError: controls misclassified: [['dispatch entry 1 aliases entry 0', 'ACCEPTED', '', []]]
+FDE extents skipped: killed: ValueError: controls misclassified: [['builder FDE end shortened to 0x29f7770', 'ACCEPTED', '', []]]
+mutants killed: 17 / 17
 OK
-exit=0
-$ make verify catalogue-check
-python3 tools/verify_imports.py
-Verified 39 imported files and all pinned source repositories.
-python3 tools/verify_packets.py
-Verified 7239 evidence-packet manifests and 51020 entries (0 grandfathered rows reference no committed file).
-python3 tools/catalogue.py --check
-Catalogue and progress tables match pinned inputs.
-exit=0

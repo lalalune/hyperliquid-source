@@ -996,9 +996,13 @@ def check_emulation(v, select_records):
     for millis, cutoff in v["cutoff"]:
         if cutoff != max(millis - 7_200_000, 0):
             raise AssertionError("emulated cutoff %d -> %d" % (millis, cutoff))
+    bits = lambda x: struct.unpack("<Q", struct.pack("<d", x))[0]  # noqa: E731
     for equity, millis, tvl_bits, created in v["builder"]:
-        if struct.unpack("<Q", struct.pack("<d", equity / 1e6))[0] != tvl_bits or created != millis:
+        if bits(equity / 1e6) != tvl_bits or created != millis:
             raise AssertionError("emulated builder %d/%d -> %#x/%d" % (equity, millis, tvl_bits, created))
+    # The vectors must tell division by 1e6 from multiplication by its reciprocal.
+    if all(bits(equity * (1 / 1e6)) == tvl_bits for equity, _, tvl_bits, _ in v["builder"]):
+        raise AssertionError("builder vectors do not separate / 1e6 from * (1 / 1e6)")
     for kind, leader_hex, cutoff, chosen in v["select"]:
         leader = bytes.fromhex(leader_hex)
         if kind == "some":
@@ -1507,15 +1511,18 @@ def emulation_controls(data, img):
     rejected = 0
     for name, *spec in emulate.EMULATION_CONTROLS:
         try:
-            if len(spec) == 1:
+            if len(spec) == 1 and isinstance(spec[0], dict):
                 for va, byte in spec[0].items():
                     if img.read(va, 1)[0] == byte:
                         raise SystemExit("emulation control %s does not change %#x" % (name, va))
                 got = emulate.vectors(ximg, spec[0])
             else:
                 mutated = bytearray(data)
-                o = img.offset(spec[0])
-                mutated[o:o + len(spec[1])] = spec[1]
+                for va, new in spec[0] if len(spec) == 1 else [spec]:
+                    o = img.offset(va)
+                    if bytes(mutated[o:o + len(new)]) == new:
+                        raise SystemExit("emulation control %s does not change %#x" % (name, va))
+                    mutated[o:o + len(new)] = new
                 got = emulate.vectors(emulate.X.Image(bytes(mutated)))
         except (emulate.X.Halt, emulate.X.Panicked, AssertionError) as exc:
             rejected += 1

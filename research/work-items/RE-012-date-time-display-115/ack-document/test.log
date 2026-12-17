@@ -1,0 +1,123 @@
+{
+  "object_sha256": "e1b8cb44a243c62f28b3c91dd80f88f07415327dd1047007af22ade785c7980e",
+  "bodies": [
+    {
+      "section": ".text.foundation_ack_document",
+      "start": "0x1574d70",
+      "end": "0x1574f18",
+      "target_size": 424,
+      "target_body_sha256": "08827e03312d09b40d976e14056ea1e7a3a30e63201629d94e321eb978cd8cb3",
+      "source_offset": 0,
+      "source_size": 400,
+      "source_body_sha256": "ff5907f2e42371e3a3b8bc5654227b613735f248e47b413dc8ac821056db350f",
+      "compiler_hex": "554157415641554154534883ec684889fb0f10060f104e100f1056200f115424380f114c24280f1144241848c704240000000048c74424080100000048c74424100000000066c744244800804889e6e80000000031c0483b03706b488b442420488b4c24284839c1735c49bd00000000000000804c8b3b4c8b73084c8b6310488b54241848f7d848ffc148be00260000010000006666662e0f1f8400000000000fb67c0aff4883ff207746480fa3fe734048894c2428488d3c0848ffc748ffc14883ff0175da488b34244885f67410488b7c2408ba01000000ff15000000004889d84883c4685b415c415d415e415f5dc348c7442450160000004889e7488d742450e800000000488943084c892b4d85e4742c4d8d6e08488b2d00000000eb094983c52849ffcc7416498b75f84885f674ee498b7d00ba01000000ffd5ebe14d85ff748249c1e7034b8d34bfba080000004c89f7ff1500000000e967ffffff4989c64889dfe800000000eb034989c6488b34244885f67410488b7c2408ba01000000ff15000000004c89f7e800000000",
+      "relocations": [
+        [
+          "0000000000000050",
+          "R_X86_64_PLT32",
+          "foundation_ack_batch-0x0000000000000004"
+        ],
+        [
+          "00000000000000db",
+          "R_X86_64_GOTPCREL",
+          "_RNvCsfLfy6EI15iL_7___rustc14___rust_dealloc-0x0000000000000004"
+        ],
+        [
+          "0000000000000103",
+          "R_X86_64_PLT32",
+          ".text.unlikely._ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17h4f3ad4f9cbe5ec7cE-0x0000000000000004"
+        ],
+        [
+          "000000000000011a",
+          "R_X86_64_GOTPCREL",
+          "_RNvCsfLfy6EI15iL_7___rustc14___rust_dealloc-0x0000000000000004"
+        ],
+        [
+          "0000000000000156",
+          "R_X86_64_GOTPCREL",
+          "_RNvCsfLfy6EI15iL_7___rustc14___rust_dealloc-0x0000000000000004"
+        ],
+        [
+          "0000000000000166",
+          "R_X86_64_PLT32",
+          ".text._ZN4core3ptr71drop_in_place$LT$alloc..vec..Vec$LT$check..bug_ack..BugAlertAck$GT$$GT$17h726ddbb28593a7a1E-0x0000000000000004"
+        ],
+        [
+          "0000000000000184",
+          "R_X86_64_GOTPCREL",
+          "_RNvCsfLfy6EI15iL_7___rustc14___rust_dealloc-0x0000000000000004"
+        ],
+        [
+          "000000000000018c",
+          "R_X86_64_PLT32",
+          "_Unwind_Resume-0x0000000000000004"
+        ]
+      ],
+      "result": "extent mismatch"
+    },
+    {
+      "section": ".text.unlikely._ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17h4f3ad4f9cbe5ec7cE",
+      "start": "0x1575390",
+      "end": "0x15753f6",
+      "target_size": 102,
+      "target_body_sha256": "2809aa30bb0889451ca725fd28083c61a5f72e7c714743cad5e34ec2d09ab9ac",
+      "source_offset": 0,
+      "source_size": 61,
+      "source_body_sha256": "3249d3921af6660ca9ff73119ab1b74f8415b6055501fbf175b2c8083369de2a",
+      "compiler_hex": "415653504889f34883c718ff15000000004889df4889c64883c4085b415eff25000000004989c64889dfe8000000004c89f7e800000000ff1500000000",
+      "relocations": [
+        [
+          "000000000000000d",
+          "R_X86_64_GOTPCREL",
+          "_ZN68_$LT$serde_json..read..StrRead$u20$as$u20$serde_json..read..Read$GT$13peek_position17h38c7d3bd637295a9E-0x0000000000000004"
+        ],
+        [
+          "0000000000000020",
+          "R_X86_64_GOTPCREL",
+          "_ZN10serde_json5error5Error6syntax17hfd40907d386d5a87E-0x0000000000000004"
+        ],
+        [
+          "000000000000002b",
+          "R_X86_64_PLT32",
+          ".text._ZN4core3ptr49drop_in_place$LT$serde_json..error..ErrorCode$GT$17h06e4eb859ca030b3E-0x0000000000000004"
+        ],
+        [
+          "0000000000000033",
+          "R_X86_64_PLT32",
+          "_Unwind_Resume-0x0000000000000004"
+        ],
+        [
+          "0000000000000039",
+          "R_X86_64_GOTPCREL",
+          "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup-0x0000000000000004"
+        ]
+      ],
+      "result": "extent mismatch"
+    },
+    {
+      "section": ".text._ZN4core3ptr71drop_in_place$LT$alloc..vec..Vec$LT$check..bug_ack..BugAlertAck$GT$$GT$17h726ddbb28593a7a1E",
+      "start": "0x158b9c0",
+      "end": "0x158ba3c",
+      "target_size": 124,
+      "target_body_sha256": "6e4f95cba3c7fb87919d5c592527ee77d5a4a62cef92224e8fe101f26f399fa8",
+      "source_offset": 0,
+      "source_size": 130,
+      "source_body_sha256": "f41cc87e2a18c15c0d5e227400efcc3e62176b0c3d20db1c988bc5a75864e420",
+      "compiler_hex": "4157415641554154534989fe488b5f084c8b7f104d85ff74384c8d63084c8b2d00000000eb13662e0f1f8400000000004983c42849ffcf7418498b7424f84885f674ed498b3c24ba0100000041ffd5ebdf498b064885c0741f48c1e003488d3480ba080000004889df5b415c415d415e415fff25000000005b415c415d415e415fc3",
+      "relocations": [
+        [
+          "0000000000000020",
+          "R_X86_64_GOTPCREL",
+          "_RNvCsfLfy6EI15iL_7___rustc14___rust_dealloc-0x0000000000000004"
+        ],
+        [
+          "0000000000000074",
+          "R_X86_64_GOTPCREL",
+          "_RNvCsfLfy6EI15iL_7___rustc14___rust_dealloc-0x0000000000000004"
+        ]
+      ],
+      "result": "extent mismatch"
+    }
+  ]
+}
+whitespace, trailing, other errors [24, 762, 7], balanced requested bytes

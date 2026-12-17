@@ -54,3 +54,16 @@
 PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-008-node115-consensus-bincode-decode-and-staking-byte-matches/verify.py --self-test
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests.test_consensus_bincode_decode_and_staking_byte_matches_115 -v
 ```
+
+## Heartbeat replay after the node Location census
+
+Issue #3926 closure validation on node #115 stopped at the overlap check for
+`0x5a71e20..0x5a71ed9`. The [node source census](../RE-012-node115-node-src-location-fde-census/README.md)
+lists the same 185-byte FDE, SHA-256
+`471452c267ec5af9467426df462fe20158e3148277851a788dcf03522e64a77a`,
+because `0x5a71e3d` references heartbeat_tracker.rs:208:39. Its observations
+carry no byte claim. The former recursive check treated every census FDE
+as a competing rebuild. Only that census's observational FDE list is omitted
+when its no-identity limitation is present. The registry, other fields and
+all competing byte claims still participate. The original comparison records
+are unchanged. Replay with `python3 -B verify.py --self-test` in this packet.

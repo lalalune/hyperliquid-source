@@ -61,6 +61,12 @@ class TestNode115StakingFieldVisitors(unittest.TestCase):
             self.assertEqual((window["start"], window["end"]), (record["start"], record["end"]))
             self.assertEqual(window["component"], "staking")
             self.assertEqual(window["target_body_sha256"], record["target_body_sha256"])
+            if window["evidence"] == "research/work-items/RE-008-alt-staking-field-placement/records.json":
+                self.assertIsNone(window["relocations"])
+                self.assertEqual(window["source"]["body_sha256"], record["target_body_sha256"])
+                window = window["prior_candidate"]
+                self.assertEqual(window["id"], record["id"])
+                self.assertEqual(window["evidence"], str((PACKET / "windows.json").relative_to(REPO)))
             self.assertEqual(window["source"]["body_sha256"], record["source_body_sha256"])
 
     def test_live_rebuild_reproduces_the_packet_and_rejects_controls(self) -> None:

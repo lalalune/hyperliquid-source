@@ -76,7 +76,7 @@
    727
   ]
  },
- "facts": 283,
+ "facts": 289,
  "spawn_location": [
   "node/src/consensus/server.rs",
   605,
@@ -344,6 +344,89 @@
    1
   ]
  },
+ "register_paths": [
+  [
+   "builder",
+   "0x29f73d9",
+   [
+    "r12"
+   ],
+   58,
+   "0x29f73d9",
+   "0x29f76d1"
+  ],
+  [
+   "builder",
+   "0x29f73c4",
+   [
+    "r13",
+    "r15"
+   ],
+   56,
+   "0x29f73c4",
+   "0x29f76d1"
+  ],
+  [
+   "builder",
+   "0x29f734e",
+   [
+    "rbp"
+   ],
+   107,
+   "0x29f734e",
+   "0x29f76d1"
+  ],
+  [
+   "external_builder",
+   "0x29f7794",
+   [
+    "r14"
+   ],
+   19,
+   "0x29f7794",
+   "0x29f7812"
+  ],
+  [
+   "server",
+   "0x2afa953",
+   [
+    "rbp"
+   ],
+   38,
+   "0x2afa953",
+   "0x2afaa4b"
+  ],
+  [
+   "server",
+   "0x2afa37c",
+   [
+    "r15"
+   ],
+   147,
+   "0x2afa37c",
+   "0x2afacef"
+  ],
+  [
+   "stream_new",
+   "0x4784d0c",
+   [
+    "rbp"
+   ],
+   38,
+   "0x4784d0c",
+   "0x4784da7"
+  ],
+  [
+   "stream_new",
+   "0x4784d15",
+   [
+    "r14"
+   ],
+   35,
+   "0x4784d15",
+   "0x4784da7"
+  ]
+ ],
  "census": {
   "0x2af8be0": [
    [
@@ -409,127 +492,443 @@
   [
    "port word store moved to +0x392",
    "rejected",
-   "builder 0x29f7565: 'mov word ptr [rsp + 0x502], r12w' != 'mov word ptr [rsp + 0x500], r12w'"
+   "builder 0x29f7565: 'mov word ptr [rsp + 0x502], r12w' != 'mov word ptr [rsp + 0x500], r12w'",
+   [
+    "facts",
+    "stores"
+   ]
   ],
   [
    "port word load from stream+0x92",
    "rejected",
-   "builder 0x29f73d0: 'movzx r12d, word ptr [rsp + 0x16a]' != 'movzx r12d, word ptr [rsp + 0x168]'"
+   "builder 0x29f73d0: 'movzx r12d, word ptr [rsp + 0x16a]' != 'movzx r12d, word ptr [rsp + 0x168]'",
+   [
+    "facts"
+   ]
   ],
   [
    "future copy length 0x90",
    "rejected",
-   "builder 0x29f7523: 'mov edx, 0x90' != 'mov edx, 0x98'"
+   "builder 0x29f7523: 'mov edx, 0x90' != 'mov edx, 0x98'",
+   [
+    "facts"
+   ]
   ],
   [
    "future state byte 1",
    "rejected",
-   "builder 0x29f765f: 'mov byte ptr [rsp + 0x514], 1' != 'mov byte ptr [rsp + 0x514], 0'"
+   "builder 0x29f765f: 'mov byte ptr [rsp + 0x514], 1' != 'mov byte ptr [rsp + 0x514], 0'",
+   [
+    "facts"
+   ]
   ],
   [
    "key port moved to +0x5c",
    "rejected",
-   "builder 0x29f740c: 'mov word ptr [rsp + 0x5c], r12w' != 'mov word ptr [rsp + 0x5e], r12w'"
+   "builder 0x29f740c: 'mov word ptr [rsp + 0x5c], r12w' != 'mov word ptr [rsp + 0x5e], r12w'",
+   [
+    "facts",
+    "stores"
+   ]
   ],
   [
    "registry read from input+0x120",
    "rejected",
-   "builder 0x29f7322: 'mov rbx, qword ptr [r14 + 0x120]' != 'mov rbx, qword ptr [r14 + 0x128]'"
+   "builder 0x29f7322: 'mov rbx, qword ptr [r14 + 0x120]' != 'mov rbx, qword ptr [r14 + 0x128]'",
+   [
+    "facts"
+   ]
   ],
   [
    "flag constant 0",
    "rejected",
-   "server 0x2afaa6e: 'mov byte ptr [rsp + 0x1e8], 0' != 'mov byte ptr [rsp + 0x1e8], 1'"
+   "server 0x2afaa6e: 'mov byte ptr [rsp + 0x1e8], 0' != 'mov byte ptr [rsp + 0x1e8], 1'",
+   [
+    "facts"
+   ]
   ],
   [
    "builder input registry from server+0x100",
    "rejected",
-   "server 0x2afa94c: 'mov rbp, qword ptr [rbx + 0x100]' != 'mov rbp, qword ptr [rbx + 0x108]'"
+   "server 0x2afa94c: 'mov rbp, qword ptr [rbx + 0x100]' != 'mov rbp, qword ptr [rbx + 0x108]'",
+   [
+    "facts"
+   ]
   ],
   [
    "spawn copy length 0x3a0",
    "rejected",
-   "spawn 0x2b13a7d: 'mov edx, 0x3a0' != 'mov edx, 0x3a8'"
+   "spawn 0x2b13a7d: 'mov edx, 0x3a0' != 'mov edx, 0x3a8'",
+   [
+    "facts"
+   ]
   ],
   [
    "select arm index 2",
    "rejected",
-   "select 0x2cde383: 'mov ecx, 2' != 'mov ecx, 1'"
+   "select 0x2cde383: 'mov ecx, 2' != 'mov ecx, 1'",
+   [
+    "facts"
+   ]
   ],
   [
    "acceptor port from listener+0x24",
    "rejected",
-   "acceptor 0x2cc0ca9: 'mov ecx, dword ptr [rax + 0x24]' != 'mov ecx, dword ptr [rax + 0x20]'"
+   "acceptor 0x2cc0ca9: 'mov ecx, dword ptr [rax + 0x24]' != 'mov ecx, dword ptr [rax + 0x20]'",
+   [
+    "facts"
+   ]
   ],
   [
    "acceptor listener spill +0xf0",
    "rejected",
-   "acceptor 0x2cc063f: 'mov qword ptr [rbx + 0xf0], rdx' != 'mov qword ptr [rbx + 0xf8], rdx'"
+   "acceptor 0x2cc063f: 'mov qword ptr [rbx + 0xf0], rdx' != 'mov qword ptr [rbx + 0xf8], rdx'",
+   [
+    "facts",
+    "members"
+   ]
   ],
   [
    "constructor stores +0x92",
    "rejected",
-   "stream_new 0x4784da7: 'mov word ptr [r14 + 0x92], bp' != 'mov word ptr [r14 + 0x90], bp'"
+   "stream_new 0x4784da7: 'mov word ptr [r14 + 0x92], bp' != 'mov word ptr [r14 + 0x90], bp'",
+   [
+    "facts"
+   ]
   ],
   [
    "dispatch entry 1 aliases entry 0",
    "rejected",
-   "select dispatch table ['0x2afa3ca', '0x2afa3ca', '0x2afa5bc', '0x2afad17']"
+   "select dispatch table ['0x2afa3ca', '0x2afa3ca', '0x2afa5bc', '0x2afad17']",
+   [
+    "table"
+   ]
   ],
   [
    "server call retargeted to external builder",
    "rejected",
-   "server 0x2afaa79: 'call 0x29f7780' != 'call 0x29f7280'"
+   "server 0x2afaa79: 'call 0x29f7780' != 'call 0x29f7280'",
+   [
+    "census.call",
+    "facts"
+   ]
   ],
   [
    "extra caller of the builder",
    "rejected",
-   "reference census 0x29f7280: [('0x2afaa79', 'call'), ('0x2afad4c', 'call')]"
+   "reference census 0x29f7280: [('0x2afaa79', 'call'), ('0x2afad4c', 'call')]",
+   [
+    "census.call"
+   ]
   ],
   [
    "vtable poll slot retargeted",
    "rejected",
-   "vtable 0x64497e0[0]"
+   "vtable 0x64497e0[0]",
+   [
+    "relative_census",
+    "vtables.slots"
+   ]
   ],
   [
    "RELATIVE pointer to the builder",
    "rejected",
-   "RELATIVE slot 0x7ffffff0 names 0x29f7280"
+   "RELATIVE slot 0x7ffffff0 names 0x29f7280",
+   [
+    "relative_census"
+   ]
   ],
   [
    "teardown key reads +0x392",
    "rejected",
-   "connection_poll 0x2af9712: 'movzx eax, word ptr [rbx + 0x392]' != 'movzx eax, word ptr [rbx + 0x390]'"
+   "connection_poll 0x2af9712: 'movzx eax, word ptr [rbx + 0x392]' != 'movzx eax, word ptr [rbx + 0x390]'",
+   [
+    "facts"
+   ]
   ],
   [
    "frame check reads +0xd4",
    "rejected",
-   "connection_poll 0x2af8e0a: 'mov r12d, dword ptr [rbx + 0xd4]' != 'mov r12d, dword ptr [rbx + 0xd0]'"
+   "connection_poll 0x2af8e0a: 'mov r12d, dword ptr [rbx + 0xd4]' != 'mov r12d, dword ptr [rbx + 0xd0]'",
+   [
+    "facts"
+   ]
   ],
   [
    "select second arm polls the first state",
    "rejected",
-   "select 0x2cde248: 'mov rsi, r15' != 'mov rsi, r13'"
+   "select 0x2cde248: 'mov rsi, r15' != 'mov rsi, r13'",
+   [
+    "facts"
+   ]
   ],
   [
    "extra store over the future port word",
    "rejected",
-   "store census builder 0x29f7513: {44004662: [1282, 1], 44004669: [1283, 1], 44004677: [1284, 4], 44004690: [1288, 8], 44004702: [1296, 4], 44004709: [1280, 2], 4"
+   "store census builder 0x29f7513: {44004662: [1282, 1], 44004669: [1283, 1], 44004677: [1284, 4], 44004690: [1288, 8], 44004702: [1296, 4], 44004709: [1280, 2], 4",
+   [
+    "stores"
+   ]
   ],
   [
    "store over the port word after hop 3",
    "rejected",
-   "port word after hop 3: store at 0x2afa8a0"
+   "port word after hop 3: store at 0x2afa8a0",
+   [
+    "untouched"
+   ]
   ],
   [
-   "rbp clobbered before the tag store",
+   "rbp clobbered on the admitted path (xor ebp, ebp at 0x29f7504)",
    "rejected",
-   "builder: 0x29f74a3 writes rbp"
+   "builder: 0x29f7504 writes ['ebp'] on a path 0x29f734e -> ['0x29f738b', '0x29f743e', '0x29f7602']",
+   [
+    "registers"
+   ]
   ],
   [
-   "extra store to the acceptor listener spill",
+   "rbp clobbered on the unlock slow path that rejoins 0x29f7513",
    "rejected",
-   "member stores acceptor rbx+0xf8: ['0x2cc058b', '0x2cc0625', '0x2cc063f']"
+   "builder: 0x29f76c6 writes ['rbp'] on a path 0x29f734e -> ['0x29f738b', '0x29f743e', '0x29f7602']",
+   [
+    "registers"
+   ]
+  ],
+  [
+   "prologue branch 0x2afa16a into the IPv4 admission path (start does not dominate)",
+   "rejected",
+   "0x2afa37c does not dominate ['0x2afa760', '0x2afa8b0', '0x2afaa3b']",
+   [
+    "registers"
+   ]
+  ],
+  [
+   "rbp loaded over the peer address in the acceptor (0x2cc0c79)",
+   "rejected",
+   "acceptor: 0x2cc0c79 writes ['rbp']",
+   [
+    "registers.linear"
+   ]
+  ],
+  [
+   "call before the acceptor listener spill clobbers rdx (0x2cc0616)",
+   "rejected",
+   "acceptor: 0x2cc0616 writes ['dh', 'dl', 'dx', 'edx', 'rdx']",
+   [
+    "registers.linear"
+   ]
+  ],
+  [
+   "extra store to the acceptor listener slot +0xf8",
+   "rejected",
+   "member stores acceptor rbx+0xf8: ['0x2cc058b', '0x2cc063f', '0x2cc064d']",
+   [
+    "members"
+   ]
+  ],
+  [
+   "conditional exit inside the future block (jne at 0x29f757b)",
+   "rejected",
+   "branch in builder 0x29f7513",
+   [
+    "straight.branch"
+   ]
+  ],
+  [
+   "extra call inside the future block (0x29f756e)",
+   "rejected",
+   "calls in builder 0x29f7513",
+   [
+    "straight.calls"
+   ]
+  ],
+  [
+   "unlock slow path rejoins inside the future block",
+   "rejected",
+   "branch into builder 0x29f7513..0x29f7676 from ['0x29f76d1']",
+   [
+    "straight.into"
+   ]
+  ],
+  [
+   "select arm 0 result joins the arm 1 copy",
+   "rejected",
+   "branches to select 0x2cde36c from ['0x2cde259', '0x2cde276', '0x2cde2db']",
+   [
+    "branch_sources"
+   ]
+  ],
+  [
+   "tail jump to the builder from the select",
+   "rejected",
+   "reference census 0x29f7280: [('0x2afaa79', 'call'), ('0x2cde276', 'jmp')]",
+   [
+    "census.jmp"
+   ]
+  ],
+  [
+   "listener label first byte 'C'",
+   "rejected",
+   "string 0x606201",
+   [
+    "rip.bytes"
+   ]
+  ],
+  [
+   "poll vtable trailer 0x3e0 -> 0x3e8",
+   "rejected",
+   "vtable 0x64497e0[7] constant",
+   [
+    "vtables.trailer"
+   ]
+  ],
+  [
+   "memcpy GLOB_DAT slot names __libc_start_main",
+   "rejected",
+   "import slot 0x64df508",
+   [
+    "rip.import"
+   ]
+  ],
+  [
+   "poll vtable slot 1 retargeted",
+   "rejected",
+   "vtable 0x64497e0[1]",
+   [
+    "vtables.slots"
+   ]
+  ],
+  [
+   "stream constructor slot retargeted",
+   "rejected",
+   "relative slot 0x64e7540",
+   [
+    "rip.relative"
+   ]
+  ],
+  [
+   "spawn Location path literal 'N'",
+   "rejected",
+   "literal 0x432bae",
+   [
+    "rip.location"
+   ]
+  ],
+  [
+   "spawn Location line 606",
+   "rejected",
+   "builder spawn Location (28, 606, 5)",
+   [
+    "location"
+   ]
+  ],
+  [
+   "RIP reference to the poll vtable (0x2afad1e)",
+   "rejected",
+   "reference census 0x64497e0: [('0x2afad1e', 'rip'), ('0x2cd23b4', 'rip')]",
+   [
+    "census.rip"
+   ]
+  ],
+  [
+   "builder FDE end shortened to 0x29f7770",
+   "rejected",
+   "FDE extent builder",
+   [
+    "fde"
+   ]
+  ],
+  [
+   "rbp clobbered on the count>=2 rejection path (0x29f74a3, no later rbp use)",
+   "ACCEPTED",
+   "",
+   []
   ]
- ]
+ ],
+ "sole_controls": {
+  "fde": [
+   "builder FDE end shortened to 0x29f7770"
+  ],
+  "facts": [
+   "port word load from stream+0x92",
+   "future copy length 0x90",
+   "future state byte 1",
+   "registry read from input+0x120",
+   "flag constant 0",
+   "builder input registry from server+0x100",
+   "spawn copy length 0x3a0",
+   "select arm index 2",
+   "acceptor port from listener+0x24",
+   "constructor stores +0x92",
+   "teardown key reads +0x392",
+   "frame check reads +0xd4",
+   "select second arm polls the first state"
+  ],
+  "rip.import": [
+   "memcpy GLOB_DAT slot names __libc_start_main"
+  ],
+  "rip.relative": [
+   "stream constructor slot retargeted"
+  ],
+  "rip.bytes": [
+   "listener label first byte 'C'"
+  ],
+  "rip.location": [
+   "spawn Location path literal 'N'"
+  ],
+  "location": [
+   "spawn Location line 606"
+  ],
+  "table": [
+   "dispatch entry 1 aliases entry 0"
+  ],
+  "vtables.slots": [
+   "poll vtable slot 1 retargeted"
+  ],
+  "vtables.trailer": [
+   "poll vtable trailer 0x3e0 -> 0x3e8"
+  ],
+  "straight.branch": [
+   "conditional exit inside the future block (jne at 0x29f757b)"
+  ],
+  "straight.calls": [
+   "extra call inside the future block (0x29f756e)"
+  ],
+  "straight.into": [
+   "unlock slow path rejoins inside the future block"
+  ],
+  "branch_sources": [
+   "select arm 0 result joins the arm 1 copy"
+  ],
+  "stores": [
+   "extra store over the future port word"
+  ],
+  "untouched": [
+   "store over the port word after hop 3"
+  ],
+  "members": [
+   "extra store to the acceptor listener slot +0xf8"
+  ],
+  "registers": [
+   "rbp clobbered on the admitted path (xor ebp, ebp at 0x29f7504)",
+   "rbp clobbered on the unlock slow path that rejoins 0x29f7513",
+   "prologue branch 0x2afa16a into the IPv4 admission path (start does not dominate)"
+  ],
+  "registers.linear": [
+   "rbp loaded over the peer address in the acceptor (0x2cc0c79)",
+   "call before the acceptor listener spill clobbers rdx (0x2cc0616)"
+  ],
+  "census.call": [
+   "extra caller of the builder"
+  ],
+  "census.jmp": [
+   "tail jump to the builder from the select"
+  ],
+  "census.rip": [
+   "RIP reference to the poll vtable (0x2afad1e)"
+  ],
+  "relative_census": [
+   "RELATIVE pointer to the builder"
+  ]
+ }
 }

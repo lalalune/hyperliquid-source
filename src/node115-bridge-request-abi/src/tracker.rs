@@ -301,11 +301,12 @@ impl WithdrawalTracker {
         // 0x452704b selects the chain, but the source stays 'a'.
         let chain: u64 = if mode == 3 { 42161 } else { 421614 };
         let mut fields = [0; 160];
+        // Preserve the hash call order at 0x169e950, independent of word order.
+        fields[32..64].copy_from_slice(&keccak(b"Exchange"));
+        fields[64..96].copy_from_slice(&keccak(b"1"));
         fields[..32].copy_from_slice(&keccak(
             b"EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)",
         ));
-        fields[32..64].copy_from_slice(&keccak(b"Exchange"));
-        fields[64..96].copy_from_slice(&keccak(b"1"));
         fields[120..128].copy_from_slice(&chain.to_be_bytes());
         // Present zero verifying contract, absent salt.
         let domain = keccak(&fields);
@@ -382,6 +383,135 @@ impl WithdrawalTracker {
             recover,
             second,
             active,
+            output,
+        )
+    }
+}
+
+impl WithdrawalTracker {
+    /// Stable tag-five path from the amount guard through a paired update.
+    /// The roster supplies both the address lookup and the stake projection.
+    /// Scratch is a synthetic initialized image before request staging. Its
+    /// gaps have no defined native value. Recovery remains an external reply.
+    ///
+    /// # Panics
+    /// As in process_registered_withdrawal, modes must be 0..=3 and the
+    /// selected contract must exist after the guard.
+    #[allow(clippy::too_many_arguments)]
+    pub fn process_roster_withdrawal(
+        &mut self,
+        input: &[u8; 128],
+        expected: &[u8; 20],
+        mode: u8,
+        registry: &BTreeMap<u8, BTreeMap<u128, [u8; 20]>>,
+        mut keccak: impl FnMut(&[u8]) -> [u8; 32],
+        recover: impl FnOnce(&[u8; 72], &[u8; 32]) -> [u8; 21],
+        active: (&crate::WithdrawalRoster, u64),
+        mut scratch: [u8; 112],
+        output: &mut [u8; 112],
+    ) -> Option<SelectionUpdate> {
+        let encoded = match crate::encode_withdrawal_from_caller(input) {
+            Ok(bytes) => bytes,
+            Err(error) => {
+                output[..2].copy_from_slice(&error.tag.to_le_bytes());
+                output[8..16].copy_from_slice(&error.scalar0.to_le_bytes());
+                return None;
+            }
+        };
+        let request = keccak(&encoded);
+        let contract = Self::withdrawal_contract(mode, registry).unwrap();
+        let converted = Self::withdrawal_digest_from_request(request, &contract, mode, keccak);
+        let first = recover(
+            input[16..88].try_into().unwrap(),
+            converted[1..].try_into().unwrap(),
+        );
+        let (roster, epoch) = active;
+        let prepared = crate::prepare_withdrawal(
+            input,
+            expected,
+            &first,
+            || {
+                // RSP is reused for tag five, conversion, then signer lookup.
+                // Only these request fields survive the 33-byte conversion.
+                scratch[..33].copy_from_slice(&converted);
+                scratch[33..41].copy_from_slice(&input[120..128]);
+                scratch[48..64].copy_from_slice(&input[..16]);
+                roster.resolve_signer(epoch, expected, &mut scratch);
+                scratch
+            },
+            |keys| {
+                self.0
+                    .get(&keys.outer)
+                    .is_some_and(|g| g.pairs.contains_key(&keys.nested))
+            },
+            output,
+        )?;
+        // The stable pair hit excludes vacancy and the pending-vote limit.
+        let group = self.0.get_mut(&prepared.keys.outer)?;
+        let store = group.pairs.get_mut(&prepared.keys.nested)?;
+        let weights = roster
+            .0
+            .get(&epoch)?
+            .iter()
+            .map(|(key, (_, stakes))| (*key, stakes.weight()))
+            .collect();
+        prepared.apply_active_snapshot(&mut group.selection, store, Some(&weights), output)
+    }
+}
+
+impl WithdrawalTracker {
+    /// Bridge call at 0x44d73c1 through the recovery result and roster update.
+    /// Supply Keccak-256, compact secp256k1 recovery (uncompressed X || Y
+    /// without the prefix, None on parse or recovery failure), and the
+    /// opaque error constructor at 0x14cca30. The latter returns a handle,
+    /// distinct from the error kind. The registry and scratch preconditions
+    /// are those of process_roster_withdrawal.
+    #[allow(clippy::too_many_arguments)]
+    pub fn process_signed_withdrawal(
+        &mut self,
+        input: &[u8; 128],
+        expected: &[u8; 20],
+        mode: u8,
+        registry: &BTreeMap<u8, BTreeMap<u128, [u8; 20]>>,
+        keccak: impl Fn(&[u8]) -> [u8; 32],
+        curve: impl FnOnce(&[u8; 64], u8, &[u8; 32]) -> Option<[u8; 64]>,
+        error: impl FnOnce(u8) -> u64,
+        active: (&crate::WithdrawalRoster, u64),
+        scratch: [u8; 112],
+        output: &mut [u8; 112],
+    ) -> Option<SelectionUpdate> {
+        self.process_roster_withdrawal(
+            input,
+            expected,
+            mode,
+            registry,
+            &keccak,
+            |aux, digest| {
+                let id = match aux[64] {
+                    0 | 27 => Some(0),
+                    1 | 28 => Some(1),
+                    v @ 35.. => Some(1 ^ (v & 1)),
+                    _ => None,
+                };
+                let mut reply = [0; 21];
+                let kind = if let Some(id) = id {
+                    let mut compact: [u8; 64] = aux[..64].try_into().unwrap();
+                    compact[..32].reverse();
+                    compact[32..].reverse();
+                    if let Some(point) = curve(&compact, id, digest) {
+                        reply[1..].copy_from_slice(&keccak(&point)[12..]);
+                        return reply;
+                    }
+                    3
+                } else {
+                    6
+                };
+                reply[0] = 1;
+                reply[8..16].copy_from_slice(&error(kind).to_le_bytes());
+                reply
+            },
+            active,
+            scratch,
             output,
         )
     }

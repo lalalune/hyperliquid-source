@@ -88,7 +88,7 @@ mod nv;
 mod session;
 pub use batch::{ClientBatchError, verify_client_batch};
 pub use bootstrap::{BootstrapReply, NvReplay, ReplayOutcome, ReplaySpanExit};
-pub use candidates::{CandidateFailure, NvStreamCandidates};
+pub use candidates::{CandidateFailure, NvStreamCandidates, shuffle_pop_peer};
 pub use channel::{NvReadError, NvReceiver, NvSender};
 pub use nv::{ExecutionWait, NvExecution, NvStream, NvStreamError, NvStreamIo};
 pub use session::{NvInput, NvInputError, NvSession};

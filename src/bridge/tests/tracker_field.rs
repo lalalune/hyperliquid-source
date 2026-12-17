@@ -29,6 +29,7 @@ fn outlined_tracker_key_and_map_results_are_distinct() {
     for (field, name) in [
         (WithdrawalSignatures, "withdrawal_signatures"),
         (WithdrawalFinalizedVotes, "withdrawal_finalized_votes"),
+        (FinishedWithdrawalToTime, "finished_withdrawal_to_time"),
         (ValidatorSetSignatures, "validator_set_signatures"),
         (ValidatorSetFinalizedVotes, "validator_set_finalized_votes"),
     ] {

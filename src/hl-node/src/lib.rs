@@ -1,10 +1,15 @@
 #![forbid(unsafe_code)]
 //! Unified node #115 workspace library exports and CLI frontend.
 
+mod checkpoint_dir;
 pub mod cli;
 pub mod engine;
 pub mod gossip;
 pub mod http_server;
+mod ledgers;
+pub mod loopback_sync;
+#[cfg(unix)]
+pub mod offline;
 pub mod peer_loopback;
 pub mod wiring;
 
@@ -46,6 +51,24 @@ pub use node115_fee_window_scan;
 pub use node115_mixed_tuple_threshold;
 pub use node115_rmp_ring_slices;
 pub use node115_wrapped_u64_search;
+pub use node115_decimal96_normalize;
+pub use node115_exchange_freeze_prelude;
+pub use node115_execution_projection;
+pub use node115_four_word_prefix;
+pub use node115_gossip_reload;
+pub use node115_indirect_triplet_insert;
+pub use node115_ipv6_groups;
+pub use node115_limb_add_family;
+pub use node115_margin_row;
+pub use node115_packed_millis;
+pub use node115_quantity_change;
+pub use node115_quantity_preparation;
+pub use node115_raw_threshold;
+pub use node115_snapshot_selectors;
+pub use node115_spot_decimal;
+pub use node115_symbol_prefix;
+pub use node115_u64_key_hash;
+pub use node115_weighted_fastfold;
 pub use node115_bole_entry_prefix;
 pub use node115_book_order_unlink;
 pub use node115_checked_read32_projection;

@@ -10,6 +10,7 @@ unchecked_2	0x1	500	2	1	0x1a2	0	equal	0x1a2	0x1a2	0-1	-	drop10a;delegate:1:2:500
 unchecked_255	0x1	500	255	1	0x1a2	0	equal	0x1a2	0x1a2	0-1	-	drop10a;delegate:1:255:500:user:user:3:ok
 self_regtime_95	0x1	500	1	1	0x95	0	equal	0x1a2	0x95	0-111	regtime	drop10a;regtime
 self_exempt	0x1	500	1	1	0x1a2	1	equal	0x1a2	0x1a2	0-1	-	drop10a;regtime;exempt:3;lookup;delegate:0:777000:500:user:user:3:ok
+self_exempt_expired	0x1	500	1	1	0x1a2	1	less_major	0x1a2	0x1a2	0-1	-	drop10a;regtime;exempt:3;lookup;delegate:0:777000:500:user:user:3:ok
 self_less_major	0x1	500	1	1	0x1a2	0	less_major	0x1a2	0x1a2	0-1	-	drop10a;regtime;exempt:3;lookup;deadline:reg:0x417e187e00000000;delegate:0:0:500:user:user:3:ok
 self_negative_major	0x1	500	1	1	0x1a2	0	negative_major	0x1a2	0x1a2	0-1	-	drop10a;regtime;exempt:3;lookup;deadline:reg:0x417e187e00000000;delegate:0:0:500:user:user:3:ok
 self_less_seconds	0x1	500	1	1	0x1a2	0	less_seconds	0x1a2	0x1a2	0-1	-	drop10a;regtime;exempt:3;lookup;deadline:reg:0x417e187e00000000;delegate:0:0:500:user:user:3:ok

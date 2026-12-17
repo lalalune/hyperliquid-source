@@ -18,6 +18,15 @@
   "vectors_sha256": "b379c4bfbb050e1c7898779d0d08aa8f0be51c719be23f0cfba7fd651606e413"
  },
  "event": {
+  "calls": {
+   "-": 654,
+   "convert": 333,
+   "drop": 165,
+   "grow": 108,
+   "next": 1061,
+   "push": 333,
+   "remove": 333
+  },
   "cases": 2048,
   "coverage": {
    "changed_destinations": 346,
@@ -37,6 +46,23 @@
    "0x6432f40": 257,
    "0x64374f8": 232
   },
+  "interpreted": {
+   "bytes": [
+    1559,
+    1662
+   ],
+   "display_error_cases": 72,
+   "instructions": [
+    322,
+    348
+   ],
+   "uninterpreted": [
+    [
+     "0x2d307c7",
+     "0x2d3082e"
+    ]
+   ]
+  },
   "mutant_effects": {
    "bt32": 87,
    "ignore_key": 118,
@@ -48,8 +74,11 @@
   "patch_effects": {
    "cmovs -> cmovns": 130,
    "destination saturation cmovae -> cmovb": 232,
+   "error drop test jne -> je": 168,
+   "grow test jne -> je": 333,
    "ja -> jae (amount == fixed)": 197,
    "mask bit 0 cleared": 3,
+   "record tag 4 -> 5": 333,
    "ring cmovae -> cmovb": 313,
    "row key jne -> je": 130
   },
@@ -63,18 +92,20 @@
    "tree/convert": 172,
    "tree/missing": 300
   },
-  "vectors_sha256": "b24ebde9579ba832f36c77cfff4315adef22770d27093d2dd4568a5eb34854d1"
+  "vectors_sha256": "23a3cc7513b3229f5aa6c91d0fa6c81a8627daefc86d402a5a34b1edb623135d"
  },
  "seed": 3908,
  "static": {
-  "anchors": 39,
+  "anchors": 57,
   "calls": {
    "0x2d301ee": "0x2dba200",
    "0x2d301f6": "0x2423d30",
    "0x2d3027f": "0x24cd630",
    "0x2d3042c": "0x2d30eb0",
    "0x2d30443": "0x25f77a0",
-   "0x2d30479": "0x2a81550"
+   "0x2d30479": "0x2a81550",
+   "0x2d305ab": "0x2d2d020",
+   "0x2d30629": "0x2df6730"
   },
   "diagnostic_locations": {
    "0x642d228": [
@@ -119,6 +150,11 @@
     1304,
     "08964ac5d24502675f295c39fa98d821957d2e32abbb2b42928e218105f242c7"
    ],
+   "0x2d2d020": [
+    "0x2d2d959",
+    2361,
+    "f8dcdb096f083d52ce2056522652ab6fdac46b37efc7998571aae8c88c65845e"
+   ],
    "0x2d301b0": [
     "0x2d3082e",
     1662,
@@ -138,15 +174,104 @@
     "0x2dba5d8",
     984,
     "0d6aff95415528a8fc8622548465b77f8fc53099355791afbb864e330256de7e"
+   ],
+   "0x2df6730": [
+    "0x2df6918",
+    488,
+    "f5caac39275569e90ee083ed66d2d9a000d536d57389cd2e0c89072c73627bae"
    ]
+  },
+  "lsda": {
+   "address": "0x27af30",
+   "call_sites": [
+    [
+     "0x2d301b0",
+     "0x2d3033c",
+     null,
+     0
+    ],
+    [
+     "0x2d3033c",
+     "0x2d3034d",
+     "0x2d30804",
+     0
+    ],
+    [
+     "0x2d3034d",
+     "0x2d30471",
+     null,
+     0
+    ],
+    [
+     "0x2d30471",
+     "0x2d3047e",
+     "0x2d307e1",
+     0
+    ],
+    [
+     "0x2d30568",
+     "0x2d30571",
+     "0x2d307c9",
+     0
+    ],
+    [
+     "0x2d30571",
+     "0x2d307a2",
+     null,
+     0
+    ],
+    [
+     "0x2d307a2",
+     "0x2d307c7",
+     "0x2d30804",
+     0
+    ],
+    [
+     "0x2d307cc",
+     "0x2d307d9",
+     "0x2d307db",
+     1
+    ],
+    [
+     "0x2d307d9",
+     "0x2d3082e",
+     null,
+     0
+    ]
+   ],
+   "landing_pads": [
+    "0x2d307c9",
+    "0x2d307db",
+    "0x2d307e1",
+    "0x2d30804"
+   ]
+  },
+  "panic": {
+   "error_vtable_fmt": "0x2cef920",
+   "location": [
+    "library/alloc/src/string.rs",
+    2916,
+    14
+   ],
+   "message": "a Display implementation returned an error unexpectedly"
   },
   "rbx_preserved_range": [
    "0x2d36a51",
    "0x2d36b2d"
   ],
+  "slot_calls": {
+   "0x2d30347": "0x64e80f0",
+   "0x2d3056b": "0x64e4f88",
+   "0x2d3058a": "0x64df508",
+   "0x2d30767": "0x64e4ea8",
+   "0x2d30789": "0x64e4ea8",
+   "0x2d307c1": "0x64df6a0"
+  },
   "slots": {
+   "0x64df508": "R_X86_64_GLOB_DAT memcpy",
    "0x64df6a0": "0x1680c30",
    "0x64e4ea8": "0x4524e40",
+   "0x64e4f88": "0x5962310",
    "0x64e80f0": "0x41c9b70"
   }
  },

@@ -1,0 +1,29 @@
+# Offline verification log for RE-015-i3909-static-config-factor-and-predicates
+rustc: rustc 1.95.0 (59807616e 2026-04-14)
+python3: Python 3.14.10
+--- rebuild.py (live rustc +1.95.0 rebuild verify) ---
+{
+  "new_windows": 2,
+  "total_bytes": 175,
+  "raw_equal_windows": 2,
+  "placed_relocations": 9,
+  "residual_relocations": 0,
+  "negative_controls": {
+    "reversibility_windows_verified": 2,
+    "plus8_shift_controls_failed": 9,
+    "one_bit_corruption_controls_failed": 2
+  }
+}
+--- rebuild.py --check ---
+{
+  "new_windows": 2,
+  "total_bytes": 175,
+  "raw_equal_windows": 2,
+  "placed_relocations": 9,
+  "residual_relocations": 0,
+  "negative_controls": {
+    "reversibility_windows_verified": 2,
+    "plus8_shift_controls_failed": 9,
+    "one_bit_corruption_controls_failed": 2
+  }
+}
