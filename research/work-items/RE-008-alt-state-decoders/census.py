@@ -256,7 +256,7 @@ def attribution(symbol, plan, text):
     for item in plan['records']:             # visitor methods written by hand: named by their `expecting` text
         if item.get('visitor') and re.match(r'<+' + plan['crate'] + r'::([a-z_]+::)*' + item['type'] + r' as ', symbol):
             return (item['component'], None) if any(n.encode() in x for n in item['names'] for x in text) else (None, None)
-    if re.match(r'(rmp_serde|serde_core|serde|rmp)::', head) or ' as serde_core::de::Visitor>::visit_' in symbol \
+    if re.match(r'(rmp_serde|serde_core|serde|rmp|indexmap|hashbrown|rustc_hash)::', head) or ' as serde_core::de::Deserialize>::deserialize::TupleVisitor<' in symbol or ' as serde_core::de::Visitor>::visit_' in symbol \
             and re.search(r'deserialize::__(Field)?Visitor as serde_core::de::Visitor>::visit_(?!seq|map)', symbol):
         return 'foundation', 'vendored-crates'
     if re.search(r'^<+' + plan['crate'] + r'::([a-z_]+::)*L1Map<', symbol) \

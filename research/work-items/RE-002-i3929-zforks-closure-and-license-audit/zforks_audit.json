@@ -31,10 +31,10 @@
       "revm-precompile"
     ],
     "location_fdes_total": 382,
-    "location_fdes_matched": 180,
+    "location_fdes_matched": 184,
     "location_fdes_raw_equal": 53,
     "location_fdes_bytes_total": 611166,
-    "location_fdes_bytes_matched": 110910,
+    "location_fdes_bytes_matched": 112392,
     "rr02_status": "open",
     "rr05_fork_license_compliance": "permissive_8_of_8"
   },
@@ -425,13 +425,13 @@
       "location_struct_count": 4,
       "unique_file_line_col_count": 4,
       "location_fdes_total": 3,
-      "location_fdes_matched": 0,
+      "location_fdes_matched": 1,
       "location_fdes_raw_equal": 0,
       "location_fdes_bytes_total": 9598,
-      "location_fdes_bytes_matched": 0,
+      "location_fdes_bytes_matched": 737,
       "line_shift_summary": "src/utils.rs:19:13 (0 shift); src/fee_history.rs:34,68,70 (~270 lines stripped above calculate_reward_percentiles_for_block)",
       "recovered_patch_summary": "Strips async `FeeHistoryCache` (~270 lines) from `fee_history.rs`, retaining synchronous `calculate_reward_percentiles_for_block` (+5 lines delta).",
-      "unmatched_location_fdes_count": 3,
+      "unmatched_location_fdes_count": 2,
       "unmatched_location_fdes_sample": [
         {
           "fde_start": "0x171f7e0",
@@ -439,14 +439,6 @@
           "size": 848,
           "locations": [
             "src/utils.rs:19:13"
-          ]
-        },
-        {
-          "fde_start": "0x2355610",
-          "fde_end": "0x23558f1",
-          "size": 737,
-          "locations": [
-            "src/fee_history.rs:34:28"
           ]
         },
         {
@@ -475,23 +467,14 @@
       "location_struct_count": 1,
       "unique_file_line_col_count": 1,
       "location_fdes_total": 1,
-      "location_fdes_matched": 0,
+      "location_fdes_matched": 1,
       "location_fdes_raw_equal": 0,
       "location_fdes_bytes_total": 301,
-      "location_fdes_bytes_matched": 0,
+      "location_fdes_bytes_matched": 301,
       "line_shift_summary": "src/result.rs:143:18 (-7 lines vs upstream 150:18)",
       "recovered_patch_summary": "Preserves `\"serializing String can't fail\"` expect in `result.rs` with 7 lines trimmed above it.",
-      "unmatched_location_fdes_count": 1,
-      "unmatched_location_fdes_sample": [
-        {
-          "fde_start": "0x5bda990",
-          "fde_end": "0x5bdaabd",
-          "size": 301,
-          "locations": [
-            "src/result.rs:143:18"
-          ]
-        }
-      ]
+      "unmatched_location_fdes_count": 0,
+      "unmatched_location_fdes_sample": []
     },
     {
       "fork": "revm-precompile",
@@ -519,30 +502,14 @@
       "location_struct_count": 34,
       "unique_file_line_col_count": 34,
       "location_fdes_total": 23,
-      "location_fdes_matched": 19,
+      "location_fdes_matched": 21,
       "location_fdes_raw_equal": 18,
       "location_fdes_bytes_total": 24911,
-      "location_fdes_bytes_matched": 20055,
+      "location_fdes_bytes_matched": 20499,
       "line_shift_summary": "34/34 (100%) exact line:col match across all 12 files",
       "recovered_patch_summary": "Zero line shifts observed across all 12 panic-bearing precompile files; paired with HyperEVM read-precompile integration.",
-      "unmatched_location_fdes_count": 4,
+      "unmatched_location_fdes_count": 2,
       "unmatched_location_fdes_sample": [
-        {
-          "fde_start": "0x5bee150",
-          "fde_end": "0x5bee22e",
-          "size": 222,
-          "locations": [
-            "src/kzg_point_evaluation/blst.rs:80:17"
-          ]
-        },
-        {
-          "fde_start": "0x5bee3b0",
-          "fde_end": "0x5bee48e",
-          "size": 222,
-          "locations": [
-            "src/kzg_point_evaluation/blst.rs:80:17"
-          ]
-        },
         {
           "fde_start": "0x5c1b980",
           "fde_end": "0x5c1c1f9",

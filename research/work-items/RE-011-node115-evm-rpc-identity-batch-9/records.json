@@ -1,0 +1,386 @@
+{
+  "schema_version": 1,
+  "packet": "RE-011-node115-evm-rpc-identity-batch-9",
+  "component": "evm-rpc",
+  "issue": 3922,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0 (opt-level=3, lto=thin, overflow-checks=yes, codegen-units=16, tikv-jemallocator 0.6.0, bytes 1.11.1)",
+  "bodies_sha256": "9c156825a84d368cc0802d0fff5b29181f0e1dcb14e7788cf3f8ccd483e13a49",
+  "totals": {
+    "windows": 2,
+    "bytes": 1682,
+    "raw_equal_bytes": 1516,
+    "relocations": 42,
+    "non_relocation_diffs": 0
+  },
+  "records": [
+    {
+      "id": "node115-fp-i3922-forwarder-register-17512c0",
+      "label": "evm-rpc write-forwarder eth_sendRawTransaction module registration (0x17512c0)",
+      "start": 24449728,
+      "end": 24449918,
+      "length": 190,
+      "source_offset": 0,
+      "target_body_sha256": "fded4c56a7ab974c3bfd44e87aa48b8209d6e701240c9f6626fbb56f49b9bcdf",
+      "source_body_sha256": "2b37c688be37a47183b5cce98c615357b3fb9737d0144a2f90b27e4684741685",
+      "raw_equal_bytes": 154,
+      "relocation_count": 9,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 24,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN3sup11builder_new17hHASH_E",
+          "target_dest": "0x64e1428"
+        },
+        {
+          "offset": 47,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN8fwd_main14rpc_module_new17hHASH_E",
+          "target_dest": "0x16b4720"
+        },
+        {
+          "offset": 54,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".Lanon.HASH",
+          "target_dest": "0x4806e7"
+        },
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN8fwd_main12rpc_register17hHASH_E",
+          "target_dest": "0x16b3c40"
+        },
+        {
+          "offset": 99,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "target_dest": "0x64df4a0"
+        },
+        {
+          "offset": 142,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hHASH_E",
+          "target_dest": "0x64e21a0"
+        },
+        {
+          "offset": 172,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr62drop_in_place$LT$fwd_main..RpcModule$LT$sup..Forwarder$GT$$GT$17hHASH_E",
+          "target_dest": "0x174d4d0"
+        },
+        {
+          "offset": 180,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "target_dest": "0x63f0a50"
+        },
+        {
+          "offset": 186,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "target_dest": "0x64df4c0"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-i3922-store-block-system-txs-2a0b970",
+      "label": "evm-rpc evm_store.rs:342 block system-transactions future (0x2a0b970)",
+      "start": 44087664,
+      "end": 44089156,
+      "length": 1492,
+      "source_offset": 190,
+      "target_body_sha256": "4eb78fd77b71516db71914100588cce2052dccca998dca186bfa49adb50d028d",
+      "source_body_sha256": "1f672bb6fac08d8197b6ecf390870a82900f0a32cbb209ce10cd2bda63cfb260",
+      "raw_equal_bytes": 1362,
+      "relocation_count": 33,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 45,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "_ZN8sys_main7block_x28_$u7b$$u7b$closure$u7d$$u7d$17hHASH_E",
+          "target_dest": "0x601294"
+        },
+        {
+          "offset": 122,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcpy",
+          "target_dest": "0x64df508"
+        },
+        {
+          "offset": 195,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN8sys_main12get_block_at28_$u7b$$u7b$closure$u7d$$u7d$17hHASH_E",
+          "target_dest": "0x2a0bf50"
+        },
+        {
+          "offset": 350,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcpy",
+          "target_dest": "0x64df508"
+        },
+        {
+          "offset": 368,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr71drop_in_place$LT$sys_main..fetch_block..$u7b$$u7b$closure$u7d$$u7d$$GT$17hHASH_E",
+          "target_dest": "0x29e6c90"
+        },
+        {
+          "offset": 477,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN5mylib8conv_err17hHASH_E",
+          "target_dest": "0x64e2230"
+        },
+        {
+          "offset": 617,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcpy",
+          "target_dest": "0x64df508"
+        },
+        {
+          "offset": 670,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcpy",
+          "target_dest": "0x64df508"
+        },
+        {
+          "offset": 718,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr57drop_in_place$LT$alloc..vec..Vec$LT$sys_main..Log$GT$$GT$17hHASH_E.llvm.HASH",
+          "target_dest": "0x2310540"
+        },
+        {
+          "offset": 755,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "target_dest": "0x64df4a0"
+        },
+        {
+          "offset": 960,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN99_$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hHASH_E",
+          "target_dest": "0x24812e0"
+        },
+        {
+          "offset": 1000,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr44drop_in_place$LT$$u5b$sys_main..T38$u5d$$GT$17hHASH_E.llvm.HASH",
+          "target_dest": "0x24af750"
+        },
+        {
+          "offset": 1011,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr44drop_in_place$LT$$u5b$sys_main..T38$u5d$$GT$17hHASH_E.llvm.HASH",
+          "target_dest": "0x24af750"
+        },
+        {
+          "offset": 1031,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "target_dest": "0x64df4a0"
+        },
+        {
+          "offset": 1061,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcpy",
+          "target_dest": "0x64df508"
+        },
+        {
+          "offset": 1113,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN8sys_main8sys_conv8conv_sys17hHASH_E",
+          "target_dest": "0x232dff0"
+        },
+        {
+          "offset": 1235,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".Lanon.HASH",
+          "target_dest": "0x6444fb0"
+        },
+        {
+          "offset": 1241,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const34panic_const_async_fn_resumed_panic",
+          "target_dest": "0x64e1360"
+        },
+        {
+          "offset": 1248,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".Lanon.HASH",
+          "target_dest": "0x6444fb0"
+        },
+        {
+          "offset": 1254,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const28panic_const_async_fn_resumed",
+          "target_dest": "0x64e1368"
+        },
+        {
+          "offset": 1275,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr44drop_in_place$LT$$u5b$sys_main..T38$u5d$$GT$17hHASH_E.llvm.HASH",
+          "target_dest": "0x24af750"
+        },
+        {
+          "offset": 1299,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "target_dest": "0x64df4a0"
+        },
+        {
+          "offset": 1310,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "target_dest": "0x64df4c0"
+        },
+        {
+          "offset": 1338,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "target_dest": "0x63f0a50"
+        },
+        {
+          "offset": 1360,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr71drop_in_place$LT$sys_main..fetch_block..$u7b$$u7b$closure$u7d$$u7d$$GT$17hHASH_E",
+          "target_dest": "0x29e6c90"
+        },
+        {
+          "offset": 1389,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr57drop_in_place$LT$alloc..vec..Vec$LT$sys_main..Log$GT$$GT$17hHASH_E.llvm.HASH",
+          "target_dest": "0x2310540"
+        },
+        {
+          "offset": 1426,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "target_dest": "0x64df4a0"
+        },
+        {
+          "offset": 1439,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr35drop_in_place$LT$sys_main..Tail$GT$17hHASH_E",
+          "target_dest": "0x29e8d50"
+        },
+        {
+          "offset": 1447,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr58drop_in_place$LT$alloc..vec..Vec$LT$sys_main..T120$GT$$GT$17hHASH_E",
+          "target_dest": "0x29f2dc0"
+        },
+        {
+          "offset": 1460,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr34drop_in_place$LT$mylib..ABlock$GT$17hHASH_E",
+          "target_dest": "0x29ed650"
+        },
+        {
+          "offset": 1476,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "target_dest": "0x63f0a50"
+        },
+        {
+          "offset": 1482,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "target_dest": "0x64df4c0"
+        },
+        {
+          "offset": 1488,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "target_dest": "0x64df4c0"
+        }
+      ]
+    }
+  ]
+}

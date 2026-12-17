@@ -8,6 +8,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PKT = ROOT / "research/work-items/RE-001-node115-vaults-behavior-subaccount"
 
+# Unreachable DWARF EH landing pads (only entered via _Unwind_Resume during a panic)
+EXPECTED_NOT_EXECUTED = {
+    "is_sub_account": [],
+    "master_lookup": [],
+    "new_sub_account_user": [
+        "0x366af37", "0x366af3a", "0x366af3f", "0x366af42",
+        "0x366af44", "0x366af47", "0x366af49", "0x366af4f", "0x366af52",
+    ],
+}
+
 
 class VaultsBehaviorSubAccount115Test(unittest.TestCase):
     def test_manifest_sha256(self) -> None:
@@ -34,13 +44,14 @@ class VaultsBehaviorSubAccount115Test(unittest.TestCase):
         )
         self.assertIn("is_sub_account: 200 rows, 13 controls", proc.stdout)
         self.assertIn("master_lookup: 216 rows, 16 controls", proc.stdout)
+        self.assertIn("new_sub_account_user: 51 rows, 14 controls", proc.stdout)
         result = json.loads((PKT / "verification.json").read_text())
         self.assertEqual(
             result["target_sha256"],
             "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
         )
         for name, info in result["sections"].items():
-            self.assertEqual(info["not_executed"], [], name)
+            self.assertEqual(info["not_executed"], EXPECTED_NOT_EXECUTED[name], name)
             self.assertGreaterEqual(len(info["controls"]), 7, name)
             for control in info["controls"]:
                 self.assertTrue(control["rows_changed"] or control["stopped"], (name, control))
