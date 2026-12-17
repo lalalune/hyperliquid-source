@@ -411,3 +411,24 @@ fn pricing_accepts_partial_arrays_at_the_capture_boundary() {
         }
     }
 }
+
+#[test]
+fn reverse_probe_checks_candidates_before_empty_and_stops_on_corruption() {
+    let mut image = fixture();
+    put(&mut image, 0x70, BASE + 0x2c0);
+    put(&mut image, 0x78, 15);
+    // Zero seeds, token one hashes to bucket nine with tag 15.
+    image[0x2c0..0x2e0].fill(255);
+    let invalid = Some(ReadPrecompileOutput::Error("Invalid spot".into()));
+    assert_eq!(run(&image, &[], 100_000_030), invalid);
+    image[0x2d2] = 15; // wrapped lane for bucket two
+    put(&mut image, 0x2a8, 2);
+    assert_eq!(run(&image, &[], 100_000_030), None);
+    put(&mut image, 0x2a8, 1); // same tag, wrong token
+    assert_eq!(run(&image, &[], 100_000_030), invalid);
+    image[0x2c0..0x2e0].fill(128); // no empty and no matches
+    assert_eq!(run(&image, &[], 100_000_030), None);
+    put(&mut image, 0x78, 14);
+    image[0x2c0..0x2e0].fill(255);
+    assert_eq!(run(&image, &[], 100_000_030), None);
+}

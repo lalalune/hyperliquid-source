@@ -221,8 +221,8 @@ impl SpotReadState<'_> {
             return None;
         };
         let stored = *self.spot_tokens.get(spot)?;
-        (spot_identity(spot, stored, self.token_pairs, self.pairs) == u64::from(encoded))
-            .then_some(spot)
+        let pair = self.token_pairs.get(&stored).copied();
+        (spot_identity(spot, stored, pair, self.pairs) == u64::from(encoded)).then_some(spot)
     }
 }
 
@@ -230,10 +230,10 @@ impl SpotReadState<'_> {
 fn spot_identity(
     spot: usize,
     stored: u64,
-    token_pairs: &std::collections::BTreeMap<u64, u64>,
+    pair: Option<u64>,
     pairs: &std::collections::BTreeMap<u64, [u64; 2]>,
 ) -> u64 {
-    let reverse = token_pairs.get(&stored).and_then(|&pair| {
+    let reverse = pair.and_then(|pair| {
         let side = pairs.get(&pair)?.iter().position(|&t| t == stored)?;
         Some(
             100_000_000u64
@@ -414,7 +414,6 @@ impl SpotReadState<'_> {
         SpotPricing {
             rows: self,
             pairs: self.pairs,
-            token_pairs: self.token_pairs,
         }
     }
 }
@@ -422,11 +421,16 @@ impl SpotReadState<'_> {
 // A missing row is an adapter failure. A readable non-singleton is a
 // native pricing failure and permits fallback to the local book.
 trait PriceRows {
+    fn reverse(&self, token: u64) -> Option<Option<u64>>;
     fn token_at(&self, spot: usize) -> Option<u64>;
     fn singleton(&self, token: u64) -> Option<Option<usize>>;
 }
 
 impl PriceRows for SpotReadState<'_> {
+    fn reverse(&self, token: u64) -> Option<Option<u64>> {
+        Some(self.token_pairs.get(&token).copied())
+    }
+
     fn token_at(&self, spot: usize) -> Option<u64> {
         self.spot_tokens.get(spot).copied()
     }
@@ -442,16 +446,15 @@ impl PriceRows for SpotReadState<'_> {
 struct SpotPricing<'a> {
     rows: &'a dyn PriceRows,
     pairs: &'a std::collections::BTreeMap<u64, [u64; 2]>,
-    token_pairs: &'a std::collections::BTreeMap<u64, u64>,
 }
 
 impl SpotPricing<'_> {
     fn complement_price(&self, spot: usize, price: u64) -> Option<Result<(usize, u64), u8>> {
         let token = self.rows.token_at(spot)?;
-        let Some(pair) = self.token_pairs.get(&token) else {
+        let Some(pair) = self.rows.reverse(token)? else {
             return Some(Err(3));
         };
-        let Some(&[a, b]) = self.pairs.get(pair) else {
+        let Some(&[a, b]) = self.pairs.get(&pair) else {
             return Some(Err(4));
         };
         // The first member wins whenever it differs, even for a stale reverse map.
@@ -522,7 +525,7 @@ impl SpotPricing<'_> {
         use PriceFailure::{Local, Unavailable};
         let pair = self
             .pairs
-            .get(self.token_pairs.get(token).ok_or(Local)?)
+            .get(&self.rows.reverse(*token).ok_or(Unavailable)?.ok_or(Local)?)
             .ok_or(Local)?;
         // Both calls at 0x3c4ab2c and 0x3c4ab46 precede the result check.
         let [first, second] = pair.map(|id| {
@@ -591,6 +594,13 @@ pub struct SpotSnapshot<'a> {
 }
 
 impl PriceRows for SpotSnapshot<'_> {
+    fn reverse(&self, token: u64) -> Option<Option<u64>> {
+        let Some(row) = self.indexed_row(0x60, token, 24, 8)? else {
+            return Some(None);
+        };
+        Some(Some(self.word(row, 16)?))
+    }
+
     fn token_at(&self, spot: usize) -> Option<u64> {
         if spot as u64 >= self.word(self.state, 0x20)? {
             return None;
@@ -679,7 +689,112 @@ impl SpotReadState<'_> {
     }
 }
 
+// 0x47172c0 writes one little-endian word, then finalizes SipHash-1-3.
+fn spot_hash(k0: u64, k1: u64, key: u64) -> u64 {
+    fn round([a, b, c, d]: &mut [u64; 4]) {
+        *a = a.wrapping_add(*b);
+        *c = c.wrapping_add(*d);
+        *b = b.rotate_left(13) ^ *a;
+        *d = d.rotate_left(16) ^ *c;
+        *a = a.rotate_left(32).wrapping_add(*d);
+        *c = c.wrapping_add(*b);
+        *b = b.rotate_left(17) ^ *c;
+        *d = d.rotate_left(21) ^ *a;
+        *c = c.rotate_left(32);
+    }
+    let mut v = [
+        k0 ^ 0x736f6d6570736575,
+        k1 ^ 0x646f72616e646f6d,
+        k0 ^ 0x6c7967656e657261,
+        k1 ^ 0x7465646279746573,
+    ];
+    for block in [key, 8 << 56] {
+        v[3] ^= block;
+        round(&mut v);
+        v[0] ^= block;
+    }
+    v[2] ^= 255;
+    for _ in 0..3 {
+        round(&mut v);
+    }
+    v[0] ^ v[1] ^ v[2] ^ v[3]
+}
+
 impl SpotSnapshot<'_> {
+    // The caller handles zero and one row without reading control bytes.
+    // Outer None means unavailable or malformed, inner None a native miss.
+    fn indexed_row(
+        &self,
+        field: usize,
+        key: u64,
+        stride: u64,
+        key_offset: usize,
+    ) -> Option<Option<u64>> {
+        let count = self.word(self.state, field + 8)?;
+        if count == 0 {
+            return Some(None);
+        }
+        let rows = self.word(self.state, field)?;
+        let matches = |index: u64| {
+            if index >= count || rows == 0 {
+                return None;
+            }
+            let row = rows.checked_add(index.checked_mul(stride)?)?;
+            Some((self.word(row, key_offset)? == key).then_some(row))
+        };
+        if count == 1 {
+            return matches(0);
+        }
+        let ctrl = self.word(self.state, field + 16)?;
+        let mask = self.word(self.state, field + 24)?;
+        if ctrl == 0 && mask == 0 {
+            // Legacy dense-only projections omit both index fields.
+            let mut found = None;
+            let mut keys = std::collections::BTreeSet::new();
+            for i in self.records(field, stride as usize)? {
+                let row = rows.checked_add(i as u64 * stride)?;
+                let id = self.word(row, key_offset)?;
+                if !keys.insert(id) {
+                    return None;
+                }
+                if id == key {
+                    found = Some(row);
+                }
+            }
+            return Some(found);
+        }
+        let capacity = mask.checked_add(1)?;
+        if ctrl == 0 || capacity < 4 || !capacity.is_power_of_two() {
+            return None;
+        }
+        let hash = spot_hash(
+            self.word(self.state, field + 48)?,
+            self.word(self.state, field + 56)?,
+            key,
+        );
+        let tag = (hash >> 57) as u8;
+        let mut start = hash & mask;
+        // Triangular offsets visit each group once in a power-of-two table.
+        // A corrupt image without an empty lane must not spin indefinitely.
+        for step in 1..=capacity.div_ceil(16) {
+            let group = self.read::<16>(ctrl, start as usize)?;
+            for (lane, byte) in group.into_iter().enumerate() {
+                if byte == tag {
+                    let bucket = start.checked_add(lane as u64)? & mask;
+                    let slot = ctrl.checked_sub((bucket + 1).checked_mul(8)?)?;
+                    if let Some(row) = matches(self.word(slot, 0)?)? {
+                        return Some(Some(row));
+                    }
+                }
+            }
+            if group.contains(&255) {
+                return Some(None);
+            }
+            start = start.checked_add(step.checked_mul(16)?)? & mask;
+        }
+        None
+    }
+
     fn records(&self, field: usize, stride: usize) -> Option<std::ops::Range<usize>> {
         let count = usize::try_from(self.word(self.state, field + 8)?).ok()?;
         let bytes = count.checked_mul(stride)?;
@@ -690,7 +805,7 @@ impl SpotSnapshot<'_> {
     }
 
     /// Execute 0x0808 with decoded books. Direct exclusion hits need no maps.
-    /// Dense entries must agree with the native hash indices. Only singleton
+    /// Reverse indices are probed when present. Pair rows are dense. Only singleton
     /// token memberships are observable here. Missing selected rows or books
     /// yield None, while readable non-singletons allow local pricing.
     pub fn execute(
@@ -754,24 +869,6 @@ impl SpotSnapshot<'_> {
         })
     }
 
-    fn reverse_map(&self, key: u64) -> Option<std::collections::BTreeMap<u64, u64>> {
-        let reverse = self.word(self.state, 0x60)?;
-        let mut token_pairs = std::collections::BTreeMap::new();
-        let reverse_rows = self.records(0x60, 24)?;
-        for i in reverse_rows.clone() {
-            let token = self.word(reverse, i * 24 + 8)?;
-            // The singleton comparison at 0x3c1162b precedes the value load.
-            if reverse_rows.len() == 1 && key != token {
-                continue;
-            }
-            let pair = self.word(reverse, i * 24 + 16)?;
-            if token_pairs.insert(token, pair).is_some() {
-                return None;
-            }
-        }
-        Some(token_pairs)
-    }
-
     fn pair_map(&self, key: u64) -> Option<std::collections::BTreeMap<u64, [u64; 2]>> {
         let entries = self.word(self.state, 0xf0)?;
         let mut pairs = std::collections::BTreeMap::new();
@@ -816,17 +913,16 @@ impl SpotSnapshot<'_> {
             None
         };
         // Direct pricing starts with a token, encoded resolution with a pair.
-        // Multi-entry lookups assume the dense keys agree with the native index.
-        let (spot, token, pairs, token_pairs) = if let Some(token) = direct_token {
-            let token_pairs = self.reverse_map(token)?;
-            let Some(&pair) = token_pairs.get(&token) else {
+        // An absent reverse key permits fallback. Missing probe bytes do not.
+        let (spot, token, pairs) = if let Some(token) = direct_token {
+            let Some(pair) = self.reverse(token)? else {
                 return Some(spot_output(len, gas_limit, price(asset as usize, None)?));
             };
             let pairs = self.pair_map(pair)?;
             if !pairs.contains_key(&pair) {
                 return Some(spot_output(len, gas_limit, price(asset as usize, None)?));
             }
-            (asset as usize, token, pairs, token_pairs)
+            (asset as usize, token, pairs)
         } else {
             let key = u64::from(asset - 100_000_000) / 10;
             let pairs = self.pair_map(key)?;
@@ -841,14 +937,13 @@ impl SpotSnapshot<'_> {
                 return Some(ReadPrecompileOutput::Error("Invalid spot".into()));
             };
             let stored = self.token_at(spot)?;
-            let token_pairs = self.reverse_map(stored)?;
-            if spot_identity(spot, stored, &token_pairs, &pairs) != u64::from(asset) {
+            if spot_identity(spot, stored, self.reverse(stored)?, &pairs) != u64::from(asset) {
                 return Some(ReadPrecompileOutput::Error("Invalid spot".into()));
             }
             if self.pricing_route(spot)?.1 {
                 return Some(spot_output(len, gas_limit, price(spot, None)?));
             }
-            (spot, stored, pairs, token_pairs)
+            (spot, stored, pairs)
         };
 
         // Reject an impossible native slice size without requiring the
@@ -857,7 +952,6 @@ impl SpotSnapshot<'_> {
         let state = SpotPricing {
             rows: self,
             pairs: &pairs,
-            token_pairs: &token_pairs,
         };
         Some(spot_output(
             len,
