@@ -28,7 +28,7 @@ pub type User = [u8; 20];
 pub struct Linked { pub w18: u64, pub user: User, pub legs: Vec<[u64; 4]> }
 /// Tagged word pair at terms +0x20: code tests tag == 1 as a full word, so there are at least three variants. Names are inferred.
 pub enum Group { None, Peer(u64), Other(u64) }
-#[repr(C)] pub struct Links { pub w10: Option<u64>, pub group: Group, pub children: Vec<u64> }
+#[repr(C)] pub struct Links { pub parent: Option<u64>, pub group: Group, pub children: Vec<u64> }
 #[derive(Clone, Copy, PartialEq, Eq)]
 #[repr(u8)]
 pub enum Side { A = 0, B = 1 }
@@ -59,7 +59,7 @@ pub struct Bucket { pub hash: u64, pub key: u64, pub value: usize }
 pub struct OidMap { pub entries: Vec<Bucket>, pub table: [u64; 4], pub pad: [u64; 9] }
 impl OidMap {
     #[inline(never)]
-    pub fn index_of(&self, k: u64) -> Option<usize> { black_box((self, k)); black_box(None) }
+    pub fn index_of(&self, k: u64) -> Option<usize> { if black_box(k) == 99 { panic!() } black_box((self, k)); black_box(None) }
     #[inline]
     pub fn get(&self, k: u64) -> Option<&usize> { match self.index_of(k) { Some(i) => Some(&self.entries[i].value), None => None } }
 }
@@ -76,9 +76,9 @@ pub const LAY: () = {
 };
 
 #[inline(never)]
-pub fn dq_user(d: &VecDeque<(User, UserState)>, k: &User) -> Result<usize, usize> { black_box((d, k)); black_box(Ok(0)) }
+pub fn dq_user(d: &VecDeque<(User, UserState)>, k: &User) -> Result<usize, usize> { if black_box(d.len()) == 99 { panic!() } black_box((d, k)); black_box(Ok(0)) }
 #[inline(never)]
-pub fn dq_wait(d: &VecDeque<(u64, Waiting)>, k: &u64) -> Result<usize, usize> { black_box((d, k)); black_box(Ok(0)) }
+pub fn dq_wait(d: &VecDeque<(u64, Waiting)>, k: &u64) -> Result<usize, usize> { if black_box(d.len()) == 99 { panic!() } black_box((d, k)); black_box(Ok(0)) }
 impl L1Map<User, UserState> {
     #[inline]
     pub fn get(&self, k: &User) -> Option<&UserState> {
@@ -158,7 +158,7 @@ impl<K> Book<K> {
     #[inline(never)]
     pub fn unlink<X>(&mut self, oid: u64, user: &User, ex: &Ex<X>, ev: &mut Ev, why: u8) where (K, X): Mk { if black_box(why) == 99 { panic!() } black_box((self, oid, user, ex, ev, <(K, X)>::ID)); }
 }
-macro_rules! per_book { ($(#[$a:meta])* $k:ident, $find:ident, $classify:ident, $detach:ident) => { impl Book<$k> {
+macro_rules! per_book { ($(#[$a:meta])* $k:ident, $find:ident, $classify:ident, $detach:ident, $unparent:ident, $pair:ident, $orphan:ident) => { impl Book<$k> {
     $(#[$a])*
     #[inline(never)]
     pub fn $find(&self, user: &User, oid: u64) -> Option<(&Terms, bool)> {
@@ -171,7 +171,7 @@ macro_rules! per_book { ($(#[$a:meta])* $k:ident, $find:ident, $classify:ident, 
     #[inline(never)]
     pub fn $classify(&self, user: &User, oid: u64) -> Class {
         let Some((t, _)) = self.find(*user, oid) else { return Class::Missing };
-        if self.users.get(user).is_some_and(|s| s.waiting.contains_key(&oid)) || !t.links.children.is_empty() || t.links.w10.is_some() || !matches!(t.links.group, Group::None) { Class::Linked } else { Class::Plain }
+        if self.users.get(user).is_some_and(|s| s.waiting.contains_key(&oid)) || !t.links.children.is_empty() || t.links.parent.is_some() || !matches!(t.links.group, Group::None) { Class::Linked } else { Class::Plain }
     }
     /// Clear the peer link of an order and of its peer.
     $(#[$a])*
@@ -182,13 +182,37 @@ macro_rules! per_book { ($(#[$a:meta])* $k:ident, $find:ident, $classify:ident, 
             if let Some(t) = self.find_mut(user, p) { t.links.group = Group::None; }
         }
     }
+    /// Make two orders the peers of each other.
+    $(#[$a])*
+    #[inline(never)]
+    pub fn $pair(&mut self, user: User, x: u64, y: u64) {
+        if let Some(t) = self.find_mut(user, x) { t.links.group = Group::Peer(y); }
+        if let Some(t) = self.find_mut(user, y) { t.links.group = Group::Peer(x); }
+    }
+    /// Clear the parent link of every child order.
+    $(#[$a])*
+    #[inline(never)]
+    pub fn $orphan(&mut self, user: User, oid: u64) {
+        let Some(t) = self.find_mut(user, oid) else { return };
+        for &c in &t.links.children.to_vec() {
+            if let Some(t) = self.find_mut(user, c) { t.links.parent = None; }
+        }
+    }
+    /// Take the parent link of an order and remove the order from the child list of its parent.
+    $(#[$a])*
+    #[inline(never)]
+    pub fn $unparent(&mut self, user: User, oid: u64) {
+        let Some(t) = self.find_mut(user, oid) else { return };
+        let Some(p) = t.links.parent.take() else { return };
+        if let Some(t) = self.find_mut(user, p) { t.links.children.retain(|c| *c != oid); }
+    }
 } } }
 /// How an order may be handled by the cancel path (names inferred).
 #[derive(Clone, Copy)]
 #[repr(u8)]
 pub enum Class { Missing = 0, Linked = 1, Plain = 2 }
-per_book!(Perp, find_t58ebea0, classify_t58f7a30, detach_t58e6960);
-per_book!(#[target_feature(enable = "sse2")] Spot, find_t58ec190, classify_t58f7f40, detach_t58e6f10);
+per_book!(Perp, find_t58ebea0, classify_t58f7a30, detach_t58e6960, unparent_t58e4ec0, pair_t58e4300, orphan_t58e6260);
+per_book!(#[target_feature(enable = "sse2")] Spot, find_t58ec190, classify_t58f7f40, detach_t58e6f10, unparent_t58e5510, pair_t58e48e0, orphan_t58e5b60);
 macro_rules! cancel { ($k:ident, $x:ident, [$($r:tt)?], [$($v:tt)?], $uty:ty, $cancel:ident, $sib:ident, $detach:ident) => { impl Book<$k> {
     /// Cancel an order after its child orders.
     #[inline(never)]
@@ -218,7 +242,7 @@ cancel!(Spot, L, [], [], User, cancel_t58e0b40, sib_t58f64d0, detach_t58e6f10);
 cancel!(Perp, M, [&], [*], &User, cancel_t58e0280, sib_t58f6080, detach_t58e6960);
 cancel!(Perp, L, [&], [*], &User, cancel_t58e0fa0, sib_t58f5c30, detach_t58e6960);
 pub struct A0 { pub user: User, pub oid: u64, pub set: BTreeSet<u64> }
-macro_rules! drv { ($n:ident, $k:ident, $x:ident, $c:ident, $s:ident, $f:ident, $y:ident, [$($r:tt)?]) => {
+macro_rules! drv { ($n:ident, $k:ident, $x:ident, $c:ident, $s:ident, $f:ident, $y:ident, $u:ident, $p:ident, $o:ident, [$($r:tt)?]) => {
     #[inline(never)]
     pub fn $n(b: &mut Book<$k>, a: &A0, ex: &Ex<$x>, ev: &mut Ev) {
         black_box(b.$c($($r)? a.user, a.oid, ex, ev, 2).is_ok());
@@ -226,13 +250,14 @@ macro_rules! drv { ($n:ident, $k:ident, $x:ident, $c:ident, $s:ident, $f:ident, 
         b.$s(a.user, a.oid, &s, ex, ev);
         black_box(unsafe { b.$f(&a.user, a.oid) }.is_some());
         black_box(unsafe { b.$y(&a.user, a.oid) } as u8);
+        unsafe { b.$u(a.user, a.oid); b.$p(a.user, a.oid, a.oid ^ 1); b.$o(a.user, a.oid); }
     }
     const _: () = { #[used] static KEEP: fn(&mut Book<$k>, &A0, &Ex<$x>, &mut Ev) = $n; };
 } }
-drv!(d1, Spot, M, cancel_t58e06e0, sib_t58f6920, find_t58ec190, classify_t58f7f40, []);
-drv!(d2, Spot, L, cancel_t58e0b40, sib_t58f64d0, find_t58ec190, classify_t58f7f40, []);
-drv!(d3, Perp, M, cancel_t58e0280, sib_t58f6080, find_t58ebea0, classify_t58f7a30, [&]);
-drv!(d4, Perp, L, cancel_t58e0fa0, sib_t58f5c30, find_t58ebea0, classify_t58f7a30, [&]);
+drv!(d1, Spot, M, cancel_t58e06e0, sib_t58f6920, find_t58ec190, classify_t58f7f40, unparent_t58e5510, pair_t58e48e0, orphan_t58e5b60, []);
+drv!(d2, Spot, L, cancel_t58e0b40, sib_t58f64d0, find_t58ec190, classify_t58f7f40, unparent_t58e5510, pair_t58e48e0, orphan_t58e5b60, []);
+drv!(d3, Perp, M, cancel_t58e0280, sib_t58f6080, find_t58ebea0, classify_t58f7a30, unparent_t58e4ec0, pair_t58e4300, orphan_t58e6260, [&]);
+drv!(d4, Perp, L, cancel_t58e0fa0, sib_t58f5c30, find_t58ebea0, classify_t58f7a30, unparent_t58e4ec0, pair_t58e4300, orphan_t58e6260, [&]);
 pub static KEEP: u64 = 1;
 /// Device: weight for the alloc::raw_vec codegen unit, see README.
 pub mod w {
