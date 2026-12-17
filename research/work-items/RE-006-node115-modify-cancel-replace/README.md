@@ -39,7 +39,7 @@ and nothing touches the network.
 
 Coordinates are ELF virtual addresses. `records.json` holds 63 FDE identities (291,314 bytes),
 70 direct calls, 8 relocated-slot calls, 181 instruction facts, 15 location records, 1
-literal, 21 whole-`.text` caller censuses, 3 codegen twin pairs, 20 CFG walks and 3
+literal, 21 whole-`.text` caller censuses, 3 codegen twin pairs, 25 CFG walks and 6
 reciprocal-division checks.
 
 ### Entry (prior work credited)
@@ -77,7 +77,10 @@ At entry, R12 = order, R14 = identity (user) and R15 = exchange. Slot `0x64e5b38
 2. Book fetch `0x55e9f00(out, exchange, key)` returns `{Vec{cap 0, ptr 8, len 0}, book, exchange}`:
    - It splits the key: `dex = key / 10000` and `local = key - 10000*dex`. The constant
      `0x346dc5d63886594b` with a total shift of 75 is exact for every u64 key; the verifier checks
-     this arithmetically.
+     this arithmetically. It also pins the operands: `movabs rcx` (`0x55e9f10`), `mov rax, rdx`
+     (`0x55e9f1a`, RDX = the key argument, unwritten from entry), `mul rcx`, `mov r12, rdx`,
+     `shr r12, 0xb` (`0x55e9f1d..0x55e9f23`), with no intervening write; likewise in the twin
+     `0x55e9dd0`.
    - It bounds `dex` by `[exchange+0x3ad0]`. The failure path unwraps with the location
      `l1/src/dex_registry/perp_dex.rs:34:33`.
    - It bounds `local` by the dex entry's length at `+0x10`. That failure path reports
@@ -96,10 +99,14 @@ At entry, R12 = order, R14 = identity (user) and R15 = exchange. Slot `0x64e5b38
    The removal reaches unlink `0x58dff20` at `0x58e3174`.
 5. The journal moves to `[rsp+0x30]`. Consumer `0x593a7a0(&journal, key/10000, exchange)` is
    called at `0x555dd26`. That consumer contains `l1/src/dex_registry/clearinghouses.rs:17:33`.
+   The quotient is `movabs r12, 0x346dc5d63886594b` (`0x555dcfa`), `mov rax, [rsp+0x10]`,
+   `mul r12`, `mov rbp, rdx`, `shr rbp, 0xb` (`0x555dd04..0x555dd14`, branch-free).
 6. Placement `0x5593810` is called at `0x555df7a` with:
    - out = `[rsp+0x190]`, exchange, `&user`, 0, R8 = `key/10000` and `&[rsp+0x270]=2`;
    - a stack argument pointing to the order at `[rsp+0x30]`, whose key field `[rsp+0x58]` and the
-     R8 dividend are both RCX reloaded from `[rsp+0x538]` (walk with RCX protected).
+     R8 dividend are both RCX reloaded from `[rsp+0x538]` (walk with RCX protected). R8 is
+     `mov rax, rcx`, `mul r12`, `mov r8, rdx`, `shr r8, 0xb` (`0x555debd..0x555dec6`); R12 still holds
+     the constant from `0x555dcfa` (walk `0x555dd04 → 0x555dec0` with R12 protected).
 
    The placement routine contains `clearinghouses.rs:11:29`. The chain continues
    `0x5593810 → 0x559c760 → 0x58fc770 → 0x5901dd0` (insert_order) `→ 0x5911890` (ring append a)
@@ -167,6 +174,12 @@ same removal `0x58e2a80` at `0x5903a91` with different reasons:
 | 1 | none (the call is skipped) |
 | any other value | 1 (`0x5903b21` → `0x5903b23` → `0x5903a70`) |
 
+Two walks re-derive the reason in R9 from the status load `movzx eax, byte [r12+0x1c]`
+(`0x5903b09`) to the call `0x5903a91`. They protect RAX and R9, and the only writes allowed are
+the pinned definitions: `mov al, 5` (`0x5903a6e`) or `mov al, 1` (`0x5903b21`), then
+`movzx r9d, al` (`0x5903a70`). Instructions `0x5903a74..0x5903a89` write only RDI, RSI, RDX, RCX
+and R8.
+
 ### Census and walks
 
 The census scans all of `.text` for E8/E9 instructions and validates each hit as a decoded
@@ -181,12 +194,14 @@ instruction start. The results include:
 - The removals have four or five callers each; for example, `0x58e2a80` adds `0x58e0694`,
   `0x58f45f8` and `0x591b14f`.
 
-The 21 walks cover entry to spill, the key slots, the book, exchange and oid registers, the user
+The 25 walks cover entry to spill, the key slots, the book, exchange and oid registers, the user
 slot, and the reciprocal register. They also include both complete cancel → consume → place →
-refetch → crossed-check sequences and both fetch success paths. Each walk:
+refetch → crossed-check sequences, both fetch success paths, the key register from each perp
+fetch entry to its dividend move, and the two post-match reason walks. Each walk:
 
 - names every hop, jcc/jmp decision and call;
-- protects the named registers and stack slots against caller writes;
+- protects the named registers (any of the 16 general-purpose families) and stack slots against
+  caller writes, except at listed defining instructions that insns facts pin;
 - allows callee-saved registers, but not caller-saved ones, across calls;
 - requires re-tests of the spilled tag to agree. Arm X: `0x555dcc2`, `0x555dd3a` and `0x555e094`
   all take "not 2". Arm Y: `0x555e637`, `0x555e6a0` and `0x555e8c9` likewise.
@@ -216,8 +231,9 @@ These are recorded for a later Rust unit, not changed here.
 
 ## Results and limitations
 
-`verification.json` records the result. All facts pass, and each of the 26 in-memory corruption
-controls is rejected by its expected fact family. For example:
+`verification.json` records the result. All facts pass, and each of the 30 in-memory corruption
+controls is rejected by its expected fact family. A control may patch both codegen twins at
+once, so the twin comparison cannot be what rejects it. For example:
 
 - the reason immediate 2→3 is rejected by `insns`;
 - the removal call retarget is rejected by `calls`;
@@ -226,7 +242,12 @@ controls is rejected by its expected fact family. For example:
 - the reciprocal constant +1 is rejected by `reciprocals`;
 - a stack write over `[rsp+0x10]` is rejected by `paths`;
 - moving the lookup order pointer is rejected by `paths`;
-- the literal edit is rejected by `literals`.
+- the literal edit is rejected by `literals`;
+- `mov r8, [rsp+0xed0]` turned into `mov r9, …` before the post-match removal (`0x5903a8b`
+  `84→8c`) is rejected by `paths`;
+- `mov rax, rsi` as the fetch dividend (`0x55e9f1c`/`0x55e9dec` `d0→f0`), `mov rax, rdx` as the
+  placement dividend (`0x555debf`/`0x555fb4f` `c8→d0`) and `movabs r11` for the constant
+  (`0x555dcfb`/`0x555f98b` `bc→bb`) are each rejected by `reciprocals`.
 
 The whole-file digest and body hashes are bypassed only for these synthetic overlays.
 
@@ -249,6 +270,17 @@ Unresolved:
 - names for reasons 1, 2 and 5.
 
 No gate change is requested.
+
+## Review corrections
+
+- **Mechanical re-derivation of the reasons and the /10000 split.** A review showed that the first
+  version proved neither claim mechanically. Overlays that clobber R9 before `0x5903a91`, or
+  replace the dividend, the MUL operand or the movabs destination, were caught only by FDE body
+  hashes. The claims themselves were true. The verifier now has all 16 register families, a
+  pinned-definition rule for walks and the two reason walks. `check_reciprocals` now pins the
+  constant register, the dividend move and its source, the MUL operand, the quotient move and a
+  branch-free window. The twin fetch and twin consumer/placement quotients are added as rows. The
+  four overlays from the review are now controls.
 
 Next question: on the arm X walk, between `0x5901dd0` entry and its ring-append call at
 `0x5903fab`, which journal pointer reaches the shared insert `0x58df360`'s Vec argument? And does

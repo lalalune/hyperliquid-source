@@ -30,8 +30,8 @@
     ]
   ],
   "literal_facts": 1,
-  "paths": 21,
-  "reciprocals": 3,
+  "paths": 25,
+  "reciprocals": 6,
   "controls_rejected": [
     {
       "label": "arm X removal reason 2 -> 3",
@@ -207,6 +207,30 @@
       "rejected_by": [
         "twin: twin difference list 0x555d440",
         "paths: path frame_pointers arm X entry user register to spill"
+      ]
+    },
+    {
+      "label": "post-match reason register clobbered by the journal load (mov r9, [rsp+0xed0])",
+      "rejected_by": [
+        "paths: path register write post-match status 2 passes reason 5 to removal 0x5903a89"
+      ]
+    },
+    {
+      "label": "perp fetch twins divide the exchange pointer (mov rax, rsi)",
+      "rejected_by": [
+        "reciprocals: reciprocal dividend perp fetch dex index"
+      ]
+    },
+    {
+      "label": "place dividend taken from rdx in both twins",
+      "rejected_by": [
+        "reciprocals: reciprocal dividend arm X place dex index"
+      ]
+    },
+    {
+      "label": "reciprocal constant loaded into r11 in both twins",
+      "rejected_by": [
+        "reciprocals: reciprocal constant register arm X consumer dex index"
       ]
     }
   ],
