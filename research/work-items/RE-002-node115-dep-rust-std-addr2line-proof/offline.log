@@ -1,0 +1,25 @@
+node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) libstd-d1237ef7159db0a2.rlib 2f4c8945547a8487dd6a5bf38cd94167a3566876006b9abda7544ba9825b9a95
+addr2line 0.25.1 1b5d307320b3181d6d7954e663bd7c774a838b8220fe0593c86d9fb09f498b4b
+0x63f3c50 -> 0x4479f2 line.rs:156:25 self.sequences
+0x63f3c68 -> 0x4479f2 line.rs:166:36 sequence.rows
+0x64c30c8 -> 0x449482 unit.rs:184:42 functions.addresses
+0x64c30e0 -> 0x449482 unit.rs:185:37 functions.functions
+0x64c3158 -> 0x449482 unit.rs:453:24 self.units
+0x64c35f0 -> 0x4380e8 function.rs:353:38 inlined_addresses
+0x64c3608 -> 0x4380e8 function.rs:354:41 self.inlined_functions
+0x64c3620 -> 0x4380e8 function.rs:205:51 unwrap
+0x64c3798 -> 0x449482 unit.rs:434:20 [pos..]
+0x64c37b0 -> 0x449482 unit.rs:299:43 [i - 1]
+peer 0x1680cbf bytes=61 sha256=227002bf18fe9ea4b27d659dabdfb57c2955b49007936198510e40007033c84d
+peer 0x5c68a40 bytes=2129 sha256=556038774bbcb102b0f678a6682bcd68b17a799a19a5937c182be4c8729a28fc
+peer 0x5c692a0 bytes=3825 sha256=4e36e4aa511bdfa67055aa4e61f20578ee2d94ffc937d96a2549803ba8b9a3b5
+peer 0x5c6a1a0 bytes=8122 sha256=a3b208a0066fa2175c6de3c51ebca2d273d0304efeeba2f55df857b14e0bd126
+fde 0x141c267 node/probe=313/313 0x141c384->0x63f3c50 0x141c38d->0x63f3c68
+linked 0x141c267 bytes=313 raw_diff=12 disp32=3 residual=0 sha256=56c65e27f3305c8c9e5efa0bec0bff93035a347d942bc0cb8b7c2d078bd2e2cd
+fde 0x5c68a40 node/probe=2129/2031 0x5c691f3->0x64c3620
+fde 0x5c6c280 node/probe=15901/15527 0x5c6fa72->0x64c3798 0x5c6fb66->0x64c3158
+fde 0x5c80c60 node/probe=809/809 0x5c80f63->0x64c30c8 0x5c80f76->0x64c30e0
+linked 0x5c80c60 bytes=809 raw_diff=21 disp32=8 residual=0 sha256=ad440c96beaab164f3ae3b67315db3c3a7df6248565a763cd144782b0ed70411
+fde 0x5c8a870 node/probe=1414/1406 0x5c8ac22->0x64c35f0 0x5c8ad7a->0x64c3608 0x5c8ad98->0x64c3158
+fde 0x5c90b47 node/probe=11954/11768 0x5c936d7->0x64c37b0
+PASS swapped unit.rs:184/185 payloads rejected by ordered xrefs and relink

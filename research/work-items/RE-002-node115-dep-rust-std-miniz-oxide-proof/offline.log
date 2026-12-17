@@ -1,0 +1,23 @@
+node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+{'name': 'miniz_oxide', 'version': '0.8.9', 'source': 'registry+https://github.com/rust-lang/crates.io-index', 'checksum': '1fa76a2c86f704bdb222d66965fb3d63269ce38518b83cb0575fca855ebb6316', 'dependencies': ['adler2', 'rustc-std-workspace-alloc', 'rustc-std-workspace-core']} libminiz_oxide-5ad929a15a8e6727.rlib 28ab545bcb16803e6c8183553194da8c9c9c5ec327f2621ce464776e6635cf47
+post-LTO eb3b68afebc5878fbdb20d45b618fd5d918660ae1adf6cf1e05fc942d64c7aa1
+locations 0x6495c78 39 path VAs ['0x4433aa', '0x44d3f6', '0x44e9d8']
+constant run 0x7dff88 182
+copy_within 0x4758831 90 exact 656c883b511d873737e3ef39b649a053a1832aa3ca6eab16e6a445f0ae006d44 local branches 1
++1c->64eb040 +41->64df568 +48->7dff88 +56->64df6b8
+5index5range 0x475888b 83 exact 4dedb46a0e77e177bcce3489325b6d09f594409e4d688ec5cdcfb1cf90102acf local branches 5
++1c->6495ff0 +37->6496008 +40->64df570 +47->6495fd8 +4f->64df570
+decompress_fast 0x475a225 1076 exact 298752302e91409c0536f31c086f7b4d9ee5e1b061706f351ded73de9db8a7c1 local branches 43
++22a->4582e0 +235->7dfffe +2de->7dffb8 +388->475a0d7 +41b->6495cc0 +427->6495cc0 +430->64df620
+rejected one changed Location line and 16 changed rel32 operands
+0x4758831 prior 82 now 90 export offset 0
+0x475888b prior 75 now 83 export offset 90
+0x475a225 prior 1068 now 1076 export offset 173
+linked 1249 29e0455ac6a95b2151e0a673318fe320f67ea6e308e3a34a3c5fc0bea2ddbb21

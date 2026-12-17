@@ -1,0 +1,25 @@
+node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 1.95.0 (59807616e 2026-04-14) LLD 22.1.2
+inventory forks ['bincode-fork', 'hyper-fork', 'hyper-tls-fork', 'reth-chainspec', 'reth-ethereum-forks', 'reth-rpc-eth-types', 'reth-rpc-server-types', 'revm-precompile']
+libstd-d1237ef7159db0a2.rlib 2f4c8945547a8487dd6a5bf38cd94167a3566876006b9abda7544ba9825b9a95 std-d1237ef7159db0a2.std.e28293b1aa0f68bd-cgu.0.rcgu.o ed7c4fbd4b8f6874e87861bbd8c887d53a71384bad51eb78e2e0bc157ff9e87b
+libcore-120cbae4e86ec454.rlib ab33e4effb345047ed8302d2d278518b04ab70d53f21cc9924066394bfc8d4e2 core-120cbae4e86ec454.core.c1f1a4ba060b9bfa-cgu.0.rcgu.o d9de26ab4919f58f58b75e9030a0d3fe3e5e9a249cdb79aa9cfd1ab639b29cba
+0x5c844a0 6RwLock14read_contended FDE 0xfe19ac 405 reachable 108 raw differing bytes 16
+  +0x4b type=9 -> 0x64e06b8 syscall
+  +0x52 type=9 -> 0x64dffc8 __errno_location
+  +0x17f type=2 -> 0x9493b8 too many active read locks on RwLock
+  +0x186 type=2 -> 0x64c3398 0x43a181 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sys/sync/rwlock/futex.rs:143:13
+  +0x191 type=9 -> 0x64df6b8 _RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt -> 0x1680e80
+  rejected redirected message 0x9493dc
+0x5c847a0 6RwLock22wake_writer_or_readers FDE 0xfe1a08 215 reachable 60 raw differing bytes 16
+  +0x81 type=9 -> 0x64e06b8 syscall
+  +0xb3 type=9 -> 0x64e06b8 syscall
+  +0xc1 type=2 -> 0x9493dc assertion failed: is_unlocked(state)
+  +0xc8 type=2 -> 0x64c33b0 0x43a181 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sys/sync/rwlock/futex.rs:270:9
+  +0xd3 type=9 -> 0x64df730 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic -> 0x1680e60
+  rejected redirected message 0x9493b8
+0x1680e60 9panicking5panic FDE 0xcc30e8 18 reachable 4 raw differing bytes 4
+  +0xe type=9 -> 0x64df6b8 _RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt -> 0x1680e80
+0x1680e80 9panicking9panic_fmt FDE 0xcc3104 44 reachable 11 raw differing bytes 4
+  +0x28 type=9 -> 0x64e1f30 _RNvCsfLfy6EI15iL_7___rustc17rust_begin_unwind -> 0x5c826c0
+0x5c826c0 17rust_begin_unwind FDE 0xfe1888 29 reachable 8 raw differing bytes 3
+  unresolved beyond wrapper 0x64ec5d8 -> 0x5c78380 _RINvNtNtCsjrHSEGnQ3l9_3std3sys9backtrace26___rust_end_short_backtraceNCNvNtB6_9panicking13panic_handler0zEB6_
+PASS
