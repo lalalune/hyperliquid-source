@@ -71,3 +71,9 @@ $ python3 -m unittest tests.test_fees_i3913_serde_debug_refs_115   (run with off
 Ran 2 tests in 13.403s
 
 OK
+
+$ python3 research/work-items/RE-001-i3913-fees-serde-debug-refs/rebuild.py --verify   (2026-12-17, after excluding RE-004-i3913-* packets, which carry their own records, from the batch)
+    "total_negative_controls_rejected": 342
+  }
+}
+[exit 0]

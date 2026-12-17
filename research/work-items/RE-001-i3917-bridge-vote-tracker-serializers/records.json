@@ -113,7 +113,8 @@
      "destination": "0x4186fd0",
      "check": "fde-start"
     }
-   ]
+   ],
+   "build": "probe"
   },
   "withdrawal_row104_b": {
    "start": "0x3683bd0",
@@ -222,11 +223,12 @@
      "type": 4,
      "width": 4,
      "addend": -4,
-     "symbol": "<&mut rmp_serde::encode::Serializer<&mut alloc::vec::Vec<u8>> as serde_core::ser::Serializer>::collect_seq::<core::iter::adapters::map::Map<base::l1_map::L1Iter<[u8; 32: usize], vt_probe::bridge::UniqueKeyState<(u64, [u8; 20: usize]), [u8; 32: usize], [u8; 20: usize], ()>>, <base::l1_map::L1Map<[u8; 32: usize], vt_probe::bridge::UniqueKeyState<(u64, [u8; 20: usize]), [u8; 32: usize], [u8; 20: usize], ()>> as serde_core::ser::Serialize>::serialize<&mut rmp_serde::encode::Serializer<&mut alloc::vec::Vec<u8>>>::{closure#0}>>",
+     "symbol": "<&mut rmp_serde::encode::Serializer<&mut alloc::vec::Vec<u8>> as serde_core::ser::Serializer>::collect_seq::<core::iter::adapters::map::Map<base::l1_map::L1Iter<[u8; 32: usize], vt_probe::bridge::UniqueKeyState<primitive_types::H256, [u8; 32: usize], [u8; 20: usize], ()>>, <base::l1_map::L1Map<[u8; 32: usize], vt_probe::bridge::UniqueKeyState<primitive_types::H256, [u8; 32: usize], [u8; 20: usize], ()>> as serde_core::ser::Serialize>::serialize<&mut rmp_serde::encode::Serializer<&mut alloc::vec::Vec<u8>>>::{closure#0}>>",
      "destination": "0x41625c0",
      "check": "fde-start"
     }
-   ]
+   ],
+   "build": "probe"
   },
   "validator_set_row48_a": {
    "start": "0x36842c0",
@@ -339,7 +341,8 @@
      "destination": "0x4160910",
      "check": "fde-start"
     }
-   ]
+   ],
+   "build": "probe"
   },
   "validator_set_row48_b": {
    "start": "0x3685e30",
@@ -452,7 +455,8 @@
      "destination": "0x41964c0",
      "check": "fde-start"
     }
-   ]
+   ],
+   "build": "probe"
   },
   "validator_set_votes_sig": {
    "start": "0x36811f0",
@@ -574,7 +578,8 @@
      "destination": "0x4170970",
      "check": "fde-start"
     }
-   ]
+   ],
+   "build": "probe"
   },
   "validator_set_votes_unit": {
    "start": "0x367ee80",
@@ -696,7 +701,149 @@
      "destination": "0x416d870",
      "check": "fde-start"
     }
-   ]
+   ],
+   "build": "probe"
+  },
+  "withdrawal_votes_h256": {
+   "start": "0x367e750",
+   "end": "0x367e9e8",
+   "object": "lto.cgu.03.rcgu.o",
+   "bytes": 664,
+   "relocation_fields": 14,
+   "relocation_bytes": 56,
+   "non_relocation_differences": 0,
+   "first_difference": null,
+   "unlinked_sha256": "8a77c03514b8cdce0b0379f989db4024b3c7a3eeee38d9118789de63b7b7fbda",
+   "distinct_call_targets": 4,
+   "relocations": [
+    {
+     "offset": 48,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::write_map_len::<&mut alloc::vec::Vec<u8>>",
+     "destination": "0x3d4f6d0",
+     "check": "fde-start"
+    },
+    {
+     "offset": 95,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::write_array_len::<&mut alloc::vec::Vec<u8>>",
+     "destination": "0x3d50270",
+     "check": "fde-start"
+    },
+    {
+     "offset": 119,
+     "type": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anon.8.llvm",
+     "destination": "0x79d323",
+     "check": "rodata-literal-equal:3"
+    },
+    {
+     "offset": 132,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut alloc::vec::Vec<u8>>",
+     "destination": "0x41c6110",
+     "check": "fde-start"
+    },
+    {
+     "offset": 156,
+     "type": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anon.2.llvm",
+     "destination": "0x79cfe4",
+     "check": "rodata-literal-equal:1"
+    },
+    {
+     "offset": 169,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut alloc::vec::Vec<u8>>",
+     "destination": "0x41c6110",
+     "check": "fde-start"
+    },
+    {
+     "offset": 193,
+     "type": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anon.9.llvm",
+     "destination": "0x79d326",
+     "check": "rodata-literal-equal:3"
+    },
+    {
+     "offset": 206,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut alloc::vec::Vec<u8>>",
+     "destination": "0x41c6110",
+     "check": "fde-start"
+    },
+    {
+     "offset": 283,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::write_map_len::<&mut alloc::vec::Vec<u8>>",
+     "destination": "0x3d4f6d0",
+     "check": "fde-start"
+    },
+    {
+     "offset": 300,
+     "type": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anon.1.llvm",
+     "destination": "0x79cfe3",
+     "check": "rodata-literal-equal:1"
+    },
+    {
+     "offset": 313,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut alloc::vec::Vec<u8>>",
+     "destination": "0x41c6110",
+     "check": "fde-start"
+    },
+    {
+     "offset": 374,
+     "type": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "impl_serde::serialize::to_hex_raw",
+     "destination": "0x64e4d08",
+     "check": "got-relative-fde:0x2eabb50"
+    },
+    {
+     "offset": 385,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut alloc::vec::Vec<u8>>",
+     "destination": "0x41c6110",
+     "check": "fde-start"
+    },
+    {
+     "offset": 610,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<&mut rmp_serde::encode::Serializer<&mut alloc::vec::Vec<u8>> as serde_core::ser::Serializer>::collect_seq::<core::iter::adapters::map::Map<base::l1_map::L1Iter<primitive_types::H256, vt_probe::bridge::ValueState<[u8; 32: usize], [u8; 20: usize], ()>>, <base::l1_map::L1Map<primitive_types::H256, vt_probe::bridge::ValueState<[u8; 32: usize], [u8; 20: usize], ()>> as serde_core::ser::Serialize>::serialize<&mut rmp_serde::encode::Serializer<&mut alloc::vec::Vec<u8>>>::{closure#0}>>",
+     "destination": "0x414b670",
+     "check": "fde-start"
+    }
+   ],
+   "build": "probe_inline_newtype"
   }
  },
  "control_no_adapter": {
@@ -765,6 +912,17 @@
    "non_relocation_differences": 383,
    "first_difference": "0x367eed1",
    "unlinked_sha256": "4ff1fe8907619666f3ba61b8e82886e56d7f0647f48667e1476ca6b12dc0bf88"
+  },
+  "withdrawal_votes_h256": {
+   "start": "0x367e750",
+   "end": "0x367e9e8",
+   "object": "lto.cgu.02.rcgu.o",
+   "bytes": 668,
+   "relocation_fields": 12,
+   "relocation_bytes": 48,
+   "non_relocation_differences": 578,
+   "first_difference": "0x367e755",
+   "unlinked_sha256": "b203173e76f3b4f28dba06a6678348a67683eba915b62cb73ef814275928f5ce"
   }
  },
  "control_inlined_writers": {
@@ -833,6 +991,17 @@
    "non_relocation_differences": 1187,
    "first_difference": "0x367ee80",
    "unlinked_sha256": "a06dcec1d862f6ab39b305a9b1796cfa2fb52a9f6f36bcbfffab9abc82669309"
+  },
+  "withdrawal_votes_h256": {
+   "start": "0x367e750",
+   "end": "0x367e9e8",
+   "object": "lto.cgu.03.rcgu.o",
+   "bytes": 1221,
+   "relocation_fields": 14,
+   "relocation_bytes": 56,
+   "non_relocation_differences": 1193,
+   "first_difference": "0x367e750",
+   "unlinked_sha256": "eb4d68bb555cf3c036004b0df6056dcea6f8af373de17821d2cf3b4ae71ca895"
   }
  },
  "call_chain": {
@@ -845,6 +1014,11 @@
    "collect_seq": "0x41964c0",
    "calls": "0x367ee80",
    "at": "0x4196842"
+  },
+  "withdrawal_row104_b": {
+   "collect_seq": "0x41625c0",
+   "calls": "0x367e750",
+   "at": "0x4162942"
   }
  },
  "shared_callees": {
@@ -859,6 +1033,7 @@
   "validator_set_row48_a": "0x4160910",
   "validator_set_row48_b": "0x41964c0",
   "validator_set_votes_sig": "0x4170970",
-  "validator_set_votes_unit": "0x416d870"
+  "validator_set_votes_unit": "0x416d870",
+  "withdrawal_votes_h256": "0x414b670"
  }
 }
