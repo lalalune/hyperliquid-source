@@ -75,7 +75,7 @@ pub enum DelegationMode {
     Undelegate { min_self_delegation: u64 },
     /// `mode = 1`: unchecked undelegate bypassing lockup and `min_self_delegation`.
     UncheckedUndelegate,
-    /// `mode = 2`: delegate; `no_lockup` (bit 0 at `[rdx+0x08]`) bypasses disabled checks and lockup extension.
+    /// `mode = 2`: delegate; `no_lockup` (bit 0 at `[rdx+0x08]`) bypasses the profile flag and lockup extension.
     Delegate { no_lockup: bool },
 }
 
@@ -317,14 +317,14 @@ impl DelegationState {
 
         match mode {
             DelegationMode::Delegate { no_lockup } => {
-                if !no_lockup {
-                    let info = self
-                        .validators
-                        .get(&validator)
-                        .ok_or(DelegationError::UnknownValidator)?;
-                    if info.profile_disabled || info.delegations_disabled {
-                        return Err(DelegationError::ValidatorDelegationsDisabled);
-                    }
+                // The no-lockup edge at 0x3c35189 rejoins at the +0x288
+                // lookup. Its runtime flag at +0x18 still gates this mode.
+                let info = self
+                    .validators
+                    .get(&validator)
+                    .ok_or(DelegationError::UnknownValidator)?;
+                if (!no_lockup && info.profile_disabled) || info.delegations_disabled {
+                    return Err(DelegationError::ValidatorDelegationsDisabled);
                 }
                 let available = self.available_to_delegate(&user);
                 self.delegate_core(
