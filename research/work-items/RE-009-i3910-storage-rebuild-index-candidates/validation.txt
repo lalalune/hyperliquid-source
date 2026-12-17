@@ -1,0 +1,57 @@
+PASS: 3 complete indexed FDEs, all direct CFG destinations, 14 instruction anchors and compact original disassembly
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+capstone 5.0.7
+
+running 4 tests
+test selection_uses_prefix_not_just_restart ... ok
+test null_is_both_words_and_state_advances ... ok
+test wrapping_and_missing_candidate_are_preserved ... ok
+test selected_values_preserve_boundaries_and_reject_truncation ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test null_is_both_words_and_state_advances ... ok
+test selected_values_preserve_boundaries_and_reject_truncation ... ok
+test selection_uses_prefix_not_just_restart ... ok
+test wrapping_and_missing_candidate_are_preserved ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running unittests src/lib.rs (work/worker06/db-target/debug/deps/node115_db-1dbc482c3780eafd)
+
+running 13 tests
+test db_home::maintenance::retry::tests::all_stop_points_preserve_attempt_and_delay_order ... ok
+test db_home::maintenance::retry::tests::only_exhaustion_formats_the_last_error_before_the_caller_discards_it ... ok
+test db_home::restore::limited_display::tests::byte_budget_applies_across_writes_and_marks_exact_exhaustion ... ok
+test db_home::restore::limited_display::tests::propagates_output_and_suffix_write_errors ... ok
+test db_home::restore::temporary_path_preserves_the_complete_first_name_across_both_failures ... ok
+test db_home::restore::sidecar_recheck_reports_the_source_before_creating_the_destination ... ok
+test owned_db_home::build_mode::tests::build_mode_includes_program_name_and_skips_long_flags ... ok
+test db_home::exact::tests::only_scan_failure_rechecks_before_drop ... ok
+test owned_db_home::singleton::tests::strict_registration_and_release_use_the_stored_name ... ok
+test rocks_db::current::tests::manifest_read_error_after_progress_is_terminal ... ok
+test rocks_db::current::tests::interrupted_manifest_reads_preserve_the_remaining_limit ... ok
+test db_home::maintenance::retry::tests::directory_symlink_is_removed_without_following_it ... ok
+test rocks_db::batch_flush_failure::failed_batch_flush_keeps_live_values_consistent_with_completed_file_writes ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/sst_index_value.rs (work/worker06/db-target/debug/deps/sst_index_value-109fa8891d4c1819)
+
+running 3 tests
+test distinguishes_missing_absolute_delta_and_key_inputs ... ok
+test reads_published_absolute_and_delta_rows_with_and_without_first_key ... ok
+test preserves_reference_varint32_first_key_width ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+PASS rejected implementation mutant: null-and
+PASS rejected implementation mutant: stale-state
+PASS rejected implementation mutant: no-state
+PASS rejected implementation mutant: prefix-inverted
+PASS rejected implementation mutant: force-delta
+PASS rejected implementation mutant: drop-first-key

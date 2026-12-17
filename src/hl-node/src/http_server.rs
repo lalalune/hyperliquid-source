@@ -365,7 +365,7 @@ fn dispatch_request(
     if method == "GET" && path == "/health" {
         let eng = state.engine.read().expect("engine read lock");
         let json = format!(
-            "{{\"status\":\"ok\",\"chain\":\"{}\",\"height\":{},\"round\":{},\"committedRound\":{},\"abciStateRoot\":\"{}\",\"evmKvCount\":{},\"evmBlockGasLimit\":{},\"serveInfo\":{},\"serveEvmRpc\":{},\"livePeers\":\"disabled\",\"subsystems\":26}}",
+            "{{\"status\":\"ok\",\"chain\":\"{}\",\"height\":{},\"round\":{},\"committedRound\":{},\"abciStateRoot\":\"{}\",\"evmKvCount\":{},\"evmBlockGasLimit\":{},\"serveInfo\":{},\"serveEvmRpc\":{},\"livePeers\":\"disabled\",\"subsystems\":{}}}",
             eng.chain_display(),
             eng.latest_height(),
             eng.latest_round(),
@@ -375,6 +375,7 @@ fn dispatch_request(
             eng.evm_block_gas_limit(),
             state.serve_info,
             state.serve_evm_rpc,
+            crate::wiring::startup_crates().len(),
         );
         return Ok((200, "OK", json));
     }

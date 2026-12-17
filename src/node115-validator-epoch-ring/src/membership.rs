@@ -115,3 +115,107 @@ fn invalid_member_storage_is_distinct_from_nonmembership() {
     bytes[0x482] = 12;
     assert_eq!(check([1 << 63, 1, 0, 12], &bytes), bad);
 }
+
+impl EpochLookup<'_> {
+    /// Scan every selected validator's twenty-byte signer, as in #115
+    /// 0x36c8430. This is distinct from admission by the 32-byte validator key.
+    /// Requires valid native ring/tree invariants and a stable resolver.
+    /// Bounds is a local view error, not a recovered native error status.
+    pub fn contains_signer<'a>(
+        &self,
+        signer: &[u8; 20],
+        resolve: impl Fn(u64) -> Option<&'a [u8]>,
+    ) -> Result<bool, InvalidView> {
+        let Self::Selected { members: map, .. } = self else {
+            return Ok(false);
+        };
+        let bounds = InvalidView::Bounds;
+        let storage = |address| {
+            if address == 0 {
+                Err(bounds)
+            } else {
+                resolve(address).ok_or(bounds)
+            }
+        };
+        let capacity = word(*map, 0);
+        let root = word(*map, 8);
+        let position = word(*map, 16);
+        let mut remaining = word(*map, 24);
+        let mut found = false;
+        if capacity != 1 << 63 {
+            if remaining == 0 {
+                return Ok(false);
+            }
+            let head = position.checked_sub(capacity).unwrap_or(position);
+            if remaining > capacity || head >= capacity {
+                return Err(bounds);
+            }
+            let bytes = usize::try_from(capacity)
+                .ok()
+                .and_then(|n| n.checked_mul(104))
+                .ok_or(bounds)?;
+            let rows = storage(root)?.get(..bytes).ok_or(bounds)?;
+            let mut slot = head as usize;
+            while remaining != 0 {
+                let start = slot * 104 + 64;
+                found |= rows[start..start + 20] == signer[..];
+                remaining -= 1;
+                slot += 1;
+                if slot == capacity as usize {
+                    slot = 0;
+                }
+            }
+            return Ok(found);
+        }
+        // A null root suppresses the length, as at 0x36c8594..0x36c859d.
+        if root == 0 || remaining == 0 {
+            return Ok(false);
+        }
+        let mut node = storage(root)?;
+        let mut height = position;
+        let mut slot = 0usize;
+        // Descend the left edge to the first leaf. A valid usize-sized tree
+        // cannot exceed this height; the cap is a local view precondition.
+        if height > 64 {
+            return Err(bounds);
+        }
+        while height != 0 {
+            node = storage(word(node.get(..0x490).ok_or(bounds)?, 0x488))?;
+            height -= 1;
+        }
+        loop {
+            let count =
+                u16::from_le_bytes(node.get(0x482..0x484).ok_or(bounds)?.try_into().unwrap())
+                    as usize;
+            if count > 11 || slot > count {
+                return Err(bounds);
+            }
+            if slot == count {
+                // Exhausted leaf/subtree: the parent edge index is the next
+                // parent value. It is not the index plus one.
+                let parent = word(node.get(..0x168).ok_or(bounds)?, 0x160);
+                slot = u16::from_le_bytes(node[0x480..0x482].try_into().unwrap()) as usize;
+                node = storage(parent)?;
+                height = height.checked_add(1).filter(|h| *h <= 64).ok_or(bounds)?;
+                continue;
+            }
+            let start = 0x168 + slot * 72 + 32;
+            found |= node.get(start..start + 20).ok_or(bounds)? == signer;
+            remaining -= 1;
+            if remaining == 0 {
+                return Ok(found);
+            }
+            slot += 1;
+            if height != 0 {
+                let edge = 0x488 + slot * 8;
+                node = storage(word(node.get(..edge + 8).ok_or(bounds)?, edge))?;
+                height -= 1;
+                while height != 0 {
+                    node = storage(word(node.get(..0x490).ok_or(bounds)?, 0x488))?;
+                    height -= 1;
+                }
+                slot = 0;
+            }
+        }
+    }
+}

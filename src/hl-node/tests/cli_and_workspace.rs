@@ -2,7 +2,7 @@ use std::process::Command;
 
 use global_constants::ChainName;
 use hl_node::cli::{CliAction, CliError, Subcommand, parse_args};
-use hl_node::wiring::{api_base_url, workspace_health};
+use hl_node::wiring::{api_base_url, startup_crates, workspace_health};
 use node115_startup_output::ReplicaStyle;
 
 #[test]
@@ -206,12 +206,80 @@ fn cli_aux_writers_follow_setter_order_with_and_without_rpc() {
 }
 
 #[test]
-fn workspace_health_links_all_26_first_party_crates() {
+fn workspace_health_reports_only_direct_common_run_inputs() {
     let h = workspace_health(ChainName::Mainnet);
     assert_eq!(h.chain, "Mainnet");
     assert_eq!(h.api_url.as_deref(), Some("https://api.hyperliquid.xyz/"));
     assert_eq!(h.bridge_cid, "0x2Df1c51E09aECF9cacB7bc98cB1742757f163dF7");
-    assert_eq!(h.linked_subsystems.len(), 26);
+    assert_eq!(h.bincode_roundtrip_len, 1);
+    assert_eq!(h.linked_subsystems, startup_crates());
+    assert_eq!(
+        startup_crates(),
+        [
+            "node115-startup-output",
+            "node-runtime",
+            "global-constants",
+            "node115-base",
+            "bincode-fork",
+            "net-utils",
+        ]
+    );
+    for chain in [ChainName::Testnet, ChainName::Local, ChainName::Sandbox] {
+        assert_eq!(workspace_health(chain).linked_subsystems, startup_crates());
+    }
+}
+
+#[test]
+fn independent_component_probes_do_not_count_as_startup() {
+    use node115_base::cid::Cid;
+
+    let _pdi = node115_assets::PDI_STRIDE;
+    assert_eq!(node115_fees::TARGET_SHA256, node115_assets::TARGET_SHA256);
+    let _books: node115_orderbook::Books<u32> = node115_orderbook::Books::new();
+    assert_eq!(vaults::TARGET_SHA256, node115_assets::TARGET_SHA256);
+    assert_eq!(dex_registry::TARGET_SHA256, node115_assets::TARGET_SHA256);
+    assert_eq!(l1_shared::TARGET_SHA256, node115_assets::TARGET_SHA256);
+    assert_eq!(action_wire::TARGET_SHA256, node115_assets::TARGET_SHA256);
+    assert_eq!(action_dispatch::TARGET_SHA256, node115_assets::TARGET_SHA256);
+    assert_eq!(clearinghouse::position_risk::asset_decimal_scale(8, 2), Some(1_000_000));
+    assert_eq!(
+        exchange::token_scaling::scaled_mul_div(100, 0, 5, &[]),
+        Ok(Some(500))
+    );
+    assert_eq!(evm::LT_HASH_LANES, 1024);
+    assert_eq!(evm::system::HYPER_EVM_SYSTEM_CONTRACTS.len(), 3);
+    assert_eq!(evm::system::SMALL_BLOCK_GAS_LIMIT, 3_000_000);
+    assert_eq!(evm::system::BIG_BLOCK_GAS_LIMIT, 30_000_000);
+    assert_eq!(evm_rpc::EVM_RPC_CORE_METHODS.len(), 26);
+    assert_eq!(evm_rpc::EVM_RPC_EXTRA_METHODS.len(), 2);
+    assert_eq!(info_api::INFO_SERVER_SOURCE_PATHS.len(), 7);
+    assert_eq!(info_api::INFO_SERVER_PANIC_LOCATION_COUNT, 43);
+    const { assert!(bridge::BRIDGE2_SERIALIZED_FIELD_COUNT > 0) };
+    assert_eq!(
+        bridge::contracts::BRIDGE2_MAINNET_ADDRESS_HEX,
+        Cid::Bridge2Mainnet.address_hex()
+    );
+    assert_eq!(
+        bridge::contracts::USDC2_MAINNET_ADDRESS_HEX,
+        Cid::Usdc2Mainnet.address_hex()
+    );
+    assert_eq!(node115_fees::solvency::PROTOCOL_FEE_SCALES.len(), 6);
+    assert_eq!(
+        node115_staking::withdrawal_queue::MAX_CONCURRENT_WITHDRAWALS_PER_USER,
+        5
+    );
+    assert_eq!(node_runtime::aux::AUX_OUTPUT_STREAMS.len(), 10);
+    let _db_block = node115_db::rocks_db::BLOCK_SIZE;
+    assert_eq!(
+        node115_consensus::timeout_flow::TAG_FIRST_TIMER,
+        0x8000_0000_0000_0006
+    );
+    assert_eq!(node115_staking::admission::ACTION_CLASS_TABLE.len(), 92);
+    assert_eq!(
+        node115_abci::checkpoint_replay_fixture::DEFAULT_ROOT_CADENCE_MODULUS,
+        10_000
+    );
+    assert_eq!(node_runtime::node_port::NodePort::Gossip.port(), 4001);
 }
 
 #[test]
@@ -242,7 +310,16 @@ fn compiled_hl_node_binary_runs_offline_version_help_and_dry_run() {
     assert!(stdout.contains("chain=Mainnet"));
     assert!(stdout.contains("replica_style=recent-actions"));
     assert!(stdout.contains("serve_evm_rpc=true"));
-    assert!(stdout.contains("subsystems=26"));
+    let count = format!("subsystems={}", startup_crates().len());
+    assert!(stdout.split_whitespace().any(|field| field == count));
+
+    let validator = Command::new(bin)
+        .args(["--chain", "Testnet", "run-validator", "--dry-run"])
+        .output()
+        .unwrap();
+    assert!(validator.status.success());
+    let stdout = String::from_utf8_lossy(&validator.stdout);
+    assert!(stdout.split_whitespace().any(|field| field == count));
 
     let bad = Command::new(bin).arg("no-such-command").output().unwrap();
     assert_eq!(bad.status.code(), Some(2));
