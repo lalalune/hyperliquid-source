@@ -133,6 +133,27 @@ class RevmAlloyWave18Census115Tests(unittest.TestCase):
         changed[first]['relocations'][0]['offset'] += 1
         self.assertEqual(repeats(snapshot, changed, live, pins), keys - {first})
 
+    def test_metadata_cannot_exempt_new_comparisons(self):
+        mod = self.mod
+        mine = {(w['start'], w['end']): w for w in self.census['windows']}
+        live = {(w['start'], w['end']): w for w in byte_progress.load_registry(ROOT)['windows']
+                if w['id'].startswith(mod.WINDOW_PREFIX)}
+        for path, count, size in ((mod.OWNERS, 61, 6704), (mod.RPC, 1, 158)):
+            raw = (ROOT / path).read_bytes()
+            kept = mod.metadata_extents(path, raw, mine, live)
+            self.assertEqual((len(kept), sum(b - a for a, b in kept)), (count, size))
+            self.assertFalse(mod.metadata_extents('other.json', raw, mine, live))
+            doc = json.loads(raw)
+            rows = doc if path == mod.OWNERS else doc['windows']
+            rows[0]['source_body_sha256'] = '0' * 64
+            self.assertFalse(mod.metadata_extents(path, json.dumps(doc).encode(), mine, live))
+            for key in kept:
+                altered = dict(live)
+                field = 'dependency' if path == mod.OWNERS else 'target_body_sha256'
+                for name in ('id', field):
+                    altered[key] = {**live[key], name: 'changed'}
+                    self.assertEqual(mod.metadata_extents(path, raw, mine, altered), kept - {key})
+
     def test_disjoint_from_registry_and_peers(self):
         occupied = self.mod.load_occupied_intervals()
         for w in self.census['windows']:
