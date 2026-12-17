@@ -200,6 +200,21 @@ def test_end_to_end_delete_order_across_sections():
     assert seen == ["arg"]
 
 
+def test_null_qword_string_ptr_not_deleted():
+    # A wide-zero buffer pointer is the null buffer: the
+    # dispose skips it and never reads its capacity qword,
+    # exactly like a None ptr.
+    for null_pointer in (0, 1 << 64):
+        obj = make_object()
+        obj["array_0x80"] = {"elements": [
+            {"field": string_field(null_pointer, True)},
+            {"field": string_field("heap", 4)}], "live": 2}
+        log, _ = run(obj)
+        assert ("heap", 5) in log["deletes"]
+        assert not [d for d in log["deletes"]
+                    if d[0] == null_pointer], log["deletes"]
+
+
 def test_null_head_buffer_raises():
     obj = make_object()
     obj["buf_0x08"] = None
