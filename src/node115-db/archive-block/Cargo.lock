@@ -1769,6 +1769,7 @@ dependencies = [
  "alloy-eips",
  "alloy-primitives",
  "alloy-serde",
+ "anyhow",
  "base64 0.20.0",
  "node115-base",
  "node115-db",
@@ -1776,6 +1777,7 @@ dependencies = [
  "once_cell",
  "rmp-serde",
  "serde",
+ "tokio",
 ]
 
 [[package]]
@@ -1844,6 +1846,14 @@ version = "0.1.0"
 [[package]]
 name = "node115-byte-prefix-step-projection"
 version = "0.1.0"
+
+[[package]]
+name = "node115-checkpoint-clock-text"
+version = "0.1.0"
+dependencies = [
+ "node115-date-time-display",
+ "node115-time-producer",
+]
 
 [[package]]
 name = "node115-checkpoint-discovery"
@@ -1935,6 +1945,10 @@ version = "0.1.0"
 [[package]]
 name = "node115-latency-ema-projection"
 version = "0.1.0"
+dependencies = [
+ "node115-checkpoint-clock-text",
+ "zmij 1.0.23",
+]
 
 [[package]]
 name = "node115-newline-requests"
@@ -2771,7 +2785,7 @@ dependencies = [
  "memchr",
  "serde",
  "serde_core",
- "zmij",
+ "zmij 1.0.23 (registry+https://github.com/rust-lang/crates.io-index)",
 ]
 
 [[package]]
@@ -3034,6 +3048,15 @@ name = "tinyvec"
 version = "1.13.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
+
+[[package]]
+name = "tokio"
+version = "1.52.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8fc7f01b389ac15039e4dc9531aa973a135d7a4135281b12d7c1bc79fd57fffe"
+dependencies = [
+ "pin-project-lite",
+]
 
 [[package]]
 name = "toml_datetime"
@@ -3344,6 +3367,10 @@ dependencies = [
  "quote",
  "syn 2.0.119",
 ]
+
+[[package]]
+name = "zmij"
+version = "1.0.23"
 
 [[package]]
 name = "zmij"

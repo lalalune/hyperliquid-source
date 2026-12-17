@@ -170,3 +170,31 @@ fn x86_64_row_strides() {
     assert_eq!(size_of::<CheckedArchiveRow>(), 0x3e0);
     assert_eq!(size_of::<(u64, CheckedArchiveRow)>(), 0x3e8);
 }
+
+#[test]
+fn archive_header_and_body_boundaries() {
+    use std::{mem::offset_of, ptr::from_ref};
+    // 0x176cc20 moves the supplied hash into the header cache, shifting the
+    // transaction vector. 0x230e6e0 releases each following row component.
+    let wire = unpack(1);
+    let ptr = from_ref(&wire).addr();
+    assert_eq!(from_ref(&wire.header.header).addr() - ptr, 0);
+    assert_eq!(from_ref(&wire.header.hash).addr() - ptr, 0x300);
+    assert_eq!(from_ref(&wire.body.transactions).addr() - ptr, 0x320);
+    let block = CheckedBlock::try_from(wire).unwrap();
+    let ptr = from_ref(&block).addr();
+    assert_eq!(from_ref(block.header()).addr() - ptr, 0);
+    assert_eq!(from_ref(&block.body().transactions).addr() - ptr, 0x330);
+    assert_eq!(offset_of!(CheckedArchiveRow, block), 0);
+    assert_eq!(offset_of!(CheckedArchiveRow, receipts), 0x378);
+    assert_eq!(offset_of!(CheckedArchiveRow, system_txs), 0x390);
+    assert_eq!(offset_of!(CheckedArchiveRow, read_precompile_calls), 0x3a8);
+    assert_eq!(size_of::<SystemTxWire>(), 0x120);
+    assert_eq!(
+        size_of::<(
+            Address,
+            UniqueMap<ReadPrecompileInput, ReadPrecompileResult>
+        )>(),
+        0x38
+    );
+}
