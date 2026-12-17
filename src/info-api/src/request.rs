@@ -279,6 +279,34 @@ impl InfoRequestKind {
         1 + self.payload_fields().len()
     }
 
+    /// Name passed to the request service, from the 55-entry table read by `0x2ed5280`.
+    ///
+    /// Three variants say `Bole` here and `borrowLend` on the wire.
+    #[must_use]
+    pub fn log_name(self) -> String {
+        let variant = format!("{self:?}").replace("BorrowLend", "Bole");
+        format!("InfoRequest::{variant}")
+    }
+
+    /// Base weight recorded for the request, from the 55-entry table at `0x618238` (`0x2e3ed10`).
+    #[must_use]
+    pub const fn base_weight(self) -> u64 {
+        match self {
+            Self::ClearinghouseState
+            | Self::SpotClearinghouseState
+            | Self::ExchangeStatus
+            | Self::ExtraAgents => 2,
+            Self::FileSnapshot
+            | Self::WebData3
+            | Self::UserRole
+            | Self::ValidatorL1Votes
+            | Self::PerpDexs
+            | Self::AllBorrowLendReserveStates
+            | Self::OutcomeTemplates => 60,
+            _ => 20,
+        }
+    }
+
     /// True if this variant requires localhost access (`fileSnapshot`).
     #[must_use]
     pub const fn requires_localhost(self) -> bool {
@@ -520,4 +548,44 @@ pub fn parse_info_request_kind(json_body: &[u8]) -> Result<InfoRequestKind, Requ
 
     let wire = found_type.ok_or(RequestParseError::MissingTypeField)?;
     InfoRequestKind::from_wire_name(&wire).ok_or(RequestParseError::UnknownVariant(wire))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Entry lengths of the node table at `0x641928`, in tag order.
+    const LOG_NAME_LENGTHS: [usize; INFO_REQUEST_VARIANT_COUNT] = [
+        25, 21, 21, 17, 21, 24, 34, 31, 35, 23, 27, 31, 28, 31, 27, 30, 26, 24, 24, 25, 21, 26, 28,
+        40, 36, 18, 24, 29, 26, 34, 21, 35, 26, 29, 24, 21, 25, 31, 26, 26, 29, 33, 28, 27, 27, 35,
+        28, 36, 27, 28, 29, 40, 29, 33, 26,
+    ];
+
+    #[test]
+    fn log_names_have_the_node_lengths() {
+        let lengths = ALL_INFO_REQUEST_KINDS.map(|kind| kind.log_name().len());
+        assert_eq!(lengths, LOG_NAME_LENGTHS);
+        assert_eq!(
+            InfoRequestKind::BorrowLendUserState.log_name(),
+            "InfoRequest::BoleUserState"
+        );
+        assert_eq!(
+            InfoRequestKind::Aqav2InterestHistory.log_name(),
+            "InfoRequest::Aqav2InterestHistory"
+        );
+    }
+
+    #[test]
+    fn base_weights_match_the_node_table() {
+        let tags = |weight| -> Vec<u8> {
+            let kinds = ALL_INFO_REQUEST_KINDS.into_iter();
+            kinds
+                .filter(|k| k.base_weight() == weight)
+                .map(InfoRequestKind::discriminant)
+                .collect()
+        };
+        assert_eq!(tags(2), [7, 8, 10, 17]);
+        assert_eq!(tags(60), [0, 2, 30, 33, 35, 41, 52]);
+        assert_eq!(tags(20).len(), 44);
+    }
 }
