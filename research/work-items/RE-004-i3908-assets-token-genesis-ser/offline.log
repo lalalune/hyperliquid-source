@@ -1,0 +1,51 @@
+$ python3 research/work-items/RE-004-i3908-assets-token-genesis-ser/verify.py
+RE-004-i3908-assets-token-genesis-ser: 2/2 complete FDEs relocation-qualified (0 raw-equal), 2129 target bytes, 2015 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 3 data fields equal, 6 negative controls rejected
+
+$ python3 research/work-items/RE-004-i3908-assets-token-genesis-ser/verify.py --report
+node115-assets-tokgen-1742e90 0x1742e90..0x17432a6 status=relocation-qualified built=1046 target=1046
+  reloc +0x00bc kind=9  addend=-4  built=00000000 target=b8c5d904 -> 0x64df508 memcpy -> import
+  reloc +0x00e4 kind=4  addend=-4  built=00000000 target=58ddf9ff -> 0x16e0cd0 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECslFGdQeMntmg_17token_genesis_ser
+  reloc +0x0128 kind=9  addend=-4  built=00000000 target=1ce4d904 -> 0x64e13d8 _RNvNtCsgxAKma07WBe_10serde_json3ser6ESCAPE -> 0x946dcc
+  reloc +0x012f kind=9  addend=-4  built=00000000 target=1de4d904 -> 0x64e13e0 _RNvNvNtNtCsgxAKma07WBe_10serde_json3ser9Formatter17write_char_escape10HEX_DIGITS -> 0x946ecc
+  reloc +0x0199 kind=9  addend=-4  built=00000000 target=dbc4d904 -> 0x64df508 memcpy -> import
+  reloc +0x01ab kind=9  addend=-4  built=00000000 target=99e3d904 -> 0x64e13d8 _RNvNtCsgxAKma07WBe_10serde_json3ser6ESCAPE -> 0x946dcc
+  reloc +0x01b2 kind=9  addend=-4  built=00000000 target=9ae3d904 -> 0x64e13e0 _RNvNvNtNtCsgxAKma07WBe_10serde_json3ser9Formatter17write_char_escape10HEX_DIGITS -> 0x946ecc
+  reloc +0x0259 kind=4  addend=-4  built=00000000 target=e3dbf9ff -> 0x16e0cd0 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECslFGdQeMntmg_17token_genesis_ser
+  reloc +0x028d kind=4  addend=-4  built=00000000 target=afdbf9ff -> 0x16e0cd0 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECslFGdQeMntmg_17token_genesis_ser
+  reloc +0x0294 kind=9  addend=-4  built=00000000 target=b8e2d904 -> 0x64e13e0 _RNvNvNtNtCsgxAKma07WBe_10serde_json3ser9Formatter17write_char_escape10HEX_DIGITS -> 0x946ecc
+  reloc +0x02c6 kind=4  addend=-4  built=00000000 target=76dbf9ff -> 0x16e0cd0 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECslFGdQeMntmg_17token_genesis_ser
+  reloc +0x0301 kind=9  addend=-4  built=00000000 target=73c3d904 -> 0x64df508 memcpy -> import
+  reloc +0x0337 kind=2  addend=-4  built=00000000 target=abd0d3fe -> 0x480276 anon.a5b0082f9f4ed1455699794407782bc4.1.llvm.2430426593334460467 = 'internal error: entered unreachable code'
+  reloc +0x033e kind=2  addend=-4  built=00000000 target=66b6cc04 -> 0x640e838 .data.rel.ro..Lanon.a5b0082f9f4ed1455699794407782bc4.2 = Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:641:42
+  reloc +0x0349 kind=9  addend=-4  built=00000000 target=53c5d904 -> 0x64df730 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic -> 0x1680e60
+  reloc +0x0365 kind=4  addend=-4  built=00000000 target=d7daf9ff -> 0x16e0cd0 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECslFGdQeMntmg_17token_genesis_ser
+  reloc +0x038e kind=4  addend=-4  built=00000000 target=aedaf9ff -> 0x16e0cd0 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECslFGdQeMntmg_17token_genesis_ser
+  reloc +0x03b8 kind=4  addend=-4  built=00000000 target=84daf9ff -> 0x16e0cd0 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECslFGdQeMntmg_17token_genesis_ser
+  reloc +0x03e3 kind=4  addend=-4  built=00000000 target=59daf9ff -> 0x16e0cd0 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECslFGdQeMntmg_17token_genesis_ser
+  reloc +0x0408 kind=4  addend=-4  built=00000000 target=34daf9ff -> 0x16e0cd0 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECslFGdQeMntmg_17token_genesis_ser
+  bytes=1046 raw_equal=966 relocation_field=80 non_relocation_differences=[]
+node115-assets-tokgen-3bfdb40 0x3bfdb40..0x3bfdf7b status=relocation-qualified built=1083 target=1083
+  reloc +0x0161 kind=4  addend=-4  built=00000000 target=0b415300 -> 0x4131db0 _RINvXsi_NtCshEyb4saXVS_9rmp_serde6encodeQINtB6_10SerializerINtNtCslNYArtu3iFV_5alloc3vec3VechEENtNtCs3RhTuUXlPMy_10serde_core3ser10Serializer11collec
+  reloc +0x01a6 kind=2  addend=-4  built=00000000 target=bcd4bbfc -> 0x7bb1a6 anon.ef65f0f1064b191f3d4bb86c516e6af3.6.llvm.13705403789352767598 = 'existing_token_balances'
+  reloc +0x0285 kind=4  addend=-4  built=00000000 target=572a5300 -> 0x4130820 _RINvXsi_NtCshEyb4saXVS_9rmp_serde6encodeQINtB6_10SerializerINtNtCslNYArtu3iFV_5alloc3vec3VechEENtNtCs3RhTuUXlPMy_10serde_core3ser10Serializer11collec
+  reloc +0x02f8 kind=4  addend=-4  built=00000000 target=44475500 -> 0x4152580 _RINvXsi_NtCshEyb4saXVS_9rmp_serde6encodeQINtB6_10SerializerINtNtCslNYArtu3iFV_5alloc3vec3VechEENtNtCs3RhTuUXlPMy_10serde_core3ser10Serializer11collec
+  reloc +0x034f kind=4  addend=-4  built=00000000 target=7dfa7b00 -> 0x43bd910 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECslFGdQeMntmg_17token_genesis_ser
+  reloc +0x0370 kind=4  addend=-4  built=00000000 target=5cfa7b00 -> 0x43bd910 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECslFGdQeMntmg_17token_genesis_ser
+  reloc +0x0398 kind=4  addend=-4  built=00000000 target=34fa7b00 -> 0x43bd910 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECslFGdQeMntmg_17token_genesis_ser
+  reloc +0x03bd kind=4  addend=-4  built=00000000 target=0ffa7b00 -> 0x43bd910 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECslFGdQeMntmg_17token_genesis_ser
+  reloc +0x03e1 kind=4  addend=-4  built=00000000 target=ebf97b00 -> 0x43bd910 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECslFGdQeMntmg_17token_genesis_ser
+  reloc +0x0406 kind=4  addend=-4  built=00000000 target=c6f97b00 -> 0x43bd910 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECslFGdQeMntmg_17token_genesis_ser
+  reloc +0x042a kind=4  addend=-4  built=00000000 target=a2f97b00 -> 0x43bd910 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECslFGdQeMntmg_17token_genesis_ser
+  bytes=1083 raw_equal=1049 relocation_field=44 non_relocation_differences=[]
+RE-004-i3908-assets-token-genesis-ser: 2/2 complete FDEs relocation-qualified (0 raw-equal), 2129 target bytes, 2015 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 3 data fields equal, 6 negative controls rejected
+
+$ python3 research/work-items/RE-004-i3908-assets-token-genesis-ser/verify.py --rebuild
+RE-004-i3908-assets-token-genesis-ser: 2/2 complete FDEs relocation-qualified (0 raw-equal), 2129 target bytes, 2015 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 3 data fields equal, 6 negative controls rejected, rebuild identical
+
+$ python3 research/work-items/RE-004-i3908-assets-token-genesis-ser/twin.py
+twin 0x2759150: 1083 bytes compared, 44 relocation bytes masked, 4 differing bytes
+  +0x47: built 00 target 01
+  +0x48: built 74 target 75
+  +0x174: built 00 target 01
+  +0x175: built 74 target 75
+
