@@ -1,0 +1,87 @@
+[
+  {
+    "id": "node115-native-w3-tls-0315",
+    "label": "tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_malloc",
+    "start": 104159280,
+    "end": 104159474,
+    "target_body_sha256": "72c29274a75359df7c598d254d102cbab84f51d359256facb415bb90bffec5af",
+    "source": {
+      "path": "research/work-items/RE-002-node115-jemalloc-source-link/linked-code.bin",
+      "encoding": "binary",
+      "offset": 50066,
+      "length": 194,
+      "body_sha256": "72c29274a75359df7c598d254d102cbab84f51d359256facb415bb90bffec5af"
+    },
+    "boundary_basis": "Complete source function and authenticated ELF FDE. Whole text section order, TLS and constant placement.",
+    "evidence": "research/work-items/RE-002-node115-jemalloc-source-link/linked-comparison.json",
+    "catalogue_file": "research/byte-windows/dep-native-libraries-02.json"
+  },
+  {
+    "id": "node115-native-w3-tls-0320",
+    "label": "tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx",
+    "start": 104193584,
+    "end": 104193749,
+    "target_body_sha256": "714fc5cdd28a2587427c9dac8a25685ec09695a3a21bc9af0eb09b29ae503f61",
+    "source": {
+      "path": "research/work-items/RE-002-node115-jemalloc-source-link/linked-code.bin",
+      "encoding": "binary",
+      "offset": 84307,
+      "length": 165,
+      "body_sha256": "714fc5cdd28a2587427c9dac8a25685ec09695a3a21bc9af0eb09b29ae503f61"
+    },
+    "boundary_basis": "Complete source function and authenticated ELF FDE. Whole text section order, TLS and constant placement.",
+    "evidence": "research/work-items/RE-002-node115-jemalloc-source-link/linked-comparison.json",
+    "catalogue_file": "research/byte-windows/dep-native-libraries-02.json"
+  },
+  {
+    "id": "node115-std-141e264",
+    "label": "rustc 1.95.0 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+    "start": 21095012,
+    "end": 21095033,
+    "target_body_sha256": "0ebfd9ba496f95eb3b50668da6bdfb6f60cdfea033bc8736545f457d87a46af0",
+    "source": {
+      "path": "research/work-items/RE-001-node115-reserve-growth/linked.bin",
+      "encoding": "binary",
+      "offset": 67,
+      "length": 21,
+      "body_sha256": "0ebfd9ba496f95eb3b50668da6bdfb6f60cdfea033bc8736545f457d87a46af0"
+    },
+    "boundary_basis": "Prior census symbol and FDE. Rust 1.95.0 release library with named call bindings, compiler data and matching CFI.",
+    "evidence": "research/work-items/RE-001-node115-reserve-growth/comparison.json",
+    "catalogue_file": "research/byte-windows/dep-rust-alloc-01.json"
+  },
+  {
+    "id": "node115-thinlto-141e3a0",
+    "label": "alloc (rustc-1.95.0-sysroot) _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner",
+    "start": 21095328,
+    "end": 21095736,
+    "target_body_sha256": "aa4d4d0611c533e38c65e1577c0426b5163846c01225556743d4d4345cadd1fe",
+    "source": {
+      "path": "research/work-items/RE-002-node115-thinlto-constant-references/linked-code.bin",
+      "encoding": "binary",
+      "offset": 3233,
+      "length": 408,
+      "body_sha256": "0d4c9cc260596a671fbca32f544dacbf7e612cac43bcf4567a35556ea8304915"
+    },
+    "boundary_basis": "Pinned compiler section and complete ELF FDE. Literal, helper and anonymous data operands are independently derived.",
+    "evidence": "research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json",
+    "catalogue_file": "research/byte-windows/dep-rust-alloc-01.json"
+  },
+  {
+    "id": "node115-std-1688740",
+    "label": "rustc 1.95.0 _RNvXs7_NtNtCsgEmfK2I1SDS_4core3fmt5floatdNtB7_7Display3fmt",
+    "start": 23627584,
+    "end": 23627636,
+    "target_body_sha256": "267a5033e88a5afa05e65c657a6f1ffa528bc44d6dba292a2eb6b4be956b8728",
+    "source": {
+      "path": "research/work-items/RE-002-node115-sysroot-call-link/linked-code.bin",
+      "encoding": "binary",
+      "offset": 7464,
+      "length": 52,
+      "body_sha256": "267a5033e88a5afa05e65c657a6f1ffa528bc44d6dba292a2eb6b4be956b8728"
+    },
+    "boundary_basis": "Complete source function and authenticated ELF FDE. Unique ELF or source location data resolves operands.",
+    "evidence": "research/work-items/RE-002-node115-sysroot-call-link/linked-comparison.json",
+    "catalogue_file": "research/byte-windows/dep-rust-core-01.json"
+  }
+]
