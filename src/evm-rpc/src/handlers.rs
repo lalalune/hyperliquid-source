@@ -1326,16 +1326,17 @@ fn format_receipt_json(r: &RpcReceipt) -> String {
         .blob_gas_price
         .map(|price| format!(r#","blobGasPrice":"{price:#x}""#))
         .unwrap_or_default();
+    // #115 0x299dcf7 serializes the inner receipt before transaction metadata.
     format!(
-        r#"{{"transactionHash":"{}","transactionIndex":"{:#x}","blockHash":"{}","blockNumber":"{:#x}","status":"{:#x}","gasUsed":"{:#x}","cumulativeGasUsed":"{:#x}","logs":{}{blob_price}}}"#,
+        r#"{{"status":"{:#x}","cumulativeGasUsed":"{:#x}","logs":{},"transactionHash":"{}","transactionIndex":"{:#x}","blockHash":"{}","blockNumber":"{:#x}","gasUsed":"{:#x}"{blob_price}}}"#,
+        r.status,
+        r.cumulative_gas_used,
+        logs_json,
         encode_0x_bytes(&r.tx_hash),
         r.tx_index,
         encode_0x_bytes(&r.block_hash),
         r.block_number,
-        r.status,
         r.gas_used,
-        r.cumulative_gas_used,
-        logs_json,
     )
 }
 
