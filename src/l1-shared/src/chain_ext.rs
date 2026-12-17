@@ -5,6 +5,11 @@
 //! - Lazy initializers: Sandbox `0x46e7ff0`, Mainnet `0x46e83c0`, Testnet `0x46e87c0` (`3 x 968 B`)
 //! - `.rodata` address tables: Mainnet `0x7db81e..0x7db85a`, Sandbox `0x7db85a..0x7db896`,
 //!   Testnet `0x7db896..0x7db8d2`
+//! - Tag-3 wrapper selector FDE `0x46f40b0..0x46f411d` (`109 B`, static `0x64fdb90`, initializer
+//!   `0x46e7ec0`) and the separately gated static `0x64fdbb0` (initializer `0x46e8b90`)
+//!
+//! Evidence: `research/work-items/RE-015-node115-chain-set-selectors` (all five statics, their
+//! exact keys and every direct reference; no instruction stores into any of the statics).
 
 use crate::Address;
 
@@ -78,5 +83,54 @@ pub const fn chain_addresses(chain: ChainKind) -> Result<&'static [Address; 4], 
 /// Returns `true` iff `addr` is present in the chain's privileged address set.
 pub fn is_chain_privileged_address(chain: ChainKind, addr: &Address) -> Result<bool, &'static str> {
     let set = chain_addresses(chain)?;
+    Ok(set.binary_search(addr).is_ok())
+}
+
+/// Key that `0x46e7ec0` adds to a clone of the Mainnet set: 16 bytes loaded from `.rodata`
+/// `0x7db8d2` followed by the immediate dword `0xfd982749`.
+pub const MAINNET_WRAPPER_EXTRA: Address = [
+    0x66, 0xbe, 0x52, 0xec, 0x79, 0xf8, 0x29, 0xcc, 0x88, 0xe5, 0x77, 0x8a, 0x25, 0x5e, 0x2c, 0xb9, 0x49, 0x27, 0x98, 0xfd,
+];
+
+/// Exact sorted set that `0x46e7ec0` publishes in static `0x64fdb90`: the Mainnet set plus
+/// [`MAINNET_WRAPPER_EXTRA`]. Selector `0x46f40b0` and its five inlined copies return it for Mainnet.
+pub const MAINNET_WRAPPER_ADDRESSES: [Address; 5] = [
+    MAINNET_ADDRESSES[0],
+    MAINNET_WRAPPER_EXTRA,
+    MAINNET_ADDRESSES[1],
+    MAINNET_ADDRESSES[2],
+    MAINNET_ADDRESSES[3],
+];
+
+/// First key that `0x46e8b90` inserts before the four Mainnet keys (static `0x64fdbb0`).
+pub const GATED_TAG3_EXTRA: Address = [
+    0x57, 0x95, 0xab, 0x6e, 0x71, 0xec, 0xbe, 0xfa, 0x25, 0x5f, 0xc4, 0x72, 0x8c, 0xc3, 0x48, 0x93, 0xba, 0x99, 0x2d, 0x44,
+];
+
+/// Exact sorted set in static `0x64fdbb0` ([`GATED_TAG3_EXTRA`] plus the Mainnet set). Its only
+/// readers (`0x2aeb936`, `0x2cb6f56`) run after `cmp byte ptr [rbx + 0x72], 3`; the type of that
+/// gate byte is not established, so no chain-selector function is offered for this set.
+pub const GATED_TAG3_ADDRESSES: [Address; 5] = [
+    GATED_TAG3_EXTRA,
+    MAINNET_ADDRESSES[0],
+    MAINNET_ADDRESSES[1],
+    MAINNET_ADDRESSES[2],
+    MAINNET_ADDRESSES[3],
+];
+
+/// Resolves selector `0x46f40b0`: Mainnet selects static `0x64fdb90`; every other tag tail-calls
+/// `0x46f3fc0` (see [`chain_addresses`]), so `Local` keeps the `invalid chain` error.
+pub const fn chain_wrapper_addresses(chain: ChainKind) -> Result<&'static [Address], &'static str> {
+    match chain {
+        ChainKind::Mainnet => Ok(&MAINNET_WRAPPER_ADDRESSES),
+        ChainKind::Local => Err(INVALID_CHAIN_ERROR),
+        ChainKind::Sandbox => Ok(&SANDBOX_ADDRESSES),
+        ChainKind::Testnet => Ok(&TESTNET_ADDRESSES),
+    }
+}
+
+/// Returns `true` iff `addr` is present in the set chosen by selector `0x46f40b0`.
+pub fn is_chain_wrapper_address(chain: ChainKind, addr: &Address) -> Result<bool, &'static str> {
+    let set = chain_wrapper_addresses(chain)?;
     Ok(set.binary_search(addr).is_ok())
 }

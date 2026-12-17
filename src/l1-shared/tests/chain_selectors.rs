@@ -1,0 +1,91 @@
+//! Node #115 chain address-set selectors `0x46f3fc0` / `0x46f40b0` and the gated static `0x64fdbb0`.
+//!
+//! Expectations come from `research/work-items/RE-015-node115-chain-set-selectors/records.json`,
+//! which `verify.py` in that packet re-derives from the pinned binary (initializer key sequences,
+//! file-backed statics and the complete direct-reference census).
+
+use std::collections::BTreeSet;
+
+use l1_shared::chain_ext::{
+    chain_addresses, chain_wrapper_addresses, is_chain_privileged_address, is_chain_wrapper_address,
+    ChainKind, GATED_TAG3_ADDRESSES, GATED_TAG3_EXTRA, INVALID_CHAIN_ERROR, MAINNET_ADDRESSES,
+    MAINNET_WRAPPER_ADDRESSES, MAINNET_WRAPPER_EXTRA, SANDBOX_ADDRESSES, TESTNET_ADDRESSES,
+};
+use l1_shared::Address;
+
+const RECORDS: &str = include_str!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../research/work-items/RE-015-node115-chain-set-selectors/records.json"
+));
+
+fn hex(a: &Address) -> String {
+    a.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+/// Extracts the 40-hex-digit keys listed for one static under the packet's `"contents"` object.
+fn packet_contents(records: &str, payload: &str) -> Vec<String> {
+    let contents = records.find("\"contents\": {").expect("contents object");
+    let tail = &records[contents..];
+    let start = tail.find(&format!("\"{payload}\": [")).expect("payload row") + payload.len() + 5;
+    let end = start + tail[start..].find(']').expect("row end");
+    tail[start..end]
+        .split('"')
+        .filter(|s| s.len() == 40 && s.bytes().all(|b| b.is_ascii_hexdigit()))
+        .map(str::to_owned)
+        .collect()
+}
+
+fn as_hex(set: &[Address]) -> Vec<String> {
+    set.iter().map(hex).collect()
+}
+
+#[test]
+fn rust_sets_equal_the_binary_derived_packet_contents() {
+    assert_eq!(as_hex(&MAINNET_ADDRESSES), packet_contents(RECORDS, "0x64fdb30"));
+    assert_eq!(as_hex(&SANDBOX_ADDRESSES), packet_contents(RECORDS, "0x64fdb50"));
+    assert_eq!(as_hex(&TESTNET_ADDRESSES), packet_contents(RECORDS, "0x64fdb70"));
+    assert_eq!(as_hex(&MAINNET_WRAPPER_ADDRESSES), packet_contents(RECORDS, "0x64fdb90"));
+    assert_eq!(as_hex(&GATED_TAG3_ADDRESSES), packet_contents(RECORDS, "0x64fdbb0"));
+    // The packet records the wrapper key as .rodata 0x7db8d2 (16 bytes) plus imm32 0xfd982749.
+    assert!(RECORDS.contains(&format!("\"key\": \"{}\"", hex(&MAINNET_WRAPPER_EXTRA))));
+}
+
+#[test]
+fn packet_comparison_rejects_a_one_byte_change() {
+    let mut wrong = MAINNET_WRAPPER_ADDRESSES;
+    wrong[1][19] ^= 1;
+    assert_ne!(as_hex(&wrong), packet_contents(RECORDS, "0x64fdb90"));
+    let corrupted = RECORDS.replacen("66be52ec79f829cc88e5778a255e2cb9492798fd", "66be52ec79f829cc88e5778a255e2cb9492798fc", 1);
+    assert_ne!(as_hex(&MAINNET_WRAPPER_ADDRESSES), packet_contents(&corrupted, "0x64fdb90"));
+}
+
+#[test]
+fn wrapper_selector_0x46f40b0_differs_from_0x46f3fc0_only_for_mainnet() {
+    assert_eq!(chain_wrapper_addresses(ChainKind::Local), Err(INVALID_CHAIN_ERROR));
+    for chain in [ChainKind::Sandbox, ChainKind::Testnet] {
+        let plain: &[Address] = chain_addresses(chain).unwrap();
+        assert_eq!(chain_wrapper_addresses(chain).unwrap(), plain);
+    }
+    let wrapper = chain_wrapper_addresses(ChainKind::Mainnet).unwrap();
+    let mut expected: BTreeSet<Address> = MAINNET_ADDRESSES.iter().copied().collect();
+    assert!(expected.insert(MAINNET_WRAPPER_EXTRA), "extra key is new to the Mainnet set");
+    assert_eq!(wrapper, expected.into_iter().collect::<Vec<_>>().as_slice());
+    assert_eq!(is_chain_wrapper_address(ChainKind::Mainnet, &MAINNET_WRAPPER_EXTRA), Ok(true));
+    assert_eq!(is_chain_privileged_address(ChainKind::Mainnet, &MAINNET_WRAPPER_EXTRA), Ok(false));
+    for a in MAINNET_ADDRESSES {
+        assert_eq!(is_chain_wrapper_address(ChainKind::Mainnet, &a), Ok(true));
+    }
+    assert_eq!(is_chain_wrapper_address(ChainKind::Testnet, &MAINNET_WRAPPER_EXTRA), Ok(false));
+    assert_eq!(is_chain_wrapper_address(ChainKind::Local, &MAINNET_WRAPPER_EXTRA), Err(INVALID_CHAIN_ERROR));
+}
+
+#[test]
+fn gated_static_0x64fdbb0_is_sorted_and_extends_the_mainnet_set() {
+    for pair in GATED_TAG3_ADDRESSES.windows(2).chain(MAINNET_WRAPPER_ADDRESSES.windows(2)) {
+        assert!(pair[0] < pair[1]);
+    }
+    let gated: BTreeSet<Address> = GATED_TAG3_ADDRESSES.iter().copied().collect();
+    let mainnet: BTreeSet<Address> = MAINNET_ADDRESSES.iter().copied().collect();
+    assert_eq!(gated.difference(&mainnet).copied().collect::<Vec<_>>(), vec![GATED_TAG3_EXTRA]);
+    assert!(!gated.contains(&MAINNET_WRAPPER_EXTRA));
+}

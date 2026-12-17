@@ -37,6 +37,7 @@ artifact:
 python3 research/work-items/RE-015-node115-chain-set-selectors/verify.py           # regenerate and compare
 python3 research/work-items/RE-015-node115-chain-set-selectors/verify.py --write   # rewrite records.json
 (cd research/work-items/RE-015-node115-chain-set-selectors && sha256sum -c MANIFEST.sha256)
+(cd src/l1-shared && cargo +1.95.0 test --offline --locked)                     # Rust sets vs records.json
 ```
 
 The verifier authenticates the full SHA-256 before it parses anything. It reads only the captured file
@@ -165,9 +166,23 @@ the name-table visitors.
 
 ## Implementation and comparison
 
-There is no new Rust code. The existing `src/l1-shared/src/chain_ext.rs` holds the three tag sets with
-values identical to this packet. It does not yet model B's tag-3 set or the gated set. No compiled
-comparison or byte window is registered.
+`src/l1-shared/src/chain_ext.rs` already held the three tag sets, with values identical to this
+packet. It now also models selector B: `chain_wrapper_addresses` and `is_chain_wrapper_address`
+return `MAINNET_WRAPPER_ADDRESSES` (the Mainnet set plus `MAINNET_WRAPPER_EXTRA`, 5 sorted keys) for
+Mainnet and fall back to `chain_addresses` otherwise. `Local` therefore keeps the `invalid chain`
+error. It also adds the gated static as the constant `GATED_TAG3_ADDRESSES`. No selector function is
+offered for that set because the type of its `+0x72` gate byte is not established. The code is
+independently written, MIT, std only.
+
+`src/l1-shared/tests/chain_selectors.rs` includes this packet's `records.json` at compile time. It
+requires all five Rust sets to equal the binary-derived `"contents"` rows. It checks that B differs
+from A only for Mainnet and that the extra key is a B member but not an A member. A one-byte change
+to either the Rust set or the records text must be detected. `rust-tests.log` holds the observed run
+under rustc 1.95.0 with `--offline --locked`: 4 new and 9 existing tests pass. It also holds the
+dependent `action-dispatch` `cargo check --tests` and the base control, where the new test file
+fails to resolve the new items. Existing consumers (`src/node115-staking` `protected_validators` and
+`exempt_validators`) still take caller-supplied sets and are not rewired here. No compiled comparison
+or byte window is registered.
 
 Corruption controls (`records.json` → `controls`): each mutates an in-memory copy and must be rejected
 by the named check.
