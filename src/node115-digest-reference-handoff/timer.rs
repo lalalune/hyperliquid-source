@@ -1,4 +1,4 @@
-//! Pending tree decisions after threshold construction (0x51520f0).
+//! Pending tree threshold construction and decisions (0x51520f0).
 use crate::{ReferenceRow, Registry, TrackerProjection};
 use alloc::{collections::BTreeMap, vec::Vec};
 
@@ -120,6 +120,51 @@ impl Clock {
             ((lo as i32) << 13) | (ordinal << 4) | flags(lo),
             self.1,
             self.2,
+        ))
+    }
+}
+
+impl Thresholds {
+    /// Construct the configured and fixed 60-second deadlines for the same
+    /// insertion. The outer None rejects noncanonical inputs and delays
+    /// outside the ordinary duration path. Inner None selects FALLBACK.
+    pub fn from_insertion(inserted: Clock, delay_seconds: f64) -> Option<Self> {
+        let duration = core::time::Duration::try_from_secs_f64(delay_seconds).ok()?;
+        inserted.shift_days(0)?;
+        if inserted.1 >= 86_400
+            || inserted.2 >= 2_000_000_000
+            || (inserted.2 >= 1_000_000_000 && inserted.1 % 60 != 59)
+        {
+            return None;
+        }
+        let delay = duration.as_nanos().min(i64::MAX as u128) as u64;
+        Some(Self {
+            primary: inserted.after_nanos(delay),
+            secondary: inserted.after_nanos(60_000_000_000),
+        })
+    }
+}
+
+impl Clock {
+    // Validated inputs only. At most i64::MAX ns plus one day fits u64.
+    fn after_nanos(self, delay: u64) -> Option<Self> {
+        const SECOND: u64 = 1_000_000_000;
+        const DAY: u64 = 86_400 * SECOND;
+        let mut fraction = u64::from(self.2);
+        if fraction >= SECOND {
+            // In a leap second the fraction may stay above one billion
+            // until the next second begins (0x162a9c9..0x162aa12).
+            if fraction + delay < 2 * SECOND {
+                return Some(Self(self.0, self.1, (fraction + delay) as u32));
+            }
+            fraction -= SECOND;
+        }
+        let total = u64::from(self.1) * SECOND + fraction + delay;
+        let date = self.shift_days((total / DAY) as i32)?;
+        Some(Self(
+            date.0,
+            ((total % DAY) / SECOND) as u32,
+            (total % SECOND) as u32,
         ))
     }
 }
