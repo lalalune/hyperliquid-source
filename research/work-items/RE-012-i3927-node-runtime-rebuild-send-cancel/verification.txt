@@ -1,0 +1,17 @@
+Environment: /home/user/jobs/2 on authorized Boat Linux checkout; controller ./run.
+make doctor verify > work/re012-followup-doctor-verify.log 2>&1: exit 0.
+  Authentic inputs; 39 imports; 9655 packet manifests, 70566 entries.
+  Doctor analysis_ready=true, exact_rebuild_ready=false.
+python3 research/work-items/RE-012-i3927-node-runtime-rebuild-send-cancel/check.py:
+  57728 cases at each opt-level 0 and 3; 80/80 instructions, 26 conditional edges; nine
+  instruction corruptions and one LSDA corruption distinguished.
+CARGO_BUILD_JOBS=2 cargo test --offline --locked --manifest-path src/node115-peer-queue/Cargo.toml:
+  exit 0; 30 unit + 2 dispatch + 1 greeting tests; zero doc tests.
+During authoring, the added caller-byte assertion rejected an incorrectly
+transcribed LEA base register; corrected to the observed RBX encoding and replayed.
+A controller heredoc failed with local "no space left on device"; commands then
+used the supported single-quoted ./run form. No remote validation was bypassed.
+Full suite/catalogue: coordinator responsibility, not run by this worker.
+Retained-evidence replay: exit 0; results.json and instructions.txt exactly reproduced.
+rustfmt --edition 2021 --check on cancel_send.rs and probe.rs: exit 0.
+git diff --check: exit 0.
