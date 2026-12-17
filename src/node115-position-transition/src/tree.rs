@@ -523,3 +523,103 @@ fn bulk_requires_a_nonempty_sorted_live_run() {
     }
     assert_eq!(word(&image, 32), Some(7));
 }
+
+mod consume {
+    //! Forward-only consuming traversal at #115 VA 0x390eca0.
+    use super::{CHILDREN, INTERNAL, KEYS, PARENT, UpdateError, edge_index, length, word};
+
+    #[derive(Debug, PartialEq, Eq)]
+    pub enum Visit {
+        Row {
+            node: usize,
+            height: usize,
+            slot: usize,
+            key: u64,
+            bytes: [u8; 64],
+        },
+        Release {
+            node: usize,
+            size: usize,
+        },
+    }
+
+    /// Project a complete forward drain of a valid rebased collection, including
+    /// the final next() that releases the right spine. Release is observational:
+    /// the image stays readable. An invalid image may have emitted a prefix.
+    pub fn consume_order(image: &[u8], mut emit: impl FnMut(Visit)) -> Result<(), UpdateError> {
+        use UpdateError::InvalidImage;
+        if word(image, 0) != Some(1 << 63) || image.len() < 40 {
+            return Err(InvalidImage);
+        }
+        let root = word(image, 8).unwrap() as usize;
+        let height = word(image, 16).unwrap() as usize;
+        let mut remaining = word(image, 24).unwrap();
+        if root != 0 {
+            // A valid B-tree with u64 length cannot reach 64 internal levels.
+            if height >= 64 {
+                return Err(InvalidImage);
+            }
+            walk(image, root, height, 0, 0, &mut remaining, &mut emit).ok_or(InvalidImage)?;
+        }
+        if remaining != 0 {
+            return Err(InvalidImage);
+        }
+        Ok(())
+    }
+
+    // Equivalent to ascending through exhausted right edges until a separator
+    // remains, then descending edge zero of its right subtree.
+    fn walk(
+        image: &[u8],
+        node: usize,
+        height: usize,
+        parent: usize,
+        edge: usize,
+        remaining: &mut u64,
+        emit: &mut impl FnMut(Visit),
+    ) -> Option<()> {
+        let size = if height == 0 { CHILDREN } else { INTERNAL };
+        let data = image.get(node..)?.get(..size)?;
+        if node < 40
+            || word(data, PARENT)? != parent as u64
+            || (parent != 0 && edge_index(image, node) != edge)
+        {
+            return None;
+        }
+        let count = length(data)?;
+        for slot in 0..=count {
+            if height != 0 {
+                let child = word(data, CHILDREN + 8 * slot)? as usize;
+                walk(image, child, height - 1, node, slot, remaining, emit)?;
+            }
+            if slot < count {
+                *remaining = remaining.checked_sub(1)?;
+                emit(Visit::Row {
+                    node,
+                    height,
+                    slot,
+                    key: word(data, KEYS + 8 * slot)?,
+                    bytes: *data[64 * slot..].first_chunk()?,
+                });
+            }
+        }
+        emit(Visit::Release { node, size });
+        Some(())
+    }
+
+    #[test]
+    fn invalid_links_and_length_fail() {
+        let rows: Vec<_> = (0..12).map(|i| (i, [0; 64])).collect();
+        let image = super::bulk_from_sorted(&rows, 0).unwrap();
+        assert!(consume_order(&image, |_| {}).is_ok());
+        for index in [0, 16, 24, 40 + PARENT, 40 + super::EDGE, 40 + super::COUNT] {
+            let mut broken = image.clone();
+            broken[index] ^= 255;
+            assert_eq!(
+                consume_order(&broken, |_| {}),
+                Err(UpdateError::InvalidImage)
+            );
+        }
+    }
+}
+pub use consume::{Visit, consume_order};
