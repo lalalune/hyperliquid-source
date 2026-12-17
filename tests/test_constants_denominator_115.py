@@ -91,7 +91,7 @@ class ConstantsDenominator115(unittest.TestCase):
         self.assertEqual(row["total_function_windows"], ws["first_party"])
         self.assertEqual(row["raw_equal_bodies"], ws["first_party_raw_equal"])
         self.assertEqual(row["normalized_only_bodies"], ws["first_party_normalized_only"])
-        self.assertFalse(row["gates"]["identity"])
+        self.assertTrue(row["gates"]["identity"])
         self.assertIn("research/work-items/RE-015-node115-constants-denominator/records.json", row["evidence"])
 
     # ---- negative controls -------------------------------------------------------------------

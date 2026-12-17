@@ -34,6 +34,7 @@ class VaultsBehaviorGates115Test(unittest.TestCase):
         )
         self.assertIn("withdraw_gate:", proc.stdout)
         self.assertIn("deposit_move_core:", proc.stdout)
+        self.assertIn("vault_modify:", proc.stdout)
         rec = json.loads((PKT / "verification.json").read_text())
         self.assertEqual(
             rec["target_sha256"],
@@ -42,6 +43,7 @@ class VaultsBehaviorGates115Test(unittest.TestCase):
         for name, start, end, min_rows in (
             ("withdraw_gate", "0x44ab4a0", "0x44abfaf", 200),
             ("deposit_move_core", "0x44ae810", "0x44af2e1", 200),
+            ("vault_modify", "0x44ad030", "0x44ad9d4", 120),
         ):
             sec = rec["sections"][name]
             self.assertEqual(sec["start"], start)
