@@ -678,3 +678,42 @@ impl WriteDriver {
         sender.poll_socket(send, &self.shared, budget, wake, || self.poll(current))
     }
 }
+
+/// Dispatch a successful Linux x86-64 epoll batch to live registrations.
+/// Tokens are opaque here. The caller resolves each non-reserved token
+/// without turning arbitrary event data into a pointer.
+pub fn dispatch_epoll<'a>(
+    records: &[[u8; 12]],
+    signal: &mut bool,
+    mut resolve: impl FnMut(u64) -> &'a WriteDriver,
+) {
+    for record in records {
+        let token = u64::from_le_bytes(record[4..].try_into().unwrap());
+        match token {
+            0 => continue,
+            1 => *signal = true,
+            _ => {
+                let flags = u32::from_le_bytes(record[..4].try_into().unwrap());
+                resolve(token).publish(epoll_ready(flags));
+            }
+        }
+    }
+}
+
+fn epoll_ready(flags: u32) -> u8 {
+    const IN: u32 = 1;
+    const PRI: u32 = 2;
+    const OUT: u32 = 4;
+    const ERR: u32 = 8;
+    const HUP: u32 = 16;
+    const RDHUP: u32 = 0x2000;
+    let has = |mask| flags & mask != 0;
+    let read_closed = has(HUP) || (has(IN) && has(RDHUP));
+    let write_closed = has(HUP) || flags == ERR || (has(OUT) && has(ERR));
+    u8::from(has(IN | PRI))
+        | (u8::from(has(OUT)) << 1)
+        | (u8::from(read_closed) << 2)
+        | (u8::from(write_closed) << 3)
+        | (u8::from(has(PRI)) << 4)
+        | (u8::from(has(ERR)) << 5)
+}
