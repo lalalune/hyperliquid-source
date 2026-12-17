@@ -971,3 +971,70 @@ impl<'a> Transfer<'a> {
         )
     }
 }
+
+/// Mutable state shared by the admission and settlement phases of 0x44ae810.
+pub struct TransferState<'a> {
+    pub balance: &'a mut i64,
+    pub ledger: &'a mut BaseLedger,
+    pub weights: &'a mut BTreeMap<[u8; 20], Value>,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum TransferEvent {
+    Admission(LedgerAdmissionEvent),
+    Settlement(LedgerEvent),
+}
+
+/// Paths that do not return a tagged result to the caller.
+#[derive(Debug, PartialEq, Eq)]
+pub enum TransferStop {
+    Admission(CapacityStop),
+    NegativeAmount,
+    AfterCredit(amount::BaseStop),
+}
+
+impl Transfer<'_> {
+    /// Write the observed output prefix. Rejections leave the amount and
+    /// bytes beyond the reason intact. Stops leave the whole prefix intact,
+    /// even if settlement already changed the ledger.
+    pub fn execute_indexed(
+        self,
+        state: TransferState<'_>,
+        inputs: &LedgerInputs<'_>,
+        cap: u8,
+        reserves: &amount::ReserveIndex<'_>,
+        aux: [u8; 12],
+        output: &mut [u8; 36],
+        mut report: impl FnMut(TransferEvent),
+    ) -> Result<(), TransferStop> {
+        let vault = self.vault;
+        let admission =
+            self.admit_indexed(state.weights, state.ledger, inputs, cap, reserves, |e| {
+                report(TransferEvent::Admission(e))
+            });
+        let admitted = match admission {
+            Ok(token) => token,
+            Err(AdmissionStop::Rejected(reason)) => {
+                output[16..18].copy_from_slice(&reason.to_le_bytes());
+                output[..8].copy_from_slice(&0x8000_0000_0000_0019u64.to_le_bytes());
+                return Ok(());
+            }
+            Err(AdmissionStop::NegativeAmountPanic) => return Err(TransferStop::NegativeAmount),
+            Err(AdmissionStop::Lookup(stop)) => return Err(TransferStop::Admission(stop)),
+        };
+        let amount = admitted
+            .settle_ledger(
+                state.balance,
+                state.ledger,
+                inputs,
+                state.weights,
+                aux,
+                |e| report(TransferEvent::Settlement(e)),
+            )
+            .map_err(TransferStop::AfterCredit)?;
+        output[16..].copy_from_slice(&vault);
+        output[..8].copy_from_slice(&0x8000_0000_0000_0004u64.to_le_bytes());
+        output[8..16].copy_from_slice(&amount.to_le_bytes());
+        Ok(())
+    }
+}
