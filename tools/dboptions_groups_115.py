@@ -97,7 +97,18 @@ class GroupVector:
         # mutation: a refused spelling grows nothing and appends
         # nothing.
         group = OptionGroup(name, base_offset, map_addr, map_entries)
+        # Validate the vector shape before any mutation: a groups
+        # container that cannot append (or holds non-groups) must
+        # refuse with capacity untouched, not after the growth
+        # store below. Capacity is bounded by MAX_SIZE, so a
+        # negative/wide spelling wrapping past it also refuses.
+        if type(self.groups) is not list or any(
+                type(existing) is not OptionGroup
+                for existing in self.groups):
+            raise ValueError("groups is not a list of OptionGroup")
         capacity = _exact(self.capacity, 64, "capacity")
+        if capacity > MAX_SIZE:
+            raise ValueError("capacity above MAX_SIZE: vector triple broken")
         if capacity < self.size:
             raise ValueError("capacity below size: vector triple broken")
         if self.size == capacity:
