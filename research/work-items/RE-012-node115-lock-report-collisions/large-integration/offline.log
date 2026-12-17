@@ -1,0 +1,62 @@
+RE-012 #3911 bash research/work-items/RE-012-node115-lock-report-collisions/large-integration/replay.sh
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+cargo 1.97.1 (c980f4866 2026-06-30)
+RE-012 #3911 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+476bf18: 48 83 fe 15 cmp rsi,0x15
+476bf37: ff 15 33 f2 d7 01 call QWORD PTR [rip+0x1d7f233] # 64eb170
+rejected sign flip 0x47868ac 79->78
+rejected sign flip 0x4786c0b 49->48
+rejected sign flip 0x476eb3c 48->49
+rejected sign flip 0x476edce 49->48
+4769d80: 49 0f 49 cf cmovns rcx,r15
+4769dfa: 48 0f 49 ce cmovns rcx,rsi
+rejected sign flip 0x4769dfa 49->48
+rejected sign flip 0x4768399 48->49
+ 477c769: 0f 11 43 b8 movups XMMWORD PTR [rbx-0x48],xmm0
+ 477c779: 48 89 43 c8 mov QWORD PTR [rbx-0x38],rax
+ 477c82d: 0f 11 45 e0 movups XMMWORD PTR [rbp-0x20],xmm0
+ 477c83d: 0f 11 45 f0 movups XMMWORD PTR [rbp-0x10],xmm0
+ 477c85f: 4c 89 60 10 mov QWORD PTR [rax+0x10],r12
+
+running 1 test
+test report_order ... sorted tags [1, 2, 3, 4, 5, 6, 7, 0, 9, 20, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+sorted tags [1, 2, 3, 4, 5, 6, 7, 20, 9, 0, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+before (base af655aab0831d48e5d8ded5f9c9492b155cb378c)
+55077a3e4b7559131ad2b234ce8a3cc673f6be2e986df4835f2598f171bb65fc  src/rw_lock.rs
+499a7b67c5e72fabe819a5d38c2f9a00a4724f8c7f2ee802fa0e7efb0c7358fb  src/rw_lock/tests.rs
+48e6630d3c88a51f9181277969725b1ea753fcd7000ac0cdce6258042c02f4e8  Cargo.lock
+default
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.00s
+profiled-lock
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.00s
+after (base af655aab0831d48e5d8ded5f9c9492b155cb378c)
+e2fa26b18e3cc00f514928e1c7c0c6e7236eeb147f6da3c3661bebda0647fa76  src/rw_lock.rs
+0ebdc94fb57ea444febe896f2e005ba10f2d9fe42fb18acb81bdb85d302d52db  src/rw_lock/tests.rs
+48e6630d3c88a51f9181277969725b1ea753fcd7000ac0cdce6258042c02f4e8  Cargo.lock
+default
+test rw_lock::tests::delay_report_keeps_the_last_drained_payload_at_21_sites ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.00s
+profiled-lock
+test rw_lock::tests::delay_report_keeps_the_last_drained_payload_at_21_sites ... ok
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.00s
+ties exit 101
+test rw_lock::tests::delay_report_keeps_the_last_drained_payload_at_21_sites ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 30 filtered out; finished in 0.00s
+partial exit 101
+test rw_lock::tests::delay_report_keeps_the_last_drained_payload_at_21_sites ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 30 filtered out; finished in 0.00s
+drain exit 101
+test rw_lock::tests::delay_report_keeps_the_last_drained_payload_at_21_sites ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 30 filtered out; finished in 0.00s
+order exit 101
+test rw_lock::tests::delay_report_keeps_the_last_drained_payload_at_21_sites ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 30 filtered out; finished in 0.00s
+clean exit 0
+test rw_lock::tests::delay_report_keeps_the_last_drained_payload_at_21_sites ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 30 filtered out; finished in 0.00s
