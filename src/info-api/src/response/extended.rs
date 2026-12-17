@@ -267,6 +267,73 @@ impl ActiveLeverage {
     }
 }
 
+/// A resolved, finite position for the user-level clearinghouse reply.
+/// The caller supplies the same display leverage used by activeAssetData.
+#[derive(Clone, Debug, PartialEq)]
+pub struct AssetPositionSnapshot {
+    pub coin: String,
+    pub values: crate::position::PositionValues,
+    pub leverage: ActiveLeverage,
+    pub return_on_equity: f64,
+    pub liquidation_price: Option<f64>,
+    pub margin_used: f64,
+    pub max_leverage: u8,
+    pub funding_all_time: f64,
+    pub funding_since_open: f64,
+    pub funding_since_change: f64,
+}
+
+// 0x2ec8ab0 walks the supplied vector in order. Its oneWay wrapper
+// dispatches to 0x2f06b30, where both price options use 0x2ec4170.
+pub(crate) fn asset_positions_json(rows: &[AssetPositionSnapshot]) -> String {
+    use super::wire_amount;
+    use node115_replica_response_json::entry::write_quoted_text;
+
+    let mut out = String::from("[");
+    let mut coin = Vec::new();
+    for row in rows {
+        let v = row.values;
+        // 0x2c7fd9d skips a flat position before projecting the size.
+        if v.signed_size == 0.0 {
+            continue;
+        }
+        if out.len() > 1 {
+            out.push(',');
+        }
+        out.push_str(r#"{"type":"oneWay","position":{"coin":"#);
+        coin.clear();
+        write_quoted_text(&mut coin, &row.coin).expect("writing to a Vec");
+        out.push_str(std::str::from_utf8(&coin).expect("escaped UTF-8"));
+        let _ = write!(
+            out,
+            r#","szi":"{}","leverage":"#,
+            wire_amount(v.signed_size)
+        );
+        row.leverage.write_json(&mut out);
+        out.push_str(r#","entryPx":"#);
+        write_opt_str(&mut out, v.entry_price.map(wire_amount).as_deref());
+        let _ = write!(
+            out,
+            r#","positionValue":"{}","unrealizedPnl":"{}","returnOnEquity":"{}","liquidationPx":"#,
+            wire_amount(v.position_value),
+            wire_amount(v.unrealized_pnl),
+            wire_amount(row.return_on_equity),
+        );
+        write_opt_str(&mut out, row.liquidation_price.map(wire_amount).as_deref());
+        let _ = write!(
+            out,
+            r#","marginUsed":"{}","maxLeverage":{},"cumFunding":{{"allTime":"{}","sinceOpen":"{}","sinceChange":"{}"}}}}}}"#,
+            wire_amount(row.margin_used),
+            row.max_leverage,
+            wire_amount(row.funding_all_time),
+            wire_amount(row.funding_since_open),
+            wire_amount(row.funding_since_change),
+        );
+    }
+    out.push(']');
+    out
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ActiveAssetDataSnapshot {
     pub leverage: ActiveLeverage,
