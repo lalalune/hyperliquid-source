@@ -387,3 +387,18 @@ fn hybrid_map_changes_shape_only_at_the_entry_thresholds() {
         }
     }
 }
+
+#[test]
+#[should_panic(expected = "index out of bounds")]
+fn short_string_past_end_takes_the_bounds_edge() {
+    short_string_pack_rec(b"x", 2);
+}
+
+#[test]
+#[should_panic(expected = "attempt to multiply with overflow")]
+#[cfg(debug_assertions)]
+fn short_string_first_nonzero_excess_byte_overflows() {
+    let mut bytes = [0; 17];
+    bytes[16] = 1;
+    short_string_pack_rec(&bytes, 0);
+}

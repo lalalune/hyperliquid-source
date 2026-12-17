@@ -1,0 +1,23 @@
+$ python3 -B research/work-items/RE-001-node115-foundation-short-string-placement/verify.py
+RE-001-node115-foundation-short-string-placement a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x15472b0: object 69/89, placed 89/89, two Locations, CIE and placed FDE equal
+RE-001-node115-foundation-short-string-placement a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x15472b0: object 69/89, placed 89/89, two Locations, CIE and placed FDE equal
+$ python3 -B -m unittest -v tests.test_foundation_short_string_placement_115
+test_missing_and_ambiguous_destinations (tests.test_foundation_short_string_placement_115.ShortStringPlacement.test_missing_and_ambiguous_destinations) ... ok
+test_placement_without_target_instructions (tests.test_foundation_short_string_placement_115.ShortStringPlacement.test_placement_without_target_instructions) ... ok
+test_rebuild (tests.test_foundation_short_string_placement_115.ShortStringPlacement.test_rebuild) ... ok
+test_wrong_addend (tests.test_foundation_short_string_placement_115.ShortStringPlacement.test_wrong_addend) ... ok
+test_wrong_frame_addresses (tests.test_foundation_short_string_placement_115.ShortStringPlacement.test_wrong_frame_addresses) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.200s
+
+OK
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-base/Cargo.toml
+test short_string::tests::index_selects_the_low_byte_of_the_suffix ... ok
+test short_string::tests::inline_limit_counts_utf8_bytes_even_when_high_bytes_are_zero ... ok
+test short_string_pack_rec_matches_node115_little_endian_contract ... ok
+test short_string_first_nonzero_excess_byte_overflows - should panic ... ok
+test short_string_past_end_takes_the_bounds_edge - should panic ... ok
+158 passed, 0 failed
