@@ -53,5 +53,22 @@ are 14 fields, each checked on both sides by `verify.py`:
 python3 research/work-items/RE-010-node115-ladder-identity/verify.py
 ```
 
-`--write` regenerates `records.json` and `body.bin`; without it the run fails on drift. `offline.log` is one run plus
-the two controls.
+`offline.log` retains the original comparison and controls.
+
+## Second link layout
+
+`replay.log` records a repeat build at Rust 1.95.0 that failed the exact
+`records.json` check. The 569-byte probe differed at 17 bytes inside twelve
+of the fourteen existing rel32 fields. The two direct tick calls stayed
+fixed. The three GOT calls, eight constant references and unwind call each
+shifted by −16. The cause of this layout change remains open.
+
+The verifier accepts only the original and the observed second body hashes.
+It checks the two builds, destinations, constants, all 513 unmasked bytes
+and 19 negative controls. When the second layout appears it rechecks the
+original comparison separately and requires both reports to agree in
+every field except the source digest. The registry and `--write` retain
+the original body and report. No mask or coverage changes.
+
+Run `python3 -B -m unittest discover -s tests -p test_l1_shared_ladder_115.py`
+for the replay, registry bindings and mutation controls.

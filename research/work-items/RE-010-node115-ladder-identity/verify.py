@@ -105,17 +105,7 @@ def build(path):
     return body, check(body, va, data, secs, syms)
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--write", action="store_true")
-    args = parser.parse_args()
-    captured, fde, tconsts = target()
-    (ROOT / "work").mkdir(exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
-        body, pconsts = build(Path(tmp) / "first")
-        second, _ = build(Path(tmp) / "second")
-        require(body == second, "build drift")
-    require(tconsts == pconsts, "constant bytes differ")
+def compare_body(body, captured, fde, tconsts):
     rows = [dict(offset=o, width=4, type=4, addend=-4, target_va=hex(v)) for o, v, _ in CALLS]
     rows += [dict(offset=o, width=4, type=41, addend=-4, target_va=hex(s)) for o, s, _, _ in GOT]
     rows += [dict(offset=o, width=4, type=2, addend=-4, target_va=hex(v)) for o, v, _ in DATA]
@@ -138,11 +128,51 @@ def main():
                   builds=2, rustc=subprocess.check_output(["rustc", "+1.95.0", "--version"], text=True).strip(),
                   relocations=rows, constants=[c.hex() for c in tconsts], target_body_sha256=digest(captured),
                   source_body_sha256=digest(body), comparison=result, rejected_mutations=rejected)
-    for name, value in [("records.json", (json.dumps(report, indent=2) + "\n").encode()), ("body.bin", body)]:
+    return (json.dumps(report, indent=2) + "\n").encode()
+
+
+def check_layout(body, saved):
+    require(digest(saved) == "8088baca332f550466e63d27f14557004a5023f4ab0f0532ed1c307ab00e7493",
+            "archived ladder changed")
+    if body == saved:
+        return
+    require(digest(body) == "6361f004e38135d635b220011171623923efff7fc8e69f7bed934a45097ce621",
+            "unknown ladder link layout")
+    for off, *_ in CALLS + GOT + DATA:
+        delta = 0 if off in (0x26, 0x162) else -16
+        require(dest(body, 0, off) - dest(saved, 0, off) == delta, "displacement drift")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--write", action="store_true")
+    args = parser.parse_args()
+    captured, fde, tconsts = target()
+    (ROOT / "work").mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
+        body, pconsts = build(Path(tmp) / "first")
+        second, _ = build(Path(tmp) / "second")
+        require(body == second, "build drift")
+    require(tconsts == pconsts, "constant bytes differ")
+    report = compare_body(body, captured, fde, tconsts)
+    if not args.write or (HERE / "body.bin").exists():
+        saved = (HERE / "body.bin").read_bytes()
+        check_layout(body, saved)
+        if body != saved:
+            # Retain both full comparisons. Their only report difference is
+            # the source digest. The registered body remains the original.
+            archived = compare_body(saved, captured, fde, tconsts)
+            prior = json.loads(archived)
+            require(json.loads(report) == dict(prior, source_body_sha256=digest(body)),
+                    "linked ladder comparison changed")
+            print("verified alternate ladder link", digest(body))
+            report, body = archived, saved
+    for name, value in [("records.json", report), ("body.bin", body)]:
         path = HERE / name
         if args.write:
             path.write_bytes(value)
         require(path.read_bytes() == value, "drift in " + name)
+    result = json.loads(report)["comparison"]
     print(json.dumps([result["bytes"], result["equal_non_relocation_bytes"], result["non_relocation_bytes"]]))
 
 

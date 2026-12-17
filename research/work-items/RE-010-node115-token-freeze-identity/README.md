@@ -61,3 +61,21 @@ python3 -m unittest tests/test_l1_shared_token_freeze_115.py
 ```
 
 The offline build needs the vendored crates under `src/` named in `harness/Cargo.toml` `[patch.crates-io]`.
+
+## Second link layout
+
+The original verifier failed the exact `records.json` check in a repeat
+Rust 1.95.0 build. The 432-byte probe changed at 12 bytes in five existing
+rel32 fields. Relative to the archived body, the two string displacements
+increased by 2976, the Location displacement by 32912, and the memcmp and
+unwrap slot displacements by 32952. Both direct calls stayed fixed. The
+cause of the layout change remains open.
+
+`replay.log` records both body hashes, the old and new displacements, and
+the checks against #115. The verifier requires two identical builds, one
+of these exact hashes, the recorded displacements and the original checks
+on destinations, text and Location. It rechecks both comparisons against
+the same target and requires identical reports except for the source
+digest. The 404 unmasked bytes, seven masks, 12 rejection controls and
+assets ownership remain unchanged. The registry and `--write` retain
+the original body and report. `offline.log` retains the entry API control.
