@@ -1,0 +1,243 @@
+{
+  "body_sha256": "9eaa27ac3e01d5e409c970d935989fd24c334898d10fa297a0f53d235415c7d0",
+  "byte_truth_table_cases": 256,
+  "caller_slot": {
+    "0x64e7028": "0x3ee1680"
+  },
+  "calls": [
+    [
+      "0x3ee16eb",
+      "0x3ed8040"
+    ],
+    [
+      "0x3ee1968",
+      "0x64df568",
+      "memmove"
+    ],
+    [
+      "0x3ee1c80",
+      "0x64df4a0",
+      "0x635de30"
+    ],
+    [
+      "0x3ee1ca6",
+      "0x64df6b8",
+      "0x1680e80"
+    ]
+  ],
+  "control_constant_hex": "80808080808080808080808080808080",
+  "control_constant_va": "0x454f80",
+  "direct_edges": [
+    [
+      "0x3ee1695",
+      "0x3ee1c8b"
+    ],
+    [
+      "0x3ee16cb",
+      "0x3ee189c"
+    ],
+    [
+      "0x3ee1702",
+      "0x3ee18d1"
+    ],
+    [
+      "0x3ee170b",
+      "0x3ee1c36"
+    ],
+    [
+      "0x3ee1743",
+      "0x3ee176d"
+    ],
+    [
+      "0x3ee176b",
+      "0x3ee1750"
+    ],
+    [
+      "0x3ee17c2",
+      "0x3ee1863"
+    ],
+    [
+      "0x3ee17d8",
+      "0x3ee1889"
+    ],
+    [
+      "0x3ee185b",
+      "0x3ee1740"
+    ],
+    [
+      "0x3ee1861",
+      "0x3ee18c2"
+    ],
+    [
+      "0x3ee1881",
+      "0x3ee17c8"
+    ],
+    [
+      "0x3ee1887",
+      "0x3ee1869"
+    ],
+    [
+      "0x3ee1897",
+      "0x3ee17de"
+    ],
+    [
+      "0x3ee189f",
+      "0x3ee18d9"
+    ],
+    [
+      "0x3ee18bc",
+      "0x3ee18e0"
+    ],
+    [
+      "0x3ee18c0",
+      "0x3ee1938"
+    ],
+    [
+      "0x3ee18cc",
+      "0x3ee1c39"
+    ],
+    [
+      "0x3ee18d4",
+      "0x3ee1c27"
+    ],
+    [
+      "0x3ee18db",
+      "0x3ee1c16"
+    ],
+    [
+      "0x3ee1932",
+      "0x3ee1900"
+    ],
+    [
+      "0x3ee1936",
+      "0x3ee1950"
+    ],
+    [
+      "0x3ee1954",
+      "0x3ee1cac"
+    ],
+    [
+      "0x3ee197d",
+      "0x3ee1b74"
+    ],
+    [
+      "0x3ee19d2",
+      "0x3ee1b12"
+    ],
+    [
+      "0x3ee19e8",
+      "0x3ee1b39"
+    ],
+    [
+      "0x3ee1a04",
+      "0x3ee1b50"
+    ],
+    [
+      "0x3ee1a38",
+      "0x3ee1b96"
+    ],
+    [
+      "0x3ee1b0d",
+      "0x3ee1990"
+    ],
+    [
+      "0x3ee1b31",
+      "0x3ee19d8"
+    ],
+    [
+      "0x3ee1b37",
+      "0x3ee1b1b"
+    ],
+    [
+      "0x3ee1b47",
+      "0x3ee19ee"
+    ],
+    [
+      "0x3ee1b6e",
+      "0x3ee1bf4"
+    ],
+    [
+      "0x3ee1b78",
+      "0x3ee1b67"
+    ],
+    [
+      "0x3ee1b91",
+      "0x3ee1990"
+    ],
+    [
+      "0x3ee1bef",
+      "0x3ee1b67"
+    ],
+    [
+      "0x3ee1c54",
+      "0x3ee1c27"
+    ],
+    [
+      "0x3ee1c69",
+      "0x3ee1c27"
+    ],
+    [
+      "0x3ee1c89",
+      "0x3ee1c27"
+    ],
+    [
+      "0x3ee1c8d",
+      "0x3ee1c93"
+    ],
+    [
+      "0x3ee1c91",
+      "0x3ee1c27"
+    ],
+    [
+      "0x3ee1cb1",
+      "0x3ee1962"
+    ]
+  ],
+  "fde": {
+    "cie": 13266648,
+    "end": 65936566,
+    "fde": 15134036,
+    "index": 71151,
+    "lsda": null,
+    "next_index_upper_bound": 65936576,
+    "section": ".text",
+    "start": 65934976
+  },
+  "instruction_count": 392,
+  "overflow_selector": [
+    128
+  ],
+  "pinned_facts": {
+    "0x3ee1904": "pcmpgtb xmm1, xmmword ptr [r15 + rcx]",
+    "0x3ee190a": "por xmm1, xmm0",
+    "0x3ee193c": "pcmpgtb xmm0, xmmword ptr [r15 + rcx]",
+    "0x3ee1950": "cmp rdx, 0x10",
+    "0x3ee1954": "jb 0x3ee1cac",
+    "0x3ee195d": "mov edx, 0x10",
+    "0x3ee1974": "xor esi, esi",
+    "0x3ee19c9": "pmovmskb ebp, xmm0",
+    "0x3ee19d8": "tzcnt r12d, ebp",
+    "0x3ee19e8": "jns 0x3ee1b39",
+    "0x3ee19fa": "xor rbp, r13",
+    "0x3ee19fd": "and rbp, rax",
+    "0x3ee1a00": "cmp rbp, 0x10",
+    "0x3ee1a04": "jb 0x3ee1b50",
+    "0x3ee1a28": "mov byte ptr [r15 + r12], dl",
+    "0x3ee1a34": "cmp bpl, 0xff",
+    "0x3ee1a38": "je 0x3ee1b96",
+    "0x3ee1b0d": "jmp 0x3ee1990",
+    "0x3ee1b2b": "add r12, 0x10",
+    "0x3ee1b5b": "mov byte ptr [r15 + rdi], dl",
+    "0x3ee1b67": "cmp rdi, r14",
+    "0x3ee1b6a": "lea rdi, [rdi + 1]",
+    "0x3ee1b74": "cmp sil, byte ptr [r15 + rdi]",
+    "0x3ee1b78": "jno 0x3ee1b67",
+    "0x3ee1b9e": "mov byte ptr [r15 + rdi], 0xff",
+    "0x3ee1ba3": "mov byte ptr [r15 + rax + 0x10], 0xff",
+    "0x3ee1bef": "jmp 0x3ee1b67",
+    "0x3ee1c16": "sub rcx, r13",
+    "0x3ee1c23": "mov qword ptr [rbx + 0x10], rcx",
+    "0x3ee1cac": "mov edi, 0x10"
+  },
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+}

@@ -89,12 +89,32 @@ class Image:
         require(False, "unmapped %#x" % va)
 
 
+def candidate_for(window, evidence):
+    """Follow promotions back to the requested evidence without changing target identity."""
+    identity = ("id", "target", "component", "start", "end", "target_body_sha256")
+    while window["evidence"] != evidence:
+        prior = window.get("prior_candidate")
+        require(isinstance(prior, dict), "missing original candidate for " + window["id"])
+        require(all(prior.get(k) == window[k] for k in identity),
+                "prior candidate target mismatch for " + window["id"])
+        window = prior
+    return window
+
+
+def original_window(window):
+    evidence = Path(PLACED[window["start"]]).with_name("records.json")
+    return candidate_for(window, evidence.as_posix())
+
+
 def windows():
-    data = json.loads(SHARD.read_text())["windows"]
+    active = json.loads(SHARD.read_text())["windows"]
+    data = [original_window(w) for w in active if w["start"] in PLACED]
+    require(len(data) == len(PLACED) and {w["start"] for w in data} == PLACED.keys(),
+            "missing or duplicate original windows")
     out = []
     for p in PACKETS:
         ev = "research/work-items/RE-010-node115-%s/records.json" % p
-        rows = sorted((w for w in data if w["evidence"] == ev and w["start"] in PLACED), key=lambda w: w["start"])
+        rows = sorted((w for w in data if w["evidence"] == ev), key=lambda w: w["start"])
         require(rows, "no windows for " + p)
         out.append((p, ev, rows))
     return out
@@ -158,7 +178,8 @@ def main(argv=None):
         rel = str((HERE / "relocations.json").relative_to(ROOT))
         by_id = {r["id"]: (i, r) for i, r in enumerate(out)}
         for w in data["windows"]:
-            if w["id"] in by_id:
+            # A historical replay must never demote a newer placement.
+            if w["id"] in by_id and original_window(w) is w:
                 i, r = by_id[w["id"]]
                 w["source"] = dict(path=str((bodies / ("%x.hex" % r["start"])).relative_to(ROOT)), encoding="hex",
                                    offset=0, length=r["end"] - r["start"], body_sha256=r["source_body_sha256"])

@@ -1,0 +1,148 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "reader_sha256": "1982a5e1f3c22e877b520dff91ce606d8ef4ba2b0bb35a95694059f56b5e937f",
+  "start": "0x29e0d90",
+  "end": "0x29e0ede",
+  "fde_va": "0x1163298",
+  "body_sha256": "6d550f5cd6df3bd89f9ea391ed2efea0f26c301ee25b799dcca94462f0e4b35e",
+  "instructions": 98,
+  "branch_edges": [
+    [
+      "0x29e0da1",
+      "0x29e0db3"
+    ],
+    [
+      "0x29e0db9",
+      "0x29e0e9f"
+    ],
+    [
+      "0x29e0dc2",
+      "0x29e0e57"
+    ],
+    [
+      "0x29e0dcf",
+      "0x29e0e9f"
+    ],
+    [
+      "0x29e0de3",
+      "0x29e0e0c"
+    ],
+    [
+      "0x29e0e06",
+      "0x29e0e9f"
+    ],
+    [
+      "0x29e0e17",
+      "0x29e0e30"
+    ],
+    [
+      "0x29e0e2b",
+      "0x29e0e44"
+    ],
+    [
+      "0x29e0e2d",
+      "0x29e0df0"
+    ],
+    [
+      "0x29e0e42",
+      "0x29e0df0"
+    ],
+    [
+      "0x29e0e55",
+      "0x29e0df0"
+    ],
+    [
+      "0x29e0e65",
+      "0x29e0e6c"
+    ],
+    [
+      "0x29e0e73",
+      "0x29e0e9f"
+    ],
+    [
+      "0x29e0eb3",
+      "0x29e0ed6"
+    ]
+  ],
+  "lsda_va": "0x24bb44",
+  "lsda_hex": "ffff011000d7010000d70105990200dc01720000",
+  "lsda_rows": [
+    [
+      "0x29e0d90",
+      "0x29e0e67",
+      "0x0",
+      "0x0"
+    ],
+    [
+      "0x29e0e67",
+      "0x29e0e6c",
+      "0x29e0ea9",
+      "0x0"
+    ],
+    [
+      "0x29e0e6c",
+      "0x29e0ede",
+      "0x0",
+      "0x0"
+    ]
+  ],
+  "calls": [
+    [
+      "0x29e0dfa",
+      "r12",
+      "0x0"
+    ],
+    [
+      "0x29e0e52",
+      "r12",
+      "0x0"
+    ],
+    [
+      "0x29e0e6a",
+      "rax",
+      "0x29e0ea9"
+    ],
+    [
+      "0x29e0ed0",
+      "qword ptr [rip + 0x3afe5ca]",
+      "0x0"
+    ],
+    [
+      "0x29e0ed9",
+      "0x63f0a50",
+      "0x0"
+    ]
+  ],
+  "deallocator_slot": "0x64df4a0",
+  "deallocator_relative_target": "0x635de30",
+  "context_fdes": [
+    {
+      "start": "0x2951bf0",
+      "end": "0x2952242",
+      "sha256": "e4fcd33e3a7ca15a0f44c344d9ed2d089c607771165d5e297a4dcbd270a09135"
+    },
+    {
+      "start": "0x2a153d0",
+      "end": "0x2a156b9",
+      "sha256": "de06df7a043df31b7bcb8e906ef2e75eef93bc268f7105aa1e93d048182d1f0e"
+    }
+  ],
+  "controls": [
+    "result tag",
+    "next backlink offset",
+    "tail offset",
+    "list length slot",
+    "element stride",
+    "node allocation size",
+    "alignment threshold",
+    "unsigned alignment guard",
+    "closure pointer sentinel",
+    "truncated LSDA",
+    "wrong LSDA encoding",
+    "missing landing boundary",
+    "shortened FDE",
+    "non-FDE 0x29e0d91",
+    "non-FDE 0x29e0ede"
+  ],
+  "capstone": "5.0.7"
+}

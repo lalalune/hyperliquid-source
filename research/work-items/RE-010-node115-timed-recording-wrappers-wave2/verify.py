@@ -3,7 +3,7 @@
 
 Matches 34 additional action pairs x 2 copies (timed + recording) = 68 FDEs (146,306 B)
 at 100.0% non-relocation byte equality and 100.0% explicit relocation target binding
-using offline rustc 1.95.0 ThinLTO (0 crates.io registry entries).
+using offline rustc 1.95.0 ThinLTO with the locked harness.
 """
 from __future__ import annotations
 
