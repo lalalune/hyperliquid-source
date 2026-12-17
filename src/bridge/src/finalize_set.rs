@@ -7,6 +7,7 @@
 //! Evidence: `research/work-items/RE-011-node115-bridge-identity-batch-17/`.
 
 pub mod epoch_set;
+pub mod members;
 
 pub use epoch_set::{Epoch, EpochSet};
 use epoch_set::{checked, require_recorded};
