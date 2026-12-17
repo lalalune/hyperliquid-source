@@ -54,3 +54,42 @@ impl AssetMetadata {
         )
     }
 }
+
+/// Parser at 0x43099f0. The supplied exact parser returns native-order
+/// decimal bytes on success. The binary converter receives finite,
+/// nonzero IEEE-754 bits and uses the two enabled conversion flags.
+pub fn parse_value(
+    text: &str,
+    exact: impl FnOnce(&str) -> Option<[u8; 16]>,
+    binary: impl FnOnce(u64) -> Option<[u8; 16]>,
+) -> Result<[u8; 16], u16> {
+    if let Some(payload) = exact(text) {
+        return Ok(payload);
+    }
+    let number = text.parse::<f64>().map_err(|_| 0xb0u16)?;
+    if !number.is_finite() {
+        return Err(0xb0);
+    }
+    if number == 0.0 {
+        let sign = u128::from(number.is_sign_negative()) << 31;
+        return Ok(sign.to_le_bytes());
+    }
+    binary(number.to_bits()).ok_or(0xb0)
+}
+
+impl AssetMetadata {
+    /// Preserve metadata validation order. Text failures precede push,
+    /// whereas scaling failures roll the candidate record back.
+    pub fn register_text(
+        &mut self,
+        record: AssetRecord,
+        text: &str,
+        contains_key: impl FnOnce(u32) -> bool,
+        exact: impl FnOnce(&str) -> Option<[u8; 16]>,
+        binary: impl FnOnce(u64) -> Option<[u8; 16]>,
+    ) -> Result<[u64; 2], AssetFailure<u16>> {
+        self.register_parsed(record, text.as_bytes(), contains_key, |_| {
+            parse_value(text, exact, binary)
+        })
+    }
+}
