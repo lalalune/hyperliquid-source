@@ -4,7 +4,10 @@
 //! +0x968 / +0x14d8). Threshold: 1000 + min(scaled / 500_000_000, 4000),
 //! flat 10_000 for the eight predicate addresses. The fold helpers repeat
 //! `volume_fold.rs`; the maps implement only the lookup contract.
-use std::collections::HashMap;
+//! 0x2b91990 (1042 B) reuses the extended state: count row 0x2a8a600, user
+//! fold 0x2a8b0a0, perp notional sum (+0x60) and a stamp map at +0x4b68.
+//! Field names in `rate_budget` / `Budget` are inferred, not recovered.
+use std::collections::{BTreeMap, HashMap, VecDeque};
 use std::sync::LazyLock;
 
 type Address = [u8; 20];
@@ -21,7 +24,8 @@ pub struct PerpVolume {
     before: [u64; 10],
     pub scaled: u64,
     pub raw: u64,
-    after: [u64; 3],
+    pub notional: u64,
+    after: [u64; 2],
 }
 
 #[repr(C)]
@@ -149,9 +153,21 @@ impl std::borrow::Borrow<Address> for SpotKey {
 #[repr(C)]
 #[derive(Default)]
 pub struct OpenRow {
-    before: [u64; 4],
+    head: u64,
+    pub filled: u64,
+    before: [u64; 2],
     pub count: u64,
-    after: [u64; 3],
+    pub cancelled: u64,
+    pub at: Stamp,
+    tail: u32,
+}
+
+#[repr(C)]
+#[derive(Default, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Stamp {
+    pub date: i32,
+    pub secs: u32,
+    pub frac: u32,
 }
 
 /// Lazy default count row, reached through the GOT slot 0x64e71a8 (Once state +0x40).
@@ -315,7 +331,7 @@ pub fn cap_extended(state: &CapState<482>, actor: &mut Actor) -> Result<(), Orde
 
 /// Count lookup 0x2a8a770: the same lookup as in `cap`, kept out of line.
 #[inline(never)]
-fn open_row<'a>(state: &'a CapState<116>, user: &Address) -> &'a OpenRow {
+fn open_row<'a, const GAP: usize>(state: &'a CapState<GAP>, user: &Address) -> &'a OpenRow {
     let key = CountKey(*user);
     state.counts.get(&key).unwrap_or(&COUNT_DEFAULT)
 }
@@ -344,6 +360,95 @@ pub fn check_open_order_cap(state: &CapState<116>, actor: &mut Actor) -> Result<
     Ok(())
 }
 
+
+#[repr(C)]
+#[derive(Default)]
+pub struct StampRow {
+    before: [u64; 2],
+    pub at: Stamp,
+    tail: u32,
+}
+
+pub static STAMP_DEFAULT: LazyLock<StampRow> = LazyLock::new(StampRow::default);
+
+pub enum L1Map<K, V> {
+    Small(VecDeque<(K, V)>),
+    Large(BTreeMap<K, V>),
+}
+
+/// Stand-in for the shared sorted-ring search 0x24ca4f0.
+#[inline(never)]
+fn search(deque: &VecDeque<(Address, StampRow)>, key: &Address) -> Result<usize, usize> {
+    deque.binary_search_by(|(k, _)| k.cmp(key))
+}
+
+impl L1Map<Address, StampRow> {
+    pub fn get(&self, key: &Address) -> Option<&StampRow> {
+        match self {
+            Self::Small(deque) => match search(deque, key) {
+                Ok(idx) => deque.get(idx).map(|(_, v)| v),
+                Err(_) => None,
+            },
+            Self::Large(map) => map.get(key),
+        }
+    }
+}
+
+#[repr(C)]
+pub struct BudgetState {
+    pub cap: CapState<482>,
+    gap: [u64; 1740],
+    pub stamps: L1Map<Address, StampRow>,
+}
+
+#[repr(C)]
+pub struct Budget {
+    pub total: u64,
+    pub over: u64,
+    pub budget: u64,
+    pub under: u64,
+    pub at: Stamp,
+}
+
+/// Stand-in for the user fold 0x2a8b0a0, which this caller reaches across codegen units.
+#[inline(never)]
+fn fold_extended(maps: &VolumeMaps<482>, user: Address) -> (u64, u64) {
+    std::hint::black_box(&user);
+    fold(maps, &user, &user)
+}
+
+/// Stand-in for the count lookup 0x2a8a600 (the extended instance of `open_row`).
+#[inline(never)]
+fn open_row_extended<'a>(state: &'a CapState<482>, user: Address) -> &'a OpenRow {
+    std::hint::black_box(&user);
+    open_row(state, &user)
+}
+
+/// 0x2b91990: total = scaled + perp notional (both overflow-checked);
+/// over/under = saturating differences of OpenRow +0x08 / +0x28;
+/// budget = 10_000 + total / 100; at = max(row.at, stamp row at, default).
+pub fn rate_budget(state: &BudgetState, user: &Address) -> Budget {
+    let row = open_row_extended(&state.cap, *user);
+    let (scaled, _) = fold_extended(&state.cap.maps, *user);
+    let mut sub = 0;
+    for venue in &state.cap.maps.perps {
+        let r = perp_user(&venue.users, &PerpKey(*user)).unwrap_or(&EMPTY_PERP);
+        sub = add_notional(sub, r.notional);
+    }
+    let total = add(scaled, sub);
+    let (filled, cancelled) = (row.filled, row.cancelled);
+    let budget = 10_000 + total / 100;
+    let under = cancelled.saturating_sub(filled);
+    let over = filled.saturating_sub(cancelled);
+    Budget {
+        total,
+        over,
+        budget,
+        under,
+        at: std::cmp::max(row.at, state.stamps.get(user).unwrap_or(&STAMP_DEFAULT).at),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -364,6 +469,12 @@ mod tests {
         assert_eq!(offset_of!(CapState<482>, counts), 0x14d8);
         assert_eq!(offset_of!(CapState<116>, maps) + offset_of!(VolumeMaps<116>, perps), 0x7c0);
         assert_eq!(offset_of!(VolumeMaps<482>, perps), 0x1330);
+        assert_eq!(offset_of!(OpenRow, filled), 0x08);
+        assert_eq!(offset_of!(OpenRow, cancelled), 0x28);
+        assert_eq!(offset_of!(OpenRow, at), 0x30);
+        assert_eq!(offset_of!(PerpVolume, notional), 0x60);
+        assert_eq!(offset_of!(BudgetState, stamps), 0x4b68);
+        assert_eq!(size_of::<Budget>(), 0x30);
     }
 
     #[test]

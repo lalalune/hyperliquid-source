@@ -6,7 +6,7 @@
   "fde_bytes": 305785,
   "direct_calls": 98,
   "slot_calls": 8,
-  "instruction_facts": 264,
+  "instruction_facts": 296,
   "location_facts": 15,
   "census_targets": 35,
   "twins": [
@@ -31,7 +31,7 @@
   ],
   "literal_facts": 1,
   "paths": 38,
-  "reaching": 18,
+  "reaching": 50,
   "reciprocals": 6,
   "gates": [
     [
@@ -75,8 +75,8 @@
       [
         "cancel(book,user,0x1111,exchange,journal,2)",
         "cancel(book,user,0x2222,exchange,journal,2)",
-        "dealloc(oids,0x10,0)",
-        "dealloc(extra,0x20,0)"
+        "dealloc(oids,0x18,0)",
+        "dealloc(extra,0x40,0)"
       ]
     ],
     [
@@ -84,8 +84,8 @@
       [
         "cancel(book,user-copy,0x1111,exchange,journal,2)",
         "cancel(book,user-copy,0x2222,exchange,journal,2)",
-        "dealloc(oids,0x10,0)",
-        "dealloc(extra,0x20,0)"
+        "dealloc(oids,0x18,0)",
+        "dealloc(extra,0x40,0)"
       ]
     ],
     [
@@ -93,8 +93,8 @@
       [
         "cancel(book,user,0x1111,exchange,journal,2)",
         "cancel(book,user,0x2222,exchange,journal,2)",
-        "dealloc(oids,0x10,0)",
-        "dealloc(extra,0x20,0)"
+        "dealloc(oids,0x18,0)",
+        "dealloc(extra,0x40,0)"
       ]
     ],
     [
@@ -102,8 +102,8 @@
       [
         "cancel(book,user-copy,0x1111,exchange,journal,2)",
         "cancel(book,user-copy,0x2222,exchange,journal,2)",
-        "dealloc(oids,0x10,0)",
-        "dealloc(extra,0x20,0)"
+        "dealloc(oids,0x18,0)",
+        "dealloc(extra,0x40,0)"
       ]
     ],
     [
@@ -111,8 +111,8 @@
       [
         "cancel(book,user,0x1111,exchange,journal,2)",
         "cancel(book,user,0x2222,exchange,journal,2)",
-        "dealloc(oids,0x10,0)",
-        "dealloc(extra,0x20,0)"
+        "dealloc(oids,0x18,0)",
+        "dealloc(extra,0x40,0)"
       ]
     ],
     [
@@ -120,8 +120,8 @@
       [
         "cancel(book,user-copy,0x1111,exchange,journal,2)",
         "cancel(book,user-copy,0x2222,exchange,journal,2)",
-        "dealloc(oids,0x10,0)",
-        "dealloc(extra,0x20,0)"
+        "dealloc(oids,0x18,0)",
+        "dealloc(extra,0x40,0)"
       ]
     ]
   ],
@@ -417,6 +417,51 @@
       "label": "RBP loaded from [rsp+0x380] on the tag-2 / empty-result arm of both twins (0x555dd46, 0x555f9d6)",
       "rejected_by": [
         "reaching: reaching arm X failure consumer: dex quotient"
+      ]
+    },
+    {
+      "label": "tree cancel x2 reloads the reason from [rsp+0x18] (0x58e1318, 0x58e133d 1c -> 18)",
+      "rejected_by": [
+        "insns: instruction tree cancel x2 reason load a"
+      ]
+    },
+    {
+      "label": "tree cancel y2 reloads the reason from [rsp+0x18] (0x58e0ea3, 0x58e0ec3 1c -> 18)",
+      "rejected_by": [
+        "insns: instruction tree cancel y2 reason load a"
+      ]
+    },
+    {
+      "label": "tree cancel y1 zeroes R14 before its recursion and removal (0x58e0a7d nop -> xor r14d, r14d)",
+      "rejected_by": [
+        "reaching: reaching tree cancel y1: R14 at the recursion reason move"
+      ]
+    },
+    {
+      "label": "tree cancel x2 zeroes R14 before its recursion and removal (0x58e1352 nop -> xor r14d, r14d)",
+      "rejected_by": [
+        "reaching: reaching tree cancel x2: R14 at the recursion reason move"
+      ]
+    },
+    {
+      "label": "linked cancel y1 takes its loop count from the capacity (0x58ed688 40 -> 30)",
+      "rejected_by": [
+        "insns: instruction linked cancel y1 oid count",
+        "emulation: emulation events linked cancel y1"
+      ]
+    },
+    {
+      "label": "linked cancel x1 frees the oid buffer with the length as capacity (0x58ed7b1 30 -> 40)",
+      "rejected_by": [
+        "insns: instruction linked cancel x1 oid capacity",
+        "emulation: emulation events linked cancel x1"
+      ]
+    },
+    {
+      "label": "linked cancel x1 frees the second Vec with the word at +0x68 (0x58ed82b 58 -> 68)",
+      "rejected_by": [
+        "insns: instruction linked cancel x1 second Vec capacity",
+        "emulation: emulation events linked cancel x1"
       ]
     }
   ],

@@ -1,0 +1,17 @@
+[package]
+name = "proto_bridge_tag6"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+ethers-core = "=2.0.14"
+ethabi = "=18.0.0"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 2

@@ -540,7 +540,7 @@
   "sync_bodies_reached": [],
   "sync_imports_reached": []
  },
- "controls": 932,
+ "controls": 953,
  "emulation": {
   "mv": {
    "empty_text": [
@@ -866,6 +866,11 @@
  },
  "equivalent_rex_b_encodings": 24,
  "extents": {
+  "checkpoint_create": [
+   "0x1692ca0",
+   "0x1692fe9",
+   841
+  ],
   "ensure_dirs": [
    "0x15020f0",
    "0x15021c2",
@@ -932,6 +937,52 @@
    132
   ]
  },
+ "marker_callers": [
+  [
+   "0x1692e90",
+   "0x1692ca0"
+  ],
+  [
+   "0x1696b3b",
+   "0x1696b10"
+  ],
+  [
+   "0x22ed310",
+   "0x22ed1f0"
+  ],
+  [
+   "0x2ad9768",
+   "0x2ad7140"
+  ],
+  [
+   "0x2b27b3b",
+   "0x2b27960"
+  ],
+  [
+   "0x2b2b5cb",
+   "0x2b2b3f0"
+  ],
+  [
+   "0x2cb11e8",
+   "0x2cad9b0"
+  ],
+  [
+   "0x446851e",
+   "0x44681e0"
+  ],
+  [
+   "0x4468bc9",
+   "0x4468b70"
+  ],
+  [
+   "0x5485b80",
+   "0x5485a60"
+  ],
+  [
+   "0x54860a0",
+   "0x5485f80"
+  ]
+ ],
  "negatives": {
   "cp_checkpoint_literals": [
    "0x7d2284"
@@ -1497,6 +1548,16 @@
    "488d35d4b3dafe",
    "lea rsi, [rip - 0x1254c2c]"
   ],
+  "0x1692e90": [
+   "checkpoint_create",
+   "ff154adbe404",
+   "call qword ptr [rip + 0x4e4db4a]"
+  ],
+  "0x1692ea1": [
+   "checkpoint_create",
+   "ff11",
+   "call qword ptr [rcx]"
+  ],
   "0x422f34d": [
    "value_writer",
    "4883fa09",
@@ -1686,6 +1747,16 @@
    "fs_write",
    "48b800000000b6010000",
    "movabs rax, 0x1b600000000"
+  ],
+  "0x5ca513e": [
+   "fs_write",
+   "c745d000000000",
+   "mov dword ptr [rbp - 0x30], 0"
+  ],
+  "0x5ca5145": [
+   "fs_write",
+   "66c745d40000",
+   "mov word ptr [rbp - 0x2c], 0"
   ],
   "0x5ca514b": [
    "fs_write",

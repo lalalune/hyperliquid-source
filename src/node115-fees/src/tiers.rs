@@ -21,6 +21,8 @@
 use std::collections::BTreeMap;
 
 use crate::UserAddress;
+use crate::selection::{self, FeeState, MmRow, SelectionRefusal, StakeRow, TierTables, VipRow};
+use node115_assets::qtys::OverflowSink;
 use node115_fee_schedule_compose as compose;
 
 /// Base maker/taker rates for perp and spot markets (`0x5e67c1`).
@@ -47,7 +49,9 @@ pub struct VipFeeTier {
     pub add: f64,
     pub spot_cross: f64,
     pub spot_add: f64,
-    /// Optional tier tail multiplier (`<= 1.0`, non-increasing per `node115-fee-schedule-compose`).
+    /// The binary64 at row offset 40 (`+0x28`, `node115-fee-schedule-compose::Tier::tail`: `<= 1.0`,
+    /// non-increasing), `staking_keep_frac_for_referrer`, which the selection stores as the
+    /// record factor (`0x54c2af0`).
     pub tail: f64,
 }
 
@@ -77,43 +81,6 @@ pub struct FeeSchedule {
     pub extra_destination_fractions: Vec<(UserAddress, f64)>,
     pub stake_discount_tiers: Vec<StakeDiscountTier>,
     pub weigh_spot_volume_double: bool,
-}
-
-/// Resolved effective fee rates for one user (`0x641b7a`: `userCrossRate`, `userAddRate`,
-/// `userSpotCrossRate`, `userSpotAddRate`, `activeReferralDiscount`).
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct UserFeeRates {
-    pub perp_cross: f64,
-    pub perp_add: f64,
-    pub spot_cross: f64,
-    pub spot_add: f64,
-    pub active_referral_discount: f64,
-    pub active_stake_discount: f64,
-}
-
-/// Computed fee breakdown for a single trade fill (`gross`, `referrer_rebate`, `builder_fee`,
-/// `net_protocol_fee`).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct TradeFeeBreakdown {
-    /// Positive fee charged to user (or `0` when maker earns rebate).
-    pub user_fee: u64,
-    /// Positive rebate credited to maker when rate `< 0.0`.
-    pub maker_rebate: u64,
-    /// Portion of positive `user_fee` routed to the referrer (`referrer_keep`).
-    pub referrer_reward: u64,
-    /// Optional builder fee charged on top (capped by user's `ApproveBuilderFeeAction`).
-    pub builder_fee: u64,
-    /// Protocol net fee (`user_fee - referrer_reward`).
-    pub protocol_fee: u64,
-}
-
-#[inline]
-fn apply_positive_discounts(rate: f64, stake_discount: f64, referral_discount: f64) -> f64 {
-    if rate <= 0.0 {
-        rate
-    } else {
-        rate * (1.0 - stake_discount) * (1.0 - referral_discount)
-    }
 }
 
 impl FeeSchedule {
@@ -231,124 +198,52 @@ impl FeeSchedule {
         })
     }
 
-    /// Computes weighted 14-day qualifying volume using `weigh_spot_volume_double`.
-    #[inline]
-    pub const fn weighted_volume(&self, perp_vlm: u64, spot_vlm: u64) -> u64 {
-        let spot_weighted = if self.weigh_spot_volume_double {
-            spot_vlm.saturating_mul(2)
-        } else {
-            spot_vlm
-        };
-        perp_vlm.saturating_add(spot_weighted)
-    }
-
-    /// Resolve effective maker/taker perp & spot fee rates for a user.
-    pub fn user_fee_rates(
+    /// Selects a user's fee record with [`selection::select_state`] (`0x54c31c1..0x54c3d3f`,
+    /// no-trial path) over this schedule's tables: each [`VipFeeTier`] is a 48-byte VIP row (four
+    /// rates, `ntl_cutoff` at `+0x20`, `tail` at `+0x28`), each [`MmFeeTier`] a 16-byte MM row,
+    /// each [`StakeDiscountTier`] a stake row, and `rates` the base rates (tracker
+    /// `+0x68..+0x88`). The referral discount is not part of the record: the quote applies it
+    /// ([`selection::quote_standard_perp`]). See `RE-004-node115-fee-tier-selection-115`.
+    pub fn select_state(
         &self,
-        perp_vlm_14d: u64,
-        spot_vlm_14d: u64,
-        maker_fraction_14d: f64,
-        staked_bps: f64,
-        has_active_referrer: bool,
-    ) -> UserFeeRates {
-        let weighted = self.weighted_volume(perp_vlm_14d, spot_vlm_14d);
-
-        let mut perp_cross = self.rates.perp_cross;
-        let mut perp_add = self.rates.perp_add;
-        let mut spot_cross = self.rates.spot_cross;
-        let mut spot_add = self.rates.spot_add;
-
-        for tier in &self.vip_tiers {
-            if weighted >= tier.ntl_cutoff {
-                perp_cross = tier.cross;
-                perp_add = tier.add;
-                spot_cross = tier.spot_cross;
-                spot_add = tier.spot_add;
-            }
-        }
-
-        for mm in &self.mm_tiers {
-            if maker_fraction_14d >= mm.maker_fraction_cutoff {
-                perp_add = perp_add.min(mm.add);
-                spot_add = spot_add.min(mm.add);
-            }
-        }
-
-        let mut stake_discount = 0.0_f64;
-        for st in &self.stake_discount_tiers {
-            if staked_bps >= st.bps_of_max_supply_staked {
-                stake_discount = st.discount;
-            }
-        }
-
-        let ref_disc = if has_active_referrer {
-            self.referral_discount
-        } else {
-            0.0
+        lanes: (u64, u64),
+        exchange_lane0: u64,
+        level: f64,
+        old: &FeeState,
+        sink: &mut impl OverflowSink,
+    ) -> Result<FeeState, SelectionRefusal> {
+        let vip: Vec<VipRow> = self
+            .vip_tiers
+            .iter()
+            .map(|t| VipRow {
+                rates: [t.cross, t.add, t.spot_cross, t.spot_add],
+                ntl_cutoff: t.ntl_cutoff,
+                staking_keep_frac_for_referrer: t.tail,
+            })
+            .collect();
+        let mm: Vec<MmRow> = self
+            .mm_tiers
+            .iter()
+            .map(|t| MmRow {
+                maker_fraction_cutoff: t.maker_fraction_cutoff,
+                add: t.add,
+            })
+            .collect();
+        let stake: Vec<StakeRow> = self
+            .stake_discount_tiers
+            .iter()
+            .map(|t| StakeRow {
+                bps_of_max_supply_staked: t.bps_of_max_supply_staked,
+                discount: t.discount,
+            })
+            .collect();
+        let tables = TierTables {
+            base: self.rates.as_array(),
+            vip: &vip,
+            mm: &mm,
+            stake: &stake,
         };
-
-        UserFeeRates {
-            perp_cross: apply_positive_discounts(perp_cross, stake_discount, ref_disc),
-            perp_add: apply_positive_discounts(perp_add, stake_discount, ref_disc),
-            spot_cross: apply_positive_discounts(spot_cross, stake_discount, ref_disc),
-            spot_add: apply_positive_discounts(spot_add, stake_discount, ref_disc),
-            active_referral_discount: ref_disc,
-            active_stake_discount: stake_discount,
-        }
-    }
-
-    /// Compute exact integer fee breakdown for a fill of `notional` (in raw fixed-point units).
-    /// `builder_fee_tenths_bps` is denominated in tenths of a basis point (`100_000` = 100%,
-    /// so `10` = 1 bp = `0.0001`).
-    pub fn compute_trade_fee(
-        &self,
-        notional: u64,
-        is_spot: bool,
-        is_taker: bool,
-        rates: UserFeeRates,
-        has_active_referrer: bool,
-        builder_fee_rate: Option<f64>,
-    ) -> TradeFeeBreakdown {
-        let rate = match (is_spot, is_taker) {
-            (false, true) => rates.perp_cross,
-            (false, false) => rates.perp_add,
-            (true, true) => rates.spot_cross,
-            (true, false) => rates.spot_add,
-        };
-        let ntl_f = notional as f64;
-        let (user_fee, maker_rebate) = if rate >= 0.0 {
-            let f = (ntl_f * rate).floor();
-            let u = if f.is_finite() && f > 0.0 { f as u64 } else { 0 };
-            (u, 0)
-        } else {
-            let r = (ntl_f * (-rate)).floor();
-            let u = if r.is_finite() && r > 0.0 { r as u64 } else { 0 };
-            (0, u)
-        };
-        let referrer_reward = if has_active_referrer && user_fee > 0 {
-            let rr = ((user_fee as f64) * self.referrer_keep).floor();
-            if rr.is_finite() && rr > 0.0 {
-                (rr as u64).min(user_fee)
-            } else {
-                0
-            }
-        } else {
-            0
-        };
-        let builder_fee = match builder_fee_rate {
-            Some(br) if br > 0.0 && br.is_finite() => {
-                let bf = (ntl_f * br).floor();
-                if bf.is_finite() && bf > 0.0 { bf as u64 } else { 0 }
-            }
-            _ => 0,
-        };
-        TradeFeeBreakdown {
-            user_fee,
-            maker_rebate,
-            referrer_reward,
-            builder_fee,
-            protocol_fee: user_fee.saturating_sub(referrer_reward),
-        }
+        selection::select_state(&tables, lanes, exchange_lane0, level, old, sink)
     }
 }
 

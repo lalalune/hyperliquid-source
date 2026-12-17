@@ -1,4 +1,4 @@
-"""Rebuild the second node #115 consensus QcError drop glue copy (0x5a4da30) and compare it.
+"""Rebuild two further node #115 consensus QcError drop glue copies (0x5a4da30, 0x2dfa490) and compare them.
 
 Usage from the repository root:
   python3 -B research/work-items/RE-008-node115-consensus-qc-error-drop-cgu16-bytes/rebuild.py --build
@@ -17,7 +17,7 @@ import byte_progress  # noqa: E402
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 TARGET_SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
-START, END = 0x5a4da30, 0x5a4da95
+TARGETS = [(0x5a4da30, 0x5a4da95), (0x2dfa490, 0x2dfa4f5)]
 SYMBOL_PART = b'drop_in_place$LT$qc_error_drop..QcError$GT$'
 OUT = ROOT / 'work/re008-qc-error-drop-cgu16'
 SDALLOCX = 0x635de30
@@ -87,7 +87,7 @@ def got_relative(data, slot):
     return found
 
 
-def target_destinations(data, relocs):
+def target_destinations(data, relocs, START):
     rows = []
     for r in relocs:
         pc = START + r['offset']
@@ -99,7 +99,7 @@ def target_destinations(data, relocs):
     return rows
 
 
-def direct_callers(data):
+def direct_callers(data, START):
     for _, typ, flags, addr, off, size, *_ in shdrs(data):
         if typ == 1 and flags & 4 and addr <= START < addr + size:
             text = data[off:off + size]
@@ -112,7 +112,7 @@ def direct_callers(data):
     raise ValueError('no text section')
 
 
-def fde_extent(data):
+def fde_extent(data, START):
     import x4_drain_reachability_static as x4
     _, fdes, _ = x4.fde_extents(data)
     rows = [f for f in fdes if f['start'] <= START < f['end']]
@@ -129,71 +129,76 @@ def cargo(units, out):
 
 def build():
     data = target_data()
-    tgt = va_bytes(data, START, END - START)
     sym, va, body, relocs = cargo(16, OUT / 'cgu16')
-    cmp = byte_progress.compare(body, tgt, relocs)
     csym, cva, cbody, crelocs = cargo(1, OUT / 'cgu1')
-    control = dict(codegen_units=1, source_length=len(cbody),
-                   source_body_sha256=hashlib.sha256(cbody).hexdigest(),
-                   same_length=len(cbody) == len(tgt))
-    if len(cbody) == len(tgt):
-        control['comparison'] = byte_progress.compare(cbody, tgt, crelocs)
-    record = dict(name='drop_in_place<QcError> (second copy)', start=START, end=END,
-                  target_body_sha256=hashlib.sha256(tgt).hexdigest(),
-                  source_symbol=sym, source_va=va, source_offset=0, source_length=len(body),
-                  source_body_sha256=hashlib.sha256(body).hexdigest(),
-                  relocations=[dict((k, r[k]) for k in ('offset', 'width', 'type', 'addend')) for r in relocs],
-                  source_relocation_symbols=[r['symbol'] for r in relocs],
-                  relocation_kinds=sorted(set(KINDS.get(r['type'], str(r['type'])) for r in relocs)),
-                  target_relocation_destinations=target_destinations(data, relocs),
-                  comparison=cmp, control=control, direct_callers=direct_callers(data),
-                  fde=fde_extent(data))
+    records = []
+    for START, END in TARGETS:
+        tgt = va_bytes(data, START, END - START)
+        cmp = byte_progress.compare(body, tgt, relocs)
+        control = dict(codegen_units=1, source_length=len(cbody),
+                       source_body_sha256=hashlib.sha256(cbody).hexdigest(),
+                       same_length=len(cbody) == len(tgt))
+        if len(cbody) == len(tgt):
+            control['comparison'] = byte_progress.compare(cbody, tgt, crelocs)
+        records.append(dict(name='drop_in_place<QcError> (further copy)', start=START, end=END,
+                      target_body_sha256=hashlib.sha256(tgt).hexdigest(),
+                      source_symbol=sym, source_va=va, source_offset=0, source_length=len(body),
+                      source_body_sha256=hashlib.sha256(body).hexdigest(),
+                      relocations=[dict((k, r[k]) for k in ('offset', 'width', 'type', 'addend')) for r in relocs],
+                      source_relocation_symbols=[r['symbol'] for r in relocs],
+                      relocation_kinds=sorted(set(KINDS.get(r['type'], str(r['type'])) for r in relocs)),
+                      target_relocation_destinations=target_destinations(data, relocs, START),
+                      comparison=cmp, control=control, direct_callers=direct_callers(data, START),
+                      fde=fde_extent(data, START)))
     (HERE / 'rebuilt.hex').write_text(body.hex() + '\n')
     version = subprocess.run(['rustc', '+1.95.0', '-V'], capture_output=True, text=True).stdout.strip()
     doc = dict(target_sha256=TARGET_SHA256, component='consensus', toolchain=version,
                build='cargo +1.95.0 build --release --offline --locked; lto=thin, overflow-checks, '
                      'codegen-units=16 (control: 1), tikv-jemallocator 0.6.0 global allocator, '
                      '-Wl,--emit-relocs link argument (link-time only)',
-               records=[record])
+               records=records)
     (HERE / 'records.json').write_text(json.dumps(doc, indent=1) + '\n')
 
 
 def check():
     doc = json.loads((HERE / 'records.json').read_text())
     body = bytes.fromhex((HERE / 'rebuilt.hex').read_text())
-    rec = doc['records'][0]
     data = target_data()
-    tgt = va_bytes(data, START, END - START)
-    assert hashlib.sha256(body).hexdigest() == rec['source_body_sha256']
-    assert hashlib.sha256(tgt).hexdigest() == rec['target_body_sha256']
-    cmp = byte_progress.compare(body, tgt, rec['relocations'])
-    assert cmp == rec['comparison'], 'comparison drifted'
-    assert cmp['relocation_qualified'] and cmp['bytes'] == END - START
-    assert rec['source_relocation_symbols'] == ['_rjem_sdallocx'] * len(rec['relocations'])
-    dest = target_destinations(data, rec['relocations'])
-    assert dest == rec['target_relocation_destinations']
-    for d in dest:
-        assert d['slot_disk_value'] == 0 and d['dynamic_relocations'] == [dict(type=8, addend=SDALLOCX)], d
-    assert direct_callers(data) == rec['direct_callers']
-    assert fde_extent(data) == rec['fde'] == [dict(start=START, end=END, lsda=None, section='.text')]
-    masked = set(o for r in rec['relocations'] for o in range(r['offset'], r['offset'] + 4))
-    k = next(i for i in range(len(body)) if i not in masked and body[i] == tgt[i])
-    bad = bytearray(body)
-    bad[k] ^= 0xff
-    worse = byte_progress.compare(bytes(bad), tgt, rec['relocations'])
-    assert not worse['relocation_qualified']
-    try:
-        byte_progress.compare(body[:-1], tgt, rec['relocations'])
-    except ValueError:
-        pass
-    else:
-        raise AssertionError('truncated body accepted')
-    return cmp
+    assert [(r['start'], r['end']) for r in doc['records']] == TARGETS
+    out = []
+    for rec in doc['records']:
+        START, END = rec['start'], rec['end']
+        tgt = va_bytes(data, START, END - START)
+        assert hashlib.sha256(body).hexdigest() == rec['source_body_sha256']
+        assert hashlib.sha256(tgt).hexdigest() == rec['target_body_sha256']
+        cmp = byte_progress.compare(body, tgt, rec['relocations'])
+        assert cmp == rec['comparison'], 'comparison drifted'
+        assert cmp['relocation_qualified'] and cmp['bytes'] == END - START
+        assert rec['source_relocation_symbols'] == ['_rjem_sdallocx'] * len(rec['relocations'])
+        dest = target_destinations(data, rec['relocations'], START)
+        assert dest == rec['target_relocation_destinations']
+        for d in dest:
+            assert d['slot_disk_value'] == 0 and d['dynamic_relocations'] == [dict(type=8, addend=SDALLOCX)], d
+        assert direct_callers(data, START) == rec['direct_callers']
+        assert fde_extent(data, START) == rec['fde'] == [dict(start=START, end=END, lsda=None, section='.text')]
+        masked = set(o for r in rec['relocations'] for o in range(r['offset'], r['offset'] + 4))
+        k = next(i for i in range(len(body)) if i not in masked and body[i] == tgt[i])
+        bad = bytearray(body)
+        bad[k] ^= 0xff
+        assert not byte_progress.compare(bytes(bad), tgt, rec['relocations'])['relocation_qualified']
+        try:
+            byte_progress.compare(body[:-1], tgt, rec['relocations'])
+        except ValueError:
+            pass
+        else:
+            raise AssertionError('truncated body accepted')
+        out.append(cmp)
+    return out
 
 
 if __name__ == '__main__':
     if '--build' in sys.argv:
         build()
-    c = check()
-    print(json.dumps(dict((k, c[k]) for k in ('bytes', 'raw_equal_bytes', 'relocation_bytes',
-          'equal_non_relocation_bytes', 'non_relocation_bytes', 'relocation_qualified')), sort_keys=True))
+    for c in check():
+        print(json.dumps(dict((k, c[k]) for k in ('bytes', 'raw_equal_bytes', 'relocation_bytes',
+              'equal_non_relocation_bytes', 'non_relocation_bytes', 'relocation_qualified')), sort_keys=True))

@@ -93,7 +93,7 @@ pub struct SpotView<'a> {
     pub prices: &'a BTreeMap<u64, u64>,
 }
 
-fn number(text: &str) -> Result<Decimal96, ReserveVoteError> {
+pub(crate) fn number(text: &str) -> Result<Decimal96, ReserveVoteError> {
     if text.len() > MAX_NUMBER_LEN {
         return Err(TooLong);
     }

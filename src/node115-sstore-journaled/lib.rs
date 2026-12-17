@@ -22,13 +22,15 @@
 //! [`dispatch_timed`], [`sload_step`], [`sstore_step`]).
 //!
 //! Journal undo follows the per-entry dispatcher `0x5be3400` (jump table
-//! `0x942248`, tags 2, 8 and 9) reached from the checkpoint revert `0x29710e0`.
+//! `0x942248`: tags 2, 8 and 9 of this path and the account tags 0, 1, 3, 4,
+//! 5, 6, 7 and 11) reached from the checkpoint revert `0x29710e0`.
 //! The twin handlers and the twin stores are instruction-identical apart from
 //! the store and loader they call. Names are inferred roles; the evidence
 //! packet `research/work-items/RE-011-node115-sstore-journaled-db` lists the
 //! bytes. No captured code is executed.
 #![forbid(unsafe_code)]
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 
 pub type Address = [u8; 20];
 /// Native little-limb-order u256 (the projection used by `node115-sstore-warm`).
@@ -203,19 +205,69 @@ pub struct Slot {
     pub cold: u8,
 }
 
-/// Journaled account: status byte `+0x8c` (bit 0x01 created, 0x04 touched) and
-/// its storage table.
+/// Journaled account, the value half of a 0xa8-byte map bucket (bucket
+/// `+0x18`): storage table `+0x00`, balance `+0x28` (little-endian limbs),
+/// code hash `+0x48`, nonce `+0x68`, code `+0x70` and status byte `+0x8c`. Status
+/// bits written by the undo arms: 0x04 (touched, cleared by tag 2), 0x10 (set by
+/// tag 0), 0x02 and 0x40 (cleared by tag 1), 0x80 and 0x01 (cleared by tag 7);
+/// the bit names are inferred.
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct Account {
     pub status: u8,
     pub storage: BTreeMap<Word, Slot>,
+    pub balance: Word,
+    pub nonce: u64,
+    pub code_hash: [u8; 32],
+    /// A counted reference, null when absent; only its presence and count are
+    /// modeled. Releasing the last reference calls `0x5bde820` (GOT
+    /// `0x64e4fa8`) natively.
+    pub code: Option<Arc<Vec<u8>>>,
 }
 
-/// Journal entries written on this path (0x58-byte native records).
+/// Journal entries (0x58-byte native records, tag byte `+0x00`; jump table
+/// `0x942248` of `0x5be3400`). The SSTORE path writes tags 2, 8 and 9. Tag 10
+/// (transient storage) is outside this module. Variant names are inferred;
+/// record offsets are given per variant.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Entry {
+    /// Tag 0, address `+0x01`.
+    AccountWarmed {
+        address: Address,
+    },
+    /// Tag 1: mode byte `+0x01`, address `+0x02`, target `+0x16`, amount `+0x30`.
+    AccountDestroyed {
+        mode: u8,
+        address: Address,
+        target: Address,
+        had_balance: Word,
+    },
     AccountTouched {
         address: Address,
+    },
+    /// Tag 3: address `+0x01`, previous balance `+0x18`.
+    BalanceChange {
+        address: Address,
+        old_balance: Word,
+    },
+    /// Tag 4: from `+0x01`, to `+0x15`, amount `+0x30`.
+    BalanceTransfer {
+        from: Address,
+        to: Address,
+        balance: Word,
+    },
+    /// Tag 5: address `+0x01`, previous nonce `+0x18`.
+    NonceChange {
+        address: Address,
+        previous_nonce: u64,
+    },
+    /// Tag 6, address `+0x01`.
+    NonceBump {
+        address: Address,
+    },
+    /// Tag 7: address `+0x01`, flag byte `+0x15` (a bool).
+    AccountCreated {
+        address: Address,
+        globally: bool,
     },
     StorageChanged {
         address: Address,
@@ -226,14 +278,26 @@ pub enum Entry {
         address: Address,
         key: Word,
     },
+    /// Tag 11, address `+0x01`.
+    CodeChange {
+        address: Address,
+    },
 }
 
 impl Entry {
     pub fn tag(&self) -> u8 {
         match self {
+            Entry::AccountWarmed { .. } => 0,
+            Entry::AccountDestroyed { .. } => 1,
             Entry::AccountTouched { .. } => 2,
+            Entry::BalanceChange { .. } => 3,
+            Entry::BalanceTransfer { .. } => 4,
+            Entry::NonceChange { .. } => 5,
+            Entry::NonceBump { .. } => 6,
+            Entry::AccountCreated { .. } => 7,
             Entry::StorageChanged { .. } => 8,
             Entry::StorageWarmed { .. } => 9,
+            Entry::CodeChange { .. } => 11,
         }
     }
 }
@@ -881,21 +945,105 @@ pub const PRECOMPILE3: Address = {
     a
 };
 
-/// Native panics of the undo arms (`entry.rs` lines 326, 395/398 and 408/411).
+/// Native panics of the undo arms (`entry.rs` Locations): the account looked up
+/// first (or only), the second account of tags 1 and 4, or the storage slot of
+/// tags 8 and 9.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum RevertFault {
     MissingAccount,
+    MissingTarget,
     MissingSlot,
 }
 
-/// Undo one entry like `0x5be3400` arms `0x5be358e` (tag 2), `0x5be3915`
-/// (tag 8) and `0x5be3536` (tag 9). `flag` is the revert's `spec >= 3` byte.
+/// 256-bit wrapping add or subtract over little-endian limbs (`add`/`adc` and
+/// `sub`/`sbb` chains whose final carry is discarded).
+fn wrapping(a: &Word, b: &Word, subtract: bool) -> Word {
+    let mut out = ZERO;
+    let mut carry = false;
+    for k in 0..4 {
+        let (x, c1) = if subtract {
+            a[k].overflowing_sub(b[k])
+        } else {
+            a[k].overflowing_add(b[k])
+        };
+        let (y, c2) = if subtract {
+            x.overflowing_sub(u64::from(carry))
+        } else {
+            x.overflowing_add(u64::from(carry))
+        };
+        out[k] = y;
+        carry = c1 || c2;
+    }
+    out
+}
+
+/// Undo one entry like the arms of `0x5be3400` (jump table `0x942248`):
+/// tag 0 `0x5be3427`, 1 `0x5be365e`, 2 `0x5be358e`, 3 `0x5be35dc`, 4 `0x5be34be`,
+/// 5 `0x5be36bf`, 6 `0x5be36f1`, 7 `0x5be361d`, 8 `0x5be3915`, 9 `0x5be3536` and
+/// 11 `0x5be3458`. `flag` is the revert's `spec >= 3` byte (read by tag 2 only).
+/// Every lookup of a missing account or slot panics natively; tags 1 and 4 have
+/// already written the first account when the second lookup fails, and this
+/// returns the fault with that write kept.
 pub fn revert_entry(
     accounts: &mut BTreeMap<Address, Account>,
     entry: &Entry,
     flag: bool,
 ) -> Result<(), RevertFault> {
+    fn first<'a>(
+        accounts: &'a mut BTreeMap<Address, Account>,
+        address: &Address,
+    ) -> Result<&'a mut Account, RevertFault> {
+        accounts.get_mut(address).ok_or(RevertFault::MissingAccount)
+    }
     match entry {
+        Entry::AccountWarmed { address } => first(accounts, address)?.status |= 0x10,
+        Entry::AccountDestroyed {
+            mode,
+            address,
+            target,
+            had_balance,
+        } => {
+            let account = first(accounts, address)?;
+            match mode {
+                0 => account.status &= 0xbd,
+                1 => account.status &= 0xbf,
+                _ => {}
+            }
+            account.balance = wrapping(&account.balance, had_balance, false);
+            // Only this arm skips the second lookup for one address (`0x5be39b9`).
+            if target != address {
+                let target = accounts.get_mut(target).ok_or(RevertFault::MissingTarget)?;
+                target.balance = wrapping(&target.balance, had_balance, true);
+            }
+        }
+        Entry::BalanceChange {
+            address,
+            old_balance,
+        } => first(accounts, address)?.balance = *old_balance,
+        Entry::BalanceTransfer { from, to, balance } => {
+            let account = first(accounts, from)?;
+            account.balance = wrapping(&account.balance, balance, false);
+            let to = accounts.get_mut(to).ok_or(RevertFault::MissingTarget)?;
+            to.balance = wrapping(&to.balance, balance, true);
+        }
+        Entry::NonceChange {
+            address,
+            previous_nonce,
+        } => first(accounts, address)?.nonce = *previous_nonce,
+        Entry::NonceBump { address } => {
+            let account = first(accounts, address)?;
+            account.nonce = account.nonce.saturating_sub(1);
+        }
+        Entry::AccountCreated { address, globally } => {
+            let account = first(accounts, address)?;
+            account.status &= !(0x80 | u8::from(*globally));
+            account.nonce = 0;
+        }
+        Entry::CodeChange { address } => {
+            let account = first(accounts, address)?;
+            account.code_hash = KECCAK_EMPTY;
+            account.code = None;
+        }
         Entry::AccountTouched { address } => {
             if flag && *address == PRECOMPILE3 {
                 return Ok(());
@@ -937,7 +1085,8 @@ pub fn revert_entry(
 /// set to the checkpoint before the loop (`0x2971159`), then the removed
 /// entries are undone newest first with flag `spec >= 3` (`0x29711ab`).
 /// Depth, logs and the watermark are outside this module. Where the native
-/// arm panics, this returns the fault after the cut and the newer undos.
+/// arm panics, this returns the fault after the cut, the newer undos and any
+/// first-account write of a failing tag 1 or 4 arm.
 pub fn revert_to(host: &mut Host, checkpoint: usize, spec: u8) -> Result<(), RevertFault> {
     if checkpoint >= host.journal.len() {
         return Ok(());

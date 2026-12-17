@@ -9,6 +9,7 @@
 pub mod compact_exchange;
 pub mod qword_ring;
 pub mod signature_tracker;
+pub mod vtg_tracker;
 
 pub use node115_abci_blake3::{
     Blake3Hasher, IV as BLAKE3_IV, blake3_hash, compute_leaf_root, compute_preimage_root,

@@ -44,9 +44,9 @@ Coordinates are ELF virtual addresses. `records.json` holds:
 
 - 77 FDE identities (305,785 bytes);
 - 98 direct calls, 8 relocated-slot calls and 4 import (`memcpy`) calls;
-- 264 instruction facts, 15 location records and 1 literal;
+- 296 instruction facts, 15 location records and 1 literal;
 - 35 whole-`.text` caller censuses and 3 codegen twin pairs;
-- 38 CFG walks, 18 all-path reaching-definition rows and 6 reciprocal-division checks;
+- 38 CFG walks, 50 all-path reaching-definition rows and 6 reciprocal-division checks;
 - 4 mode-gated bodies with their whole-`.text` reference censuses, and 1 panic-template reference
   census;
 - 4 frame-slot write censuses and 6 interpreter runs.
@@ -206,10 +206,17 @@ the FDE start. In both copies, each set has exactly one member, the pinned defin
 
 **Linked-cancel wrappers.** The wrappers loop over the copy's `Vec<u64>` (capacity `+0x30`, pointer
 `+0x38`, length `+0x40`). For each oid they call a tree cancel with `(book, user, oid, exchange,
-journal, R9D = 2)`. Then they free that Vec and the 32-byte-element Vec at `+0x58`/`+0x60`. The
-interpreter runs all six copies with two oids (`0x1111`, `0x2222`) and capacity 1 for the second
-Vec. Each gives exactly two cancels in order, then `dealloc(oids, 0x10)` and `dealloc(extra,
-0x20)`. The arm Y copies pass a fresh 20-byte copy of the user per oid instead of the user pointer.
+journal, R9D = 2)`. Then they free that Vec and the 32-byte-element Vec at `+0x58`/`+0x60`. All
+five field loads of each wrapper are instruction facts. The interpreter runs all six copies with
+counts that all differ:
+
+- an oid buffer of capacity 3 (`0x1111`, `0x2222`, `0x3333`) and length 2;
+- capacity 2 for the second Vec, and 1 in the word after its pointer (`+0x68`).
+
+Each run gives exactly two cancels in order (`0x1111`, `0x2222`), then `dealloc(oids, 0x18)` and
+`dealloc(extra, 0x40)`. The loop count therefore comes from the length, and both frees take their
+size from the capacity. The arm Y copies pass a fresh 20-byte copy of the user per oid instead of
+the user pointer.
 
 | Copy | Wrapper (`mov r9d, 2`) | Called from | Tree cancel | Removal (site) |
 | --- | --- | --- | --- | --- |
@@ -231,7 +238,21 @@ Each wrapper has exactly one direct caller.
 
 The frame-slot census shows that `[rsp+0x1c]` has exactly one writer in each of the four bodies. No
 pointer below `rsp+0x20` is materialized, and only the prologue and epilogue adjust RSP. Three walks
-in `0x58e0280` protect R14 from each reload to the recursion and to the removal. CGU-A forwards
+in `0x58e0280` protect R14 from each reload to the recursion and to the removal.
+
+Eight reaching-definition rows per body cover every path in all four bodies:
+
+- R9 at `mov ebp, r9d` is the incoming argument (`entry`), and EBP at the store is that copy.
+- The reason slot at each reload has only the store as its definition.
+- R14 at both `mov r9d, r14d` has exactly the two reloads as its definitions.
+- R9 at the recursion and removal calls has only the preceding `mov r9d, r14d`.
+
+| Body | In / store | Reloads | Recursion move → call | Removal move → call |
+| --- | --- | --- | --- | --- |
+| x1 `0x58e0280` | `0x58e028e` / `0x58e02d2` | `0x58e05f3`, `0x58e0618` | `0x58e0653` → `0x58e0656` | `0x58e0691` → `0x58e0694` |
+| y1 `0x58e06e0` | `0x58e06ee` / `0x58e072f` | `0x58e0a3e`, `0x58e0a5e` | `0x58e0aa9` → `0x58e0aac` | `0x58e0ae9` → `0x58e0aec` |
+| x2 `0x58e0fa0` | `0x58e0fae` / `0x58e0ff2` | `0x58e1313`, `0x58e1338` | `0x58e1373` → `0x58e1376` | `0x58e13b1` → `0x58e13b4` |
+| y2 `0x58e0b40` | `0x58e0b4e` / `0x58e0b8f` | `0x58e0e9e`, `0x58e0ebe` | `0x58e0f09` → `0x58e0f0c` | `0x58e0f49` → `0x58e0f4c` | CGU-A forwards
 the same way through EBX / EBP (`0x23cdedf`/`0x23cdf13`, `0x23ce34a`/`0x23ce380`); only those call
 edges are recorded.
 
@@ -376,7 +397,7 @@ These are recorded for a later Rust unit, not changed here.
 
 ## Results and limitations
 
-`verification.json` records the result. All facts pass, and each of the 43 in-memory corruption
+`verification.json` records the result. All facts pass, and each of the 50 in-memory corruption
 controls is rejected by its expected fact family. A control may patch both codegen twins at
 once, so the twin comparison cannot be what rejects it. For example:
 
@@ -403,8 +424,8 @@ Assumptions:
 - SysV callee-saved registers are preserved.
 - Callees write only through pointers passed on the walk, and not past the reviewed frame
   pointers. In particular, the lookup is assumed not to modify the new-order copy.
-- The interpreter runs use synthetic inputs: a two-oid `Vec` and stubs for the tree cancel and
-  `dealloc`. They establish the wrappers' loop, argument order and reason, not the content of real
+- The interpreter runs use synthetic inputs: a three-slot `Vec` with two live oids, and stubs for
+  the tree cancel and `dealloc`. They establish the wrappers' loop, argument order and reason, not the content of real
   lookup results.
 - The refetch yields the same book as the removal only if placement does not reallocate the book
   tables. That is unproved.
@@ -465,6 +486,27 @@ No gate change is requested.
   instruction fact. Seventeen instruction facts were added; two of them pin walk definitions
   `0x555dcfa` and `0x555dd14` that were checked only by the reciprocal rows. Both overlays, each
   applied to both twins, are now controls rejected by `reaching`.
+
+- **Reason forwarding in three tree cancels (evidence review, finding 2 of round 2).** Only
+  `0x58e0280` had walks for the stored reason. In `0x58e06e0`, `0x58e0fa0` and `0x58e0b40`, only
+  the FDE body hashes caught a break. Four overlays survived every semantic family:
+  - x2 and y2 reloading `[rsp+0x18]` (`0x58e1318`/`0x58e133d` and `0x58e0ea3`/`0x58e0ec3`,
+    `1c→18`);
+  - `xor r14d, r14d` in place of a nop before y1's and x2's calls (`0x58e0a7d`, `0x58e1352`).
+
+  The claim held in the decoded bytes. The x2 and y2 reloads are now instruction facts, and the 32
+  reason rows in the table above cover all four bodies. The four overlays are controls: the reload
+  edits are rejected by `insns`, and the R14 clobbers by `reaching`.
+
+- **Capacity and length in the wrapper runs (evidence review, finding 3 of round 2).** The
+  interpreter set the capacity equal to the length, so it could not show which field drives the
+  loop and which sizes the free. Two overlays survived every semantic family: y1 taking its loop
+  count from the capacity (`0x58ed688`, `40→30`) and x1 sizing its free by the length
+  (`0x58ed7b1`, `30→40`). Only x1's count load was an instruction fact. Decoding confirmed that
+  all six wrappers use `+0x30`, `+0x38` and `+0x40` as claimed. The runs now use distinct counts,
+  as described above, and the 28 missing field loads are instruction facts. Both overlays are
+  controls rejected by `emulation`, together with a third that sizes x1's second free from `+0x68`
+  (`0x58ed82b`, `58→68`).
 
 Next question: on the arm X walk, between `0x5901dd0` entry and its ring-append call at
 `0x5903fab`, which journal pointer reaches the shared insert `0x58df360`'s Vec argument? And does

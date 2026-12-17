@@ -144,6 +144,25 @@ fn exhaustion_uses_last_zero_based_diagnostic_after_the_last_wait() {
 }
 
 #[test]
+fn exhaustion_limits_the_prefixed_reason_to_ten_thousand_bytes() {
+    const PREFIX: &str = "async_sleep_retry retries exhausted: ";
+    let room = 10_000 - PREFIX.len();
+    let text = |reason: &str| exhausted(reason, 3).to_string();
+    let short = "x".repeat(room - 1);
+    assert_eq!(text(&short), format!("{PREFIX}{short} @@ [n_retries: 3]"));
+    // 0x2600659 tests for zero bytes left, so an exact fit is also marked.
+    let full = "x".repeat(room);
+    let limited = format!("{PREFIX}{full}[...] @@ [n_retries: 3]");
+    assert_eq!(text(&full), limited);
+    assert_eq!(text(&format!("{full}y")), limited);
+    // A character crossing the limit is dropped whole.
+    assert_eq!(
+        text(&format!("{short}\u{e9}")),
+        format!("{PREFIX}{short}[...] @@ [n_retries: 3]")
+    );
+}
+
+#[test]
 fn zero_bypasses_timer_and_invalid_seconds_panic_before_wait() {
     for seconds in [0.0, -0.0] {
         let mut future = pin!(sleep_seconds(seconds));

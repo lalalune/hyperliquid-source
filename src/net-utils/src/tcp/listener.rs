@@ -64,10 +64,10 @@ where
                 }
             }
         }
-        let reason = last.unwrap_or_default();
-        Err(Error::msg(format!(
-            "async_sleep_retry retries exhausted: {reason} @@ [n_retries: {attempts}]"
-        )))
+        // 0x2a6430d..0x2a643cb and 0x2b9077d..0x2b9083b pass both values
+        // through the adapters at 0x2600610 and 0x2600090. Each stops at
+        // 10,000 bytes and then adds "[...]".
+        Err(exhausted(&last.unwrap_or_default(), attempts))
     }
 }
 
@@ -85,6 +85,18 @@ pub(crate) async fn sleep_seconds(seconds: f64) {
 // converted in place reproduces them. A plain f64 argument shares one.
 async fn wait<D: Into<f64>>(seconds: D) {
     tokio::time::sleep(Duration::from_secs_f64(seconds.into())).await;
+}
+
+fn exhausted(reason: &str, attempts: usize) -> Error {
+    use node115_base::limited_display::LimitedDisplay;
+    // The prefix at 0x444d45 is formatted inside the first limit.
+    Error::msg(format!(
+        "{} @@ [n_retries: {:?}]",
+        LimitedDisplay(format_args!(
+            "async_sleep_retry retries exhausted: {reason}"
+        )),
+        LimitedDisplay(attempts)
+    ))
 }
 
 #[cfg(test)]

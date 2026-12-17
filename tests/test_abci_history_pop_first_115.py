@@ -10,7 +10,8 @@ sys.path.insert(0, str(REPO / "tools"))
 import byte_progress
 import elf_index
 
-EXPECTED = {0x3CEB040: (686, 662, "0x420b990", 0, "4883f920"), 0x3CEB5A0: (724, 700, "0x420bb40", 3, "4883f820")}
+EXPECTED = {0x3CEB040: (686, 662, "0x420b990", 0, "4883f920"), 0x3CEB5A0: (724, 700, "0x420bb40", 3, "4883f820"),
+            0x2DD0070: (724, 700, "0x2754df0", 3, "4883f820")}
 
 
 class AbciHistoryPopFirst115(unittest.TestCase):

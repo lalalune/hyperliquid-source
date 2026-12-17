@@ -4,7 +4,7 @@
    {
     "all_store_and_memcpy_writers": [
      "memcpy 0x2ad7d9e dst+0x580 n 0x4e0 src F+0x98",
-     "store 0x2ad8679 [0x959/1]"
+     "store 0x2ad8679 [0x959/1] <- cl"
     ],
     "meaning": "every store/memcpy writer of +0x959 in the function",
     "range": "F+0x959/0x1"
@@ -36,7 +36,7 @@
     "construction_value_reaches": false,
     "field": "F+0x959/0x1",
     "last_writers": [
-     "store 0x2ad8679 [0x959/1]"
+     "store 0x2ad8679 [0x959/1] <- cl"
     ],
     "meaning": "join-window read of +0x959",
     "read": "0x2ad9ec1"
@@ -46,7 +46,7 @@
     "construction_value_reaches": false,
     "field": "F+0x7a/0x1",
     "last_writers": [
-     "store 0x2ad7ce1 [0x7a/1]"
+     "store 0x2ad7ce1 [0x7a/1] <- sil"
     ],
     "meaning": "read of +0x7a",
     "read": "0x2ad83e1"
@@ -61,7 +61,7 @@
     "construction_value_reaches": false,
     "field": "F+0x57/0x1",
     "last_writers": [
-     "store 0x2ad71b3 [0x57/1]"
+     "store 0x2ad71b3 [0x57/1] <- cl"
     ],
     "meaning": "read of +0x57",
     "read": "0x2ad7c98"
@@ -83,15 +83,17 @@
     ],
     "meaning": "byte stored to +0x959: fresh [rsp+0x30] or the saved +0x3aa",
     "reg": "rcx",
-    "use": "0x2ad8679"
+    "role": "stored value",
+    "use": "0x2ad8679",
+    "use_insn": "0x2ad8679 mov byte ptr [rbx + 0x959], cl"
    },
    {
     "meaning": "[rsp+0x30] chain byte",
     "slot": "rsp+0x30/0x1",
     "use": "0x2ad8648",
     "writers": [
-     "store 0x2ad72de [0x30/1]",
-     "store 0x2ad8479 [0x30/1]"
+     "store 0x2ad72de [0x30/1] <- al",
+     "store 0x2ad8479 [0x30/1] <- bpl"
     ]
    },
    {
@@ -100,7 +102,9 @@
     ],
     "meaning": "fresh path: byte +0x7a",
     "reg": "rbp",
-    "use": "0x2ad8479"
+    "role": "stored value",
+    "use": "0x2ad8479",
+    "use_insn": "0x2ad8479 mov byte ptr [rsp + 0x30], bpl"
    },
    {
     "defs": [
@@ -108,7 +112,9 @@
     ],
     "meaning": "resume path: saved byte +0x962",
     "reg": "rax",
-    "use": "0x2ad72de"
+    "role": "stored value",
+    "use": "0x2ad72de",
+    "use_insn": "0x2ad72de mov byte ptr [rsp + 0x30], al"
    },
    {
     "defs": [
@@ -116,7 +122,9 @@
     ],
     "meaning": "+0x962 saves byte +0x7a",
     "reg": "rbp",
-    "use": "0x2ad847e"
+    "role": "stored value",
+    "use": "0x2ad847e",
+    "use_insn": "0x2ad847e mov byte ptr [rbx + 0x962], bpl"
    },
    {
     "defs": [
@@ -124,7 +132,9 @@
     ],
     "meaning": "+0x3aa saves [rsp+0x30]",
     "reg": "rcx",
-    "use": "0x2ad864d"
+    "role": "stored value",
+    "use": "0x2ad864d",
+    "use_insn": "0x2ad864d mov byte ptr [rbx + 0x3aa], cl"
    },
    {
     "defs": [
@@ -133,7 +143,9 @@
     ],
     "meaning": "byte stored to +0x7a",
     "reg": "rsi",
-    "use": "0x2ad7ce1"
+    "role": "stored value",
+    "use": "0x2ad7ce1",
+    "use_insn": "0x2ad7ce1 mov byte ptr [rbx + 0x7a], sil"
    },
    {
     "defs": [
@@ -141,7 +153,9 @@
     ],
     "meaning": "+0x7e saves byte +0x57",
     "reg": "rsi",
-    "use": "0x2ad7cc2"
+    "role": "stored value",
+    "use": "0x2ad7cc2",
+    "use_insn": "0x2ad7cc2 mov byte ptr [rbx + 0x7e], sil"
    },
    {
     "defs": [
@@ -149,7 +163,9 @@
     ],
     "meaning": "+0x57 = byte +0x42 of *[F+0x38]",
     "reg": "rcx",
-    "use": "0x2ad71b3"
+    "role": "stored value",
+    "use": "0x2ad71b3",
+    "use_insn": "0x2ad71b3 mov byte ptr [rbx + 0x57], cl"
    },
    {
     "defs": [
@@ -157,28 +173,30 @@
     ],
     "meaning": "rax = [F+0x38] in the unresumed arm",
     "reg": "rax",
-    "use": "0x2ad71af"
+    "role": "address base",
+    "use": "0x2ad71af",
+    "use_insn": "0x2ad71af movzx ecx, byte ptr [rax + 0x42]"
    }
   ],
   "saved_field_writers": [
    {
     "all_store_and_memcpy_writers": [
      "memcpy 0x2ad7d9e dst+0x580 n 0x4e0 src F+0x98",
-     "store 0x2ad847e [0x962/1]"
+     "store 0x2ad847e [0x962/1] <- bpl"
     ],
     "meaning": "writers of saved +0x962",
     "range": "F+0x962/0x1"
    },
    {
     "all_store_and_memcpy_writers": [
-     "store 0x2ad864d [0x3aa/1]"
+     "store 0x2ad864d [0x3aa/1] <- cl"
     ],
     "meaning": "writers of saved +0x3aa",
     "range": "F+0x3aa/0x1"
    },
    {
     "all_store_and_memcpy_writers": [
-     "store 0x2ad7cc2 [0x7e/1]"
+     "store 0x2ad7cc2 [0x7e/1] <- sil"
     ],
     "meaning": "writers of saved +0x7e",
     "range": "F+0x7e/0x1"
@@ -196,6 +214,8 @@
     "at": "0x2af4d07",
     "meaning": "polled future F = outer +0xf8",
     "reg": "rsi",
+    "role": "call argument",
+    "use_insn": "0x2af4d07 call 0x2ad7140",
     "values": [
      "O+0xf8"
     ]
@@ -204,7 +224,7 @@
   "clone_of_config": [
    {
     "all_store_and_memcpy_writers": [
-     "store 0x2af4c3d [0xd2/1]"
+     "store 0x2af4c3d [0xd2/1] <- r14b"
     ],
     "meaning": "outer +0xd2 = clone +0x42",
     "range": "O+0xd2/0x1"
@@ -216,7 +236,9 @@
     ],
     "meaning": "byte +0x42 of the record at r13",
     "reg": "r14",
-    "use": "0x2af4c3d"
+    "role": "stored value",
+    "use": "0x2af4c3d",
+    "use_insn": "0x2af4c3d mov byte ptr [rbx + 0xd2], r14b"
    },
    {
     "defs": [
@@ -225,7 +247,9 @@
     ],
     "meaning": "record pointer",
     "reg": "r13",
-    "use": "0x2af4b94"
+    "role": "address base",
+    "use": "0x2af4b94",
+    "use_insn": "0x2af4b94 movzx r14d, byte ptr [r13 + 0x42]"
    },
    {
     "defs": [
@@ -234,7 +258,9 @@
     ],
     "meaning": "record pointer",
     "reg": "r13",
-    "use": "0x2af4bcb"
+    "role": "address base",
+    "use": "0x2af4bcb",
+    "use_insn": "0x2af4bcb movzx r14d, byte ptr [r13 + 0x42]"
    },
    {
     "defs": [
@@ -242,7 +268,9 @@
     ],
     "meaning": "fixed snapshot at +0x18",
     "reg": "r14",
-    "use": "0x2af49da"
+    "role": "register operand",
+    "use": "0x2af49da",
+    "use_insn": "0x2af49da mov r13, r14"
    },
    {
     "defs": [
@@ -250,7 +278,9 @@
     ],
     "meaning": "same Arc",
     "reg": "r15",
-    "use": "0x2af4a8e"
+    "role": "address base",
+    "use": "0x2af4a8e",
+    "use_insn": "0x2af4a8e lea r13, [r15 + 0x20]"
    },
    {
     "defs": [
@@ -258,21 +288,25 @@
     ],
     "meaning": "Arc slot pointer",
     "reg": "rax",
-    "use": "0x2af49ce"
+    "role": "address base",
+    "use": "0x2af49ce",
+    "use_insn": "0x2af49ce mov r15, qword ptr [rax]"
    },
    {
     "meaning": "Arc slot pointer spill",
     "slot": "rsp+0x18/0x8",
     "use": "0x2af49c9",
     "writers": [
-     "store 0x2af4707 [0x18/8]",
-     "store 0x2af4720 [0x18/8]"
+     "store 0x2af4707 [0x18/8] <- rdx",
+     "store 0x2af4720 [0x18/8] <- rcx"
     ]
    },
    {
     "at": "0x2af4707",
     "meaning": "outer +0x40",
     "reg": "rdx",
+    "role": "stored value",
+    "use_insn": "0x2af4707 mov qword ptr [rsp + 0x18], rdx",
     "values": [
      "O+0x40"
     ]
@@ -281,24 +315,101 @@
     "at": "0x2af4720",
     "meaning": "outer +0x40",
     "reg": "rcx",
+    "role": "stored value",
+    "use_insn": "0x2af4720 mov qword ptr [rsp + 0x18], rcx",
     "values": [
      "O+0x40"
     ]
    },
    {
     "all_store_and_memcpy_writers": [
-     "store 0x2af4c4a [0x90/16]"
+     "store 0x2af4c4a [0x90/16] <- xmm0"
     ],
     "meaning": "clone +0x00..+0x10 = record +0x00..+0x10",
     "range": "O+0x90/0x10"
    },
    {
+    "defs": [
+     "0x2af4c44 movdqu xmm0, xmmword ptr [r13]"
+    ],
+    "meaning": "clone +0x00..+0x10 = record +0x00..+0x10",
+    "reg": "xmm0",
+    "role": "stored value",
+    "use": "0x2af4c4a",
+    "use_insn": "0x2af4c4a movdqu xmmword ptr [rbx + 0x90], xmm0"
+   },
+   {
+    "defs": [
+     "0x2af49da mov r13, r14",
+     "0x2af4a8e lea r13, [r15 + 0x20]"
+    ],
+    "meaning": "record pointer",
+    "reg": "r13",
+    "role": "address base",
+    "use": "0x2af4c44",
+    "use_insn": "0x2af4c44 movdqu xmm0, xmmword ptr [r13]"
+   },
+   {
     "all_store_and_memcpy_writers": [
-     "store 0x2af4c36 [0xd0/1]",
-     "store 0x2af4c52 [0xd1/1]"
+     "store 0x2af4c36 [0xd0/1] <- bpl",
+     "store 0x2af4c52 [0xd1/1] <- al"
     ],
     "meaning": "clone +0x40/+0x41",
     "range": "O+0xd0/0x2"
+   },
+   {
+    "defs": [
+     "0x2af4b8f movzx ebp, byte ptr [r13 + 0x40]",
+     "0x2af4bc6 movzx ebp, byte ptr [r13 + 0x40]"
+    ],
+    "meaning": "clone +0x40 = record +0x40",
+    "reg": "rbp",
+    "role": "stored value",
+    "use": "0x2af4c36",
+    "use_insn": "0x2af4c36 mov byte ptr [rbx + 0xd0], bpl"
+   },
+   {
+    "defs": [
+     "0x2af4c1c movzx eax, byte ptr [r13 + 0x41]"
+    ],
+    "meaning": "clone +0x41 = record +0x41",
+    "reg": "rax",
+    "role": "stored value",
+    "use": "0x2af4c52",
+    "use_insn": "0x2af4c52 mov byte ptr [rbx + 0xd1], al"
+   },
+   {
+    "defs": [
+     "0x2af49da mov r13, r14",
+     "0x2af4a8e lea r13, [r15 + 0x20]"
+    ],
+    "meaning": "record pointer",
+    "reg": "r13",
+    "role": "address base",
+    "use": "0x2af4b8f",
+    "use_insn": "0x2af4b8f movzx ebp, byte ptr [r13 + 0x40]"
+   },
+   {
+    "defs": [
+     "0x2af49da mov r13, r14",
+     "0x2af4a8e lea r13, [r15 + 0x20]"
+    ],
+    "meaning": "record pointer",
+    "reg": "r13",
+    "role": "address base",
+    "use": "0x2af4bc6",
+    "use_insn": "0x2af4bc6 movzx ebp, byte ptr [r13 + 0x40]"
+   },
+   {
+    "defs": [
+     "0x2af49da mov r13, r14",
+     "0x2af4a8e lea r13, [r15 + 0x20]"
+    ],
+    "meaning": "record pointer",
+    "reg": "r13",
+    "role": "address base",
+    "use": "0x2af4c1c",
+    "use_insn": "0x2af4c1c movzx eax, byte ptr [r13 + 0x41]"
    },
    {
     "bytes": "410fb647104d8d77184d89f58844242084c04c897424080f8553010000",
@@ -324,7 +435,7 @@
   "f_plus_0x38": [
    {
     "all_store_and_memcpy_writers": [
-     "store 0x2af4cd1 [0x130/16]"
+     "store 0x2af4cd1 [0x130/16] <- xmm0"
     ],
     "meaning": "F+0x38 (outer +0x130) writers",
     "range": "O+0x130/0x8"
@@ -341,7 +452,9 @@
     ],
     "meaning": "first poll builds it; the resume arm reloads the saved copy +0xd8",
     "reg": "xmm0",
-    "use": "0x2af4cd1"
+    "role": "stored value",
+    "use": "0x2af4cd1",
+    "use_insn": "0x2af4cd1 movdqu xmmword ptr [rbx + 0x130], xmm0"
    },
    {
     "defs": [
@@ -349,19 +462,23 @@
     ],
     "meaning": "low quadword = rdx",
     "reg": "xmm0",
-    "use": "0x2af4cc2"
+    "role": "register operand",
+    "use": "0x2af4cc2",
+    "use_insn": "0x2af4cc2 punpcklqdq xmm0, xmm1"
    },
    {
     "at": "0x2af4cb8",
     "meaning": "rdx = outer +0x90",
     "reg": "rdx",
+    "role": "register operand",
+    "use_insn": "0x2af4cb8 movq xmm0, rdx",
     "values": [
      "O+0x90"
     ]
    },
    {
     "all_store_and_memcpy_writers": [
-     "store 0x2af4c95 [0xd8/8]"
+     "store 0x2af4c95 [0xd8/8] <- rdx"
     ],
     "meaning": "saved copy +0xd8",
     "range": "O+0xd8/0x8"
@@ -370,6 +487,8 @@
     "at": "0x2af4c95",
     "meaning": "saved copy is outer +0x90",
     "reg": "rdx",
+    "role": "stored value",
+    "use_insn": "0x2af4c95 mov qword ptr [rbx + 0xd8], rdx",
     "values": [
      "O+0x90"
     ]
@@ -378,8 +497,8 @@
   "initial_state": [
    {
     "all_store_and_memcpy_writers": [
-     "store 0x2af4ce0 [0x150/2]",
-     "store 0x2af4ce9 [0x152/1]"
+     "store 0x2af4ce0 [0x150/2] <- 0x100",
+     "store 0x2af4ce9 [0x152/1] <- 0x0"
     ],
     "meaning": "F+0x58..+0x5a",
     "range": "O+0x150/0x3"
@@ -475,6 +594,54 @@
    "patch": "62",
    "rejected": "timeout message at 0x4369e3",
    "va": "0x4369e4"
+  },
+  {
+   "mutation": "+0x460 stores r13 instead of r14",
+   "patch": "ab",
+   "rejected": "reaching r14 at 0x2ad86b2 (value stored to +0x460): 0x2ad86b2 mov qword ptr [rbx + 0x460], r13 does not consume r14",
+   "va": "0x2ad86b4"
+  },
+  {
+   "mutation": "+0x959 stores dl instead of cl",
+   "patch": "93",
+   "rejected": "reaching rcx at 0x2ad8679 (byte stored to +0x959: fresh [rsp+0x30] or the saved +0x3aa): 0x2ad8679 mov byte ptr [rbx + 0x959], dl does not consume rcx",
+   "va": "0x2ad867a"
+  },
+  {
+   "mutation": "+0x508 stores xmm2 instead of xmm0",
+   "patch": "93",
+   "rejected": "cross-poll writers of F+0x508/0x10 at 0x2ad9ec8 (join-window read of the digest [0x508,0x518)): ['store 0x2ad8d3a [0x508/16] <- xmm2'] initial False",
+   "va": "0x2ad8d3c"
+  },
+  {
+   "mutation": "+0x448 stores xmm1 instead of xmm0",
+   "patch": "8b",
+   "rejected": "reaching xmm0 at 0x2ad869d (+0x448 = vector cap/ptr): 0x2ad869d movups xmmword ptr [rbx + 0x448], xmm1 does not consume xmm0",
+   "va": "0x2ad869f"
+  },
+  {
+   "mutation": "+0x468 stores xmm1 instead of xmm0",
+   "patch": "8b",
+   "rejected": "cross-poll writers of F+0x468/0x10 at 0x2ad9eed (join-window read of the hash record [0x468,0x478)): ['store 0x2ad86c0 [0x468/16] <- xmm1'] initial False",
+   "va": "0x2ad86c2"
+  },
+  {
+   "mutation": "+0x578 stores rdx instead of rcx",
+   "patch": "93",
+   "rejected": "cross-poll writers of F+0x578/0x8 at 0x2ad9eae (join-window read of the handle [0x578,0x580)): ['store 0x2ad8f4e [0x578/8] <- rdx'] initial False",
+   "va": "0x2ad8f50"
+  },
+  {
+   "mutation": "+0x57 stores dl instead of cl",
+   "patch": "53",
+   "rejected": "reaching rcx at 0x2ad71b3 (+0x57 = byte +0x42 of *[F+0x38]): 0x2ad71b3 mov byte ptr [rbx + 0x57], dl does not consume rcx",
+   "va": "0x2ad71b4"
+  },
+  {
+   "mutation": "clone +0x42 stores r15b instead of r14b",
+   "patch": "bb",
+   "rejected": "census of O+0xd2/0x1 (outer +0xd2 = clone +0x42): ['store 0x2af4c3d [0xd2/1] <- r15b']",
+   "va": "0x2af4c3f"
   }
  ],
  "digest_0x508_0x4e8": [
@@ -485,7 +652,7 @@
    "construction_value_reaches": false,
    "field": "F+0x508/0x10",
    "last_writers": [
-    "store 0x2ad8d3a [0x508/16]"
+    "store 0x2ad8d3a [0x508/16] <- xmm0"
    ],
    "meaning": "join-window read of the digest [0x508,0x518)",
    "read": "0x2ad9ec8"
@@ -497,7 +664,7 @@
    "construction_value_reaches": false,
    "field": "F+0x518/0x10",
    "last_writers": [
-    "store 0x2ad8d41 [0x518/16]"
+    "store 0x2ad8d41 [0x518/16] <- xmm1"
    ],
    "meaning": "join-window read of the digest [0x518,0x528)",
    "read": "0x2ad9ec8"
@@ -508,7 +675,9 @@
    ],
    "meaning": "low half",
    "reg": "xmm0",
-   "use": "0x2ad8d3a"
+   "role": "stored value",
+   "use": "0x2ad8d3a",
+   "use_insn": "0x2ad8d3a movups xmmword ptr [rbx + 0x508], xmm0"
   },
   {
    "defs": [
@@ -516,14 +685,16 @@
    ],
    "meaning": "high half",
    "reg": "xmm1",
-   "use": "0x2ad8d41"
+   "role": "stored value",
+   "use": "0x2ad8d41",
+   "use_insn": "0x2ad8d41 movups xmmword ptr [rbx + 0x518], xmm1"
   },
   {
    "meaning": "low half spill",
    "slot": "rsp+0x240/0x10",
    "use": "0x2ad8d2a",
    "writers": [
-    "store 0x2ad8d0b [0x240/16]"
+    "store 0x2ad8d0b [0x240/16] <- xmm0"
    ]
   },
   {
@@ -531,7 +702,7 @@
    "slot": "rsp+0x250/0x10",
    "use": "0x2ad8d32",
    "writers": [
-    "store 0x2ad8d03 [0x250/16]"
+    "store 0x2ad8d03 [0x250/16] <- xmm1"
    ]
   },
   {
@@ -540,7 +711,9 @@
    ],
    "meaning": "low half from [rbp+rax]",
    "reg": "xmm0",
-   "use": "0x2ad8d0b"
+   "role": "stored value",
+   "use": "0x2ad8d0b",
+   "use_insn": "0x2ad8d0b movaps xmmword ptr [rsp + 0x240], xmm0"
   },
   {
    "defs": [
@@ -548,12 +721,16 @@
    ],
    "meaning": "high half from [rbp+rax+0x10]",
    "reg": "xmm1",
-   "use": "0x2ad8d03"
+   "role": "stored value",
+   "use": "0x2ad8d03",
+   "use_insn": "0x2ad8d03 movaps xmmword ptr [rsp + 0x250], xmm1"
   },
   {
    "at": "0x2ad8cf9",
    "meaning": "rbp = [rsp+8] = F+0x88",
    "reg": "rbp",
+   "role": "address base",
+   "use_insn": "0x2ad8cf9 movups xmm0, xmmword ptr [rbp + rax]",
    "values": [
     "F+0x88"
    ]
@@ -563,13 +740,15 @@
    "slot": "rsp+0x8/0x8",
    "use": "0x2ad8cdb",
    "writers": [
-    "store 0x2ad8666 [0x8/8]"
+    "store 0x2ad8666 [0x8/8] <- rbp"
    ]
   },
   {
    "at": "0x2ad8666",
    "meaning": "spilled pointer",
    "reg": "rbp",
+   "role": "stored value",
+   "use_insn": "0x2ad8666 mov qword ptr [rsp + 8], rbp",
    "values": [
     "F+0x88"
    ]
@@ -578,6 +757,8 @@
    "at": "0x2ad8cf9",
    "meaning": "digest offset: F+0x4c0 or F+0x4c8",
    "reg": "rax",
+   "role": "address index",
+   "use_insn": "0x2ad8cf9 movups xmm0, xmmword ptr [rbp + rax]",
    "values": [
     "imm 0x438",
     "imm 0x440"
@@ -590,12 +771,16 @@
    ],
    "meaning": "one offset per greeting arm",
    "reg": "rax",
-   "use": "0x2ad8cf9"
+   "role": "address index",
+   "use": "0x2ad8cf9",
+   "use_insn": "0x2ad8cf9 movups xmm0, xmmword ptr [rbp + rax]"
   },
   {
    "at": "0x2ad8ce0",
    "meaning": "first digest source",
    "reg": "r14",
+   "role": "address base",
+   "use_insn": "0x2ad8ce0 movups xmm0, xmmword ptr [r14]",
    "values": [
     "F+0x4a0",
     "F+0x4a8"
@@ -608,7 +793,9 @@
    ],
    "meaning": "one per arm",
    "reg": "r14",
-   "use": "0x2ad8ce0"
+   "role": "address base",
+   "use": "0x2ad8ce0",
+   "use_insn": "0x2ad8ce0 movups xmm0, xmmword ptr [r14]"
   },
   {
    "calls_passed_under_A2": [
@@ -618,7 +805,7 @@
    "construction_value_reaches": false,
    "field": "F+0x4c0/0x8",
    "last_writers": [
-    "store 0x2ad8706 [0x4b8/16]"
+    "store 0x2ad8706 [0x4b8/16] <- xmm0"
    ],
    "meaning": "digest candidates F+0x4c0/F+0x4c8 [0x4c0,0x4c8)",
    "read": "0x2ad8cf9"
@@ -631,7 +818,7 @@
    "construction_value_reaches": false,
    "field": "F+0x4c8/0x10",
    "last_writers": [
-    "store 0x2ad8714 [0x4c8/16]"
+    "store 0x2ad8714 [0x4c8/16] <- xmm0"
    ],
    "meaning": "digest candidates F+0x4c0/F+0x4c8 [0x4c8,0x4d8)",
    "read": "0x2ad8cf9"
@@ -644,7 +831,7 @@
    "construction_value_reaches": false,
    "field": "F+0x4d8/0x10",
    "last_writers": [
-    "store 0x2ad8723 [0x4d8/16]"
+    "store 0x2ad8723 [0x4d8/16] <- xmm0"
    ],
    "meaning": "digest candidates F+0x4c0/F+0x4c8 [0x4d8,0x4e8)",
    "read": "0x2ad8cf9"
@@ -657,7 +844,7 @@
    "construction_value_reaches": false,
    "field": "F+0x4a0/0x8",
    "last_writers": [
-    "store 0x2ad86ea [0x498/16]"
+    "store 0x2ad86ea [0x498/16] <- xmm0"
    ],
    "meaning": "first-digest candidates F+0x4a0/F+0x4a8 [0x4a0,0x4a8)",
    "read": "0x2ad8d13"
@@ -670,7 +857,7 @@
    "construction_value_reaches": false,
    "field": "F+0x4a8/0x10",
    "last_writers": [
-    "store 0x2ad86f8 [0x4a8/16]"
+    "store 0x2ad86f8 [0x4a8/16] <- xmm0"
    ],
    "meaning": "first-digest candidates F+0x4a0/F+0x4a8 [0x4a8,0x4b8)",
    "read": "0x2ad8d13"
@@ -683,7 +870,7 @@
    "construction_value_reaches": false,
    "field": "F+0x4b8/0x10",
    "last_writers": [
-    "store 0x2ad8706 [0x4b8/16]"
+    "store 0x2ad8706 [0x4b8/16] <- xmm0"
    ],
    "meaning": "first-digest candidates F+0x4a0/F+0x4a8 [0x4b8,0x4c8)",
    "read": "0x2ad8d13"
@@ -694,14 +881,16 @@
    ],
    "meaning": "quorum checks take the chain byte",
    "reg": "rbp",
-   "use": "0x2ad8840"
+   "role": "register operand",
+   "use": "0x2ad8840",
+   "use_insn": "0x2ad8840 mov edi, ebp"
   },
   {
    "meaning": "chain byte on the greeting path (re-stored just before +0x959)",
    "slot": "rsp+0x30/0x1",
    "use": "0x2ad8833",
    "writers": [
-    "store 0x2ad8675 [0x30/1]"
+    "store 0x2ad8675 [0x30/1] <- cl"
    ]
   },
   {
@@ -711,7 +900,9 @@
    ],
    "meaning": "re-stored [rsp+0x30] is the same rcx that feeds +0x959 (fresh [rsp+0x30] or saved +0x3aa)",
    "reg": "rcx",
-   "use": "0x2ad8675"
+   "role": "stored value",
+   "use": "0x2ad8675",
+   "use_insn": "0x2ad8675 mov byte ptr [rsp + 0x30], cl"
   },
   {
    "defs": [
@@ -719,14 +910,16 @@
    ],
    "meaning": "map check takes the chain byte",
    "reg": "rsi",
-   "use": "0x2ad8bca"
+   "role": "call argument",
+   "use": "0x2ad8bca",
+   "use_insn": "0x2ad8bca call qword ptr [rip + 0x3a0e7a0]"
   },
   {
    "meaning": "chain byte on the map path",
    "slot": "rsp+0x30/0x1",
    "use": "0x2ad8baa",
    "writers": [
-    "store 0x2ad8675 [0x30/1]"
+    "store 0x2ad8675 [0x30/1] <- cl"
    ]
   },
   {
@@ -769,7 +962,7 @@
     "construction_value_reaches": false,
     "field": "F+0x578/0x8",
     "last_writers": [
-     "store 0x2ad8f4e [0x578/8]"
+     "store 0x2ad8f4e [0x578/8] <- rcx"
     ],
     "meaning": "join-window read of the handle [0x578,0x580)",
     "read": "0x2ad9eae"
@@ -781,7 +974,7 @@
     "construction_value_reaches": false,
     "field": "F+0x580/0x8",
     "last_writers": [
-     "store 0x2ad8f55 [0x580/8]"
+     "store 0x2ad8f55 [0x580/8] <- rax"
     ],
     "meaning": "join-window read of the handle [0x580,0x588)",
     "read": "0x2ad9eae"
@@ -793,7 +986,7 @@
     "construction_value_reaches": false,
     "field": "F+0x588/0x8",
     "last_writers": [
-     "store 0x2ad8f5c [0x588/8]"
+     "store 0x2ad8f5c [0x588/8] <- rdx"
     ],
     "meaning": "join-window read of the handle [0x588,0x590)",
     "read": "0x2ad9eae"
@@ -804,7 +997,9 @@
     ],
     "meaning": "handle word 0",
     "reg": "rcx",
-    "use": "0x2ad8f4e"
+    "role": "stored value",
+    "use": "0x2ad8f4e",
+    "use_insn": "0x2ad8f4e mov qword ptr [rbx + 0x578], rcx"
    },
    {
     "defs": [
@@ -812,7 +1007,9 @@
     ],
     "meaning": "handle word 1",
     "reg": "rax",
-    "use": "0x2ad8f55"
+    "role": "stored value",
+    "use": "0x2ad8f55",
+    "use_insn": "0x2ad8f55 mov qword ptr [rbx + 0x580], rax"
    },
    {
     "defs": [
@@ -820,7 +1017,9 @@
     ],
     "meaning": "handle word 2",
     "reg": "rdx",
-    "use": "0x2ad8f5c"
+    "role": "stored value",
+    "use": "0x2ad8f5c",
+    "use_insn": "0x2ad8f5c mov qword ptr [rbx + 0x588], rdx"
    },
    {
     "meaning": "spawn output",
@@ -834,6 +1033,8 @@
     "at": "0x2ad8f28",
     "meaning": "output",
     "reg": "rdi",
+    "role": "call argument",
+    "use_insn": "0x2ad8f28 call 0x2d46f90",
     "values": [
      "SP+0x350"
     ]
@@ -842,6 +1043,8 @@
     "at": "0x2ad8f28",
     "meaning": "builder argument",
     "reg": "rsi",
+    "role": "call argument",
+    "use_insn": "0x2ad8f28 call 0x2d46f90",
     "values": [
      "SP+0x100"
     ]
@@ -850,6 +1053,8 @@
     "at": "0x2ad8f28",
     "meaning": "stack size absent",
     "reg": "rdx",
+    "role": "call argument",
+    "use_insn": "0x2ad8f28 call 0x2d46f90",
     "values": [
      "imm 0x0"
     ]
@@ -859,7 +1064,7 @@
     "slot": "rsp+0x0/0x8",
     "use": "0x2ad8f28",
     "writers": [
-     "store 0x2ad8f0c [0x0/8]"
+     "store 0x2ad8f0c [0x0/8] <- r15"
     ]
    },
    {
@@ -875,7 +1080,7 @@
     "slot": "rsp+0x220/0x10",
     "use": "0x2ad8f28",
     "writers": [
-     "store 0x2ad8ef1 [0x220/16]"
+     "store 0x2ad8ef1 [0x220/16] <- xmm0"
     ]
    },
    {
@@ -883,7 +1088,7 @@
     "slot": "rsp+0x230/0x8",
     "use": "0x2ad8f28",
     "writers": [
-     "store 0x2ad8ee5 [0x230/8]"
+     "store 0x2ad8ee5 [0x230/8] <- rax"
     ]
    },
    {
@@ -892,7 +1097,9 @@
     ],
     "meaning": "from [rcx]",
     "reg": "xmm0",
-    "use": "0x2ad8ef1"
+    "role": "stored value",
+    "use": "0x2ad8ef1",
+    "use_insn": "0x2ad8ef1 movapd xmmword ptr [rsp + 0x220], xmm0"
    },
    {
     "defs": [
@@ -900,12 +1107,16 @@
     ],
     "meaning": "from [rcx+0x10]",
     "reg": "rax",
-    "use": "0x2ad8ee5"
+    "role": "stored value",
+    "use": "0x2ad8ee5",
+    "use_insn": "0x2ad8ee5 mov qword ptr [rsp + 0x230], rax"
    },
    {
     "at": "0x2ad8eed",
     "meaning": "rcx = F+0x448 (the peer vector)",
     "reg": "rcx",
+    "role": "address base",
+    "use_insn": "0x2ad8eed movupd xmm0, xmmword ptr [rcx]",
     "values": [
      "F+0x448"
     ]
@@ -975,7 +1186,9 @@
     ],
     "meaning": "rdx = seventh argument",
     "reg": "rdx",
-    "use": "0x2d47235"
+    "role": "address base",
+    "use": "0x2d47235",
+    "use_insn": "0x2d47235 movups xmm0, xmmword ptr [rdx]"
    },
    {
     "defs": [
@@ -983,7 +1196,9 @@
     ],
     "meaning": "vector cap/ptr",
     "reg": "xmm0",
-    "use": "0x2d47238"
+    "role": "stored value",
+    "use": "0x2d47238",
+    "use_insn": "0x2d47238 movups xmmword ptr [rsp + 0x78], xmm0"
    },
    {
     "defs": [
@@ -991,14 +1206,16 @@
     ],
     "meaning": "vector len",
     "reg": "rcx",
-    "use": "0x2d4722d"
+    "role": "stored value",
+    "use": "0x2d4722d",
+    "use_insn": "0x2d4722d mov qword ptr [rsp + 0x88], rcx"
    },
    {
     "meaning": "closure +0x28 (cap)",
     "slot": "rsp+0x78/0x8",
     "use": "0x2d472dc",
     "writers": [
-     "store 0x2d47238 [0x78/16]"
+     "store 0x2d47238 [0x78/16] <- xmm0"
     ]
    },
    {
@@ -1006,7 +1223,7 @@
     "slot": "rsp+0x80/0x8",
     "use": "0x2d472e1",
     "writers": [
-     "store 0x2d47238 [0x78/16]"
+     "store 0x2d47238 [0x78/16] <- xmm0"
     ]
    },
    {
@@ -1014,7 +1231,7 @@
     "slot": "rsp+0x88/0x8",
     "use": "0x2d472e1",
     "writers": [
-     "store 0x2d4722d [0x88/8]"
+     "store 0x2d4722d [0x88/8] <- rcx"
     ]
    }
   ],
@@ -1096,7 +1313,7 @@
     "slot": "rsp+0x910/0x8",
     "use": "0x2ad840b",
     "writers": [
-     "store 0x2ad83d1 [0x910/8]"
+     "store 0x2ad83d1 [0x910/8] <- rbp"
     ]
    },
    {
@@ -1106,7 +1323,9 @@
     "meaning": "rbp = result+0 (timeout def pruned by the fact)",
     "path_fact": "r14d != 2",
     "reg": "rbp",
-    "use": "0x2ad83d1"
+    "role": "stored value",
+    "use": "0x2ad83d1",
+    "use_insn": "0x2ad83d1 mov qword ptr [rsp + 0x910], rbp"
    },
    {
     "meaning": "result+0 written by the poll",
@@ -1215,7 +1434,7 @@
     "slot": "rsp+0x20/0x8",
     "use": "0x2ad85fc",
     "writers": [
-     "store 0x2ad8547 [0x20/8]"
+     "store 0x2ad8547 [0x20/8] <- rax"
     ]
    },
    {
@@ -1224,7 +1443,9 @@
     ],
     "meaning": "height = F+0x260",
     "reg": "rax",
-    "use": "0x2ad8547"
+    "role": "stored value",
+    "use": "0x2ad8547",
+    "use_insn": "0x2ad8547 mov qword ptr [rsp + 0x20], rax"
    },
    {
     "defs": [
@@ -1233,7 +1454,9 @@
     ],
     "meaning": "value stored to +0x460",
     "reg": "r14",
-    "use": "0x2ad86b2"
+    "role": "stored value",
+    "use": "0x2ad86b2",
+    "use_insn": "0x2ad86b2 mov qword ptr [rbx + 0x460], r14"
    },
    {
     "defs": [
@@ -1241,7 +1464,9 @@
     ],
     "meaning": "+0x3a0 saves the height",
     "reg": "r14",
-    "use": "0x2ad862f"
+    "role": "stored value",
+    "use": "0x2ad862f",
+    "use_insn": "0x2ad862f mov qword ptr [rbx + 0x3a0], r14"
    },
    {
     "calls_passed_under_A2": [
@@ -1250,7 +1475,7 @@
     "construction_value_reaches": false,
     "field": "F+0x460/0x8",
     "last_writers": [
-     "store 0x2ad86b2 [0x460/8]"
+     "store 0x2ad86b2 [0x460/8] <- r14"
     ],
     "meaning": "join-window read of +0x460",
     "read": "0x2ad9eba"
@@ -1260,7 +1485,7 @@
     "slot": "rsp+0x3e8/0x10",
     "use": "0x2ad8601",
     "writers": [
-     "store 0x2ad8538 [0x3e8/16]"
+     "store 0x2ad8538 [0x3e8/16] <- xmm0"
     ]
    },
    {
@@ -1268,7 +1493,7 @@
     "slot": "rsp+0x3f8/0x8",
     "use": "0x2ad8601",
     "writers": [
-     "store 0x2ad852c [0x3f8/8]"
+     "store 0x2ad852c [0x3f8/8] <- rax"
     ]
    },
    {
@@ -1277,7 +1502,9 @@
     ],
     "meaning": "vector cap/ptr from F+0x120",
     "reg": "xmm0",
-    "use": "0x2ad8538"
+    "role": "stored value",
+    "use": "0x2ad8538",
+    "use_insn": "0x2ad8538 movups xmmword ptr [rsp + 0x3e8], xmm0"
    },
    {
     "defs": [
@@ -1285,14 +1512,16 @@
     ],
     "meaning": "vector len from F+0x130",
     "reg": "rax",
-    "use": "0x2ad852c"
+    "role": "stored value",
+    "use": "0x2ad852c",
+    "use_insn": "0x2ad852c mov qword ptr [rsp + 0x3f8], rax"
    },
    {
     "meaning": "record image +0x0",
     "slot": "rsp+0x400/0x10",
     "use": "0x2ad8601",
     "writers": [
-     "store 0x2ad85c2 [0x400/16]"
+     "store 0x2ad85c2 [0x400/16] <- xmm0"
     ]
    },
    {
@@ -1300,7 +1529,7 @@
     "slot": "rsp+0x410/0x10",
     "use": "0x2ad8601",
     "writers": [
-     "store 0x2ad856a [0x410/16]"
+     "store 0x2ad856a [0x410/16] <- xmm1"
     ]
    },
    {
@@ -1308,7 +1537,7 @@
     "slot": "rsp+0x420/0x10",
     "use": "0x2ad8601",
     "writers": [
-     "store 0x2ad8572 [0x420/16]"
+     "store 0x2ad8572 [0x420/16] <- xmm2"
     ]
    },
    {
@@ -1316,7 +1545,7 @@
     "slot": "rsp+0x430/0x10",
     "use": "0x2ad8601",
     "writers": [
-     "store 0x2ad857b [0x430/16]"
+     "store 0x2ad857b [0x430/16] <- xmm3"
     ]
    },
    {
@@ -1324,7 +1553,7 @@
     "slot": "rsp+0x440/0x10",
     "use": "0x2ad8601",
     "writers": [
-     "store 0x2ad858b [0x440/16]"
+     "store 0x2ad858b [0x440/16] <- xmm1"
     ]
    },
    {
@@ -1332,7 +1561,7 @@
     "slot": "rsp+0x450/0x10",
     "use": "0x2ad8601",
     "writers": [
-     "store 0x2ad859a [0x450/16]"
+     "store 0x2ad859a [0x450/16] <- xmm1"
     ]
    },
    {
@@ -1340,7 +1569,7 @@
     "slot": "rsp+0x460/0x10",
     "use": "0x2ad8601",
     "writers": [
-     "store 0x2ad85a9 [0x460/16]"
+     "store 0x2ad85a9 [0x460/16] <- xmm1"
     ]
    },
    {
@@ -1348,7 +1577,7 @@
     "slot": "rsp+0x470/0x10",
     "use": "0x2ad8601",
     "writers": [
-     "store 0x2ad85b9 [0x470/16]"
+     "store 0x2ad85b9 [0x470/16] <- xmm1"
     ]
    },
    {
@@ -1377,7 +1606,7 @@
     "construction_value_reaches": false,
     "field": "F+0x468/0x10",
     "last_writers": [
-     "store 0x2ad86c0 [0x468/16]"
+     "store 0x2ad86c0 [0x468/16] <- xmm0"
     ],
     "meaning": "join-window read of the hash record [0x468,0x478)",
     "read": "0x2ad9eed"
@@ -1390,7 +1619,7 @@
     "construction_value_reaches": false,
     "field": "F+0x478/0x10",
     "last_writers": [
-     "store 0x2ad86ce [0x478/16]"
+     "store 0x2ad86ce [0x478/16] <- xmm0"
     ],
     "meaning": "join-window read of the hash record [0x478,0x488)",
     "read": "0x2ad9eed"
@@ -1404,7 +1633,7 @@
     "construction_value_reaches": false,
     "field": "F+0x488/0x10",
     "last_writers": [
-     "store 0x2ad86dc [0x488/16]"
+     "store 0x2ad86dc [0x488/16] <- xmm0"
     ],
     "meaning": "join-window read of the hash record [0x488,0x498)",
     "read": "0x2ad9eed"
@@ -1418,7 +1647,7 @@
     "construction_value_reaches": false,
     "field": "F+0x498/0x10",
     "last_writers": [
-     "store 0x2ad86ea [0x498/16]"
+     "store 0x2ad86ea [0x498/16] <- xmm0"
     ],
     "meaning": "join-window read of the hash record [0x498,0x4a8)",
     "read": "0x2ad9eed"
@@ -1432,7 +1661,7 @@
     "construction_value_reaches": false,
     "field": "F+0x4a8/0x10",
     "last_writers": [
-     "store 0x2ad86f8 [0x4a8/16]"
+     "store 0x2ad86f8 [0x4a8/16] <- xmm0"
     ],
     "meaning": "join-window read of the hash record [0x4a8,0x4b8)",
     "read": "0x2ad9eed"
@@ -1446,7 +1675,7 @@
     "construction_value_reaches": false,
     "field": "F+0x4b8/0x10",
     "last_writers": [
-     "store 0x2ad8706 [0x4b8/16]"
+     "store 0x2ad8706 [0x4b8/16] <- xmm0"
     ],
     "meaning": "join-window read of the hash record [0x4b8,0x4c8)",
     "read": "0x2ad9eed"
@@ -1460,7 +1689,7 @@
     "construction_value_reaches": false,
     "field": "F+0x4c8/0x10",
     "last_writers": [
-     "store 0x2ad8714 [0x4c8/16]"
+     "store 0x2ad8714 [0x4c8/16] <- xmm0"
     ],
     "meaning": "join-window read of the hash record [0x4c8,0x4d8)",
     "read": "0x2ad9eed"
@@ -1474,7 +1703,7 @@
     "construction_value_reaches": false,
     "field": "F+0x4d8/0x10",
     "last_writers": [
-     "store 0x2ad8723 [0x4d8/16]"
+     "store 0x2ad8723 [0x4d8/16] <- xmm0"
     ],
     "meaning": "join-window read of the hash record [0x4d8,0x4e8)",
     "read": "0x2ad9eed"
@@ -1528,7 +1757,9 @@
     ],
     "meaning": "+0x468",
     "reg": "xmm0",
-    "use": "0x2ad86c0"
+    "role": "stored value",
+    "use": "0x2ad86c0",
+    "use_insn": "0x2ad86c0 movups xmmword ptr [rbx + 0x468], xmm0"
    },
    {
     "defs": [
@@ -1536,7 +1767,9 @@
     ],
     "meaning": "+0x478",
     "reg": "xmm0",
-    "use": "0x2ad86ce"
+    "role": "stored value",
+    "use": "0x2ad86ce",
+    "use_insn": "0x2ad86ce movups xmmword ptr [rbx + 0x478], xmm0"
    },
    {
     "defs": [
@@ -1544,7 +1777,9 @@
     ],
     "meaning": "+0x488",
     "reg": "xmm0",
-    "use": "0x2ad86dc"
+    "role": "stored value",
+    "use": "0x2ad86dc",
+    "use_insn": "0x2ad86dc movups xmmword ptr [rbx + 0x488], xmm0"
    },
    {
     "defs": [
@@ -1552,7 +1787,9 @@
     ],
     "meaning": "+0x498",
     "reg": "xmm0",
-    "use": "0x2ad86ea"
+    "role": "stored value",
+    "use": "0x2ad86ea",
+    "use_insn": "0x2ad86ea movups xmmword ptr [rbx + 0x498], xmm0"
    },
    {
     "defs": [
@@ -1560,7 +1797,9 @@
     ],
     "meaning": "+0x4a8",
     "reg": "xmm0",
-    "use": "0x2ad86f8"
+    "role": "stored value",
+    "use": "0x2ad86f8",
+    "use_insn": "0x2ad86f8 movups xmmword ptr [rbx + 0x4a8], xmm0"
    },
    {
     "defs": [
@@ -1568,7 +1807,9 @@
     ],
     "meaning": "+0x4b8",
     "reg": "xmm0",
-    "use": "0x2ad8706"
+    "role": "stored value",
+    "use": "0x2ad8706",
+    "use_insn": "0x2ad8706 movups xmmword ptr [rbx + 0x4b8], xmm0"
    },
    {
     "defs": [
@@ -1576,7 +1817,9 @@
     ],
     "meaning": "+0x4c8",
     "reg": "xmm0",
-    "use": "0x2ad8714"
+    "role": "stored value",
+    "use": "0x2ad8714",
+    "use_insn": "0x2ad8714 movups xmmword ptr [rbx + 0x4c8], xmm0"
    },
    {
     "defs": [
@@ -1584,7 +1827,9 @@
     ],
     "meaning": "+0x4d8",
     "reg": "xmm0",
-    "use": "0x2ad8723"
+    "role": "stored value",
+    "use": "0x2ad8723",
+    "use_insn": "0x2ad8723 movdqu xmmword ptr [rbx + 0x4d8], xmm0"
    }
   ],
   "result_tag": [
@@ -1614,7 +1859,9 @@
     ],
     "meaning": "r14 is unchanged from the tag load to both tests",
     "reg": "r14",
-    "use": "0x2ad81e2"
+    "role": "register operand",
+    "use": "0x2ad81e2",
+    "use_insn": "0x2ad81e2 cmp r14d, 2"
    }
   ],
   "timeout_text": [
@@ -1634,6 +1881,8 @@
     "at": "0x2ad7ff7",
     "meaning": "poll output buffer",
     "reg": "rdi",
+    "role": "call argument",
+    "use_insn": "0x2ad7ff7 call 0x2b67e50",
     "values": [
      "SP+0xd78"
     ]
@@ -1642,6 +1891,8 @@
     "at": "0x2ad7ff7",
     "meaning": "polled request future",
     "reg": "rsi",
+    "role": "call argument",
+    "use_insn": "0x2ad7ff7 call 0x2b67e50",
     "values": [
      "F+0xa80"
     ]
@@ -1650,6 +1901,8 @@
     "at": "0x2ad8456",
     "meaning": "memcpy destination via the [rsp+0x28] spill",
     "reg": "rdi",
+    "role": "call argument",
+    "use_insn": "0x2ad8456 call r13",
     "values": [
      "F+0x88"
     ]
@@ -1658,6 +1911,8 @@
     "at": "0x2ad8534",
     "meaning": "vector source of the payload arm (the F+0x120 image, not the F+0x1c8 copy)",
     "reg": "r14",
+    "role": "address base",
+    "use_insn": "0x2ad8534 movups xmm0, xmmword ptr [r14]",
     "values": [
      "F+0x120"
     ]
@@ -1666,6 +1921,8 @@
     "at": "0x2ad85e9",
     "meaning": "first part of the record image",
     "reg": "rsi",
+    "role": "call argument",
+    "use_insn": "0x2ad85e9 call r15",
     "values": [
      "F+0x88"
     ]
@@ -1678,7 +1935,9 @@
     ],
     "meaning": "+0x448 = vector cap/ptr",
     "reg": "xmm0",
-    "use": "0x2ad869d"
+    "role": "stored value",
+    "use": "0x2ad869d",
+    "use_insn": "0x2ad869d movups xmmword ptr [rbx + 0x448], xmm0"
    },
    {
     "defs": [
@@ -1686,12 +1945,14 @@
     ],
     "meaning": "+0x458 = vector len",
     "reg": "rax",
-    "use": "0x2ad86ab"
+    "role": "stored value",
+    "use": "0x2ad86ab",
+    "use_insn": "0x2ad86ab mov qword ptr [rbx + 0x458], rax"
    },
    {
     "all_store_and_memcpy_writers": [
-     "store 0x2ad869d [0x448/16]",
-     "store 0x2ad86ab [0x458/8]"
+     "store 0x2ad869d [0x448/16] <- xmm0",
+     "store 0x2ad86ab [0x458/8] <- rax"
     ],
     "meaning": "vector field writers",
     "range": "F+0x448/0x18"
@@ -1701,7 +1962,7 @@
     "construction_value_reaches": false,
     "field": "F+0x448/0x10",
     "last_writers": [
-     "store 0x2ad869d [0x448/16]"
+     "store 0x2ad869d [0x448/16] <- xmm0"
     ],
     "meaning": "vector read at the spawn [0x448,0x458)",
     "read": "0x2ad8ee1"
@@ -1711,7 +1972,7 @@
     "construction_value_reaches": false,
     "field": "F+0x458/0x8",
     "last_writers": [
-     "store 0x2ad86ab [0x458/8]"
+     "store 0x2ad86ab [0x458/8] <- rax"
     ],
     "meaning": "vector read at the spawn [0x458,0x460)",
     "read": "0x2ad8ee1"

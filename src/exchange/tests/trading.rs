@@ -1647,3 +1647,82 @@ fn trade_limits_losing_close_checks_maintenance_and_backstop() {
         );
     }
 }
+
+#[test]
+fn perp_removal_counts_once_before_failed_release() {
+    use exchange::{
+        assets::{NoopOverflowSink, Px, Sz},
+        dex_registry::registry::Pdi,
+        orderbook::{
+            tif_name_codec::Tif, CancelError, FillEvent, InsertOrderRequest, UnboundedRiskOracle,
+        },
+        perp_rest_risk::{PerpFillError, RestCancelError},
+    };
+
+    for exhaust in [false, true] {
+        let (mut ex, ctx) = state();
+        let user = ctx.user;
+        let asset = PerpAsset(0);
+        let mut sink = NoopOverflowSink;
+        let order = InsertOrderRequest {
+            oid: 11,
+            user,
+            side: Side::Bid,
+            limit_px: Px(10_000),
+            sz: Sz(5),
+            tif: Tif::Gtc,
+            reduce_only: false,
+            timestamp: 0,
+            cloid: None,
+        };
+        ex.perp_books
+            .insert_order(asset, order, &mut UnboundedRiskOracle::default(), &mut sink)
+            .unwrap();
+        // A count above one exposes a double decrement despite saturation.
+        ex.open_orders.counts.insert(user, 3);
+        let fill = FillEvent {
+            maker: user,
+            maker_oid: 11,
+            taker: [99; 20],
+            taker_oid: 12,
+            taker_side: Side::Ask,
+            px: Px(10_000),
+            sz: Sz(2),
+        };
+        ex.apply_perp_fill(asset, fill, &mut sink, |_| panic!())
+            .unwrap();
+        assert_eq!(ex.open_orders.counts[&user], 3);
+
+        // #115 calls 0x23f6680 before 0x4487db0. Force the latter's
+        // oracle bounds check to fail after the shared book unlink.
+        ex.dex_registry
+            .get_mut(Pdi(0))
+            .unwrap()
+            .clearinghouse
+            .oracle_prices
+            .clear();
+        let error = OrderError::MissingOracle(asset);
+        if exhaust {
+            let last = FillEvent {
+                taker_oid: 13,
+                sz: Sz(3),
+                ..fill
+            };
+            assert_eq!(
+                ex.apply_perp_fill(asset, last, &mut sink, |_| panic!()),
+                Err(PerpFillError::AfterUnlink(error))
+            );
+        } else {
+            assert_eq!(
+                ex.cancel_perp_rest(asset, &user, 11, &mut sink, |_| panic!()),
+                Err(RestCancelError::AfterUnlink(error))
+            );
+        }
+        assert_eq!(ex.open_orders.counts[&user], 2);
+        assert_eq!(
+            ex.cancel_perp_rest(asset, &user, 11, &mut sink, |_| panic!()),
+            Err(RestCancelError::Book(CancelError::NotFound))
+        );
+        assert_eq!(ex.open_orders.counts[&user], 2);
+    }
+}

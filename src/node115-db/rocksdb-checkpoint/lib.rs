@@ -8,12 +8,19 @@ mod retry;
 pub use hub::NativeHub;
 pub use owned::{OwnedDatabase, OwnedHome};
 
-use node115_db::{db_home::DbHome, rocks_db::RocksDbShard};
+use node115_db::{
+    db_home::{
+        DbHome,
+        publish::{self, Staging},
+    },
+    rocks_db::RocksDbShard,
+};
 use rocksdb::{DB, checkpoint::Checkpoint};
 use std::{
     collections::BTreeMap,
     fs, io,
     path::{Path, PathBuf},
+    process::Command,
     sync::Arc,
 };
 
@@ -58,8 +65,8 @@ pub fn properties<'a>(dbs: &Databases, names: &[&'a str; 3]) -> Properties<'a> {
 #[derive(Debug)]
 pub struct Snapshot {
     pub directory: PathBuf,
-    /// None means the typed marker already existed. The inner result
-    /// preserves a returned publication error for offline observation.
+    /// None means the typed marker already existed as a regular file. The
+    /// inner result keeps the publication error that 0x1692ea1 discards.
     pub marker: Option<io::Result<()>>,
 }
 
@@ -92,14 +99,36 @@ pub fn checkpoint_evm(
         });
     }
     observe(&properties(dbs, &PROPERTY_NAMES));
-    checkpoint_evm_at(dbs, &directory)
+    // The node stages below its configured base (global 0x64f06c0 + 0x18);
+    // offline, the destination home stands in for it, as in the restore.
+    let mut staging = Staging::new(destination.root().to_string_lossy());
+    checkpoint_evm_staged(dbs, &directory, &mut staging, &mut publish::execute)
 }
 
 /// Save EvmState to an explicit checkpoint directory (0x38c3111).
 /// This branch replaces the shard even if the marker already exists.
 /// The caller must supply a private tree disjoint from all live databases.
-/// Neither the height suffix nor the property scan applies here.
+/// Neither the height suffix nor the property scan applies here. The
+/// marker is staged below the directory's parent and moved with `mv`.
 pub fn checkpoint_evm_at(dbs: &Databases, directory: impl AsRef<Path>) -> io::Result<Snapshot> {
+    let directory = directory.as_ref();
+    let base = directory.parent().unwrap_or(directory);
+    let mut staging = Staging::new(base.to_string_lossy());
+    checkpoint_evm_staged(dbs, directory, &mut staging, &mut publish::execute)
+}
+
+/// 0x1692ca0 with selector 2: create the directory, replace the shard
+/// copy, then publish the typed marker at 0x1692e90 through 0x1505a50
+/// (Staging::touch). A regular marker is left alone; anything else gets
+/// an empty file staged below the base and moved with `mv`, so a directory
+/// at the marker receives the staged file. Nothing is created exclusively
+/// or synced. `run` executes the move (publish::execute runs it).
+pub fn checkpoint_evm_staged<N: FnMut() -> String>(
+    dbs: &Databases,
+    directory: impl AsRef<Path>,
+    staging: &mut Staging<N>,
+    run: &mut impl FnMut(Command) -> io::Result<()>,
+) -> io::Result<Snapshot> {
     let directory = directory.as_ref();
     let shard = RocksDbShard::EvmState;
     fs::create_dir_all(directory)?;
@@ -120,13 +149,8 @@ pub fn checkpoint_evm_at(dbs: &Databases, directory: impl AsRef<Path>) -> io::Re
     let path = path.to_str().ok_or(io::ErrorKind::InvalidInput)?;
     create(db, path).map_err(io::Error::other)?;
     let marker = shard.checkpoint_complete_marker_path(directory);
-    let publication = if marker.is_file() {
-        Ok(())
-    } else {
-        fs::File::create_new(marker).map(drop)
-    };
     Ok(Snapshot {
         directory: directory.to_owned(),
-        marker: Some(publication),
+        marker: staging.touch(&marker, run),
     })
 }

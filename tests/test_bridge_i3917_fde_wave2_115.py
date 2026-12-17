@@ -70,7 +70,11 @@ class TestBridgeI3917FdeWave2115(unittest.TestCase):
         self.assertNotIn("python_version", comp)
 
         reg = byte_progress.load_registry(ROOT)
-        existing = [(w["start"], w["end"], w["id"]) for w in reg["windows"] if w.get("target") == "node115"]
+        existing = [
+            (w["start"], w["end"], w["id"])
+            for w in reg["windows"]
+            if w.get("target") == "node115" and not w["id"].startswith("node115-i3917-bridge-w2-")
+        ]
         for r in comp["records"]:
             rs, re_ = r["start"], r["end"]
             for es, ee, eid in existing:

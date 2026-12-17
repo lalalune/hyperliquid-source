@@ -32,6 +32,11 @@ CONTROLS = [
      "                    first\n                } else {"),
     ("weekday flags off by one", "src/lib.rs", ".rem_euclid(7) + 6) % 7 + 1;", ".rem_euclid(7) + 5) % 7 + 1;"),
     ("common-year bit inverted", "src/lib.rs", "u32::from(common) << 3", "u32::from(!common) << 3"),
+    # Review finding a202 T1 and T6: the two branches the seeded draw never reached.
+    ("leap context not taken off the elapsed time (T1)", "src/lib.rs",
+     "    } else if later[1] < earlier[1] && i64::from(later[2]) >= NANOS {\n        secs -= 1;\n    }\n", "    }\n"),
+    ("overflowing first candidate keeps the stored clock (T6)", "src/lib.rs",
+     "clock_add(words(stored), 30, 0).unwrap_or(CLOCK_MAX)", "clock_add(words(stored), 30, 0).unwrap_or(words(stored))"),
 ]
 
 

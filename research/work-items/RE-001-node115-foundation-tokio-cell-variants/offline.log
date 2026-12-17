@@ -1,0 +1,37 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 research/work-items/RE-001-node115-foundation-tokio-cell-variants/build.py --generate
+sizes 17
+$ rm -rf work/tcell-target  (clean build)
+$ python3 research/work-items/RE-001-node115-foundation-tokio-cell-variants/build.py --build
+    Finished `release` profile [optimized] target(s) in 21.19s
+objects 16 bodies 68 bytes 25024
+$ sha256sum research/work-items/RE-001-node115-foundation-tokio-cell-variants/bodies.bin
+7afcd2e4099e6fe4a1ae681f52e8b39fa4ad597a1679ec2b1e3063658e5a3765  research/work-items/RE-001-node115-foundation-tokio-cell-variants/bodies.bin
+$ python3 research/work-items/RE-001-node115-foundation-tokio-cell-variants/build.py --register
+{
+ "windows": 78,
+ "bytes": 28550,
+ "raw_equal_bytes": 24776,
+ "by_kind_length": {
+  "cell_drop/357": 46,
+  "dealloc/379": 32
+ },
+ "compiled_bodies": 68,
+ "registered_windows_reproduced": 12,
+ "binding_sets": 4,
+ "rejected_on_destination": 0
+}
+$ per-record statistics from windows.json
+windows per (kind, length, hooks offset) [(('cell_drop', 357, '0x1038'), 6), (('cell_drop', 357, '0x118'), 2), (('cell_drop', 357, '0x1248'), 2), (('cell_drop', 357, '0x1500'), 2), (('cell_drop', 357, '0x1e8'), 2), (('cell_drop', 357, '0x2e0'), 2), (('cell_drop', 357, '0x3050'), 4), (('cell_drop', 357, '0x3f0'), 2), (('cell_drop', 357, '0x400'), 2), (('cell_drop', 357, '0x4f8'), 2), (('cell_drop', 357, '0x978'), 2), (('cell_drop', 357, '0xa8'), 2), (('cell_drop', 357, '0xd0'), 8), (('cell_drop', 357, '0xd58'), 2), (('cell_drop', 357, '0xf0'), 6), (('dealloc', 379, '0x118'), 2), (('dealloc', 379, '0x1b0'), 6), (('dealloc', 379, '0x250'), 6), (('dealloc', 379, '0x2e0'), 2), (('dealloc', 379, '0xa8'), 2), (('dealloc', 379, '0xd0'), 8), (('dealloc', 379, '0xf0'), 6)]
+binding windows {'node115-conc-w17-146c650': 16, 'node115-conc-w17-146c7d0': 16, 'node115-w20-unattributed-a-15f15a0': 23, 'node115-w20-unattributed-a-15f1710': 23}
+relocation fields bound to a registered window / local direct call {'True': 766, 'False': 234}
+local call fields by harness symbol kind [('.text._ZN4core3ptr56drop_in_place$LT$tokio..runtime..task..core..Trailer$GT$17hd56ea13ce3a70e', 78), ('.text._ZN4core3ptr96drop_in_place$LT$tokio..runtime..task..core..CoreStage$LT$hl_tcell_bin..F', 4), ('.text._ZN4core3ptr97drop_in_place$LT$tokio..runtime..task..core..CoreStage$LT$hl_tcell_bin..F', 50), ('.text._ZN4core3ptr98drop_in_place$LT$tokio..runtime..task..core..CoreStage$LT$hl_tcell_bin..F', 20), ('.text._ZN4core3ptr99drop_in_place$LT$tokio..runtime..task..core..CoreStage$LT$hl_tcell_bin..F', 4), ('_ZN57_$LT$hl_tcell_bin..D$u20$as$u20$cor', 78)]
+distinct local call destinations 85
+registered windows reproduced by this harness 12 ['node115-conc-w17-146c650', 'node115-conc-w17-146c7d0', 'node115-conc-w17-16a3db0', 'node115-conc-w17-16a3f30', 'node115-conc-w17-16be9e0', 'node115-conc-w17-16bf470', 'node115-w20-unattributed-a-15f15a0', 'node115-w20-unattributed-a-15f1710', 'node115-w20-unattributed-a-15f6f80', 'node115-w20-unattributed-a-15f70f0', 'node115-w20-unattributed-a-16e0030', 'node115-w20-unattributed-a-16e01a0']
+$ second clean build: rm -rf work/tcell-target; build.py --build; sha256sum bodies.bin
+7afcd2e4099e6fe4a1ae681f52e8b39fa4ad597a1679ec2b1e3063658e5a3765  research/work-items/RE-001-node115-foundation-tokio-cell-variants/bodies.bin
+$ python3 -m unittest tests/test_foundation_tokio_cell_variants_115.py
+Ran 4 tests in 2.482s
+
+OK

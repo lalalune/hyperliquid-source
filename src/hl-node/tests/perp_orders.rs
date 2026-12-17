@@ -5,6 +5,7 @@
 use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
+use std::sync::{Arc, RwLock};
 
 use action_wire::Address;
 use action_wire::eip712::ChainSelector;
@@ -18,7 +19,8 @@ use exchange::perp_trade_limits::TradeTier;
 use exchange::trading::OrderError;
 use global_constants::ChainName;
 use hl_node::block_actions::{ActionResult, encode_payload};
-use hl_node::engine::{EngineError, NodeBlock, NodeEngine};
+use hl_node::engine::{EngineError, NodeBlock, NodeEngine, format_hex_20};
+use hl_node::http_server::{HttpServerConfig, LocalHttpServer, http_post};
 use hl_node::perp_ledger::PerpMarket;
 use node115_assets::Side;
 use node115_assets::qtys::{NoopOverflowSink, Px, Sz};
@@ -456,4 +458,120 @@ fn a_snapshot_that_would_be_wrong_is_not_written() {
     fs::write(&path, bytes).unwrap();
     let (code, errors, file) = snapshot(&dir, &[], "l4.json");
     assert_eq!((code, file), (Some(4), None), "{errors}");
+}
+
+/// The expected text follows the #115 writers, not output of this code.
+#[test]
+fn open_orders_are_answered_in_the_json_of_node_115() {
+    let dir = Dir::new("open-orders");
+    let mut engine = dir.open();
+    list_market(&mut engine);
+    let second = PerpMarket { name: "AAA".into(), sz_decimals: 0, ..engine.perps().markets[0].clone() };
+    engine.perps_mut().markets.push(second);
+    let bids = vec![order(true, 9_900, 2_050), Order { cloid: Some([0xAB; 16]), ..order(true, 10_000, 1_000) }];
+    let (user, result) = run(&mut engine, &orders(bids), NOW, 10_000_000);
+    assert_eq!(result, ActionResult::Placed(vec![Ok(100), Ok(101)]));
+    let insert = |engine: &mut NodeEngine, asset, oid, user, side, reduce_only, sz| {
+        let request = InsertOrderRequest {
+            oid,
+            user,
+            side,
+            limit_px: Px(1_500_000),
+            sz: Sz(sz),
+            tif: Tif::Alo,
+            reduce_only,
+            timestamp: NOW + 5,
+            cloid: None,
+        };
+        let mut risk = UnboundedRiskOracle::default();
+        engine.books_mut().insert_order(asset, request, &mut risk, &mut NoopOverflowSink).unwrap();
+    };
+    // Later than the others, although its ID is lower.
+    insert(&mut engine, 1, 50, user, Side::Ask, true, 7);
+    insert(&mut engine, 1, 200, [9; 20], Side::Ask, false, 1);
+    engine.persist_checkpoint().unwrap();
+    drop(engine);
+
+    let engine = Arc::new(RwLock::new(dir.open()));
+    let config = HttpServerConfig {
+        bind_addr: ([127, 0, 0, 1], 0).into(),
+        serve_info: true,
+        serve_evm_rpc: false,
+    };
+    let server = LocalHttpServer::start(Arc::clone(&engine), config).unwrap();
+    let ask = |name: &str, user: Address, more: &str| {
+        let body = format!(r#"{{"type":"{name}","user":"{}"{more}}}"#, format_hex_20(&user));
+        let reply = http_post(server.local_addr(), "/info", &body).unwrap();
+        (reply.status_code, reply.body)
+    };
+    let cloid = format!("0x{}", "ab".repeat(16));
+    let open = [
+        r#"[{"coin":"AAA","side":"A","limitPx":"1.5","sz":"7.0","oid":50,"timestamp":1735689600005,"#,
+        r#""origSz":"7.0","reduceOnly":true},"#,
+        r#"{"coin":"ABC","side":"B","limitPx":"1.0","sz":"10.0","oid":101,"timestamp":1735689600000,"#,
+        &format!(r#""origSz":"10.0","cloid":"{cloid}"}},"#),
+        r#"{"coin":"ABC","side":"B","limitPx":"0.99","sz":"20.5","oid":100,"timestamp":1735689600000,"#,
+        r#""origSz":"20.5"}]"#,
+    ]
+    .concat();
+    let full = |head: &str, reduce: bool, size: &str, tail: &str| {
+        format!(
+            "{{{head},\"triggerCondition\":\"N/A\",\"isTrigger\":false,\"triggerPx\":\"0.0\",\
+             \"children\":[],\"isPositionTpsl\":false,\"reduceOnly\":{reduce},\"orderType\":\"Limit\",\
+             \"origSz\":\"{size}\",{tail}}}"
+        )
+    };
+    let frontend = [
+        full(
+            r#""coin":"AAA","side":"A","limitPx":"1.5","sz":"7.0","oid":50,"timestamp":1735689600005"#,
+            true,
+            "7.0",
+            r#""tif":"Alo","cloid":null"#,
+        ),
+        full(
+            r#""coin":"ABC","side":"B","limitPx":"1.0","sz":"10.0","oid":101,"timestamp":1735689600000"#,
+            false,
+            "10.0",
+            &format!(r#""tif":"Gtc","cloid":"{cloid}""#),
+        ),
+        full(
+            r#""coin":"ABC","side":"B","limitPx":"0.99","sz":"20.5","oid":100,"timestamp":1735689600000"#,
+            false,
+            "20.5",
+            r#""tif":"Gtc","cloid":null"#,
+        ),
+    ]
+    .join(",");
+    for dex in ["", r#","dex":"""#, r#","dex":"ALL_DEXS""#] {
+        assert_eq!(ask("openOrders", user, dex), (200, open.clone()));
+        assert_eq!(ask("frontendOpenOrders", user, dex), (200, format!("[{frontend}]")));
+        assert_eq!(ask("openOrders", [8; 20], dex), (200, "[]".into()));
+    }
+    let fails = |user: Address, dex: &str, reason: &str| {
+        for name in ["openOrders", "frontendOpenOrders"] {
+            let body = format!(r#"{{"error":"{name}: {reason}"}}"#);
+            assert_eq!(ask(name, user, dex), (500, body));
+        }
+    };
+    fails(user, r#","dex":"other""#, "unknown dex");
+
+    // State that the rows need and that is not stored.
+    insert(&mut engine.write().unwrap(), 2, 60, [7; 20], Side::Bid, false, 1);
+    fails([7; 20], "", "the book of asset 2 has no market name");
+    let trigger = TriggerOrder {
+        oid: 7,
+        user,
+        side: Side::Ask,
+        limit_px: Px(9_000),
+        sz: Sz(100),
+        reduce_only: true,
+        is_position_tpsl: false,
+        trigger: TriggerCondition { is_market: true, trigger_px: Px(9_500), tpsl: Tpsl::Sl },
+        timestamp: NOW,
+        cloid: None,
+        peer_oid: None,
+    };
+    engine.write().unwrap().trigger_book_mut().insert(trigger);
+    fails(user, "", "local trigger orders do not record their market");
+    server.stop();
 }

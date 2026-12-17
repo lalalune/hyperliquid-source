@@ -1,40 +1,46 @@
 {
  "replay": {
-  "cases": 3072,
+  "cases": 3918,
   "controls": {
-   "data: maximum clock seconds 86399 -> 86398": 16,
-   "data: period 30.0 -> 31.0": 2924,
+   "data: maximum clock seconds 86399 -> 86398": 290,
+   "data: period 30.0 -> 31.0": 3490,
    "patch: date setl -> setg": [
-    1337,
+    1895,
     0
    ],
    "patch: nanosecond saturation inverted (cmovne -> cmove)": [
-    2956,
+    3522,
     0
    ],
    "patch: nanoseconds jb -> jae": [
-    114,
+    122,
     0
    ],
    "patch: period count not scaled (mulsd -> nops)": [
-    1593,
+    2151,
     0
    ],
    "patch: seconds setb -> seta": [
     641,
     0
    ],
-   "spec: floor": 1404,
+   "spec: first_keeps_stored": 105,
+   "spec: first_keeps_stored (seeded cases only)": 0,
+   "spec: floor": 1961,
+   "spec: leap_uncorrected": 27,
+   "spec: leap_uncorrected (seeded cases only)": 0,
    "spec: no_saturation": 648,
-   "spec: period31": 2924,
-   "spec: unsigned_date": 95
+   "spec: period31": 3490,
+   "spec: unsigned_date": 281
   },
   "coverage": {
-   "leap_context": 112,
-   "leap_stored": 79,
-   "maximum": 18,
+   "first_overflow": 265,
+   "leap_context": 744,
+   "leap_context_below_first": 558,
+   "leap_stored": 104,
+   "maximum": 298,
    "saturated_nanoseconds": 648,
-   "year_changed": 1145
+   "year_changed": 1517
   },
   "interpreted": {
    "bytes": [
@@ -74,12 +80,17 @@
   },
   "routes": {
    "missing/-": 98,
-   "queue/adjusted": 460,
-   "queue/first": 214,
-   "signal/adjusted": 1632,
-   "signal/first": 668
+   "queue/adjusted": 606,
+   "queue/first": 263,
+   "signal/adjusted": 2122,
+   "signal/first": 829
   },
-  "vectors_sha256": "3a3f60b74537dcd3bf37900b16b625cd237074bb56b9e12e3c1b34bb6236d971"
+  "seeded": 3072,
+  "targeted": {
+   "leap_context": 558,
+   "year_end": 288
+  },
+  "vectors_sha256": "8b1312ce800a25fdd4f42428f81daadad7d51ba7a7503e07775d000bc716004f"
  },
  "seed": 3908,
  "static": {

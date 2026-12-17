@@ -90,7 +90,11 @@ fn incomplete_and_oversized_requests_never_reach_a_handler() {
     let node = Node::start("framing");
     let body = r#"{"type":"exchangeStatus"}"#;
     let request = |length: &str| {
-        format!("POST /info HTTP/1.1\r\nContent-Length: {length}\r\n\r\n{body}").into_bytes()
+        format!(
+            "POST /info HTTP/1.1\r\nContent-Type: application/json\r\n\
+             Content-Length: {length}\r\n\r\n{body}"
+        )
+        .into_bytes()
     };
     let exact = body.len().to_string();
     assert_eq!(raw_status(node.addr(), &request(&exact), false), Some(200));

@@ -39,7 +39,7 @@ class RmpSerdeAnyInnerCensus115Tests(unittest.TestCase):
 
     def test_only_pinned_placements_match_the_same_census_row(self):
         from census_evidence import own_placements
-        db = json.loads((ROOT / 'research/byte-windows.json').read_bytes())
+        db = byte_progress.load_registry(ROOT)
         row = next(w for w in db['windows'] if w['id'].startswith(self.mod.WINDOW_PREFIX)
                    and 'rmp-inner-fields' in w['evidence'])
         db['windows'] = [row]
@@ -68,7 +68,7 @@ class RmpSerdeAnyInnerCensus115Tests(unittest.TestCase):
             self.assertEqual(w['dependency'], 'vendored-crates:rmp-serde')
             self.assertEqual(w['component'], 'foundation')
             self.assertTrue(w['relocation_qualified'])
-        bw = json.loads((ROOT / 'research/byte-windows.json').read_text())
+        bw = byte_progress.load_registry(ROOT)
         reg_rows = [w for w in bw['windows'] if w['id'].startswith(self.mod.WINDOW_PREFIX)]
         if reg_rows:
             cov = byte_progress.load_coverage(ROOT, 'research/byte-windows.json', self.components)

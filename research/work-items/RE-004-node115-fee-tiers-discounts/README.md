@@ -3,7 +3,7 @@
 - Component ID: `fees` (`RE-004`)
 - Target release and full SHA-256: Linux x86-64 node #115, `artifacts/node/115/hl-node`,
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
-- Claim status: observation for all `.rodata` struct/field/variant schemas and `node115-fee-schedule-compose` validation bounds; inference for Rust domain methods (`FeeSchedule::user_fee_rates`, `FeeSchedule::compute_trade_fee`, `BuilderFeeRegistry`). No full-component acceptance gate is claimed by this packet alone.
+- Claim status: observation for all `.rodata` struct/field/variant schemas and `node115-fee-schedule-compose` validation bounds; inference for Rust domain methods (`BuilderFeeRegistry`). The earlier `FeeSchedule::user_fee_rates` and `FeeSchedule::compute_trade_fee` inferences were contradicted by RE-004-node115-fee-tier-selection-115 and removed; `FeeSchedule::select_state` delegates to that packet's observed selection. No full-component acceptance gate is claimed by this packet alone.
 - Implementation path: `src/node115-fees/src/tiers.rs`.
 
 ## Evidence (node #115 `.rodata` observations)

@@ -343,6 +343,10 @@ pub type PackedDateTime = (i32, u32, u32);
 /// `NaiveDateTime::MAX` (`+262142-12-31 23:59:59.999999999`) at .rodata `0x4679d0`.
 pub const PACKED_DATE_TIME_MAX: PackedDateTime = (0x7fff_d6de, 86_399, 999_999_999);
 
+/// `1970-01-01 00:00:00`, the value the consensus constructor 0x2e1b6b0 stores in both
+/// the earliest vote time (`0x2e1cb8f`, `0x2e1cb9b`) and the clock (`0x2e1ccb3`, `0x2e1ccbf`).
+pub const PACKED_UNIX_EPOCH: PackedDateTime = (0x00f6_401a, 0, 0);
+
 /// Reconstructs `0x2e19c58..0x2e19d9a`: a valid `clock` plus `nanos` (below one second)
 /// through `NaiveTime::overflowing_add_signed` (`0x162a9a0`) and `NaiveDate::add_days`
 /// (`0x16290d0`), or [`PACKED_DATE_TIME_MAX`] when the next day is out of range.
@@ -433,9 +437,9 @@ pub struct RoundState<Q = u64> {
     pub leader_timer_enabled: bool,
     /// Outbound queue (`state+0x3c0`)
     pub outbound: Vec<OutboundMessageKind>,
-    /// `state+0xb9c`, the packed state clock. Its initial value is not established.
+    /// `state+0xb9c`, the packed state clock; [`PACKED_UNIX_EPOCH`] after construction.
     pub clock: PackedDateTime,
-    /// `state+0xb90`, the earliest vote time. Its initial value is not established.
+    /// `state+0xb90`, the earliest vote time; [`PACKED_UNIX_EPOCH`] after construction.
     pub min_vote_time: PackedDateTime,
     /// `state+0xbd4`
     pub vote_pacing_enabled: bool,
@@ -459,8 +463,8 @@ impl<Q> RoundState<Q> {
             primary_timer_enabled: false,
             leader_timer_enabled: false,
             outbound: Vec::new(),
-            clock: (0, 0, 0),
-            min_vote_time: (0, 0, 0),
+            clock: PACKED_UNIX_EPOCH,
+            min_vote_time: PACKED_UNIX_EPOCH,
             vote_pacing_enabled: false,
             certified_mark_seed: CertifiedMark::Unset,
             shared_certified_mark: CertifiedMark::Unset,

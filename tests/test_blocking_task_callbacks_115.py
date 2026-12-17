@@ -12,7 +12,7 @@ import capstone as cs
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from bole_rate115 import load_image
-from byte_progress import compare
+from byte_progress import compare, load_registry
 
 PACKET = Path("research/work-items/RE-002-node115-blocking-task-callbacks")
 TARGET = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -175,7 +175,7 @@ class BlockingTaskCallbacks(unittest.TestCase):
         self.assertEqual(checked, 10378)
 
     def test_registry_preserves_prior_sources(self):
-        db = json.loads((ROOT / "research/byte-windows.json").read_bytes())
+        db = load_registry(ROOT)
         prior = json.loads((ROOT / PACKET / "previous.json").read_bytes())
         rows = {w["start"]: w for w in db["windows"] if w["target"] == "node115"}
         self.assertEqual(digest(self.blob), "3dbe1ec1fc40f4dff10f209f6dfff6ab019a1e3d1edac10eb80657cc14c7575d")

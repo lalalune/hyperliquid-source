@@ -1,0 +1,39 @@
+[before]
+
+running 12 tests
+............
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+[mutant-before]
+
+running 12 tests
+............
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+[mutant-after]
+
+running 13 tests
+....... 7/13
+sub_account_spot_disabled_sends_precede_class_rejection --- FAILED
+.....
+failures:
+
+---- sub_account_spot_disabled_sends_precede_class_rejection stdout ----
+
+thread 'sub_account_spot_disabled_sends_precede_class_rejection' (113927) panicked at tests/transfers.rs:458:5:
+assertion `left == right` failed
+  left: Err(Rejected(389))
+ right: Err(Rejected(264))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    sub_account_spot_disabled_sends_precede_class_rejection
+
+test result: FAILED. 12 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+[after]
+
+running 13 tests
+.............
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s

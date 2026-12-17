@@ -13,7 +13,7 @@
 
 ## Result
 
-**16 windows / 8,958 B, all complete FDEs, 0 non-relocation differences, 8,138 / 8,958 B raw-equal.**
+**17 windows / 9,829 B, all complete FDEs, 0 non-relocation differences, 8,943 / 9,829 B raw-equal.**
 All are first-party (`source_kind: first-party rebuild`). The `identity` gate stays open.
 
 | Target FDE | Size | Reconstruction (`lib_pie.rs`) | Evidence in the target |
@@ -34,10 +34,11 @@ All are first-party (`source_kind: first-party rebuild`). The `identity` gate st
 | `0x55c49c0` | 762 | same on `ExL` | same |
 | `0x2c53550` | 762 | same on `ExM`, third copy (callees `0x235feb0`, `0x23e8450`, `0x2d324a0`, commit `0x241a3c0`) | same |
 | `0x3c11b90` | 591 | `lib_jem.rs`: `pxctx::ob_ctx_px` (record key not in a `BTreeSet`, mapped through two `IndexMap`s -> GOT validator payload; else the two-word book result of `0x46df360`) | `books.rs:14:16` bounds check (`0x647dc08`); GOT `0x64e9620`; callees `0x47172c0`, `0x3ed2180`, `0x3ed2280`, `0x46df360` |
+| `0x3c11570` | 871 | `lib_jem.rs`: `pxctx::ob_ctx_lv` (same live test; validator Ok payload -> GOT levels call; doubled non-zero px words chained with the levels pair, collected and reduced by `0x452aec0`; else GOT book fallback) | `books.rs:14:16` bounds checks; GOT `0x64e9620`, `0x64e9600`, `0x64e9558`, sdallocx; callees `0x47172c0`, `0x3ed2180`, `0x3ed2280`, `0x3dd6950` (from_iter), `0x452aec0` |
 
 Denominators: 16 / 180 candidate FDEs; 8,958 / 750,257 candidate bytes (1.19%). Before this packet
 27 of the 180 were registered. At `origin/main @ a67261ed3`, counting every registry shard plus this
-packet, 124 of the 180 (725,099 B) have no window. This is a selected-window count,
+packet, 123 of the 180 (724,228 B) have no window. This is a selected-window count,
 not a census of the order book.
 
 ### Recovered semantics
@@ -153,7 +154,20 @@ still in `rdx`/`rcx` at the call, and only that signature reproduces the target 
 (without them 17 bytes differ, see offline.log). The map value must go out of scope before the
 validator call for the shared stack slot. Unknown: names, and what the validator and `0x46df360`
 compute (the latter returns the absolute values of the first keys of two book sides).
-Siblings `0x3c11290` (731 B) and `0x3c11570` (871 B) share the prefix and are not matched.
+Sibling `0x3c11290` (731 B) shares the prefix and is not matched (best scratch form: 2 bytes differ).
+
+Price-context levels (`0x3c11570`, pool `jem`, module `pxctx`). Observations: same prefix as
+`0x3c11b90`; on the live path the GOT validator (`0x64e9620`) Ok payload's first word is passed with
+`ctx+0x58`, idx, books and `ctx+0x10` to GOT `0x64e9600`, whose 16-byte result is None when its first
+word is 0. The caller builds a 0x90-byte iterator (zeros at +0x0/+0x28/+0x50/+0x60, slice pointers
+over the px pair at +0x70/+0x78 and over the levels pair at +0x80/+0x88) and calls `0x3dd6950`, whose
+first-element path pushes each non-zero px word twice (array::IntoIter data `[p, p]`) and then the
+levels words; the Vec is passed to `0x452aec0` and freed; a non-zero result is returned, otherwise the
+GOT `0x64e9558` result over `books[idx]`. Inference: the iterator is
+`px.iter().flat_map(NonZeroU64::new).flat_map(|p| [p, p]).chain(levels.iter().copied()).map(get)`;
+the layout dump and the 0-byte comparison support it, but only up to equivalent spellings. Unknowns: names,
+what `0x64e9600` and `0x452aec0` compute, and why `from_iter` is out of line in the target (the
+model keeps it out of line with an `inline(never)` `col` wrapper).
 
 ## Reproduce
 
@@ -204,8 +218,15 @@ by its `_t<address>` suffix.
 
 ## Results and limitations
 
-- 15 / 15 registered windows are relocation-qualified; 0 unmatched attempts are recorded in
-  `windows.json` for this revision.
+- 17 / 17 registered windows are relocation-qualified; 1 unmatched attempt is recorded in
+  `windows.json` for this revision (below).
+- Unmatched, localized only: `0x2360700` (307 B, `l1/src/books.rs:14:16` bounds check through the
+  RELATIVE-relocated `Location` at `0x6437528`) collects a slice of book indices into
+  `Vec<(usize, &Book)>` (16-byte elements, `books[i]` stride `0x120`, iterator `{begin, end,
+  &Vec<Book>}` passed by reference, exact-size allocation through the jem shim). The `bookrefs`
+  module builds 315 B with 45 changed normalized lines (`census.py --diff 0x2360700`): register
+  assignment and block placement of the empty-capacity path only; the loop body, allocation calls
+  and unwind cleanup agree. No window is claimed; spellings and flags tried are in `offline.log`.
 - Source text that reproduces a body is not unique. The codegen-unit placement, enum
   representations and helper shapes are devices chosen to match and are not recovered source.
 - Not measured: data, vtables, unwind tables, callee identity behind relocation fields.

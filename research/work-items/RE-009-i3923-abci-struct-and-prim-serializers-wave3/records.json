@@ -1,0 +1,2293 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-009-i3923-abci-struct-and-prim-serializers-wave3",
+  "issue": "#3923",
+  "component": "abci",
+  "target": "node115",
+  "target_binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0",
+  "rustc_flags": [
+    "--edition=2021",
+    "--crate-type=lib",
+    "--crate-name=abci_struct_prim_serializers_w3",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "overflow-checks=true",
+    "-C",
+    "codegen-units=1",
+    "--emit=obj"
+  ],
+  "forbid_unsafe_code": true,
+  "double_build_deterministic": true,
+  "unique_compiled_shapes": 9,
+  "window_count": 27,
+  "total_bytes": 11035,
+  "raw_equal_bytes": 10145,
+  "raw_equal_pct": 91.93,
+  "total_relocations": 237,
+  "total_masked_bytes": 948,
+  "non_reloc_diffs": 0,
+  "bodies_sha256": "84ed0eb78930b991f42e014842e135284642bab184093ea547bc0e6444800587",
+  "records": [
+    {
+      "id": "node115-fp-i3923-abci-struct-prim-w3-28a7a80",
+      "label": "abci tracker 3-field serializer (name, hsc=[], i: L1Map stride 0x68, copy 1)",
+      "component": "abci",
+      "target": "node115",
+      "start": 42629760,
+      "end": 42630345,
+      "size": 585,
+      "family": "tracker_empty_s104",
+      "symbol": "ser_tracker_empty_s104",
+      "target_body_sha256": "029ae014ae8d87ea296b2f49a5f023ac74298f41d80da7d8d045b74c7d540ed1",
+      "source_offset": 0,
+      "source_body_sha256": "a9b772285b8f9fafded4477903d3a30d1319a217d4999f952859f3251f2ac6c4",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 585,
+        "body_sha256": "a9b772285b8f9fafded4477903d3a30d1319a217d4999f952859f3251f2ac6c4"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/records.json",
+      "relocations": [
+        {
+          "offset": 53,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 103,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 149,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 173,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 197,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 210,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 231,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 256,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 269,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 531,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 11,
+      "masked_bytes": 44,
+      "raw_equal_bytes": 541,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-struct-prim-w3-28a8ea0",
+      "label": "abci tracker 3-field serializer (name, hsc=[], i: L1Map stride 0x68, copy 2)",
+      "component": "abci",
+      "target": "node115",
+      "start": 42634912,
+      "end": 42635497,
+      "size": 585,
+      "family": "tracker_empty_s104",
+      "symbol": "ser_tracker_empty_s104",
+      "target_body_sha256": "3ca04819c5901dd999d982fbe16fbea76644bb100d1f141cc8b95e9497a6fbb3",
+      "source_offset": 0,
+      "source_body_sha256": "a9b772285b8f9fafded4477903d3a30d1319a217d4999f952859f3251f2ac6c4",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 585,
+        "body_sha256": "a9b772285b8f9fafded4477903d3a30d1319a217d4999f952859f3251f2ac6c4"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/records.json",
+      "relocations": [
+        {
+          "offset": 53,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 103,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 149,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 173,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 197,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 210,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 231,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 256,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 269,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 531,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 11,
+      "masked_bytes": 44,
+      "raw_equal_bytes": 541,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-struct-prim-w3-5370490",
+      "label": "abci tracker 3-field serializer (name, hsc=[], i: L1Map stride 0x68, copy 3)",
+      "component": "abci",
+      "target": "node115",
+      "start": 87491728,
+      "end": 87492313,
+      "size": 585,
+      "family": "tracker_empty_s104",
+      "symbol": "ser_tracker_empty_s104",
+      "target_body_sha256": "8f6d5088164b06c388fca04cdcc21d95b0793d6a387e017cfa964622b29d4729",
+      "source_offset": 0,
+      "source_body_sha256": "a9b772285b8f9fafded4477903d3a30d1319a217d4999f952859f3251f2ac6c4",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 585,
+        "body_sha256": "a9b772285b8f9fafded4477903d3a30d1319a217d4999f952859f3251f2ac6c4"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/records.json",
+      "relocations": [
+        {
+          "offset": 53,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 103,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 149,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 173,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 197,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 210,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 231,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 256,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 269,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 531,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 11,
+      "masked_bytes": 44,
+      "raw_equal_bytes": 548,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-struct-prim-w3-5370950",
+      "label": "abci tracker 3-field serializer (name, hsc=[], i: L1Map stride 0x68, copy 4)",
+      "component": "abci",
+      "target": "node115",
+      "start": 87492944,
+      "end": 87493529,
+      "size": 585,
+      "family": "tracker_empty_s104",
+      "symbol": "ser_tracker_empty_s104",
+      "target_body_sha256": "47d0476b391872e319f67ad55704be2d0487255af0dd2df619a50c4c7afa832e",
+      "source_offset": 0,
+      "source_body_sha256": "a9b772285b8f9fafded4477903d3a30d1319a217d4999f952859f3251f2ac6c4",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 585,
+        "body_sha256": "a9b772285b8f9fafded4477903d3a30d1319a217d4999f952859f3251f2ac6c4"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/records.json",
+      "relocations": [
+        {
+          "offset": 53,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 103,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 149,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 173,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 197,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 210,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 231,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 256,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 269,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 531,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 11,
+      "masked_bytes": 44,
+      "raw_equal_bytes": 548,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-struct-prim-w3-28a6990",
+      "label": "abci tracker 3-field serializer (name, hsc=[], i: L1Map stride 0x30, copy 1)",
+      "component": "abci",
+      "target": "node115",
+      "start": 42625424,
+      "end": 42626024,
+      "size": 600,
+      "family": "tracker_empty_s48",
+      "symbol": "ser_tracker_empty_s48",
+      "target_body_sha256": "294f6a749a75964807ff36b5f1c950297b571cb1751a9b83f7e4fd0edf9e8b16",
+      "source_offset": 585,
+      "source_body_sha256": "ec8be454e52f7b50a324f99e818a44991b20ad136a9dffb9211209905a210a8f",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 585,
+        "length": 600,
+        "body_sha256": "ec8be454e52f7b50a324f99e818a44991b20ad136a9dffb9211209905a210a8f"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/records.json",
+      "relocations": [
+        {
+          "offset": 53,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 103,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 149,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 173,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 197,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 210,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 231,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 256,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 269,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 546,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 11,
+      "masked_bytes": 44,
+      "raw_equal_bytes": 556,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-struct-prim-w3-28a81d0",
+      "label": "abci tracker 3-field serializer (name, hsc=[], i: L1Map stride 0x30, copy 2)",
+      "component": "abci",
+      "target": "node115",
+      "start": 42631632,
+      "end": 42632232,
+      "size": 600,
+      "family": "tracker_empty_s48",
+      "symbol": "ser_tracker_empty_s48",
+      "target_body_sha256": "f90f0467c25c86aeff59257451281bc10407af50ede6e44863b1a2f1ef23f413",
+      "source_offset": 585,
+      "source_body_sha256": "ec8be454e52f7b50a324f99e818a44991b20ad136a9dffb9211209905a210a8f",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 585,
+        "length": 600,
+        "body_sha256": "ec8be454e52f7b50a324f99e818a44991b20ad136a9dffb9211209905a210a8f"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/records.json",
+      "relocations": [
+        {
+          "offset": 53,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 103,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 149,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 173,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 197,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 210,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 231,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 256,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 269,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 546,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 11,
+      "masked_bytes": 44,
+      "raw_equal_bytes": 556,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-struct-prim-w3-5371b90",
+      "label": "abci tracker 3-field serializer (name, hsc=[], i: L1Map stride 0x30, copy 3)",
+      "component": "abci",
+      "target": "node115",
+      "start": 87497616,
+      "end": 87498216,
+      "size": 600,
+      "family": "tracker_empty_s48",
+      "symbol": "ser_tracker_empty_s48",
+      "target_body_sha256": "7e76c6f6c1ef264505ddda4b88f93734345b7ba01b4bf35177b62bcb531cc150",
+      "source_offset": 585,
+      "source_body_sha256": "ec8be454e52f7b50a324f99e818a44991b20ad136a9dffb9211209905a210a8f",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 585,
+        "length": 600,
+        "body_sha256": "ec8be454e52f7b50a324f99e818a44991b20ad136a9dffb9211209905a210a8f"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/records.json",
+      "relocations": [
+        {
+          "offset": 53,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 103,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 149,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 173,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 197,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 210,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 231,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 256,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 269,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 546,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 11,
+      "masked_bytes": 44,
+      "raw_equal_bytes": 563,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-struct-prim-w3-53735b0",
+      "label": "abci tracker 3-field serializer (name, hsc=[], i: L1Map stride 0x30, copy 4)",
+      "component": "abci",
+      "target": "node115",
+      "start": 87504304,
+      "end": 87504904,
+      "size": 600,
+      "family": "tracker_empty_s48",
+      "symbol": "ser_tracker_empty_s48",
+      "target_body_sha256": "f752ad05402f4b8f3a4c20c1ff4087a4294daa99b47cce0f5bf56bba54de0748",
+      "source_offset": 585,
+      "source_body_sha256": "ec8be454e52f7b50a324f99e818a44991b20ad136a9dffb9211209905a210a8f",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 585,
+        "length": 600,
+        "body_sha256": "ec8be454e52f7b50a324f99e818a44991b20ad136a9dffb9211209905a210a8f"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/records.json",
+      "relocations": [
+        {
+          "offset": 53,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 103,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 149,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 173,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 197,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 210,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 231,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 256,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 269,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 546,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 11,
+      "masked_bytes": 44,
+      "raw_equal_bytes": 563,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-struct-prim-w3-28a8c20",
+      "label": "abci tracker 3-field serializer (name, hsc=ref, i: L1Map stride 0x50, copy 1)",
+      "component": "abci",
+      "target": "node115",
+      "start": 42634272,
+      "end": 42634908,
+      "size": 636,
+      "family": "tracker_with_hsc_s80",
+      "symbol": "ser_tracker_with_hsc_s80",
+      "target_body_sha256": "6c8022bca5a5eb3ee19071cba4d937724a082f37b4dc50f6c00ef16d832df8e6",
+      "source_offset": 1185,
+      "source_body_sha256": "8106923585e6d448e08248466aa77b95b62e1d39704ce3b95275e51feeb9cea1",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 1185,
+        "length": 636,
+        "body_sha256": "8106923585e6d448e08248466aa77b95b62e1d39704ce3b95275e51feeb9cea1"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/records.json",
+      "relocations": [
+        {
+          "offset": 53,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 103,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 149,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 173,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 197,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 210,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 237,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 262,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 275,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 576,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 11,
+      "masked_bytes": 44,
+      "raw_equal_bytes": 592,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-struct-prim-w3-28a90f0",
+      "label": "abci tracker 3-field serializer (name, hsc=ref, i: L1Map stride 0x50, copy 2)",
+      "component": "abci",
+      "target": "node115",
+      "start": 42635504,
+      "end": 42636140,
+      "size": 636,
+      "family": "tracker_with_hsc_s80",
+      "symbol": "ser_tracker_with_hsc_s80",
+      "target_body_sha256": "23cc422cd9a62c3230a34aa7c2249f5a42f87a18d95730a9580ade4e85e3cfa4",
+      "source_offset": 1185,
+      "source_body_sha256": "8106923585e6d448e08248466aa77b95b62e1d39704ce3b95275e51feeb9cea1",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 1185,
+        "length": 636,
+        "body_sha256": "8106923585e6d448e08248466aa77b95b62e1d39704ce3b95275e51feeb9cea1"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/records.json",
+      "relocations": [
+        {
+          "offset": 53,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 103,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 149,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 173,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 197,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 210,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 237,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 262,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 275,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 576,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 11,
+      "masked_bytes": 44,
+      "raw_equal_bytes": 592,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-struct-prim-w3-5371910",
+      "label": "abci tracker 3-field serializer (name, hsc=ref, i: L1Map stride 0x50, copy 3)",
+      "component": "abci",
+      "target": "node115",
+      "start": 87496976,
+      "end": 87497612,
+      "size": 636,
+      "family": "tracker_with_hsc_s80",
+      "symbol": "ser_tracker_with_hsc_s80",
+      "target_body_sha256": "5cef3a1c494728cc21f9628232b18db0f7cf19e81a07e4c8926aef713c9f1f16",
+      "source_offset": 1185,
+      "source_body_sha256": "8106923585e6d448e08248466aa77b95b62e1d39704ce3b95275e51feeb9cea1",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 1185,
+        "length": 636,
+        "body_sha256": "8106923585e6d448e08248466aa77b95b62e1d39704ce3b95275e51feeb9cea1"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/records.json",
+      "relocations": [
+        {
+          "offset": 53,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 103,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 149,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 173,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 197,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 210,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 237,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 262,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 275,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 576,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 11,
+      "masked_bytes": 44,
+      "raw_equal_bytes": 599,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-struct-prim-w3-5372990",
+      "label": "abci tracker 3-field serializer (name, hsc=ref, i: L1Map stride 0x50, copy 4)",
+      "component": "abci",
+      "target": "node115",
+      "start": 87501200,
+      "end": 87501836,
+      "size": 636,
+      "family": "tracker_with_hsc_s80",
+      "symbol": "ser_tracker_with_hsc_s80",
+      "target_body_sha256": "f828aa5657d574ee19b7885a6ca3da55e7f47267ab9f2dd6868a6104a0dd8560",
+      "source_offset": 1185,
+      "source_body_sha256": "8106923585e6d448e08248466aa77b95b62e1d39704ce3b95275e51feeb9cea1",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 1185,
+        "length": 636,
+        "body_sha256": "8106923585e6d448e08248466aa77b95b62e1d39704ce3b95275e51feeb9cea1"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/records.json",
+      "relocations": [
+        {
+          "offset": 53,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 103,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 149,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 173,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 197,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 210,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 237,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 262,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 275,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 576,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 11,
+      "masked_bytes": 44,
+      "raw_equal_bytes": 599,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-struct-prim-w3-275f130",
+      "label": "abci 6-field quorum wrapper serializer (tracker/qrs/highest_quorum_height/htm/adu, copy 1)",
+      "component": "abci",
+      "target": "node115",
+      "start": 41283888,
+      "end": 41284434,
+      "size": 546,
+      "family": "quorum_wrap_546",
+      "symbol": "ser_quorum_wrap_546",
+      "target_body_sha256": "57e07e810c5ac2582eb08b326467d6b601b598394c9a722846afff986d9e5f02",
+      "source_offset": 1821,
+      "source_body_sha256": "0ba05a236b784274cf5aacd2c5a17a29bd5dd092b5b26b96b089916724184c3c",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 1821,
+        "length": 546,
+        "body_sha256": "0ba05a236b784274cf5aacd2c5a17a29bd5dd092b5b26b96b089916724184c3c"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/records.json",
+      "relocations": [
+        {
+          "offset": 51,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 122,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 135,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 159,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 187,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 200,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 225,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 256,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 269,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 293,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 321,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 334,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 355,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 375,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 388,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 411,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 438,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 18,
+      "masked_bytes": 72,
+      "raw_equal_bytes": 477,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-struct-prim-w3-275f560",
+      "label": "abci 6-field quorum wrapper serializer (tracker/qrs/highest_quorum_height/htm/adu, copy 2)",
+      "component": "abci",
+      "target": "node115",
+      "start": 41284960,
+      "end": 41285506,
+      "size": 546,
+      "family": "quorum_wrap_546",
+      "symbol": "ser_quorum_wrap_546",
+      "target_body_sha256": "7d3ea43ebc7a0031ac5fe7f494b09fd8c988a0ed8c9c44b3a647060ae3634fd5",
+      "source_offset": 1821,
+      "source_body_sha256": "0ba05a236b784274cf5aacd2c5a17a29bd5dd092b5b26b96b089916724184c3c",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 1821,
+        "length": 546,
+        "body_sha256": "0ba05a236b784274cf5aacd2c5a17a29bd5dd092b5b26b96b089916724184c3c"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/records.json",
+      "relocations": [
+        {
+          "offset": 51,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 122,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 135,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 159,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 187,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 200,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 225,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 256,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 269,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 293,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 321,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 334,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 355,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 375,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 388,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 411,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 438,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 18,
+      "masked_bytes": 72,
+      "raw_equal_bytes": 477,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-struct-prim-w3-5af9430",
+      "label": "abci 6-field quorum wrapper serializer (tracker/qrs/highest_quorum_height/htm/adu, copy 3)",
+      "component": "abci",
+      "target": "node115",
+      "start": 95392816,
+      "end": 95393362,
+      "size": 546,
+      "family": "quorum_wrap_546",
+      "symbol": "ser_quorum_wrap_546",
+      "target_body_sha256": "4096f913964e42ed07952a75d21f40386c94cbe7fa66ceef65e8e3ef2a046222",
+      "source_offset": 1821,
+      "source_body_sha256": "0ba05a236b784274cf5aacd2c5a17a29bd5dd092b5b26b96b089916724184c3c",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 1821,
+        "length": 546,
+        "body_sha256": "0ba05a236b784274cf5aacd2c5a17a29bd5dd092b5b26b96b089916724184c3c"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/records.json",
+      "relocations": [
+        {
+          "offset": 51,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 122,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 135,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 159,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 187,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 200,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 225,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 256,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 269,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 293,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 321,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 334,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 355,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 375,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 388,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 411,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 438,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 18,
+      "masked_bytes": 72,
+      "raw_equal_bytes": 475,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-struct-prim-w3-5af9ac0",
+      "label": "abci 6-field quorum wrapper serializer (tracker/qrs/highest_quorum_height/htm/adu, copy 4)",
+      "component": "abci",
+      "target": "node115",
+      "start": 95394496,
+      "end": 95395042,
+      "size": 546,
+      "family": "quorum_wrap_546",
+      "symbol": "ser_quorum_wrap_546",
+      "target_body_sha256": "6540111eb4ea7b084072826868ec9c2cad4b413797a414408c72d5f22ccc814a",
+      "source_offset": 1821,
+      "source_body_sha256": "0ba05a236b784274cf5aacd2c5a17a29bd5dd092b5b26b96b089916724184c3c",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 1821,
+        "length": 546,
+        "body_sha256": "0ba05a236b784274cf5aacd2c5a17a29bd5dd092b5b26b96b089916724184c3c"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/records.json",
+      "relocations": [
+        {
+          "offset": 51,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 122,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 135,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 159,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 187,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 200,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 225,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 256,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 269,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 293,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 321,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 334,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 355,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 375,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 388,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 411,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 438,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 18,
+      "masked_bytes": 72,
+      "raw_equal_bytes": 475,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-struct-prim-w3-282e540",
+      "label": "abci u64 field serializer (key 'pma', len 3)",
+      "component": "abci",
+      "target": "node115",
+      "start": 42132800,
+      "end": 42132945,
+      "size": 145,
+      "family": "prim_u64_len3",
+      "symbol": "ser_prim_u64_len3",
+      "target_body_sha256": "a1f13b5499a75e2d179cae67aa53199c002a94a0e658af7f5f79317d66219ecd",
+      "source_offset": 2367,
+      "source_body_sha256": "12679f8498282c8f93802cf77e3c2f88bb7471fbd6684cd68038d99ca6d0eb7e",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 2367,
+        "length": 145,
+        "body_sha256": "12679f8498282c8f93802cf77e3c2f88bb7471fbd6684cd68038d99ca6d0eb7e"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 80,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 133,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-struct-prim-w3-2b71140",
+      "label": "abci u64 field serializer (key 'pmu', len 3)",
+      "component": "abci",
+      "target": "node115",
+      "start": 45551936,
+      "end": 45552081,
+      "size": 145,
+      "family": "prim_u64_len3",
+      "symbol": "ser_prim_u64_len3",
+      "target_body_sha256": "585a201bf8b7ada27ebb9e06c86902e274414eee8484a60f707e8a06fb72127a",
+      "source_offset": 2367,
+      "source_body_sha256": "12679f8498282c8f93802cf77e3c2f88bb7471fbd6684cd68038d99ca6d0eb7e",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 2367,
+        "length": 145,
+        "body_sha256": "12679f8498282c8f93802cf77e3c2f88bb7471fbd6684cd68038d99ca6d0eb7e"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 80,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 133,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-struct-prim-w3-2ce8b10",
+      "label": "abci u64 field serializer (key 'aci', len 3, copy 1)",
+      "component": "abci",
+      "target": "node115",
+      "start": 47090448,
+      "end": 47090593,
+      "size": 145,
+      "family": "prim_u64_len3",
+      "symbol": "ser_prim_u64_len3",
+      "target_body_sha256": "ceb2740c0fa713c182fd985562a5e13b5fded725a2244716afaacf712aacbffe",
+      "source_offset": 2367,
+      "source_body_sha256": "12679f8498282c8f93802cf77e3c2f88bb7471fbd6684cd68038d99ca6d0eb7e",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 2367,
+        "length": 145,
+        "body_sha256": "12679f8498282c8f93802cf77e3c2f88bb7471fbd6684cd68038d99ca6d0eb7e"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 80,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 133,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-struct-prim-w3-5675d90",
+      "label": "abci u64 field serializer (key 'aci', len 3, copy 2)",
+      "component": "abci",
+      "target": "node115",
+      "start": 90660240,
+      "end": 90660385,
+      "size": 145,
+      "family": "prim_u64_len3",
+      "symbol": "ser_prim_u64_len3",
+      "target_body_sha256": "b27b28eabd9188a5b9f06211b553c4ce51566b28668b426707240822cc4825b4",
+      "source_offset": 2367,
+      "source_body_sha256": "12679f8498282c8f93802cf77e3c2f88bb7471fbd6684cd68038d99ca6d0eb7e",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 2367,
+        "length": 145,
+        "body_sha256": "12679f8498282c8f93802cf77e3c2f88bb7471fbd6684cd68038d99ca6d0eb7e"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 80,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 135,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-struct-prim-w3-5679530",
+      "label": "abci u64 field serializer (key 'pmv', len 3)",
+      "component": "abci",
+      "target": "node115",
+      "start": 90674480,
+      "end": 90674625,
+      "size": 145,
+      "family": "prim_u64_len3",
+      "symbol": "ser_prim_u64_len3",
+      "target_body_sha256": "1ff4cda69b733dc433a86be0fca7ef3371a90a307c09692052b578a7721fc692",
+      "source_offset": 2367,
+      "source_body_sha256": "12679f8498282c8f93802cf77e3c2f88bb7471fbd6684cd68038d99ca6d0eb7e",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 2367,
+        "length": 145,
+        "body_sha256": "12679f8498282c8f93802cf77e3c2f88bb7471fbd6684cd68038d99ca6d0eb7e"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 80,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 135,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-struct-prim-w3-282efd0",
+      "label": "abci u64 field serializer (key 'system_nonce', len 12, copy 1)",
+      "component": "abci",
+      "target": "node115",
+      "start": 42135504,
+      "end": 42135649,
+      "size": 145,
+      "family": "prim_u64_len12",
+      "symbol": "ser_prim_u64_len12",
+      "target_body_sha256": "ea5c51bd4a72abc5008f74085b54a19bb590893ffc31d03d44ab83f9cdee01da",
+      "source_offset": 2512,
+      "source_body_sha256": "fcb60ca762f6eb5ea87406e426ae6cde9b6e861c76eb08035d882083cad4e154",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 2512,
+        "length": 145,
+        "body_sha256": "fcb60ca762f6eb5ea87406e426ae6cde9b6e861c76eb08035d882083cad4e154"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 80,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 133,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-struct-prim-w3-4e0cab0",
+      "label": "abci u64 field serializer (key 'system_nonce', len 12, copy 2)",
+      "component": "abci",
+      "target": "node115",
+      "start": 81840816,
+      "end": 81840961,
+      "size": 145,
+      "family": "prim_u64_len12",
+      "symbol": "ser_prim_u64_len12",
+      "target_body_sha256": "f40b0d16ff2e0780e047487047f420371e2874e1345162ca5d5a040e217c6b08",
+      "source_offset": 2512,
+      "source_body_sha256": "fcb60ca762f6eb5ea87406e426ae6cde9b6e861c76eb08035d882083cad4e154",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 2512,
+        "length": 145,
+        "body_sha256": "fcb60ca762f6eb5ea87406e426ae6cde9b6e861c76eb08035d882083cad4e154"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 80,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 135,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-struct-prim-w3-293d7c0",
+      "label": "abci u64 field serializer (key 'total_fees_collected', len 20)",
+      "component": "abci",
+      "target": "node115",
+      "start": 43243456,
+      "end": 43243601,
+      "size": 145,
+      "family": "prim_u64_len20",
+      "symbol": "ser_prim_u64_len20",
+      "target_body_sha256": "8d0d535dbe16ab287078bb276744363673055983915fc317ca663d7aae78fb6a",
+      "source_offset": 2657,
+      "source_body_sha256": "cf5d93e0867541e7baf6aa45854ab50b6b54c185840e58c3079276ee15f1c518",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 2657,
+        "length": 145,
+        "body_sha256": "cf5d93e0867541e7baf6aa45854ab50b6b54c185840e58c3079276ee15f1c518"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 80,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 133,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-struct-prim-w3-2ce9f70",
+      "label": "abci u64 field serializer (key 'post_only_until_height', len 22)",
+      "component": "abci",
+      "target": "node115",
+      "start": 47095664,
+      "end": 47095809,
+      "size": 145,
+      "family": "prim_u64_len22",
+      "symbol": "ser_prim_u64_len22",
+      "target_body_sha256": "702f7df36ead1a74123dd955b6fd6f152f23fe2729feff8f983e848ace0e8f14",
+      "source_offset": 2802,
+      "source_body_sha256": "a06419d8dbd2404594e9ddb6c986662686a1f6f6ff73b773c741017bbb78fb8b",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 2802,
+        "length": 145,
+        "body_sha256": "a06419d8dbd2404594e9ddb6c986662686a1f6f6ff73b773c741017bbb78fb8b"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 80,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 133,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-struct-prim-w3-2b711e0",
+      "label": "abci const-0 u64 field serializer (key 'aux', len 3, copy 1)",
+      "component": "abci",
+      "target": "node115",
+      "start": 45552096,
+      "end": 45552227,
+      "size": 131,
+      "family": "const0_u64_len3",
+      "symbol": "ser_const0_u64_len3",
+      "target_body_sha256": "255dc0890a8af25ee513e47982fa4fe1fd98200faacbdc5f46ab67fbcf8ab547",
+      "source_offset": 2947,
+      "source_body_sha256": "ff29ba2ee845738aaeb0b4c7daee47c46e0e32483ce1024396c5c43df438dc40",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 2947,
+        "length": 131,
+        "body_sha256": "ff29ba2ee845738aaeb0b4c7daee47c46e0e32483ce1024396c5c43df438dc40"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/records.json",
+      "relocations": [
+        {
+          "offset": 31,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 50,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 69,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 119,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-struct-prim-w3-5673860",
+      "label": "abci const-0 u64 field serializer (key 'aux', len 3, copy 2)",
+      "component": "abci",
+      "target": "node115",
+      "start": 90650720,
+      "end": 90650851,
+      "size": 131,
+      "family": "const0_u64_len3",
+      "symbol": "ser_const0_u64_len3",
+      "target_body_sha256": "eb154c656a5e083fd1f962cd818be9c01c96d8b7c2d21f92491c1313a727b85f",
+      "source_offset": 2947,
+      "source_body_sha256": "ff29ba2ee845738aaeb0b4c7daee47c46e0e32483ce1024396c5c43df438dc40",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 2947,
+        "length": 131,
+        "body_sha256": "ff29ba2ee845738aaeb0b4c7daee47c46e0e32483ce1024396c5c43df438dc40"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/records.json",
+      "relocations": [
+        {
+          "offset": 31,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 50,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 69,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 121,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    }
+  ]
+}

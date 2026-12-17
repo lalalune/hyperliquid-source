@@ -357,6 +357,9 @@ fn fill_fee_scaling_and_settlement_pipeline_match_0x44896f0() {
 
 #[test]
 fn fee_tiers_staking_referral_spot_and_builder_fees() {
+    use node115_fees::selection::{
+        AccountWindows, FeeState, account_volume, mm_threshold, quote_standard_perp,
+    };
     use node115_fees::{
         BaseFeeRates, BuilderFeeError, BuilderFeeRegistry, FeeSchedule, MmFeeTier,
         StakeDiscountTier, VipFeeTier,
@@ -384,7 +387,7 @@ fn fee_tiers_staking_referral_spot_and_builder_fees() {
                 add: 0.00010,
                 spot_cross: 0.00050,
                 spot_add: 0.00020,
-                tail: 1.0,
+                tail: 0.9,
             },
         ],
         mm_tiers: vec![
@@ -417,15 +420,51 @@ fn fee_tiers_staking_referral_spot_and_builder_fees() {
     // Passes `#115` `node115-fee-schedule-compose::evaluate`!
     assert_eq!(sched.validate(), fee_schedule_compose::Outcome::Passed);
 
-    // Spot volume weighted 2x: perp 15M + 2 * spot 6M = 27M -> qualifies for VIP tier 2!
-    let rates = sched.user_fee_rates(15_000_000, 6_000_000, 0.03, 0.1, true);
-    // perp_cross = 0.00035 * (1 - 0.20) * (1 - 0.04) = 0.0002688
-    assert!((rates.perp_cross - 0.0002688).abs() < 1e-12);
-    // spot_cross = 0.00050 * 0.80 * 0.96 = 0.000384
-    assert!((rates.spot_cross - 0.000384).abs() < 1e-12);
-    // MM maker rebate (-0.00003) is NOT diluted by fee discounts!
-    assert_eq!(rates.perp_add, -0.00003);
-    assert_eq!(rates.spot_add, -0.00003);
+    // Selection as `0x54c2af0` performs it (RE-004-node115-fee-tier-selection-115). The spot
+    // window is doubled because `weigh_spot_volume_double` is set, then the perp window is added.
+    let mut sink = RecordingOverflowSink::default();
+    let window = AccountWindows {
+        spot: (600, 50),
+        perps: vec![(1_250, 50)],
+    };
+    let lanes = account_volume(&window, sched.weigh_spot_volume_double, &mut sink);
+    assert_eq!(lanes, (2_450, 150));
+    // VIP cutoffs are floored by 10_000: the total 2_600 reaches 25_000_000 / 10_000 (tier 2).
+    // The MM threshold truncates 0.03 * 81_667 = 2450.0099999999998 to 2_450, which lane 0
+    // reaches although its fraction 2_450 / 81_667 is below 0.03, so a maker-fraction compare
+    // would have kept MM tier 1.
+    let exchange_lane0 = 81_667;
+    assert_eq!(mm_threshold(0.03, exchange_lane0), 2_450);
+    assert!((lanes.0 as f64 / exchange_lane0 as f64) < 0.03);
+    let default = FeeState::default_for(sched.rates.as_array());
+    let state = sched
+        .select_state(lanes, exchange_lane0, 0.1, &default, &mut sink)
+        .unwrap();
+    // Stake level 0.1 keeps the equal 0.1 row: discount 0.20 on positive rates only; the MM
+    // rebate (-0.00003) is not discounted. The factor is the selected VIP row's `tail`.
+    assert_eq!(
+        state.rates,
+        [0.00035 * 0.8, -0.00003, 0.0005 * 0.8, -0.00003]
+    );
+    assert_eq!((state.level, state.factor), (0.1, 0.9));
+    // Without doubling the same windows select VIP tier 1 and MM tier 1.
+    let undoubled = account_volume(&window, false, &mut sink);
+    let tier1 = sched
+        .select_state(undoubled, exchange_lane0, 0.1, &default, &mut sink)
+        .unwrap();
+    assert_eq!(
+        tier1.rates,
+        [0.0004 * 0.8, -0.00001, 0.0006 * 0.8, -0.00001]
+    );
+    assert_eq!(tier1.factor, 1.0);
+    assert!(sink.events.is_empty());
+
+    // For a user with an active referral, `referral_discount` (0.04) applies in the quote
+    // (`0x3c15ba0`), and only when no leg is negative.
+    let taker = quote_standard_perp(state.rates[0], sched.referral_discount, 100_000_000).unwrap();
+    assert_eq!((taker.debit, taker.rebate), (26_880, 0));
+    let maker = quote_standard_perp(state.rates[1], sched.referral_discount, 100_000_000).unwrap();
+    assert_eq!((maker.debit, maker.rebate), (0, 3_000));
 
     // Builder fee approval & trade fee breakdown
     let mut builders = BuilderFeeRegistry::default();
@@ -447,23 +486,10 @@ fn fee_tiers_staking_referral_spot_and_builder_fees() {
     let approved_rate = builders
         .validate_charge(&trader, &builder, 0.0005, false)
         .unwrap();
-
-    // Taker perp trade of 100_000_000 notional
-    let taker_fee =
-        sched.compute_trade_fee(100_000_000, false, true, rates, true, Some(approved_rate));
-    assert_eq!(taker_fee.user_fee, 26_880);
-    assert_eq!(taker_fee.maker_rebate, 0);
-    assert_eq!(taker_fee.referrer_reward, 2_688);
-    assert_eq!(taker_fee.protocol_fee, 24_192);
-    assert_eq!(taker_fee.builder_fee, 50_000);
-    builders.record_collected(builder, taker_fee.builder_fee);
+    assert_eq!(approved_rate, 0.0005);
+    // The builder charge is outside the standard quote; only the registry is exercised here.
+    builders.record_collected(builder, 50_000);
     assert_eq!(builders.collected_builder_fees[&builder], 50_000);
-
-    // Maker fill earns positive maker_rebate and pays 0 user_fee / 0 referrer_reward
-    let maker_fee = sched.compute_trade_fee(100_000_000, false, false, rates, true, None);
-    assert_eq!(maker_fee.user_fee, 0);
-    assert_eq!(maker_fee.maker_rebate, 3_000);
-    assert_eq!(maker_fee.referrer_reward, 0);
 }
 
 #[test]

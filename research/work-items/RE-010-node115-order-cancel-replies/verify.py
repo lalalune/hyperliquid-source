@@ -6,8 +6,9 @@ arms for reply tags 0 and 1 (0x36aec00), their item converters (0x3d72170 ->
 0x420ca80 and 0x3d72990 -> 0x3d3a360), and the serde_json writers that render
 a reply in its JSON form: envelope 0x59227c0, FActionSuccess 0x4d8e0a0, order
 statuses 0x51899c0 and cancel statuses 0x51837d0. The filled and resting
-order items, their quantity text helper 0x44a61d0, the token, spot and
-validatorVote data and the writer's buffer growth are emulated too. The ELF
+order items, their quantity text helper 0x44a61d0, the token, spot,
+validatorVote, createVault, createSubAccount, governanceProposal and
+twapCancel data and the writer's buffer growth are emulated too. The ELF
 is read as data and the JSON writer is interpreted by tools/x86_115.py; the
 binary is not run.
 
@@ -69,6 +70,9 @@ FDES = {  # role -> (FDE start, exclusive end)
     'finish_grow': (0x5963650, 0x5963739),
     'u64_data': (0x5079ee0, 0x507a0c6),
     'vote_data': (0x5079cc0, 0x5079ed7),
+    'address_data': (0x506d150, 0x506d2f2),
+    'proposal_data': (0x5073b20, 0x5073cce),
+    'twap_cancel_data': (0x5098c90, 0x5098e10),
 }
 SUCCESS_TABLE = 0x799db0
 COPY2 = 0x46de430  # second error reply converter copy, RE-010-node115-action-error-replies
@@ -390,6 +394,13 @@ def check_json(elf, facts):
 # instructions that the controls patch.
 SCALAR_ARMS = {8: ('add rbx, 8', 'u64_data'), 9: ('add rbx, 8', 'u64_data'), 10: ('inc rbx', 'vote_data')}
 U64_TEXT, TOKEN_STEP, VOTE_TEST = 0x4dfe400, 0x4d8e7e3, 0x5079d6c
+# Success tags 2 (createVault), 5 (twapCancel), 7 (createSubAccount) and 11
+# (governanceProposal). 0x4e1c250 is the hex writer of the cloid field too.
+DATA_ARMS = {2: ('inc rbx', 'address_data'), 5: ('add rbx, 8', 'twap_cancel_data'), 7: ('inc rbx', 'address_data'),
+             11: ('inc rbx', 'proposal_data')}
+HEX_TEXT, TWAP_STATUS = 0x4e1c250, 0x5184170
+HEX_CALLS = {'address_data': (0x506d20d, 0x2a, 0x14), 'proposal_data': (0x5073be9, 0x42, 0x20)}
+TWAP_STEP = 0x4d8e5f7
 
 
 def check_scalars(elf, facts):
@@ -397,7 +408,7 @@ def check_scalars(elf, facts):
     S = {k: v[0] for k, v in FDES.items()}
     rows = body(elf, 'success_json')
     t = texts(rows)
-    for tag, (step, role) in SCALAR_ARMS.items():
+    for tag, (step, role) in list(SCALAR_ARMS.items()) + list(DATA_ARMS.items()):
         record = 'lea rcx, [%#x]' % (RECORD0 + RECORD_STRIDE * tag)
         need(t.count(record) == 1, 'success arm %d record' % tag)
         at = t.index(record)
@@ -406,6 +417,8 @@ def check_scalars(elf, facts):
         need(hit is not None, 'success arm %d passes the reply %s to %#x' % (tag, step, S[role]))
         if tag == 8:
             need(rows[at + hit]['va'] == TOKEN_STEP, 'token step at %#x' % TOKEN_STEP)
+        if tag == 5:
+            need(rows[at + hit]['va'] == TWAP_STEP, 'twapCancel step at %#x' % TWAP_STEP)
     vote = body(elf, 'vote_data')
     run(vote, 0x5079d47, ['movzx ebp, byte ptr [rbx]'], 'validatorVote reads the byte')
     run(vote, VOTE_TEST, ['test bpl, 1', 'je +0xd7'], 'validatorVote tests bit 0')
@@ -415,6 +428,21 @@ def check_scalars(elf, facts):
     need('call %#x' % U64_TEXT in texts(body(elf, 'u64_data')), 'u64 writer formats through %#x' % U64_TEXT)
     facts['scalar_arms'] = dict(token='+8 -> %#x' % S['u64_data'], spot='+8 -> %#x' % S['u64_data'],
                                 validatorVote='+1 bit 0 -> %#x' % S['vote_data'])
+    # The two hex writers: buffer of 2 + 2n bytes, n input bytes from the step's pointer.
+    for role, (va, buffer, count) in HEX_CALLS.items():
+        run(body(elf, role), va, ['mov esi, %#x' % buffer, 'mov ecx, %#x' % count, 'mov rdx, rbx', 'mov r8, r14',
+                                  'call %#x' % HEX_TEXT], '%s writes %d bytes as hex' % (role, count))
+    need('jmp %#x' % TWAP_STATUS in texts(body(elf, 'twap_cancel_data')), 'twapCancel status writer tail call')
+    # Tag 5 in the success converter: nested word 0x1a2 stores the capacity niche at +8.
+    conv = body(elf, 'success_converter')
+    run(conv, 0x36aedf1, ['cmp word ptr [rsi + 0x10], 0x1a2', 'jne +0x296', 'movabs r15, 0x8000000000000000',
+                          'jmp +0x30f'], 'twapCancel success niche')
+    run(conv, 0x36aef0f, ['mov qword ptr [rdi + 8], r15', 'movaps xmm0, xmmword ptr [rsp + 0xa0]',
+                          'movups xmmword ptr [rdi + 0x10], xmm0', 'mov byte ptr [rdi], bl'], 'twapCancel reply store')
+    facts['data_arms'] = dict(createVault='+1, 20 bytes hex -> %#x' % S['address_data'],
+                              createSubAccount='+1, 20 bytes hex -> %#x' % S['address_data'],
+                              governanceProposal='+1, 32 bytes hex -> %#x' % S['proposal_data'],
+                              twapCancel='+8 -> %#x -> %#x' % (S['twap_cancel_data'], TWAP_STATUS))
 
 
 def check_items(elf, facts, status_arms):
@@ -510,6 +538,9 @@ def bits(value):
 
 
 CLOID_AF = bytes(15) + b'\xaf'
+ADDRESS_MIX = bytes.fromhex('00112233445566778899aabbccddeeff0a0b0c0d')
+ADDRESS_LOW = bytes(19) + b'\x01'
+PROPOSAL = bytes(range(0xe0, 0x100))
 CLOID_MIX = bytes.fromhex('0123456789abcdeffedcba9876543210')
 OIDS = (0, 1, 9, 10, 99, 100, 12345, 0xffffffff, 1 << 32, 10 ** 19 - 1, SIGN, 2 ** 64 - 1)
 # Each value v is written as totalSz and -v (sign bit flipped) as avgPx. Values
@@ -545,6 +576,13 @@ CASES = (  # name, reply tag, payload
     ('spot', 9, SIGN),
     ('validator_vote', 10, 1),
     ('validator_vote_false', 10, 0),
+    # Tags 2 and 7 copy 20 bytes and tag 11 copies 32 bytes to +1. Tag 5 holds
+    # an optional error String at +8: capacity 0x8000000000000000 is success.
+    ('create_vault', 2, ADDRESS_MIX),
+    ('create_sub_account', 7, ADDRESS_LOW),
+    ('governance_proposal', 11, PROPOSAL),
+    ('twap_cancel', 5, None),
+    ('twap_cancel_error', 5, 'length'),
 )
 
 
@@ -669,6 +707,10 @@ def run_case(machine, heap, name, tag, payload, grow):
         reply = bytes([tag]) + b'\xa5' * 7 + q(payload)
     elif tag == 10:
         reply = bytes([tag, payload]) + b'\xa5' * 6
+    elif tag in (2, 7, 11):
+        reply = bytes([tag]) + payload + b'\xa5' * (0x3f - len(payload))
+    elif tag == 5:
+        reply = bytes([tag]) + b'\xa5' * 7 + (q(NONE_CAPACITY, 0, 0) if payload is None else string(payload))
     else:
         if tag == 0:
             items = b''.join(order_slot(item, string) for item in payload)
@@ -782,6 +824,11 @@ def emulation_controls(elf, expected):
         ('emulated growth keeps the old pointer', elf.data, {S['reserve'] + 0x72: 0x18}, ('order',)),
         ('emulated token reads +0x10', elf.data, {TOKEN_STEP + 3: 0x10}, ('token',)),
         ('emulated validatorVote tests bit 1', elf.data, {VOTE_TEST + 3: 0x02}, ('validator_vote',)),
+        ('emulated createVault writes 19 bytes', elf.data, {HEX_CALLS['address_data'][0] + 6: 0x13},
+         ('create_vault',)),
+        ('emulated governanceProposal writes 31 bytes', elf.data, {HEX_CALLS['proposal_data'][0] + 6: 0x1f},
+         ('governance_proposal',)),
+        ('emulated twapCancel reads +0x10', elf.data, {TWAP_STEP + 3: 0x10}, ('twap_cancel', 'twap_cancel_error')),
     ]
     results = []
     for name, blob, patches, names in cases:
@@ -840,6 +887,10 @@ def controls(elf):
         ('trim stop compares .1', S['quantity_text'] + 0x6d, b'\x31'),
         ('realloc call uses the malloc slot', *disp32(site('finish_grow', 'call qword ptr [0x64df588]'), 0x64df480)),
         ('token arm step 0x10', TOKEN_STEP + 3, b'\x10'),
+        ('createSubAccount arm steps back', 0x4d8e4fc + 2, b'\xcb'),
+        ('governanceProposal hex length 31', HEX_CALLS['proposal_data'][0] + 6, b'\x1f'),
+        ('twapCancel status writer retargeted', *rel32(site('twap_cancel_data', 'jmp %#x' % TWAP_STATUS),
+                                                       S['cancel_status'])),
     ]
     results = []
     for name, va, new in cases:

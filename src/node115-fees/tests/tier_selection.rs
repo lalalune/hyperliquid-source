@@ -7,14 +7,14 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::num::NonZeroU32;
 
 use node115_assets::qtys::{OverflowKind, RecordingOverflowSink};
-use node115_fees::lifecycle::{FeeLifecycleError, FeeLifecycleTracker};
+use node115_fees::lifecycle::{FeeLifecycleError, FeeLifecycleTracker, UserRewardEntry};
 use node115_fees::selection::{
     AccountWindows, FeeState, FeeStateMap, MmRow, SPECIAL_USERS, SelectionRefusal, StakeRow,
     TierTables, VipRow, WINDOW_DAYS, account_volume, aggregate_accounts, current_state,
     exchange_volume, mm_index, mm_threshold, native_min, quote_standard_perp, rolling_window,
     select_state, stake_discount, stake_level_bps, vip_index,
 };
-use node115_fees::tiers::{BaseFeeRates, FeeSchedule, StakeDiscountTier, VipFeeTier};
+use node115_fees::tiers::{BaseFeeRates, FeeSchedule, MmFeeTier, StakeDiscountTier, VipFeeTier};
 
 const BASE: [f64; 4] = [0.00045, 0.00015, 0.0007, 0.0004];
 const NTL: u64 = 1_234_567_891;
@@ -681,4 +681,228 @@ fn trials_are_stored_in_the_record_with_the_original_factor() {
         .unwrap();
     let state = tracker.user_fee_state(&other);
     assert_eq!((state.rates, state.fee_scale), (rates(requested), 1.0));
+}
+
+/// Cases of `research/work-items/RE-004-node115-fee-trial-gate-115`: its `verify.py` interprets
+/// `start_fee_trial` (`0x3c18390..0x3c18a7e`) from entry to return on each one and writes the
+/// status word and the value it stores. The 0x14b gate (`0x3c187bb..0x3c187eb`) refuses unless
+/// some lane has `maxpd(current - adjusted, 0.0) != 0.0`: a user who already holds the requested
+/// tuple is refused, one ulp in any lane passes, and a NaN difference never passes.
+const TRIAL_GATE_CASES: &str =
+    include_str!("../../../research/work-items/RE-004-node115-fee-trial-gate-115/cases.tsv");
+
+#[test]
+fn trial_gate_matches_the_interpreted_0x3c18390_cases() {
+    let float = |hex: &str| f64::from_bits(u64::from_str_radix(hex, 16).unwrap());
+    let floats = |hexes: &[&str]| -> Vec<f64> { hexes.iter().map(|hex| float(hex)).collect() };
+    let lanes = |v: &[f64]| BaseFeeRates {
+        perp_cross: v[0],
+        perp_add: v[1],
+        spot_cross: v[2],
+        spot_add: v[3],
+    };
+    let to_bits = |v: &[f64]| -> Vec<u64> { v.iter().map(|x| x.to_bits()).collect() };
+    let mut schedule = FeeSchedule {
+        rates: lanes(&[0.0; 4]),
+        vip_tiers: Vec::new(),
+        mm_tiers: Vec::new(),
+        referral_discount: 0.0,
+        referrer_keep: 0.0,
+        destination: [0; 20],
+        extra_destination_fractions: Vec::new(),
+        stake_discount_tiers: Vec::new(),
+        weigh_spot_volume_double: false,
+    };
+    let mut cases = Vec::new();
+    for line in TRIAL_GATE_CASES
+        .lines()
+        .filter(|line| !line.starts_with('#'))
+    {
+        let f: Vec<&str> = line.split('\t').collect();
+        match f[0] {
+            "base" => schedule.rates = lanes(&floats(&f[1..5])),
+            "vip" => {
+                let r = floats(&f[1..5]);
+                schedule.vip_tiers.push(VipFeeTier {
+                    ntl_cutoff: f[5].parse().unwrap(),
+                    cross: r[0],
+                    add: r[1],
+                    spot_cross: r[2],
+                    spot_add: r[3],
+                    tail: float(f[6]),
+                });
+            }
+            "mm" => schedule.mm_tiers.push(MmFeeTier {
+                maker_fraction_cutoff: float(f[1]),
+                add: float(f[2]),
+            }),
+            "stake" => schedule.stake_discount_tiers.push(StakeDiscountTier {
+                bps_of_max_supply_staked: float(f[1]),
+                discount: float(f[2]),
+            }),
+            "case" => cases.push(f),
+            other => panic!("unknown row {other}"),
+        }
+    }
+    assert_eq!(cases.len(), 22);
+    // The review boundary: the record already holds the requested VIP tuple at level 0.
+    let pinned = [
+        ("equal rates at level 0 refuse", "14b"),
+        ("lane 0 one ulp above passes", "1a2"),
+        ("lane 3 one ulp above passes", "1a2"),
+        ("lane 1 one ulp below refuses", "14b"),
+        ("NaN current rates refuse", "14b"),
+    ];
+    for (label, status) in pinned {
+        assert!(
+            cases.iter().any(|f| f[1] == label && f[18] == status),
+            "{label}"
+        );
+    }
+    for f in cases {
+        let label = f[1];
+        let user: [u8; 20] =
+            core::array::from_fn(|i| u8::from_str_radix(&f[2][2 * i..2 * i + 2], 16).unwrap());
+        let mut tracker = FeeLifecycleTracker::new(schedule.clone(), 3_600_000);
+        tracker.trials_disabled = f[3] == "1";
+        if f[4] != "-" {
+            let state = tracker.user_states.entry(user).or_default();
+            let last: u32 = f[12].parse().unwrap();
+            state.last_trial_end_day = (last != 0).then_some(last);
+            if f[4] == "1" {
+                let rates = floats(&f[5..9]);
+                let date: u32 = f[10].parse().unwrap();
+                state.fee_state = Some(FeeState {
+                    rates: [rates[0], rates[1], rates[2], rates[3]],
+                    level: float(f[9]),
+                    trial: NonZeroU32::new(date).map(|date| (date, [0.0; 8])),
+                    factor: float(f[11]),
+                });
+            }
+        }
+        let before = format!("{:?}", tracker.user_states);
+        let requested = lanes(&floats(&f[13..17]));
+        let today: u32 = f[17].parse().unwrap();
+        let status = u16::from_str_radix(f[18], 16).unwrap();
+        let result = tracker.start_fee_trial(user, requested, today, &[]);
+        if status != 0x1a2 {
+            let error = result.expect_err(label);
+            assert_eq!(error.status_word(), Some(status), "{label}");
+            if status == 0x14b {
+                assert_eq!(error, FeeLifecycleError::FeeTrialRatesAlreadyMet, "{label}");
+            }
+            // Debug text, so a NaN rate compares equal to itself.
+            assert_eq!(format!("{:?}", tracker.user_states), before, "{label}");
+            continue;
+        }
+        let trial = result.expect(label);
+        let written = tracker.user_states[&user].fee_state.expect(label);
+        let (end, words) = written.trial.expect(label);
+        assert_eq!(
+            to_bits(&written.rates),
+            to_bits(&floats(&f[19..23])),
+            "{label}"
+        );
+        assert_eq!(written.level.to_bits(), float(f[23]).to_bits(), "{label}");
+        assert_eq!(to_bits(&words), to_bits(&floats(&f[24..32])), "{label}");
+        assert_eq!(end.get(), f[32].parse::<u32>().unwrap(), "{label}");
+        assert_eq!(written.factor.to_bits(), float(f[33]).to_bits(), "{label}");
+        assert_eq!(trial.end_day, end.get(), "{label}");
+        assert_eq!(
+            to_bits(&lanes_of(trial.effective_rates)),
+            to_bits(&written.rates),
+            "{label}"
+        );
+    }
+}
+
+fn lanes_of(rates: BaseFeeRates) -> [f64; 4] {
+    [
+        rates.perp_cross,
+        rates.perp_add,
+        rates.spot_cross,
+        rates.spot_add,
+    ]
+}
+
+/// `research/work-items/RE-010-node115-netting-fees/quotes.tsv`: 1,536 quotes that its `quotes.py`
+/// interprets through `0x3c15ba0` (with `0x3c17390` and `0x3c15810` as real code), the vectors
+/// action-dispatch `Quotes::quote` is tested against. A row is in the scope of
+/// [`quote_standard_perp`] when the record has no trial date (column 6 is 0 or 1; an active record
+/// without one rejoins the no-record path at `0x3c16177`), the multiplier is +0.0 (the operand an
+/// absent multiplier gets from `xorpd` at `0x3c15cfe`) and the reduced byte `+0x10` is clear. The
+/// rate is read through [`FeeStateMap::perp_rate`] and the referral discount through
+/// `FeeLifecycleTracker::active_referral_discount`.
+const NETTING_QUOTES: &str =
+    include_str!("../../../research/work-items/RE-010-node115-netting-fees/quotes.tsv");
+
+#[test]
+fn standard_perp_quotes_match_the_interpreted_netting_records() {
+    // Zero quotes, debits and rebates among the rows in scope.
+    let mut checked = [0; 3];
+    for (case, line) in NETTING_QUOTES.lines().enumerate() {
+        let row: Vec<&str> = line.split_whitespace().collect();
+        assert_eq!(row.len(), 25, "case {case}");
+        let n = |i: usize| row[i].parse::<u64>().unwrap();
+        let f = |i: usize| row[i].parse::<f64>().unwrap();
+        if n(6) == 2 || f(16).to_bits() != 0 || n(17) != 0 {
+            continue;
+        }
+        let user = [n(0) as u8; 20];
+        let mut map = FeeStateMap {
+            base: [f(7), f(8), 0.0, 0.0],
+            states: BTreeMap::new(),
+        };
+        if n(6) == 1 {
+            let state = FeeState {
+                rates: [f(7), f(8), 0.0, 0.0],
+                level: f(11),
+                trial: None,
+                factor: f(13),
+            };
+            map.states.insert(user, state);
+        }
+        let rate = map.perp_rate(&user, n(4) == 1);
+        let schedule = FeeSchedule {
+            rates: BaseFeeRates {
+                perp_cross: f(7),
+                perp_add: f(8),
+                spot_cross: 0.0,
+                spot_add: 0.0,
+            },
+            vip_tiers: Vec::new(),
+            mm_tiers: Vec::new(),
+            referral_discount: f(14),
+            referrer_keep: f(15),
+            destination: [0; 20],
+            extra_destination_fractions: Vec::new(),
+            stake_discount_tiers: Vec::new(),
+            weigh_spot_volume_double: false,
+        };
+        let mut tracker = FeeLifecycleTracker::new(schedule, 1);
+        let state = tracker.user_states.entry(user).or_default();
+        state.referrer = (n(1) != 0).then_some([n(1) as u8; 20]);
+        // One ring row; quotes.py adds a second row of 1 to saturate at u64::MAX.
+        let rows: &[u64] = if n(3) == u64::MAX {
+            &[u64::MAX, 1]
+        } else {
+            &[n(3)]
+        };
+        for (token, &cum_raw_vlm) in rows.iter().enumerate() {
+            let entry = UserRewardEntry {
+                cum_raw_vlm,
+                ..UserRewardEntry::default()
+            };
+            state.token_states.insert(token, entry);
+        }
+        let discount = tracker.active_referral_discount(&user);
+        let quote = quote_standard_perp(rate, discount, n(2)).expect("notional below 2^63");
+        assert_eq!(
+            (quote.debit, quote.rebate, 0),
+            (n(18), n(19), n(20)),
+            "case {case}: {line}"
+        );
+        checked[usize::from(quote.debit != 0) + 2 * usize::from(quote.rebate != 0)] += 1;
+    }
+    assert_eq!(checked, [28, 25, 18]);
 }

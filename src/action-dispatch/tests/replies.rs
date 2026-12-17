@@ -31,6 +31,13 @@ const VECTORS: &str = include_str!(
 const QUANTITIES: &str = include_str!(
     "../../../research/work-items/RE-010-node115-order-cancel-replies/quantity-vectors.tsv"
 );
+// The data of the createVault, createSubAccount and governanceProposal cases of
+// json-vectors.tsv.
+const ADDRESS_MIX: Address = [
+    0x00, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88, 0x99, 0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0xff,
+    0x0a, 0x0b, 0x0c, 0x0d,
+];
+const ADDRESS_LOW: Address = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1];
 const USER: Address = [1; 20];
 const ALIAS: Address = [2; 20];
 const OTHER: Address = [3; 20];
@@ -502,6 +509,11 @@ fn quantity_rows() -> Vec<(u64, &'static str)> {
         .collect()
 }
 
+/// The bytes 0xe0 to 0xff.
+fn proposal() -> [u8; 32] {
+    std::array::from_fn(|k| 0xe0 + k as u8)
+}
+
 fn filled(size: f64, price: f64, oid: u64, cloid: Option<[u8; 16]>) -> OrderStatusReply {
     OrderStatusReply::Filled {
         total_size: size,
@@ -626,6 +638,20 @@ fn json_replies_match_the_emulated_writer() {
             "validator_vote_false",
             Ok(SuccessReply::DigestVote { selected: false }),
         ),
+        ("create_vault", Ok(SuccessReply::VaultCreated(ADDRESS_MIX))),
+        (
+            "create_sub_account",
+            Ok(SuccessReply::SubAccountCreated(ADDRESS_LOW)),
+        ),
+        (
+            "governance_proposal",
+            Ok(SuccessReply::ProposalCreated(proposal())),
+        ),
+        ("twap_cancel", Ok(SuccessReply::TwapCancel(None))),
+        (
+            "twap_cancel_error",
+            Ok(SuccessReply::TwapCancel(static_error_reply(0x158, 0))),
+        ),
     ];
     // Tags 8 and 9 (token, spot) have no reply model here; the replica
     // response crate checks those two vectors.
@@ -634,14 +660,56 @@ fn json_replies_match_the_emulated_writer() {
         let json = response_json(reply.as_ref());
         assert_eq!(json.as_deref(), Some(vectors[name]), "{name}");
     }
-    // The data writers of tags 2, 5, 7 and 11 are not modelled.
-    for success in [
-        SuccessReply::VaultCreated([4; 20]),
-        SuccessReply::SubAccountCreated([5; 20]),
-        SuccessReply::TwapCancel(None),
-        SuccessReply::ProposalCreated([6; 32]),
+    // Tags 2, 5, 7 and 11 from handler results: the converter's reply has the
+    // emulated JSON form.
+    for (result, name) in [
+        (
+            HandlerResult::<()>::VaultCreated(ADDRESS_MIX),
+            "create_vault",
+        ),
+        (
+            HandlerResult::SubAccountCreated(ADDRESS_LOW),
+            "create_sub_account",
+        ),
+        (
+            HandlerResult::ProposalCreated(proposal()),
+            "governance_proposal",
+        ),
+        (
+            HandlerResult::TwapCancelRejected(0x158),
+            "twap_cancel_error",
+        ),
     ] {
-        assert_eq!(response_json(Ok(&success)), None);
+        let reply = SuccessReply::from_result(&result, 0).unwrap();
+        assert_eq!(
+            response_json(Ok(&reply)).as_deref(),
+            Some(vectors[name]),
+            "{name}"
+        );
+    }
+    // Controls: the byte order, every byte and the success niche reach the text.
+    let mut reversed = ADDRESS_MIX;
+    reversed.reverse();
+    let mut last = proposal();
+    last[31] ^= 1;
+    for (reply, name) in [
+        (SuccessReply::VaultCreated(reversed), "create_vault"),
+        (
+            SuccessReply::SubAccountCreated([0; 20]),
+            "create_sub_account",
+        ),
+        (SuccessReply::ProposalCreated(last), "governance_proposal"),
+        (
+            SuccessReply::TwapCancel(static_error_reply(0x158, 0)),
+            "twap_cancel",
+        ),
+        (SuccessReply::TwapCancel(None), "twap_cancel_error"),
+    ] {
+        assert_ne!(
+            response_json(Ok(&reply)).as_deref(),
+            Some(vectors[name]),
+            "{name}"
+        );
     }
 }
 
