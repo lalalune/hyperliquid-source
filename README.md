@@ -98,11 +98,11 @@ show the current measurements and the registry’s recorded gate decisions.
 <!-- BEGIN SWARM TRACKER -->
 ## Live completion tracker
 
-Updated hourly from `research/progress.json` and `research/catalogue/byte-coverage.json` at 2026-12-17 03:05 UTC on [`8e61eca653`](https://github.com/lalalune/hyperliquid-source/commit/8e61eca65338e20cd02d394c91b0104720e8c65f). History: [tracker packet](research/work-items/RE-001-node115-swarm-progress-tracker/history.tsv).
+Updated hourly from `research/progress.json` and `research/catalogue/byte-coverage.json` at 2026-12-17 03:12 UTC on [`252973db06`](https://github.com/lalalune/hyperliquid-source/commit/252973db06c4493c995c67be1e587ce6dc6f6865). History: [tracker packet](research/work-items/RE-001-node115-swarm-progress-tracker/history.tsv).
 
 - **Acceptance gates: 69/92 (75.00%).** The open gate of every component is `identity`. 0/23 components are complete.
-- **Byte identity of #115 `.text`: 29,757,141/83,719,936 bytes raw-equal (35.544%)**, +0 bytes since the previous update. Compared bytes: 30,220,811 (36.098%).
-- Unwind starts with a comparison window: 78,888/135,313 (58.30%). Commits on `main` in the last hour: 526.
+- **Byte identity of #115 `.text`: 29,758,240/83,719,936 bytes raw-equal (35.545%)**, +1,099 bytes since the previous update. Compared bytes: 30,221,910 (36.099%).
+- Unwind starts with a comparison window: 78,890/135,313 (58.30%). Commits on `main` in the last hour: 591.
 
 Byte figures include open-source dependency windows; see the generated tables below for the first-party split. A raw-equal percentage over registered windows is not a full-component denominator.
 
@@ -123,7 +123,7 @@ Byte figures include open-source dependency windows; see the generated tables be
 | assets | 3/4 | 75% | 53,119 | 48,128 | 90.60% | 3/249 |
 | fees | 3/4 | 75% | 35,138 | 32,069 | 91.27% | 73/149 |
 | vaults | 3/4 | 75% | 27,806 | 27,063 | 97.33% | 109/129 |
-| bridge | 3/4 | 75% | 44,529 | 43,499 | 97.69% | 119/137 |
+| bridge | 3/4 | 75% | 45,628 | 44,598 | 97.74% | 121/139 |
 | evm | 3/4 | 75% | 38,693 | 35,044 | 90.57% | 0/154 |
 | staking | 3/4 | 75% | 124,790 | 118,029 | 94.58% | 24/417 |
 | dex-registry | 3/4 | 75% | 129,284 | 120,618 | 93.30% | 0/292 |
@@ -139,7 +139,7 @@ Byte figures include open-source dependency windows; see the generated tables be
 
 ![Node #115 progress](docs/assets/research-progress.svg)
 
-**312 active Rust implementation areas · 290 top-level Cargo manifests · 6759 #115 research work items.**
+**312 active Rust implementation areas · 290 top-level Cargo manifests · 6762 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -162,7 +162,7 @@ These inventory counts describe available work, not completed components.
 | Indexed unwind starts with a comparison window at the same address | 78,890/135,313 | 58.30186% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 312/312 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 6,642/6,759 | 98.27% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 6,645/6,762 | 98.27% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
