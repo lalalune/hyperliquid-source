@@ -4,8 +4,8 @@ use std::rc::Rc;
 
 use node115_abci::state::restore::{
     ABCI_STATE_TAG, CheckpointFormat, DecoderDiagnostics, DecoderError, DecoderInput,
-    DecoderReturn, POST_RESTORE_MARKER, RestoreFields, RestoreRequest, RestoreRuntime,
-    restore_verified_state,
+    DecoderReturn, NestedStorage, POST_RESTORE_MARKER, RestoreFields, RestoreRequest,
+    RestoreRuntime, restore_verified_state,
 };
 
 #[derive(Clone, Debug, Default)]
@@ -618,17 +618,39 @@ fn decoder_cleanup_survives_formatter_and_nested_drop_panics() {
         fn other_header(handle: u64) -> [u64; 3] {
             [handle, 77, 9]
         }
-        fn drop_nested(_: &DecoderError) {
-            panic!("nested");
-        }
         fn release(handle: u64, size: u64) {
             RELEASES.with_borrow_mut(|events| events.push((handle, size)));
+        }
+        fn drop_nested(error: &DecoderError) {
+            error.dispose_nested::<Self>();
+        }
+    }
+    impl NestedStorage for Hooks {
+        fn object(base: u64) -> [u64; 2] {
+            assert_eq!(base, 76);
+            [88, 42]
+        }
+        fn layout(table: u64) -> [u64; 3] {
+            assert_eq!(table, 42);
+            [11, 32, 32]
+        }
+        fn destroy(function: u64, data: u64) {
+            assert_eq!((function, data), (11, 88));
+            panic!("nested");
+        }
+        fn release_data(data: u64, size: u64, flags: u32) {
+            assert_eq!(flags, 5);
+            Self::release(data, size);
         }
     }
     for (error, reason, expected) in [
         (DecoderError::Rmp([5, 13, 99, 0]), "format", vec![(99, 13)]),
         (DecoderError::Other(0), "format", vec![(77, 9), (0, 40)]),
-        (DecoderError::Other(1), "nested", vec![(1, 40)]),
+        (
+            DecoderError::Other(1),
+            "nested",
+            vec![(88, 32), (76, 24), (1, 40)],
+        ),
     ] {
         let panic = catch_unwind(|| error.convert::<Hooks>("cp")).unwrap_err();
         assert_eq!(panic.downcast_ref::<&str>(), Some(&reason));

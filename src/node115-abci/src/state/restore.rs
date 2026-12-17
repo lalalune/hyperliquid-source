@@ -93,16 +93,57 @@ pub trait DecoderDiagnostics {
     fn release(handle: u64, size: u64);
 }
 
+/// Offline storage operations for the tagged error at record offset eight.
+/// Implementations supply stable snapshots and non-panicking releases.
+pub trait NestedStorage: DecoderDiagnostics {
+    /// Data and vtable handles in the untagged 24-byte allocation.
+    fn object(base: u64) -> [u64; 2];
+    /// Destructor handle, size and alignment.
+    fn layout(table: u64) -> [u64; 3];
+    fn destroy(function: u64, data: u64);
+    fn release_data(data: u64, size: u64, flags: u32);
+}
+
+struct Cleanup<F: Fn()>(F);
+impl<F: Fn()> Drop for Cleanup<F> {
+    fn drop(&mut self) {
+        (self.0)()
+    }
+}
+
 impl DecoderError {
+    /// Implementation of the drop_nested hook for storage-backed diagnostics.
+    /// Called only for the variants selected by convert.
+    pub fn dispose_nested<D: NestedStorage>(&self) {
+        let word = match *self {
+            Self::Rmp(words) => words[1],
+            Self::Other(handle) => D::other_header(handle)[1],
+        };
+        if word & 3 != 1 {
+            return;
+        }
+        let base = word - 1;
+        let [data, table] = D::object(base);
+        let [destroy, size, align] = D::layout(table);
+        let _object = Cleanup(|| D::release(base, 24));
+        let _payload = Cleanup(|| {
+            if size != 0 {
+                let flags = if align > size || align > 16 {
+                    align.trailing_zeros()
+                } else {
+                    0
+                };
+                D::release_data(data, size, flags);
+            }
+        });
+        if destroy != 0 {
+            D::destroy(destroy, data);
+        }
+    }
+
     /// Build the two-argument diagnostic before releasing its source.
     /// The separate outer guard also runs if the nested destructor unwinds.
     pub fn convert<D: DecoderDiagnostics>(self, path: &str) -> D::Error {
-        struct Cleanup<F: Fn()>(F);
-        impl<F: Fn()> Drop for Cleanup<F> {
-            fn drop(&mut self) {
-                (self.0)()
-            }
-        }
         let _outer = Cleanup(|| {
             if let Self::Other(handle) = self {
                 D::release(handle, 40);
