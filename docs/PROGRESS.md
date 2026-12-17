@@ -21,7 +21,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 138,686 | 478 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 152,502 | 632 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 123,146 | 387 |
-| [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 54,937 | 178 |
+| [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 55,192 | 179 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 65,780 | 182 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 106,694 | 245 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 455,470 | 256 |
@@ -73,9 +73,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 39,831,576/83,719,936 bytes (47.57717%). Raw-equal positions: 38,832,684/83,719,936 (46.38403%). Whole ELF reproduced: no.
+Compared .text: 39,831,831/83,719,936 bytes (47.57747%). Raw-equal positions: 38,832,911/83,719,936 (46.38431%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 96,709 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 96,710 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -6637,6 +6637,7 @@ Of 135,313 node #115 unwind-index entries, 96,709 start at the address of a comp
 | [Scheduled cancel request, extended state layout](../research/work-items/RE-004-node115-schedule-request/records.json) | `0x5569c10..0x556a296` | Rust 1.95.0 first-party request over indexmap 2.10.0 and chrono 0.4.38 | 1,546/1,670 (92.57%) |
 | [VIP fee struct (ntl_cutoff, rates, staking_keep_frac_for_referrer) rmp-serde Serialize, ThinLTO copy at 0x5496770](../research/work-items/RE-004-node115-vip-fees-rmp/records.json) | `0x5496770..0x5496912` | Rust 1.95.0 ThinLTO first-party VIP fee rmp-serde serializer | 376/418 (89.95%) |
 | [VIP fee struct (ntl_cutoff, rates, staking_keep_frac_for_referrer) rmp-serde Serialize, ThinLTO copy at 0x2764f60](../research/work-items/RE-004-node115-vip-fees-rmp/records.json) | `0x2764f60..0x2765102` | Rust 1.95.0 ThinLTO first-party VIP fee rmp-serde serializer | 370/418 (88.52%) |
+| [Staking discount tier (boms, discount) rmp-serde Serialize at 0x54975d0](../research/work-items/RE-004-node115-stake-discount-tier-rmp/records.json) | `0x54975d0..0x54976cf` | Rust 1.95.0 ThinLTO first-party staking discount tier rmp-serde serializer | 227/255 (89.02%) |
 | [base VecDeque bounded ring offset search (0x45514d0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x45514d0..0x4551523` | first-party clean-room rebuild | 83/83 (100.00%) |
 | [base VecDeque 80-byte two-span iterator (0x152e360)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x152e360..0x152e3d2` | first-party clean-room rebuild | 114/114 (100.00%) |
 | [base <&CodeLocation as Debug>::fmt (0x1500880)](../research/work-items/RE-001-i3906-foundation-relocations/comparison.json) | `0x1500880..0x150095d` | first-party clean-room rebuild | 201/221 (90.95%) |
