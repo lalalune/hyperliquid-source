@@ -86,7 +86,7 @@
      "kind": 4,
      "width": 4,
      "addend": -4,
-     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h031fc2e9014bcf7eE.llvm.2249102367702096806",
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h031fc2e9014bcf7eE.llvm.12171006746642329759",
      "resolved_va": "0x2446970"
     },
     {
@@ -118,7 +118,7 @@
      "kind": 4,
      "width": 4,
      "addend": -4,
-     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h031fc2e9014bcf7eE.llvm.2249102367702096806",
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h031fc2e9014bcf7eE.llvm.12171006746642329759",
      "resolved_va": "0x2446970"
     },
     {
@@ -147,28 +147,49 @@
     }
    ],
    "build": [
-    "rustc",
-    "+1.95.0",
-    "--edition=2024",
-    "-C",
-    "opt-level=3",
-    "-C",
-    "overflow-checks=yes",
-    "--crate-type=cdylib",
-    "-C",
-    "lto=thin",
-    "-C",
-    "codegen-units=16",
-    "-C",
-    "save-temps",
-    "--crate-name=down",
-    "candidate.rs",
-    "-o",
-    "down.so",
-    "-C",
-    "link-arg=-Wl,--unresolved-symbols=ignore-all"
+    [
+     "rustc",
+     "+1.95.0",
+     "--edition=2021",
+     "-C",
+     "opt-level=3",
+     "-C",
+     "overflow-checks=yes",
+     "--crate-type=rlib",
+     "--crate-name=bridge",
+     "bridge.rs",
+     "-o",
+     "libbridge.rlib"
+    ],
+    [
+     "rustc",
+     "+1.95.0",
+     "--edition=2024",
+     "-C",
+     "opt-level=3",
+     "-C",
+     "overflow-checks=yes",
+     "--crate-type=cdylib",
+     "-C",
+     "lto=thin",
+     "-C",
+     "codegen-units=16",
+     "-C",
+     "save-temps",
+     "--crate-name=down",
+     "-L",
+     ".",
+     "--extern",
+     "bridge=libbridge.rlib",
+     "candidate.rs",
+     "-o",
+     "down.so",
+     "-C",
+     "link-arg=-Wl,--unresolved-symbols=ignore-all"
+    ]
    ],
-   "candidate_sha256": "24a7b32ca0991f6d7ed3f62770847477964b7d6b426694fe02b3b8442fdbbca9",
+   "candidate_sha256": "7cd39ecb8dfadf415642b1c7aad6f6086576118cf303259c71658b3a68a5b06f",
+   "upstream_sha256": "c674947cfeabd7a64b491cfc014e181deb668497a98247adea538159691aded1",
    "module_sha256": "f6a1e0247a6cf68398d65987470d1199cce8be77116e4df62c8a7b35f5039a1e"
   },
   {
@@ -247,7 +268,7 @@
      "kind": 4,
      "width": 4,
      "addend": -4,
-     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hdc83f764d0bcfbc6E.llvm.2249102367702096806",
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hdc83f764d0bcfbc6E.llvm.12171006746642329759",
      "resolved_va": "0x390f050"
     },
     {
@@ -279,7 +300,7 @@
      "kind": 4,
      "width": 4,
      "addend": -4,
-     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hdc83f764d0bcfbc6E.llvm.2249102367702096806",
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hdc83f764d0bcfbc6E.llvm.12171006746642329759",
      "resolved_va": "0x390f050"
     },
     {
@@ -300,28 +321,49 @@
     }
    ],
    "build": [
-    "rustc",
-    "+1.95.0",
-    "--edition=2024",
-    "-C",
-    "opt-level=3",
-    "-C",
-    "overflow-checks=yes",
-    "--crate-type=cdylib",
-    "-C",
-    "lto=thin",
-    "-C",
-    "codegen-units=16",
-    "-C",
-    "save-temps",
-    "--crate-name=down",
-    "candidate.rs",
-    "-o",
-    "down.so",
-    "-C",
-    "link-arg=-Wl,--unresolved-symbols=ignore-all"
+    [
+     "rustc",
+     "+1.95.0",
+     "--edition=2021",
+     "-C",
+     "opt-level=3",
+     "-C",
+     "overflow-checks=yes",
+     "--crate-type=rlib",
+     "--crate-name=bridge",
+     "bridge.rs",
+     "-o",
+     "libbridge.rlib"
+    ],
+    [
+     "rustc",
+     "+1.95.0",
+     "--edition=2024",
+     "-C",
+     "opt-level=3",
+     "-C",
+     "overflow-checks=yes",
+     "--crate-type=cdylib",
+     "-C",
+     "lto=thin",
+     "-C",
+     "codegen-units=16",
+     "-C",
+     "save-temps",
+     "--crate-name=down",
+     "-L",
+     ".",
+     "--extern",
+     "bridge=libbridge.rlib",
+     "candidate.rs",
+     "-o",
+     "down.so",
+     "-C",
+     "link-arg=-Wl,--unresolved-symbols=ignore-all"
+    ]
    ],
-   "candidate_sha256": "24a7b32ca0991f6d7ed3f62770847477964b7d6b426694fe02b3b8442fdbbca9",
+   "candidate_sha256": "7cd39ecb8dfadf415642b1c7aad6f6086576118cf303259c71658b3a68a5b06f",
+   "upstream_sha256": "c674947cfeabd7a64b491cfc014e181deb668497a98247adea538159691aded1",
    "module_sha256": "f6a1e0247a6cf68398d65987470d1199cce8be77116e4df62c8a7b35f5039a1e"
   },
   {
@@ -400,7 +442,7 @@
      "kind": 4,
      "width": 4,
      "addend": -4,
-     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h9bbbce06cc12bd9aE.llvm.2249102367702096806",
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h9bbbce06cc12bd9aE.llvm.12171006746642329759",
      "resolved_va": "0x390eca0"
     },
     {
@@ -432,7 +474,7 @@
      "kind": 4,
      "width": 4,
      "addend": -4,
-     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h9bbbce06cc12bd9aE.llvm.2249102367702096806",
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h9bbbce06cc12bd9aE.llvm.12171006746642329759",
      "resolved_va": "0x390eca0"
     },
     {
@@ -453,28 +495,688 @@
     }
    ],
    "build": [
-    "rustc",
-    "+1.95.0",
-    "--edition=2024",
-    "-C",
-    "opt-level=3",
-    "-C",
-    "overflow-checks=yes",
-    "--crate-type=cdylib",
-    "-C",
-    "lto=thin",
-    "-C",
-    "codegen-units=16",
-    "-C",
-    "save-temps",
-    "--crate-name=down",
-    "candidate.rs",
-    "-o",
-    "down.so",
-    "-C",
-    "link-arg=-Wl,--unresolved-symbols=ignore-all"
+    [
+     "rustc",
+     "+1.95.0",
+     "--edition=2021",
+     "-C",
+     "opt-level=3",
+     "-C",
+     "overflow-checks=yes",
+     "--crate-type=rlib",
+     "--crate-name=bridge",
+     "bridge.rs",
+     "-o",
+     "libbridge.rlib"
+    ],
+    [
+     "rustc",
+     "+1.95.0",
+     "--edition=2024",
+     "-C",
+     "opt-level=3",
+     "-C",
+     "overflow-checks=yes",
+     "--crate-type=cdylib",
+     "-C",
+     "lto=thin",
+     "-C",
+     "codegen-units=16",
+     "-C",
+     "save-temps",
+     "--crate-name=down",
+     "-L",
+     ".",
+     "--extern",
+     "bridge=libbridge.rlib",
+     "candidate.rs",
+     "-o",
+     "down.so",
+     "-C",
+     "link-arg=-Wl,--unresolved-symbols=ignore-all"
+    ]
    ],
-   "candidate_sha256": "24a7b32ca0991f6d7ed3f62770847477964b7d6b426694fe02b3b8442fdbbca9",
+   "candidate_sha256": "7cd39ecb8dfadf415642b1c7aad6f6086576118cf303259c71658b3a68a5b06f",
+   "upstream_sha256": "c674947cfeabd7a64b491cfc014e181deb668497a98247adea538159691aded1",
+   "module_sha256": "f6a1e0247a6cf68398d65987470d1199cce8be77116e4df62c8a7b35f5039a1e"
+  },
+  {
+   "start": 37186736,
+   "end": 37187457,
+   "file_offset": 37182640,
+   "source_offset": 0,
+   "role": "callee _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17hb74d5d09042036d3E of 0x2db54f0",
+   "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17hb74d5d09042036d3E",
+   "candidate": "candidate.rs",
+   "module": "src/node115-base/src/l1_map.rs",
+   "source": "source-2376cb0.hex",
+   "source_body_sha256": "5e8c58eb744a9b371d56d7812a40af178b74677d90a699032c7e234eb518f992",
+   "target_body_sha256": "3412e6220ef1076691f7e981bca69d9370d8f0c90490d8a7b1109de722aeff8b",
+   "relocations": [
+    {
+     "offset": 65,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 87,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 295,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 455,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 524,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 566,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 582,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 615,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 653,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 661,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 667,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 695,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 711,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 717,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "resolved_relocations": [
+    {
+     "offset": 65,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "resolved_va": "0x64df498"
+    },
+    {
+     "offset": 87,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "resolved_va": "0x64df480"
+    },
+    {
+     "offset": 295,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h031fc2e9014bcf7eE.llvm.12171006746642329759",
+     "resolved_va": "0x2446970"
+    },
+    {
+     "offset": 455,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h031fc2e9014bcf7eE.llvm.12171006746642329759",
+     "resolved_va": "0x2446970"
+    },
+    {
+     "offset": 524,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hd581bdec4ffbb3e3E",
+     "resolved_va": "0x231e050"
+    },
+    {
+     "offset": 566,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h031fc2e9014bcf7eE.llvm.12171006746642329759",
+     "resolved_va": "0x2446970"
+    },
+    {
+     "offset": 582,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "resolved_va": "0x64df4c0"
+    },
+    {
+     "offset": 615,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h031fc2e9014bcf7eE.llvm.12171006746642329759",
+     "resolved_va": "0x2446970"
+    },
+    {
+     "offset": 653,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "resolved_va": "0x64df4a0"
+    },
+    {
+     "offset": 661,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "resolved_va": "0x63f0a50"
+    },
+    {
+     "offset": 667,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "resolved_va": "0x64df4c0"
+    },
+    {
+     "offset": 695,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h031fc2e9014bcf7eE.llvm.12171006746642329759",
+     "resolved_va": "0x2446970"
+    },
+    {
+     "offset": 711,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "resolved_va": "0x63f0a50"
+    },
+    {
+     "offset": 717,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "resolved_va": "0x64df4c0"
+    }
+   ],
+   "build": [
+    [
+     "rustc",
+     "+1.95.0",
+     "--edition=2021",
+     "-C",
+     "opt-level=3",
+     "-C",
+     "overflow-checks=yes",
+     "--crate-type=rlib",
+     "--crate-name=bridge",
+     "bridge.rs",
+     "-o",
+     "libbridge.rlib"
+    ],
+    [
+     "rustc",
+     "+1.95.0",
+     "--edition=2024",
+     "-C",
+     "opt-level=3",
+     "-C",
+     "overflow-checks=yes",
+     "--crate-type=cdylib",
+     "-C",
+     "lto=thin",
+     "-C",
+     "codegen-units=16",
+     "-C",
+     "save-temps",
+     "--crate-name=down",
+     "-L",
+     ".",
+     "--extern",
+     "bridge=libbridge.rlib",
+     "candidate.rs",
+     "-o",
+     "down.so",
+     "-C",
+     "link-arg=-Wl,--unresolved-symbols=ignore-all"
+    ]
+   ],
+   "candidate_sha256": "7cd39ecb8dfadf415642b1c7aad6f6086576118cf303259c71658b3a68a5b06f",
+   "upstream_sha256": "c674947cfeabd7a64b491cfc014e181deb668497a98247adea538159691aded1",
+   "module_sha256": "f6a1e0247a6cf68398d65987470d1199cce8be77116e4df62c8a7b35f5039a1e"
+  },
+  {
+   "start": 38574752,
+   "end": 38575457,
+   "file_offset": 38570656,
+   "source_offset": 0,
+   "role": "callee _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h716ff5d825521a49E of 0x2db54f0",
+   "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h716ff5d825521a49E",
+   "candidate": "candidate.rs",
+   "module": "src/node115-base/src/l1_map.rs",
+   "source": "source-24c9aa0.hex",
+   "source_body_sha256": "421cb911b89583544e63f22c03071b08e0e36f00c7b0205ad5557c56aaca61f6",
+   "target_body_sha256": "3f9207afa201f89253efb93f1ba3cc14993d1ea0f1a68b9d9a1abf1777d15f63",
+   "relocations": [
+    {
+     "offset": 70,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 197,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 324,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 468,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 650,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "resolved_relocations": [
+    {
+     "offset": 70,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcmp",
+     "resolved_va": "0x64dfb50"
+    },
+    {
+     "offset": 197,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcmp",
+     "resolved_va": "0x64dfb50"
+    },
+    {
+     "offset": 324,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcmp",
+     "resolved_va": "0x64dfb50"
+    },
+    {
+     "offset": 468,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcmp",
+     "resolved_va": "0x64dfb50"
+    },
+    {
+     "offset": 650,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcmp",
+     "resolved_va": "0x64dfb50"
+    }
+   ],
+   "build": [
+    [
+     "rustc",
+     "+1.95.0",
+     "--edition=2021",
+     "-C",
+     "opt-level=3",
+     "-C",
+     "overflow-checks=yes",
+     "--crate-type=rlib",
+     "--crate-name=bridge",
+     "bridge.rs",
+     "-o",
+     "libbridge.rlib"
+    ],
+    [
+     "rustc",
+     "+1.95.0",
+     "--edition=2024",
+     "-C",
+     "opt-level=3",
+     "-C",
+     "overflow-checks=yes",
+     "--crate-type=cdylib",
+     "-C",
+     "lto=thin",
+     "-C",
+     "codegen-units=16",
+     "-C",
+     "save-temps",
+     "--crate-name=down",
+     "-L",
+     ".",
+     "--extern",
+     "bridge=libbridge.rlib",
+     "candidate.rs",
+     "-o",
+     "down.so",
+     "-C",
+     "link-arg=-Wl,--unresolved-symbols=ignore-all"
+    ]
+   ],
+   "candidate_sha256": "7cd39ecb8dfadf415642b1c7aad6f6086576118cf303259c71658b3a68a5b06f",
+   "upstream_sha256": "c674947cfeabd7a64b491cfc014e181deb668497a98247adea538159691aded1",
+   "module_sha256": "f6a1e0247a6cf68398d65987470d1199cce8be77116e4df62c8a7b35f5039a1e"
+  },
+  {
+   "start": 37394896,
+   "end": 37395315,
+   "file_offset": 37390800,
+   "source_offset": 0,
+   "role": "callee _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17hd1c2d3daa4d93955E of 0x2db54f0",
+   "symbol": "_ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17hd1c2d3daa4d93955E",
+   "candidate": "candidate.rs",
+   "module": "src/node115-base/src/l1_map.rs",
+   "source": "source-23a99d0.hex",
+   "source_body_sha256": "d3c38e35bab59ef2e95a67653cace265d2ae5a103ed4bca02a79737ec2f2b463",
+   "target_body_sha256": "92310b21479bd16e916548eea1d3f1019e050a16a21f86823f575d7a775db076",
+   "relocations": [
+    {
+     "offset": 45,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 100,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 220,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 281,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 326,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 347,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 366,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 407,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 415,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "resolved_relocations": [
+    {
+     "offset": 45,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h0314f41b743cdedbE",
+     "resolved_va": "0x235b270"
+    },
+    {
+     "offset": 100,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "resolved_va": "0x64df480"
+    },
+    {
+     "offset": 220,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree6append178_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Owned$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$9bulk_push17h0ac083423c63b74aE",
+     "resolved_va": "0x1d19e60"
+    },
+    {
+     "offset": 281,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "resolved_va": "0x64df4a0"
+    },
+    {
+     "offset": 326,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17hb22e2577b57a604bE",
+     "resolved_va": "0x26d29f0"
+    },
+    {
+     "offset": 347,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+     "resolved_va": "0x64df490"
+    },
+    {
+     "offset": 366,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN4core5slice4sort6stable14driftsort_main17h3362f9c238b1293aE",
+     "resolved_va": "0x64e54c0",
+     "got_relative_target": "0x4f398c0"
+    },
+    {
+     "offset": 407,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "resolved_va": "0x64df4a0"
+    },
+    {
+     "offset": 415,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "resolved_va": "0x63f0a50"
+    }
+   ],
+   "build": [
+    [
+     "rustc",
+     "+1.95.0",
+     "--edition=2021",
+     "-C",
+     "opt-level=3",
+     "-C",
+     "overflow-checks=yes",
+     "--crate-type=rlib",
+     "--crate-name=bridge",
+     "bridge.rs",
+     "-o",
+     "libbridge.rlib"
+    ],
+    [
+     "rustc",
+     "+1.95.0",
+     "--edition=2024",
+     "-C",
+     "opt-level=3",
+     "-C",
+     "overflow-checks=yes",
+     "--crate-type=cdylib",
+     "-C",
+     "lto=thin",
+     "-C",
+     "codegen-units=16",
+     "-C",
+     "save-temps",
+     "--crate-name=down",
+     "-L",
+     ".",
+     "--extern",
+     "bridge=libbridge.rlib",
+     "candidate.rs",
+     "-o",
+     "down.so",
+     "-C",
+     "link-arg=-Wl,--unresolved-symbols=ignore-all"
+    ]
+   ],
+   "candidate_sha256": "7cd39ecb8dfadf415642b1c7aad6f6086576118cf303259c71658b3a68a5b06f",
+   "upstream_sha256": "c674947cfeabd7a64b491cfc014e181deb668497a98247adea538159691aded1",
+   "module_sha256": "f6a1e0247a6cf68398d65987470d1199cce8be77116e4df62c8a7b35f5039a1e"
+  },
+  {
+   "start": 72694864,
+   "end": 72695134,
+   "file_offset": 72690768,
+   "source_offset": 0,
+   "role": "callee _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17hf6436b3848c09001E of 0x3cc7880",
+   "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17hf6436b3848c09001E",
+   "candidate": "candidate.rs",
+   "module": "src/node115-base/src/l1_map.rs",
+   "source": "source-4553c50.hex",
+   "source_body_sha256": "dccd672689e2e6f5302f49da18289b8e5f9911e6c16e1b9a0256d86e305939d8",
+   "target_body_sha256": "dccd672689e2e6f5302f49da18289b8e5f9911e6c16e1b9a0256d86e305939d8",
+   "relocations": [],
+   "resolved_relocations": [],
+   "build": [
+    [
+     "rustc",
+     "+1.95.0",
+     "--edition=2021",
+     "-C",
+     "opt-level=3",
+     "-C",
+     "overflow-checks=yes",
+     "--crate-type=rlib",
+     "--crate-name=bridge",
+     "bridge.rs",
+     "-o",
+     "libbridge.rlib"
+    ],
+    [
+     "rustc",
+     "+1.95.0",
+     "--edition=2024",
+     "-C",
+     "opt-level=3",
+     "-C",
+     "overflow-checks=yes",
+     "--crate-type=cdylib",
+     "-C",
+     "lto=thin",
+     "-C",
+     "codegen-units=16",
+     "-C",
+     "save-temps",
+     "--crate-name=down",
+     "-L",
+     ".",
+     "--extern",
+     "bridge=libbridge.rlib",
+     "candidate.rs",
+     "-o",
+     "down.so",
+     "-C",
+     "link-arg=-Wl,--unresolved-symbols=ignore-all"
+    ]
+   ],
+   "candidate_sha256": "7cd39ecb8dfadf415642b1c7aad6f6086576118cf303259c71658b3a68a5b06f",
+   "upstream_sha256": "c674947cfeabd7a64b491cfc014e181deb668497a98247adea538159691aded1",
    "module_sha256": "f6a1e0247a6cf68398d65987470d1199cce8be77116e4df62c8a7b35f5039a1e"
   }
  ]

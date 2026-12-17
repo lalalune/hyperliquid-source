@@ -15,6 +15,8 @@ Which unwind-indexed functions that are not yet in the measured denominator have
 ```sh
 make fde-index
 python3 research/work-items/RE-001-node115-foundation-fde-twins/rebuild.py --register
+python3 research/work-items/RE-001-node115-foundation-fde-twins/rebuild.py --dependency --register
+python3 research/work-items/RE-001-node115-foundation-fde-twins/rebuild.py --component --register
 python3 -m unittest tests/test_foundation_fde_twins_115.py
 ```
 
@@ -69,6 +71,27 @@ Normalization mask: only the 4-byte relocation fields listed per record in `wind
 | Rejected trials: non-relocation byte difference | 257 |
 
 The same limitation applies: fields with a different destination are unverified callee/data identity.
+
+## First-party twins owned by other components (`--component`)
+
+`python3 research/work-items/RE-001-node115-foundation-fde-twins/rebuild.py --component --register` (added by the audit lane, #3929) runs the same search and acceptance rules with a third canonical set. Canonicals are registered offset-aligned windows of a component other than foundation that carry no `dependency` tag, are not twin windows themselves (no `twin` in the id, no "reused for an FDE twin" source kind), and are at least 24 bytes. As in `--dependency`, candidates are limited to FDEs below the `.text` midpoint 0x3c04e80, because the upper half belongs to RE-001-node115-upper-twins. The twins go to `research/byte-windows/fde-twins-component.json` with the prefix `node115-fde-comptwin-`, and the records to `windows-component.json`. The gap was found by [RE-001-node115-residual-twin-classes](../RE-001-node115-residual-twin-classes/README.md): 435 lower-half members of residual twin classes had a registered first-party sibling of another component, and neither of the earlier canonical sets covered them.
+
+| Metric | Value |
+| --- | ---: |
+| Accepted twins | 393 |
+| Bytes compared | 89,604 |
+| Raw-equal bytes | 77,898 |
+| Raw-equal whole windows | 0 |
+| Canonical windows reused | 96 |
+| Relocation fields | 3,052 |
+| Fields resolving to the canonical's own destination | 2,016 |
+| Twins whose every destination equals the canonical | 61 |
+| Rejected trials: non-relocation byte difference | 1,630 |
+| Length range (bytes) | 25 to 10,621 |
+
+By canonical component (twins / bytes): action-wire 31 / 31,741; evm-rpc 160 / 24,150; abci 56 / 17,920; dex-registry 22 / 6,823; consensus 36 / 3,373; assets 46 / 2,618; exchange 20 / 1,056; orderbook 17 / 831; risk 2 / 705; storage 2 / 362; constants 1 / 25.
+
+The limitations above apply in full. Component attribution is inherited from the canonical and is not caller-proven. 1,036 relocation fields reach a destination other than the canonical's own, so those twins are distinct monomorphizations whose callee/data identity is unverified, and each label says so. These windows add relocation-qualified bytes. They do not recover source for the differing callees, and no gate changes.
 
 ## Destination check (negative result)
 

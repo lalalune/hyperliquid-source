@@ -61,3 +61,6 @@ pub fn g_u64_q8_b(m: &mut L1Map<u64, [u64; 8]>, k: &u64, v: &[u64; 8]) -> usize 
     let _ = m.entry(k.clone()).or_insert(v.clone());
     m.len()
 }
+
+/// Links the upstream crate (bridge.rs), whose driftsort_main the downstream BTreeMap::from_iter reuses.
+pub use bridge::up;
