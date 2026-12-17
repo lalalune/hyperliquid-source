@@ -2,7 +2,11 @@
 //! for nonempty maps. Never treat the alternate iterator as a ring.
 use node115_abci::abci_hash::{Blake3Hasher, ReductionNode, ReductionRow, blake3_hash};
 use node115_rmp_ring_slices::ring_slices;
-use std::{collections::BTreeMap, iter::Chain, slice::ChunksExact};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    iter::Chain,
+    slice::ChunksExact,
+};
 
 type Records<'a> = Chain<ChunksExact<'a, u8>, ChunksExact<'a, u8>>;
 
@@ -53,7 +57,13 @@ fn project<'a>(
     if word(field, 24) != 0 {
         let records = ring(field, stride, allocations)?;
         let mut keys = Blake3Hasher::new();
+        // Match the named map validators' uniqueness check without
+        // using the key set to establish the raw stream order.
+        let mut seen = BTreeSet::new();
         for item in records.clone() {
+            if !seen.insert(&item[..20]) {
+                return None;
+            }
             keys.update(&item[..20]);
         }
         children.push(row(0, ReductionNode::Leaf(keys.finalize())));
@@ -76,17 +86,76 @@ fn remaining(records: Records<'_>) -> Option<ReductionNode> {
     ]))
 }
 
+fn append_time(stream: &mut Blake3Hasher, value: &[u8]) {
+    use node115_abci::abci_hash::signature_tracker::PackedDateTime;
+    let time = PackedDateTime {
+        date: i32::from_le_bytes(value[0..4].try_into().unwrap()),
+        secs: u32::from_le_bytes(value[4..8].try_into().unwrap()),
+        frac: u32::from_le_bytes(value[8..12].try_into().unwrap()),
+    };
+    stream.update(&time.leaf_bytes());
+}
+
+// #115 0x3d38b00 and 0x4513370. All rows append a presence qword,
+// but the time child exists only if at least one date is present.
+fn scheduled(records: Records<'_>) -> Option<ReductionNode> {
+    let mut times = Blake3Hasher::new();
+    let mut markers = Blake3Hasher::new();
+    let mut counts = Blake3Hasher::new();
+    let mut any = false;
+    for item in records {
+        let present = item[32..36] != [0; 4];
+        if present {
+            append_time(&mut times, &item[32..44]);
+            any = true;
+        }
+        markers.update(&u64::from(present).to_le_bytes());
+        counts.update(&item[24..32]);
+    }
+    let mut option = Vec::with_capacity(2);
+    if any {
+        option.push(row(0, ReductionNode::Leaf(times.finalize())));
+    }
+    option.push(row(1, ReductionNode::Leaf(markers.finalize())));
+    Some(ReductionNode::Nested(vec![
+        row(0, ReductionNode::Nested(option)),
+        row(1, ReductionNode::Leaf(counts.finalize())),
+    ]))
+}
+
+// #115 0x3d27bd0. The visitor emits the bool before the clock,
+// which is the reverse of their order in memory.
+fn user_state(records: Records<'_>) -> Option<ReductionNode> {
+    let mut g = Blake3Hasher::new();
+    let mut t = Blake3Hasher::new();
+    let mut flags = Blake3Hasher::new();
+    let mut times = Blake3Hasher::new();
+    for item in records {
+        if item[52] > 1 {
+            return None;
+        }
+        g.update(&item[24..32]);
+        t.update(&item[32..40]);
+        flags.update(&item[52..53]);
+        append_time(&mut times, &item[40..52]);
+    }
+    Some(ReductionNode::Nested(
+        [g, t, flags, times]
+            .into_iter()
+            .enumerate()
+            .map(|(i, stream)| row(i as u64, ReductionNode::Leaf(stream.finalize())))
+            .collect(),
+    ))
+}
 pub(super) fn rows(
     image: &[u8],
     allocations: &BTreeMap<u64, &[u8]>,
 ) -> impl Iterator<Item = ReductionRow> {
-    [project(
-        49,
-        &image[0x4138..0x4158],
-        32,
-        allocations,
-        remaining,
-    )]
+    [
+        project(21, &image[0x3fa8..0x3fc8], 48, allocations, scheduled),
+        project(34, &image[0x3ff8..0x4018], 56, allocations, user_state),
+        project(49, &image[0x4138..0x4158], 32, allocations, remaining),
+    ]
     .into_iter()
     .flatten()
 }

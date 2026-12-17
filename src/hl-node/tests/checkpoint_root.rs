@@ -62,7 +62,7 @@ fn compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves() {
         let report = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
         assert_eq!(report.source(), RootInputSource::CompactExchange);
         assert_eq!(report.height(), 41);
-        assert_eq!(report.missing_slots().count(), 26);
+        assert_eq!(report.missing_slots().count(), 24);
         assert_eq!(
             report
                 .slots()
@@ -70,13 +70,14 @@ fn compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves() {
                 .map(|s| s.index)
                 .collect::<Vec<_>>(),
             [
-                4, 5, 7, 11, 12, 13, 14, 15, 16, 17, 20, 23, 24, 25, 26, 27, 28, 29, 30, 33, 37,
-                38, 42, 43, 44, 45, 46, 47, 49, 50, 51, 54, 55
+                4, 5, 7, 11, 12, 13, 14, 15, 16, 17, 20, 21, 23, 24, 25, 26, 27, 28, 29, 30, 33,
+                34, 37, 38, 42, 43, 44, 45, 46, 47, 49, 50, 51, 54, 55
             ]
         );
         let text = report.to_string();
-        assert!(text.contains("missing 26/59 slots"));
-        assert!(text.contains("[34] user_to_evm_state"));
+        assert!(text.contains("missing 24/59 slots"));
+        assert!(!text.contains("[34] user_to_evm_state"));
+        assert!(text.contains("[35] multi_sig_tracker"));
         assert!(!text.contains("[38] evm_enabled"));
         let mut count = 0;
         for line in LEAVES.lines() {
@@ -697,7 +698,7 @@ fn empty_address_sets_are_count_only_but_missing_nodes_stay_unknown() {
     let report = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
     assert!(report.slots().nth(7).unwrap().capture.is_none());
     assert!(report.slots().nth(44).unwrap().capture.is_none());
-    assert_eq!(report.missing_slots().count(), 28);
+    assert_eq!(report.missing_slots().count(), 26);
 }
 
 #[test]
@@ -855,4 +856,148 @@ fn remaining_amount_map_skips_empty_streams_and_rejects_incomplete_buffers() {
             .capture
             .is_none()
     );
+}
+
+fn word_stream(words: &[u64]) -> ReductionNode {
+    digest(
+        &words
+            .iter()
+            .flat_map(|v| v.to_le_bytes())
+            .collect::<Vec<_>>(),
+    )
+}
+
+#[test]
+fn wrapped_scheduled_cancels_skip_absent_times_but_keep_all_tags_and_counts() {
+    let mut image = compact_image();
+    let mut buffer = [0xdb; 48 * 3];
+    map_descriptor(&mut image, 0x3fa8, 3, 7, 1, 3);
+    for (i, item) in buffer.chunks_exact_mut(48).enumerate() {
+        item[..20].fill(8 - i as u8);
+        item[24..32].copy_from_slice(&[u64::MAX, 0, 19][i].to_le_bytes());
+        item[32..36].fill(0);
+    }
+    for mask in 0u8..8 {
+        let mut records = buffer;
+        let mut stamps = vec![];
+        let mut tags = vec![];
+        for (bit, i) in [1, 2, 0].into_iter().enumerate() {
+            let present = mask & (1 << bit) != 0;
+            tags.push(u64::from(present));
+            if present {
+                put_clock(
+                    &mut records,
+                    i * 48 + 32,
+                    1969,
+                    365,
+                    86_397 + i as u32,
+                    i as u32,
+                );
+                stamps.extend_from_slice(&(i as i64 - 3).to_le_bytes());
+                stamps.extend_from_slice(&(i as u32).to_le_bytes());
+            }
+        }
+        let report = with_buffers(&image, &[(7, &records)]);
+        let mut optional = vec![];
+        if mask != 0 {
+            optional.push((0, digest(&stamps)));
+        }
+        optional.push((1, word_stream(&tags)));
+        let expected = branch([
+            (0, digest(&[[7; 20], [6; 20], [8; 20]].concat())),
+            (
+                1,
+                branch([(0, branch(optional)), (1, word_stream(&[0, 19, u64::MAX]))]),
+            ),
+            (2, word_stream(&[3])),
+        ]);
+        assert_eq!(captured(&report, 21), &expected);
+    }
+}
+
+#[test]
+fn user_evm_state_orders_bool_before_time_and_rejects_malformed_flags_locally() {
+    let mut image = compact_image();
+    for slot in [21, 34] {
+        assert_eq!(
+            captured(&with_buffers(&image, &[]), slot),
+            &branch([(2, reference_word(0))])
+        );
+    }
+    map_descriptor(&mut image, 0x3ff8, 3, 8, 2, 2);
+    let mut rows = [0xe7; 56 * 3];
+    for (i, flag) in [(0, 1u8), (2, 0)] {
+        let value = &mut rows[i * 56..(i + 1) * 56];
+        value[..20].fill(0x11 * (flag + 1));
+        value[24..32].copy_from_slice(&(12u64 * flag as u64).to_le_bytes());
+        value[32..40].copy_from_slice(&(18u64 * flag as u64).to_le_bytes());
+        put_clock(value, 40, 1970, 1, 2 * flag as u32, 1_000_000 * flag as u32);
+        value[52] = flag;
+    }
+    let times = [
+        0i64.to_le_bytes().as_slice(),
+        &0u32.to_le_bytes(),
+        &2i64.to_le_bytes(),
+        &1_000_000u32.to_le_bytes(),
+    ]
+    .concat();
+    let expected = branch([
+        (0, digest(&[[0x11; 20], [0x22; 20]].concat())),
+        (
+            1,
+            branch([
+                (0, word_stream(&[0, 12])),
+                (1, word_stream(&[0, 18])),
+                (2, digest(&[0, 1])),
+                (3, digest(&times)),
+            ]),
+        ),
+        (2, word_stream(&[2])),
+    ]);
+    let valid = with_buffers(&image, &[(8, &rows)]);
+    assert_eq!(captured(&valid, 34), &expected);
+    for b in [2, 255] {
+        rows[52] = b;
+        let rejected = with_buffers(&image, &[(8, &rows)]);
+        assert!(rejected.slots().nth(34).unwrap().capture.is_none());
+        assert_eq!(captured(&rejected, 21), captured(&valid, 21));
+    }
+    map_descriptor(&mut image, 0x3fa8, 3, 9, 0, 1);
+    for slot in [21, 34] {
+        assert!(
+            with_buffers(&image, &[])
+                .slots()
+                .nth(slot)
+                .unwrap()
+                .capture
+                .is_none()
+        );
+    }
+}
+
+#[test]
+fn two_visited_rows_with_one_address_do_not_materialize_a_map() {
+    let mut image = compact_image();
+    for (slot, base, stride) in [(21, 0x3fa8, 48), (34, 0x3ff8, 56), (49, 0x4138, 32)] {
+        map_descriptor(&mut image, base, 3, 9, 2, 2);
+        let mut rows = vec![0u8; stride * 3];
+        rows[24] = 12;
+        assert!(
+            with_buffers(&image, &[(9, &rows)])
+                .slots()
+                .nth(slot)
+                .unwrap()
+                .capture
+                .is_none()
+        );
+        rows[19] = 1;
+        assert!(
+            with_buffers(&image, &[(9, &rows)])
+                .slots()
+                .nth(slot)
+                .unwrap()
+                .capture
+                .is_some()
+        );
+    }
 }
