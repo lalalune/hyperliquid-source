@@ -110,6 +110,17 @@ class VerifyPacketsTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Duplicate manifest entry'):
             self.run_all()
 
+    def test_duplicate_entry_via_other_spelling_rejected(self):
+        # parse_manifest compares spellings exactly, so './a.txt'
+        # and the repository-relative spelling slip past it while
+        # resolving to the file 'a.txt' already attested.
+        room = self.packet()
+        row = self.entry(room, 'a.txt')
+        for spelling in ('./a.txt', 'research/work-items/pkt-94/a.txt'):
+            self.manifest(room, row + f'{sha(b"bytes")}  {spelling}\n')
+            with self.assertRaisesRegex(ValueError, 'Duplicate manifest entry'):
+                self.run_all()
+
     def test_empty_manifest_rejected(self):
         room = self.packet()
         self.manifest(room, '# only a comment\n')
