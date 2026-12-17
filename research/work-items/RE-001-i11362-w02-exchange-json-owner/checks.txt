@@ -1,0 +1,48 @@
+All commands run through supplied ./run in /home/user/jobs/1 on authorized Boat checkout.
+Task: RE-001 #11362 under #3929; worker 2; static inspection only.
+Source base: 2c5f7b1e861f7e22865b2ff0ce39058b774b72df
+Python: 3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0]
+Capstone: 5.0.7
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+rustc 1.95.0 (59807616e 2026-04-14) (not used for compilation)
+Options: Capstone x86-64, detail=True, default skipdata=False; no normalization.
+Caller scan: .text byte candidates E8/E9 + signed rel32, validated at FDE decode boundaries.
+FDE parser: tools/fde_extents.py eh_frame_records, hashes in measurements.json.
+Initial make -j2 doctor > work/w02-doctor.log 2>&1: exit 0; Ghidra unavailable, not needed.
+Initial make -j2 verify > work/w02-verify.log 2>&1: exit 0.
+make -j2 reproduce > work/w02-reproduce.log 2>&1: exit 0.
+Selected baseline verify output:
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9666 evidence-packet manifests and 70639 entries (1 grandfathered rows reference no committed file).
+Selected reproduce output:
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+Focused generation: python3 -B research/work-items/RE-001-i11362-w02-exchange-json-owner/replay.py --write
+Focused replay: python3 -B research/work-items/RE-001-i11362-w02-exchange-json-owner/replay.py
+Full test/catalogue suite: delegated to coordinator per assignment; not claimed here.
+Development correction: initial diagnostic assertion included an adjacent ASCII 1 and failed; descriptor length was independently re-read as 32 and assertion corrected to exact string. No failed result was credited.
+An exploratory objdump range began mid-instruction at 0x1f2bde0; it was discarded. Committed excerpts use complete FDE decodes.
+First final make -j2 verify: failed (exit 2), verify_packets reported Packet file digest mismatch: offline-log.txt after packet regeneration. Manifest regenerated before final replay/verify; failure retained explicitly.
+Final git fetch origin main: exit 0; reference 73554a0fc5dfef8d45202e6e06b6f009c626c443 (no merge/rebase/switch).
+Staged git diff --check detected three trailing spaces after ret disassembly; formatter corrected with rstrip and evidence regenerated.
