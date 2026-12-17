@@ -1,0 +1,47 @@
+RE-001 #3914, node #115 only, static offline analysis.
+Target sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Baseline 4eeeee5152982b5106a7f052f66f3a27ceec6cca
+Initial successful git fetch origin main: 42a0081a4573d2d320bd493baf903daecf3cabcb
+
+make doctor verify > work/worker39-doctor-verify.log 2>&1: PASS
+Verified 39 imported files and pinned source repositories.
+Verified 9656 preexisting evidence-packet manifests and 70573 entries.
+One preexisting grandfathered row references no committed file.
+make reproduce > work/worker39-tag3-reproduce.log 2>&1: PASS
+Reproduced hl-node-115 and hl-visor inventories; no captured execution.
+
+python3 -B research/work-items/RE-001-i3914-l1-shared-ownership-tag3-net/replay.py --write: PASS
+python3 -B research/work-items/RE-001-i3914-l1-shared-ownership-tag3-net/replay.py > work/worker39-tag3-replay.log: PASS
+cmp work/worker39-tag3-replay.log research/work-items/RE-001-i3914-l1-shared-ownership-tag3-net/offline.log: PASS
+4789 synthetic sequences, two independently authored Rust builds, 29 reached reduction instructions.
+53 instruction-contract mutation rejections; six FDE boundary controls.
+Six behavioral mutations changed 3267, 3276, 2161, 2224, 1330 and 1632 outcomes.
+No native target execution, byte comparison, masks or equivalence claim.
+
+Python 3.12.3; Capstone 5.0.7; pyelftools 0.33.
+GNU readelf/objdump (GNU Binutils for Ubuntu) 2.42.
+rustc 1.95.0 (59807616e 2026-04-14).
+rustc --edition=2021 -C opt-level=0 and -C opt-level=2, sequential builds.
+Seed catalogue: matching target digest, items=[]; no inferred reference-address seeds.
+Local byte-windows.json: no text match for 36931e0.
+Initial main README search for 36931e0: loc-edge-369354f only.
+Pricing-route packets already cover 3bf61d0, so that candidate was not duplicated.
+
+Inspection-only errors: one guessed prior packet path did not exist; corrected via git show --name-only.
+One rg glob for catalogue function files did not exist; inspected actual catalogue files instead.
+An initial objdump start at 0x24e606a was inside an instruction; discarded that partial decode.
+Final replay decodes from authenticated FDE starts and pins tag=3 at 0x24e6069.
+All authored builds and replays passed on first execution.
+Full suite/catalogue checks are assigned to coordinator; not claimed here.
+
+Final git fetch origin main: PASS, 5314014a39a990d727d798ec75f5d1102739ea9f.
+Fetch reported upstream main history changed (forced update); no local history operation performed.
+Final git grep 36931e0 origin/main -- research/work-items/**/README.md:
+only RE-001-node115-loc-edge-369354f; no overlapping reduction packet found.
+Packet sha256sum -c MANIFEST.sha256 and git diff --check: PASS.
+
+Final make verify > work/worker39-tag3-final-verify.log 2>&1: PASS.
+Verified 9657 evidence-packet manifests and 70580 entries, including this new packet.
+
+First staged git diff --check rejected two trailing spaces on generated ret lines.
+Fixed excerpt formatting, regenerated records/log, reran no-argument replay and manifest check.

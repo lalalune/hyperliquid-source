@@ -1,0 +1,35 @@
+Remote assigned checkout /home/user/jobs/6 on bx_a4296k2k; worker 36.
+Base bc64f4e3a1104f0d4855ff7e87d2c28838f1e4b3.
+Initial git fetch origin main: success, origin/main a3b36188d.
+Initial make doctor verify: PASS (exit 0); verbose work/worker36-followup-doctor-verify.log.
+Focused replay --out work/worker36-tree-packet: PASS (exit 0).
+Focused replay --out work/worker36-tree-packet-repeat: PASS (exit 0).
+cmp of the two comparison.json files: PASS (exit 0).
+Both replays: two identical compiler comparisons, 3 positive Rust tests,
+100222 total cases (76528 new tree + 4794 search + 18900 caller),
+backwards source mutation correctly fails with exit 101, corruption controls pass.
+
+Exploratory builds retained under work/worker36-tree-*:
+CGU16 opt3: caller 838, wrapper 5, iterator 521 (complete iterator mismatch).
+CGU1 opt3: caller 838, wrapper containing traversal 537 (complete mismatch).
+CGU16 opt2: caller 642, wrapper 5, iterator 521 (mismatch).
+CGU1 opt2: caller 642, traversal 505 (mismatch).
+CGU2 opt3: caller 822 (mismatch), wrapper 5, iterator 553 (qualified match).
+CGU8/32 opt3: caller 838, wrapper 5, iterator 521 (mismatch).
+CGU2 with crate name staking_epoch_tree: same extents as p.
+Inline(always) adapter with CGU16: caller 1120, iterator 521 (mismatch).
+No exploratory mismatch is reported as raw identity.
+A search of the root byte registry returned no match (split dependency registry
+holds the record); the correct dep-rust-alloc-02.json record was then inspected.
+One local controller heredoc failed: no space left on device. Single-quoted
+./run commands worked; remote filesystem had 205 GiB available. No local edits.
+
+Final make reproduce: PASS (exit 0), work/worker36-tree-reproduce.log.
+Final make verify: PASS (exit 0), work/worker36-tree-final-verify.log;
+9660 packet manifests, 70598 entries verified, one existing grandfathered row.
+Focused manifest, target, complete source extents and mask checks: PASS.
+git diff --check: PASS. Full suite/catalogue intentionally left to coordinator.
+Latest fetched origin/main diff checked before commit: only the prior local
+search-closure packet differs in the assigned staking paths; no overlap.
+Initial staged diff check caught four Capstone empty-operand trailing spaces;
+removed display whitespace only, regenerated manifest, staged check then passed.

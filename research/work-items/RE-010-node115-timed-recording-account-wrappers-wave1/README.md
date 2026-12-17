@@ -3,7 +3,7 @@
 - **Target binary:** `artifacts/node/115/hl-node`
 - **Target SHA-256:** `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
 - **Component:** `action-dispatch` (Issue #3924)
-- **Compiler:** `rustc 1.95.0` (LLVM 22.1.2, edition 2021, `-C opt-level=3 -C overflow-checks=yes -C codegen-units=16 -C lto=thin`, 0 `crates.io` registry dependencies)
+- **Compiler:** `rustc 1.95.0` (LLVM 22.1.2, edition 2021, `-C opt-level=3 -C overflow-checks=yes -C codegen-units=16 -C lto=thin`)
 - **Claim status:** Observation for all FDE extents, compiled object bytes, non-relocation byte comparisons, and relocation target bindings (including every per-action handler VA from `RE-010-node115-action-entry-inventory/entries.tsv`). Supports `.text` reconstruction toward `action-dispatch` `identity`.
 
 ## Structural Discovery
@@ -34,6 +34,11 @@ Comparing the 92 `timed` and 92 `recording` action-dispatch entry wrappers (`380
 - No window shares a handler VA with another action (except `enable`/`agent`, which both call the shared abstraction handler `0x560eb10`/`0x560dd90`).
 
 ## Reproduce & Verify
+
+The shared `ad_val_ref` harness needs the nine crates.io packages pinned in
+its lockfile. On a machine with an empty Cargo cache, prepare these once
+before the offline checks with
+`cargo +1.95.0 fetch --locked --manifest-path research/work-items/RE-010-node115-action-dispatch-logic-byte-matches/harness/Cargo.toml`.
 
 ```sh
 python3 research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/verify.py
