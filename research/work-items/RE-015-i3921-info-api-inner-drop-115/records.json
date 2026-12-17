@@ -1,0 +1,879 @@
+{
+  "work_item": "RE-015-i3921-info-api-inner-drop-115",
+  "component": "info-api",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "sources": {
+    "research/work-items/RE-015-node115-stream-f-async-and-rpc-logic-byte-matches/main.rs": "b81b2f3c43566288a22ef19368b49c6fca12b6fb74d63051a5e699c9064cc357",
+    "research/work-items/RE-015-node115-stream-f-logic-wave2-byte-matches/small.rs": "67015ce33848035b6dbeea49e4d2ce56463995341a7abedce58cfbcbd237f6bd",
+    "research/work-items/RE-015-node115-stream-f-logic-wave3-byte-matches/small.rs": "5b9ca9f476d36d1ebdeb2903e05e416e7c35eb332a7e7b679dc5c08a3dcec10e",
+    "research/work-items/RE-015-i3921-info-api-inner-drop-115/control.rs": "a23d712f580329c53ca7847f25b862ea23be8876982c626f527fc46cfecdb48b"
+  },
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "records": [
+    {
+      "id": "node115-i3921-info-inner-drop-29ec2e0",
+      "start": 43959008,
+      "end": 43959009,
+      "source_offset": 0,
+      "source_body_sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "target_sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "relocations": [],
+      "comparison": {
+        "bytes": 1,
+        "raw_equal_bytes": 1,
+        "relocation_bytes": 0,
+        "non_relocation_bytes": 1,
+        "equal_non_relocation_bytes": 1,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "drop_symbols": [
+        "_ZN4core3ptr119drop_in_place$LT$stream_f_async_rpc..AbciStateInfoHandler..q0_dir$LT$u64$C$1_usize$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17hef45b38b16e1427cE",
+        "_ZN4core3ptr138drop_in_place$LT$stream_f_w2_small..AbciStateInfoHandler..q0_dir$LT$stream_f_w2_small..R80N$C$1_usize$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h3d0b2e4a51d509adE",
+        "_ZN4core3ptr163drop_in_place$LT$stream_f_w3_small..AbciStateInfoHandler..qa_ord$LT$stream_f_w3_small..A9B$C$stream_f_w3_small..R80N$C$1_usize$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h7832e7cd1bdadf16E"
+      ],
+      "users": [
+        {
+          "vtable": 105129760,
+          "poll": 43490112,
+          "symbol": "_ZN17stream_f_w2_small20AbciStateInfoHandler7qa2_dir28_$u7b$$u7b$closure$u7d$$u7d$17hb59e4e7272121c8aE",
+          "xrefs": [
+            {
+              "start": 43512256,
+              "end": 43512743,
+              "lea": 43512369,
+              "sha256": "7b0b5b0a1e02d3abaa50601a1d34befbb52f3a88e3f848f6b41300d27789845b"
+            }
+          ],
+          "poll_sha256": "570092e2b628fceedb9f32e1a0c3ecd59bee1c6ff4ef0d2424465f20bee1a57c",
+          "layout": [
+            32,
+            8
+          ]
+        },
+        {
+          "vtable": 105129792,
+          "poll": 43488512,
+          "symbol": "_ZN17stream_f_w2_small20AbciStateInfoHandler6qa_dir28_$u7b$$u7b$closure$u7d$$u7d$17h51f21b5dc1f46c61E",
+          "xrefs": [
+            {
+              "start": 43526448,
+              "end": 43526919,
+              "lea": 43526585,
+              "sha256": "a53ae39f064f3ea0298d21ffdb7feda8ac61d4b2ff59e450fe471ab08e5a5dd1"
+            }
+          ],
+          "poll_sha256": "1c5b57ebbccf5e5147e4fc8d461b7acbfaa7fc11b5259979a9b48fd600d20134",
+          "layout": [
+            48,
+            8
+          ]
+        },
+        {
+          "vtable": 105129824,
+          "poll": 43487872,
+          "symbol": "_ZN17stream_f_w2_small20AbciStateInfoHandler7qa2_dir28_$u7b$$u7b$closure$u7d$$u7d$17ha7fc598029492e3bE",
+          "xrefs": [
+            {
+              "start": 43529584,
+              "end": 43530137,
+              "lea": 43529703,
+              "sha256": "ddc0062030fb6037d3a70585105b56ddd4d64f5f20679bf705810eaa27dc7c0a"
+            }
+          ],
+          "poll_sha256": "8a2c3057de8f160e1b2ae0e525a851f8b4791400c598cbab1964e32542928e5e",
+          "layout": [
+            48,
+            8
+          ]
+        },
+        {
+          "vtable": 105129888,
+          "poll": 43485440,
+          "symbol": "_ZN18stream_f_async_rpc20AbciStateInfoHandler6q0_dir28_$u7b$$u7b$closure$u7d$$u7d$17h24b9859c4e706f30E",
+          "xrefs": [
+            {
+              "start": 43508144,
+              "end": 43508572,
+              "lea": 43508244,
+              "sha256": "020f791881b0930678fbf3fca0ed2ec0adf6bbc54ce397337ad28f490af0c4a0"
+            }
+          ],
+          "poll_sha256": "0d696b9f7c2577cc52e6833797157d54d0799f3f834be824a8ed3a19c5cfe39f",
+          "layout": [
+            32,
+            8
+          ]
+        },
+        {
+          "vtable": 105129920,
+          "poll": 43484736,
+          "symbol": "_ZN18stream_f_async_rpc20AbciStateInfoHandler6qa_dir28_$u7b$$u7b$closure$u7d$$u7d$17hc32234d2e0734ffbE",
+          "xrefs": [
+            {
+              "start": 43528480,
+              "end": 43528891,
+              "lea": 43528607,
+              "sha256": "d29782d5b59429da310198d8cd30f1b69a349b32d2e9fcdc236f5ede3b24016a"
+            }
+          ],
+          "poll_sha256": "1e6ef5fc8d0f9d7d2b7ced5b5640fd26ee8fe7691f56afe096c05e5a87a70ad1",
+          "layout": [
+            48,
+            8
+          ]
+        },
+        {
+          "vtable": 105129952,
+          "poll": 43489920,
+          "symbol": "_ZN17stream_f_w2_small20AbciStateInfoHandler6qa_dir28_$u7b$$u7b$closure$u7d$$u7d$17h6566e0dbf07d4d71E",
+          "xrefs": [
+            {
+              "start": 43504192,
+              "end": 43504665,
+              "lea": 43504322,
+              "sha256": "6160f253ae5d3c0de9dbb34002efaf92a48b1ec3bbd130c196cc10572647ecee"
+            }
+          ],
+          "poll_sha256": "cfc08d6c4876033eb07c607bb786c1667020af591a12de23eed7b682e525d04b",
+          "layout": [
+            48,
+            8
+          ]
+        },
+        {
+          "vtable": 105129984,
+          "poll": 43493760,
+          "symbol": "_ZN18stream_f_async_rpc20AbciStateInfoHandler6q0_hlp28_$u7b$$u7b$closure$u7d$$u7d$17h0db05d674b941ea3E",
+          "xrefs": [
+            {
+              "start": 43524928,
+              "end": 43525357,
+              "lea": 43525028,
+              "sha256": "5ca1099355689d26172926e96e3d92879f59e1ace93fae2aa97827d6acc8b424"
+            }
+          ],
+          "poll_sha256": "70cf713f9c66ecf18f2b10436831bd87dd9086e9ea1fa2d7df6339d83024d182",
+          "layout": [
+            32,
+            8
+          ]
+        },
+        {
+          "vtable": 105130048,
+          "poll": 43492336,
+          "symbol": "_ZN18stream_f_async_rpc20AbciStateInfoHandler6qa_hlp28_$u7b$$u7b$closure$u7d$$u7d$17hab95d6426488abc2E",
+          "xrefs": [
+            {
+              "start": 43515136,
+              "end": 43515597,
+              "lea": 43515266,
+              "sha256": "a935fa1775fbad4c50bf716475621df4725dbc3e97c0f3a19bdf087d1813bf51"
+            }
+          ],
+          "poll_sha256": "97ac8f3e3c6b1c3e0634c79dbbe995e5b602944a9d8c179955c8fca07c1aa38d",
+          "layout": [
+            48,
+            8
+          ]
+        },
+        {
+          "vtable": 105130080,
+          "poll": 43489552,
+          "symbol": "_ZN17stream_f_w2_small20AbciStateInfoHandler7qa2_dir28_$u7b$$u7b$closure$u7d$$u7d$17hc49de634134fe336E",
+          "xrefs": [
+            {
+              "start": 43507216,
+              "end": 43507680,
+              "lea": 43507326,
+              "sha256": "8b01bb390442cf43d181d9dba5e41a508665d7fd76cb47ad21b06224a8766e08"
+            }
+          ],
+          "poll_sha256": "37bb7b89b7ef229dac91fc5dd9cd84d2656bb853a465d40d3159ccbbb76e1286",
+          "layout": [
+            32,
+            8
+          ]
+        },
+        {
+          "vtable": 105130112,
+          "poll": 43488704,
+          "symbol": "_ZN18stream_f_async_rpc20AbciStateInfoHandler6qa_dir28_$u7b$$u7b$closure$u7d$$u7d$17h66af758e5592b17bE",
+          "xrefs": [
+            {
+              "start": 43519520,
+              "end": 43519987,
+              "lea": 43519653,
+              "sha256": "a289bcb9d8cb7b43b54da579fc11a35ca30c2208d0a0cfd7042916b9c62d06c2"
+            }
+          ],
+          "poll_sha256": "dfc17d687d46efcd3591d8716c42296a06fed2c7c46f9a9610a86ca0f5e7a773",
+          "layout": [
+            48,
+            8
+          ]
+        },
+        {
+          "vtable": 105130144,
+          "poll": 43484144,
+          "symbol": "_ZN18stream_f_async_rpc20AbciStateInfoHandler6qa_hlp28_$u7b$$u7b$closure$u7d$$u7d$17hab95d6426488abc2E",
+          "xrefs": [
+            {
+              "start": 43525360,
+              "end": 43525821,
+              "lea": 43525490,
+              "sha256": "ae422de26c0aa55246a71ad4dc039f882c22b365ce3ee9c7d51be01d53d8ebe2"
+            }
+          ],
+          "poll_sha256": "97ac8f3e3c6b1c3e0634c79dbbe995e5b602944a9d8c179955c8fca07c1aa38d",
+          "layout": [
+            48,
+            8
+          ]
+        },
+        {
+          "vtable": 105130176,
+          "poll": 43490928,
+          "symbol": "_ZN17stream_f_w3_small20AbciStateInfoHandler6qa_ord28_$u7b$$u7b$closure$u7d$$u7d$17h5ae8d56e0eff33e1E",
+          "xrefs": [
+            {
+              "start": 43509824,
+              "end": 43510349,
+              "lea": 43509943,
+              "sha256": "346427310ed61be76111986f36ad795e87fd458d2f03ed0a5e51d3a94c0be341"
+            }
+          ],
+          "poll_sha256": "78e9faf51740115a4cb216d2a67f488afad808b92f396a1a19087b56468f244b",
+          "layout": [
+            48,
+            8
+          ]
+        },
+        {
+          "vtable": 105130272,
+          "poll": 43487440,
+          "symbol": "_ZN18stream_f_async_rpc20AbciStateInfoHandler6q0_dir28_$u7b$$u7b$closure$u7d$$u7d$17h24b9859c4e706f30E",
+          "xrefs": [
+            {
+              "start": 43506784,
+              "end": 43507212,
+              "lea": 43506884,
+              "sha256": "6f63a2a12299e4b9063ee7d13154679d4c14f7cb80a9613c39035b80c58a8bdf"
+            }
+          ],
+          "poll_sha256": "0d696b9f7c2577cc52e6833797157d54d0799f3f834be824a8ed3a19c5cfe39f",
+          "layout": [
+            32,
+            8
+          ]
+        },
+        {
+          "vtable": 105130304,
+          "poll": 43483984,
+          "symbol": "_ZN18stream_f_async_rpc20AbciStateInfoHandler6q0_dir28_$u7b$$u7b$closure$u7d$$u7d$17h1d8645564036a143E",
+          "xrefs": [
+            {
+              "start": 43519072,
+              "end": 43519520,
+              "lea": 43519172,
+              "sha256": "a6e6c9e11d3506cad25c2e2ea5d77cbc2961533b2d9bbcac2760f22f3be705c3"
+            }
+          ],
+          "poll_sha256": "ac8012aa3fe0bfae34ea43f4da065073445eb4911e280e9a523597cd15b01cd2",
+          "layout": [
+            32,
+            8
+          ]
+        },
+        {
+          "vtable": 105130336,
+          "poll": 43488112,
+          "symbol": "_ZN18stream_f_async_rpc20AbciStateInfoHandler6qa_dir28_$u7b$$u7b$closure$u7d$$u7d$17hb14622b569d45845E",
+          "xrefs": [
+            {
+              "start": 43518096,
+              "end": 43518556,
+              "lea": 43518226,
+              "sha256": "69daa4d9bcb5021c5d2576268696de86816dcb2d52bc64ed139fc60c015a6a0a"
+            }
+          ],
+          "poll_sha256": "6c47fa66bb47202e3966701b7c47c3afefa796ee6ae1bbcdbc480f604b7c5c1b",
+          "layout": [
+            48,
+            8
+          ]
+        },
+        {
+          "vtable": 105130368,
+          "poll": 43486672,
+          "symbol": "_ZN18stream_f_async_rpc20AbciStateInfoHandler6qa_dir28_$u7b$$u7b$closure$u7d$$u7d$17hff831b9f1f10e566E",
+          "xrefs": [
+            {
+              "start": 43505296,
+              "end": 43505754,
+              "lea": 43505426,
+              "sha256": "855f07d989f64ede7767f72e8f60557e6a9880106501a38922d4f67ec74eabdd"
+            }
+          ],
+          "poll_sha256": "9804c00a873e040c17be3d1f444ab0f33e9fc257bb2b2f1aae828848099aadae",
+          "layout": [
+            48,
+            8
+          ]
+        },
+        {
+          "vtable": 105130400,
+          "poll": 43486880,
+          "symbol": "_ZN18stream_f_async_rpc20AbciStateInfoHandler6q0_dir28_$u7b$$u7b$closure$u7d$$u7d$17h24b9859c4e706f30E",
+          "xrefs": [
+            {
+              "start": 43514704,
+              "end": 43515132,
+              "lea": 43514804,
+              "sha256": "58496ebcb046a0aee6d730132ff775e97cc1e80e9e440c5f5a09002a6a62d264"
+            }
+          ],
+          "poll_sha256": "0d696b9f7c2577cc52e6833797157d54d0799f3f834be824a8ed3a19c5cfe39f",
+          "layout": [
+            32,
+            8
+          ]
+        },
+        {
+          "vtable": 105130432,
+          "poll": 43492976,
+          "symbol": "_ZN17stream_f_w3_small20AbciStateInfoHandler6qa_ord28_$u7b$$u7b$closure$u7d$$u7d$17h2ac2cbabd31c44b0E",
+          "xrefs": [
+            {
+              "start": 43528016,
+              "end": 43528479,
+              "lea": 43528135,
+              "sha256": "872b238fd65c02e893101bee2e33d4bf8ba715fa202f223f36c4ceba0b0ecb90"
+            }
+          ],
+          "poll_sha256": "5a145118f043b7c1a76047eabb91d2a7cadff2cdaa1d3aab0a3a70063655b6e8",
+          "layout": [
+            48,
+            8
+          ]
+        },
+        {
+          "vtable": 105130496,
+          "poll": 43493920,
+          "symbol": "_ZN17stream_f_w2_small20AbciStateInfoHandler6qa_dir28_$u7b$$u7b$closure$u7d$$u7d$17hefdd30174c886a8aE",
+          "xrefs": [
+            {
+              "start": 43515600,
+              "end": 43516135,
+              "lea": 43515733,
+              "sha256": "db14f40a669e6e7402f61051dc4a82f368ec53e52aac4df13a7a4ced9e3f0fe5"
+            }
+          ],
+          "poll_sha256": "78bae36941acf1c721785269846fcf20dd988ac74a5bff9020ca9cf41e70368d",
+          "layout": [
+            48,
+            8
+          ]
+        },
+        {
+          "vtable": 105130528,
+          "poll": 43491808,
+          "symbol": "_ZN18stream_f_async_rpc20AbciStateInfoHandler6q0_hlp28_$u7b$$u7b$closure$u7d$$u7d$17h0db05d674b941ea3E",
+          "xrefs": [
+            {
+              "start": 43517232,
+              "end": 43517661,
+              "lea": 43517332,
+              "sha256": "cd6b9d32c3c15040ae01a6cc60c8b9ec02d924a31a4c5f81b20cfdde73ff74e8"
+            }
+          ],
+          "poll_sha256": "70cf713f9c66ecf18f2b10436831bd87dd9086e9ea1fa2d7df6339d83024d182",
+          "layout": [
+            32,
+            8
+          ]
+        },
+        {
+          "vtable": 105130560,
+          "poll": 43487040,
+          "symbol": "_ZN18stream_f_async_rpc20AbciStateInfoHandler6qa_dir28_$u7b$$u7b$closure$u7d$$u7d$17hc32234d2e0734ffbE",
+          "xrefs": [
+            {
+              "start": 43523200,
+              "end": 43523611,
+              "lea": 43523327,
+              "sha256": "1c2d41ef2a735520e112ab409a34be7f4be37b637467a470cd4fc7a84948667e"
+            }
+          ],
+          "poll_sha256": "1e6ef5fc8d0f9d7d2b7ced5b5640fd26ee8fe7691f56afe096c05e5a87a70ad1",
+          "layout": [
+            48,
+            8
+          ]
+        },
+        {
+          "vtable": 105130592,
+          "poll": 43491968,
+          "symbol": "_ZN17stream_f_w2_small20AbciStateInfoHandler7qa2_dir28_$u7b$$u7b$closure$u7d$$u7d$17he1572404114b50c9E",
+          "xrefs": [
+            {
+              "start": 43521168,
+              "end": 43521604,
+              "lea": 43521275,
+              "sha256": "b902f181fd2e11baddecf45ba8b561c5330428c81de054636916f591fa87eacd"
+            }
+          ],
+          "poll_sha256": "515c620978886680758d5386b14007d23ad6217a2fbde0472ff9c15d71578622",
+          "layout": [
+            40,
+            8
+          ]
+        },
+        {
+          "vtable": 105130624,
+          "poll": 43484336,
+          "symbol": "_ZN18stream_f_async_rpc20AbciStateInfoHandler6qa_dir28_$u7b$$u7b$closure$u7d$$u7d$17hff831b9f1f10e566E",
+          "xrefs": [
+            {
+              "start": 43522080,
+              "end": 43522538,
+              "lea": 43522210,
+              "sha256": "87942c0ea4817b2afcdd7e2350a7340dec36a9e74b081eb3a72b98ed8c90a803"
+            }
+          ],
+          "poll_sha256": "9804c00a873e040c17be3d1f444ab0f33e9fc257bb2b2f1aae828848099aadae",
+          "layout": [
+            48,
+            8
+          ]
+        },
+        {
+          "vtable": 105130656,
+          "poll": 43492528,
+          "symbol": "_ZN17stream_f_w2_small20AbciStateInfoHandler6qa_dir28_$u7b$$u7b$closure$u7d$$u7d$17h6622dac19e4bff12E",
+          "xrefs": [
+            {
+              "start": 43511184,
+              "end": 43511779,
+              "lea": 43511317,
+              "sha256": "b050586b9b9902c26afdb7795f9fd216d23ee8dae28d542e83a45a31df5d7891"
+            }
+          ],
+          "poll_sha256": "a640884cd8804899e87a51d90380158113511eabf8d3dc6141d21ca7f14b4f1b",
+          "layout": [
+            48,
+            8
+          ]
+        },
+        {
+          "vtable": 105130688,
+          "poll": 43490320,
+          "symbol": "_ZN18stream_f_async_rpc20AbciStateInfoHandler6q0_hlp28_$u7b$$u7b$closure$u7d$$u7d$17h0db05d674b941ea3E",
+          "xrefs": [
+            {
+              "start": 43513184,
+              "end": 43513613,
+              "lea": 43513284,
+              "sha256": "1d8745567af23f1e9f0375824bbf1c22f4038c7e87df885579fb17986843703c"
+            }
+          ],
+          "poll_sha256": "70cf713f9c66ecf18f2b10436831bd87dd9086e9ea1fa2d7df6339d83024d182",
+          "layout": [
+            32,
+            8
+          ]
+        },
+        {
+          "vtable": 105130720,
+          "poll": 43491408,
+          "symbol": "_ZN17stream_f_w2_small20AbciStateInfoHandler7qa2_dir28_$u7b$$u7b$closure$u7d$$u7d$17hcd9867de63b41c2bE",
+          "xrefs": [
+            {
+              "start": 43502688,
+              "end": 43503255,
+              "lea": 43502798,
+              "sha256": "2f134dbf432e390f40d3beeb202a394c4e08cacf0417356cf890576915b062ab"
+            }
+          ],
+          "poll_sha256": "ff751ad552d3234ec8564ff7836eda73de05c9cf3c1f37d96eeec4babfc0f6ab",
+          "layout": [
+            40,
+            8
+          ]
+        },
+        {
+          "vtable": 105130816,
+          "poll": 43488304,
+          "symbol": "_ZN17stream_f_w2_small20AbciStateInfoHandler6qa_dir28_$u7b$$u7b$closure$u7d$$u7d$17haa439c48c7744d15E",
+          "xrefs": [
+            {
+              "start": 43518560,
+              "end": 43519068,
+              "lea": 43518693,
+              "sha256": "3f5e46328653156884ee8aa43194373b9f80caf931d2b6ed1fcfb18221ac2fbd"
+            }
+          ],
+          "poll_sha256": "df53cb44a68d70102a91ef4fe4d6334ad6c12562bf5ca37ca7b87bd13825cc0d",
+          "layout": [
+            48,
+            8
+          ]
+        },
+        {
+          "vtable": 105130848,
+          "poll": 43491648,
+          "symbol": "_ZN18stream_f_async_rpc20AbciStateInfoHandler6qa_dir28_$u7b$$u7b$closure$u7d$$u7d$17h0ae5b80908f9ee99E",
+          "xrefs": [
+            {
+              "start": 43526928,
+              "end": 43527356,
+              "lea": 43527076,
+              "sha256": "00a960a773220fea7cce886f765f9d2c6c7569a3385dba183c9823c2eb070b4f"
+            }
+          ],
+          "poll_sha256": "d7f578ff6c877790857c0601d84ea008003145f5723f9d4b407d86b0ac72014b",
+          "layout": [
+            72,
+            8
+          ]
+        },
+        {
+          "vtable": 105130912,
+          "poll": 43483360,
+          "symbol": "_ZN17stream_f_w2_small20AbciStateInfoHandler6q0_dir28_$u7b$$u7b$closure$u7d$$u7d$17he61803aae3e6ee40E",
+          "xrefs": [
+            {
+              "start": 43483280,
+              "end": 43483354,
+              "lea": 43483325,
+              "sha256": "8eb9f03d9d0d1a4d4d18f17f2f9dcddfdfdc47d538b31b329b350698c92c87bf"
+            },
+            {
+              "start": 44476000,
+              "end": 44476376,
+              "lea": 44476093,
+              "sha256": "d3c9f119dde1251d4619cf91b1e199c36b90a524c93f5d6e280b498379d8eb12"
+            }
+          ],
+          "poll_sha256": "cd53b142486eb412dfc5f4d4e6a5af862ce8a8e604ba6575010943ad89293641",
+          "layout": [
+            32,
+            8
+          ]
+        },
+        {
+          "vtable": 105130944,
+          "poll": 43483824,
+          "symbol": "_ZN18stream_f_async_rpc20AbciStateInfoHandler6q0_hlp28_$u7b$$u7b$closure$u7d$$u7d$17h0db05d674b941ea3E",
+          "xrefs": [
+            {
+              "start": 43512752,
+              "end": 43513181,
+              "lea": 43512852,
+              "sha256": "154e650b7e01271fe9a144040518b196d3c0f42147126ccce19f97df8b09792a"
+            }
+          ],
+          "poll_sha256": "70cf713f9c66ecf18f2b10436831bd87dd9086e9ea1fa2d7df6339d83024d182",
+          "layout": [
+            32,
+            8
+          ]
+        },
+        {
+          "vtable": 105130976,
+          "poll": 43492144,
+          "symbol": "_ZN18stream_f_async_rpc20AbciStateInfoHandler6qa_hlp28_$u7b$$u7b$closure$u7d$$u7d$17hab95d6426488abc2E",
+          "xrefs": [
+            {
+              "start": 43521616,
+              "end": 43522077,
+              "lea": 43521746,
+              "sha256": "d71de484e3c7b07f68ddb4d521a6cf18182da8b6f0cff06eb7b5a9fb96c5f8de"
+            }
+          ],
+          "poll_sha256": "97ac8f3e3c6b1c3e0634c79dbbe995e5b602944a9d8c179955c8fca07c1aa38d",
+          "layout": [
+            48,
+            8
+          ]
+        },
+        {
+          "vtable": 105131008,
+          "poll": 43490672,
+          "symbol": "_ZN18stream_f_async_rpc20AbciStateInfoHandler6qa_dir28_$u7b$$u7b$closure$u7d$$u7d$17hfd18ddaf6d74de20E",
+          "xrefs": [
+            {
+              "start": 43505760,
+              "end": 43506357,
+              "lea": 43505893,
+              "sha256": "749ac15750b2a8002ee71bb39621cfd9bda7e23ff9f5ccedd70b0ce33d08203c"
+            }
+          ],
+          "poll_sha256": "852930c796c5737622f095b3ea58fd70cda6c803229bfc2738e9e3a40cfe89e6",
+          "layout": [
+            48,
+            8
+          ]
+        },
+        {
+          "vtable": 105131040,
+          "poll": 43489152,
+          "symbol": "_ZN18stream_f_async_rpc20AbciStateInfoHandler6q0_dir28_$u7b$$u7b$closure$u7d$$u7d$17h11aec3510a3fc5dbE",
+          "xrefs": [
+            {
+              "start": 43510816,
+              "end": 43511184,
+              "lea": 43510908,
+              "sha256": "adcf1a53da6ac85b3c5108bef2109fb9016dc28c9dc9f98ae588cae060d5508f"
+            }
+          ],
+          "poll_sha256": "0eb1c9cc834b5c63c1033584a42a4f75f2868ca62ae4bb3b5df93d2116d4df92",
+          "layout": [
+            32,
+            8
+          ]
+        },
+        {
+          "vtable": 105131072,
+          "poll": 43493600,
+          "symbol": "_ZN18stream_f_async_rpc20AbciStateInfoHandler6q0_hlp28_$u7b$$u7b$closure$u7d$$u7d$17h0db05d674b941ea3E",
+          "xrefs": [
+            {
+              "start": 43513616,
+              "end": 43514045,
+              "lea": 43513716,
+              "sha256": "d82a3466a11c691aabac53ca047e50017ca82bfa60b3eda4a7c9ea4d3f41fecf"
+            }
+          ],
+          "poll_sha256": "70cf713f9c66ecf18f2b10436831bd87dd9086e9ea1fa2d7df6339d83024d182",
+          "layout": [
+            32,
+            8
+          ]
+        },
+        {
+          "vtable": 105131104,
+          "poll": 43486016,
+          "symbol": "_ZN17stream_f_w2_small20AbciStateInfoHandler7qa2_dir28_$u7b$$u7b$closure$u7d$$u7d$17h9004ee72ca7fab5bE",
+          "xrefs": [
+            {
+              "start": 43520000,
+              "end": 43520540,
+              "lea": 43520110,
+              "sha256": "fdeb60f834809369a8bcfb90419ea2c52222956376d0c053abe96a97e9edcf13"
+            }
+          ],
+          "poll_sha256": "1cb5cb2d1b42326f16e8577c31a3ad72a7c5da0eaa95c74a3c49ddea6e8dced4",
+          "layout": [
+            40,
+            8
+          ]
+        },
+        {
+          "vtable": 105131168,
+          "poll": 43492784,
+          "symbol": "_ZN18stream_f_async_rpc20AbciStateInfoHandler6qa_hlp28_$u7b$$u7b$closure$u7d$$u7d$17hab95d6426488abc2E",
+          "xrefs": [
+            {
+              "start": 43503728,
+              "end": 43504189,
+              "lea": 43503858,
+              "sha256": "589940e0f6741311ebde98344fa74bf1467bd91beae64886c224cc70e2f4cac2"
+            }
+          ],
+          "poll_sha256": "97ac8f3e3c6b1c3e0634c79dbbe995e5b602944a9d8c179955c8fca07c1aa38d",
+          "layout": [
+            48,
+            8
+          ]
+        },
+        {
+          "vtable": 105131200,
+          "poll": 43486256,
+          "symbol": "_ZN18stream_f_async_rpc20AbciStateInfoHandler6qa_dir28_$u7b$$u7b$closure$u7d$$u7d$17h1d65420dff2f082aE",
+          "xrefs": [
+            {
+              "start": 43506368,
+              "end": 43506776,
+              "lea": 43506499,
+              "sha256": "db850f6e1f82ee78a1b9ea373dc384daaa40b26653ced21909b770b1495a4504"
+            }
+          ],
+          "poll_sha256": "ddfee5c70cc254f65489de39ead2c28b29317d055c2b9617141ba8079f5219da",
+          "layout": [
+            48,
+            8
+          ]
+        },
+        {
+          "vtable": 105131264,
+          "poll": 43485856,
+          "symbol": "_ZN18stream_f_async_rpc20AbciStateInfoHandler6q0_dir28_$u7b$$u7b$closure$u7d$$u7d$17h24b9859c4e706f30E",
+          "xrefs": [
+            {
+              "start": 43517664,
+              "end": 43518092,
+              "lea": 43517764,
+              "sha256": "2cfc1006df03f7fcf0b6eaedf6891340f3ad78b328c07357c7e8e12836ff08b7"
+            }
+          ],
+          "poll_sha256": "0d696b9f7c2577cc52e6833797157d54d0799f3f834be824a8ed3a19c5cfe39f",
+          "layout": [
+            32,
+            8
+          ]
+        },
+        {
+          "vtable": 105131296,
+          "poll": 43484544,
+          "symbol": "_ZN17stream_f_w2_small20AbciStateInfoHandler6qa_dir28_$u7b$$u7b$closure$u7d$$u7d$17hc6c171edaf59d40dE",
+          "xrefs": [
+            {
+              "start": 43503264,
+              "end": 43503714,
+              "lea": 43503394,
+              "sha256": "b16dd9804b1144d3fc8f50bddae26370a5b478578a5f7e4f8eac6a5552c4347d"
+            }
+          ],
+          "poll_sha256": "a49d45944bfd8aa840486a98c9adf09157ff67a148cd5c344f6f2b7230788247",
+          "layout": [
+            48,
+            8
+          ]
+        },
+        {
+          "vtable": 105131328,
+          "poll": 43490480,
+          "symbol": "_ZN18stream_f_async_rpc20AbciStateInfoHandler6qa_hlp28_$u7b$$u7b$closure$u7d$$u7d$17hab95d6426488abc2E",
+          "xrefs": [
+            {
+              "start": 43510352,
+              "end": 43510813,
+              "lea": 43510482,
+              "sha256": "88591fc9b1b0387702e59a99c7bbc0ebaf64a9d599b692b44ec9e5daafb32f02"
+            }
+          ],
+          "poll_sha256": "97ac8f3e3c6b1c3e0634c79dbbe995e5b602944a9d8c179955c8fca07c1aa38d",
+          "layout": [
+            48,
+            8
+          ]
+        },
+        {
+          "vtable": 105131392,
+          "poll": 43493168,
+          "symbol": "_ZN18stream_f_async_rpc20AbciStateInfoHandler6q0_dir28_$u7b$$u7b$closure$u7d$$u7d$17h24b9859c4e706f30E",
+          "xrefs": [
+            {
+              "start": 43516800,
+              "end": 43517228,
+              "lea": 43516900,
+              "sha256": "db46bf37bc9d69c491cb5121f05158027a51f8c7ff83eba685043799d73d7fc7"
+            }
+          ],
+          "poll_sha256": "0d696b9f7c2577cc52e6833797157d54d0799f3f834be824a8ed3a19c5cfe39f",
+          "layout": [
+            32,
+            8
+          ]
+        },
+        {
+          "vtable": 105131424,
+          "poll": 43494144,
+          "symbol": "_ZN18stream_f_async_rpc20AbciStateInfoHandler6qa_hlp28_$u7b$$u7b$closure$u7d$$u7d$17hab95d6426488abc2E",
+          "xrefs": [
+            {
+              "start": 43511792,
+              "end": 43512253,
+              "lea": 43511922,
+              "sha256": "f40852605a7866e1bc18c10aed29b2006935f9eb262e70961e3f35379b3e74c1"
+            }
+          ],
+          "poll_sha256": "97ac8f3e3c6b1c3e0634c79dbbe995e5b602944a9d8c179955c8fca07c1aa38d",
+          "layout": [
+            48,
+            8
+          ]
+        }
+      ]
+    }
+  ],
+  "excluded_vtables": [
+    [
+      105129856,
+      43914112,
+      43487184
+    ],
+    [
+      105130016,
+      43916576,
+      43493328
+    ],
+    [
+      105130208,
+      43973616,
+      43489280
+    ],
+    [
+      105130240,
+      43973616,
+      43484880
+    ],
+    [
+      105130464,
+      43973616,
+      43483552
+    ],
+    [
+      105130752,
+      43973616,
+      43487600
+    ],
+    [
+      105130784,
+      43914112,
+      43494336
+    ],
+    [
+      105130880,
+      43914112,
+      43488896
+    ],
+    [
+      105131136,
+      43914112,
+      43485600
+    ],
+    [
+      105131232,
+      43914112,
+      43486416
+    ],
+    [
+      105131360,
+      43973616,
+      43485152
+    ]
+  ],
+  "owned_control": {
+    "drop": "_ZN4core3ptr86drop_in_place$LT$control..AbciStateInfoHandler..owned..$u7b$$u7b$closure$u7d$$u7d$$GT$17he9d2da94e277c918E",
+    "body": "807f18007401c3488b374885f674f7488b7f08ba01000000ff2500000000",
+    "fields": [
+      [
+        26,
+        9,
+        -4
+      ]
+    ],
+    "poll_sha256": "80af57ffe4d5dd074e89ce28e3dfb96506ac400f691eb9fd863185cc4e6816bb",
+    "layout": [
+      32,
+      8
+    ]
+  }
+}

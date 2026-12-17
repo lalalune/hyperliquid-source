@@ -11838,6 +11838,161 @@
           "relocations"
         ]
       }
-    },{"id":"node115-p01-glue-2301fb0","label":"drop_in_place::<Vec<T>>, T with six Strings (0x2301fb0)","component":"info-api","target":"node115","start":36708272,"end":36708374,"target_body_sha256":"39d9e96e8151d7690f81a615c88adbd14d301c3abc566b5ff8b491b263b03fa1","source":{"path":"research/work-items/RE-012-node115-node-runtime-drop-glue-p01/placed.bin","encoding":"binary","offset":1386,"length":102,"body_sha256":"39d9e96e8151d7690f81a615c88adbd14d301c3abc566b5ff8b491b263b03fa1"},"source_kind":"clean-room-rust-1.95.0","boundary_basis":"eh_frame_fde","evidence":"research/work-items/RE-012-node115-node-runtime-drop-glue-p01/records.json","relocations":{"path":"research/work-items/RE-012-node115-node-runtime-drop-glue-p01/records.json","pointer":["records",16,"relocations"]}},{"id":"node115-p01-glue-2c8ce70","label":"drop_in_place::<Vec<T>>, T with six Strings (0x2c8ce70)","component":"info-api","target":"node115","start":46714480,"end":46714582,"target_body_sha256":"e9603c422c8ebd90a3ccbdffb20fa765a8e446c08618e0d527031d0a30478663","source":{"path":"research/work-items/RE-012-node115-node-runtime-drop-glue-p01/placed.bin","encoding":"binary","offset":1488,"length":102,"body_sha256":"e9603c422c8ebd90a3ccbdffb20fa765a8e446c08618e0d527031d0a30478663"},"source_kind":"clean-room-rust-1.95.0","boundary_basis":"eh_frame_fde","evidence":"research/work-items/RE-012-node115-node-runtime-drop-glue-p01/records.json","relocations":{"path":"research/work-items/RE-012-node115-node-runtime-drop-glue-p01/records.json","pointer":["records",17,"relocations"]}},{"id":"node115-re008-json-writers-273f3b0","label":"info request enum, tag type, {referrerStates, l4Snapshots {includeUsers, includeTriggerOrders, coin, includeL4Details}}: derived Serialize for serde_json::value::Serializer (0x273f3b0)","component":"info-api","target":"node115","start":41153456,"end":41154138,"target_body_sha256":"0953eef3b00ea21c90a03fbccab27378e478cc5fb914893c98ade6d6f8db1835","source":{"path":"research/work-items/RE-008-node115-serde-json-newtype-variant/bodies.bin","encoding":"binary","offset":8482,"length":682,"body_sha256":"3ac1c90c33a6816e9d5a066eca10a558b720c058781d6d47ff16a72215fa5ce7"},"source_kind":"first-party clean-room rebuild","boundary_basis":"Complete #115 .eh_frame FDE and whole function from a rustc 1.95.0 cargo ThinLTO harness (8 codegen units); 22 relocation fields checked on both sides","evidence":"research/work-items/RE-008-node115-serde-json-newtype-variant/records.json","relocations":{"path":"research/work-items/RE-008-node115-serde-json-newtype-variant/records.json","pointer":["records",14,"relocations"]}}
+    },
+    {
+      "id": "node115-p01-glue-2301fb0",
+      "label": "drop_in_place::<Vec<T>>, T with six Strings (0x2301fb0)",
+      "component": "info-api",
+      "target": "node115",
+      "start": 36708272,
+      "end": 36708374,
+      "target_body_sha256": "39d9e96e8151d7690f81a615c88adbd14d301c3abc566b5ff8b491b263b03fa1",
+      "source": {
+        "path": "research/work-items/RE-012-node115-node-runtime-drop-glue-p01/placed.bin",
+        "encoding": "binary",
+        "offset": 1386,
+        "length": 102,
+        "body_sha256": "39d9e96e8151d7690f81a615c88adbd14d301c3abc566b5ff8b491b263b03fa1"
+      },
+      "source_kind": "clean-room-rust-1.95.0",
+      "boundary_basis": "eh_frame_fde",
+      "evidence": "research/work-items/RE-012-node115-node-runtime-drop-glue-p01/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-node115-node-runtime-drop-glue-p01/records.json",
+        "pointer": [
+          "records",
+          16,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-p01-glue-2c8ce70",
+      "label": "drop_in_place::<Vec<T>>, T with six Strings (0x2c8ce70)",
+      "component": "info-api",
+      "target": "node115",
+      "start": 46714480,
+      "end": 46714582,
+      "target_body_sha256": "e9603c422c8ebd90a3ccbdffb20fa765a8e446c08618e0d527031d0a30478663",
+      "source": {
+        "path": "research/work-items/RE-012-node115-node-runtime-drop-glue-p01/placed.bin",
+        "encoding": "binary",
+        "offset": 1488,
+        "length": 102,
+        "body_sha256": "e9603c422c8ebd90a3ccbdffb20fa765a8e446c08618e0d527031d0a30478663"
+      },
+      "source_kind": "clean-room-rust-1.95.0",
+      "boundary_basis": "eh_frame_fde",
+      "evidence": "research/work-items/RE-012-node115-node-runtime-drop-glue-p01/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-node115-node-runtime-drop-glue-p01/records.json",
+        "pointer": [
+          "records",
+          17,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-re008-json-writers-273f3b0",
+      "label": "info request enum, tag type, {referrerStates, l4Snapshots {includeUsers, includeTriggerOrders, coin, includeL4Details}}: derived Serialize for serde_json::value::Serializer (0x273f3b0)",
+      "component": "info-api",
+      "target": "node115",
+      "start": 41153456,
+      "end": 41154138,
+      "target_body_sha256": "0953eef3b00ea21c90a03fbccab27378e478cc5fb914893c98ade6d6f8db1835",
+      "source": {
+        "path": "research/work-items/RE-008-node115-serde-json-newtype-variant/bodies.bin",
+        "encoding": "binary",
+        "offset": 8482,
+        "length": 682,
+        "body_sha256": "3ac1c90c33a6816e9d5a066eca10a558b720c058781d6d47ff16a72215fa5ce7"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE and whole function from a rustc 1.95.0 cargo ThinLTO harness (8 codegen units); 22 relocation fields checked on both sides",
+      "evidence": "research/work-items/RE-008-node115-serde-json-newtype-variant/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-008-node115-serde-json-newtype-variant/records.json",
+        "pointer": [
+          "records",
+          14,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3921-info-inner-drop-29ec2e0",
+      "label": "Shared inner query destructor (42 vtables, 43 references)",
+      "component": "info-api",
+      "target": "node115",
+      "start": 43959008,
+      "end": 43959009,
+      "target_body_sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "source": {
+        "path": "research/work-items/RE-015-i3921-info-api-inner-drop-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1,
+        "body_sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .text FDE and complete rustc 1.95.0 function section",
+      "evidence": "research/work-items/RE-015-i3921-info-api-inner-drop-115/records.json",
+      "relocations": null
+    },
+    {
+      "id": "node115-info-api-i3921-2b92590",
+      "label": "Convert completed Info API reply to an HTTP response (raw, empty or JSON)",
+      "component": "info-api",
+      "target": "node115",
+      "start": 45688208,
+      "end": 45688609,
+      "target_body_sha256": "3ad1ebc5fdbd97f0111337bdbbfa4831bc3c2f2bf7cb7dfc865c5fa5fcef3160",
+      "source": {
+        "path": "research/work-items/RE-015-i3921-info-api-reply-conversion-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 401,
+        "body_sha256": "be8c3913cbcb97d3bae9107faf18795d7a146f8ef3433b0ac71d2fe972602e9d"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .text FDE and complete rustc 1.95.0 function section",
+      "evidence": "research/work-items/RE-015-i3921-info-api-reply-conversion-115/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-015-i3921-info-api-reply-conversion-115/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-api-i3921-29ef790",
+      "label": "Spot metadata query result cleanup (market and token rows)",
+      "component": "info-api",
+      "target": "node115",
+      "start": 43972496,
+      "end": 43972743,
+      "target_body_sha256": "fd4835541c145aafa81bbd9e52e8fa6a166b827ff64645e8a6579b3d3ffebc0a",
+      "source": {
+        "path": "research/work-items/RE-015-i3921-info-api-query-reply-drops-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 247,
+        "body_sha256": "15c4a1a18dc10bfc5b44f723828ff8dc7bd559cf7c96664cb59a7bdeb1b70b5f"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .text FDE and complete rustc 1.95.0 function section",
+      "evidence": "research/work-items/RE-015-i3921-info-api-query-reply-drops-115/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-015-i3921-info-api-query-reply-drops-115/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    }
   ]
 }

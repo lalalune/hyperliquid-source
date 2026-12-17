@@ -1,0 +1,155 @@
+{
+  "packet": "RE-011-i3922-request-ip",
+  "component": "evm-rpc",
+  "target": "node115",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "fde": {
+    "fde": 18256772,
+    "cie": 17028612,
+    "start": 44066096,
+    "end": 44066567,
+    "lsda": 2418648
+  },
+  "callers": [
+    44171721,
+    44184507,
+    44185946,
+    44189913,
+    44197888,
+    44199338,
+    44204896,
+    44206382,
+    44207328,
+    44208989,
+    44210118,
+    44211592,
+    44223471
+  ],
+  "size": 471,
+  "source_body_sha256": "6347b0b975d1edede5d2b98cc8aad82f91cab708d7a79b89240c765bd1fdb10f",
+  "target_body_sha256": "6f21d6aac188262a96ebc177b971c07c7529adcda1340d19f6d394cf2c3b4f63",
+  "raw_equal_bytes": 443,
+  "raw_difference_offsets": [
+    29,
+    30,
+    31,
+    32,
+    76,
+    77,
+    78,
+    79,
+    390,
+    391,
+    392,
+    393,
+    422,
+    423,
+    424,
+    425,
+    453,
+    454,
+    455,
+    456,
+    461,
+    462,
+    463,
+    464,
+    467,
+    468,
+    469,
+    470
+  ],
+  "relocation_qualified": true,
+  "relocations": [
+    {
+      "offset": 29,
+      "type": 4,
+      "width": 4,
+      "addend": -4
+    },
+    {
+      "offset": 76,
+      "type": 2,
+      "width": 4,
+      "addend": -4
+    },
+    {
+      "offset": 390,
+      "type": 9,
+      "width": 4,
+      "addend": -4
+    },
+    {
+      "offset": 422,
+      "type": 4,
+      "width": 4,
+      "addend": -4
+    },
+    {
+      "offset": 453,
+      "type": 4,
+      "width": 4,
+      "addend": -4
+    },
+    {
+      "offset": 461,
+      "type": 4,
+      "width": 4,
+      "addend": -4
+    },
+    {
+      "offset": 467,
+      "type": 9,
+      "width": 4,
+      "addend": -4
+    }
+  ],
+  "relocation_map": [
+    {
+      "offset": 29,
+      "symbol": ".text._ZN2ip8snapshot17hb62b3705fe395913E",
+      "destination": "0x232ae70",
+      "resolved": "0x232ae70"
+    },
+    {
+      "offset": 76,
+      "symbol": ".LCPI1_0",
+      "destination": "0x4557f0",
+      "resolved": "0x4557f0"
+    },
+    {
+      "offset": 390,
+      "symbol": "memcpy",
+      "destination": "0x64df508",
+      "resolved": "memcpy"
+    },
+    {
+      "offset": 422,
+      "symbol": ".text._ZN4core3ptr30drop_in_place$LT$ip..Store$GT$17hcb584468db48064eE",
+      "destination": "0x29e4c10",
+      "resolved": "0x29e4c10"
+    },
+    {
+      "offset": 453,
+      "symbol": ".text._ZN4core3ptr30drop_in_place$LT$ip..Store$GT$17hcb584468db48064eE",
+      "destination": "0x29e4c10",
+      "resolved": "0x29e4c10"
+    },
+    {
+      "offset": 461,
+      "symbol": "_Unwind_Resume",
+      "destination": "0x63f0a50",
+      "resolved": "0x63f0a50"
+    },
+    {
+      "offset": 467,
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "destination": "0x64df4c0",
+      "resolved": "0x1680cab"
+    }
+  ],
+  "constants": {
+    ".LCPI1_0": "53535353535353535353535353535353"
+  },
+  "lsda": "ff9b21011c00d3010000d3010fb90300e201da010000bc030dd10301c9030e00007f000000000000"
+}

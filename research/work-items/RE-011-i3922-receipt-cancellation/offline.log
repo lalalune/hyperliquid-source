@@ -1,0 +1,38 @@
+python3 -B research/work-items/RE-011-i3922-receipt-cancellation/verify.py --rebuild
+RE-011-i3922-receipt-cancellation a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+eth_getBlockReceipts state rejected differences [10]
+eth_getBlockReceipts short rejected object field
+eth_getBlockReceipts missing rejected missing reference
+eth_getBlockReceipts wrong callee rejected wrong destination
+eth_getBlockReceipts other receipt rejected differences [18, 27, 37, 38, 49, 79]
+eth_getBlockReceipts 0x29eb2f0 102 raw 83 LSDA 28
+eth_getTransactionReceipt state rejected differences [10]
+eth_getTransactionReceipt short rejected object field
+eth_getTransactionReceipt missing rejected missing reference
+eth_getTransactionReceipt wrong callee rejected wrong destination
+eth_getTransactionReceipt other receipt rejected differences [18, 27, 37, 38, 49, 79]
+eth_getTransactionReceipt 0x29eb610 102 raw 82 LSDA 28
+{'bytes': 204, 'raw_equal_bytes': 165, 'relocation_bytes': 40, 'non_relocation_bytes': 164, 'equal_non_relocation_bytes': 164, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2}
+cargo +1.95.0 test --offline --locked --manifest-path src/evm-rpc/Cargo.toml
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
