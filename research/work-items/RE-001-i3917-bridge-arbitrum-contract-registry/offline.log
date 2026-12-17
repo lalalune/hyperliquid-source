@@ -711,3 +711,32 @@ test_registry_windows  ... ok
 Ran 6 tests in 3.178s
 
 OK
+
+== 2026-12-17 records.json drift in other clones: CGU hashes dropped from object names (keeper report on 18d530c661) ==
+Base 2974bcce7c. Before the fix, in a clone other than the one that wrote records.json:
+$ python3 verify.py
+AssertionError: records.json drift
+$ python3 verify.py --write; git diff --stat; git diff records.json | grep "^[-+] "
+ records.json | 4 ++--
+-   "object": "lto.32fcdf59bd5ff253-cgu.3.rcgu.o.rcgu.o",
++   "object": "lto.a81dc337ba659db5-cgu.3.rcgu.o.rcgu.o",
+(twice, outer_collect and from_iter). Every .o.bin and every other records.json field was
+byte-identical. The 16-hex prefix is the CGU name hash of the lto build. lto/Cargo.toml takes ext
+from ../probe/ext, outside the lto package root, so the hash follows the clone path (inferred from
+cargo hashing such path sources by absolute path); it is not target evidence. compare() stripped the
+prefix only at the start of the name, so "lto." kept it in the record.
+Fix: compare() now drops any hex prefix before "cgu." (re.sub(r"[0-9a-f]{1,16}-(?=cgu\.)", "", name)).
+The probe names (cgu.NN.rcgu.o) are unchanged; ext and lto names become ext.cgu.00.rcgu.o.rcgu.o
+and lto.cgu.3.rcgu.o.rcgu.o. No check changed. records.json regenerated with verify.py --write.
+$ python3 verify.py   (this clone)
+probe contract_addresses 0x154d390..0x154e96a: 5594 B, 90 RELA fields (360 B), 0 non-relocation differences, 14 distinct call targets
+probe outer_fold 0x155c8d0..0x155ca52: 386 B, 6 RELA fields (24 B), 0 non-relocation differences, 4 distinct call targets
+probe evm_chain_display 0x1603620..0x160371d: 253 B, 23 RELA fields (92 B), 0 non-relocation differences, 0 distinct call targets
+probe inner_fold 0x155cd10..0x155cec7: 439 B, 12 RELA fields (48 B), 0 non-relocation differences, 2 distinct call targets
+lto outer_collect 0x1533700..0x15339f8: 760 B, 20 RELA fields (80 B), 0 non-relocation differences, 7 distinct call targets
+lto from_iter 0x1533a00..0x1533d31: 817 B, 17 RELA fields (68 B), 0 non-relocation differences, 6 distinct call targets
+control outer_collect: 478 B, 15 RELA fields, 642 non-relocation differences, first at 0x153370a
+control from_iter: 466 B, 9 RELA fields, 717 non-relocation differences, first at 0x1533a0a
+control contract_addresses: 5612 B, 91 RELA fields, 118 non-relocation differences, first at 0x154e88c
+$ python3 verify.py   (a copy of the packet at another absolute path under work/, tools and the node linked in)
+(the same 9 lines), exit 0, records.json byte-identical to this clone

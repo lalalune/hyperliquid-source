@@ -37,7 +37,7 @@ fn add(dst: &mut u64, value: u64, sink: &mut impl OverflowSink) {
 impl Exchange {
     // The first word of each 48-byte fee cell is also the contribution
     // read by the next quote and the referral registration volume check.
-    fn spot_volume_credit(
+    pub(super) fn fee_volume_credit(
         &mut self,
         accounts: &mut AccountState,
         user: Address,
@@ -145,10 +145,10 @@ impl Exchange {
                 protocol: c.fees.trial,
             };
             if both {
-                self.spot_volume_credit(accounts, other, quote.0, scaled, sink);
+                self.fee_volume_credit(accounts, other, quote.0, scaled, sink);
             }
             if both || !outcome {
-                self.spot_volume_credit(accounts, user, quote.0, scaled, sink);
+                self.fee_volume_credit(accounts, user, quote.0, scaled, sink);
             }
             self.fee_ledger.distribute(user, quote.0, &record, sink);
         }

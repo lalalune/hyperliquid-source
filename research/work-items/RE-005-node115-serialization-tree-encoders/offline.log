@@ -1,0 +1,35 @@
+$ rebuild.py --rebuild
+REBUILT Tree Key Signature Buffer 0x51ffaa0 832 B: +40 -> 0x5822910 (node115-fp-w6-serialization-5822910), +532 -> 0x58221e0 (node115-fp-w6-serialization-58221e0), +633 -> 0x59681d0 (node115-fp-consensus-signing-59681d0)
+REBUILT Tree Key Time Buffer 0x5200b30 816 B: +40 -> 0x5822910 (node115-fp-w6-serialization-5822910), +561 -> 0x58221e0 (node115-fp-w6-serialization-58221e0), +609 -> 0x4eca830 (node115-fp-i3926-consensus-time-vec-4eca830)
+REBUILT Tree Key Time Sizer 0x5201840 800 B: +40 -> 0x5822b90 (node115-fp-w6-serialization-5822b90), +542 -> 0x58223a0 (node115-fp-w6-serialization-58223a0), +590 -> 0x4eca960 (node115-fp-i3926-consensus-time-size-4eca960)
+REBUILT Tree Key LimbSignature Sizer 0x5201150 927 B: +43 -> 0x5822b90 (node115-fp-w6-serialization-5822b90), +516 -> 0x58223a0 (node115-fp-w6-serialization-58223a0), +634 -> 0x58223d0 (node115-fp-w6-serialization-58223d0), +663 -> 0x58223d0 (node115-fp-w6-serialization-58223d0)
+REBUILT Tree LocalKey LimbSignature Sizer 0x51ff060 943 B: +43 -> 0x5822b90 (node115-fp-w6-serialization-5822b90), +531 -> 0x58223a0 (node115-fp-w6-serialization-58223a0), +649 -> 0x58223d0 (node115-fp-w6-serialization-58223d0), +678 -> 0x58223d0 (node115-fp-w6-serialization-58223d0)
+REBUILT Tree InlineKey LimbSignature RefSizer 0x51ff410 886 B: +43 -> 0x5822850 (node115-fp-w6-serialization-5822850), +607 -> 0x58222e0 (node115-fp-w6-serialization-58222e0), +642 -> 0x58222e0 (node115-fp-w6-serialization-58222e0)
+REBUILT OrderedTree Key Signature Buffer 0x2455520 848 B: +42 -> 0x2935e30 (node115-w2-thinlto-2935e30), +548 -> 0x2787fd0 (node115-fp-re005-codec-2787fd0), +649 -> 0x2cd80f0 (node115-fp-i3911-wire-sig-tuple-encode-2cd80f0)
+REBUILT OrderedTree InlineKey LimbSignature Sizer 0x2455870 900 B: +45 -> 0x29360e0 (node115-w2-thinlto-29360e0), +627 -> 0x2788050 (node115-fp-w6-serialization-2788050), +662 -> 0x2788050 (node115-fp-w6-serialization-2788050)
+REBUILT OrderedTree InlineKey LimbSignature Sizer 0x2455c00 900 B: +45 -> 0x29360e0 (node115-w2-thinlto-29360e0), +627 -> 0x2788050 (node115-fp-w6-serialization-2788050), +662 -> 0x2788050 (node115-fp-w6-serialization-2788050)
+REBUILD OK: 9 windows, 7852 B relocation-qualified
+$ rebuild.py --check
+OK 0x51ffaa0..0x51ffde0 812/812 non-relocation B, 815/832 raw, 5 relocations
+OK 0x5200b30..0x5200e60 788/788 non-relocation B, 790/816 raw, 7 relocations
+OK 0x5201840..0x5201b60 772/772 non-relocation B, 774/800 raw, 7 relocations
+OK 0x5201150..0x52014ef 895/895 non-relocation B, 899/927 raw, 8 relocations
+OK 0x51ff060..0x51ff40f 911/911 non-relocation B, 915/943 raw, 8 relocations
+OK 0x51ff410..0x51ff786 858/858 non-relocation B, 862/886 raw, 7 relocations
+OK 0x2455520..0x2455870 828/828 non-relocation B, 831/848 raw, 5 relocations
+OK 0x2455870..0x2455bf4 872/872 non-relocation B, 875/900 raw, 7 relocations
+OK 0x2455c00..0x2455f84 872/872 non-relocation B, 875/900 raw, 7 relocations
+CHECK OK: 9 windows, 7852 B relocation-qualified
+$ rebuild.py --negatives
+NEGATIVE Tree PlainKey Signature Buffer (3 units) vs 0x51ffaa0: 801 B (target 832 B), 245 bytes differ in the common prefix
+NEGATIVE Tree Key ViewSignature Sizer (3 units) vs 0x5201150: 972 B (target 927 B), 789 bytes differ in the common prefix
+NEGATIVE Tree Key LimbSignature Sizer (3 units) vs 0x51ff060: 927 B (target 943 B), 377 bytes differ in the common prefix
+NEGATIVE Tree LocalKey LimbSignature Sizer (3 units) vs 0x5201150: 943 B (target 927 B), 385 bytes differ in the common prefix
+NEGATIVE Tree Key Signature Buffer (16 units) vs 0x51ffaa0: 814 B (target 832 B), 565 bytes differ in the common prefix
+NEGATIVE Tree Key Time Buffer (16 units) vs 0x5200b30: 814 B (target 816 B), 559 bytes differ in the common prefix
+NEGATIVE Tree Key Time Sizer (16 units) vs 0x5201840: 798 B (target 800 B), 548 bytes differ in the common prefix
+NEGATIVE Tree Key LimbSignature Sizer (16 units) vs 0x5201150: 925 B (target 927 B), 673 bytes differ in the common prefix
+NEGATIVE Tree InlineKey LimbSignature RefSizer (16 units) vs 0x51ff410: 884 B (target 886 B), 643 bytes differ in the common prefix
+NEGATIVE OrderedTree Key Signature Buffer (16 units) vs 0x2455520: 830 B (target 848 B), 565 bytes differ in the common prefix
+NEGATIVE OrderedTree InlineKey LimbSignature Sizer (16 units) vs 0x2455870: 884 B (target 900 B), 542 bytes differ in the common prefix
+NEGATIVE corrupted body rejected: FAIL: 0x51ffaa0 relocation-qualified

@@ -1,0 +1,268 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Python 3.12.3
+capstone 5.0.7
+Hip3DeployAction serializer (variant table 0x5fbdf4)     0x28c25c0..0x28c34c3  3843 B sha256 f4837a356e50ddf09629ea0c752965af50fe030ab2f1dc59833cf4a9d459a5ca
+Hip3DeployAction -> deploy dispatcher adapter            0x29467e0..0x2947ff0  6160 B sha256 387ad094bfeb01913eb0641c0fb5adc019abf5794d1480114c163b9e8020d077
+identity record lookup (from 0x2946814)                  0x2a8a770..0x2a8a8df   367 B sha256 c12695472dcd13f494ac4b26abcc09f4a94d8602c6de5e9867b23e49c4b390dc
+router whose arm 68 calls the adapter (0x2bdca84)        0x2bdbaa0..0x2bdcb65  4293 B sha256 ea08d00ce4d8d6465adf2ea24caf9773a859a01cea7bb790feb3b5102b371ced
+caller of the adapter (0x2c1c9e1)                        0x2c1c680..0x2c1cbc9  1353 B sha256 f913229d93630e8d2eae5677b84956dbb8b6ee8ac1a44b7630e41645181d4081
+deploy dispatcher (central and direct stack)             0x2c47660..0x2c4d2e9 23689 B sha256 60f6a969d83d1731dcdf772db78d46517cfaffe2b5e8c380fee66e3910291910
+generic account-map lookup (map, key)                    0x4ef4480..0x4ef4555   213 B sha256 d96f2a825fb31bd258927cab3b6540bc7e33c9cde7a7e506dbc95aec4365fc17
+Action clone, calls 0x5201f30 at 0x51f6beb               0x51f5970..0x51f6cbe  4942 B sha256 b771ad7070cb03fb14c02a9a63c65c0e31dd93a5fd103e360d50b34da2a55432
+Hip3DeployAction clone                                   0x5201f30..0x52037d0  6304 B sha256 4cc6771a0d16fb167a6c2e07a61d881a40475ff4a695813a2d1285c56fd665f5
+recording deploy wrapper: gate, clone, 0x55aca20         0x52562e0..0x52563d8   248 B sha256 fd41676e358279456c1476bdc237f5b52b8fea76a7a48bacaa57049976928a38
+timed deploy wrapper: gate, clone, 0x55b2720             0x52563e0..0x52564d8   248 B sha256 21d26195ac9f9c7579c5ab8ea9a882b30f995fbf68fdc3fa12ebf1d6c948b0e1
+calls 0x52562e0 at 0x550ba73 after a 0x1a2 test          0x550b430..0x550bc99  2153 B sha256 d62049b33d079be522bd0fadde95275b67ae047ec4c49dd258595e66f3f0b8eb
+calls 0x52563e0 at 0x551e333 after a 0x1a2 test          0x551dcf0..0x551e559  2153 B sha256 9f064c887f13d7d3fe32570c47de80f6ac650d0ba3ede00d0f7abb62788b3133
+deploy dispatcher copy of the recording stack            0x55aca20..0x55b271b 23803 B sha256 0eb530d8d2d0e20be4fdf87f8c735607d27a2226544042b307b2903d9429e1c7
+deploy dispatcher copy of the timed stack                0x55b2720..0x55b841b 23803 B sha256 ca24931f2f5facf183f72e9e7757e8c492f17b2fffbe5cfbd427f5da8234223b
+timed router, arm 68 calls 0x52563e0 (0x55fa998)         0x55f99b0..0x55faa79  4297 B sha256 bd6aabef676273f6fd227a1bc1f0dcd8954be9b0014d5df123ed4eeaa89e4a66
+recording router, arm 68 calls 0x52562e0 (0x55fba68)     0x55faa80..0x55fbb49  4297 B sha256 575684a433c011570dda73947c31d7088d586948f8386c0e6fe1f3eb4bc8124c
+anchors:
+  0x29467f1  mov r15, rcx                               state kept in r15
+  0x29467f4  mov r14, rdx                               identity pointer kept in r14
+  0x29467f7  mov r12, rsi                               Hip3DeployAction value kept in r12
+  0x29467fa  mov r13, rdi                               out pointer kept in r13
+  0x2946807  movaps xmmword ptr [rsp + 0x20], xmm0      identity bytes 0..15 copied to [rsp+0x20]
+  0x2946814  call 0x2a8a770                             identity record lookup
+  0x2946819  movzx eax, byte ptr [rax + 0x3c]           record byte +0x3c
+  0x2946821  cmp byte ptr [r15 + 0x7b8], 0              byte 4: state +0x7b8 must be set
+  0x294683c  cmp al, 3                                  otherwise: byte below 3 passes
+  0x2946841  or al, byte ptr [r15 + 0x7b9]              or state +0x7b9 set
+  0x294682b  mov word ptr [r13 + 0x10], 0x185           refusal: status 0x185 at out +0x10
+  0x2946832  mov byte ptr [r13], 0xf                    refusal: out +0 = 0xf
+  0x294684a  movzx eax, byte ptr [r12]                  value byte 0 selects the arm
+  0x294684f  lea rcx, [rip - 0x234830e] -> 0x5fe548     arm table
+  0x294685d  jmp rax                                    arm dispatch
+  0x2946ad2  mov rbx, qword ptr [r12 + 0x18]            arm 11: name length, value +0x18
+  0x2946ae6  mov rax, qword ptr [r12 + 0x10]            name pointer, value +0x10 (length not 0)
+  0x2946af2  call qword ptr [rip + 0x3b98988] -> 0x64df480 malloc(name length)
+  0x2946b10  call qword ptr [rip + 0x3b989f2] -> 0x64df508 memcpy(new, name pointer, length)
+  0x2946b1b  mov qword ptr [rsp], r13                   out pointer saved at [rsp]
+  0x2946b1f  mov r13, qword ptr [r12 + 0x30]            item count, value +0x30
+  0x2946b3a  mov rbx, qword ptr [r12 + 0x28]            item pointer, value +0x28 (count not 0)
+  0x2946b3f  lea rax, [r13*4]                           4n
+  0x2946b47  add rax, r13                               5n
+  0x2946b4a  lea r12, [rax*4]                           20n
+  0x2946b52  add r12, r13                               21n
+  0x2946b55  add r12, r13                               22n
+  0x2946b5b  call qword ptr [rip + 0x3b9891f] -> 0x64df480 malloc(22 * count)
+  0x2946b85  movzx edx, word ptr [rbx]                  item bytes 0..1
+  0x2946b94  movups xmm0, xmmword ptr [rbx + 2]         item bytes 2..17
+  0x2946b8d  mov edx, dword ptr [rbx + 0x12]            item bytes 18..21
+  0x2946b98  add rbx, 0x16                              source stride 22
+  0x2946ba1  add rax, 0x16                              destination stride 22
+  0x2946bb7  mov qword ptr [rsp + 0x40], r13            image +0x20 = item count
+  0x2946bbc  mov qword ptr [rsp + 0x48], rbp            image +0x28 = item buffer
+  0x2946bc1  mov qword ptr [rsp + 0x50], r13            image +0x30 = item count
+  0x2946bc6  mov qword ptr [rsp + 0x28], rbx            image +8 = name length
+  0x2946bcb  mov qword ptr [rsp + 0x30], rax            image +0x10 = name buffer
+  0x2946bd0  mov qword ptr [rsp + 0x38], rbx            image +0x18 = name length
+  0x2946bd5  mov byte ptr [rsp + 0x20], 0xb             image +0 = 11
+  0x2946bda  mov r13, qword ptr [rsp]                   out pointer restored
+  0x2946bde  jmp 0x294766f                              join, past its mov r13, rbx
+  0x294766c  mov r13, rbx                               join entry of other arms (skipped by arm 11)
+  0x294766f  lea rcx, [rsp + 0x20]                      rcx = image
+  0x2947674  mov rdi, r13                               rdi = out
+  0x2947677  mov rsi, r15                               rsi = state
+  0x294767a  mov rdx, r14                               rdx = identity pointer
+  0x294767d  call 0x2c47660                             deploy dispatcher
+  0x2947682  mov rax, r13                               returns out
+  0x2947008  je 0x294759c                               arm 17 -> nested block
+  0x294703a  jmp 0x29475a1                              arm 17 -> nested block
+  0x29475f5  lea rcx, [rip - 0x234906c] -> 0x5fe590     nested table of arm 17
+  0x2947603  jmp rax                                    nested dispatch of arm 17
+  0x2bdca61  add r12, 8                                 router 0x2bdbaa0: value = Action+8
+  0x2bdca72  movaps xmmword ptr [rsp], xmm0             router: identity bytes 0..15 at rsp
+  0x2bdca76  lea rdi, [rsp + 0x70]                      router: out
+  0x2bdca7b  mov rdx, rsp                               router: identity copy
+  0x2bdca7e  mov rsi, r12                               router: Hip3DeployAction value
+  0x2bdca81  mov rcx, r15                               router: state
+  0x2bdca84  call 0x29467e0                             router -> adapter
+  0x2c4693c  cmp al, 2                                  registration gate in 0x2c46270: byte below 2 passes
+  0x46f1c4b  lea rsi, [rip - 0x3f139c3] -> 0x7de28f     Display arm of status 0x185: text
+  0x46f1c52  mov edx, 0x2e                              its length 46
+  0x2c1c9d3  lea rdx, [rsp + 0x40]                      caller: identity copy
+  0x2c1c9d8  mov rdi, rbx                               caller: out
+  0x2c1c9db  mov rsi, rbp                               caller: Hip3DeployAction value
+  0x2c1c9de  mov rcx, r14                               caller: state
+  0x2c1c9e1  call 0x29467e0                             caller -> adapter
+  0x28c25ce  movzx eax, byte ptr [rdi]                  serializer: variant byte 0
+  0x28c25d1  lea rcx, [rip - 0x22c67e4] -> 0x5fbdf4     serializer: variant table
+  0x28c2852  lea rdx, [rip - 0x246d3e9] -> 0x455470     variant 11: type name
+  0x28c2859  lea r9, [rip - 0x22c395f] -> 0x5fef01      variant 11: variant name
+  0x28c286a  mov r8d, 0xb                               variant index 11
+  0x28c2870  push 2                                     two fields
+  0x28c2872  push 0xf                                   variant name length 15
+  0x28c288e  lea rcx, [rbx + 8]                         field dex = value +8
+  0x28c28bf  lea rsi, [rip - 0x22c4266] -> 0x5fe660     field name dex
+  0x28c28cb  mov edx, 3                                 its length 3
+  0x28c28dd  add rbx, 0x20                              field subDeployers = value +0x20
+  0x28c28e1  lea rsi, [rip - 0x22c3b96] -> 0x5fed52     field name subDeployers
+  0x28c28ed  mov edx, 0xc                               its length 12
+  0x525640c  lea rdi, [rcx + 0x968]                     timed: account map at state +0x968
+  0x5256418  call 0x4ef4480                             timed: account lookup
+  0x525641d  mov r13, qword ptr [rip + 0x1290d84] -> 0x64e71a8 timed: lazy fallback record
+  0x5256431  movzx eax, byte ptr [rax + 0x3c]           timed: record byte +0x3c
+  0x5256435  cmp al, 4                                  timed: byte 4
+  0x5256439  cmp byte ptr [r15 + 0x7b8], 0              timed: needs state +0x7b8
+  0x5256489  cmp byte ptr [r15 + 0x7b9], 0              timed: other bytes: state +0x7b9 set
+  0x5256493  cmp al, 3                                  timed: or byte below 3
+  0x5256497  mov word ptr [rbx + 0x10], 0x185           timed: refusal status 0x185
+  0x525649d  mov byte ptr [rbx], 0xf                    timed: refusal out +0 = 0xf
+  0x52564a2  lea r13, [rsp + 0x10]                      timed: clone destination
+  0x52564ad  call 0x5201f30                             timed: Hip3DeployAction clone
+  0x52564b2  mov rdi, rbx                               timed: rdi = out
+  0x52564b5  mov rsi, r15                               timed: rsi = state
+  0x52564b8  mov rdx, r14                               timed: rdx = identity pointer
+  0x52564bb  mov rcx, r13                               timed: rcx = the clone
+  0x52564be  call 0x55b2720                             timed: dispatcher copy
+  0x525630c  lea rdi, [rcx + 0x14d8]                    recording: account map at state +0x14d8
+  0x5256318  call 0x4ef4480                             recording: account lookup
+  0x525631d  mov r13, qword ptr [rip + 0x1290e84] -> 0x64e71a8 recording: lazy fallback record
+  0x5256331  movzx eax, byte ptr [rax + 0x3c]           recording: record byte +0x3c
+  0x5256335  cmp al, 4                                  recording: byte 4
+  0x5256339  cmp byte ptr [r15 + 0x7b8], 0              recording: needs state +0x7b8
+  0x5256389  cmp byte ptr [r15 + 0x7b9], 0              recording: other bytes: state +0x7b9 set
+  0x5256393  cmp al, 3                                  recording: or byte below 3
+  0x5256397  mov word ptr [rbx + 0x10], 0x185           recording: refusal status 0x185
+  0x525639d  mov byte ptr [rbx], 0xf                    recording: refusal out +0 = 0xf
+  0x52563a2  lea r13, [rsp + 0x10]                      recording: clone destination
+  0x52563ad  call 0x5201f30                             recording: Hip3DeployAction clone
+  0x52563b2  mov rdi, rbx                               recording: rdi = out
+  0x52563b5  mov rsi, r15                               recording: rsi = state
+  0x52563b8  mov rdx, r14                               recording: rdx = identity pointer
+  0x52563bb  mov rcx, r13                               recording: rcx = the clone
+  0x52563be  call 0x55aca20                             recording: dispatcher copy
+  0x5201f47  movzx eax, byte ptr [rsi]                  clone: value byte 0 selects the arm
+  0x5201f4a  lea rcx, [rip - 0x48e3f9d] -> 0x91dfb4     clone: arm table
+  0x520217c  mov r15, qword ptr [r14 + 0x18]            clone arm 11: name length, value +0x18
+  0x5202953  mov r13, qword ptr [r14 + 0x30]            clone arm 11: item count, value +0x30
+  0x5202988  mov r14, qword ptr [r14 + 0x28]            clone arm 11: item pointer, value +0x28
+  0x52029d0  add r14, 0x16                              clone arm 11: source stride 22
+  0x520321e  mov byte ptr [rbx], 0xb                    clone arm 11: image +0 = 11
+  0x4ef448b  mov rbx, qword ptr [rdi + 0x10]            lookup: element count, map +0x10
+  0x4ef449e  mov r12, qword ptr [rdi + 8]               lookup: element pointer, map +8
+  0x4ef44a6  movdqu xmm1, xmmword ptr [r12 + 0x48]      lookup: key at element +0x48
+  0x2c47699  lea rax, [rip - 0x263cef8] -> 0x60a7a8     dispatcher 0x2c47660: tag table
+  0x55b2759  lea rax, [rip - 0x4c8b4c4] -> 0x92729c     dispatcher 0x55b2720: tag table
+  0x55aca59  lea rax, [rip - 0x4c85e58] -> 0x926c08     dispatcher 0x55aca20: tag table
+  0x2c4799d  cmp rcx, 0x64                              0x2c47660 arm 11: name length above 100
+  0x2c479a3  mov r13w, 0x158                            0x2c47660 arm 11: status 0x158
+  0x55b2a5d  cmp rcx, 0x64                              0x55b2720 arm 11: name length above 100
+  0x55b2a63  mov r13w, 0x158                            0x55b2720 arm 11: status 0x158
+  0x55acd5d  cmp rcx, 0x64                              0x55aca20 arm 11: name length above 100
+  0x55acd63  mov r13w, 0x158                            0x55aca20 arm 11: status 0x158
+  0x2c479cb  add rsi, 0x7c0                             0x2c47660 arm 11: state +0x7c0
+  0x55b2a8b  add rsi, 0x7c0                             0x55b2720 arm 11: state +0x7c0
+  0x55acd8b  add rsi, 0x1330                            0x55aca20 arm 11: state +0x1330 (recording layout)
+  0x2bdbb1f  lea rax, [rip - 0x25d17c6] -> 0x60a360     direct router 0x2bdbaa0: arm table
+  0x55f9a1b  lea rax, [rip - 0x4cd1f1a] -> 0x927b08     timed router 0x55f99b0: arm table
+  0x55faaeb  lea rax, [rip - 0x4cd2e7a] -> 0x927c78     recording router 0x55faa80: arm table
+  0x55fa998  call 0x52563e0                             timed router arm 68 -> timed wrapper
+  0x55fba68  call 0x52562e0                             recording router arm 68 -> recording wrapper
+  0x551e2fd  cmp word ptr [rsp + 0x70], 0x1a2           0x551dcf0: 0x1a2 test before the call
+  0x551e333  call 0x52563e0                             0x551dcf0 -> timed wrapper
+  0x550ba3d  cmp word ptr [rsp + 0x70], 0x1a2           0x550b430: 0x1a2 test before the call
+  0x550ba73  call 0x52562e0                             0x550b430 -> recording wrapper
+  0x51f6beb  call 0x5201f30                             Action clone 0x51f5970: Hip3DeployAction clone
+  0x51f6c02  mov qword ptr [rbx], 0xca                  Action clone: variant word 0xca, no dispatcher
+string 0x455470 b'Hip3DeployAction'
+string 0x5fef01 b'setSubDeployers'
+string 0x5fe660 b'dex'
+string 0x5fed52 b'subDeployers'
+string 0x7de28f b'Action disabled when unified account is active'
+table 0x5fe548[11] = 0x2946ad2
+table 0x5fe548[14] = 0x2946a93
+table 0x5fe548[17] = 0x2946ff9
+table 0x5fbdf4[11] = 0x28c2852
+table 0x7d8c1c[389] = 0x46f1c40
+table 0x60a360[68] = 0x2bdca61
+table 0x927b08[68] = 0x55fa975
+table 0x927c78[68] = 0x55fba45
+table 0x60a7a8[11] = 0x2c47994
+table 0x92729c[11] = 0x55b2a54
+table 0x926c08[11] = 0x55acd54
+table 0x91dfb4[11] = 0x520217c
+GOT 0x64e71a8 relocates to 0x64fd9b0; file dword at +0x40 = 3
+linear sweep of the adapter: 1234 instructions, 6160 of 6160 bytes
+arm table entries 0..17: 0x294685f 0x2946eb1 0x2946d2c 0x2946e3d 0x2946be3 0x294703f 0x29470b3 0x2946e81 0x2947113 0x2946cfc 0x29470e3 0x2946ad2 0x2946ccc 0x2947083 0x2946a93 0x2946d6c 0x29469a7 0x2946ff9
+direct branches from outside into the nested block 0x294759c..0x2947605: 0x2947008->0x294759c, 0x294703a->0x29475a1; instruction before it: jmp 0x294766c; arm entries in it: none
+static references to 0x2c47660: call at 0x294767d (fn 0x29467e0)
+static references to 0x29467e0: call at 0x2bdca84 (fn 0x2bdbaa0), call at 0x2c1c9e1 (fn 0x2c1c680)
+static references to 0x5201f30: call at 0x51f6beb (fn 0x51f5970), call at 0x52563ad (fn 0x52562e0), call at 0x52564ad (fn 0x52563e0)
+static references to 0x55b2720: call at 0x52564be (fn 0x52563e0)
+static references to 0x52563e0: call at 0x551e333 (fn 0x551dcf0), call at 0x55fa998 (fn 0x55f99b0)
+static references to 0x55aca20: call at 0x52563be (fn 0x52562e0)
+static references to 0x52562e0: call at 0x550ba73 (fn 0x550b430), call at 0x55fba68 (fn 0x55faa80)
+abc-one-item         call 0x2c47660; out unto rdi=out rsi=state rdx=identity               0xb | identity bytes 1..7 | cap 3, malloc(3), same bytes, len 3 | cap 1, malloc(22), same bytes, len 1 | malloc:3;malloc:22 | +0x0,+0x10..+0x1f,+0x28..+0x37 | rax out | 3/3
+empty-name-no-items  call 0x2c47660; out unto rdi=out rsi=state rdx=identity               0xb | identity bytes 1..7 | cap 0, dangling 0x1, len 0 | cap 0, dangling 0x1, len 0 | none | +0x0,+0x18..+0x1f,+0x30..+0x37 | rax out | 3/3
+three-items          call 0x2c47660; out unto rdi=out rsi=state rdx=identity               0xb | identity bytes 1..7 | cap 3, malloc(3), same bytes, len 3 | cap 3, malloc(66), same bytes, len 3 | malloc:3;malloc:66 | +0x0,+0x10..+0x1f,+0x28..+0x37 | rax out | 3/3
+name-100-items-100   call 0x2c47660; out unto rdi=out rsi=state rdx=identity               0xb | identity bytes 1..7 | cap 100, malloc(100), same bytes, len 100 | cap 100, malloc(2200), same bytes, len 100 | malloc:100;malloc:2200 | +0x0,+0x10..+0x1f,+0x28..+0x37 | rax out | 3/3
+name-101-items-101   call 0x2c47660; out unto rdi=out rsi=state rdx=identity               0xb | identity bytes 1..7 | cap 101, malloc(101), same bytes, len 101 | cap 101, malloc(2222), same bytes, len 101 | malloc:101;malloc:2222 | +0x0,+0x10..+0x1f,+0x28..+0x37 | rax out | 3/3
+gate-4-7b8           call 0x2c47660; out unto rdi=out rsi=state rdx=identity               0xb | identity bytes 1..7 | cap 3, malloc(3), same bytes, len 3 | cap 1, malloc(22), same bytes, len 1 | malloc:3;malloc:22 | +0x0,+0x10..+0x1f,+0x28..+0x37 | rax out | 3/3
+gate-4-7b9-only      no call; out +0 0xf, +0x -                                            - | - | - | none | none | rax out | -
+gate-3-7b9           call 0x2c47660; out unto rdi=out rsi=state rdx=identity               0xb | identity bytes 1..7 | cap 3, malloc(3), same bytes, len 3 | cap 1, malloc(22), same bytes, len 1 | malloc:3;malloc:22 | +0x0,+0x10..+0x1f,+0x28..+0x37 | rax out | 3/3
+gate-3-7b8-only      no call; out +0 0xf, +0x -                                            - | - | - | none | none | rax out | -
+gate-2               call 0x2c47660; out unto rdi=out rsi=state rdx=identity               0xb | identity bytes 1..7 | cap 3, malloc(3), same bytes, len 3 | cap 1, malloc(22), same bytes, len 1 | malloc:3;malloc:22 | +0x0,+0x10..+0x1f,+0x28..+0x37 | rax out | 3/3
+capture: steps 14164; instructions executed per body: 0x29467e0:109, 0x2a8a770:38
+capture: instructions executed in the nested block 0x294759c..0x2947605: 0
+control image tag 0xb -> 0xc (mov byte at 0x2946bd5)                 8/10 records change
+    abc-one-item         '0xb' -> '0xc'
+    empty-name-no-items  '0xb' -> '0xc'
+control arm 11 jmp 0x294766f -> 0x294766c (rdi = rbx)                8/10 records change
+    abc-one-item         'rdi=out rsi=state rdx=identity' -> 'rdi=0x3 rsi=state rdx=identity'; 'rax out' -> 'rax 0x3'
+    empty-name-no-items  'rdi=out rsi=state rdx=identity' -> 'rdi=0x0 rsi=state rdx=identity'; 'rax out' -> 'rax 0x0'
+control item source stride 0x16 -> 0x15 (add rbx at 0x2946b98)       3/10 records change
+    three-items          'cap 3, malloc(66), same bytes, len 3' -> 'cap 3, malloc(66), DIFFERENT bytes, len 3'
+    name-100-items-100   'cap 100, malloc(2200), same bytes, len 100' -> 'cap 100, malloc(2200), DIFFERENT bytes, len 100'
+control arm table 0x5fe548 entry 11 -> arm 14 0x2946a93              8/10 records change
+    abc-one-item         '0xb' -> '0xe'; 'cap 1, malloc(22), same bytes, len 1' -> 'cap 11936128518282651045, unreadable 0xa5a5a5a5a5a5a5a5, len 11936128518282651045'
+    empty-name-no-items  '0xb' -> '0xe'; 'cap 0, dangling 0x1, len 0' -> 'cap 11936128518282651045, unreadable 0xa5a5a5a5a5a5a5a5, len 11936128518282651045'
+chain: 29 vectors from the adapter entry; oracle.tsv of the action packet reproduced byte for byte (sha256 6629f9928405d78d5b415b96ed812251fe4216890a70ca9c4187e730e300058f)
+chain: steps 235121; bodies run 32 (the adapter 104, the lookup 38 instructions); missing none; other none
+chain control image tag 0xb -> 0xc (mov byte at 0x2946bd5)       29/29 records change
+    ok-grant               0xe -> halt: unmodelled call to 0x2c672c0 at 0x2c47b7f
+    ok-no-items            0xe -> halt: unmodelled call to 0x2c672c0 at 0x2c47b7f
+chain control arm 11 jmp 0x294766f -> 0x294766c (rdi = rbx)      29/29 records change
+    ok-grant               0xe -> halt: write outside stack and heap: 0x3
+    ok-no-items            0xe -> halt: write outside stack and heap: 0x3
+gate byte 0    0/0:call 0/1:call 0/128:call 1/0:call 1/1:call 1/128:call 128/0:call 128/1:call 128/128:call
+gate byte 1    0/0:call 0/1:call 0/128:call 1/0:call 1/1:call 1/128:call 128/0:call 128/1:call 128/128:call
+gate byte 2    0/0:call 0/1:call 0/128:call 1/0:call 1/1:call 1/128:call 128/0:call 128/1:call 128/128:call
+gate byte 3    0/0:0xf:0x185 0/1:call 0/128:call 1/0:0xf:0x185 1/1:call 1/128:call 128/0:0xf:0x185 128/1:call 128/128:call
+gate byte 4    0/0:0xf:0x185 0/1:0xf:0x185 0/128:0xf:0x185 1/0:call 1/1:call 1/128:call 128/0:call 128/1:call 128/128:call
+gate byte 5    0/0:0xf:0x185 0/1:call 0/128:call 1/0:0xf:0x185 1/1:call 1/128:call 128/0:0xf:0x185 128/1:call 128/128:call
+gate byte 128  0/0:0xf:0x185 0/1:call 0/128:call 1/0:0xf:0x185 1/1:call 1/128:call 128/0:0xf:0x185 128/1:call 128/128:call
+gate byte 255  0/0:0xf:0x185 0/1:call 0/128:call 1/0:0xf:0x185 1/1:call 1/128:call 128/0:0xf:0x185 128/1:call 128/128:call
+gate control bound 3 -> 2 (cmp al, 3 at 0x294683c)            3/72 records change (2/0/0, 2/1/0, 2/128/0)
+gate control byte 4 -> 5 (cmp al, 4 at 0x294681d)             8/72 records change (4/0/1, 4/0/128, 4/1/0, 4/128/0)
+gate control second test reads +0x7b8 (or al at 0x2946841, disp 0x7b9 -> 0x7b8) 16/72 records change (3/0/1, 3/0/128, 3/1/0, 3/128/0)
+twin timed 0x52563e0: capture steps 14840; instructions executed per body: 0x4ef4480:34, 0x5201f30:81, 0x52563e0:55
+twin timed 0x52563e0: 10/10 capture records equal the adapter records (dispatcher copy 0x55b2720 hooked at 0x52564be)
+twin timed 0x52563e0: 72/72 gate records equal gate.tsv
+twin timed 0x52563e0 gate control bound 3 -> 2 (cmp al, 3 at 0x5256493)                      3/72 records change
+twin timed 0x52563e0 gate control byte 4 -> 5 (cmp al, 4 at 0x5256435)                       8/72 records change
+twin timed 0x52563e0 gate control second test reads +0x7b8 (0x5256489, disp 0x7b9 -> 0x7b8)  16/72 records change
+twin timed 0x52563e0 gate control account map at +0x14d8 instead of +0x968                   15/72 records change
+twin timed 0x52563e0 clone control clone image tag 0xb -> 0xc (mov byte at 0x520321e)       8/10 records change
+twin timed 0x52563e0 clone control clone item source stride 0x16 -> 0x15 (add r14 at 0x52029d0) 3/10 records change
+twin recording 0x52562e0: capture steps 14840; instructions executed per body: 0x4ef4480:34, 0x5201f30:81, 0x52562e0:55
+twin recording 0x52562e0: 10/10 capture records equal the adapter records (dispatcher copy 0x55aca20 hooked at 0x52563be)
+twin recording 0x52562e0: 72/72 gate records equal gate.tsv
+twin recording 0x52562e0 gate control bound 3 -> 2 (cmp al, 3 at 0x5256393)                      3/72 records change
+twin recording 0x52562e0 gate control byte 4 -> 5 (cmp al, 4 at 0x5256335)                       8/72 records change
+twin recording 0x52562e0 gate control second test reads +0x7b8 (0x5256389, disp 0x7b9 -> 0x7b8)  16/72 records change
+twin recording 0x52562e0 gate control account map at +0x968 instead of +0x14d8                   15/72 records change
+twin recording 0x52562e0 clone control clone image tag 0xb -> 0xc (mov byte at 0x520321e)       8/10 records change
+twin recording 0x52562e0 clone control clone item source stride 0x16 -> 0x15 (add r14 at 0x52029d0) 3/10 records change
+records.tsv sha256 7b3360737985bf6d12a66652386c8645a34bfd929350a0a89ea74328fd841250
+gate.tsv sha256 95349a4e8cf4d738f4985ff4b9e8474683f57de3b46cd12e7835b3d0fabeb299
+twins.tsv sha256 766390c6836ee2201afdfd1dbfaf1f56be35cfaa79456877405f37f833bf0aa3
+OK: records.tsv, gate.tsv and twins.tsv re-derived and oracle.tsv reproduced from the adapter entry on #115 bytes
+digest control: verify.py refuses another input
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+deploy_account_gate_emulated (gate.tsv and records.tsv): 2 passed
+mutation bound 3 -> 2: fails: gate-2	tag 11; name 3 (cap 3); items 1 (cap 1)	byte 2; +0x7b8 0; +0x7b9 0	call 0x2c47660; out untouched	rdi=out rsi=state rdx=identity	0xb	identity bytes 1..7	cap 3, malloc(3), same bytes, len 3	cap 1, malloc(22), same bytes, len 1	malloc:3;malloc:22	+0x0,+0x10..+0x1f,+0x28..+0x37	rax out	3/3
+mutation byte 4 reads +0x7b9: fails: gate-4-7b8	tag 11; name 3 (cap 3); items 1 (cap 1)	byte 4; +0x7b8 1; +0x7b9 0	call 0x2c47660; out untouched	rdi=out rsi=state rdx=identity	0xb	identity bytes 1..7	cap 3, malloc(3), same bytes, len 3	cap 1, malloc(22), same bytes, len 1	malloc:3;malloc:22	+0x0,+0x10..+0x1f,+0x28..+0x37	rax out	3/3
+mutation other bytes read +0x7b8: fails: gate-3-7b9	tag 11; name 3 (cap 3); items 1 (cap 1)	byte 3; +0x7b8 0; +0x7b9 1	call 0x2c47660; out untouched	rdi=out rsi=state rdx=identity	0xb	identity bytes 1..7	cap 3, malloc(3), same bytes, len 3	cap 1, malloc(22), same bytes, len 1	malloc:3;malloc:22	+0x0,+0x10..+0x1f,+0x28..+0x37	rax out	3/3

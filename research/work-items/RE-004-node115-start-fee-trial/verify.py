@@ -105,9 +105,16 @@ def extract(parsed, label, length):
     pairs = {(r['symbol'], r['symbol_va']) for r in rels}
     require(len(pairs) == len({a for a, _ in pairs}) == len({b for _, b in pairs}), 'symbol aliasing')
     for r in rels:
-        # An anonymous constant's name hashes its whole crate, not its contents.
-        r['symbol'] = re.sub(r'Lanon\.[0-9a-f]{32}\.(\d+)$', r'Lanon.\1', r['symbol'])
-    return body, symbol, rels, literals
+        r['symbol'] = stable(r['symbol'])
+    return body, stable(symbol), rels, literals
+
+
+def stable(name):
+    # An anonymous constant's name hashes its whole crate, not its contents. So do the legacy
+    # symbol hash and the ThinLTO .llvm suffix: the crate metadata includes the absolute paths
+    # of the patched dependencies, so they differ between clones of the repository.
+    name = re.sub(r'Lanon\.[0-9a-f]{32}\.(\d+)$', r'Lanon.\1', name)
+    return re.sub(r'17h[0-9a-f]{16}E(\.llvm\.\d+)?$', 'E', name)
 
 
 def validate(body, target, start, rels):

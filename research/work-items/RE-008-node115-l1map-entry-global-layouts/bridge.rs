@@ -26,3 +26,5 @@ pub struct SS17(pub String, pub String, pub [u64; 17]);
 pub struct SS16(pub String, pub String, pub [u64; 16]);
 #[derive(Clone)]
 pub struct SSOV2(pub String, pub String, pub Option<String>, pub Vec<String>, pub [u64; 2]);
+#[inline(never)]
+pub fn up_ipp(v: VecDeque<((std::net::IpAddr, u16), u64)>) -> BTreeMap<(std::net::IpAddr, u16), u64> { v.into_iter().collect() }

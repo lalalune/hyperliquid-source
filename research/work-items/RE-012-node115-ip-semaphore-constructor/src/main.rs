@@ -1,6 +1,6 @@
 //! Offline comparison of the node #115 IpSemaphore constructor at 0x47710e0.
 //! The shared module is compiled with the observer layout below.
-#[path = "../../../../src/net-utils/src/ip_semaphore.rs"]
+#[path = "../net-utils/src/ip_semaphore.rs"]
 pub mod ip_semaphore;
 
 pub use observer_layout as observer;

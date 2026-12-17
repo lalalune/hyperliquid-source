@@ -1,0 +1,68 @@
+$ python3 research/work-items/RE-006-node115-orderbook-perp-place-closures/census.py --verify --rebuild
+PASS: 0/0 complete-FDE windows relocation-qualified, 0 B (0/0 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
+$ python3 research/work-items/RE-006-node115-orderbook-perp-place-closures/census.py --diff 0x2c3cf30
+0x2c3cf30 target 936 B, built _ZN6ob_pie5place9m_2c3cf3017ob_place_t2c3cf3017h3dfc80a51f8a422bE 936 B, 14 changed lines
+--- target
++++ built
+@@ -37,3 +37,3 @@
+ cmp r12, qword ptr [r13 + 0x10]
+-jae 0x303
++jae 0x2f9
+ lea rsi, [r12 + r12*8]
+@@ -115,3 +115,3 @@
+ cmp rax, 0x5f45a5f
+-jbe 0x2f9
++jbe 0x308
+ mov rax, qword ptr [rsp + 0x118]
+@@ -134,5 +134,5 @@
+ movaps xmm2, xmmword ptr [rsp + 0x50]
+-movups xmmword ptr [r14 + 0x30], xmm0
+-movups xmmword ptr [r14 + 0x40], xmm1
+-movups xmmword ptr [r14 + 0x50], xmm2
++movaps xmmword ptr [r14 + 0x30], xmm0
++movaps xmmword ptr [r14 + 0x40], xmm1
++movaps xmmword ptr [r14 + 0x50], xmm2
+ mov rax, qword ptr [rbx + 0x58]
+@@ -149,4 +149,2 @@
+ ret
+-add eax, 0x186a0
+-jmp 0x1fb
+ lea REL
+@@ -154,2 +152,4 @@
+ jmp 0x33e
++add eax, 0x186a0
++jmp 0x1fb
+ mov word ptr [rsp + 0x30], 0x156
+$ python3 research/work-items/RE-006-node115-orderbook-perp-place-closures/census.py --diff 0x2c3cb80
+0x2c3cb80 target 944 B, built _ZN6ob_pie5place9m_2c3cb8024ob_place_nested_t2c3cb8017hddf2480d8de8124bE 944 B, 14 changed lines
+--- target
++++ built
+@@ -37,3 +37,3 @@
+ cmp r12, qword ptr [r13 + 0x10]
+-jae 0x30b
++jae 0x301
+ lea rsi, [r12 + r12*8]
+@@ -115,3 +115,3 @@
+ cmp rax, 0x5f45a5f
+-jbe 0x301
++jbe 0x310
+ mov rax, qword ptr [rsp + 0x118]
+@@ -134,5 +134,5 @@
+ movaps xmm2, xmmword ptr [rsp + 0x50]
+-movups xmmword ptr [r14 + 0x40], xmm0
+-movups xmmword ptr [r14 + 0x50], xmm1
+-movups xmmword ptr [r14 + 0x60], xmm2
++movaps xmmword ptr [r14 + 0x40], xmm0
++movaps xmmword ptr [r14 + 0x50], xmm1
++movaps xmmword ptr [r14 + 0x60], xmm2
+ xorps xmm0, xmm0
+@@ -151,4 +151,2 @@
+ ret
+-add eax, 0x186a0
+-jmp 0x1fb
+ lea REL
+@@ -156,2 +154,4 @@
+ jmp 0x346
++add eax, 0x186a0
++jmp 0x1fb
+ mov word ptr [rsp + 0x30], 0x156

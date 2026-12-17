@@ -1,0 +1,46 @@
+Original records.json SHA-256 013b4324c697cb503ee947c70e7f75436774dfb1f91730bb4cf7648a32d93a74
+Original semantics.attempt_arm.flag_write (rejected) 'flag set to 1 before the status byte is read, so every attempt marks the element attempted'
+Corrected semantics.attempt_arm.flag_write 'flag set to 1 after comparing the status byte with zero and before branching on that comparison'
+Only that field changed in records.json
+Unchanged main.txt e428530d9e0c3a98d611b01ef8a2a3ca85e33eadca6c961fadc5fbf6fb7c4cd9
+Unchanged frames.txt 3f548968daa36ec3373622909393d4a040326706a003d483ec3d4418ba242b8e
+Unchanged relocations.txt 3ed4c440d7e161b70bd7f32c22035ccd3d26aeb7f3b2e018f082b4dcd230c741
+Unchanged callers.tsv fde04d4406751309689be5c725f9b0f6892c54cc351d2c35333a3cb4ca504ff4
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  work/hl-node-115.bin
+GNU objdump (GNU Binutils) 2.47
+$ objdump -d --start-address=0x5f7720f --stop-address=0x5f77226 work/hl-node-115.bin
+
+work/hl-node-115.bin:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000005f7720f <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x22eddf>:
+ 5f7720f:	e8 ec f7 ff ff       	call   5f76a00 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x22e5d0>
+ 5f77214:	80 7c 24 10 00       	cmpb   $0x0,0x10(%rsp)
+ 5f77219:	c6 83 b5 00 00 00 01 	movb   $0x1,0xb5(%rbx)
+ 5f77220:	75 7e                	jne    5f772a0 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x22ee70>
+ 5f77222:	48 8b 04 24          	mov    (%rsp),%rax
+$ python3 -B tests/test_lazy_materialize_predicate_115.py -v
+test_all_status_bytes_mark_one_attempt (__main__.PredicateTests.test_all_status_bytes_mark_one_attempt) ... ok
+test_cached_flag_returns_zero_without_oracle_call (__main__.PredicateTests.test_cached_flag_returns_zero_without_oracle_call) ... ok
+test_compare_precedes_attempt_store (__main__.PredicateTests.test_compare_precedes_attempt_store) ... ok
+test_error_status_returns_zero_records_report_and_sets_flag (__main__.PredicateTests.test_error_status_returns_zero_records_report_and_sets_flag) ... ok
+test_flag_and_status_are_read_as_bytes (__main__.PredicateTests.test_flag_and_status_are_read_as_bytes) ... ok
+test_fresh_success_copies_all_five_fields_and_returns_one (__main__.PredicateTests.test_fresh_success_copies_all_five_fields_and_returns_one) ... ok
+test_fresh_success_null_result_returns_zero_but_flag_set (__main__.PredicateTests.test_fresh_success_null_result_returns_zero_but_flag_set) ... ok
+test_masked_p08_keeps_low_62_bits_only (__main__.PredicateTests.test_masked_p08_keeps_low_62_bits_only) ... ok
+test_missing_copy_source_leaves_element_fields_untouched (__main__.PredicateTests.test_missing_copy_source_leaves_element_fields_untouched) ... ok
+test_missing_field_is_guarded (__main__.PredicateTests.test_missing_field_is_guarded) ... ok
+test_nonzero_p78_returns_zero_without_oracle_call_and_flag_stays (__main__.PredicateTests.test_nonzero_p78_returns_zero_without_oracle_call_and_flag_stays) ... ok
+test_p78_and_copies_are_read_as_qwords (__main__.PredicateTests.test_p78_and_copies_are_read_as_qwords) ... ok
+test_packet_records (__main__.PredicateTests.test_packet_records) ... ok
+test_retry_after_p78_path_then_success (__main__.PredicateTests.test_retry_after_p78_path_then_success) ... ok
+test_second_call_after_error_is_cached (__main__.PredicateTests.test_second_call_after_error_is_cached) ... ok
+test_second_call_after_success_is_cached (__main__.PredicateTests.test_second_call_after_success_is_cached) ... ok
+test_status_gate_rejects_reordering_and_wrong_record (__main__.PredicateTests.test_status_gate_rejects_reordering_and_wrong_record) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.007s
+
+OK

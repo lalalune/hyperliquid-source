@@ -5,6 +5,7 @@ reader and fact checker of RE-009-node115-restore-publication-staging. A plain r
 must reproduce records.json byte for byte; --write regenerates it.
 """
 import argparse
+import collections
 import json
 import sys
 from pathlib import Path
@@ -115,24 +116,19 @@ LT_HASH_BYTES = 2048
 
 
 def check_facts(img):
+    """Each fact, then every one-bit mutant of its bytes (base.bit_controls)."""
     owners = {pc: next(n for n, (s, e) in FUNCTIONS.items() if s <= pc < e) for pc in FACTS}
-    controls, equivalent, observed = 0, 0, {}
+    rejected, equivalent, observed = 0, collections.Counter(), {}
     for pc, fact in sorted(FACTS.items()):
         ins = {i.address: i for i in img.sweep(FUNCTIONS[owners[pc]][0])}
         require(pc in ins, f"instruction boundary {pc:#x}")
         raw = bytes(ins[pc].bytes)
         require(img.valid(pc, raw, fact), f"fact {pc:#x} {fact}")
-        for offset in range(len(raw)):
-            mutant = bytearray(raw)
-            mutant[offset] ^= 1
-            if img.valid(pc, bytes(mutant), fact):
-                require(offset == 0 and raw[0] & 0xF0 == 0x40 and base.rip(ins[pc]) is not None,
-                        f"accepted mutation {pc:#x}+{offset}")
-                equivalent += 1
-            else:
-                controls += 1
+        r, e = base.bit_controls(img, ins[pc], lambda m, pc=pc, fact=fact: img.valid(pc, m, fact))
+        rejected += r
+        equivalent.update(e)
         observed[hex(pc)] = [owners[pc], raw.hex(), f"{ins[pc].mnemonic} {ins[pc].op_str}"]
-    return controls, equivalent, observed
+    return rejected, equivalent, observed
 
 
 def branch_sites(img, name):
@@ -174,7 +170,8 @@ def main():
     for name, (start, end) in FUNCTIONS.items():
         require(img.exact(start) == end, f"{name} extent")
         extents[name] = [hex(start), hex(end), end - start]
-    controls, equivalent, observed = check_facts(img)
+    rejected, equivalent, observed = check_facts(img)
+    controls, summary = base.controls_summary(rejected, equivalent)
     templates = {}
     for address, data in TEMPLATES.items():
         require(img.read(address, len(data)) == data, f"template {address:#x}")
@@ -198,7 +195,7 @@ def main():
         capstone=base.cs.__version__,
         extents=extents,
         observed=observed,
-        controls=dict(rejected=controls, equivalent_rex_b=equivalent),
+        controls=controls,
         templates=templates,
         value_bytes=value_bytes,
         bodies=bodies,
@@ -207,8 +204,7 @@ def main():
     text = json.dumps(payload, indent=1, sort_keys=True) + "\n"
     path = HERE / "records.json"
     print(base.SHA256, "Capstone", base.cs.__version__)
-    print(len(extents), "exact FDE extents,", len(FACTS), "instruction facts,", controls,
-          "one-bit mutations rejected,", equivalent, "equivalent REX.B encodings")
+    print(len(extents), "exact FDE extents,", len(FACTS), "instruction facts;", summary)
     print(len(templates), "templates; success value", value_bytes, "bytes = 3 x (16 + 2048)")
     print("direct callers of 0x422e730:", ", ".join(callers))
     if args.write:

@@ -44,7 +44,7 @@ class PrettyNewtypeEntry115(unittest.TestCase):
         self.assertEqual(self.doc['target_sha256'], SHA)
 
     def test_bodies_equal_outside_relocations(self):
-        self.assertEqual([r['va'] for r in self.doc['records']], ['0x506b0f0'])
+        self.assertEqual([r['va'] for r in self.doc['records']], ['0x506b0f0', '0x5086250'])
         for r, body, target in self.pairs():
             self.assertEqual(sha256(body).hexdigest(), r['source_body_sha256'])
             self.assertEqual(sha256(target).hexdigest(), r['target_body_sha256'])
@@ -62,7 +62,7 @@ class PrettyNewtypeEntry115(unittest.TestCase):
 
     def test_registered_windows_use_these_bodies(self):
         reg = {w['id']: w for w in load_registry(ROOT)['windows']}
-        for i, va in enumerate(['506b0f0']):
+        for i, va in enumerate(['506b0f0', '5086250']):
             w = reg['node115-aw-pretty-newtype-entry-' + va]
             r = self.doc['records'][i]
             self.assertEqual((w['start'], w['end']), (r['start'], r['end']))

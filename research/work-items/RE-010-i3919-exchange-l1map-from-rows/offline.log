@@ -6,3 +6,13 @@ l1map_from_rows 0x4dc00f0 272 bytes, 236 / 236 outside 9 operands, {'instruction
 exit=0
 $ python3 tools/byte_window_overlaps.py   (after registering 0x4dc00f0; prints nothing when no node115 windows overlap)
 exit=0
+
+--- follow-up: std callees 0x5b2e5b0 (dedup_by) and 0x5153700 (BTreeMap::from_iter) rebuilt as unclaimed controls; both extents are already registered by other packets, no new window ---
+$ python3 verify.py --save
+l1map_from_rows 0x4dc00f0 272 bytes, 236 / 236 outside 9 operands, {'instruction mismatch': 236, 'linked operand': 36, 'source symbol': 9}
+  direct call/jmp sites ['0x50fab99', '0x50fb7f9'] two builds agree
+vec_dedup_by_last_wins 0x5b2e5b0 384 bytes, 376 / 376 outside 2 operands, {'instruction mismatch': 376, 'linked operand': 8, 'source symbol': 2}
+  direct call/jmp sites ['0x4dc011c'] two builds agree
+btreemap_from_iter_rows 0x5153700 376 bytes, 340 / 340 outside 9 operands, {'instruction mismatch': 340, 'linked operand': 36, 'source symbol': 9}
+  direct call/jmp sites ['0x4dc0157'] two builds agree
+exit=0

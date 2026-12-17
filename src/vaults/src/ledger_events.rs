@@ -19,8 +19,9 @@
 //!
 //! - vault creation (`RE-010-node115-vault-create-ledger-event`): the create body `0x559ac10` records
 //!   one `vaultCreate` (`2^63+3`) at `0x559baf2` for `[creator, vault]`; its `fee` is 10000.0 when the
-//!   flag byte that is also `Vault::new`'s `r8` is 0 and 0.0 otherwise. `Vault::new` drops the move
-//!   core's `vaultDeposit`, so creation records no deposit event.
+//!   flag byte that is also `Vault::new`'s `r8` is 0 and 0.0 otherwise. Every #115 entry passes 0
+//!   (the packet's `static.flag_domain`), so the 0.0 side models body code #115 never reaches.
+//!   `Vault::new` drops the move core's `vaultDeposit`, so creation records no deposit event.
 //!
 //! Not modelled: the recorder's writers `0x4e3c5a0` (mode 0) and `0x4e3be20` (timed modes with a
 //! non-zero length), the consumer of the recorded rows, allocation failure and unwinding.
@@ -108,7 +109,8 @@ impl VaultCreate {
     ///
     /// `usdc` is the word converted to f64 (one rounding, as the `0x451210`/`0x450170` sequence and
     /// `as f64` both do) divided by 1e6 (`0x4599a0`). `fee` is [`VAULT_CREATE_FEE`] when the flag is 0
-    /// and 0.0 otherwise.
+    /// and 0.0 otherwise. On #115 the flag is 0 on every entry (callers `0x54a45a0`, `0x54a4cb0` and
+    /// `0x2bdd3b0` store the constant 0), so only the 10000.0 side is reachable.
     pub fn from_frame(amount: u64, flag: u8, vault: Address) -> Self {
         VaultCreate {
             usdc: amount as f64 / 1e6,
@@ -298,8 +300,13 @@ pub fn withdraw_events(outcome: &SplitOutcome) -> Vec<LedgerEvent> {
 /// rejects, `Vault::new` returns Err and no path from that side of the result test reaches the sink
 /// call (static CFG in the packet), so nothing is recorded.
 ///
-/// `creator` is the frame key the body lists first (`[rsp+0x210]`) and `amount` the frame word
-/// converted to `usdc`; that they are the creator and the initial deposit is the packet's inference.
+/// `creator` is the frame key the body lists first (`[rsp+0x210]`, arm `[rsp+0x1e0]`): the body's entry
+/// copy of the 20 bytes behind closure +0x68 (A in `RE-001-node115-vault-create-context`). That A is the
+/// creator is the packet's inference. `amount` is the frame word converted to `usdc` (`[rsp+0xb8]`, arm
+/// `[rsp+0x88]`): the entry copy of the word behind closure +0x78. The outer loads it from action +0x40,
+/// the same word `Vault::new` reads at closure +0x40 and hands the move core as the deposit. This comes from
+/// the packet's `static.slot_provenance`, `static.vault_new_deposit` and `static.outer_word`, under its stated
+/// assumptions.
 pub fn create_events(
     creator: Address,
     vault: Address,

@@ -2,6 +2,7 @@
 import argparse
 import json
 from pathlib import Path
+import re
 import runpy
 import struct
 
@@ -152,6 +153,21 @@ def verify(im, directory):
     return dict(target_sha256=SHA256,records=[row],rechecked=helpers,negative=negative,
                 callers=incoming),raw
 
+
+def check_records(archived, replay):
+    # Cargo's path dependencies affect the Rust type hash in the local
+    # driver's symbol. Keep both labels visible and all other fields exact.
+    original = json.loads(archived)['records'][0]['symbol']
+    rebuilt = json.loads(replay)['records'][0]['symbol']
+    pattern = r'_ZN6driver4time13calendar_hour17h[0-9a-f]{16}E'
+    require(re.fullmatch(pattern, original) and re.fullmatch(pattern, rebuilt),
+            'calendar hour symbol')
+    require(archived.count(original) == 1 and archived.replace(original, rebuilt, 1) == replay,
+            'changed records.json')
+    if original != rebuilt:
+        print(f'Calendar hour symbol: archived {original}, rebuilt {rebuilt}')
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('directory',type=Path)
@@ -178,5 +194,7 @@ if __name__ == '__main__':
         path = HERE/filename
         if args.save:
             path.write_text(content)
+        elif filename == 'records.json':
+            check_records(path.read_text(), content)
         else:
             require(path.read_text() == content,f'changed {filename}')

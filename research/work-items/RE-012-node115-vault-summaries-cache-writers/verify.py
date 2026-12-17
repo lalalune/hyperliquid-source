@@ -361,6 +361,26 @@ CLAIMS = {
     0x2A58040: (0x2A588CE, [(0x2A5813D, "mov rcx, qword ptr [rax + 0x1588]"),
                             (0x2A58165, "mov rdi, qword ptr [rax + 0x15a0]")]),
     0x2A366A0: (0x2A36BB2, [(0x2A3677D, "mov r14, qword ptr [rax + 0x15a0]")]),
+    # Residue 0x2ad7140: a copy of +0x5e0 at +0x6a8, a monotonic clock reading at +0x6b0 (qword) and +0x6b8 (dword),
+    # and a static name pointer at +0x6c0. (0x2ad9408, the qword 9 at +0x6c8, is mutated by a control.)
+    0x2AD7140: (0x2ADCE3A, [
+        (0x2AD9366, "mov r14, qword ptr [rbx + 0x5e0]"),
+        (0x2AD936D, "mov qword ptr [rbx + 0x6a8], r14"),
+        (0x2AD9387, "mov edi, 1"),
+        (0x2AD9391, "call 0x5c842e0"),
+        (0x2AD9396, "mov qword ptr [rbx + 0x6b0], rax"),
+        (0x2AD939D, "mov dword ptr [rbx + 0x6b8], edx"),
+        (0x2AD93A3, "lea rax, [rip->0x605c55]"),
+        (0x2AD9401, "mov qword ptr [rbx + 0x6c0], rax"),
+    ]),
+    # clock_gettime(edi, &ts) through GLOB_DAT 0x64e1248; returns tv_sec in rax and tv_nsec (< 1e9) in rdx.
+    0x5C842E0: (0x5C843A9, [
+        (0x5C842E9, "lea rsi, [rbp - 0x20]"),
+        (0x5C842ED, "call qword ptr [rip->0x64e1248]"),
+        (0x5C842F8, "mov rdx, qword ptr [rbp - 0x18]"),
+        (0x5C842FC, "cmp rdx, 0x3b9aca00"),
+        (0x5C84305, "mov rax, qword ptr [rbp - 0x20]"),
+    ]),
 }
 
 STRINGS = {  # VA: bytes
@@ -369,6 +389,7 @@ STRINGS = {  # VA: bytes
     0x60C298: b"info_handler_small_vault_summaries", 0x60C2F2: b"compute_small_vault_summaries",
     0x7D3212: b"called `Result::unwrap()` on an `Err` value",
     0x92936D: b"cls", 0x929370: b"scl", 0x929382: b"blp", 0x92938E: b"vlt",
+    0x605C55: b"EvmKvsMsg",
 }
 SLOTS = {  # RELATIVE slot: target
     0x6442AD8: 0x2979C10,  # inner compute future vtable 0x6442ac0, poll slot +0x18
@@ -1090,8 +1111,54 @@ def pointer_census(img, dec, ops, flags):
         raise AssertionError("writers of a +0x6c8-flag lock word without a lock: %r" % c_like)
     return {"fdes": len(fdes), "lea_sites": n_lea, "add_sites": ["%#x" % a for a in adds],
             "passed": out_passed, "stack_spills": dict(spills), "plain_writes": out_writes,
+            "residue": residue_stores(img, dec, out_writes, {img.fde(int(s, 16))[0] for r in passed.values()
+                                                             for s in r["sites"]}),
             "writes_through_lea": {"%#x" % lo: {"kind": kind(lo), "offsets": ["%#x" % d for d in sorted(ds)]}
                                        for lo, ds in sorted(through.items())}}
+
+
+def residue_stores(img, dec, plain_writes, passers):
+    """The register qword stores at +0x6a8 in FDEs that are neither constructors nor writers or readers of the lock
+    and pass no +0x6a8 address on. A C's lock word holds 0 when built and changes only by lock instructions, and C
+    ends at +0x6d0. Each such store must write a copy of another field of the same object (the load's base
+    definitions as below) or a constant other than 0,
+    and the FDE must reach that object past +0x6d0: a load or store (not a lea) whose base definitions are a subset
+    of those at the store and include the same argument at entry."""
+    disp, out = LOCK_WORD, {}
+    for lo, r in plain_writes.items():
+        if r["kind"] != "other" or int(lo, 16) in passers:
+            continue
+        rows = dec.rows(int(lo, 16))
+        flow, at = Flow(img, rows), {x[0]: i for i, x in enumerate(rows)}
+        for w in r["word"]:
+            m = re.fullmatch(r"(0x[0-9a-f]+) mov qword ptr \[(\w+) \+ %#x\], (\w+)" % disp, w)
+            if not (m and SUB.get(m.group(3))):
+                continue
+            k, name = at[int(m.group(1), 16)], m.group(2)
+            bdefs, values = flow.reaching(k, SUB[name]), flow.reaching(k, SUB[m.group(3)])
+            entry = {d for d in bdefs if d.startswith("argument ")}  # the object the FDE received
+            reach, nearby = 0, []
+            for k2, (a2, _, t2, mn2) in enumerate(rows):
+                ops = [p for mm in MEM_OPERAND.finditer(t2) if mn2 not in ("lea", "nop")
+                       for p in [parse_mem(mm.group(1))] if p and p[0] == name and p[1] is None]
+                defs2 = flow.reaching(k2, SUB[name])
+                if not ops or not (defs2 <= bdefs and defs2 & entry):
+                    continue
+                reach = max([reach] + [p[3] for p in ops])
+                ms = re.fullmatch(r"mov (\w+) ptr \[%s \+ (0x[0-9a-f]+)\], (\w+)" % name, t2)
+                if ms and disp + 8 <= int(ms.group(2), 16) < disp + 0x28:
+                    src = sorted(flow.reaching(k2, SUB[ms.group(3)])) if SUB.get(ms.group(3)) else [ms.group(3)]
+                    nearby.append("%#x %s <- %s" % (a2, t2, " / ".join(src)))
+            same = lambda p: set() < flow.reaching(p, SUB[name]) <= bdefs and bool(flow.reaching(p, SUB[name]) & entry)
+            bad = [v for v, p in flow.reaching_sites(k, SUB[m.group(3)]) if not (
+                v.startswith("const ") and v != "const 0" or p is not None and v != "load [%s + %#x]" % (name, disp)
+                and re.fullmatch(r"load \[%s \+ 0x[0-9a-f]+\]" % name, v) and same(p))]
+            if bad or reach < disp + 0x28:
+                raise AssertionError("residue +%#x store %s at %s: value %s, object reached to %#x" % (
+                    disp, m.group(1), lo, sorted(values), reach))
+            out.setdefault(lo, []).append({"store": w, "value": sorted(values), "base": sorted(bdefs),
+                                           "reach": "%#x" % reach, "stores_0x6b0_0x6d0": nearby})
+    return out
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -1609,6 +1676,9 @@ CONTROLS = [
     # (0x2ad7140's qword store at +0x6c8 made a byte store).
     ("shared reader 0x2a35640 calls the exclusive slow path", True, [(0x2A356C4, "ff150eb9aa03", "ff1526b9aa03")]),
     ("0x2ad7140 stores a byte flag at +0x6c8", True, [(0x2AD9408, "4889b3c8060000", "4088b3c8060000")]),
+    # Residue typing: the copy of +0x678 that 0x5a806f0 stores at +0x6a8 (0x5a80c8d) replaced by 0, a lock word's
+    # initial value (mov rdi, [rbx + 0x678] at 0x5a80c64 -> xor edi, edi; 5-byte nop).
+    ("residue 0x5a806f0 stores 0 at +0x6a8", True, [(0x5A80C64, "488bbb78060000", "31ff0f1f440000")]),
 ]
 
 # The check each control must trip: a substring (or several, all required) of the first line of the AssertionError
@@ -1654,6 +1724,7 @@ CONTROL_EXPECT = {
         "writes through a +0x6a8..0x6c8 pointer in a form not resolved",
     "shared reader 0x2a35640 calls the exclusive slow path": ("exclusive slow path at 0x2a356c4", "outside the writers"),
     "0x2ad7140 stores a byte flag at +0x6c8": "writers of a +0x6c8-flag lock word without a lock: ['0x2504af0', '0x2ad7140']",
+    "residue 0x5a806f0 stores 0 at +0x6a8": "residue +0x6a8 store 0x5a80c8d at 0x5a806f0: value ['const 0']",
 }
 # Emulation controls (emulate.EMULATION_CONTROLS): the vector claim each must break in check_emulation.
 EMULATION_EXPECT = {

@@ -146,6 +146,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "const-hex"
+version = "1.20.0"
+dependencies = [
+ "cfg-if",
+ "cpufeatures",
+ "serde_core",
+]
+
+[[package]]
+name = "cpufeatures"
+version = "0.3.1"
+
+[[package]]
 name = "dex-registry"
 version = "0.1.0"
 dependencies = [
@@ -215,6 +228,9 @@ version = "0.1.0"
 dependencies = [
  "node115-chain-name-codec",
  "node115-spot-mark-codec",
+ "serde",
+ "serde_json",
+ "strum",
 ]
 
 [[package]]
@@ -509,6 +525,8 @@ version = "0.1.0"
 name = "node115-alt-trading-action-serialize"
 version = "0.1.0"
 dependencies = [
+ "chrono",
+ "const-hex",
  "serde",
  "serde_json",
 ]
@@ -2223,6 +2241,10 @@ version = "1.16.6"
 [[package]]
 name = "snap"
 version = "1.1.1"
+
+[[package]]
+name = "strum"
+version = "0.26.2"
 
 [[package]]
 name = "syn"

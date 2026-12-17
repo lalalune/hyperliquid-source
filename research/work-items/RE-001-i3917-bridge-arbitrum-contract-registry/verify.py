@@ -283,7 +283,7 @@ def compare(view, image, key, out, start, end, nrel):
         mask.update(range(r["offset"], r["offset"] + 4))
     n = max(len(body), len(target))
     diff = [i for i in range(n) if i >= len(body) or i >= len(target) or (i not in mask and body[i] != target[i])]
-    rec = dict(start=hex(start), end=hex(end), object=re.sub(r"^[0-9a-f]{16}-", "", out["object"]), bytes=len(body),
+    rec = dict(start=hex(start), end=hex(end), object=re.sub(r"[0-9a-f]{1,16}-(?=cgu\.)", "", out["object"]), bytes=len(body),
                relocation_fields=len(rows), relocation_bytes=len(mask), non_relocation_differences=len(diff),
                first_difference=hex(start + diff[0]) if diff else None, unlinked_sha256=sha(body))
     if key == "control":

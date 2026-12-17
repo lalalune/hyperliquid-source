@@ -1,54 +1,35 @@
 //! Node #115 `global_constants/src/aws_name.rs` reconstruction.
 //!
-//! All 79 variant names and discriminants (`0..=78`) are bound directly to
-//! node #115 `.data.rel.ro` pointer/length arrays at `0x63f8788` and
-//! `0x6410ce8`, plain classifier `0x1775500`, serde classifier `0x1774100`,
-//! and formatter `0x1774e60` (jump table `0x481bd0`).
+//! The 79 names and discriminants come from the `.data.rel.ro` tables `0x63f8788` and `0x6410ce8`,
+//! classifiers `0x1775500` and `0x1774100`, and formatter `0x1774e60` (jump table `0x481bd0`).
 
 use std::fmt;
 use std::fs;
-use std::io;
-use std::path::Path;
 use std::str::FromStr;
 
-/// Error returned when parsing an unknown `AwsName` spelling.
-///
-/// Stands in for `strum::ParseError`: its debug formatter is node #115
-/// `0x1774e40`, placed by the `_ZN54_` symbol order (literal `0x481fb5`).
-#[derive(Clone, Copy, Eq, PartialEq)]
-pub struct VariantNotFound;
+use crate::chain::Chain;
 
-impl fmt::Debug for VariantNotFound {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str("VariantNotFound")
-    }
+/// Error for an unknown spelling. Its debug formatter is node #115 `0x1774e40`,
+/// which the symbol order places in `strum::ParseError` (literal `0x481fb5`).
+#[cfg(feature = "node-json")]
+pub use strum::ParseError;
+
+/// Same variant and texts for builds without the `node-json` dependencies.
+#[cfg(not(feature = "node-json"))]
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ParseError {
+    VariantNotFound,
 }
 
-impl fmt::Display for VariantNotFound {
+#[cfg(not(feature = "node-json"))]
+impl fmt::Display for ParseError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str("Matching variant not found")
     }
 }
 
-impl std::error::Error for VariantNotFound {}
-
-/// Error returned by the non-panicking [`AwsName::try_read_from_file`] helper.
-#[derive(Debug)]
-pub enum AwsNameFileError {
-    Io(io::Error),
-    Parse(VariantNotFound),
-}
-
-impl fmt::Display for AwsNameFileError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::Io(err) => write!(f, "failed to read aws_name file: {err}"),
-            Self::Parse(err) => write!(f, "failed to parse aws_name file: {err}"),
-        }
-    }
-}
-
-impl std::error::Error for AwsNameFileError {}
+#[cfg(not(feature = "node-json"))]
+impl std::error::Error for ParseError {}
 
 // The same discriminants drive the wire spellings, the 79 display arms
 // at 0x1774e60 and the length-dispatched classifier at 0x1775500.
@@ -56,6 +37,7 @@ macro_rules! aws_names {
     ($($name:ident = $tag:literal,)+) => {
         /// Complete node #115 name set in discriminant order.
         #[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+        #[cfg_attr(feature = "node-json", derive(serde::Deserialize))]
         #[repr(u8)]
         pub enum AwsName {
             $($name = $tag,)+
@@ -81,13 +63,13 @@ macro_rules! aws_names {
         }
 
         impl FromStr for AwsName {
-            type Err = VariantNotFound;
+            type Err = ParseError;
 
             #[inline(never)]
             fn from_str(s: &str) -> Result<Self, Self::Err> {
                 let name = match s {
                     $(stringify!($name) => Self::$name,)+
-                    _ => return Err(VariantNotFound),
+                    _ => return Err(ParseError::VariantNotFound),
                 };
                 Ok(name)
             }
@@ -218,6 +200,21 @@ impl AwsName {
         }
     }
 
+    /// Trim Unicode `White_Space` (matching `0x1778840`) and parse as `AwsName`.
+    pub fn from_trimmed_str(s: &str) -> Result<Self, ParseError> {
+        Self::from_str(s.trim())
+    }
+
+    /// Inlined at `0x2e12c56` and `0x2e12fcc` in the validator-pair monitor `0x2e11b00`. The config
+    /// is forced before the chain byte is tested. Neither caller uses a result for other chains.
+    pub fn assert_non_local_chain(chain: Chain) {
+        std::sync::LazyLock::force(&crate::STATIC_CONFIG);
+        match chain {
+            Chain::Local => unimplemented!(),
+            _ => {}
+        }
+    }
+
     /// Classify a raw name as in the MessagePack byte visitor at 0x14bf120.
     /// Invalid UTF-8 cannot match an ASCII spelling. Lossy conversion is
     /// confined to the visitor's error diagnostic.
@@ -228,47 +225,15 @@ impl AwsName {
         }
     }
 
-    /// Trim Unicode `White_Space` (matching `0x1778840`) and parse as `AwsName`.
-    pub fn from_trimmed_str(s: &str) -> Result<Self, VariantNotFound> {
-        Self::from_str(s.trim())
-    }
-
-    /// Non-panicking reader for `{cham_dir}/aws_name`.
-    pub fn try_read_from_file(path: &Path) -> Result<Self, AwsNameFileError> {
-        let raw = fs::read_to_string(path).map_err(AwsNameFileError::Io)?;
-        Self::from_trimmed_str(&raw).map_err(AwsNameFileError::Parse)
-    }
-
-    /// Panicking missing-name fallback reader matching `0x1773fd0`
-    /// (`aws_name.rs:295:44` read unwrap and `aws_name.rs:295:68` parse unwrap).
-    pub fn read_from_file(path: &Path) -> Self {
-        let raw = fs::read_to_string(path).unwrap();
-        Self::from_trimmed_str(&raw).unwrap()
-    }
-
     /// 79-entry `f64` lookup table observed at `.rodata` VA `0x4671d0`
     /// (loaded by `0x15474e7` via `STATIC_CONFIG.aws_name`):
     /// `1.0` for the 18 mainnet/Tokyo/Ea variants, `5.0` for all 61 others.
     pub const fn rodata_4671d0_f64(self) -> f64 {
         match self {
-            Self::DummyTokyo
-            | Self::DummyTokyo2
-            | Self::Ea
-            | Self::Ea2
-            | Self::Ea3
-            | Self::EaMm
-            | Self::EaTx
-            | Self::HeavyMainnet
-            | Self::Eb
-            | Self::Ee
-            | Self::SoloMainnet
-            | Self::LockerMainnet
-            | Self::RpcMainnet
-            | Self::RpcMainnet2
-            | Self::NvMainnet
-            | Self::NvMainnet2
-            | Self::NvMainnet3
-            | Self::JoinMainnet => 1.0,
+            Self::DummyTokyo | Self::DummyTokyo2 | Self::Ea | Self::Ea2 | Self::Ea3
+            | Self::EaMm | Self::EaTx | Self::HeavyMainnet | Self::Eb | Self::Ee
+            | Self::SoloMainnet | Self::LockerMainnet | Self::RpcMainnet | Self::RpcMainnet2
+            | Self::NvMainnet | Self::NvMainnet2 | Self::NvMainnet3 | Self::JoinMainnet => 1.0,
             _ => 5.0,
         }
     }
@@ -294,7 +259,6 @@ impl AwsName {
         (2, !matches!(self, Self::ScratchDummy | Self::ScratchCron))
     }
 
-    /// Observed bitmask predicate (`cmp rax, 0x20; bt 0x10078c000, rax`).
     #[inline]
     pub const fn is_solo_heavy_or_locker(self) -> bool {
         self.matches_bitmask(0x20, Self::SOLO_HEAVY_LOCKER_MASK)
@@ -315,32 +279,18 @@ impl AwsName {
         let idx = self as u8;
         idx <= max_inclusive && idx < 64 && ((mask >> idx) & 1) != 0
     }
-
-    /// Guard observed inlined at `0x2e12c68` and `0x2e12fde` (`global_constants/src/aws_name.rs:213:29`,
-    /// inside validator-pair disconnect alerting `0x2e11b00..0x2e13c3a`): panics with
-    /// `unimplemented!()` (`"not implemented"` at `.rodata` `0x481f69`) when called for
-    /// `ChainName::Local` (discriminant `0`), and succeeds for `Sandbox`, `Testnet`, and `Mainnet`.
-    pub fn assert_non_local_chain(chain: node115_chain_name_codec::ChainName) {
-        if chain == node115_chain_name_codec::ChainName::Local {
-            unimplemented!();
-        }
-    }
 }
 
 /// Resolve the process path for a missing configuration field (node #115 0x1772fa0).
 #[inline(never)]
 pub fn aws_name_path() -> String {
     let home = crate::static_config::home_dir();
-    let dir = crate::static_config::resolve_cham_dir(&home);
+    let dir = crate::static_config::cham_dir(&home);
     format!("{dir}/aws_name")
 }
 
-/// Read and parse the required default name (node #115 0x1773fd0).
+/// Read and parse the required default name (node #115 0x1773fd0), unwraps at 295:44 and 295:68.
 #[inline(never)]
 pub fn read_aws_name_fallback() -> AwsName {
-    fs::read_to_string(aws_name_path())
-        .unwrap()
-        .trim()
-        .parse()
-        .unwrap()
+       fs::read_to_string(aws_name_path()).unwrap().trim().parse().unwrap()
 }

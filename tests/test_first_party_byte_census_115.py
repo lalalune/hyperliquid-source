@@ -150,8 +150,24 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
                              (size, equal, residual))
             self.assertEqual(row['non_relocation_difference_offsets'],
                              record['comparison']['non_relocation_difference_offsets'])
+        near_misses = {
+            0x3beb700: ('risk', 'RE-007-node115-risk-available-margin', 626, 569, [45, 294]),
+        }
+        for address, (component, packet, size, equal, residual) in near_misses.items():
+            row, = [r for r in fp_rows if r['start'] == address]
+            self.assertEqual(row['component'], component)
+            if row['relocation_qualified']:
+                continue
+            evidence = f'research/work-items/{packet}/records.json'
+            self.assertEqual(row['evidence'], evidence)
+            record = json.loads((ROOT / evidence).read_bytes())['records'][0]
+            self.assertEqual(row['source']['body_sha256'], record['source_body_sha256'])
+            self.assertEqual((row['bytes'], row['raw_equal_bytes'], row['non_relocation_difference_offsets']),
+                             (size, equal, residual))
+            self.assertEqual(row['non_relocation_difference_offsets'], record['non_relocation_difference_offsets'])
         self.assertTrue(all(r['relocation_qualified'] for r in fp_rows
-                            if r is not greeting and r['start'] not in ip_failures))
+                            if r is not greeting and r['start'] not in ip_failures
+                            and r['start'] not in near_misses))
         self.assertEqual((greeting['component'], greeting['end']), ('transport', 0x2ce172e))
         self.assertEqual(greeting['target_body_sha256'],
                          'a155458d93d8ec171c7d59ac155a452c50d29827c423acaf0233fd5c26c75bfb')

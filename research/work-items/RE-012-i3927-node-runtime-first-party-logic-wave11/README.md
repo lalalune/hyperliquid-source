@@ -43,3 +43,7 @@ All remaining intra-`node-runtime` callees and unpinned GOT entries stay honestl
 
 - `PYTHONDONTWRITEBYTECODE=1 python3 -O research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave11/verify.py --double-build --rust-tests`
 - `PYTHONDONTWRITEBYTECODE=1 python3 -O -m unittest tests/test_node_runtime_i3927_first_party_logic_wave11_115.py -v`
+
+## Rule (h) retired witnesses (RE-001, 2026-12-17)
+
+Two held-out direct witnesses, `node115-fde-comptwin-2a94bb0` and `node115-fde-comptwin-2c836d0`, were FDE component twins of the consensus window `node115-fp-i3926-consensus-w1-2777090`. Their call at +16 reaches 0x2474870 where the canonical reaches 0x2474d20, so RE-001 retired them under AGENTS rule (h) (`research/work-items/RE-001-node115-foundation-fde-twins/rule-h-component-before.json`). The functions still start at those FDE addresses. `verify.py` takes the start from the retired record and checks the canonical component is not node-runtime. Placed destinations, records.json and placed.bin are unchanged. This packet places predicted operands and stays under the rule (g) policy review.

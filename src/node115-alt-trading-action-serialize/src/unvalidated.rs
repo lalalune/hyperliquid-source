@@ -1,5 +1,5 @@
 //! Wrappers the target names around input that is checked only after decoding.
-use crate::types::{L1Map, Text};
+use crate::types::L1Map;
 use serde::Serialize;
 
 /// Collection from outside whose limits are checked after decoding.
@@ -11,7 +11,7 @@ pub struct UnvalidatedCollection<T>(pub T);
 pub struct Unvalidated<T>(pub T);
 
 #[derive(Serialize)]
-pub struct UnvalidatedString(pub UnvalidatedCollection<Text>);
+pub struct UnvalidatedString(pub UnvalidatedCollection<String>);
 
 #[derive(Serialize)]
 pub struct UnvalidatedVec<T>(pub UnvalidatedCollection<Vec<T>>);

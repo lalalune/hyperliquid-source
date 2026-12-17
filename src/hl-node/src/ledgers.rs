@@ -603,8 +603,8 @@ impl Ledgers {
 mod tests {
     use super::*;
     use bridge::{
-        BridgeRequestKey, BridgeTime, DepositVotePayload, EthEventId, Node115BridgeEvent,
-        ValidatorSetSnapshot, ValidatorStake,
+        BridgeRequestKey, BridgeTime, DepositElectorate, DepositVotePayload, DepositVoter, EthEventId,
+        Node115BridgeEvent, ValidatorSetSnapshot, ValidatorStake,
     };
 
     const CHAIN: ChainName = ChainName::Testnet;
@@ -732,10 +732,10 @@ mod tests {
 
     fn full_bridge() -> Bridge2State {
         let mut b = bridge_ledger::empty(CHAIN);
-        let event = |block_number, event_type| EthEventId {
+        let event = |block_number| EthEventId {
             block_number,
             t: 49,
-            event_type,
+            event_type: Node115BridgeEvent::Deposit,
             log_index: 50,
             tx_hash: [51; 32],
         };
@@ -745,12 +745,16 @@ mod tests {
         two.validators.push(ValidatorStake { hot_address: [54; 20], ..vote(1) });
         let at = BridgeTime::new(-55, 56, 57);
         let pay = |usd| DepositVotePayload { user: [58; 20], usd };
-        // Out of block order, because the queue is in order of completion.
-        b.vote_eth_deposit([52; 20], event(60, Node115BridgeEvent::Deposit), pay(900), at, &one).unwrap();
-        b.vote_eth_deposit([52; 20], event(59, Node115BridgeEvent::Deposit), pay(90), at, &one).unwrap();
-        let open = event(61, Node115BridgeEvent::RequestedValidatorSetUpdateEvent);
-        b.vote_eth_deposit([52; 20], open, pay(1), at, &two).unwrap();
-        b.vote_eth_deposit([54; 20], open, pay(2), at, &two).unwrap();
+        let members = BTreeSet::from([[55; 20]]);
+        let electorate = |validators| DepositElectorate { validators, members: &members };
+        let (by, member) = (DepositVoter::Validator, DepositVoter::Member([55; 20]));
+        for (block, usd) in [(60, 5_000_900), (59, 90)] {
+            b.vote_eth_deposit(by([52; 20]), &event(block), &pay(usd), at, electorate(&one)).unwrap();
+        }
+        b.eth_id_to_deposit_votes.member_fraction = 0.5;
+        for (voter, usd) in [(by([52; 20]), 1), (by([54; 20]), 2), (member, 2)] {
+            b.vote_eth_deposit(voter, &event(61), &pay(usd), at, electorate(&two)).unwrap();
+        }
         for nonce in [1, 2, 3] {
             b.request_withdrawal([58; 20], [62; 20], 10 + nonce, nonce).unwrap();
         }
@@ -888,9 +892,11 @@ mod tests {
         assert_eq!(after.evm.account_count(), 5);
         assert_eq!((after.evm.contract_count(), after.evm.storage_count()), (3, 1));
         // Every field holds something, or the comparison above would prove less.
-        assert!(!b.eth_id_to_deposit_votes.is_empty() && b.finished_deposits_data.len() == 2);
+        let votes = &b.eth_id_to_deposit_votes;
+        assert!(votes.entries.len() == 3 && votes.member_fraction == 0.5);
+        assert_eq!(b.finished_deposits_data.len(), 2);
         assert!(b.pending_withdrawals.len() == 2 && b.withdrawal_signatures.len() == 2);
-        assert!(!b.withdrawal_finalized_votes.is_empty() && b.bal == 990 - 36);
+        assert!(!b.withdrawal_finalized_votes.is_empty() && b.bal == 5_000_900 - 36);
         assert!(!b.finished_withdrawal_to_time.is_empty());
         assert!(!b.validator_set_signatures.is_empty());
         assert!(!b.validator_set_finalized_votes.is_empty());

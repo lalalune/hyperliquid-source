@@ -78,25 +78,42 @@ impl NvStreamCandidates {
 
     /// Send the live NV greeting and keep the connected stream only after
     /// the matching response. The blocking dialer must bound its own call.
-    /// Time spent dialing also consumes the greeting budget.
-    /// A framing or I/O error is surfaced after this single exchange.
+    /// Each dial error or failed exchange retries the same peer within
+    /// the original five seconds. A decoded refusal ends the attempt.
     pub fn attempt_live(
         &mut self,
         random_word: impl FnMut() -> u64,
-        dial: impl FnOnce(Ipv4Addr, Chain) -> Result<FramedTcpStream, NodeError>,
+        mut dial: impl FnMut(Ipv4Addr, Chain) -> Result<FramedTcpStream, NodeError>,
         query_peers: impl FnOnce(Ipv4Addr) -> Result<Vec<PeerEntry>, NodeError>,
     ) -> Option<Result<(Ipv4Addr, FramedTcpStream), CandidateFailure>> {
         self.attempt(
             random_word,
             |ip, chain, greeting| {
                 let deadline = Instant::now() + Self::LIVE_TIMEOUT;
-                Self::greet_until(dial(ip, chain)?, greeting, deadline)
+                loop {
+                    if let Ok(stream) = dial(ip, chain) {
+                        match Self::greet_until(stream, greeting, deadline) {
+                            // Only exchange errors take the stream-drop path
+                            // at 0x5a66faa. A decoded reply is definitive.
+                            Err(NodeError::Gossip(_)) => {}
+                            result => return result,
+                        }
+                    }
+                    // 0x5a66fbe stores 2.0. Pending state 6 shares the
+                    // dial timer at 0x5a67089. Ready reloads ip and chain
+                    // at 0x5a67040 without returning to candidate selection.
+                    let remaining = deadline.saturating_duration_since(Instant::now());
+                    std::thread::sleep(remaining.min(Duration::from_secs(2)));
+                    if Instant::now() >= deadline {
+                        return Err(NodeError::PeerTimeout);
+                    }
+                }
             },
             query_peers,
         )
     }
 
-    /// For a separately supplied stream, start the live budget at handoff.
+    /// One exchange on a supplied stream, without a dialer for retries.
     pub fn greet_live(
         stream: FramedTcpStream,
         greeting: TcpGreeting,

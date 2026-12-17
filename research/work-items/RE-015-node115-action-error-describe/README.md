@@ -59,7 +59,10 @@ Unknowns
 
 - The meaning of `flag` and which callers pass it. The real names of the three tag classes.
 - Why three CGU copies exist (generic or `#[inline]` in the original crate).
-- The 418 code values in 0x46f3210's table are not reproduced; that function is not credited.
+- This harness uses synthetic codes. The [public-code comparison](../RE-010-i3912-action-public-codes/README.md)
+  separately reproduces the 418 values and registers `0x46f3210`. The verifier preserves the instruction
+  comparison here, follows the LEA to `0x7de728` and checks all 1,672 bytes against the Rust match table.
+  The original negative result in [offline.log](offline.log) predates that comparison.
 
 Reproduce
 ---------

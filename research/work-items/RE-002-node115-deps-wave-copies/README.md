@@ -108,10 +108,16 @@ too. The 557-byte 0x26ce820 body at rebuilt.hex offset 3702 still hashes to
 07da5877..., and admission record 6 and checkpoint-properties record 25 keep
 start, end, source offset, body digest and relocations; only symbol strings
 changed. placed.bin and comparison.json are unchanged.
-When an input is regenerated after its pin, replay.py reads the pinned
-version from git history by its SHA-256 instead of failing, so later
-refreshes such as 89ad137d34 (checkpoint-properties records again) need
-no re-pin. A full clone is required; any other digest is still rejected.
+89ad137d34 rewrote the checkpoint-properties records.json again
+(a5450d53... to a74b0301...): codegen_units in all 28 records and
+bindings in record 2. Record 25 (0x169a8a0..0x169a921, source offset
+18816, body 3fa75d2d..., GOTPCREL fields at 32 and 115) differs only in
+codegen_units, and its pin follows. Hosted CI checks out a single
+commit, so every pin must match the tree. A commit that rewrites a
+pinned input re-pins selection.json in the same change, as the
+archive-admission README asks, and the test fails on any stale pin.
+replay.py can still read an older pinned version from git history in a
+full clone as a convenience; any other digest is rejected.
 
 ## Offline replay
 

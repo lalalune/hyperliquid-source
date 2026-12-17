@@ -1,4 +1,4 @@
-"""Compare rustc drop glue with the two #115 destructors of the boxed name-request futures. Static; runs no node code."""
+"""Compare rustc drop glue with four #115 destructors of the boxed name-request futures. Static; runs no node code."""
 import argparse
 import copy
 import hashlib
@@ -26,11 +26,17 @@ SOURCES = ['harness/Cargo.lock', 'harness/Cargo.toml', *(
 BUILD = ['cargo', '+1.95.0', 'rustc', '-p', 'mybin', '--bin', 'mybin', '--release',
          '--offline', '--locked', '--', '-C', 'save-temps']
 DEALLOC, UNWIND = 0x64DF4A0, 0x63F0A50
-DROPS = {'by_name_a': (0x29E1040, 0x29E10EA), 'by_name_paged': (0x29E2D90, 0x29E2E3A)}
+DROPS = {'by_name_a': (0x29E1040, 0x29E10EA), 'by_name_paged': (0x29E2D90, 0x29E2E3A),
+         'name_a': (0x29EDD80, 0x29EDE46), 'name_paged': (0x29F1E70, 0x29F1F36)}
 DESTINATIONS = [DEALLOC, DEALLOC, DEALLOC, UNWIND]
 VTABLES = {0x6442E50: (0x29E1040, 72, 8), 0x6442E30: (0x29E1040, 72, 8), 0x6443450: (0x29E1040, 72, 8),
-           0x6443410: (0x29E2D90, 80, 8)}
-PATTERN = re.compile(r'_ZN4core3ptr\d+drop_in_place\$LT\$myinner\.\.Handler\.\.(by_name_\w+?)\$LT\$')
+           0x6443410: (0x29E2D90, 80, 8),
+           0x6441A48: (0x29EDD80, 72, 8), 0x6441A88: (0x29EDD80, 72, 8), 0x6441A68: (0x29EDD80, 72, 8),
+           0x6441A28: (0x29F1E70, 72, 8)}
+SYMBOLS = {'by_name_a': 'myinner::Handler::by_name_a', 'by_name_paged': 'myinner::Handler::by_name_paged',
+           'name_a': 'mylib::Outer::name_a', 'name_paged': 'mylib::Outer::name_paged'}
+POLLS = {0x6441A48: 0x2968810, 0x6441A88: 0x2968B40, 0x6441A68: 0x2968E70, 0x6441A28: 0x2968470}
+PATTERN = re.compile(r'_ZN4core3ptr\d+drop_in_place\$LT\$(?:myinner\.\.Handler|mylib\.\.Outer)\.\.((?:by_)?name_\w+?)\$LT\$')
 
 
 def require(ok, message):
@@ -58,6 +64,7 @@ class Node:
         rela = next(s for s in self.sections if s['name'] == '.rela.dyn')
         pointers = {slot: addend for slot, _, addend in struct.iter_unpack(
             '<QQq', self.data[rela['offset']:rela['offset'] + rela['size']])}
+        self.polls = {slot: pointers[slot + 24] for slot in POLLS}
         return {slot: (pointers[slot], *struct.unpack('<QQ', self.read(slot + 8, 16))) for slot in VTABLES}
 
 
@@ -96,7 +103,7 @@ def generate(node, target_dir):
         result = compare(code, target, relocations)
         require(result['relocation_qualified'], f'{name} bytes differ outside relocations')
         records.append({'id': f'node115-info-api-i3921-drop-{start:x}', 'start': start, 'end': end,
-                        'symbol': f'drop_in_place<myinner::Handler::{name}<()>::{{{{closure}}}}>',
+                        'symbol': f'drop_in_place<{SYMBOLS[name]}<()>::{{{{closure}}}}>',
                         'same_body_as': merged, 'source_offset': len(blob), 'target_sha256': sha(target),
                         'source_body_sha256': sha(code), 'relocations': relocations,
                         'comparison': {k: result[k] for k in
@@ -114,6 +121,7 @@ def check(doc, blob, node):
     require(sha(blob) == doc['bodies_sha256'], 'bodies digest')
     require(doc['sources'] == {p: sha((HERE / p).read_bytes()) for p in SOURCES}, 'source digests')
     require(node.vtables() == VTABLES, 'future vtables name these destructors')
+    require(node.polls == POLLS, 'outer vtables poll the batch-4 wrappers')
     require([(r['start'], r['end']) for r in doc['records']] == sorted(DROPS.values()), 'claimed FDEs')
     offset = 0
     for row in doc['records']:
@@ -148,7 +156,7 @@ def controls(doc, blob, node):
         return bad, data
 
     def exchange(d):
-        a, b = d['records']
+        a, b = d['records'][:2]
         a['start'], b['start'] = b['start'], a['start']
         a['end'], b['end'] = b['end'], a['end']
 
@@ -162,6 +170,7 @@ def controls(doc, blob, node):
         'changed source': edit(lambda d: d['sources'].update({SOURCES[-2]: '0' * 64})),
         'missing record': edit(lambda d: d['records'].pop()),
         'exchanged records': edit(exchange),
+        'outer drop named by another vtable': edit(lambda d: d['records'][2].update(start=0x29F1E70, end=0x29F1F36)),
     }
     for name, (bad, data) in cases.items():
         try:

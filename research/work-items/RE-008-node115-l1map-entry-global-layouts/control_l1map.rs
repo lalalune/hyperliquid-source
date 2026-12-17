@@ -558,3 +558,31 @@ pub fn g_u64_mm_b(m: &mut L1Map<u64, MM>, k: &u64, v: &MM) -> usize {
     m.len()
 }
 
+#[derive(Clone)]
+pub struct M1(pub L1Map<u64, [u64; 8]>, pub u64);
+
+#[derive(Clone)]
+pub struct M2(pub M1, pub L1Map<u64, [u64; 2]>, pub [u64; 6]);
+
+#[unsafe(no_mangle)]
+pub fn g_p20_m2_a(m: &mut L1Map<[u8; 20], M2>, k: &[u8; 20], v: &M2) {
+    *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+}
+
+#[unsafe(no_mangle)]
+pub fn g_p20_m2_b(m: &mut L1Map<[u8; 20], M2>, k: &[u8; 20], v: &M2) -> usize {
+    let _ = m.entry(k.clone()).or_insert(v.clone());
+    m.len()
+}
+
+#[unsafe(no_mangle)]
+pub fn g_ipp_u64_a(m: &mut L1Map<(std::net::IpAddr, u16), u64>, k: &(std::net::IpAddr, u16), v: &u64) {
+    *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+}
+
+#[unsafe(no_mangle)]
+pub fn g_ipp_u64_b(m: &mut L1Map<(std::net::IpAddr, u16), u64>, k: &(std::net::IpAddr, u16), v: &u64) -> usize {
+    let _ = m.entry(k.clone()).or_insert(v.clone());
+    m.len()
+}
+

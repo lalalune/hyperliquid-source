@@ -15,6 +15,12 @@ Observations (from verify.py; raw output in offline.log)
 
 One new window, 272 bytes, in research/byte-windows/fp-exchange.json. Its extent was not registered
 before; tools/byte_window_overlaps.py printed nothing after registration (logged in offline.log).
+The two std callees, Vec::dedup_by 0x5b2e5b0 (384 bytes, 376 / 376 outside 2 relocations) and
+BTreeMap::from_iter 0x5153700 (376 bytes, 340 / 340 outside 9 relocations), rebuild from the same
+probe with every relocation bound (offline.log, unclaimed_controls in bindings.json). Both extents
+are already registered by other packets (RE-010-i3919-exchange-dedup-s22-wave5 and the foundation
+window node115-alt-l1map-library-5153700), so they add no window here.
+
 Two clean builds agree. The nine relocations are bound to their linked destinations: Vec::dedup_by
 0x5b2e5b0, BTreeMap::from_iter 0x5153700, VecDeque::shrink_to 0x580a260, insertion_sort_shift_left
 0x53e5c30, drop_in_place of the VecDeque 0x4dee250 and of the Vec 0x4debfc0, _Unwind_Resume
@@ -42,7 +48,7 @@ Unknowns
 --------
 
 The real key and value types (only the u64 key and the 32-byte value layout are fixed), the two
-callers purpose, and the callees 0x5b2e5b0 and 0x5153700 (not registered; not measured here).
+callers purpose.
 
 Reproduction
 ------------

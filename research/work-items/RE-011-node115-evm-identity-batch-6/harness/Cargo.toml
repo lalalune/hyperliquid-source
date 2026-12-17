@@ -1,0 +1,99 @@
+[package]
+name = "evm_identity_batch_6"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+tikv-jemallocator = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }
+alloy-primitives = { path = "../../../../src/node115-l1-block-number-precompile/vendor/alloy-primitives-1.7.3", default-features = false }
+alloy-sol-types = { path = "vendor/alloy-sol-types-1.6.1", default-features = false }
+bytes = { path = "../../../../src/node115-l1-block-number-precompile/vendor/bytes-1.11.1", default-features = false }
+node_state = { path = "state" }
+errors = { path = "errors" }
+clearinghouses = { path = "clearinghouses" }
+assets = { path = "assets" }
+balances = { path = "balances" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[profile.release.package.evm_identity_batch_6]
+codegen-units = 3
+
+[workspace]
+exclude = ["vendor"]
+members = ["state", "errors", "clearinghouses", "assets", "balances"]
+
+[patch.crates-io]
+alloy-primitives = { path = "../../../../src/node115-l1-block-number-precompile/vendor/alloy-primitives-1.7.3" }
+alloy-sol-macro = { path = "../../../../src/node115-l1-block-number-precompile/vendor/alloy-sol-macro-1.8.1" }
+alloy-sol-macro-expander = { path = "../../../../src/node115-l1-block-number-precompile/vendor/alloy-sol-macro-expander-1.8.1" }
+alloy-sol-macro-input = { path = "../../../../src/node115-l1-block-number-precompile/vendor/alloy-sol-macro-input-1.8.1" }
+alloy-sol-types = { path = "vendor/alloy-sol-types-1.6.1" }
+autocfg = { path = "../../../../src/node115-l1-block-number-precompile/vendor/autocfg-1.5.2" }
+bitflags = { path = "../../../../src/node115-l1-block-number-precompile/vendor/bitflags-2.13.2" }
+block-buffer = { path = "../../../../src/node115-l1-block-number-precompile/vendor/block-buffer-0.12.2" }
+bytes = { path = "../../../../src/node115-l1-block-number-precompile/vendor/bytes-1.11.1" }
+cc = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0" }
+cfg-if = { path = "../../../../src/net-utils/vendor/cfg-if-1.0.5" }
+chacha20 = { path = "../../../../src/node115-l1-block-number-precompile/vendor/chacha20-0.10.2" }
+const-hex = { path = "../../../../src/node115-l1-block-number-precompile/vendor/const-hex-1.20.0" }
+convert_case = { path = "../../../../src/node115-l1-block-number-precompile/vendor/convert_case-0.10.0" }
+core_detect = { path = "../../../../src/node115-l1-block-number-precompile/vendor/core_detect-1.0.0" }
+cpufeatures = { path = "../../../../src/node115-l1-block-number-precompile/vendor/cpufeatures-0.3.2" }
+crunchy = { path = "../../../../src/node115-l1-block-number-precompile/vendor/crunchy-0.2.4" }
+crypto-common = { path = "../../../../src/node115-l1-block-number-precompile/vendor/crypto-common-0.2.2" }
+derive_more = { path = "../../../../src/node115-l1-block-number-precompile/vendor/derive_more-2.1.1" }
+derive_more-impl = { path = "../../../../src/node115-l1-block-number-precompile/vendor/derive_more-impl-2.1.1" }
+digest = { path = "../../../../src/node115-l1-block-number-precompile/vendor/digest-0.11.3" }
+dunce = { path = "../../../../src/node115-l1-block-number-precompile/vendor/dunce-1.0.5" }
+equivalent = { path = "../../../../src/node115-risk-spot-hold-reserve/vendor/equivalent-1.0.3" }
+find-msvc-tools = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18" }
+hashbrown = { path = "../../../../src/node115-transient-rollback-branches/physical/vendor/hashbrown-0.17.2" }
+heck = { path = "../../../../src/node115-l1-block-number-precompile/vendor/heck-0.5.0" }
+hybrid-array = { path = "../../../../src/node115-l1-block-number-precompile/vendor/hybrid-array-0.4.16" }
+indexmap = { path = "../../../../src/node115-l1-block-number-precompile/vendor/indexmap-2.15.0" }
+itoa = { path = "../../../../src/node-runtime/vendor/itoa-1.0.19" }
+keccak = { path = "../../../../src/node115-l1-block-number-precompile/vendor/keccak-0.2.4" }
+libc = { path = "../../../../src/net-utils/vendor/libc-0.2.191" }
+libm = { path = "../../../../src/node115-l1-block-number-precompile/vendor/libm-0.2.16" }
+macro-string = { path = "../../../../src/node115-l1-block-number-precompile/vendor/macro-string-0.3.0" }
+num-traits = { path = "../../../../src/node-runtime/vendor/num-traits-0.2.19" }
+paste = { path = "../../../../src/node115-l1-block-number-precompile/vendor/paste-1.0.15" }
+proc-macro-error-attr3 = { path = "../../../../src/node115-l1-block-number-precompile/vendor/proc-macro-error-attr3-3.1.1" }
+proc-macro-error3 = { path = "../../../../src/node115-l1-block-number-precompile/vendor/proc-macro-error3-3.1.1" }
+proc-macro2 = { path = "../../../../src/node-runtime/vendor/proc-macro2-1.0.107" }
+proptest = { path = "../../../../src/node115-l1-block-number-precompile/vendor/proptest-1.12.0" }
+quote = { path = "../../../../src/node-runtime/vendor/quote-1.0.47" }
+rand-0-10-5 = { package = "rand", path = "../../../../src/node115-l1-block-number-precompile/vendor/rand-0.10.5" }
+rand-0-8-8 = { package = "rand", path = "../../../../src/node115-l1-block-number-precompile/vendor/rand-0.8.8" }
+rand-0-9-5 = { package = "rand", path = "../../../../src/node115-l1-block-number-precompile/vendor/rand-0.9.5" }
+rand_core-0-10-1 = { package = "rand_core", path = "../../../../src/node115-l1-block-number-precompile/vendor/rand_core-0.10.1" }
+rand_core-0-6-4 = { package = "rand_core", path = "../../../../src/net-utils/vendor/rand_core-0.6.4" }
+rand_core-0-9-5 = { package = "rand_core", path = "../../../../src/node115-l1-block-number-precompile/vendor/rand_core-0.9.5" }
+rand_xorshift = { path = "../../../../src/node115-l1-block-number-precompile/vendor/rand_xorshift-0.5.0" }
+ruint = { path = "../../../../src/node115-l1-block-number-precompile/vendor/ruint-1.21.1" }
+ruint-macro = { path = "../../../../src/node115-l1-block-number-precompile/vendor/ruint-macro-1.2.1" }
+rustc_version = { path = "../../../../src/node115-l1-block-number-precompile/vendor/rustc_version-0.4.1" }
+semver = { path = "../../../../src/node115-l1-block-number-precompile/vendor/semver-1.0.28" }
+serde_core = { path = "../../../../src/node115-l1-block-number-precompile/vendor/serde_core-1.0.230" }
+serde_derive = { path = "../../../../src/node115-l1-block-number-precompile/vendor/serde_derive-1.0.230" }
+sha3 = { path = "../../../../src/node115-l1-block-number-precompile/vendor/sha3-0.11.0" }
+shlex = { path = "../../../../src/node115-consensus/vendor/shlex-2.0.1" }
+syn-2-0-119 = { package = "syn", path = "../../../../src/node115-l1-block-number-precompile/vendor/syn-2.0.119" }
+syn-3-0-10 = { package = "syn", path = "../../../../src/node-runtime/vendor/syn-3.0.10" }
+syn-solidity = { path = "../../../../src/node115-l1-block-number-precompile/vendor/syn-solidity-1.8.1" }
+tikv-jemalloc-sys = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7" }
+tikv-jemallocator = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }
+tiny-keccak = { path = "../../../../src/node115-l1-block-number-precompile/vendor/tiny-keccak-2.0.2" }
+typenum = { path = "../../../../src/node115-l1-block-number-precompile/vendor/typenum-1.20.1" }
+unarray = { path = "../../../../src/node115-l1-block-number-precompile/vendor/unarray-0.1.4" }
+unicode-ident = { path = "../../../../src/node-runtime/vendor/unicode-ident-1.0.27" }
+unicode-segmentation = { path = "../../../../src/node115-l1-block-number-precompile/vendor/unicode-segmentation-1.14.0" }
+unicode-xid = { path = "../../../../src/node115-l1-block-number-precompile/vendor/unicode-xid-0.2.6" }
+valuable = { path = "../../../../src/node115-l1-block-number-precompile/vendor/valuable-0.1.1" }
+zeroize = { path = "../../../../src/node115-l1-block-number-precompile/vendor/zeroize-1.9.2" }

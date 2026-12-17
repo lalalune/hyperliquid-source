@@ -1,0 +1,37 @@
+RE-001 same-destination duplicates of registered foundation windows: raw log (static only; the captured binary is never executed)
+2026-12-17T12:33Z
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ python3 -c import json;f=json.load(open('research/work-items/RE-001-node115-foundation-same-destination-duplicates/census.json'))['families'];print('census.json (written by build.py --census): families',len(f),'candidate FDEs',sum(len(x['starts']) for x in f))
+census.json (written by build.py --census): families 467 candidate FDEs 3622
+
+$ sha256sum research/work-items/RE-001-node115-foundation-same-destination-duplicates/census.json
+379021417e8fd52b463b42d85c9bd11519ebd65971e067ee345ac2796781a1b9  research/work-items/RE-001-node115-foundation-same-destination-duplicates/census.json
+
+$ python3 research/work-items/RE-001-node115-foundation-same-destination-duplicates/build.py --register
+{
+ "windows": 88,
+ "bytes": 8420,
+ "raw_equal_bytes": 7321,
+ "canonicals": 15,
+ "skipped_canonicals": 1596
+}
+
+$ python3 -c import json,collections;d=json.load(open('research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json'));print('per canonical', collections.Counter(r['canonical'] for r in d['records']).most_common());print('per dependency', collections.Counter(str(r['dependency']) for r in d['records']));print('skipped canonicals by reason', collections.Counter(d['skipped_canonicals'].values()))
+per canonical [('node115-structdrop-3d10f10', 21), ('node115-structdrop-3f437c0', 18), ('node115-structdrop-3d10d00', 17), ('node115-re008-residual-glue-57d1590', 7), ('node115-foundation-l1map-drop-w1-3004b40', 6), ('node115-structdrop-3d11970', 4), ('node115-foundation-l1map-drop-w1-1879a40', 3), ('node115-upper-l1map-rowdrop-3d11430', 3), ('node115-i3929-hse2-29ec860', 3), ('node115-structdrop-5956e10', 1), ('node115-foundation-l1map-drop-w1-3cfb4f0', 1), ('node115-structdrop-3d89540', 1), ('node115-i3929-hse2-2a318d0', 1), ('node115-re008-referenced-292c620', 1), ('node115-i3929-hse2-2abbaa0', 1)]
+per dependency Counter({'rust-core': 66, 'None': 10, 'rust-alloc': 7, 'vendored-crates': 5})
+skipped canonicals by reason Counter({'no binary compiled source (or placed body)': 1235, 'canonical source does not compare': 218, 'canonical is itself a twin window': 143})
+
+$ overlaps.py (node115 overlapping windows; empty = none)
+
+$ python3 -m unittest tests/test_foundation_same_destination_duplicates_115.py
+/usr/lib/python3.12/unittest/suite.py:166: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/hl/work/index/node-115-fde.tsv' mode='r' encoding='UTF-8'>
+  setUpClass()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+...
+----------------------------------------------------------------------
+Ran 3 tests in 1.345s
+
+OK
+

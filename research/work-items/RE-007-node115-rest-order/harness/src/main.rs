@@ -3,7 +3,8 @@ mod map;
 mod meta;
 mod rest;
 
-use rest::{Index, Order, State, Status, Users};
+use limits::User;
+use rest::{Index, Order, Px, State, Status, Users};
 use std::hint::black_box;
 
 #[global_allocator]
@@ -11,6 +12,7 @@ static ALLOC: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
 
 fn main() {
     black_box(rest::rest as fn(&mut State, u64, &Order) -> Status);
+    black_box(rest::release as fn(&mut State, u64, &User, bool, Px, u64));
     black_box(meta::default_leverage as fn(u64, &meta::Meta) -> meta::Leverage);
     black_box(Users::get as for<'a> fn(&'a Users, &limits::User) -> Option<&'a account::Account>);
     black_box(Index::apply as fn(&mut Index, &rest::Row));
@@ -19,7 +21,7 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::rest::{OracleRow, Px, Row};
+    use crate::rest::{OracleRow, Row};
     use std::mem::offset_of;
 
     /// The stand-in bounds are 1 and 2.
@@ -73,6 +75,27 @@ mod tests {
         assert_eq!(status(1, max - 1, max - 1, false), "resting");
         assert_eq!(status(1, 1, max, false), "over margin");
         assert_eq!(status(u64::MAX, 2, 1, false), "over margin");
+    }
+
+    #[test]
+    fn releases_without_a_position() {
+        let mut state = State {
+            meta: meta::Meta { words: [0; 12] },
+            users: Users {
+                rows: vec![],
+                rest: [0; 6],
+            },
+            index: Index { words: [0; 20] },
+            oracle: vec![],
+        };
+        let price = Px::new(5).unwrap();
+        let row = OracleRow {
+            prefix: [0; 4],
+            mark: price,
+            suffix: [0; 7],
+        };
+        state.oracle.push(row);
+        rest::release(&mut state, 30_000, &[7; 20], true, price, 1);
     }
 
     #[test]

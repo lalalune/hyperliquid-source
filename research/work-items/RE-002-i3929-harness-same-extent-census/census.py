@@ -237,6 +237,45 @@ def reviewed_peers(registry, doc, bodies, data, text):
                 assert owner["target_body_sha256"] == sha(target) and owner["source"]["body_sha256"] == sha(old)
                 checked[ROOT / path, index] = row
     assert lines == (HERE / "peer-comparisons.tsv").read_text().splitlines()
+
+    # RE-009 also binds calls for two existing HSE closure drops. Require the
+    # exact registered owner and identical object bytes and relocation fields.
+    directory = "research/work-items/RE-009-node115-abci-maintenance-thread/"
+    path = directory + "compiled.json"
+    peer = json.loads(pinned(path))
+    assert peer["target_sha256"] == TARGET_SHA256
+    source = pinned(directory + "bodies.bin")
+    expected = build_delta(doc["records"], sha(bodies), pins[f"{PACKET_REL}/census.json"])["windows"]
+    for index, hse_index, start in ((9, 1276, 0x2DEFF30), (10, 1280, 0x2DF41C0)):
+        row, original = peer["records"][index], doc["records"][hse_index]
+        assert row["role"] == "closure_drop" and row["start"] == original["start"] == start
+        assert row["end"] == original["end"] == start + 126
+        assert owners.get(original["id"]) == expected[hse_index]
+        offset = text["offset"] + start - text["address"]
+        target = data[offset:offset + 126]
+        assert sha(target) == original["target_body_sha256"] == row["target_body_sha256"]
+        pos, off = row["source_offset"], original["source_offset"]
+        body = source[pos:pos + row["source_length"]]
+        assert body == bodies[off:off + 126] and sha(body) == original["source_body_sha256"] == row["source_body_sha256"]
+        assert row["relocations"] == original["relocations"]
+        assert compare(body, target, row["relocations"]) == row["comparison"]
+        assert row["comparison"]["relocation_qualified"]
+        checked[ROOT / path, index] = row
+
+    # #11234 retained both the rejected HSE candidate and the later object.
+    # Only the unplaced compiler hash can identify the active source.
+    path = "research/work-items/RE-002-node115-hashbrown-hyper-upgrades/prior-comparisons.json"
+    raw = pinned(path)
+    assert sha(raw) == "9797150c84285c18aa8f5f40d2baa7e9ac1c492bd1983fb9079e01fbb2494a4e"
+    for index, row in enumerate(json.loads(raw)["records"]):
+        original = doc["records"][row["census_index"]]
+        assert row["id"] == original["id"]
+        assert row["prior_sha256"] == original["source_body_sha256"]
+        owner = owners[row["id"]]
+        assert (owner["start"], owner["end"]) == (row["start"], row["end"])
+        assert owner["target_body_sha256"] == row["linked_sha256"] == original["target_body_sha256"]
+        assert owner["source"]["body_sha256"] == row["compiler_sha256"] != row["linked_sha256"]
+        checked[ROOT / path, index] = row
     return checked
 
 
