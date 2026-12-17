@@ -1449,6 +1449,43 @@ impl NodeEngine {
             .unwrap_or(0)
     }
 
+    // The guard at 0x2a5a5b8 bypasses the ledger if there is no native token.
+    // Otherwise its wei precision selects a binary64 power of ten at 0x7cab68.
+    fn staking_unit(&self) -> Option<f64> {
+        let spot = &self.ledgers.spot;
+        let index = crate::block_actions::native_token(spot)?;
+        let decimals = spot.tokens[index].wei_decimals;
+        Some(format!("1e{decimals}").parse().expect("a power of ten"))
+    }
+
+    pub(crate) fn delegator_summary(&self, user: &StakingAddress) -> DelegatorSummary {
+        match self.staking_unit() {
+            Some(unit) => self.summary_in_native_units(user, unit),
+            None => DelegatorSummary {
+                delegated: 0.0,
+                undelegated: 0.0,
+                total_pending_withdrawal: 0.0,
+                n_pending_withdrawals: 0,
+            },
+        }
+    }
+
+    fn summary_in_native_units(&self, user: &StakingAddress, unit: f64) -> DelegatorSummary {
+        // 0x4221a90 returns zero on overflow. The admission helper saturates instead.
+        let delegated = self.ledgers.delegations.user_delegations.get(user)
+            .and_then(|rows| rows.values().try_fold(0u64, |sum, row| sum.checked_add(row.amount)))
+            .unwrap_or(0);
+        let pending = self.ledgers.withdrawals.pending_by_user.get(user).copied().unwrap_or_default();
+        // 0x3c3b241 takes pending wei out before converting the available amount.
+        let available = self.staking_user_balance(user).saturating_sub(pending.pending_wei);
+        DelegatorSummary {
+            delegated: delegated as f64 / unit,
+            undelegated: available as f64 / unit,
+            total_pending_withdrawal: pending.pending_wei as f64 / unit,
+            n_pending_withdrawals: pending.pending_count,
+        }
+    }
+
     pub fn staking_pending_for_user(&self, user: &[u8; 20]) -> u64 {
         self.ledgers.withdrawals
             .pending_by_user
@@ -1757,22 +1794,16 @@ impl NodeEngine {
             }
         }
 
-        for (&user, &undelegated) in &self.ledgers.withdrawals.user_balances {
-            let n_pending = self
-                .ledgers
-                .withdrawals
-                .pending_by_user
-                .get(&user)
-                .map_or(0, |v| v.pending_count);
-            snap.delegator_summaries.insert(
-                user,
-                DelegatorSummary {
-                    delegated: self.ledgers.delegations.user_total_delegated(&user) as f64,
-                    undelegated: undelegated as f64,
-                    total_pending_withdrawal: 0.0,
-                    n_pending_withdrawals: n_pending,
-                },
-            );
+        // InfoApiServer emits the zero summary for users absent from this map.
+        if let Some(unit) = self.staking_unit() {
+            let queue = &self.ledgers.withdrawals;
+            let users: BTreeSet<_> = queue.user_balances.keys()
+                .chain(queue.pending_by_user.keys())
+                .chain(self.ledgers.delegations.user_delegations.keys())
+                .collect();
+            for user in users {
+                snap.delegator_summaries.insert(*user, self.summary_in_native_units(user, unit));
+            }
         }
 
         let mut builders = BTreeSet::new();

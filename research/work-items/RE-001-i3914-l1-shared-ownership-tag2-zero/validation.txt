@@ -1,0 +1,32 @@
+Remote checkout: /home/user/jobs/7 on assigned Boat box; static inspection only.
+Target: node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Baseline: 9970f1b7234730a42e53ff6623f951e7f199c0fe
+Fetched origin/main: a3b36188d87ce1d2586de20425b261b58850664f
+
+git fetch origin main: PASS (single fetch; earlier task's failure resolved).
+make doctor verify > work/worker39-followup-doctor-verify.log 2>&1: PASS.
+  Verified 39 imports/pins, 9655 packet manifests, 70566 entries.
+make reproduce > work/worker39-followup-reproduce.log 2>&1: PASS.
+  Reproduced hl-node-115 and hl-visor inventories; no target execution.
+python3 -B research/work-items/RE-001-i3914-l1-shared-ownership-tag2-zero/check.py --write: PASS.
+python3 -B research/work-items/RE-001-i3914-l1-shared-ownership-tag2-zero/check.py: PASS.
+  22136 comparisons per Rust build; 5108 division vectors; whole-u64 reciprocal proof.
+  56 corruption controls; two helper FDE boundary controls; 61 abstract CFG instructions visited.
+  No instruction execution/emulation of captured code; only authored Rust is executed.
+  Sequential rustc --edition=2021 -C opt-level=0 and -C opt-level=2.
+  Original compile failure: missing parentheses around `value as i64` in comparison.
+  Fixed in authored model.rs; retained initial error in work/worker39-tag2-first.log.
+
+Tools: Python 3.12.3; GNU readelf/objdump 2.42; Capstone 5.0.7;
+rustc 1.95.0 (59807616e 2026-04-14).
+Full suite and catalogue validation deferred to coordinator as assigned.
+No shared registry, source, existing packet, or acceptance gate modified.
+
+Final make doctor verify > work/worker39-followup-final-doctor-verify.log 2>&1: PASS.
+  Verified 9656 packet manifests, 70573 entries.
+sha256sum -c MANIFEST.sha256: PASS (7 files).
+git diff --check: PASS.
+Staged diff check initially found trailing whitespace after operand-free ret.
+Extractor now strips trailing spaces; packet regenerated and replayed successfully.
+Local heredoc retry hit no space left on device before remote execution.
+Retried using the authorized single-command run form.

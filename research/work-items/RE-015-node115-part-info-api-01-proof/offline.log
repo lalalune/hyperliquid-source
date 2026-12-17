@@ -1,0 +1,100 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+FDE d9f570 2ebb1b0..2ebb411 609
+FDE da0084 2ebfd30..2ebfeb0 384
+FDE da0e34 2ec5b60..2ec5dee 654
+FDE 11bbdb8 2edf980..2edfa63 227
+FDE 11be248 2efecb0..2eff05f 943
+FDE 11be478 2f00c30..2f018b9 3209
+FDE da5c3c 2f16a00..2f16b7a 378
+FDE da5c80 2f16b80..2f16d82 514
+FDE da5ccc 2f16d90..2f16f92 514
+FDE 12a61ac 44a61d0..44a6312 322
+2f00c52 488d053f1974fd lea rax, [rip - 0x28be6c1]
+2f00c59 48630c88 movsxd rcx, dword ptr [rax + rcx*4]
+2f00c5d 4801c1 add rcx, rax
+2f00c60 ffe1 jmp rcx
+2f01249 e862daffff call 0x2efecb0
+2efed05 e8f67c0100 call 0x2f16a00
+2f16a6d e8eef0faff call 0x2ec5b60
+2ec5c3c e83f0f0500 call 0x2f16b80
+2ec5c86 e8f50e0500 call 0x2f16b80
+2f16a59 488d35302e54fd lea rsi, [rip - 0x2abd1d0]
+2f16a65 ba08000000 mov edx, 8
+0x459890 b'outcomes'
+2ec5c52 4981c6a0000000 add r14, 0xa0
+2f16a10 49bf0000000000000080 movabs r15, 0x8000000000000000
+2f16a1a 4c8b6748 mov r12, qword ptr [rdi + 0x48]
+2f16a1e 4c89e0 mov rax, r12
+2f16a21 4c09f8 or rax, r15
+2f16a24 4d85e4 test r12, r12
+2f16a27 49f7d4 not r12
+2f16a2a 4c0f49e0 cmovns r12, rax
+2f16acf 4d39fc cmp r12, r15
+2f16ad2 7429 je 0x2f16afd
+2f16adb 4883c348 add rbx, 0x48
+2f16adf 488d35b22254fd lea rsi, [rip - 0x2abdd4e]
+2f16aeb ba08000000 mov edx, 8
+0x458d98 b'feeScale'
+2f16af3 e83892faff call 0x2ebfd30
+2f16b91 49bf0000000000000080 movabs r15, 0x8000000000000000
+2f16b9b 4c8b6f78 mov r13, qword ptr [rdi + 0x78]
+2f16b9f 4c8ba798000000 mov r12, qword ptr [rdi + 0x98]
+2f16ba6 4c89e0 mov rax, r12
+2f16ba9 4c09f8 or rax, r15
+2f16bac 4d85e4 test r12, r12
+2f16baf 49f7d4 not r12
+2f16bb2 4c0f49e0 cmovns r12, rax
+2f16caf 4d39fd cmp r13, r15
+2f16cb2 7423 je 0x2f16cd7
+2f16cba 488d4b78 lea rcx, [rbx + 0x78]
+2f16cbe 488d3593d772fd lea rsi, [rip - 0x28d286d]
+2f16cc8 ba05000000 mov edx, 5
+0x644458 b'venue'
+2f16ccd e8de44faff call 0x2ebb1b0
+2f16cd7 4d39fc cmp r12, r15
+2f16cda 7429 je 0x2f16d05
+2f16ce2 4881c398000000 add rbx, 0x98
+2f16ce9 488d35609b53fd lea rsi, [rip - 0x2ac64a0]
+2f16cf3 ba10000000 mov edx, 0x10
+0x450850 b'deployerFeeScale'
+2f16cfb e83090faff call 0x2ebfd30
+2f16da1 49bf0000000000000080 movabs r15, 0x8000000000000000
+2f16dab 4c8b6f78 mov r13, qword ptr [rdi + 0x78]
+2f16daf 4c8ba798000000 mov r12, qword ptr [rdi + 0x98]
+2f16db6 4c89e0 mov rax, r12
+2f16db9 4c09f8 or rax, r15
+2f16dbc 4d85e4 test r12, r12
+2f16dbf 49f7d4 not r12
+2f16dc2 4c0f49e0 cmovns r12, rax
+2f16ebf 4d39fd cmp r13, r15
+2f16ec2 7423 je 0x2f16ee7
+2f16eca 488d4b78 lea rcx, [rbx + 0x78]
+2f16ece 488d3583d572fd lea rsi, [rip - 0x28d2a7d]
+2f16ed8 ba05000000 mov edx, 5
+0x644458 b'venue'
+2f16edd e8ce42faff call 0x2ebb1b0
+2f16ee7 4d39fc cmp r12, r15
+2f16eea 7429 je 0x2f16f15
+2f16ef2 4881c398000000 add rbx, 0x98
+2f16ef9 488d35509953fd lea rsi, [rip - 0x2ac66b0]
+2f16f03 ba10000000 mov edx, 0x10
+0x450850 b'deployerFeeScale'
+2f16f0b e8208efaff call 0x2ebfd30
+2ebfd44 4889cb mov rbx, rcx
+2ebfdd6 4889df mov rdi, rbx
+2ebfdea e991fb0100 jmp 0x2edf980
+2edf98c f20f1007 movsd xmm0, qword ptr [rdi]
+2edf995 ff153d626003 call qword ptr [rip + 0x360623d]
+44a61f6 488d359b36fbfb lea rsi, [rip - 0x404c965]
+RELATIVE 64e5bd8 -> 44a61d0 template 459898 c5200000700a0000
+2edf9b5 c6043022 mov byte ptr [rax + rsi], 0x22
+2edf9db c6043022 mov byte ptr [rax + rsi], 0x22
+rejected mutated branch ('0x2f16ad2', 'jne 0x2f16afd', 'je 0x2f16afd')
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo +1.95.0 test -j2 --offline --locked --manifest-path src/info-api/Cargo.toml --test outcome_fees -- --nocapture
+case 0000000000000000 8000000000000000 {"outcomes":[{"outcome":1,"name":"","description":"","sideSpecs":[],"quoteToken":"USDC","deployerFeeScale":"0.0"}],"questions":[],"deployers":[]}
+case 8000000000000000 0000000000000000 {"outcomes":[{"outcome":1,"name":"","description":"","sideSpecs":[],"quoteToken":"USDC","venue":""}],"questions":[],"deployers":[],"feeScale":"0.0"}
+case 3d719799812dea11 bd719799812dea11 {"outcomes":[{"outcome":1,"name":"","description":"","sideSpecs":[],"quoteToken":"USDC","venue":"hl","deployerFeeScale":"0.0"}],"questions":[],"deployers":[],"feeScale":"0.0"}
+case 3ff3c0ca428edcdb 3fe0000000000000 {"outcomes":[{"outcome":1,"name":"","description":"","sideSpecs":[],"quoteToken":"USDC","deployerFeeScale":"0.5"}],"questions":[],"deployers":[],"feeScale":"1.2345678902"}
+case 0000000000000000 0000000000000000 {"outcomes":[{"outcome":1,"name":"","description":"","sideSpecs":[],"quoteToken":"USDC"}],"questions":[],"deployers":[]}
+PASS 5 Rust cases, 15 presence comparisons

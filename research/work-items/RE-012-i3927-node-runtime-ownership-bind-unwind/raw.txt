@@ -1,0 +1,91 @@
+Static observation; linked ELF VAs; input SHA256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Capstone 5.0.7; original target instructions below.
+range 0x2ac88f0..0x2ac8913
+0x2ac88f0 80bf8800000003 cmp byte ptr [rdi + 0x88], 3
+0x2ac88f7 7519 jne 0x2ac8912
+0x2ac88f9 80bf8000000003 cmp byte ptr [rdi + 0x80], 3
+0x2ac8900 7510 jne 0x2ac8912
+0x2ac8902 66837f6003 cmp word ptr [rdi + 0x60], 3
+0x2ac8907 7509 jne 0x2ac8912
+0x2ac8909 4883c768 add rdi, 0x68
+0x2ac890d e96e7efeff jmp 0x2ab0780
+0x2ac8912 c3 ret
+range 0x2cab610..0x2cab633
+0x2cab610 80bf8800000003 cmp byte ptr [rdi + 0x88], 3
+0x2cab617 7519 jne 0x2cab632
+0x2cab619 80bf8000000003 cmp byte ptr [rdi + 0x80], 3
+0x2cab620 7510 jne 0x2cab632
+0x2cab622 66837f6003 cmp word ptr [rdi + 0x60], 3
+0x2cab627 7509 jne 0x2cab632
+0x2cab629 4883c768 add rdi, 0x68
+0x2cab62d e95eb6feff jmp 0x2c96c90
+0x2cab632 c3 ret
+range 0x2a64b2f..0x2a64b43
+0x2a64b2f 4989c6 mov r14, rax
+0x2a64b32 8b7c2478 mov edi, dword ptr [rsp + 0x78]
+0x2a64b36 eb05 jmp 0x2a64b3d
+0x2a64b38 4989c6 mov r14, rax
+0x2a64b3b 89ef mov edi, ebp
+0x2a64b3d ff1535b3a703 call qword ptr [rip + 0x3a7b335]
+range 0x2b90f91..0x2b90fa5
+0x2b90f91 4989c6 mov r14, rax
+0x2b90f94 8b7c2478 mov edi, dword ptr [rsp + 0x78]
+0x2b90f98 eb05 jmp 0x2b90f9f
+0x2b90f9a 4989c6 mov r14, rax
+0x2b90f9d 89ef mov edi, ebp
+0x2b90f9f ff15d3ee9403 call qword ptr [rip + 0x394eed3]
+range 0x2a64622..0x2a64649
+0x2a64622 488b7378 mov rsi, qword ptr [rbx + 0x78]
+0x2a64626 48b80000000000000080 movabs rax, 0x8000000000000000
+0x2a64630 4839c6 cmp rsi, rax
+0x2a64633 7414 je 0x2a64649
+0x2a64635 4885f6 test rsi, rsi
+0x2a64638 740f je 0x2a64649
+0x2a6463a 488bbb80000000 mov rdi, qword ptr [rbx + 0x80]
+0x2a64641 31d2 xor edx, edx
+0x2a64643 ff1557aea703 call qword ptr [rip + 0x3a7ae57]
+range 0x2b90a8b..0x2b90ab0
+0x2b90a8b 488b7378 mov rsi, qword ptr [rbx + 0x78]
+0x2b90a8f 4885f6 test rsi, rsi
+0x2b90a92 0f8e7e050000 jle 0x2b91016
+0x2b90a98 488bbb80000000 mov rdi, qword ptr [rbx + 0x80]
+0x2b90a9f 31d2 xor edx, edx
+0x2b90aa1 ff15f9e99403 call qword ptr [rip + 0x394e9f9]
+0x2b90aa7 66c783c90000000002 mov word ptr [rbx + 0xc9], 0x200
+Original compiler diagnostic: objdump -dr -Mintel work/worker11/operation-drop.o
+
+work/worker11/operation-drop.o:     file format elf64-x86-64
+
+
+Disassembly of section .text.operation_drop:
+
+0000000000000000 <operation_drop>:
+   0:	80 bf 88 00 00 00 03 	cmp    BYTE PTR [rdi+0x88],0x3
+   7:	75 1a                	jne    23 <operation_drop+0x23>
+   9:	80 bf 80 00 00 00 03 	cmp    BYTE PTR [rdi+0x80],0x3
+  10:	75 11                	jne    23 <operation_drop+0x23>
+  12:	66 83 7f 60 03       	cmp    WORD PTR [rdi+0x60],0x3
+  17:	75 0a                	jne    23 <operation_drop+0x23>
+  19:	48 83 c7 68          	add    rdi,0x68
+  1d:	ff 25 00 00 00 00    	jmp    QWORD PTR [rip+0x0]        # 23 <operation_drop+0x23>
+			1f: R_X86_64_GOTPCREL	release_error-0x4
+  23:	c3                   	ret
+
+Original compiler diagnostic: objdump -dr -Mintel work/worker11/operation-drop-static.o
+
+work/worker11/operation-drop-static.o:     file format elf64-x86-64
+
+
+Disassembly of section .text.operation_drop:
+
+0000000000000000 <operation_drop>:
+   0:	80 bf 88 00 00 00 03 	cmp    BYTE PTR [rdi+0x88],0x3
+   7:	75 19                	jne    22 <operation_drop+0x22>
+   9:	80 bf 80 00 00 00 03 	cmp    BYTE PTR [rdi+0x80],0x3
+  10:	75 10                	jne    22 <operation_drop+0x22>
+  12:	66 83 7f 60 03       	cmp    WORD PTR [rdi+0x60],0x3
+  17:	75 09                	jne    22 <operation_drop+0x22>
+  19:	48 83 c7 68          	add    rdi,0x68
+  1d:	e9 00 00 00 00       	jmp    22 <operation_drop+0x22>
+			1e: R_X86_64_PLT32	release_error-0x4
+  22:	c3                   	ret

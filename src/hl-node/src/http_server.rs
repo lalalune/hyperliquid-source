@@ -557,8 +557,12 @@ fn handle_info_request(
             })
             .to_string()
         }
-        InfoRequest::DelegatorSummary { user: User(user) }
-        | InfoRequest::Delegations { user: User(user) } => {
+        InfoRequest::DelegatorSummary { user: User(user) } => {
+            let mut out = Vec::new();
+            eng.delegator_summary(user).write_json(&mut out).expect("writing to memory");
+            String::from_utf8(out).expect("the writer emits UTF-8")
+        }
+        InfoRequest::Delegations { user: User(user) } => {
             format!(
                 "{{\"type\":\"{wire_name}\",\"height\":{},\"user\":\"{}\",\"delegated\":{},\"undelegated\":{},\"userPendingWithdrawals\":{},\"pendingWithdrawalUsers\":{}}}",
                 eng.latest_height(),

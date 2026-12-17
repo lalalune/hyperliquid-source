@@ -1,0 +1,22 @@
+rustc 1.95.0 (59807616e 2026-04-14) target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'fde': {'fde': 15083972, 'cie': 13266648, 'start': 64583824, 'end': 64584326, 'lsda': None}, 'calls': {'0x3be8475': 'e876af2e00', '0x3ed3405': 'e88644ecff'}, 'slot': 105772192, 'dealloc': 104193584, 'entry': 'f30f1efa4881fe001000000f878f00000085d20f8587000000f7c7ff0f0000747f'}
+cargo +1.95.0 rustc --bin nonce_sweep --offline --locked --release -- -Ccodegen-units=8 -Clink-arg=-Wl,--emit-relocs
+linked .text 306926dd34672413ca1edff71da18cb2f1e4334a9c585bdcb884a7df776017df
+cargo +1.95.0 rustc --bin nonce_sweep --offline --locked --release -- -Ccodegen-units=8 -Clink-arg=-Wl,--emit-relocs
+linked .text 306926dd34672413ca1edff71da18cb2f1e4334a9c585bdcb884a7df776017df
+{'name': '_ZN5alloc3vec16Vec$LT$T$C$A$GT$10retain_mut17h3539af28ce8f8c09E', 'start': 203824, 'slot': 771048, 'dealloc': 471120, 'text_sha256': '306926dd34672413ca1edff71da18cb2f1e4334a9c585bdcb884a7df776017df'} [{'offset': 209, 'type': 9, 'width': 4, 'addend': -4, 'symbol': '_rjem_sdallocx'}, {'offset': 229, 'type': 9, 'width': 4, 'addend': -4, 'symbol': '_rjem_sdallocx'}] {'bytes': 502, 'raw_equal_bytes': 494, 'relocation_bytes': 8, 'non_relocation_bytes': 494, 'equal_non_relocation_bytes': 494, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [209, 210, 211, 212, 229, 230, 231, 232], 'non_relocation_difference_offsets': []} rejected 1010
+
+cargo +1.95.0 test --offline --locked (empty CARGO_HOME, probe/Cargo.toml)
+running 2 tests
+test tests::stable_across_holes ... ok
+test tests::wraps_and_exhaustion ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+test_complete_retain (test_l1shared_low_nonce_sweep_115.NonceSweepTests.test_complete_retain) ... ok
+test_every_byte_and_field (test_l1shared_low_nonce_sweep_115.NonceSweepTests.test_every_byte_and_field) ... ok
+test_missing_and_duplicate (test_l1shared_low_nonce_sweep_115.NonceSweepTests.test_missing_and_duplicate) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.243s
+
+OK

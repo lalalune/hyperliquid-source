@@ -132,7 +132,10 @@ fn domain_state_persists_across_restart_and_serves_info_and_evm_rpc() {
         )
         .expect("delegatorSummary");
         assert_eq!(deleg.status_code, 200);
-        assert!(deleg.body.contains(r#""undelegated":123456"#));
+        assert_eq!(
+            deleg.body,
+            r#"{"delegated":"0.0","undelegated":"0.00123456","totalPendingWithdrawal":"0.0","nPendingWithdrawals":0}"#
+        );
 
         // /info maxBuilderFee returns the approved rate in tenths of a basis point
         let bf = http_post(
