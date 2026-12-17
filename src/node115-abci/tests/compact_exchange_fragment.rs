@@ -11,6 +11,8 @@ fn image(freeze: Option<u64>) -> Vec<u8> {
         (0x4228, 0x1020304050607080),
         (0x4230, u64::MAX),
         (0x4238, 0.125f64.to_bits()),
+        (0x4240, 0),
+        (0x4248, u64::MAX),
         (0x4270, 37),
         (0x10f0, freeze.unwrap_or(u64::MAX)),
     ] {
@@ -38,7 +40,8 @@ fn ten_slots_match_independent_reference_digests() {
         let key = freeze.map_or_else(|| "None".to_owned(), |v| v.to_string());
         let mut actual = Vec::new();
         let mut rows = compact_exchange_rows(&image(freeze), 41).unwrap();
-        assert_eq!(rows.len(), 11);
+        assert_eq!(rows.len(), 12);
+        assert_eq!(rows.remove(7).index, 27);
         assert_eq!(
             rows.remove(2),
             ReductionRow {
@@ -114,5 +117,56 @@ fn last_hlp_cancel_time_uses_signed_epoch_and_raw_fraction() {
         assert_eq!(compact_exchange_rows(&b, 41).unwrap(), rows);
         b[0x4290] ^= 1;
         assert_ne!(compact_exchange_rows(&b, 41).unwrap()[2], rows[2]);
+    }
+}
+
+#[test]
+fn pvs_hashes_only_the_two_words_and_preserves_empty_leaves() {
+    let mut b = image(None);
+    let leaves = |bytes: &[u8]| {
+        let rows = compact_exchange_rows(bytes, 41).unwrap();
+        let mut out = Vec::new();
+        collect(&rows, "", &mut out);
+        out
+    };
+    let base = leaves(&b);
+    // Independent BLAKE3 vectors for eight zero bytes, eight ff bytes and empty input.
+    let empty = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262";
+    let pvs: Vec<_> = base
+        .iter()
+        .filter(|(path, _)| path.starts_with("27."))
+        .map(|(path, hash)| (path.as_str(), hash.as_str()))
+        .collect();
+    assert_eq!(
+        pvs,
+        [
+            (
+                "27.0.0",
+                "71e0a99173564931c0b8acc52d2685a8e39c64dc52e3d02390fdac2a12b155cb"
+            ),
+            ("27.0.1", empty),
+            (
+                "27.1.0",
+                "73919af90e1fee9f2c6585e4534a6fa9e04931c0090b9c7ab9e631b16d8c8da0"
+            ),
+            ("27.1.1", empty),
+        ]
+    );
+
+    for pos in 0x423f..=0x4250 {
+        b[pos] ^= 1;
+        let changed = leaves(&b);
+        b[pos] ^= 1;
+        let affected = match pos {
+            0x423f => "25",
+            0x4240..=0x4247 => "27.0.0",
+            0x4248..=0x424f => "27.1.0",
+            _ => "",
+        };
+        assert_eq!(base.len(), changed.len());
+        for ((path, hash), (new_path, new_hash)) in base.iter().zip(&changed) {
+            assert_eq!(path, new_path);
+            assert_eq!(hash != new_hash, path == affected, "{pos:#x} at {path}");
+        }
     }
 }

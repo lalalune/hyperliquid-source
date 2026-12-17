@@ -53,3 +53,14 @@ Static only. Size is a harness constraint. No height validation in the
 projection, producer validation, allocation failure, spill, unwind, caller
 cleanup, full root, execution, code match or gate claim. Next trace whether
 the caller can reuse a populated row across visits.
+
+## Integrated replay
+
+The archived output records the initial ten-row baseline. The current
+probe compares row 27 of the ABCI fragment against the independent visitor
+on the reference image and all 18 neighboring or in-field bit changes.
+The one-byte shift must still fail the independent leaf digest check.
+[Integration log](integration/offline.log) records the 129-image comparison.
+For its historical commands use `rev=3432f8ec6edcec0dbb44dd6406af46c3b18fc808`,
+the published projection corresponding to worker revision `a28dc8aad`.
+The row 15 prerequisite landed in `2a256452d`.
