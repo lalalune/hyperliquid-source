@@ -118,3 +118,82 @@ impl<'a> Image<'a> {
         Ok(())
     }
 }
+
+/// Outer table word at +32 and the first word of initialized shared storage.
+/// The remaining shared words are unused for a 20-byte key.
+#[derive(Clone, Copy)]
+pub struct AddressSeeds {
+    pub table: u64,
+    pub shared: u64,
+}
+
+fn fold(x: u64, y: u64) -> u64 {
+    let product = u128::from(x) * u128::from(y);
+    (product ^ (product >> 64)) as u64
+}
+
+impl AddressSeeds {
+    /// Fresh writer at 0x5be195a followed by finish, also inline at 0x5be1e7e.
+    pub fn hash(self, address: &[u8; 20]) -> u64 {
+        let a = u64::from_le_bytes(address[..8].try_into().unwrap());
+        let b = u64::from_le_bytes(address[8..16].try_into().unwrap());
+        let tail = u32::from_le_bytes(address[16..].try_into().unwrap());
+        let state = fold(a ^ self.table, b ^ self.shared);
+        fold(state ^ u64::from(tail), self.shared)
+    }
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum Entry {
+    Present { index: usize },
+    Reserved { hash: u64, address: [u8; 20] },
+}
+
+impl<'a> Image<'a> {
+    /// #115 0x5be1e70. Valid table with mirrored controls and at least one
+    /// empty bucket, or zero rows for the unallocated sentinel.
+    pub fn find_address(&self, address: &[u8; 20], hash: u64) -> Option<usize> {
+        let mask = self.rows.len().checked_sub(1)?;
+        let mut start = hash as usize & mask;
+        let mut stride = 0;
+        loop {
+            let group = &self.guard.controls[start..start + 16];
+            for (lane, &tag) in group.iter().enumerate() {
+                if tag == (hash >> 57) as u8 {
+                    let index = (start + lane) & mask;
+                    if self.rows[index][..20] == *address {
+                        return Some(index);
+                    }
+                }
+            }
+            if group.contains(&255) {
+                return None;
+            }
+            stride += 16;
+            start = (start + stride) & mask;
+        }
+    }
+
+    /// A hit bypasses reserve even with no growth left. A miss keeps the
+    /// requested hash across migration. Expose allocation failure to the model
+    /// in place of entering the infallible caller's failure handler.
+    pub fn address_entry(
+        &mut self,
+        seeds: AddressSeeds,
+        address: [u8; 20],
+        allocate: impl FnOnce(usize, usize) -> Option<Image<'a>>,
+        release: impl FnMut(SizedRelease),
+    ) -> Result<Entry, Failure<core::convert::Infallible>> {
+        let hash = seeds.hash(&address);
+        if let Some(index) = self.find_address(&address, hash) {
+            return Ok(Entry::Present { index });
+        }
+        self.reserve(
+            1,
+            |row| Ok(seeds.hash(row[..20].try_into().unwrap())),
+            allocate,
+            release,
+        )?;
+        Ok(Entry::Reserved { hash, address })
+    }
+}
