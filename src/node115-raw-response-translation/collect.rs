@@ -22,7 +22,7 @@ pub enum Halt {
         cursor: usize,
     },
     Value(Stop),
-    /// Before the first overflowing digit, decimal point or exponent marker.
+    /// Before the first overflowing digit or decimal point.
     BeforeFloat {
         negative: bool,
         magnitude: u64,
@@ -106,7 +106,10 @@ fn integer(input: &[u8], mut cursor: usize, negative: bool) -> Result<(Content<'
         magnitude = next;
         cursor += 1;
     }
-    if matches!(input.get(cursor), Some(b'.' | b'e' | b'E')) {
+    if matches!(input.get(cursor), Some(b'e' | b'E')) {
+        return exponent(input, cursor, negative, magnitude, 0);
+    }
+    if input.get(cursor) == Some(&b'.') {
         return Err(Halt::BeforeFloat {
             negative,
             magnitude,
@@ -123,6 +126,81 @@ fn integer(input: &[u8], mut cursor: usize, negative: bool) -> Result<(Content<'
         Content::FloatBits((-(magnitude as f64)).to_bits())
     };
     Ok((value, cursor))
+}
+
+// 0x1700420 consumes the first exponent byte even when it is invalid.
+// The overflow tail at 0x5c525c0 can return zero without scaling.
+fn exponent(
+    input: &[u8],
+    mut cursor: usize,
+    negative: bool,
+    magnitude: u64,
+    scale: i32,
+) -> Result<(Content<'_>, usize), Halt> {
+    cursor += 1;
+    let subtract = input.get(cursor) == Some(&b'-');
+    if matches!(input.get(cursor), Some(b'+' | b'-')) {
+        cursor += 1;
+    }
+    let Some(&first) = input.get(cursor) else {
+        return Err(Halt::Value(Stop::Syntax { code: 5, cursor }));
+    };
+    cursor += 1;
+    if !first.is_ascii_digit() {
+        return Err(Halt::Value(Stop::Syntax { code: 13, cursor }));
+    }
+    let mut power = i32::from(first - b'0');
+    while let Some(&digit @ b'0'..=b'9') = input.get(cursor) {
+        cursor += 1;
+        let Some(n) = power
+            .checked_mul(10)
+            .and_then(|n| n.checked_add(i32::from(digit - b'0')))
+        else {
+            if !subtract && magnitude != 0 {
+                return Err(Halt::Value(Stop::Syntax { code: 14, cursor }));
+            }
+            while input.get(cursor).is_some_and(u8::is_ascii_digit) {
+                cursor += 1;
+            }
+            return scaled(0, 0, negative, cursor);
+        };
+        power = n;
+    }
+    scaled(
+        magnitude,
+        scale.saturating_add(if subtract { -power } else { power }),
+        negative,
+        cursor,
+    )
+}
+
+// 0x1700535 rounds the integer before scaling. Generate the correctly
+// rounded powers once, independently of the relocated table at 0x945558.
+fn scaled<'a>(
+    magnitude: u64,
+    mut scale: i32,
+    negative: bool,
+    cursor: usize,
+) -> Result<(Content<'a>, usize), Halt> {
+    static POWERS: std::sync::LazyLock<[f64; 309]> =
+        std::sync::LazyLock::new(|| std::array::from_fn(|i| format!("1e{i}").parse().unwrap()));
+    let mut value = magnitude as f64;
+    while scale < -308 && value != 0.0 {
+        value /= 1e308;
+        scale += 308;
+    }
+    if value != 0.0 {
+        if scale < 0 {
+            value /= POWERS[(-scale) as usize];
+        } else if scale <= 308 {
+            value *= POWERS[scale as usize];
+        }
+        if scale > 308 || value.is_infinite() {
+            return Err(Halt::Value(Stop::Syntax { code: 14, cursor }));
+        }
+    }
+    let signed = if negative { -value } else { value };
+    Ok((Content::FloatBits(signed.to_bits()), cursor))
 }
 
 // 0x1705620 checks the terminator before requiring a comma. Once a comma
@@ -251,7 +329,7 @@ mod tests {
                 Content::Unsigned(u64::MAX)
             ])
         );
-        for suffix in ["6", "9", ".0", "e9", "E-1"] {
+        for suffix in ["6", "9", ".0"] {
             let mut input = br#"{"id":-1844674407370955161"#.to_vec();
             let cursor = input.len();
             input.extend_from_slice(suffix.as_bytes());
@@ -262,6 +340,31 @@ mod tests {
                     magnitude: 1844674407370955161,
                     cursor
                 })
+            );
+        }
+    }
+
+    #[test]
+    fn forwarded_exponent_limits() {
+        let (rows, _) =
+            before_selection(br#"{"a":[-0E21474836489,5e-324,-1e-999999999999]}"#).unwrap();
+        assert_eq!(
+            rows[0].1,
+            Content::Array(vec![
+                Content::FloatBits(1 << 63),
+                Content::FloatBits(1),
+                Content::FloatBits(1 << 63)
+            ])
+        );
+        for (input, code, cursor) in [
+            (&br#"{"a":1e+"#[..], 5, 8),
+            (br#"{"a":1e-}"#, 13, 9),
+            (br#"{"a":2E308}"#, 14, 10),
+            (br#"{"a":1e214748364899}"#, 14, 17),
+        ] {
+            assert_eq!(
+                before_selection(input),
+                Err(Halt::Value(Stop::Syntax { code, cursor }))
             );
         }
     }
