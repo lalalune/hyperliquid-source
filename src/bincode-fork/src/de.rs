@@ -1177,9 +1177,17 @@ fn decode_option<T: Decode, R: Reader>(
     decoder: &mut DecoderImpl<R>,
     type_name: &'static str,
 ) -> Result<Option<T>, DecodeError> {
+    decode_option_with(decoder, type_name, T::decode)
+}
+
+fn decode_option_with<T, R: Reader>(
+    decoder: &mut DecoderImpl<R>,
+    type_name: &'static str,
+    read: impl FnOnce(&mut DecoderImpl<R>) -> Result<T, DecodeError>,
+) -> Result<Option<T>, DecodeError> {
     match decoder.read_u8()? {
         0 => Ok(None),
-        1 => Ok(Some(T::decode(decoder)?)),
+        1 => read(decoder).map(Some),
         other => Err(DecodeError::UnexpectedVariant {
             type_name,
             allowed: &OPTION_VARIANTS,
@@ -1544,6 +1552,48 @@ impl BlockHeaderWire {
             second_of_day,
             nanoseconds,
             parent: BlockParentWire::decode(decoder)?,
+        })
+    }
+}
+
+/// #115 0x4fbb010. The final QC is separate from the proof header's parent.
+#[derive(Debug, PartialEq, Eq)]
+pub struct CommitProofWire {
+    pub signature: BlockSignature,
+    pub header: BlockHeaderWire,
+    pub quorum: QuorumWire,
+}
+
+/// Block prefix at 0x4fb7760, ending before any client attachments.
+#[derive(Debug, PartialEq, Eq)]
+pub struct BlockWire {
+    pub signature: BlockSignature,
+    pub header: BlockHeaderWire,
+    pub commit_proof: Option<CommitProofWire>,
+}
+
+impl BlockWire {
+    pub fn decode_with_calendar<R: Reader>(
+        decoder: &mut DecoderImpl<R>,
+        mut date_from_ce_days: impl FnMut(i32) -> u32,
+    ) -> Result<Self, DecodeError> {
+        let signature = BlockSignature::decode(decoder)?;
+        let header = BlockHeaderWire::decode_with_calendar(decoder, &mut date_from_ce_days)?;
+        let commit_proof = decode_option_with(
+            decoder,
+            "core::option::Option<node::consensus::client_block::CommitProof>",
+            |d| {
+                Ok(CommitProofWire {
+                    signature: BlockSignature::decode(d)?,
+                    header: BlockHeaderWire::decode_with_calendar(d, date_from_ce_days)?,
+                    quorum: QuorumWire::decode(d)?,
+                })
+            },
+        )?;
+        Ok(Self {
+            signature,
+            header,
+            commit_proof,
         })
     }
 }
