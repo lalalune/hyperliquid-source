@@ -1,0 +1,26 @@
+RE-004 #3908 worker 26, assigned coordinator/w10 base b659f4b9efc79b7f76fd80ae79360d08b696bdea
+Static-only target #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+
+PASS: python3 -B research/work-items/RE-004-i3908-assets-rebuild-token-mulfloor/replay.py
+75,094 cases, two identical compiler objects, full 297-byte extent,
+281/281 non-relocation bytes equal, 283/297 raw bytes equal.
+Repeat replay output matched offline.log byte-for-byte via cmp.
+Full output is offline.log; compiler stderr in work/worker26/token-mulfloor.stderr.
+
+PASS: cargo test --offline --locked -j 2 --manifest-path src/node115-assets/Cargo.toml
+48 tests passed across 15 test binaries/doc-test runs; zero failures.
+Log: work/worker26/cargo-test.log.
+
+PASS: make reproduce
+Both hl-node-115 and hl-visor inventories reproduced. No inventory changed.
+Log: work/worker26/reproduce.log.
+
+FAIL: make doctor verify
+Artifact hashes, signatures, imported-source checks passed; packet verification failed:
+verify_packets: Packet file digest mismatch: src/clearinghouse/src/margin_tiers.rs
+make: *** [Makefile:14: verify] Error 1
+Log: work/worker26/doctor-verify-w10.log. This file was not changed by worker 26.
+No shared manifest, source, catalogue, gate or old evidence was repaired or bypassed.
+
+PASS: git diff --check
+Full shared suite and catalogue verification remain assigned to coordinator.
