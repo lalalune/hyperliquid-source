@@ -1,0 +1,5 @@
+# Offline replay of RE-010-i3912-direct-action-decoders-wave2 against node #115
+$ python3 research/work-items/RE-010-i3912-direct-action-decoders-wave2/rebuild.py --self-test
+PASS_W6: 87 FDEs (36,002 B, raw=33,726 B, FP=63/23,087 B, LIB=24/12,915 B, withheld=32/13,835 B, controls=5/5)
+$ grep -c 'registry+' research/work-items/RE-010-i3912-direct-action-decoders-wave2/harness/Cargo.lock || true
+0
