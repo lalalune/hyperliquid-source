@@ -6,11 +6,11 @@
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
  "toolchain": "rustc 1.95.0, release opt-level 3, lto=thin, codegen-units 256, tikv-jemallocator 0.6.0, hyper 0.14.16 (client http1 http2 stream), http 0.2.12, h2 0.3.27, bytes 1.11.1, futures 0.3.31; module md2 holds the Request/Parts/Uri drop users",
  "summary": {
-  "windows": 14,
-  "total_bytes": 2673,
-  "raw_equal_bytes": 2272,
-  "relocation_bytes": 428,
-  "relocation_qualified_windows": 14,
+  "windows": 15,
+  "total_bytes": 2906,
+  "raw_equal_bytes": 2465,
+  "relocation_bytes": 468,
+  "relocation_qualified_windows": 15,
   "non_relocation_differences": 0
  },
  "records": [
@@ -950,6 +950,89 @@
     "0x174dc7b"
    ],
    "caller_note": "evm-rpc write-forwarder poll body FDE 0x17480e0..0x174bd5e; also called by 0x174dc60"
+  },
+  {
+   "symbol_key": "3md56drop_v17h",
+   "type": "drop_in_place::<tokio::time::Timeout<Pin<Box<dyn Future + Send>>>> (rebuilt as md5::drop_v)",
+   "start": 24442864,
+   "end": 24443097,
+   "source_offset": 2673,
+   "start_va": "0x174f7f0",
+   "end_va": "0x174f8d9",
+   "size": 233,
+   "target_body_sha256": "7a4bbb10bba2dff06e2945dfcc928f58a0bc6b9b1b9a9e73eba15db1c712d9fa",
+   "source_body_sha256": "8c3e81ea549d2ba6e648db4940967a454261087c643e117edfedb300ce8b8ff7",
+   "raw_equal_bytes": 193,
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 73,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 97,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 114,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 137,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 152,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 160,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 207,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 215,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 223,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 229,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "callers": [
+    "0x1749e7b",
+    "0x174b706",
+    "0x174dbb8",
+    "0x174f9be"
+   ],
+   "caller_note": "evm-rpc write-forwarder poll body FDE 0x17480e0..0x174bd5e; also called by 0x174dba0 and by the unregistered poll body 0x174f8e0"
   }
  ]
 }

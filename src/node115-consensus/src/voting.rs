@@ -63,17 +63,21 @@ pub struct PendingBlockHeader {
     pub tx_hashes: Vec<[u8; 32]>,
 }
 
+// The TC supplies the routing round even when an extra QC supplies the link.
+fn proposal_parent(block: &ConsensusBlock) -> (u64, &Certificate) {
+    match &block.justification {
+        BlockJustification::Qc(qc) => (qc.f30, qc),
+        BlockJustification::Tc { tc, extra_qc } => {
+            (tc.round, extra_qc.as_ref().unwrap_or(&tc.high_qc))
+        }
+    }
+}
+
 impl PendingBlockHeader {
     /// Project a decoded block into the vote path. Hash and time are supplied
     /// separately because ConsensusBlock models only block validation fields.
     pub fn from_block(block: &ConsensusBlock, block_hash: [u8; 32], time: PackedDateTime) -> Self {
-        // The TC supplies the routing round even when an extra QC supplies the link.
-        let (parent_round, certificate) = match &block.justification {
-            BlockJustification::Qc(qc) => (qc.f30, qc),
-            BlockJustification::Tc { tc, extra_qc } => {
-                (tc.round, extra_qc.as_ref().unwrap_or(&tc.high_qc))
-            }
-        };
+        let (parent_round, certificate) = proposal_parent(block);
         // 0x5960913..0x596092d differs from block proposer validation.
         let validator_set_round = if certificate.f38.saturating_add(1) == certificate.f30 {
             certificate.f38
@@ -336,6 +340,28 @@ impl VoteMembership for BTreeSet<Address> {
 }
 
 impl HotStuffVoteState {
+    /// Proposal receipt after successful admission at 0x2e0eee4. The caller
+    /// supplies pending-block handling (0x2e1da10), with Ok for tag zero.
+    /// Its failure leaves QC processing intact and skips the proposer update.
+    pub fn process_admitted_proposal<P: ProposerProvider, E>(
+        &mut self,
+        rounds: &mut RoundState<Certificate>,
+        proposers: &P,
+        block: &ConsensusBlock,
+        store: impl FnOnce(&mut Self, &ConsensusBlock) -> Result<(), E>,
+    ) -> Result<ProcessQcOutcome, E> {
+        // 0x2e0f387 processes one QC, never the enclosing TC. Admission
+        // already checked the optional QC's strict round bounds.
+        let (_, qc) = proposal_parent(block);
+        let outcome = self.process_certificate(rounds, proposers, qc.clone());
+        store(self, block)?;
+
+        // 0x2e1029d reads the current round after the QC may have advanced it.
+        let seen = self.signer_rounds.entry(block.proposer).or_default();
+        *seen = (*seen).max(rounds.round.min(block.block_round()));
+        Ok(outcome)
+    }
+
     /// Vote receipt at 0x2e0b61c through the stake lookup at 0x2e0e9e3.
     /// The caller supplies the round timestamps at state+0x6d0 and the signed
     /// admission check (0x27865d0). Return the next stake lookup round, or

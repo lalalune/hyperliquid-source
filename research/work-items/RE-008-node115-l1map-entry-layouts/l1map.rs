@@ -500,3 +500,19 @@ pub fn ka20_m80_b(m: &mut L1Map<[u8; 20], M80>, k: &[u8; 20], v: &M80) -> usize 
 pub fn ka20_m80_c(m: &mut L1Map<[u8; 20], M80>, k: &[u8; 20], v: &M80) -> M80 {
     m.entry(k.clone()).or_insert(v.clone()).clone()
 }
+
+#[unsafe(no_mangle)]
+pub fn k64_vs3q2_a(m: &mut L1Map<u64, (String, String, String, [u64; 2])>, k: &u64, v: &(String, String, String, [u64; 2])) {
+    *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+}
+
+#[unsafe(no_mangle)]
+pub fn k64_vs3q2_b(m: &mut L1Map<u64, (String, String, String, [u64; 2])>, k: &u64, v: &(String, String, String, [u64; 2])) -> usize {
+    let _ = m.entry(k.clone()).or_insert(v.clone());
+    m.len()
+}
+
+#[unsafe(no_mangle)]
+pub fn k64_vs3q2_c(m: &mut L1Map<u64, (String, String, String, [u64; 2])>, k: &u64, v: &(String, String, String, [u64; 2])) -> (String, String, String, [u64; 2]) {
+    m.entry(k.clone()).or_insert(v.clone()).clone()
+}

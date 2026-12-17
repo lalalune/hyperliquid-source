@@ -39,6 +39,7 @@ LAYOUTS = {
     "k64_vq6": {"key": "u64", "value": "[u64; 6]", "targets": [0x3CD7AA0]},
     "ka32_vs3": {"key": "[u8; 32]", "value": "(String, String, String)", "targets": [0x2DB2090]},
     "ka20_m80": {"key": "[u8; 20]", "value": "M80", "targets": [0x3CCB770]},
+    "k64_vs3q2": {"key": "u64", "value": "(String, String, String, [u64; 2])", "targets": [0x3CCCB60]},
 }
 IMPORTS = {"_Unwind_Resume": 0x63F0A50, "_rjem_sdallocx": 0x64DF4A0, "memcmp": 0x64DFB50, "_rjem_malloc": 0x64DF480,
            "handle_error": 0x64DF498, "panic_in_cleanup": 0x64DF4C0, "handle_alloc_error": 0x64DF490}

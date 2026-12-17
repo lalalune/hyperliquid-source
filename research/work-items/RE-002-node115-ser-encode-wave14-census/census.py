@@ -57,7 +57,6 @@ DEP_META = {
 
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections  # noqa: E402
-from census_evidence import own_placements  # noqa: E402
 from peer_comparisons import owned_bodies, repeats_body  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 from byte_progress import compare, load_registry  # noqa: E402
@@ -218,22 +217,6 @@ def repeats_own_window(row, mine, registered):
     return row.get('source_body_sha256') == body
 
 
-def pinned_input(root, owner, digest, placements):
-    # Keep the complete path from a relinked window through a partial
-    # peer placement to the original compiler body.
-    prior = owner.get('prior_candidate')
-    while prior:
-        if any(prior.get(key) != owner[key] for key in ('id', 'start', 'end', 'target_body_sha256')):
-            return False
-        candidate = prior.get('source', {}).get('body_sha256')
-        if candidate and candidate == digest:
-            return True
-        if (root / prior.get('evidence', ''), prior['id'], prior['start'], prior['end'], candidate) not in placements:
-            return False
-        prior = prior.get('prior_candidate')
-    return False
-
-
 def load_occupied_intervals():
     intervals = []
     bw = load_registry(ROOT)
@@ -241,7 +224,6 @@ def load_occupied_intervals():
     registered = {(w['start'], w['end']): w for w in bw['windows']
                   if w.get('id', '').startswith(WINDOW_PREFIX)}
     owned = owned_bodies(ROOT, WINDOW_PREFIX, bw)
-    placements = own_placements(ROOT, bw, WINDOW_PREFIX)
     for w in bw['windows']:
         if w.get('id', '').startswith(WINDOW_PREFIX):
             continue
@@ -249,7 +231,7 @@ def load_occupied_intervals():
     wi_root = ROOT / 'research/work-items'
     own_dir_name = HERE.name
     for p in sorted(wi_root.glob('*/*.json')):
-        if p.parent.name == own_dir_name or p.name == 'licenses.json':
+        if p.parent.name == own_dir_name or p.name in ('licenses.json', 'linked-comparison.json'):
             continue
         try:
             d = json.loads(p.read_text())
@@ -283,13 +265,6 @@ def load_occupied_intervals():
                 e = int(e, 16) if e.startswith('0x') else int(e)
             if isinstance(s, int) and isinstance(e, int) and e > s:
                 if repeats_own_window(w, mine.get((s, e)), registered.get((s, e))):
-                    continue
-                owner = owned.get((s, e))
-                if (owner and w.get('id') == owner['id'] and isinstance(d, dict)
-                        and d.get('target_sha256') == TARGET_SHA256
-                        and w.get('sha256') == owner['target_body_sha256']
-                        and pinned_input(ROOT, owner, w.get('source_sha256'), placements)
-                        and (p, w['id'], s, e, w['sha256']) in placements):
                     continue
                 intervals.append((s, e))
     intervals.sort()

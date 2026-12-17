@@ -80,11 +80,26 @@ def concat(lhs, rhs):
     rhs_bytes = _bytes_like(rhs["bytes"], "rhs bytes")
     total = len(lhs_bytes) + len(rhs_bytes)
     result_bytes = lhs_bytes + rhs_bytes
+    lhs_capacity = capacity(lhs)
+    # A heap result carries a real capacity: the insert path
+    # move-constructs rhs (its buffer and capacity survive), the
+    # append path steals or grows lhs's buffer (capacity at least
+    # the total). None here left the result unusable as a string
+    # object: capacity(result) and a further concat both refused it.
+    # rhs capacity stays unread when lhs alone already fits, as the
+    # pinned path choice short-circuits there.
+    if total > lhs_capacity:
+        rhs_capacity = capacity(rhs)
+        if total <= rhs_capacity:
+            result = {"bytes": result_bytes,
+                      "capacity": 0 if total <= SSO_CAPACITY
+                      else rhs_capacity,
+                      "sso": total <= SSO_CAPACITY}
+            return result, "insert", dict(lhs), "moved_from"
     result = {"bytes": result_bytes,
-              "capacity": 0 if total <= SSO_CAPACITY else None,
+              "capacity": 0 if total <= SSO_CAPACITY
+              else max(lhs_capacity, total),
               "sso": total <= SSO_CAPACITY}
-    if total > capacity(lhs) and total <= capacity(rhs):
-        return result, "insert", dict(lhs), "moved_from"
     if total > MAX_SIZE:
         raise LengthError("basic_string::append")
     if lhs["sso"] and total <= SSO_CAPACITY:

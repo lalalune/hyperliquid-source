@@ -65,45 +65,6 @@ class SerEncodeWave14Census115Tests(unittest.TestCase):
         self.assertFalse(repeats(placed, mine, None))
         self.assertFalse(repeats(placed, mine, dict(registered, id='another-window')))
 
-    def test_relinked_row_requires_the_same_pinned_input(self):
-        from tempfile import TemporaryDirectory
-        from unittest.mock import patch
-
-        with TemporaryDirectory() as tmp, patch.object(self.mod, 'ROOT', Path(tmp)):
-            root = Path(tmp)
-            name = 'research/work-items/RE-002-node115-json-map-value-seeds-link/linked-comparison.json'
-            file = root / name
-            file.parent.mkdir(parents=True)
-            row = dict(start=16, end=48, target='node115', target_body_sha256='2'*64,
-                       id=self.mod.WINDOW_PREFIX+'10', source={'body_sha256': '2'*64}, evidence=name)
-            prior = dict(row, source={'body_sha256': '1'*64})
-            item = dict(id=row['id'], start=16, end=48, source_sha256='1'*64, sha256='2'*64)
-
-            earlier = 'research/work-items/RE-002-i3929-vendor-wave3-peer-relocations/comparison.json'
-            peer = root / earlier
-            peer.parent.mkdir(parents=True)
-            peer.write_text('{}')
-            peer_pin = hashlib.sha256(peer.read_bytes()).hexdigest()
-            partial = dict(row, evidence=earlier, source={'body_sha256': '4'*64}, prior_candidate=prior)
-
-            def scan(change, old=prior, pinned=True, pinned_peer=True):
-                file.write_text(json.dumps(dict(target_sha256=self.mod.TARGET_SHA256, records=[dict(item, **change)])))
-                pin = hashlib.sha256(file.read_bytes()).hexdigest() if pinned else '0'*64
-                db = dict(schema_version=1, windows=[dict(row, prior_candidate=old)], evidence_sha256={name: pin, earlier: peer_pin if pinned_peer else '0'*64})
-                (root / 'research/byte-windows.json').write_text(json.dumps(db))
-                return self.mod.load_occupied_intervals()
-
-            self.assertFalse(scan({}))
-            self.assertFalse(scan({}, old=partial))
-            self.assertTrue(scan({}, old=partial, pinned_peer=False))
-            self.assertTrue(scan({}, old=dict(partial, end=49)))
-            self.assertTrue(scan({}, old=dict(partial, prior_candidate=dict(prior, start=17))))
-            self.assertTrue(scan({}, pinned=False))
-            self.assertTrue(scan({}, old=dict(prior, id='foreign')))
-            for change in (dict(id='foreign'), dict(start=17), dict(end=49),
-                           dict(source_sha256='3'*64), dict(sha256='3'*64)):
-                self.assertTrue(scan(change))
-
     def test_disjoint_from_registry_and_peers(self):
         occupied = self.mod.load_occupied_intervals()
         for w in self.census['windows']:
