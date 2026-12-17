@@ -1,0 +1,18 @@
+PASS: 13 FDEs / 9917 bytes; 12 register edges, 5 caller bindings; 1 cleanup edge left open; 6 semantic/extent mutations rejected; branch bypass rejected
+Static analysis only; no target execution, masks, source-byte identity or full-scope gate claim.
+Python 3.12.3; Capstone 5.0.7; pyelftools 0.33
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+make doctor verify: exit 0; Verified 9654 evidence-packet manifests and 70560 entries (1 grandfathered rows reference no committed file).
+make reproduce: exit 0
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.

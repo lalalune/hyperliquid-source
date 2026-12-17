@@ -1,0 +1,250 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "fde_sha256": "26377c9a9058c82446ab086819b3f514ea321fc622974b6d4b3aad44e22e869e",
+  "fde": {
+    "fde": "0x13ae534",
+    "cie": "0x103d604",
+    "start": "0x5ab4390",
+    "end": "0x5ab5b4d",
+    "lsda": "0x3eea60"
+  },
+  "slots": {
+    "0x64df4a0": "0x635de30",
+    "0x64e7790": "0x477f8c0",
+    "0x64e7798": "0x47855c0"
+  },
+  "unwind_edges": [
+    [
+      "0x5ab57b6",
+      "0x5ab57b1",
+      "0x5ab57bb",
+      "0x5ab59f3"
+    ],
+    [
+      "0x5ab57d5",
+      "0x5ab57cd",
+      "0x5ab57db",
+      "0x5ab59ee"
+    ],
+    [
+      "0x5ab58a9",
+      "0x5ab58a4",
+      "0x5ab5954",
+      "0x5ab59f8"
+    ],
+    [
+      "0x5ab58dc",
+      "0x5ab58a4",
+      "0x5ab5954",
+      "0x5ab59f8"
+    ],
+    [
+      "0x5ab594e",
+      "0x5ab58a4",
+      "0x5ab5954",
+      "0x5ab59f8"
+    ]
+  ],
+  "before_result_paths": [
+    {
+      "calls": [],
+      "branches": [
+        [
+          "0x5ab5b2f",
+          "taken"
+        ]
+      ]
+    },
+    {
+      "calls": [
+        "0x5ab5b37"
+      ],
+      "branches": [
+        [
+          "0x5ab5b2f",
+          "fallthrough"
+        ]
+      ]
+    }
+  ],
+  "after_result_paths": [
+    {
+      "calls": [
+        "0x5ab5a10"
+      ],
+      "branches": [
+        [
+          "0x5ab59fe",
+          "taken"
+        ],
+        [
+          "0x5ab5b2f",
+          "taken"
+        ]
+      ]
+    },
+    {
+      "calls": [
+        "0x5ab5a10",
+        "0x5ab5b37"
+      ],
+      "branches": [
+        [
+          "0x5ab59fe",
+          "taken"
+        ],
+        [
+          "0x5ab5b2f",
+          "fallthrough"
+        ]
+      ]
+    },
+    {
+      "calls": [],
+      "branches": [
+        [
+          "0x5ab59fe",
+          "fallthrough"
+        ],
+        [
+          "0x5ab5b2f",
+          "taken"
+        ]
+      ]
+    },
+    {
+      "calls": [
+        "0x5ab5b37"
+      ],
+      "branches": [
+        [
+          "0x5ab59fe",
+          "fallthrough"
+        ],
+        [
+          "0x5ab5b2f",
+          "fallthrough"
+        ]
+      ]
+    }
+  ],
+  "windows": [
+    {
+      "start": "0x5ab57c1",
+      "end": "0x5ab5846",
+      "hex": "488b4b28488b7368488b5370488dbc24c0000000ff15b51fa3004c8ba424c0000000488bac24c800000048b800000000000000804939c40f858c000000488b73604885f6740c488b7b6831d2ff158d9ca200c6434900488b442448488b8c2490010000488908488968084c897010b0018843484881c4c80200005b415c415d415e415f5dc3",
+      "instructions": [
+        "5ab57c1: mov rcx, qword ptr [rbx + 0x28]",
+        "5ab57c5: mov rsi, qword ptr [rbx + 0x68]",
+        "5ab57c9: mov rdx, qword ptr [rbx + 0x70]",
+        "5ab57cd: lea rdi, [rsp + 0xc0]",
+        "5ab57d5: call qword ptr [rip + 0xa31fb5]",
+        "5ab57db: mov r12, qword ptr [rsp + 0xc0]",
+        "5ab57e3: mov rbp, qword ptr [rsp + 0xc8]",
+        "5ab57eb: movabs rax, 0x8000000000000000",
+        "5ab57f5: cmp r12, rax",
+        "5ab57f8: jne 0x5ab588a",
+        "5ab57fe: mov rsi, qword ptr [rbx + 0x60]",
+        "5ab5802: test rsi, rsi",
+        "5ab5805: je 0x5ab5813",
+        "5ab5807: mov rdi, qword ptr [rbx + 0x68]",
+        "5ab580b: xor edx, edx",
+        "5ab580d: call qword ptr [rip + 0xa29c8d]",
+        "5ab5813: mov byte ptr [rbx + 0x49], 0",
+        "5ab5817: mov rax, qword ptr [rsp + 0x48]",
+        "5ab581c: mov rcx, qword ptr [rsp + 0x190]",
+        "5ab5824: mov qword ptr [rax], rcx",
+        "5ab5827: mov qword ptr [rax + 8], rbp",
+        "5ab582b: mov qword ptr [rax + 0x10], r14",
+        "5ab582f: mov al, 1",
+        "5ab5831: mov byte ptr [rbx + 0x48], al",
+        "5ab5834: add rsp, 0x2c8",
+        "5ab583b: pop rbx",
+        "5ab583c: pop r12",
+        "5ab583e: pop r13",
+        "5ab5840: pop r14",
+        "5ab5842: pop r15",
+        "5ab5844: pop rbp",
+        "5ab5845: ret "
+      ]
+    },
+    {
+      "start": "0x5ab586c",
+      "end": "0x5ab58a4",
+      "hex": "c64349004c8b6360488b6b684c8b7370c64349004c89a42490010000eb8d4c8bb424d0000000488b43404889442418488b43704889442408",
+      "instructions": [
+        "5ab586c: mov byte ptr [rbx + 0x49], 0",
+        "5ab5870: mov r12, qword ptr [rbx + 0x60]",
+        "5ab5874: mov rbp, qword ptr [rbx + 0x68]",
+        "5ab5878: mov r14, qword ptr [rbx + 0x70]",
+        "5ab587c: mov byte ptr [rbx + 0x49], 0",
+        "5ab5880: mov qword ptr [rsp + 0x190], r12",
+        "5ab5888: jmp 0x5ab5817",
+        "5ab588a: mov r14, qword ptr [rsp + 0xd0]",
+        "5ab5892: mov rax, qword ptr [rbx + 0x40]",
+        "5ab5896: mov qword ptr [rsp + 0x18], rax",
+        "5ab589b: mov rax, qword ptr [rbx + 0x70]",
+        "5ab589f: mov qword ptr [rsp + 8], rax"
+      ]
+    },
+    {
+      "start": "0x5ab593d",
+      "end": "0x5ab597c",
+      "hex": "488b7c24184883c7204c89f6488b542408ff15441ea300807b49000f841effffff488b73604885f60f8411ffffff488b7b6831d2ff15299ba200e900ffffff",
+      "instructions": [
+        "5ab593d: mov rdi, qword ptr [rsp + 0x18]",
+        "5ab5942: add rdi, 0x20",
+        "5ab5946: mov rsi, r14",
+        "5ab5949: mov rdx, qword ptr [rsp + 8]",
+        "5ab594e: call qword ptr [rip + 0xa31e44]",
+        "5ab5954: cmp byte ptr [rbx + 0x49], 0",
+        "5ab5958: je 0x5ab587c",
+        "5ab595e: mov rsi, qword ptr [rbx + 0x60]",
+        "5ab5962: test rsi, rsi",
+        "5ab5965: je 0x5ab587c",
+        "5ab596b: mov rdi, qword ptr [rbx + 0x68]",
+        "5ab596f: xor edx, edx",
+        "5ab5971: call qword ptr [rip + 0xa29b29]",
+        "5ab5977: jmp 0x5ab587c"
+      ]
+    },
+    {
+      "start": "0x5ab59ee",
+      "end": "0x5ab5a1e",
+      "hex": "e932010000e92d0100004989c64d85e475084d89f4e9200100004889ef4c89e631d2ff158a9aa2004d89f4e90a010000",
+      "instructions": [
+        "5ab59ee: jmp 0x5ab5b25",
+        "5ab59f3: jmp 0x5ab5b25",
+        "5ab59f8: mov r14, rax",
+        "5ab59fb: test r12, r12",
+        "5ab59fe: jne 0x5ab5a08",
+        "5ab5a00: mov r12, r14",
+        "5ab5a03: jmp 0x5ab5b28",
+        "5ab5a08: mov rdi, rbp",
+        "5ab5a0b: mov rsi, r12",
+        "5ab5a0e: xor edx, edx",
+        "5ab5a10: call qword ptr [rip + 0xa29a8a]",
+        "5ab5a16: mov r12, r14",
+        "5ab5a19: jmp 0x5ab5b28"
+      ]
+    },
+    {
+      "start": "0x5ab5b25",
+      "end": "0x5ab5b4d",
+      "hex": "4989c4488b73604885f6740c488b7b6831d2ff156399a200c6434900c64348024c89e7e803af9300",
+      "instructions": [
+        "5ab5b25: mov r12, rax",
+        "5ab5b28: mov rsi, qword ptr [rbx + 0x60]",
+        "5ab5b2c: test rsi, rsi",
+        "5ab5b2f: je 0x5ab5b3d",
+        "5ab5b31: mov rdi, qword ptr [rbx + 0x68]",
+        "5ab5b35: xor edx, edx",
+        "5ab5b37: call qword ptr [rip + 0xa29963]",
+        "5ab5b3d: mov byte ptr [rbx + 0x49], 0",
+        "5ab5b41: mov byte ptr [rbx + 0x48], 2",
+        "5ab5b45: mov rdi, r12",
+        "5ab5b48: call 0x63f0a50"
+      ]
+    }
+  ]
+}

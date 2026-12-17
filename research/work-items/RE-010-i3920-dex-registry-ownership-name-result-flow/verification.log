@@ -1,0 +1,42 @@
+Command: make -j2 doctor verify
+Exit: 0
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9654 evidence-packet manifests and 70560 entries (1 grandfathered rows reference no committed file).
+
+Command: make -j2 reproduce
+Exit: 0
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+Command: python3 -B research/work-items/RE-010-i3920-dex-registry-ownership-name-result-flow/replay.py
+Exit: 0
+PASS node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301: 4 FDEs; 3 resolved lookup edges; 112/112 error-byte origins; 8 negative controls; 9 boundary checks
+Python 3.12.3; Capstone 5.0.7; no captured code executed
+
+Command: timeout 45 git fetch origin main (two attempts)
+Exit: 124 each; both produced empty output. Freshness not established.
+
+Command: git pull --ff-only origin main
+Exit: 1
+fatal: fetch-pack: invalid index-pack output

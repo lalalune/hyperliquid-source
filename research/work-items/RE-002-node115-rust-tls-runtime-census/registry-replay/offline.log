@@ -1,0 +1,50 @@
+RE-002 #3929 offline registry replay on 1ea8993f74015a72e62f4db038bac89fd5754044
+byte_progress.load_coverage over all shards
+hl-node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+shards 75
+node115-rust-tls-rt- inline 0 checked 300 bytes 164115 raw 170 qualified-only 130 unmatched 0
+0x14691b0 0x1469553 fb0fff907b2c88ed22e4092d805d5a45190e2bca9f470cf0de754382a082f54b
+node115-rust-vendor-w6- inline 0 checked 240 bytes 145845 raw 129 qualified-only 111 unmatched 0
+0x1433ab0 0x1433c3f b955d0be412c41064ec5c9ebde8d3289e69393352781f25156deb0b7ce4c6a90
+
+Before, in-memory controls
+Linux x86-64 hl-node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Test source 1ea8993f74015a72e62f4db038bac89fd5754044
+75 shards, 111699 registry records
+rust_tls_runtime test df05c368a0d13ce1ef23cd3a63f8686db06b7355ef4c520d7d8066ea23553d83
+inline 0 all 300 bytes 164115 example 0x1537df0 0x1537e6f
+original accepted coverage calls 0
+all missing accepted coverage calls 0
+one missing accepted coverage calls 0
+wrong target digest accepted coverage calls 0
+truncated extent accepted coverage calls 0
+rust_vendor_wave6 test 35b1811e2cdaed6b7db707c97db3c09950da05038322547781c02fc11af09d2a
+inline 0 all 240 bytes 145845 example 0x1cbd0f0 0x1cbd3e8
+original accepted coverage calls 0
+all missing accepted coverage calls 0
+one missing accepted coverage calls 0
+wrong target digest accepted coverage calls 0
+truncated extent accepted coverage calls 0
+
+After, in-memory controls
+Linux x86-64 hl-node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Test source working
+75 shards, 111699 registry records
+rust_tls_runtime test 54a13a1df0c69cd51f33b59fb86938e4e652236e5f596d664a7e84e68d031936
+inline 0 all 300 bytes 164115 example 0x1537df0 0x1537e6f
+original accepted coverage calls 1
+all missing rejected coverage calls 0
+one missing rejected coverage calls 0
+wrong target digest rejected coverage calls 0
+truncated extent rejected coverage calls 0
+rust_vendor_wave6 test a8f77e696f9cc5feca174a00483dd1a5764e220d1b3171081b758726680ad038
+inline 0 all 240 bytes 145845 example 0x1cbd0f0 0x1cbd3e8
+original accepted coverage calls 1
+all missing rejected coverage calls 0
+one missing rejected coverage calls 0
+wrong target digest rejected coverage calls 0
+truncated extent rejected coverage calls 0
+
+PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python3 -B -m pytest -q --tb=short tests/test_rust_tls_runtime_census_115.py tests/test_rust_vendor_wave6_census_115.py tests/test_placed_credit_revert_115.py
+............                                                             [100%]
+12 passed in 30.97s

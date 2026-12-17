@@ -61,7 +61,7 @@ def find_node():
                 return Path(item).resolve()
         except (OSError, subprocess.TimeoutExpired):
             continue
-    raise ValueError('REA 6.8.0 needs Node ^22.23.4, ^24.22.1 or >=26.12.1. Install the .nvmrc version or set REA_NODE to a supported executable.')
+    raise ValueError('REA 7.2.0 needs Node ^22.23.4, ^24.22.1 or >=26.12.1. Install the .nvmrc version or set REA_NODE to a supported executable.')
 
 
 def find_java_home(java):

@@ -1,0 +1,9 @@
+[workspace]
+members = ["mylib", "evm_rpc"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true
+codegen-units = 16

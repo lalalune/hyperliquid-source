@@ -54,7 +54,7 @@ class RustVendorWave6Census115Tests(unittest.TestCase):
             self.assertIn(rec['dependency'], self.mod.ALLOWED_DEPS)
 
     def test_disjoint_from_registry_and_siblings_or_registered(self):
-        bw = json.loads((ROOT / 'research/byte-windows.json').read_text())
+        bw = byte_progress.load_registry(ROOT)
         other = [
             (w['start'], w['end'])
             for w in bw['windows']
@@ -68,12 +68,15 @@ class RustVendorWave6Census115Tests(unittest.TestCase):
                 f"overlap at {hex(rec['start'])}",
             )
         reg_rows = [w for w in bw['windows'] if w['id'].startswith(self.mod.WINDOW_PREFIX)]
-        if reg_rows:
-            cov = byte_progress.load_coverage(ROOT, 'research/byte-windows.json', self.components)
-            rows = [r for r in cov['windows'] if r['id'].startswith(self.mod.WINDOW_PREFIX)]
-            self.assertEqual((len(rows), sum(r['bytes'] for r in rows)), (240, 145845))
-            self.assertTrue(all('dependency' in r for r in rows))
-            self.assertTrue(all(r['relocation_qualified'] for r in rows))
+        self.assertCountEqual(
+            [(w['start'], w['end'], w['target_body_sha256']) for w in reg_rows],
+            [(r['start'], r['end'], r['target_body_sha256']) for r in self.census['records']],
+        )
+        cov = byte_progress.load_coverage(ROOT, 'research/byte-windows.json', self.components)
+        rows = [r for r in cov['windows'] if r['id'].startswith(self.mod.WINDOW_PREFIX)]
+        self.assertEqual((len(rows), sum(r['bytes'] for r in rows)), (240, 145845))
+        self.assertTrue(all('dependency' in r for r in rows))
+        self.assertTrue(all(r['relocation_qualified'] for r in rows))
 
     def test_negative_controls_symbol_and_license_gates(self):
         self.assertIsNone(self.mod.extract_defining_crate_ident('_ZN4core3ptr13drop_in_place17h0000000000000000E'))

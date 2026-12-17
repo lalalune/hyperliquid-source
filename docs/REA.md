@@ -1,7 +1,7 @@
 # REA configuration
 
 The project uses [morluto/rea](https://github.com/morluto/rea), pinned to
-`rea-agents` **6.8.0** in package.json and package-lock.json. The selected native
+`rea-agents` **7.2.0** in package.json and package-lock.json. The selected native
 provider is **Ghidra**; target paths are in config/rea.json and hashes remain
 authoritative in provenance/artifacts.json.
 
@@ -19,7 +19,7 @@ python3 tools/rea.py target 115    # verified input and provider for MCP open_bi
 ```
 
 The launcher selects a supported installed Node rather than inheriting an
-incompatible shell default. REA 6.8.0 declares `^22.23.4 || ^24.22.1 || >=26.12.1`.
+incompatible shell default. REA 7.2.0 declares `^22.23.4 || ^24.22.1 || >=26.12.1`.
 Use `REA_NODE=/absolute/path/to/node` to choose explicitly; an incompatible
 explicit override fails rather than silently switching runtimes. No global
 Node default is changed.
@@ -28,6 +28,30 @@ Node default is changed.
 lockfile update, use npm under a supported runtime, review the diff, update the
 version pin and validate the integration. Do not use unpinned `@latest` here.
 The Python-only research workflow does not require npm installation.
+
+## Using REA 7.2.0 on #115
+
+Checked against the authenticated #115 binary on 2026-12-17 (macOS, Node 26.13.0,
+no Ghidra installed): `rea_smoke.py`, the MCP handshake, `inspect-rust-binary`,
+`inspect-binary-hardening` and `inspect-native-initializers` all succeed. #115 is
+larger than the 64 MiB default of several readers, so pass
+`--max-file-bytes 536870912`. `inspect-elf-unwind-ranges` cannot read #115: its
+`--max-ranges` ceiling is 65,536 and #115 has 135,313 unwind entries. Use
+`make fde-index` instead. `inspect-rust-binary` finds no `.dep-v0` section, so REA
+cannot list the crates; it infers rustc commit
+`59807616e1fa2540724bfbac14d7976d7e4a3860` from a `/rustc/` path.
+
+The additions since 6.8.0 that matter here need Ghidra 12.2:
+
+- `define-native-data-types` and `annotate-native-function` put recovered struct
+  layouts and signatures into the analysis project before decompiling.
+- `REA_GHIDRA_CHECKPOINT_DIR` keeps an analysed ELF project between runs, so the
+  106 MB target is analysed once instead of per session.
+- `decompile-all` and `batch_decompile` (at most 20,000 addresses per call) export
+  many functions in one pass.
+
+Profiles and Evidence IDs changed in 6.9 and 6.10. Snapshots saved with 6.8.0 are
+not reused; reopen the target and save a new one.
 
 ## Native provider environment
 
@@ -57,10 +81,12 @@ before these optional REA commands; its build has not been verified.
 
 ## Agent registration
 
-The current Codex host already has a working `rea` registration at version
-6.8.0, with Ghidra 12.1.4 and Java 21.0.10. It uses its existing supported Node
-24.22.1 runtime. That registration and unrelated user settings are preserved.
-The repository launcher and the existing server use the same REA version.
+The recorded Codex host registration used REA 6.8.0 with Ghidra 12.1.4, Java
+21.0.10 and Node 24.22.1. REA 6.10.0 and later require Ghidra 12.2 or newer and
+a JDK in that build's range (25 or newer for 12.2), so that registration keeps
+its own version until its Ghidra and Java are upgraded. Do not assume that the
+repository launcher and an existing server use the same REA version; compare
+`server_identity` first. Unrelated user settings are preserved.
 Registration validation uses the environment from the MCP registration; a raw
 shell invocation that omits its Ghidra/Java variables is not the same check.
 A doctor run from the project-local package can list the global registration

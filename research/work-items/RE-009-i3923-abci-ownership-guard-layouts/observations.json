@@ -1,0 +1,162 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "capstone": "5.0.7",
+  "fde_parser_sha256": "d0e245719151e784a0eba1c7dfe3e424362610797ce3b3c71516fc517da47bb2",
+  "fields": [
+    {
+      "root": "0x3c13960",
+      "fields": [
+        {
+          "key": "funding_distribute_guard",
+          "key_va": "0x7ba31f",
+          "offset": "0x2638",
+          "address_instruction": "0x3c14bed",
+          "callsite": "0x3c14bfc",
+          "callee": "0x4229ed0"
+        },
+        {
+          "key": "funding_update_guard",
+          "key_va": "0x7ba337",
+          "offset": "0x2648",
+          "address_instruction": "0x3c14c0f",
+          "callsite": "0x3c14c2a",
+          "callee": "0x3d35370"
+        },
+        {
+          "key": "cancel_aggressive_orders_at_open_interest_cap_guard",
+          "key_va": "0x7ba3d2",
+          "offset": "0x2658",
+          "address_instruction": "0x3c14d6e",
+          "callsite": "0x3c14d89",
+          "callee": "0x3d35370"
+        },
+        {
+          "key": "book_empty_user_states_pruning_guard",
+          "key_va": "0x7ba468",
+          "offset": "0x2668",
+          "address_instruction": "0x3c14e65",
+          "callsite": "0x3c14e80",
+          "callee": "0x3d35370"
+        },
+        {
+          "key": "begin_block_logic_guard",
+          "key_va": "0x7ba569",
+          "offset": "0x2678",
+          "address_instruction": "0x3c15089",
+          "callsite": "0x3c150a4",
+          "callee": "0x3d35370"
+        },
+        {
+          "key": "hip3_stale_mark_px_guard",
+          "key_va": "0x7ba62b",
+          "offset": "0x26b8",
+          "address_instruction": "0x3c1520b",
+          "callsite": "0x3c15226",
+          "callee": "0x3d35370"
+        }
+      ]
+    },
+    {
+      "root": "0x2c6bee0",
+      "fields": [
+        {
+          "key": "funding_distribute_guard",
+          "key_va": "0x60cd22",
+          "offset": "0x4158",
+          "address_instruction": "0x2c6c08e",
+          "callsite": "0x2c6c09b",
+          "callee": "0x2c7dd90"
+        },
+        {
+          "key": "funding_update_guard",
+          "key_va": "0x60cd3a",
+          "offset": "0x4168",
+          "address_instruction": "0x2c6c0aa",
+          "callsite": "0x2c6c0c3",
+          "callee": "0x2ce8ce0"
+        },
+        {
+          "key": "cancel_aggressive_orders_at_open_interest_cap_guard",
+          "key_va": "0x60cdd5",
+          "offset": "0x4178",
+          "address_instruction": "0x2c6c1d3",
+          "callsite": "0x2c6c1ec",
+          "callee": "0x2ce8ce0"
+        },
+        {
+          "key": "book_empty_user_states_pruning_guard",
+          "key_va": "0x60ce6b",
+          "offset": "0x4188",
+          "address_instruction": "0x2c6c29f",
+          "callsite": "0x2c6c2b8",
+          "callee": "0x2ce8ce0"
+        },
+        {
+          "key": "begin_block_logic_guard",
+          "key_va": "0x60cf6c",
+          "offset": "0x4198",
+          "address_instruction": "0x2c6c468",
+          "callsite": "0x2c6c481",
+          "callee": "0x2ce8ce0"
+        },
+        {
+          "key": "hip3_stale_mark_px_guard",
+          "key_va": "0x60d02e",
+          "offset": "0x41d8",
+          "address_instruction": "0x2c6c5ae",
+          "callsite": "0x2c6c5c7",
+          "callee": "0x2ce8ce0"
+        }
+      ]
+    }
+  ],
+  "fdes": [
+    {
+      "start": "0x3c13960",
+      "end": "0x3c154c1",
+      "fde_va": "0xe51184",
+      "sha256": "290b189680a9d08a432c8da1c696f5975e6aa88d33bef5d40eb40248ae43d54d"
+    },
+    {
+      "start": "0x2c6bee0",
+      "end": "0x2c6c800",
+      "fde_va": "0xd86758",
+      "sha256": "2a93d9b00ab8c953eca9df3d3693cbe917c47330d3d58d3bf91a5342c79885ab"
+    },
+    {
+      "start": "0x3d35370",
+      "end": "0x3d353c6",
+      "fde_va": "0xe5bcf8",
+      "sha256": "09031eb711bbed8e18ab58c2ceb6392fc52c10583a92933cd21039ee4a8b1c23"
+    },
+    {
+      "start": "0x2ce8ce0",
+      "end": "0x2ce8d36",
+      "fde_va": "0xd8d6c0",
+      "sha256": "963f5705b00e5072355f8b682d7ad4b477007233cc91d76475591c1bad514411"
+    },
+    {
+      "start": "0x4229ed0",
+      "end": "0x4229fdf",
+      "fde_va": "0xe8cc44",
+      "sha256": "0e9d537ac0c42294cef52b00fc80daec79fb007e332040c91d2289debbb6a4ad"
+    },
+    {
+      "start": "0x2c7dd90",
+      "end": "0x2c7de9f",
+      "fde_va": "0xd87cb4",
+      "sha256": "7f11dcb85c9b43187f7ac1f7738977a6b582b02ef61d3c86d671676c740485ec"
+    }
+  ],
+  "controls": {
+    "field-offset": 12,
+    "key-address": 12,
+    "callee": 12
+  },
+  "nonshifted_fields": [
+    "bridge2 +0xba0",
+    "c_staking +0xd88"
+  ],
+  "instruction_rows": 223,
+  "instruction_sha256": "a6bc3c4544fd2141ce30c4d72c871491ce6bf199f360f1f6615bc5514398fb66"
+}

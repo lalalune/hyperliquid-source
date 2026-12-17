@@ -1,0 +1,51 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "cases": 2112,
+  "compared_fields": [
+    "appended_hex",
+    "grow_calls",
+    "final_length",
+    "result_words",
+    "writer_calls"
+  ],
+  "target_body": {
+    "start": "0x5af5570",
+    "end": "0x5af5af6",
+    "length": 1414,
+    "sha256": "c66ec0c2c3c305171e4469451a269d93be048289695d0fc246f219992bf64f31"
+  },
+  "target_case_sha256": "25d27607c0fd1375aba57520ff77371b7ed7c178a5ebb3a6060ada2519f2a712",
+  "sources": {
+    "src/node115-read-precompile-result/src/lib.rs": "a547cc29a7209ed3f296c5f52b42d853a1a42ef724b52e2acb55632339d00337",
+    "src/node115-read-precompile-result/src/envelope.rs": "f14f832426916b711deb4445f8eafa6646f5a2cdbe287bc4022d764aafcb05dc",
+    "research/work-items/RE-011-i3918-evm-rebuild-result-envelope/probe.rs": "78a9c41d2f77f70c032b85712df29258a85747a1e862d738bcfaffe0f4e2744c"
+  },
+  "results": {
+    "build-a": {
+      "mismatched_cases": 0,
+      "rlib_sha256": "4e2422a1492a5792e4c815534e47be82e56b030b02cf398b58d1d878ce738044"
+    },
+    "build-b": {
+      "mismatched_cases": 0,
+      "rlib_sha256": "4e2422a1492a5792e4c815534e47be82e56b030b02cf398b58d1d878ce738044"
+    },
+    "inverted-struct-header": {
+      "mismatched_cases": 672,
+      "rlib_sha256": "a069a62b68e5155143dbd47c8774a78336b34e27550392335a9d3613e2f671ae"
+    },
+    "reserve-on-equality": {
+      "mismatched_cases": 139,
+      "rlib_sha256": "b02e94f4a552a83afd807b92b361c23bed9e9f1f7df4bf984f6de08a4733b6be"
+    },
+    "wrong-gas-error-tag": {
+      "mismatched_cases": 96,
+      "rlib_sha256": "07e0b32d3452d70316e93927e1224d6d1dc77e4d6c10e782e86abd2ac64cc26e"
+    },
+    "swapped-unit-name": {
+      "mismatched_cases": 480,
+      "rlib_sha256": "6abae3952433eaea1de4e37f6e0f9b09965d57ffcd2e0059d69577d443fc43a9"
+    }
+  },
+  "limits": "Helper-stubbed static comparison; no target execution, raw-byte identity, native ABI or helper closure claim."
+}
