@@ -60,7 +60,7 @@ class TestTransportStreamConnectAndDrops115(unittest.TestCase):
         bodies_sha = hashlib.sha256((PACKET_DIR / "bodies.bin").read_bytes()).hexdigest()
         records_sha = hashlib.sha256((PACKET_DIR / "records.json").read_bytes()).hexdigest()
 
-        base_reg = json.loads((REPO_ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))
+        base_reg = bp.load_registry(REPO_ROOT)
         comps = json.loads((REPO_ROOT / "research/components.json").read_text(encoding="utf-8"))["components"]
         packet_rel = "research/work-items/RE-012-i3911-stream-connect-and-drops"
         existing_ids = {w["id"] for w in base_reg["windows"]}

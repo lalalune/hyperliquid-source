@@ -1,0 +1,338 @@
+{
+ "work_item": "RE-010-node115-l1-shared-nonce-set-byte-matches",
+ "component": "l1-shared",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "coordinate_system": "ELF64 linked virtual address",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "window_count": 2,
+ "totals": {
+  "size": 706,
+  "raw_equal_bytes": 654,
+  "relocation_bytes": 56,
+  "equal_non_relocation_bytes": 650,
+  "non_relocation_bytes": 650
+ },
+ "records": [
+  {
+   "id": "node115-fp-l1-nonce-set-de-rmp-2923c30",
+   "start": 43138096,
+   "end": 43138449,
+   "size": 353,
+   "label": "<NonceSet as Deserialize>::deserialize (rmp_serde slice, downstream crate copy)",
+   "crate": "l1_shared_nonces",
+   "function": "<NonceSet as Deserialize>::deserialize",
+   "location": "l1/src/nonce_set.rs:141:13",
+   "target_body_sha256": "8afdb14996738fad76d2015b740adca081cec3ca61e6436df3c2a698280678fe",
+   "source_offset": 0,
+   "source_body_sha256": "506fd202ad45d8a92b7f2cb5600e3b3953d46d2a4aaf1b10c5da1fe837864a5a",
+   "raw_equal_bytes": 325,
+   "relocation_bytes": 28,
+   "equal_non_relocation_bytes": 325,
+   "non_relocation_bytes": 325,
+   "relocations": [
+    {
+     "offset": 15,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "local data"
+    },
+    {
+     "offset": 30,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "<$RF$mut rmp_serde::decode::Deserializer<R$C$C> as serde_core::de::Deserializer>::deserialize_newtype_struct"
+    },
+    {
+     "offset": 295,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "local data"
+    },
+    {
+     "offset": 302,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "local data"
+    },
+    {
+     "offset": 313,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "core::panicking::panic_fmt"
+    },
+    {
+     "offset": 341,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 349,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    }
+   ],
+   "destinations": [
+    {
+     "offset": 15,
+     "symbol": "local data",
+     "target": 6290803
+    },
+    {
+     "offset": 30,
+     "symbol": "<$RF$mut rmp_serde::decode::Deserializer<R$C$C> as serde_core::de::Deserializer>::deserialize_newtype_struct",
+     "target": 24946464
+    },
+    {
+     "offset": 295,
+     "symbol": "local data",
+     "target": 8164748
+    },
+    {
+     "offset": 302,
+     "symbol": "local data",
+     "target": 105398264
+    },
+    {
+     "offset": 313,
+     "symbol": "core::panicking::panic_fmt",
+     "target": 105772728,
+     "resolved": 23596672
+    },
+    {
+     "offset": 341,
+     "symbol": "_rjem_sdallocx",
+     "target": 105772192,
+     "resolved": 104193584
+    },
+    {
+     "offset": 349,
+     "symbol": "_Unwind_Resume",
+     "target": 104794704
+    }
+   ]
+  },
+  {
+   "id": "node115-fp-l1-nonce-set-de-rmp-5b07c50",
+   "start": 95452240,
+   "end": 95452593,
+   "size": 353,
+   "label": "<NonceSet as Deserialize>::deserialize (rmp_serde slice, downstream crate copy)",
+   "crate": "l1_shared_nonces",
+   "function": "<NonceSet as Deserialize>::deserialize",
+   "location": "l1/src/nonce_set.rs:141:13",
+   "target_body_sha256": "67f9cfc0bd7353f250df14e2053f344422783ad9f38874937b62b96d8db8f06e",
+   "source_offset": 0,
+   "source_body_sha256": "506fd202ad45d8a92b7f2cb5600e3b3953d46d2a4aaf1b10c5da1fe837864a5a",
+   "raw_equal_bytes": 329,
+   "relocation_bytes": 28,
+   "equal_non_relocation_bytes": 325,
+   "non_relocation_bytes": 325,
+   "relocations": [
+    {
+     "offset": 15,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "local data"
+    },
+    {
+     "offset": 30,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "<$RF$mut rmp_serde::decode::Deserializer<R$C$C> as serde_core::de::Deserializer>::deserialize_newtype_struct"
+    },
+    {
+     "offset": 295,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "local data"
+    },
+    {
+     "offset": 302,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "local data"
+    },
+    {
+     "offset": 313,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "core::panicking::panic_fmt"
+    },
+    {
+     "offset": 341,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 349,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    }
+   ],
+   "destinations": [
+    {
+     "offset": 15,
+     "symbol": "local data",
+     "target": 9694116
+    },
+    {
+     "offset": 30,
+     "symbol": "<$RF$mut rmp_serde::decode::Deserializer<R$C$C> as serde_core::de::Deserializer>::deserialize_newtype_struct",
+     "target": 75242400
+    },
+    {
+     "offset": 295,
+     "symbol": "local data",
+     "target": 8164748
+    },
+    {
+     "offset": 302,
+     "symbol": "local data",
+     "target": 105398264
+    },
+    {
+     "offset": 313,
+     "symbol": "core::panicking::panic_fmt",
+     "target": 105772728,
+     "resolved": 23596672
+    },
+    {
+     "offset": 341,
+     "symbol": "_rjem_sdallocx",
+     "target": 105772192,
+     "resolved": 104193584
+    },
+    {
+     "offset": 349,
+     "symbol": "_Unwind_Resume",
+     "target": 104794704
+    }
+   ]
+  }
+ ],
+ "sibling": {
+  "id": "cross-check only; registered as node115 window 0x4227d30 elsewhere",
+  "start": 69369136,
+  "end": 69369473,
+  "size": 337,
+  "label": "<NonceSet as Deserialize>::deserialize (rmp_serde slice, defining crate copy)",
+  "crate": "nonces",
+  "function": "<NonceSet as Deserialize>::deserialize",
+  "location": "l1/src/nonce_set.rs:141:13",
+  "target_body_sha256": "78d6d1d67ea54aedc582cb4befa04eb8a259d9080fd33fe9c9389cc886e6f91c",
+  "source_offset": 353,
+  "source_body_sha256": "dd7f9ea1537e18e49a8d7fb90359a4247787e86f0f3c1803dd55df9a8c7416eb",
+  "raw_equal_bytes": 309,
+  "relocation_bytes": 28,
+  "equal_non_relocation_bytes": 309,
+  "non_relocation_bytes": 309,
+  "relocations": [
+   {
+    "offset": 15,
+    "width": 4,
+    "kind": 2,
+    "addend": -4,
+    "symbol": "local data"
+   },
+   {
+    "offset": 30,
+    "width": 4,
+    "kind": 4,
+    "addend": -4,
+    "symbol": "<$RF$mut rmp_serde::decode::Deserializer<R$C$C> as serde_core::de::Deserializer>::deserialize_newtype_struct"
+   },
+   {
+    "offset": 279,
+    "width": 4,
+    "kind": 2,
+    "addend": -4,
+    "symbol": "local data"
+   },
+   {
+    "offset": 286,
+    "width": 4,
+    "kind": 2,
+    "addend": -4,
+    "symbol": "local data"
+   },
+   {
+    "offset": 297,
+    "width": 4,
+    "kind": 9,
+    "addend": -4,
+    "symbol": "core::panicking::panic_fmt"
+   },
+   {
+    "offset": 325,
+    "width": 4,
+    "kind": 9,
+    "addend": -4,
+    "symbol": "_rjem_sdallocx"
+   },
+   {
+    "offset": 333,
+    "width": 4,
+    "kind": 4,
+    "addend": -4,
+    "symbol": "_Unwind_Resume"
+   }
+  ],
+  "destinations": [
+   {
+    "offset": 15,
+    "symbol": "local data",
+    "target": 8164738
+   },
+   {
+    "offset": 30,
+    "symbol": "<$RF$mut rmp_serde::decode::Deserializer<R$C$C> as serde_core::de::Deserializer>::deserialize_newtype_struct",
+    "target": 49564576
+   },
+   {
+    "offset": 279,
+    "symbol": "local data",
+    "target": 8164748
+   },
+   {
+    "offset": 286,
+    "symbol": "local data",
+    "target": 105398264
+   },
+   {
+    "offset": 297,
+    "symbol": "core::panicking::panic_fmt",
+    "target": 105772728,
+    "resolved": 23596672
+   },
+   {
+    "offset": 325,
+    "symbol": "_rjem_sdallocx",
+    "target": 105772192,
+    "resolved": 104193584
+   },
+   {
+    "offset": 333,
+    "symbol": "_Unwind_Resume",
+    "target": 104794704
+   }
+  ]
+ }
+}

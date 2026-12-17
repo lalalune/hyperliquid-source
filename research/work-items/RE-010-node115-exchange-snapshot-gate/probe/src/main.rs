@@ -12,7 +12,8 @@ static ALLOCATOR: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
 
 type Digest = (u64, [u8; 32]);
 
-/// Byte tag at +0. Only its comparison with 1 is observed.
+/// Byte tag at +0, compared with 1. The third value only selects that
+/// comparison. The real type is unknown.
 #[derive(Clone, Copy, PartialEq)]
 #[repr(u8)]
 pub enum Mode {
@@ -21,7 +22,8 @@ pub enum Mode {
     Other,
 }
 
-/// Word tag at +0x10e8. Only its comparison with 1 is observed.
+/// Stand-in for the `Option<u64>` at +0x10e8. The third value only selects
+/// the observed comparison with 1.
 pub enum Freeze {
     Zero,
     At(u64),
