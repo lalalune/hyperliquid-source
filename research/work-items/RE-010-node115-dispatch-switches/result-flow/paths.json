@@ -1,0 +1,580 @@
+{
+  "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "capstone": "5.0.7",
+  "flags": [
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "--edition",
+    "2021"
+  ],
+  "direct": {
+    "target": {
+      "start": "0x2bdbaa0",
+      "length": 4293,
+      "sha256": "ea08d00ce4d8d6465adf2ea24caf9773a859a01cea7bb790feb3b5102b371ced",
+      "paths": {
+        "5": [
+          "claim_rewards",
+          "0x2bdc41b",
+          "0x2bdc8e6",
+          "0x2bdc94e"
+        ],
+        "16": [
+          "register_validator",
+          "0x2bdbede",
+          "0x2bdc8e6",
+          "0x2bdc94e"
+        ],
+        "17": [
+          "cvalidator",
+          "0x2bdc2df",
+          "0x2bdc8e6",
+          "0x2bdc94e"
+        ],
+        "41": [
+          "validator_sign_withdrawal",
+          "0x2bdc32c",
+          "0x2bdc8e6",
+          "0x2bdc94e"
+        ],
+        "43": [
+          "vault_modify",
+          "0x2bdbc7f",
+          "0x2bdc8e6",
+          "0x2bdc94e"
+        ],
+        "47": [
+          "vote_eth_finalized_withdrawal",
+          "0x2bdbd73",
+          "0x2bdc8e6",
+          "0x2bdc94e"
+        ],
+        "61": [
+          "cwithdraw",
+          "0x2bdc39d",
+          "0x2bdc3a2",
+          "0x2bdc94e"
+        ],
+        "62": [
+          "cdeposit",
+          "0x2bdc460",
+          "0x2bdc8e6",
+          "0x2bdc94e"
+        ],
+        "71": [
+          "system_send_asset",
+          "0x2bdbcf3",
+          "0x2bdc8e6",
+          "0x2bdc94e"
+        ],
+        "74": [
+          "bole",
+          "0x2bdc8df",
+          "0x2bdc8e6",
+          "0x2bdc94e"
+        ],
+        "75": [
+          "send_to_evm_with_data",
+          "0x2bdbdc8",
+          "0x2bdbdcd",
+          "0x2bdc94e"
+        ],
+        "81": [
+          "agent_send_asset",
+          "0x2bdc02e",
+          "0x2bdc8e6",
+          "0x2bdc94e"
+        ],
+        "91": [
+          "cdeposit2",
+          "0x2bdc460",
+          "0x2bdc8e6",
+          "0x2bdc94e"
+        ]
+      },
+      "instructions": {
+        "0x2bdc41b": "e810f40100",
+        "0x2bdc420": "e9bf040000",
+        "0x2bdc8e4": "b00e",
+        "0x2bdc8e6": "66813c24a201",
+        "0x2bdc8ec": "745c",
+        "0x2bdc8ee": "0f28442460",
+        "0x2bdc8f3": "0f298424e0000000",
+        "0x2bdc8fb": "0f28442450",
+        "0x2bdc900": "0f298424d0000000",
+        "0x2bdc908": "0f28442440",
+        "0x2bdc90d": "0f298424c0000000",
+        "0x2bdc915": "0f280424",
+        "0x2bdc919": "0f284c2410",
+        "0x2bdc91e": "0f28542420",
+        "0x2bdc923": "0f285c2430",
+        "0x2bdc928": "0f299c24b0000000",
+        "0x2bdc930": "0f299424a0000000",
+        "0x2bdc938": "0f298c2490000000",
+        "0x2bdc940": "0f29842480000000",
+        "0x2bdc948": "b00f",
+        "0x2bdc94a": "88442470",
+        "0x2bdc94e": "81fd00ca9a3b",
+        "0x2bdbede": "ff1584b99003",
+        "0x2bdbee4": "e9fb090000",
+        "0x2bdc2df": "e85cb30900",
+        "0x2bdc2e4": "e9fb050000",
+        "0x2bdc32c": "ff153ea79003",
+        "0x2bdc332": "e9ad050000",
+        "0x2bdbc7f": "e8ac270000",
+        "0x2bdbc84": "e95b0c0000",
+        "0x2bdbd73": "e858700200",
+        "0x2bdbd78": "e9670b0000",
+        "0x2bdc39d": "e8fed30800",
+        "0x2bdc3a2": "66813c24a201",
+        "0x2bdc3a8": "0f8481f7ffff",
+        "0x2bdc3ae": "0f28442460",
+        "0x2bdc3b3": "0f298424e0000000",
+        "0x2bdc3bb": "0f28442450",
+        "0x2bdc3c0": "0f298424d0000000",
+        "0x2bdc3c8": "0f28442440",
+        "0x2bdc3cd": "0f298424c0000000",
+        "0x2bdc3d5": "0f280424",
+        "0x2bdc3d9": "0f284c2410",
+        "0x2bdc3de": "0f28542420",
+        "0x2bdc3e3": "0f285c2430",
+        "0x2bdc3e8": "0f299c24b0000000",
+        "0x2bdc3f0": "0f299424a0000000",
+        "0x2bdc3f8": "0f298c2490000000",
+        "0x2bdc400": "0f29842480000000",
+        "0x2bdc408": "c64424700f",
+        "0x2bdc40d": "e93c050000",
+        "0x2bdbb2f": "c64424700e",
+        "0x2bdbb34": "e9150e0000",
+        "0x2bdc460": "e88bf70800",
+        "0x2bdc465": "e97a040000",
+        "0x2bdbcf3": "e898790500",
+        "0x2bdbcf8": "e9e70b0000",
+        "0x2bdc8df": "e88c810900",
+        "0x2bdbdc8": "e8b37a0500",
+        "0x2bdbdcd": "66813c24a201",
+        "0x2bdbdd3": "0f85150b0000",
+        "0x2bdbdd9": "e9490d0000",
+        "0x2bdcb27": "b00e",
+        "0x2bdcb29": "e91cfeffff",
+        "0x2bdc02e": "e80d720500",
+        "0x2bdc033": "e9ac080000"
+      }
+    },
+    "source": {
+      "start": "0x0",
+      "length": 4173,
+      "sha256": "a2b8d3e90f2fb8556874b35b48e07510c6157f3b26f5f23898be2cca2db6403d",
+      "paths": {
+        "5": [
+          "claim_rewards",
+          "0x8ff",
+          "0xdc4",
+          "0xe2c"
+        ],
+        "16": [
+          "register_validator",
+          "0x42c",
+          "0xdc4",
+          "0xe2c"
+        ],
+        "17": [
+          "cvalidator",
+          "0x834",
+          "0xdc4",
+          "0xe2c"
+        ],
+        "41": [
+          "validator_sign_withdrawal",
+          "0x87b",
+          "0xdc4",
+          "0xe2c"
+        ],
+        "43": [
+          "vault_modify",
+          "0x1df",
+          "0xdc4",
+          "0xe2c"
+        ],
+        "47": [
+          "vote_eth_finalized_withdrawal",
+          "0x2cd",
+          "0xdc4",
+          "0xe2c"
+        ],
+        "61": [
+          "cwithdraw",
+          "0x8ec",
+          "0xdc4",
+          "0xe2c"
+        ],
+        "62": [
+          "cdeposit",
+          "0x944",
+          "0xdc4",
+          "0xe2c"
+        ],
+        "71": [
+          "system_send_asset",
+          "0x253",
+          "0xdc4",
+          "0xe2c"
+        ],
+        "74": [
+          "bole",
+          "0xdbd",
+          "0xdc4",
+          "0xe2c"
+        ],
+        "75": [
+          "send_to_evm_with_data",
+          "0x322",
+          "0xdc4",
+          "0xe2c"
+        ],
+        "81": [
+          "agent_send_asset",
+          "0x57c",
+          "0xdc4",
+          "0xe2c"
+        ],
+        "91": [
+          "cdeposit2",
+          "0x944",
+          "0xdc4",
+          "0xe2c"
+        ]
+      },
+      "instructions": {
+        "0x8ff": "e800000000",
+        "0x904": "e9b9040000",
+        "0xdc2": "b00e",
+        "0xdc4": "66813c24a201",
+        "0xdca": "745c",
+        "0xdcc": "0f28442460",
+        "0xdd1": "0f298424e0000000",
+        "0xdd9": "0f28442450",
+        "0xdde": "0f298424d0000000",
+        "0xde6": "0f28442440",
+        "0xdeb": "0f298424c0000000",
+        "0xdf3": "0f280424",
+        "0xdf7": "0f284c2410",
+        "0xdfc": "0f28542420",
+        "0xe01": "0f285c2430",
+        "0xe06": "0f299c24b0000000",
+        "0xe0e": "0f299424a0000000",
+        "0xe16": "0f298c2490000000",
+        "0xe1e": "0f29842480000000",
+        "0xe26": "b00f",
+        "0xe28": "88442470",
+        "0xe2c": "81fd00ca9a3b",
+        "0x42c": "ff1500000000",
+        "0x432": "e98b090000",
+        "0x834": "e800000000",
+        "0x839": "e984050000",
+        "0x87b": "ff1500000000",
+        "0x881": "e93c050000",
+        "0x1df": "e800000000",
+        "0x1e4": "e9d90b0000",
+        "0x2cd": "e800000000",
+        "0x2d2": "e9eb0a0000",
+        "0x8ec": "e800000000",
+        "0x8f1": "e9cc040000",
+        "0x944": "e800000000",
+        "0x949": "e974040000",
+        "0x253": "e800000000",
+        "0x258": "e9650b0000",
+        "0xdbd": "e800000000",
+        "0x322": "e800000000",
+        "0x327": "e9960a0000",
+        "0x57c": "e800000000",
+        "0x581": "e93c080000"
+      }
+    }
+  },
+  "timed": {
+    "target": {
+      "start": "0x55f99b0",
+      "length": 4297,
+      "sha256": "bd6aabef676273f6fd227a1bc1f0dcd8954be9b0014d5df123ed4eeaa89e4a66",
+      "paths": {
+        "5": [
+          "claim_rewards",
+          "0x55fa317",
+          "0x55fa7fa",
+          "0x55fa862"
+        ],
+        "16": [
+          "register_validator",
+          "0x55f9dda",
+          "0x55fa7fa",
+          "0x55fa862"
+        ],
+        "17": [
+          "cvalidator",
+          "0x55fa1db",
+          "0x55fa7fa",
+          "0x55fa862"
+        ],
+        "41": [
+          "validator_sign_withdrawal",
+          "0x55fa228",
+          "0x55fa7fa",
+          "0x55fa862"
+        ],
+        "43": [
+          "vault_modify",
+          "0x55f9b7b",
+          "0x55fa7fa",
+          "0x55fa862"
+        ],
+        "47": [
+          "vote_eth_finalized_withdrawal",
+          "0x55f9c6f",
+          "0x55fa7fa",
+          "0x55fa862"
+        ],
+        "61": [
+          "cwithdraw",
+          "0x55fa299",
+          "0x55fa29e",
+          "0x55fa862"
+        ],
+        "62": [
+          "cdeposit",
+          "0x55fa35c",
+          "0x55fa7fa",
+          "0x55fa862"
+        ],
+        "71": [
+          "system_send_asset",
+          "0x55f9bef",
+          "0x55fa7fa",
+          "0x55fa862"
+        ],
+        "74": [
+          "bole",
+          "0x55fa7f3",
+          "0x55fa7fa",
+          "0x55fa862"
+        ],
+        "75": [
+          "send_to_evm_with_data",
+          "0x55f9cc4",
+          "0x55f9cc9",
+          "0x55fa862"
+        ],
+        "81": [
+          "agent_send_asset",
+          "0x55f9f2a",
+          "0x55fa7fa",
+          "0x55fa862"
+        ],
+        "91": [
+          "cdeposit2",
+          "0x55fa35c",
+          "0x55fa7fa",
+          "0x55fa862"
+        ]
+      },
+      "instructions": {
+        "0x55fa317": "e80486eeff",
+        "0x55fa31c": "e9d7040000",
+        "0x55fa7f8": "b00e",
+        "0x55fa7fa": "66813c24a201",
+        "0x55fa800": "745c",
+        "0x55fa802": "0f28442460",
+        "0x55fa807": "0f298424e0000000",
+        "0x55fa80f": "0f28442450",
+        "0x55fa814": "0f298424d0000000",
+        "0x55fa81c": "0f28442440",
+        "0x55fa821": "0f298424c0000000",
+        "0x55fa829": "0f280424",
+        "0x55fa82d": "0f284c2410",
+        "0x55fa832": "0f28542420",
+        "0x55fa837": "0f285c2430",
+        "0x55fa83c": "0f299c24b0000000",
+        "0x55fa844": "0f299424a0000000",
+        "0x55fa84c": "0f298c2490000000",
+        "0x55fa854": "0f29842480000000",
+        "0x55fa85c": "b00f",
+        "0x55fa85e": "88442470",
+        "0x55fa862": "81fd00ca9a3b",
+        "0x55f9dda": "ff1588daee00",
+        "0x55f9de0": "e9130a0000",
+        "0x55fa1db": "e830580100",
+        "0x55fa1e0": "e913060000",
+        "0x55fa228": "ff1542c8ee00",
+        "0x55fa22e": "e9c5050000",
+        "0x55f9b7b": "e8c0d0eaff",
+        "0x55f9b80": "e9730c0000",
+        "0x55f9c6f": "e89c8eefff",
+        "0x55f9c74": "e97f0b0000",
+        "0x55fa299": "e832b0ffff",
+        "0x55fa29e": "66813c24a201",
+        "0x55fa2a4": "0f8481f7ffff",
+        "0x55fa2aa": "0f28442460",
+        "0x55fa2af": "0f298424e0000000",
+        "0x55fa2b7": "0f28442450",
+        "0x55fa2bc": "0f298424d0000000",
+        "0x55fa2c4": "0f28442440",
+        "0x55fa2c9": "0f298424c0000000",
+        "0x55fa2d1": "0f280424",
+        "0x55fa2d5": "0f284c2410",
+        "0x55fa2da": "0f28542420",
+        "0x55fa2df": "0f285c2430",
+        "0x55fa2e4": "0f299c24b0000000",
+        "0x55fa2ec": "0f299424a0000000",
+        "0x55fa2f4": "0f298c2490000000",
+        "0x55fa2fc": "0f29842480000000",
+        "0x55fa304": "c64424700f",
+        "0x55fa309": "e954050000",
+        "0x55f9a2b": "c64424700e",
+        "0x55f9a30": "e92d0e0000",
+        "0x55fa35c": "e87f1c0000",
+        "0x55fa361": "e992040000",
+        "0x55f9bef": "e8dcd6f7ff",
+        "0x55f9bf4": "e9ff0b0000",
+        "0x55fa7f3": "e868fb0000",
+        "0x55f9cc4": "e807e2f7ff",
+        "0x55f9cc9": "66813c24a201",
+        "0x55f9ccf": "0f852d0b0000",
+        "0x55f9cd5": "e9610d0000",
+        "0x55faa3b": "b00e",
+        "0x55faa3d": "e91cfeffff",
+        "0x55f9f2a": "e861cdf7ff",
+        "0x55f9f2f": "e9c4080000"
+      }
+    },
+    "source": {
+      "start": "0x0",
+      "length": 4177,
+      "sha256": "1193f6e0e21473faba562c06d204faf3343d0b29a2bed0424c0669f3492dcabd",
+      "paths": {
+        "5": [
+          "claim_rewards",
+          "0x8eb",
+          "0xdc8",
+          "0xe30"
+        ],
+        "16": [
+          "register_validator",
+          "0x418",
+          "0xdc8",
+          "0xe30"
+        ],
+        "17": [
+          "cvalidator",
+          "0x820",
+          "0xdc8",
+          "0xe30"
+        ],
+        "41": [
+          "validator_sign_withdrawal",
+          "0x867",
+          "0xdc8",
+          "0xe30"
+        ],
+        "43": [
+          "vault_modify",
+          "0x1cb",
+          "0xdc8",
+          "0xe30"
+        ],
+        "47": [
+          "vote_eth_finalized_withdrawal",
+          "0x2b9",
+          "0xdc8",
+          "0xe30"
+        ],
+        "61": [
+          "cwithdraw",
+          "0x8d8",
+          "0xdc8",
+          "0xe30"
+        ],
+        "62": [
+          "cdeposit",
+          "0x930",
+          "0xdc8",
+          "0xe30"
+        ],
+        "71": [
+          "system_send_asset",
+          "0x23f",
+          "0xdc8",
+          "0xe30"
+        ],
+        "74": [
+          "bole",
+          "0xdc1",
+          "0xdc8",
+          "0xe30"
+        ],
+        "75": [
+          "send_to_evm_with_data",
+          "0x30e",
+          "0xdc8",
+          "0xe30"
+        ],
+        "81": [
+          "agent_send_asset",
+          "0x568",
+          "0xdc8",
+          "0xe30"
+        ],
+        "91": [
+          "cdeposit2",
+          "0x930",
+          "0xdc8",
+          "0xe30"
+        ]
+      },
+      "instructions": {
+        "0x8eb": "e800000000",
+        "0x8f0": "e9d1040000",
+        "0xdc6": "b00e",
+        "0xdc8": "66813c24a201",
+        "0xdce": "745c",
+        "0xdd0": "0f28442460",
+        "0xdd5": "0f298424e0000000",
+        "0xddd": "0f28442450",
+        "0xde2": "0f298424d0000000",
+        "0xdea": "0f28442440",
+        "0xdef": "0f298424c0000000",
+        "0xdf7": "0f280424",
+        "0xdfb": "0f284c2410",
+        "0xe00": "0f28542420",
+        "0xe05": "0f285c2430",
+        "0xe0a": "0f299c24b0000000",
+        "0xe12": "0f299424a0000000",
+        "0xe1a": "0f298c2490000000",
+        "0xe22": "0f29842480000000",
+        "0xe2a": "b00f",
+        "0xe2c": "88442470",
+        "0xe30": "81fd00ca9a3b",
+        "0x418": "ff1500000000",
+        "0x41e": "e9a3090000",
+        "0x820": "e800000000",
+        "0x825": "e99c050000",
+        "0x867": "ff1500000000",
+        "0x86d": "e954050000",
+        "0x1cb": "e800000000",
+        "0x1d0": "e9f10b0000",
+        "0x2b9": "e800000000",
+        "0x2be": "e9030b0000",
+        "0x8d8": "e800000000",
+        "0x8dd": "e9e4040000",
+        "0x930": "e800000000",
+        "0x935": "e98c040000",
+        "0x23f": "e800000000",
+        "0x244": "e97d0b0000",
+        "0xdc1": "e800000000",
+        "0x30e": "e800000000",
+        "0x313": "e9ae0a0000",
+        "0x568": "e800000000",
+        "0x56d": "e954080000"
+      }
+    }
+  }
+}
