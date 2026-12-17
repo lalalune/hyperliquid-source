@@ -1,0 +1,124 @@
+{
+ "size": 248,
+ "copies": [
+  {
+   "start": "0x52562e0",
+   "end": "0x52563d8",
+   "sha256": "fd41676e358279456c1476bdc237f5b52b8fea76a7a48bacaa57049976928a38",
+   "destinations": {
+    "default": "0x64e71a8",
+    "finish": "0x55aca20",
+    "from_args": "0x5201f30",
+    "get": "0x4ef4480",
+    "location": "0x64aa6c0",
+    "once_call": "0x64df9f0",
+    "vtable": "0x64aa698"
+   },
+   "got_targets": {
+    "default": "0x64fd9b0",
+    "once_call": "0x5c87d50"
+   },
+   "once_call_fde": [
+    "0x5c87d50",
+    "0x5c87f6c"
+   ],
+   "direct_fdes": {
+    "get": [
+     "0x4ef4480",
+     "0x4ef4555"
+    ],
+    "from_args": [
+     "0x5201f30",
+     "0x52037d0"
+    ],
+    "finish": [
+     "0x55aca20",
+     "0x55b271b"
+    ]
+   },
+   "location": {
+    "file": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+    "line": 219,
+    "col": 20
+   },
+   "vtable": {
+    "words": [
+     "0x0",
+     "0x8",
+     "0x8"
+    ],
+    "methods": [
+     "0x561fc40",
+     "0x5613900"
+    ]
+   },
+   "router_call": "0x55fba68",
+   "router": "timed 0x55faa80",
+   "raw_equal_unplaced": 221,
+   "placed_equal": true,
+   "bit_flips_rejected": 1984,
+   "call_free_prefix_len": 56,
+   "call_free_prefix_hits_in_image": 1
+  }
+ ],
+ "rebuilt": {
+  "symbol": "_ZN2cg18class_gate_handler17h8e7e65e4cf36a70aE",
+  "size": 248,
+  "sha256": "e2753483f9f280f9f51e086f5f5f4becd1963ecd83304320abdd072334bf9a62",
+  "relocations": [
+   {
+    "offset": 57,
+    "kind": 4,
+    "symbol": ".text._ZN2cg5Users3get17hdcb3c340fbb5e56cE",
+    "addend": -4
+   },
+   {
+    "offset": 64,
+    "kind": 9,
+    "symbol": "_ZN3ext7DEFAULT17he6f92fd0d1b857a6E",
+    "addend": -4
+   },
+   {
+    "offset": 120,
+    "kind": 2,
+    "symbol": ".data.rel.ro..Lanon.8266d1adedc8ccff110feb44b0fd902f.1",
+    "addend": -4
+   },
+   {
+    "offset": 127,
+    "kind": 2,
+    "symbol": ".data.rel.ro..Lanon.8266d1adedc8ccff110feb44b0fd902f.3",
+    "addend": -4
+   },
+   {
+    "offset": 146,
+    "kind": 9,
+    "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+    "addend": -4
+   },
+   {
+    "offset": 206,
+    "kind": 4,
+    "symbol": ".text._ZN2cg5Built9from_args17hf5d98d976c0bf2b6E",
+    "addend": -4
+   },
+   {
+    "offset": 223,
+    "kind": 4,
+    "symbol": ".text._ZN2cg6finish17h04d672dc4982a13aE",
+    "addend": -4
+   }
+  ]
+ },
+ "flags": [
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "--edition",
+  "2021",
+  "-Ccodegen-units=16",
+  "-Clto=thin"
+ ],
+ "main_rs_sha256": "a46af0244c30ced2b14ffb6cabca2529e23425bf17f16927b27549c2c0a5254e",
+ "ext_rs_sha256": "3e6e33dd95d0345e6aa5369574157099e666d989863250b50a240630e431ee07",
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)"
+}
