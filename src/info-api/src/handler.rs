@@ -29,12 +29,13 @@ use crate::response::vault_summaries::{
 };
 use crate::response::extended::{
     all_borrow_lend_reserve_states_json, annotation_opt_json, aqav2_interest_history_json,
+    asset_positions_json,
     borrow_lend_reserve_state_json, delegations_json, deploy_auction_status_json,
     multisig_signers_json, outcome_templates_json, perp_categories_json,
     perp_concise_annotations_json, perp_dex_limits_json, settled_outcome_json,
     settled_question_json, sub_accounts2_json, sub_accounts_json, token_concise_annotations_json,
     user_vault_equities_json, validator_l1_votes_json, votes_json, ActiveAssetDataSnapshot,
-    Aqav2InterestEntry, AssetAnnotationSnapshot, BorrowLendReserveStateSnapshot,
+    Aqav2InterestEntry, AssetAnnotationSnapshot, AssetPositionSnapshot, BorrowLendReserveStateSnapshot,
     BorrowLendUserStateSnapshot, DelegationEntry, DeployAuctionStatusSnapshot,
     GossipPriorityAuctionStatusSnapshot, GovernanceVoteEntry, MarginTableSnapshot,
     MultiSigSignersSnapshot, OutcomeDeployerLimitsSnapshot, OutcomeMetaSnapshot,
@@ -257,6 +258,8 @@ pub struct InfoStateSnapshot {
     pub vault_now_ms: u64,
     pub spot_meta_json: String,
     pub clearinghouse_states: BTreeMap<[u8; 20], PerpClearinghouseSummary>,
+    /// Ordered rows for the matching owner in clearinghouse_states.
+    pub asset_positions: BTreeMap<[u8; 20], Vec<AssetPositionSnapshot>>,
     pub spot_balances: BTreeMap<[u8; 20], Vec<SpotBalanceSummary>>,
     pub open_orders: BTreeMap<[u8; 20], Vec<OpenOrderSummary>>,
     pub delegator_summaries: BTreeMap<[u8; 20], DelegatorSummary>,
@@ -314,6 +317,7 @@ impl InfoStateSnapshot {
             vault_now_ms: exchange_time_ms,
             spot_meta_json: r#"{"universe":[],"tokens":[]}"#.to_string(),
             clearinghouse_states: BTreeMap::new(),
+            asset_positions: BTreeMap::new(),
             spot_balances: BTreeMap::new(),
             open_orders: BTreeMap::new(),
             delegator_summaries: BTreeMap::new(),
@@ -568,11 +572,14 @@ impl InfoApiServer {
                 };
                 let body = match self.snapshot.clearinghouse_states.get(&user) {
                     Some(st) => format!(
-                        r#"{{"marginSummary":{{"accountValue":{},"totalNtlPos":{},"totalRawUsd":{}}},"withdrawable":{},"assetPositions":[],"time":{}}}"#,
+                        r#"{{"marginSummary":{{"accountValue":{},"totalNtlPos":{},"totalRawUsd":{}}},"withdrawable":{},"assetPositions":{},"time":{}}}"#,
                         json_quote(&st.account_value),
                         json_quote(&st.total_ntl_pos),
                         json_quote(&st.total_raw_usd),
                         json_quote(&st.withdrawable),
+                        asset_positions_json(
+                            self.snapshot.asset_positions.get(&user).map_or(&[], Vec::as_slice),
+                        ),
                         st.time,
                     ),
                     None => format!(
