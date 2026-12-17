@@ -252,3 +252,36 @@ fn integer_unit_boundaries() {
         assert!(read(data.as_bytes(), 0, None).is_none());
     }
 }
+
+#[test]
+fn fraction_peeks_exponent_consumes_and_overflow_stops() {
+    use node115_chain_name_codec::{read_chain_value, JsonKeyError};
+    let head = "{\"Local\":\n";
+    for (token, used, code, column) in [
+        ("1.", 2, 5, 2),
+        ("1.!", 2, 13, 3),
+        ("1.0E-!", 6, 13, 6),
+        ("1e+", 3, 5, 3),
+        ("2e308!", 5, 14, 5),
+        ("1e214748364899", 12, 14, 12),
+        ("1e2147483647!", 12, 14, 12),
+    ] {
+        let data = format!("{head}{token}");
+        let value = read_chain_value(data.as_bytes(), 0).unwrap();
+        assert_eq!(value.cursor, head.len() + used);
+        assert_eq!(
+            value.result,
+            Err(JsonKeyError::Syntax {
+                code,
+                line: 2,
+                column
+            })
+        );
+    }
+    for token in ["1e308", "0e99999999999", "-1e-99999999999", "0.1e309"] {
+        let data = format!("{head}{token}");
+        assert!(
+            node115_chain_name_codec::read_chain_value_detailed(data.as_bytes(), 0, None).is_none()
+        );
+    }
+}

@@ -282,7 +282,7 @@ impl JsonValueRead {
 }
 
 /// Includes diagnostics for integer, boolean, string, sequence and map payloads.
-/// Floating-point paths (including -0), invalid UTF-8, invalid offsets and depth traps return None.
+/// Finite floats, long significands exceeding u64, invalid UTF-8, invalid offsets and depth traps return None.
 pub fn read_chain_value_detailed(
     input: &[u8],
     offset: usize,
@@ -296,6 +296,70 @@ enum NameContext {
     PlainKey,
     Key,
     Value(Option<u8>),
+}
+
+// Entered at '.', 'e' or 'E'. Finite float formatting and the long
+// significand helper are outside the supported diagnostic paths.
+fn number_suffix_error(
+    input: &[u8],
+    mut at: usize,
+    mut magnitude: u64,
+) -> Option<(usize, usize, bool)> {
+    let mut places = 0i32;
+    if input[at] == b'.' {
+        at += 1;
+        while let Some(&digit @ b'0'..=b'9') = input.get(at) {
+            magnitude = magnitude
+                .checked_mul(10)?
+                .checked_add(u64::from(digit - b'0'))?;
+            places = places.checked_add(1)?;
+            at += 1;
+        }
+        if places == 0 {
+            return Some((at, if at == input.len() { 5 } else { 13 }, true));
+        }
+        if !matches!(input.get(at), Some(b'e' | b'E')) {
+            return None;
+        }
+    }
+    at += 1;
+    let decreasing = input.get(at) == Some(&b'-');
+    if matches!(input.get(at), Some(b'+' | b'-')) {
+        at += 1;
+    }
+    match input.get(at) {
+        None => return Some((at, 5, false)),
+        Some(b'0'..=b'9') => {}
+        Some(_) => return Some((at + 1, 13, false)),
+    }
+    if decreasing || magnitude == 0 {
+        return None;
+    }
+    let mut exponent = 0i32;
+    while let Some(&digit @ b'0'..=b'9') = input.get(at) {
+        at += 1;
+        let Some(next) = exponent
+            .checked_mul(10)
+            .and_then(|x| x.checked_add(i32::from(digit - b'0')))
+        else {
+            // The digit overflowing i32 is committed. Later digits remain unread.
+            return Some((at, 14, false));
+        };
+        exponent = next;
+    }
+    // Even u64::MAX times 10^288 is finite. Use the same rounded
+    // binary64 factors as the target for the remaining boundary cases.
+    const POWERS: [f64; 20] = [
+        1e289, 1e290, 1e291, 1e292, 1e293, 1e294, 1e295, 1e296, 1e297, 1e298, 1e299, 1e300, 1e301,
+        1e302, 1e303, 1e304, 1e305, 1e306, 1e307, 1e308,
+    ];
+    let scale = exponent - places;
+    let overflow = match scale {
+        ..=288 => false,
+        289..=308 => (magnitude as f64 * POWERS[(scale - 289) as usize]).is_infinite(),
+        _ => true,
+    };
+    overflow.then_some((at, 14, false))
 }
 
 fn read_name(input: &[u8], offset: usize, context: NameContext) -> Option<JsonValueRead> {
@@ -374,7 +438,8 @@ fn read_name(input: &[u8], offset: usize, context: NameContext) -> Option<JsonVa
                     cursor += 1;
                 }
                 if matches!(input.get(cursor), Some(b'.' | b'e' | b'E')) {
-                    return None;
+                    let (at, code, peek) = number_suffix_error(input, cursor, magnitude)?;
+                    return syntax(at, code, peek);
                 }
                 if negative {
                     // The target tests the sign bit after wrapping negation.
