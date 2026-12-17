@@ -10,7 +10,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | --- | ---: | ---: | ---: | ---: |
 | [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 705,088 | 1,177 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 16,881 | 84 |
-| [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 31,689 | 82 |
+| [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 38,025 | 88 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 29,943 | 99 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 114,396 | 306 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 27,935 | 126 |
@@ -76,9 +76,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 32,551,661/83,719,936 bytes (38.88161%). Raw-equal positions: 31,924,989/83,719,936 (38.13308%). Whole ELF reproduced: no.
+Compared .text: 32,557,997/83,719,936 bytes (38.88918%). Raw-equal positions: 31,930,551/83,719,936 (38.13972%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 83,732 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 83,738 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -7251,6 +7251,12 @@ Of 135,313 node #115 unwind-index entries, 83,732 start at the address of a comp
 | [Prepare owned EVM home for restore (0x38b3830)](../research/work-items/RE-009-node115-evm-restore-preflight/records.json) | `0x38b3830..0x38b3ac1` | first-party clean-room rebuild | 522/657 (79.45%) |
 | [Save, select and reopen an exact EVM height (0x3915d30)](../research/work-items/RE-009-node115-exact-evm-restore/records.json) | `0x3915d30..0x391601f` | first-party clean-room rebuild | 658/751 (87.62%) |
 | [Restore selected EVM checkpoint into a registered home (0x44681e0)](../research/work-items/RE-009-node115-restore-mode-dispatch/records.json) | `0x44681e0..0x4468b62` | first-party clean-room rebuild | 1,981/2,434 (81.39%) |
+| [Storage db_hub.rs:51 shard router, 48-byte tree entries (0x3d4c7c0)](../research/work-items/RE-009-node115-storage-shard-router-byte-matches/records.json) | `0x3d4c7c0..0x3d4cbe0` | first-party clean-room rebuild | 912/1,056 (86.36%) |
+| [Storage db_hub.rs:51 shard router, 36-byte tree entries (0x3d4cbe0)](../research/work-items/RE-009-node115-storage-shard-router-byte-matches/records.json) | `0x3d4cbe0..0x3d4d000` | first-party clean-room rebuild | 912/1,056 (86.36%) |
+| [Storage db_hub.rs:51 shard router, 72-byte tree entries (0x3d4d000)](../research/work-items/RE-009-node115-storage-shard-router-byte-matches/records.json) | `0x3d4d000..0x3d4d420` | first-party clean-room rebuild | 912/1,056 (86.36%) |
+| [Storage db_hub.rs:51 shard router, 48-byte tree entries (0x57c58d0)](../research/work-items/RE-009-node115-storage-shard-router-byte-matches/records.json) | `0x57c58d0..0x57c5cf0` | first-party clean-room rebuild | 942/1,056 (89.20%) |
+| [Storage db_hub.rs:51 shard router, 32-byte tree entries (0x57c5cf0)](../research/work-items/RE-009-node115-storage-shard-router-byte-matches/records.json) | `0x57c5cf0..0x57c6110` | first-party clean-room rebuild | 942/1,056 (89.20%) |
+| [Storage db_hub.rs:51 shard router, 48-byte tree entries (0x57c6110)](../research/work-items/RE-009-node115-storage-shard-router-byte-matches/records.json) | `0x57c6110..0x57c6530` | first-party clean-room rebuild | 942/1,056 (89.20%) |
 | [serde Visitor::expecting (enum NodeIp) (0x26a18b0)](../research/work-items/RE-012-node115-transport-visitor-placement/records.json) | `0x26a18b0..0x26a18c9` | Rust transport formatter placement | 25/25 (100.00%) |
 | [serde Visitor::expecting (enum NodeIp) (0x4229080)](../research/work-items/RE-012-node115-transport-visitor-placement/records.json) | `0x4229080..0x4229099` | Rust transport formatter placement | 25/25 (100.00%) |
 | [serde Visitor::expecting (enum NodeIp) (0x5a2f1f0)](../research/work-items/RE-012-node115-transport-visitor-placement/records.json) | `0x5a2f1f0..0x5a2f209` | Rust transport formatter placement | 25/25 (100.00%) |
