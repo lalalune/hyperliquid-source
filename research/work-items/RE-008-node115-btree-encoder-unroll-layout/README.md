@@ -113,3 +113,26 @@ Unknown: which build arrangement keeps the lazy-front check and panic path while
 Candidates are the crate split (the encoder generic instantiated in a downstream crate, with the writer in a
 third crate), codegen-unit partitioning of the first-party crate, and `#[inline]` attributes on the bincode
 writer methods. No match yet, no byte credit, no gate change.
+
+## Addendum: LLVM pipeline replay (opt-22)
+
+[pipeline.py](pipeline.py) writes [pipeline-results.txt](pipeline-results.txt). It runs rustc unoptimized
+bitcode for the unchanged harness through new-PM pipelines with opt-22 and llc-22.
+
+Observations:
+
+1. default<O3> (P1) reproduces the non-LTO rustc object to within 2 bytes. The ThinLTO pre-link plus post-link pair
+   (P2) reproduces the cargo ThinLTO build (732 B map, shape at offset 624). The replay is therefore a usable,
+   fast stand-in for both builds.
+2. The target keeps a loop-invariant `test cl,0x1` in the iteration loop header at 0x51ff800. That test is the
+   root.is_some() flag, computed before the exit taken when the length is 0 or the root is null. P1 and the
+   pre-link-only P5 keep it. P2 removes it. Bisection puts the first removal at thinlto<O3> pass 5, ipsccp.
+   Removing ipsccp from the dumped post-link pipeline does not keep the test, because later passes fold it too.
+3. No pipeline puts branch_weights on the runtime-unroll prolog guards (lcmp.mod).
+
+Inference: a plain ThinLTO post-link pass over this source is contradicted for 0x51ff790. The target keeps a
+test that any thinlto<O3> run removes, but it also has the out-of-line guard placement that only the post-link
+runs produce. The code is closest to a single default<O3> pipeline plus a placement difference in the
+first descent loop. Unknown: the source of that placement. The leading candidates are a source difference
+that blocks the fold (for example a different BTreeMap iter or len path in the real bincode impl), or machine
+block placement inputs outside these pipelines. No byte credit, no gate change.
