@@ -654,4 +654,129 @@ pub mod frame {
             }
         }
     }
+    /// Selected fields of a resolved 168-byte account row.
+    pub struct Account {
+        pub address: crate::Address,
+        pub balance: [u64; 4],
+        pub flags: u8,
+    }
+
+    #[derive(Debug, PartialEq, Eq)]
+    #[repr(u8)]
+    pub enum Transfer {
+        Insufficient = 0,
+        Overflow = 1,
+        Proceed = 3,
+    }
+
+    fn adjust(balance: [u64; 4], amount: [u64; 4], debit: bool) -> Option<[u64; 4]> {
+        let op = if debit {
+            u64::overflowing_sub
+        } else {
+            u64::overflowing_add
+        };
+        let mut carry = false;
+        let result = core::array::from_fn(|i| {
+            let (partial, first) = op(balance[i], amount[i]);
+            let (word, second) = op(partial, u64::from(carry));
+            carry = first || second;
+            word
+        });
+        (!carry).then_some(result)
+    }
+
+    fn touch(account: &mut Account, rows: &mut [[u8; 88]], len: &mut usize) {
+        if account.flags & 4 == 0 {
+            let row = &mut rows[*len];
+            row[0] = 2;
+            row[1..21].copy_from_slice(&account.address);
+            *len += 1;
+            account.flags |= 4;
+        }
+    }
+
+    impl<'r> Frame<'_, 'r> {
+        /// Selected 0x2970750 helper with successful lookups and growth.
+        /// Supply replacement backing with room for three more rows. Padding
+        /// outside semantic fields is opaque. For equal keys only from is read
+        /// for the balance. Account reversal remains the caller's callback.
+        pub fn transfer(
+            &mut self,
+            from: &mut Account,
+            to: &mut Account,
+            amount: [u64; 4],
+            rows: &'r mut [[u8; 88]],
+        ) -> Transfer {
+            let journal = &mut self.owner.journal;
+            if from.address == to.address {
+                return if adjust(from.balance, amount, true).is_some() {
+                    Transfer::Proceed
+                } else {
+                    Transfer::Insufficient
+                };
+            }
+            let mut len = journal.length;
+            assert!(rows.len().saturating_sub(len) >= 3);
+            rows[..len].copy_from_slice(&journal.records[..len]);
+            let status = if amount == [0; 4] {
+                touch(to, rows, &mut len);
+                Transfer::Proceed
+            } else {
+                touch(from, rows, &mut len);
+                if let Some(debit) = adjust(from.balance, amount, true) {
+                    from.balance = debit;
+                    touch(to, rows, &mut len);
+                    if let Some(credit) = adjust(to.balance, amount, false) {
+                        to.balance = credit;
+                        let row = &mut rows[len];
+                        row[0] = 4;
+                        row[1..21].copy_from_slice(&from.address);
+                        row[21..41].copy_from_slice(&to.address);
+                        for (word, out) in amount.iter().zip(row[48..80].chunks_exact_mut(8)) {
+                            out.copy_from_slice(&word.to_le_bytes());
+                        }
+                        len += 1;
+                        Transfer::Proceed
+                    } else {
+                        Transfer::Overflow
+                    }
+                } else {
+                    Transfer::Insufficient
+                }
+            };
+            journal.records = rows;
+            journal.length = len;
+            status
+        }
+
+        /// The early failure path has no provider log collection. The inner
+        /// result contains either the live frame or the translated status byte.
+        pub fn finish_transfer<'a, E>(
+            self,
+            status: Transfer,
+            undo: Undo<
+                'a,
+                '_,
+                impl FnMut(usize, usize) -> Option<Image<'a>>,
+                impl FnMut(SizedRelease),
+                impl FnMut(LogDrop<'_>) -> Result<(), E>,
+                impl FnMut(&[u8; 88], bool) -> Result<(), E>,
+            >,
+        ) -> Result<Result<Self, u8>, CheckpointError<E>> {
+            let translated = match status {
+                Transfer::Proceed => return Ok(Ok(self)),
+                Transfer::Insufficient => 0x12,
+                Transfer::Overflow => 0x30,
+            };
+            self.owner.revert_checkpoint(
+                self.saved,
+                (undo.images, undo.state),
+                undo.allocate,
+                undo.release,
+                undo.drop_log,
+                undo.other,
+            )?;
+            Ok(Err(translated))
+        }
+    }
 }
