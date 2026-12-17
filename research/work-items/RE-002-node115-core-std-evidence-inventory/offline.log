@@ -1,0 +1,533 @@
+node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 -B research/work-items/RE-002-node115-core-std-evidence-inventory/core_std_inventory.py --write
+{
+ "libraries": {
+  "any": {
+   "registered": {
+    "bytes": 6729069,
+    "ranges": 18341,
+    "reached_by_a_tier": 137
+   },
+   "t1_t1b_open_by_first_file": [],
+   "tiers": {
+    "T2b": {
+     "by_size": [
+      {
+       "below": 1024,
+       "from": 0,
+       "open": 74,
+       "registered": 259,
+       "registered_rust-core": 136
+      },
+      {
+       "below": 4096,
+       "from": 1024,
+       "open": 6,
+       "registered": 5,
+       "registered_rust-core": 1
+      },
+      {
+       "below": 1099511627776,
+       "from": 4096,
+       "open": 0,
+       "registered": 1,
+       "registered_rust-core": 0
+      }
+     ],
+     "open": 80,
+     "open_bytes": 35743,
+     "registered": 265,
+     "registered_by_owner": {
+      "first-party": 16,
+      "other-dependency": 7,
+      "rust-alloc": 92,
+      "rust-core": 137,
+      "rust-std": 13
+     },
+     "registered_bytes": 70511,
+     "registered_bytes_by_owner": {
+      "first-party": 3688,
+      "other-dependency": 1227,
+      "rust-alloc": 25406,
+      "rust-core": 26367,
+      "rust-std": 13823
+     }
+    }
+   }
+  },
+  "core": {
+   "registered": {
+    "bytes": 6729069,
+    "ranges": 18341,
+    "reached_by_a_tier": 3222
+   },
+   "t1_t1b_open_by_first_file": [
+    [
+     "iter/adapters/enumerate.rs",
+     141,
+     89982
+    ],
+    [
+     "iter/traits/accum.rs",
+     54,
+     99382
+    ],
+    [
+     "fmt/builders.rs",
+     46,
+     22408
+    ],
+    [
+     "slice/index.rs",
+     15,
+     6075
+    ],
+    [
+     "slice/sort/stable/quicksort.rs",
+     14,
+     33647
+    ],
+    [
+     "str/pattern.rs",
+     4,
+     6444
+    ],
+    [
+     "array/mod.rs",
+     3,
+     1126
+    ],
+    [
+     "iter/traits/exact_size.rs",
+     1,
+     1167
+    ],
+    [
+     "ops/function.rs",
+     1,
+     1559
+    ],
+    [
+     "cell/once.rs",
+     1,
+     929
+    ]
+   ],
+   "tiers": {
+    "T1": {
+     "by_size": [
+      {
+       "below": 1024,
+       "from": 0,
+       "open": 173,
+       "registered": 312,
+       "registered_rust-core": 191
+      },
+      {
+       "below": 4096,
+       "from": 1024,
+       "open": 33,
+       "registered": 806,
+       "registered_rust-core": 756
+      },
+      {
+       "below": 1099511627776,
+       "from": 4096,
+       "open": 1,
+       "registered": 3,
+       "registered_rust-core": 2
+      }
+     ],
+     "open": 207,
+     "open_bytes": 159756,
+     "registered": 1121,
+     "registered_by_owner": {
+      "first-party": 3,
+      "other-dependency": 14,
+      "rust-alloc": 137,
+      "rust-core": 949,
+      "rust-std": 18
+     },
+     "registered_bytes": 1492060,
+     "registered_bytes_by_owner": {
+      "first-party": 2238,
+      "other-dependency": 12244,
+      "rust-alloc": 104766,
+      "rust-core": 1356398,
+      "rust-std": 16414
+     }
+    },
+    "T1b": {
+     "by_size": [
+      {
+       "below": 1024,
+       "from": 0,
+       "open": 49,
+       "registered": 84,
+       "registered_rust-core": 66
+      },
+      {
+       "below": 4096,
+       "from": 1024,
+       "open": 19,
+       "registered": 5,
+       "registered_rust-core": 1
+      },
+      {
+       "below": 1099511627776,
+       "from": 4096,
+       "open": 5,
+       "registered": 2,
+       "registered_rust-core": 1
+      }
+     ],
+     "open": 73,
+     "open_bytes": 102963,
+     "registered": 91,
+     "registered_by_owner": {
+      "first-party": 1,
+      "other-dependency": 1,
+      "rust-alloc": 10,
+      "rust-core": 68,
+      "rust-std": 11
+     },
+     "registered_bytes": 70759,
+     "registered_bytes_by_owner": {
+      "first-party": 1012,
+      "other-dependency": 4273,
+      "rust-alloc": 6120,
+      "rust-core": 49047,
+      "rust-std": 10307
+     }
+    },
+    "T2": {
+     "by_size": [
+      {
+       "below": 1024,
+       "from": 0,
+       "open": 77,
+       "registered": 1460,
+       "registered_rust-core": 1180
+      },
+      {
+       "below": 4096,
+       "from": 1024,
+       "open": 10,
+       "registered": 1042,
+       "registered_rust-core": 1022
+      },
+      {
+       "below": 1099511627776,
+       "from": 4096,
+       "open": 0,
+       "registered": 3,
+       "registered_rust-core": 0
+      }
+     ],
+     "open": 87,
+     "open_bytes": 43888,
+     "registered": 2505,
+     "registered_by_owner": {
+      "first-party": 107,
+      "other-dependency": 117,
+      "rust-alloc": 65,
+      "rust-core": 2202,
+      "rust-std": 14
+     },
+     "registered_bytes": 2274160,
+     "registered_bytes_by_owner": {
+      "first-party": 39578,
+      "other-dependency": 60175,
+      "rust-alloc": 33634,
+      "rust-core": 2134699,
+      "rust-std": 6074
+     }
+    },
+    "X": {
+     "by_size": [
+      {
+       "below": 1024,
+       "from": 0,
+       "open": 6,
+       "registered": 51,
+       "registered_rust-core": 3
+      },
+      {
+       "below": 4096,
+       "from": 1024,
+       "open": 32,
+       "registered": 33,
+       "registered_rust-core": 0
+      },
+      {
+       "below": 1099511627776,
+       "from": 4096,
+       "open": 11,
+       "registered": 3,
+       "registered_rust-core": 0
+      }
+     ],
+     "open": 49,
+     "open_bytes": 154563,
+     "registered": 87,
+     "registered_by_owner": {
+      "first-party": 17,
+      "other-dependency": 59,
+      "rust-alloc": 4,
+      "rust-core": 3,
+      "rust-std": 4
+     },
+     "registered_bytes": 120815,
+     "registered_bytes_by_owner": {
+      "first-party": 29897,
+      "other-dependency": 86795,
+      "rust-alloc": 1520,
+      "rust-core": 1513,
+      "rust-std": 1090
+     }
+    }
+   }
+  },
+  "std": {
+   "registered": {
+    "bytes": 522236,
+    "ranges": 1267,
+    "reached_by_a_tier": 711
+   },
+   "t1_t1b_open_by_first_file": [
+    [
+     "sync/once.rs",
+     226,
+     344767
+    ],
+    [
+     "sys/sync/once/futex.rs",
+     33,
+     37229
+    ],
+    [
+     "sync/once_lock.rs",
+     9,
+     19157
+    ],
+    [
+     "thread/local.rs",
+     4,
+     7721
+    ],
+    [
+     "sys/thread/unix.rs",
+     1,
+     568
+    ],
+    [
+     "io/mod.rs",
+     1,
+     587
+    ],
+    [
+     "sys/thread_local/native/lazy.rs",
+     1,
+     297
+    ]
+   ],
+   "tiers": {
+    "T1": {
+     "by_size": [
+      {
+       "below": 1024,
+       "from": 0,
+       "open": 109,
+       "registered": 602,
+       "registered_rust-std": 410
+      },
+      {
+       "below": 4096,
+       "from": 1024,
+       "open": 141,
+       "registered": 54,
+       "registered_rust-std": 24
+      },
+      {
+       "below": 1099511627776,
+       "from": 4096,
+       "open": 13,
+       "registered": 1,
+       "registered_rust-std": 1
+      }
+     ],
+     "open": 263,
+     "open_bytes": 382113,
+     "registered": 657,
+     "registered_by_owner": {
+      "first-party": 104,
+      "other-dependency": 55,
+      "rust-alloc": 11,
+      "rust-core": 52,
+      "rust-std": 435
+     },
+     "registered_bytes": 233113,
+     "registered_bytes_by_owner": {
+      "first-party": 69498,
+      "other-dependency": 15817,
+      "rust-alloc": 2002,
+      "rust-core": 22910,
+      "rust-std": 122886
+     }
+    },
+    "T1b": {
+     "by_size": [
+      {
+       "below": 1024,
+       "from": 0,
+       "open": 1,
+       "registered": 12,
+       "registered_rust-std": 0
+      },
+      {
+       "below": 4096,
+       "from": 1024,
+       "open": 10,
+       "registered": 6,
+       "registered_rust-std": 2
+      },
+      {
+       "below": 1099511627776,
+       "from": 4096,
+       "open": 1,
+       "registered": 2,
+       "registered_rust-std": 2
+      }
+     ],
+     "open": 12,
+     "open_bytes": 28213,
+     "registered": 20,
+     "registered_by_owner": {
+      "first-party": 16,
+      "rust-std": 4
+     },
+     "registered_bytes": 42289,
+     "registered_bytes_by_owner": {
+      "first-party": 11180,
+      "rust-std": 31109
+     }
+    },
+    "T2": {
+     "by_size": [
+      {
+       "below": 1024,
+       "from": 0,
+       "open": 24,
+       "registered": 294,
+       "registered_rust-std": 156
+      },
+      {
+       "below": 4096,
+       "from": 1024,
+       "open": 0,
+       "registered": 18,
+       "registered_rust-std": 17
+      },
+      {
+       "below": 1099511627776,
+       "from": 4096,
+       "open": 0,
+       "registered": 0,
+       "registered_rust-std": 0
+      }
+     ],
+     "open": 24,
+     "open_bytes": 6930,
+     "registered": 312,
+     "registered_by_owner": {
+      "first-party": 4,
+      "other-dependency": 17,
+      "rust-alloc": 3,
+      "rust-core": 115,
+      "rust-std": 173
+     },
+     "registered_bytes": 91619,
+     "registered_bytes_by_owner": {
+      "first-party": 1185,
+      "other-dependency": 6149,
+      "rust-alloc": 815,
+      "rust-core": 18080,
+      "rust-std": 65390
+     }
+    },
+    "X": {
+     "by_size": [
+      {
+       "below": 1024,
+       "from": 0,
+       "open": 42,
+       "registered": 245,
+       "registered_rust-std": 93
+      },
+      {
+       "below": 4096,
+       "from": 1024,
+       "open": 193,
+       "registered": 243,
+       "registered_rust-std": 5
+      },
+      {
+       "below": 1099511627776,
+       "from": 4096,
+       "open": 128,
+       "registered": 5,
+       "registered_rust-std": 1
+      }
+     ],
+     "open": 363,
+     "open_bytes": 1977398,
+     "registered": 493,
+     "registered_by_owner": {
+      "first-party": 315,
+      "other-dependency": 72,
+      "rust-core": 7,
+      "rust-std": 99
+     },
+     "registered_bytes": 628593,
+     "registered_bytes_by_owner": {
+      "first-party": 503924,
+      "other-dependency": 66115,
+      "rust-core": 3094,
+      "rust-std": 55460
+     }
+    }
+   }
+  }
+ },
+ "location_leas": 93288,
+ "locations": {
+  "alloc": 418,
+  "core": 385,
+  "crate": 5101,
+  "first-party": 2071,
+  "std": 406,
+  "std-deps": 94
+ },
+ "open_ranges": 15577,
+ "ranges_with_location": 31420,
+ "registered_exact_ranges": 119736,
+ "registered_with_first_std_file_sync_once_rs": {
+  "below_1024 first-party": 151,
+  "below_1024 other-dependency": 9,
+  "below_1024 rust-alloc": 1,
+  "below_1024 rust-core": 15,
+  "below_1024 rust-std": 274,
+  "from_1024 first-party": 87,
+  "from_1024 rust-std": 2
+ },
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "unwind_ranges": 135313
+}
+exit 0
+
+$ awk: open std T1/T1b rows by first std file (sync/once.rs or other) and size (from 1024 bytes = big): rows bytes
+once big 148 310196
+once small 78 34571
+other big 17 52473
+other small 32 13086
+exit 0
