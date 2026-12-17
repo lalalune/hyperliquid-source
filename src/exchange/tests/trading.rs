@@ -1852,6 +1852,94 @@ fn match_fees_select_role_builder_trial_and_referral_bucket() {
 }
 
 #[test]
+fn hip3_fee_scale_refuses_negative_or_non_finite_multiplier() {
+    use exchange::{
+        action_dispatch::accounts::AccountState,
+        dex_registry::{
+            date_time_display::{Date, Time},
+            disabled_record::Timestamp,
+            disabled_state_codec::DisabledState,
+            registry::Pdi as Slot,
+            schema::{Hip3Limits, Hip3Schema, Hip3State},
+        },
+        perp_match_fees::MatchFees,
+        perp_match_size::MatchFeeRequest,
+    };
+    let (mut ex, ctx) = state();
+    let ts = Timestamp {
+        date: Date::new(2025, 1).unwrap(),
+        time: Time::new(0, 0).unwrap(),
+    };
+    ex.dex_registry.get_mut(Slot(0)).unwrap().metadata = DexMetadata::Hip3 {
+        limits: Hip3Limits {
+            total_oi_cap2: 0,
+            oi_sz_cap_per_perp: 0,
+            max_transfer_ntl2: 0,
+            max_under_initial_margin_transfer_ntl2: 0,
+            daily_px_range: std::num::NonZeroU64::MIN,
+            max_n_users_with_positions: 0,
+        },
+        schema: Box::new(Hip3Schema {
+            name: "edge".into(),
+            full_name: "Edge".into(),
+            deployer: [1; 20],
+            oracle_updater: None,
+            fee_recipient: None,
+            asset_to_oi_cap: Default::default(),
+            sub_deployers: Default::default(),
+        }),
+        state: Hip3State {
+            last_settlement_time: ts,
+            deploy_time: ts,
+            n_reserve_deployments_used: 0,
+            disabled_state: DisabledState::Na,
+            m: true,
+        },
+        backstop_liquidator_state: None,
+        ss: None,
+        df: None,
+    };
+    let mut accounts = AccountState::default();
+    accounts.sub_accounts.default_rates = [0.00045, 0.0001, 0., 0.];
+    for (multiplier, tag, expected) in [
+        (0., 1, Ok(450_000)),
+        (1., 1, Ok(900_000)),
+        (f64::NAN, 3, Ok(450_000)),
+        (-2., 1, Err(OrderError::InvalidLayout)),
+        (-2., 0, Err(OrderError::InvalidLayout)),
+        (-0.5, 1, Err(OrderError::InvalidLayout)),
+        (f64::NAN, 1, Err(OrderError::InvalidLayout)),
+        (f64::INFINITY, 1, Err(OrderError::InvalidLayout)),
+        (f64::NEG_INFINITY, 1, Err(OrderError::InvalidLayout)),
+    ] {
+        ex.dex_registry
+            .get_mut(Slot(0))
+            .unwrap()
+            .clearinghouse
+            .fee_scales = Some([(PerpAsset(0), (multiplier, tag))].into());
+        assert_eq!(
+            ex.perp_match_debit(
+                MatchFeeRequest {
+                    asset: PerpAsset(0),
+                    user: ctx.user,
+                    taker: true,
+                    side: Side::Bid,
+                    oid: 12,
+                },
+                MatchFees {
+                    accounts: &accounts,
+                    mode: 0,
+                    maker: None,
+                    taker: None,
+                },
+            ),
+            expected,
+            "multiplier {multiplier} tag {tag}"
+        );
+    }
+}
+
+#[test]
 fn fill_margin_uses_side_order_and_checks_both_balances_on_a_copy() {
     use exchange::{
         assets::{Px, Sz},
