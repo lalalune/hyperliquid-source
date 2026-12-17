@@ -18,6 +18,7 @@ class TestActionWireI3912Wave7Traits(unittest.TestCase):
         self.assertGreaterEqual(len(entries), 15)
         for line in entries:
             expected, rel = line.split("  ", 1)
+            self.assertNotIn("target", Path(rel).parts, "Cargo caches are not packet evidence")
             self.assertEqual(hashlib.sha256((PKG / rel).read_bytes()).hexdigest(), expected, rel)
         self.assertNotIn("registry+", (PKG / "harness/Cargo.lock").read_text())
 

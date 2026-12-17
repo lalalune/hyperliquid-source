@@ -1,0 +1,29 @@
+Offline checks for RE-001 / #11362 / #3929; /home/user/jobs/1.
+Target: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+make doctor > work/w01-doctor.log 2>&1: exit 0; analysis_ready=true; exact_rebuild_ready=false.
+make verify > work/w01-verify.log 2>&1: exit 0.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9660 evidence-packet manifests and 70600 entries (1 grandfathered rows reference no committed file).
+make reproduce > work/w01-reproduce.log 2>&1: exit 0.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+python3 -B research/work-items/RE-001-i11362-w01-exchange-json-map-owner/replay.py: exit 0; see replay-result.txt.
+Independent FDE check: readelf --debug-dump=frames artifacts/node/115/hl-node | rg "pc=000000000(3efb050|40908e0|3bda740)"
+Output retained in readelf-fdes.txt.
+Full suite/catalogue: coordinator responsibility; not run by this worker.
+Exploratory probe first failed with TypeError because sections() returns a list; corrected to use its documented rows/address fields. No failed check bypassed.
+Final git fetch origin main: exit 0; 2f595b75da23335a110a9ba310425353710f28f2
+Latest origin/main target digest and both parser hashes match current checkout: PASS.
+git grep -l -i 3efb050 origin/main -- research/work-items/*/README.md:
+origin/main:research/work-items/RE-001-node115-fde-residual-ledger/README.md
+origin/main:research/work-items/RE-009-abci-state-read-115/README.md
+origin/main:research/work-items/RE-017-node115-replay-delay-json-read/README.md
+origin/main:research/work-items/RE-017-scheduled-cancel-state-115/README.md
+make verify > work/w01-final-verify.log 2>&1: exit 0.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9661 evidence-packet manifests and 70612 entries (1 grandfathered rows reference no committed file).
+Initial git diff --cached --check failed on trailing empty TSV columns and ret-line whitespace. Replaced empty TSV cells by explicit dash and stripped rendered instruction suffix whitespace; regenerated evidence and reran replay and whitespace checks.

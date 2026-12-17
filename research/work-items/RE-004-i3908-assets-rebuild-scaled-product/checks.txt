@@ -1,0 +1,17 @@
+Remote Linux x86-64 checkout /home/user/jobs/5; static target inspection only.
+make doctor verify: PASS; doctor analysis_ready=true, exact_rebuild_ready=false.
+  work/worker26-doctor-verify.log. Existing missing original build evidence remains.
+cargo test --offline --locked -j 2 --manifest-path src/node115-assets/Cargo.toml: PASS.
+  work/worker26-assets-tests.log.
+make reproduce: PASS, both retained artifact inventories reproduced.
+  work/worker26-reproduce-scaled-product.log.
+Initial replay: FAILED on treating a zero Location pointer word as the effective
+  relocated pointer. Corrected by resolving R_X86_64_RELATIVE addends; raw words
+  and addends are preserved separately, and redirect controls added.
+Second replay: PASS; 75,082 cases, 397 non-relocation bytes, 842 byte mutations.
+Final replay: PASS, including five redirected addends and a changed panic line.
+Final make verify: PASS; 9,660 packet manifests, 70,595 entries verified.
+  work/worker26-final-verify.log.
+Packet sha256sum -c MANIFEST.sha256 and git diff --check: PASS.
+No captured target execution. Only authored Rust executables run.
+No full-suite, hosted CI, container, whole-component identity or gate claim.

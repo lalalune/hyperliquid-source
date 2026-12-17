@@ -10,31 +10,31 @@
   "total_function_windows_for_identity": null,
   "source_counts": {
     "closure_location_fdes": 131,
-    "registered_info_api_windows": 417,
-    "registered_info_api_bytes": 172526,
+    "registered_info_api_windows": 420,
+    "registered_info_api_bytes": 172910,
     "registered_extent_mismatches": 0,
     "dispatcher_map_fdes": 79,
     "query_chain_fdes": 184,
     "state_reader_fdes": 21,
     "response_wrapper_fdes": 53,
     "response_serializer_fdes": 53,
-    "src_cited_fdes": 59,
+    "src_cited_fdes": 79,
     "bracketed_residual_fdes": 47,
-    "unified_owned_fdes": 569,
-    "unified_owned_bytes": 483549,
-    "owned_nonpanic_fdes": 438,
-    "registered_elsewhere_fdes": 87,
-    "registered_elsewhere_bytes": 123315,
+    "unified_owned_fdes": 571,
+    "unified_owned_bytes": 486749,
+    "owned_nonpanic_fdes": 440,
+    "registered_elsewhere_fdes": 89,
+    "registered_elsewhere_bytes": 123998,
     "registered_elsewhere_by_component": {
       "assets": 1,
       "dex-registry": 8,
       "exchange": 4,
       "fees": 3,
-      "foundation": 67,
+      "foundation": 69,
       "risk": 3,
       "staking": 1
     },
-    "total_inventory_rows": 656
+    "total_inventory_rows": 660
   },
   "implementation_paths_checked": [
     "src/info-api",
@@ -167,26 +167,26 @@
   },
   "info_response_dispatch_entries": 55,
   "call_graph": {
-    "internal_e8_edges": 244,
+    "internal_e8_edges": 192,
     "outbound_to_registered_components": {
       "abci": 5,
       "action-dispatch": 4,
-      "action-wire": 5,
+      "action-wire": 12,
       "assets": 6,
-      "consensus": 2,
+      "consensus": 3,
       "dex-registry": 11,
-      "evm": 17,
+      "evm": 18,
       "exchange": 4,
       "fees": 7,
-      "foundation": 980,
-      "node-runtime": 20,
+      "foundation": 1052,
+      "node-runtime": 25,
       "orderbook": 5,
-      "risk": 5,
+      "risk": 6,
       "staking": 2,
-      "storage": 2,
-      "transport": 12,
+      "storage": 21,
+      "transport": 14,
       "vaults": 1
     },
-    "distinct_uncompared_outbound_callees": 286
+    "distinct_uncompared_outbound_callees": 256
   }
 }

@@ -1,0 +1,25 @@
+{
+  "task": "RE-001",
+  "issues": [11362, 3929],
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "start_va": "0x3efb050",
+  "end_va_exclusive": "0x3f0dfaf",
+  "instantiated_schema": "Exchange",
+  "operation": "JSON object/map deserialization, 59 named fields",
+  "proposed_component": "exchange",
+  "component_assignment_status": "strong inference from caller type diagnostic and all 59 field branches; no registry change",
+  "source_owner": {
+    "original_symbol": null,
+    "original_declaration_path": null,
+    "generator_identity": null,
+    "interpretation": "Exchange-specific visitor logic consistent with Serde-generated visit_map, containing inlined vendored serde_json read logic",
+    "status": "exact source-level identity unresolved"
+  },
+  "observed_inlined_source": "z_vendor/serde_json/src/read.rs:570:9",
+  "ownership_rule": "Assign the schema-specific body to its instantiated first-party schema; record parser/helper provenance separately. A panic path inside inlined reader logic does not assign the entire enclosing body to that dependency.",
+  "calls": {"total":487,"direct_rel32":411,"rip_relative_indirect":58,"register_indirect":18},
+  "direct_callers": [{"site":"0x40909db","fde_start":"0x40908e0"}],
+  "implementation_claim": false,
+  "equivalence_claim": false,
+  "requested_gate_changes": []
+}
