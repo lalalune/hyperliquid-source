@@ -41,7 +41,7 @@ gives byte-identical vectors to a trial run with the two forms added to the shar
 
 The pre-state has pending timeouts at `+0x818` (`4, 0xdead000, 2, 7`), a stored TC of
 `0x5a` bytes at `+0x838`, counter 6 at `+0x8c8`, flags `0x0101` at `+0x8d0` and both timer
-bytes clear. The 23 vectors in `advance.tsv` vary the current round (`+0xae0`), the last
+bytes clear. The 25 vectors in `advance.tsv` vary the current round (`+0xae0`), the last
 voted round (`+0xae8`), the certificate round, TC presence, the proposer answers, the pacing
 byte (`+0xbd4`), the time of day (`+0xba0`) and the shared cell. Every changed byte of a
 0x1000-byte state window falls in a named field, or the run fails.
@@ -54,8 +54,10 @@ byte (`+0xbd4`), the time of day (`+0xba0`) and the shared cell. Every changed b
    TC record is copied to `+0x838` whether it is present or not. `+0x8c8` and the word at
    `+0x8d0` become zero.
 3. With a TC, proposers for the current round and its saturating successor are queried
-   first. The event kind is 2 for a later round, 1 when `+0xae8` equals the current round,
-   and 0 otherwise.
+   first. The event kind is `cert == cur ? (+0xae8 == cur) : 2` (`sete dl; cmp rbx, r14;
+   mov ecx, 2; cmove ecx, edx` at `0x2e199e1..0x2e199ef`): 2 for a later round whatever
+   `+0xae8` holds (A08, A15, and A24/A25 with `+0xae8` equal to the current round), else
+   1 when `+0xae8` equals the current round and 0 otherwise.
 4. The event sink, slot `0x64e7508` -> `0x4eca000`, receives `state+0x3d8` and a record with
    the TC byte, the kind, a word at `+8` (`0x8000000000000001` without TC, the last voted
    round with one), the old round at `+0xa0` and the new round at `+0xa8`.
@@ -82,20 +84,29 @@ proposer tag, return predicate) each change 1 to 20 vector outcomes.
 
 ## Implementation and comparison
 
-`src/node115-consensus/tests/advance_round_vectors.rs` replays all 23 vectors through
+`src/node115-consensus/tests/advance_round_vectors.rs` replays all 25 vectors through
 `advance_round`. It checks the returned flag, an unchanged state for stale certificates,
 the new round, the reset collection, the stored TC, the counter and flags, both timer flags,
 `metric_code` against the native counter code, `transition_kind` against the event kind,
 and the exact sequence of proposer queries. A second test retains the native condition for
-the minimum vote time. Result: 2 passed. `rust_controls.py` applies four corruptions to
+the minimum vote time. Result: 2 passed. `rust_controls.py` applies five corruptions to
 `round_progression.rs`, and each fails the test (`rust-controls.log`): treating an equal
-round as stale, swapping metric codes, querying the old round's leader and keeping the
-timeout counter.
+round as stale, swapping metric codes, querying the old round's leader, keeping the
+timeout counter, and testing the last voted round before the skipped round (M5, failed
+by A24).
+
+## Review corrections
+
+- Round-1 review finding 1: no retained TC vector had a later certificate round with
+  `+0xae8` equal to the current round, so a model that tested the voted round first (M5)
+  still passed. A24 (`cur=10, voted=10, cert=12`, TC) and A25 (the same, leader of round
+  13) fix that case. The emulated kind is 2 (`event:1:2`), the model already returned
+  `SkippedRound`, and M5 now fails. The original 23 vectors are unchanged.
 
 ## Results and limitations
 
-- 23/23 vectors agree with the model on every field it represents. All 12 target
-  mutations and 4 model mutations are detected.
+- 25/25 vectors agree with the model on every field it represents. All 12 target
+  mutations and 5 model mutations are detected.
 - The model omits three native effects that these vectors fix exactly: the minimum vote
   time write (item 7), the shared certified-round cell (item 6) and the round event
   (item 4).

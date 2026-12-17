@@ -22,6 +22,16 @@ CONTROLS = [
      "        .proposer_for_round(new_round)", "        .proposer_for_round(cur_round)"),
     ("M4 keep the timeout counter",
      "    state.timeout_counter = 0;", "    state.timeout_counter = state.timeout_counter;"),
+    # Review finding 1 (mutation R2): test the last voted round before the skipped round.
+    ("M5 rank the voted test ahead of the skipped-round test",
+     "        Some(if cert_round != cur_round {\n"
+     "            AdvanceTransitionKind::SkippedRound\n"
+     "        } else if state.last_voted_round == cur_round {\n"
+     "            AdvanceTransitionKind::SameRoundVoted\n",
+     "        Some(if state.last_voted_round == cur_round {\n"
+     "            AdvanceTransitionKind::SameRoundVoted\n"
+     "        } else if cert_round != cur_round {\n"
+     "            AdvanceTransitionKind::SkippedRound\n"),
 ]
 
 

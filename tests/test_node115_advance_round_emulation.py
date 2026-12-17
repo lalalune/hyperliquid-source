@@ -30,7 +30,7 @@ class AdvanceRoundEmulation(unittest.TestCase):
 
     def test_vector_counts_and_controls(self):
         rows = [line.split("\t") for line in self.texts["advance.tsv"].splitlines()[1:]]
-        self.assertEqual(len(rows), 23)
+        self.assertEqual(len(rows), 25)
         self.assertEqual(sum(row[10] == "0" for row in rows), 3)
         controls = [line.split("\t") for line in self.texts["controls.tsv"].splitlines()[1:]]
         self.assertEqual(len(controls), 12)

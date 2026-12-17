@@ -227,6 +227,10 @@ def cases():
         ("A21", dict(cert=12, local=(1, 5), cell=(2, 0))),
         ("A22", dict(cert=12, local=(0, 0), cell=(0, 99))),
         ("A23", dict(cert=0, cur=0, voted=0, tc=True, leader=1)),
+        # Review finding 1: a TC for a later round while +0xae8 equals the current round.
+        # The kind is 2 because `cmove` at 0x2e199ef tests cert == cur before voted == cur.
+        ("A24", dict(cert=12, tc=True, voted=10)),
+        ("A25", dict(cert=12, tc=True, voted=10, leader=13)),
     ]
     return [(ident, {**base, **over}) for ident, over in rows]
 

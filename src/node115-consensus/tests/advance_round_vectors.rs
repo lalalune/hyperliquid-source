@@ -82,7 +82,7 @@ fn before(cur: u64, voted: u64) -> RoundState {
 #[test]
 fn advance_round_matches_emulated_target() {
     let vectors = table(ADVANCE);
-    assert_eq!(vectors.len(), 23);
+    assert_eq!(vectors.len(), 25);
     for v in vectors {
         let id = v["id"];
         let cur: u64 = v["cur_round"].parse().unwrap();
