@@ -1,0 +1,31 @@
+cf33dc5d85fcd344b794b6f4ab36408e9b50d2f4
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+9b9782bb40420641f98d4e7f269b664ed45dbbe225e4f2ef059c24acab610a42  src/node115-base/src/crit_msg.rs
+c6261ee2c19754d726a7dbe25f410b6cf72531d5f143f8a4a0a93baeea9f39d6  work/w8refresh/match
+c6261ee2c19754d726a7dbe25f410b6cf72531d5f143f8a4a0a93baeea9f39d6  research/work-items/RE-001-node115-critical-message-repeat-throttle/ignore-match/after.log
+claim. Next trace how tracker refresh replaces the rule vector.
+          "direct_target": "0x1549950",
+          "disassembly": "call   1549950 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47feae0>",
+          "site": "0x150a5cc",
+pub enum RepeatDecision {
+    long: FlushGate,
+    short: FlushGate,
+    pending: u64,
+    pub fn record(&mut self, now: &NaiveDateTime) -> RepeatDecision {
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+Python 3.12.3
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+running 1 test
+test crit_msg::tests::suppressed_count_saturates_before_draining ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 0.00s
+
+error[E0599]: no method named `record_with_ignore` found for struct `crit_msg::RepeatState` in the current scope
+  --> src/crit_msg.rs:53:29
+   |
+13 | pub struct RepeatState {
+   | ---------------------- method `record_with_ignore` not found for this struct
+...
+53 |         let ignored = state.record_with_ignore(&now, || true);
+error: could not compile `node115-base` (lib test) due to 8 previous errors

@@ -28,6 +28,7 @@ use std::collections::{BTreeMap, Bound, VecDeque};
 use node115_assets::pdi::Side;
 use node115_assets::qtys::{OverflowSink, Px, Sz};
 use node115_fees::UserAddress;
+use node115_mid_market_order_builder::{PackedTime, time_millis};
 
 use crate::slab::{Level, OrderRecord, OrderSlab, SlabError, SlabIndex, UnlinkResult};
 
@@ -191,6 +192,34 @@ impl PriorityLevelQueue {
                 first.remove();
             }
         }
+    }
+
+    /// Resting branch of #115 0x23ebea0 for a selected price level.
+    /// The order already carries the builder's epoch milliseconds (+0x98,
+    /// slab +0xb8). The later Locus +0x60 sample at 0x23ee127 supplies both
+    /// expiry and the logical ring timestamp, even if the two samples differ.
+    #[allow(clippy::too_many_arguments)]
+    pub fn insert_resting_at(
+        &mut self,
+        slab: &mut OrderSlab,
+        order: OrderRecord,
+        priority: Option<u32>,
+        now: PackedTime,
+        window_seconds: f64,
+        asset: u64,
+        book_total: &mut Sz,
+        diffs: &mut Vec<LevelDiffEvent>,
+        sink: &mut impl OverflowSink,
+    ) -> Result<SlabIndex, SlabError> {
+        // The price guard at 0x23ee233 precedes any change to priority.
+        if (order.limit_px.raw() as i64) < 0 {
+            return Err(SlabError::NegativePriceKey);
+        }
+        let now_ms = time_millis(now);
+        self.expire_priority(slab, now_ms, window_seconds);
+        self.insert_resting(
+            slab, order, priority, now_ms, asset, book_total, diffs, sink,
+        )
     }
 
     /// Insert a resting order with optional `priority`, matching `#115` `0x5911890` -> `0x58df360`.

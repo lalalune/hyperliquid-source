@@ -36,6 +36,9 @@ LAYOUTS = {
     "g_p20_q4": {"key": "([u8; 20], u64)", "value": "[u64; 4]", "targets": [0x2DB54F0]},
     "g_u32_u8": {"key": "u32", "value": "E3", "targets": [0x3CC7880]},
     "g_u64_q8": {"key": "u64", "value": "W", "targets": [0x3CD25C0]},
+    "g_u64_n72": {"key": "u64", "value": "N72", "targets": [0x2DB1860, 0x2DB8200, 0x4DC4C70, 0x4DC8170]},
+    "g_u64_n88": {"key": "u64", "value": "N88", "targets": [0x2DB48C0]},
+    "g_u64_n40": {"key": "u64", "value": "N40", "targets": [0x3CCEF30, 0x3CD0950]},
 }
 IMPORTS = {"_Unwind_Resume": 0x63F0A50, "_rjem_sdallocx": 0x64DF4A0, "memcmp": 0x64DFB50, "_rjem_malloc": 0x64DF480,
            "handle_error": 0x64DF498, "panic_in_cleanup": 0x64DF4C0, "handle_alloc_error": 0x64DF490}

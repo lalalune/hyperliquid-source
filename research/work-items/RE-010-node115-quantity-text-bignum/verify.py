@@ -97,13 +97,26 @@ DRAGON_BRANCH = [
     (0x1683ad8, 'neg esi'), (0x1683ade, 'lea rdi, [rbp - 0x1b0]'), (0x1683aee, 'test si, si'),
     (0x1683af1, 'jns 0x1683ac9'), (0x1683af5, 'neg eax'), (0x1683afa, 'lea rdi, [rbp - 0x108]'),
 ]
-# 0x1682ee0: the vfrac == 0 early exit stores None at 0x1682ff6; the other
-# results come from possibly_round 0x1686300 (RE-002-node115-grisu-render-kernels).
+# 0x1682ee0: the vfrac == 0 early exit stores None at 0x1682ff6. possibly_round
+# 0x1686300 (RE-002-node115-grisu-render-kernels) has two call sites. The
+# exp <= limit exit (jle 0x1683143 at 0x16830a5) calls it at 0x168317a with
+# len 0 (xor ecx, ecx) and remainder v.f / 10 (0xcccccccccccccccd, shr 3).
+# 0x1683246 is the buffer-full call shared by the integral part (jmp at
+# 0x16831ba) and the fraction loop (falls through from 0x1683228).
+# 0x1683246 was named as the exit of the rows below 1 before the round-3 review.
 GRISU, POSSIBLY_ROUND = 0x1682ee0, 0x1686300
 GRISU_EXITS = [
-    (0x1682fb7, 'and r13, rax'), (0x1682fba, 'je 0x1682fde'), (0x1682fde, 'cmp r15, 0xa'),
-    (0x1682fe2, 'ja 0x1682ff2'), (0x1682ff6, 'mov qword ptr [rax], 0'), (0x1683246, 'call 0x1686300'),
+    (0x1682fb7, 'and r13, rax'), (0x1682fba, 'je 0x1682fde'), (0x1682fd9, 'jmp 0x1683094'),
+    (0x1682fde, 'cmp r15, 0xa'), (0x1682fe2, 'ja 0x1682ff2'), (0x1682ff0, 'jbe 0x1682fbc'),
+    (0x1682ff6, 'mov qword ptr [rax], 0'), (0x16831ec, 'jne 0x1682ff2'),
+    (0x16830a1, 'cmp r8w, bx'), (0x16830a5, 'jle 0x1683143'),
+    (0x1683143, 'movabs rcx, 0xcccccccccccccccd'), (0x168314d, 'mul rcx'), (0x1683153, 'shr rax, 3'),
+    (0x1683170, 'xor ecx, ecx'), (0x168317a, 'call 0x1686300'),
+    (0x16831ba, 'jmp 0x1683246'), (0x1683228, 'jne 0x16831e0'), (0x1683246, 'call 0x1686300'),
 ]
+# Return address of each possibly_round call site -> its exit.
+PR_EXITS = {0x168317f: 'exp <= limit (0x168317a, len 0)', 0x168324b: 'buffer full (0x1683246)'}
+LEN0_RETURN = 0x168317f
 VFRAC_ZERO, NONE_STORE, DRAGON, NEG_EXP = 0x1682fde, 0x1682ff6, 0x1683960, 0x1683ad8
 MARKS = (VFRAC_ZERO, NONE_STORE, POSSIBLY_ROUND, DRAGON, NEG_EXP)
 HELPER, HELPER_CALL, FORMAT_SLOT, FORMAT = 0x44a61d0, 0x44a6207, 0x64df6e8, 0x141e3a0
@@ -251,7 +264,20 @@ def static_facts(img):
         need(grisu.get(va, (None, None))[1] == text, 'Grisu at %#x is %s' % (va, grisu.get(va)))
     need([va for va, row in grisu.items() if row[1].startswith('mov qword ptr [') and row[1].endswith('], 0')]
          == [NONE_STORE], 'Grisu None stores')
+    pr_calls = [va for va, row in grisu.items() if row[1] == 'call %#x' % POSSIBLY_ROUND]
+    need(pr_calls == [0x168317a, 0x1683246] and [va + len(grisu[va][0]) // 2 for va in pr_calls] == sorted(PR_EXITS),
+         'possibly_round call sites %s' % [hex(va) for va in pr_calls])
+    # 0x1682fde follows an unconditional jmp and only the je at 0x1682fba targets it,
+    # so reaching it means vfrac == 0.
+    need([va for va, row in grisu.items() if row[1].endswith(' %#x' % VFRAC_ZERO)] == [0x1682fba], 'vfrac == 0 entry')
+    need([va for va, row in grisu.items() if row[1].endswith(' 0x1683143')] == [0x16830a5], 'exp <= limit entry')
+    # The None store block 0x1682ff2: the vfrac == 0 path (ja at 0x1682fe2, or the
+    # fall-through after 0x1682ff0) and the fraction loop's jne at 0x16831ec.
+    need([va for va, row in grisu.items() if row[1].endswith(' 0x1682ff2')] == [0x1682fe2, 0x16831ec]
+         and max(va for va in grisu if va < 0x1682ff2) == 0x1682ff0, 'None store entries')
     need(rel.get(0x64e1e70) == GRISU, 'Grisu slot')
+    facts['grisu_possibly_round_calls'] = {'%#x' % va: 'returns to %#x: %s' % (va + 5, PR_EXITS[va + 5])
+                                           for va in pr_calls}
     facts['slot_0x64e1eb8_references'] = sorted('%#x' % va for va in refs)
     need(0x1344135080 == 64 * K_MUL, 'k estimate bias')
     edge = max(t for t in range(-1200, 0) if t * K_MUL >> 32 <= -88)
@@ -315,6 +341,8 @@ class LocalMachine(X.Machine):
                                  self.memory.read(self.regs[X.RDI] + 0xa0, 8), self.regs[X.RSI]))
         elif row.va in MARKS:
             self.marks.add(row.va)
+            if row.va == POSSIBLY_ROUND:  # which call site: its return address
+                self.pr_returns.append(self.memory.read(self.regs[X.RSP], 8))
         if row.op in ('movss_xx', 'psrld_xx', 'pslld_xx'):
             self.local.add(row.va)
         return super().step(row)
@@ -424,7 +452,7 @@ def run_one(m, heap, bits):
     """Text of 0x44a61d0 for one bit pattern; the returned String must be the only live block."""
     m.memory.reset()
     heap.reset()
-    m.rounds, m.entries, m.local, m.marks = 0, [], set(), set()
+    m.rounds, m.entries, m.local, m.marks, m.pr_returns = 0, [], set(), set(), []
     m.xmm[0] = bits
     try:
         rax = m.run(HELPER, {X.RDI: OUT})
@@ -445,9 +473,9 @@ def emulate(img, vectors, patches=None, variant=None, local=True):
             try:
                 text = run_one(m, heap, bits)
             except Fail as e:
-                out.append((name, bits, None, str(e), [], set(), set()))
+                out.append((name, bits, None, str(e), [], set(), set(), []))
                 continue
-            out.append((name, bits, m.rounds, text, list(m.entries), set(m.local), set(m.marks)))
+            out.append((name, bits, m.rounds, text, list(m.entries), set(m.local), set(m.marks), list(m.pr_returns)))
     finally:
         X.decode = SHARED_DECODE
     return out, dict(sorted(heap.calls.items())), m.steps
@@ -460,22 +488,24 @@ def table(results):
 def negative_path(results):
     """Rows below 1: which Grisu exit sends them to Dragon, and what 0x1685dbd shifts."""
     out = {}
-    for name, bits, rounds, _, entries, _, marks in results:
+    for name, bits, rounds, _, entries, _, marks, pr in results:
         if abs(as_float(bits)) >= 1:
             continue
         if name in NO_DRAGON:
             need(not entries and DRAGON not in marks, '%s calls Dragon' % name)
-            out[name] = 'Grisu result, no Dragon call'
+            need(pr == [LEN0_RETURN] and NONE_STORE not in marks, '%s: Grisu exit %s' % (name, pr))
+            out[name] = 'possibly_round from 0x168317a (len 0) returns a result, no Dragon call'
             continue
         need({DRAGON, NEG_EXP} <= marks, '%s: Dragon with a negative exponent' % name)
         need([site for site, _, _ in entries] == [0x1683aeb, 0x1685dc3] and entries[0][1] == 1,
              '%s: mul_pow2 calls %s' % (name, entries))
         if NONE_STORE in marks:
-            need(VFRAC_ZERO in marks, '%s: None store without vfrac == 0' % name)
+            need(VFRAC_ZERO in marks and not pr, '%s: None store without vfrac == 0' % name)
             way = 'vfrac == 0 exit'
         else:
-            need(POSSIBLY_ROUND in marks, '%s: no Grisu exit' % name)
-            way = 'possibly_round'
+            # Below 1 Grisu cannot produce one digit: exp <= limit, len 0.
+            need(pr == [LEN0_RETURN], '%s: possibly_round returns to %s' % (name, [hex(a) for a in pr]))
+            way = 'possibly_round from 0x168317a (len 0) gives up'
         need(name.lstrip('-').startswith('v0-') == (way == 'vfrac == 0 exit'), '%s: Grisu exit %s' % (name, way))
         _, size, shift = entries[1]
         out[name] = '%s, mul_pow10 shift %d on %d digits, vector rounds %d' % (way, shift, size, rounds)
@@ -491,7 +521,13 @@ def derive(img):
     vectors = rows()
     results, calls, steps = emulate(img, vectors)
     loop_rows, shifts, sizes, callers, gated, first = 0, set(), set(), collections.Counter(), collections.Counter(), {}
-    for name, bits, rounds, text, entries, local, _ in results:
+    exits = collections.Counter()
+    for name, bits, rounds, text, entries, local, marks, pr in results:
+        need(set(pr) <= set(PR_EXITS) and len(pr) <= 1, '%s: possibly_round returns to %s' % (name, pr))
+        exit_ = (PR_EXITS[pr[0]] if pr else 'no possibly_round call, ' + (
+            'no None store' if NONE_STORE not in marks else
+            'None store after vfrac == 0' if VFRAC_ZERO in marks else 'None store without vfrac == 0, from 0x16831ec'))
+        exits['%s: %s' % ('below 1' if abs(as_float(bits)) < 1 else '1 and above', exit_)] += 1
         need(rounds is not None, text)
         need(text == oracle(bits), '%s: emulated %s differs from the oracle' % (name, text[:40]))
         need(local == (set(LOCAL_SITES) if rounds else set()), '%s: local sites %s' % (name, sorted(map(hex, local))))
@@ -519,6 +555,7 @@ def derive(img):
     facts['boundary_mul_pow10_shift'] = {n: [s for site, _, s in entries[n] if site == 0x1685dc3]
                                          for n in ('pow2-259', 'pow2-259+ulp')}
     facts['negative_exponent_rows'] = negative_path(results)
+    facts['grisu_exits_by_row'] = dict(sorted(exits.items()))
     facts['vectors'] = '%d rows, %d reach the vector loop, %d rounds in all' % (
         len(results), loop_rows, sum(row[2] for row in results))
     facts['vector_loop_bit_counts'] = '%d of 31: %s' % (len(shifts), sorted(shifts))

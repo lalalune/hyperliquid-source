@@ -1,0 +1,16 @@
+linked_bodies.py --self-match release
+self-match: 5661 bodies, 0 lost, 0 not decoded
+linked_bodies.py --run release=... thin-lto=...
+281 recorded first-party body placements replayed on #115
+release library/large functions=3744 bytes=2288660 masked=1168 masked_bytes=418900 consistent=224 consistent_bytes=76349
+release library/small functions=405 bytes=7072 masked=259 masked_bytes=3941 consistent=69 consistent_bytes=965
+release native/large functions=61 bytes=62935 masked=60 masked_bytes=62414 consistent=52 consistent_bytes=60218
+release own/large functions=1434 bytes=1179557 masked=16 masked_bytes=5794 consistent=5 consistent_bytes=2443
+release own/small functions=17 bytes=371 masked=3 masked_bytes=42 consistent=1 consistent_bytes=30
+release registered first-party windows reached {'masked': 32, 'consistent': 4} of 10417 ; dependency {'masked': 16276, 'consistent': 908}
+thin-lto library/large functions=3561 bytes=2259334 masked=1378 masked_bytes=593134 consistent=321 consistent_bytes=111831
+thin-lto library/small functions=351 bytes=6816 masked=297 masked_bytes=5810 consistent=205 consistent_bytes=4186
+thin-lto native/large functions=61 bytes=62935 masked=60 masked_bytes=62414 consistent=52 consistent_bytes=60218
+thin-lto own/large functions=1319 bytes=1203976 masked=25 masked_bytes=7403 consistent=19 consistent_bytes=4252
+thin-lto own/small functions=6 bytes=148 masked=4 masked_bytes=105 consistent=4 consistent_bytes=105
+thin-lto registered first-party windows reached {'masked': 1242, 'consistent': 1178} of 10417 ; dependency {'masked': 17495, 'consistent': 1568}

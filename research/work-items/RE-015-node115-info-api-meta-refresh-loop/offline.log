@@ -1,0 +1,34 @@
+node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc rustc 1.95.0 (59807616e 2026-04-14)
+== final
+_ZN11info_server9meta_loop28_$u7b$$u7b$closure$u7d$$u7d$17h67104806c003333dE 192 191 diff=17
+19,26d18
+< lea    r15,[rbx+0x20]
+< lea    rdi,[rsp+0x8]
+< mov    rsi,r15
+< mov    rdx,r14
+< call T
+< xor    eax,eax
+< cmp    rax,QWORD PTR [rsp+0x8]
+< jo T
+133c125,132
+< jmp T
+---
+> lea    r15,[rbx+0x20]
+> lea    rdi,[rsp+0x8]
+> mov    rsi,r15
+> mov    rdx,r14
+> call T
+> xor    eax,eax
+> cmp    rax,QWORD PTR [rsp+0x8]
+> jno T
+== query_before_sleep
+_ZN11info_server9meta_loop28_$u7b$$u7b$closure$u7d$$u7d$17h67104806c003333dE 192 191 diff=51
+== arc_new_inside_store
+_ZN11info_server9meta_loop28_$u7b$$u7b$closure$u7d$$u7d$17h67104806c003333dE 192 192 diff=26
+== scope_inline_never
+_ZN11info_server9meta_loop28_$u7b$$u7b$closure$u7d$$u7d$17h67104806c003333dE 192 191 diff=21
+== nounwind_drops
+_ZN11info_server9meta_loop28_$u7b$$u7b$closure$u7d$$u7d$17h67104806c003333dE 192 196 diff=28
+== async_fn
+_ZN11info_server14meta_loop_body28_$u7b$$u7b$closure$u7d$$u7d$17h22d2bd6704172914E 192 194 diff=72

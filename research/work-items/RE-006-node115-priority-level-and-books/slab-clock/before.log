@@ -1,0 +1,38 @@
+RE-006 #3915
+cf33dc5d85fcd344b794b6f4ab36408e9b50d2f4
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+5e9e995d96db785a0c97966a2e63958f2c17b34e89acfd7365e199d5a091221a  src/node115-orderbook/src/priority_level.rs
+3c4cbf94e2e98e87115cb5465630be832c4fd39789d6e30826ca1afeccd3b65d  src/node115-orderbook/tests/priority_expiry.rs
+c5ba0295f606149e26f07803580450ee49c04d04f7c2ceb356ca09bc21abab2a  src/node115-orderbook/Cargo.lock
+a136476c9f9b9161d37366da48dd3bec9548de0a09566c37b71c4f5807a070d6  src/node115-mid-market-order-builder/src/lib.rs
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+cargo 1.97.1 (c980f4866 2026-06-30)
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+Valid signature: artifacts/node/115/hl-node
+Verified 39 imported files and all pinned source repositories.
+Verified 8472 evidence-packet manifests and 60168 entries (1 grandfathered rows reference no committed file).
+  "binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "unique_starts": 135313,
+  "binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+error[E0599]: no method named `insert_resting_at` found for struct `PriorityLevelQueue` in the current scope
+   --> tests/priority_expiry.rs:149:18
+    |
+147 |               let slot = book
+    |  ________________________-
+148 | |                 .queue
+149 | |                 .insert_resting_at(
+    | |_________________-^^^^^^^^^^^^^^^^^
+    |

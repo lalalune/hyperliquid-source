@@ -227,7 +227,7 @@ def build_scorecard(repo_root: Path) -> dict:
                 'Complete target #115 ELF ground truth captured: 135,313 FDEs across 3 CIEs '
                 '(C++ __gxx_personality_v0 4,677/4,677 = 100% matched; Rust rust_eh_personality 42.48 MB remaining), '
                 '100% .got (7,584/7,584) and .got.plt (281/281) slot closure, 28,236/28,236 .data.rel.ro->.text FDE starts; '
-                'rebuilt hl-node .text is 0.75% of target.'
+                'rebuilt hl-node .text is 4.28% of target in size.'
             ),
         },
         {
@@ -247,8 +247,9 @@ def build_scorecard(repo_root: Path) -> dict:
             'status': 'partial',
             'summary': (
                 'src/hl-node builds offline with exact Rust 1.95.0 (59807616e) + LLD 22.1.2 stamps and 6/6 '
-                'loader security policies; 52/52 tests pass across 16 binaries (1 load-sensitive loopback timeout flake '
-                'observed under parallel load); lacks live async/TLS/RocksDB parity.'
+                'loader security policies; 157/157 tests pass across 40 binaries; 19 of 1,451 linked first-party functions '
+                'equal a #115 function outside address operands (RE-002-node115-integrated-node-linked-bodies); '
+                'lacks live async/TLS/RocksDB parity.'
             ),
         },
         {

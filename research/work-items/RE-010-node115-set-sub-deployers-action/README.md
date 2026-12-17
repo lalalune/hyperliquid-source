@@ -45,7 +45,11 @@ at +0x10. For raw 11 it checks, in this order:
 Rows 1, 2 and 5 come before authorization or are part of it. So a stranger sending a 101-byte
 name gets 0x158, while a stranger sending 101 items gets 0xf3. The item limit counts refused
 items too: 100 refusals over all 23 actions succeed and leave the table as it was, because the
-apply step drops the empty sets its `or_default` made.
+apply step drops the empty sets its `or_default` made. Check 6 also comes before the apply step
+when applying would matter: a grant of B followed by 99 refusals (100 items) succeeds with
+9:{A,B}, while the same grant or a grant to the deployer Z followed by 100 refusals (101 items)
+gets 0x158 with 101 at +0x28 and leaves 9:{A}. Under the item-bound control below, those two
+101-item lists reach the apply step and give 0xe with 9:{A,B} and the deployer 0xf0 message.
 
 The word at result +0x28 differs between the two 0x158 checks. The raw 11 body stores the item
 count there (`mov [rbp+0x28], r14` at `0x2c48a05`). The payload arm jumps to the shared error join
@@ -63,7 +67,7 @@ Check 7 is live code that check 1 hides. With only the arm bound raised (`0x2c47
 [`validation.txt`](validation.txt) lists the FDE extents and SHA-256 of the 30 bodies (the
 dispatcher, `0x446af70`, `0x446b070`, the status drop `0x44e0810`, and the 26 of
 `RE-010-node115-sub-deployer-table-insert`). It also lists six decoded anchors and both raw-table
-entries for raw 11. All 30 bodies execute and no other code runs. 26 vectors take 117,509 steps.
+entries for raw 11. All 30 bodies execute and no other code runs. 29 vectors take 220,221 steps.
 The context is zero except for the row vector at +0x7c0 (cap, ptr, len; 0x510-byte rows).
 Every row has deployer Z.
 
@@ -71,6 +75,8 @@ Every row has deployer Z.
 | --- | --- | --- | --- | --- | --- |
 | ok-grant, ok-no-items, revoke-to-empty | abc 9:{A} | Z | abc | +9:B; none; -9:A | 0xe: 9:{A,B}; 9:{A}; empty |
 | items-100, items-101 | abc 9:{A} | Z | abc | 100 or 101 refusals | 0xe (9:{A}); 0x158, 101 |
+| items-100-grant-first | abc 9:{A} | Z | abc | +9:B, then 99 refusals | 0xe: 9:{A,B} |
+| items-101-grant-first, -deployer-first | abc 9:{A} | Z | abc | +9:B or +9:Z, then 100 refusals | 0x158, 101 |
 | items-101-stranger, -unknown-dex, -disabled | abc 9:{A} (state 1 for -disabled) | B; Z; Z | abc; qqq; abc | 101 refusals | 0xf3; 0x156; 0x178 |
 | name-100 | N×100 | Z | N×100 | +9:B | 0xe: 9:{B} |
 | name-101, -items-102, -stranger, -unregistered | N×101 (abc for -unregistered) | Z; Z; B; Z | N×101 | +9:B or 102 refusals | 0x158, 11 |
@@ -85,22 +91,33 @@ No rejection changes any map (checked by `verify.py`).
 ## Negative controls
 
 - **Code bytes:** 6 of 6 patches change records. `validation.txt` shows the new results.
-  - item bound at `0x2c489db` +1: 1/26 (`items-101` succeeds);
-  - arm name bound at `0x2c4799d` +1: 4/26 (the body answers, as above);
-  - arm and body name bounds +1: 4/26 (`name-101` succeeds);
-  - apply-status `jne` → `je` at `0x2c4a7ff`: 9/26;
-  - success byte 0xe → 0xd at `0x2c4b0a1`: 6/26;
-  - owner-only `jne` → `je` at `0x2c483da`: 3/26 (non-owners reach the membership lookup
+  - item bound at `0x2c489db` +1: 3/29 (`items-101` and `items-101-grant-first` succeed,
+    `items-101-deployer-first` gets the apply step's deployer 0xf0);
+  - arm name bound at `0x2c4799d` +1: 4/29 (the body answers, as above);
+  - arm and body name bounds +1: 4/29 (`name-101` succeeds);
+  - apply-status `jne` → `je` at `0x2c4a7ff`: 10/29;
+  - success byte 0xe → 0xd at `0x2c4b0a1`: 7/29;
+  - owner-only `jne` → `je` at `0x2c483da`: 3/29 (non-owners reach the membership lookup
     `0x469e170`, which is not loaded here, so these runs halt).
 - **Digest:** `verify.py` refuses an input with another digest.
-- **Rust:** `mutate.py` changes one rule or the order of two checks in a scratch copy. All 9
+- **Rust:** `mutate.py` changes one rule or the order of two checks in a scratch copy. All 10
   mutations fail the replay:
   - the item bound or the name bound raised to 101;
   - items checked before authorization, or before the name bound;
+  - items checked after the apply step;
   - the name bound checked after the lookup, or after authorization;
   - sub-deployers authorized;
   - disabled rows accepted;
   - the owner checked before the disabled byte.
+
+## Correction (review of 90f3108fb)
+
+The first version had 26 vectors, and the only accepted 101-item list was `items-101`, whose 101
+items are all refusals. Applying them changes nothing, so a Rust model that checked the item
+count after the apply step passed all 26 records. Checking HEAD's 26-record oracle with the new
+`items after the apply step` mutation reproduced this (9 of 10 mutations failed; that one
+survived). The three `items-*-first` vectors were added from #115 runs. With them all 10
+mutations fail. The 26 earlier records are unchanged.
 
 ## Reproduce
 
@@ -119,7 +136,7 @@ the apply step's bodies and the allocator models, so it checks that packet's 26 
 function checks 1–6 in the order above and then calls `DexMetadata::set_sub_deployers`. Check 7
 is not modelled, since it cannot fire after check 1.
 
-`src/dex-registry/tests/set_sub_deployers_action_emulated.rs` replays all 26 records:
+`src/dex-registry/tests/set_sub_deployers_action_emulated.rs` replays all 29 records:
 
 - it builds each record's registry with `register_main`, `register_hip3` and
   `SubDeployers::from_entries`, and checks the ring order;
@@ -130,7 +147,7 @@ is not modelled, since it cannot fire after check 1.
 
 ## Results and limitations
 
-- 26/26 records match. 30/30 bodies run, 6/6 code controls and 9/9 Rust mutations are detected.
+- 29/29 records match. 30/30 bodies run, 6/6 code controls and 10/10 Rust mutations are detected.
 - The meaning of the 0x158 word is open. The Rust `DexNameTooLong` carries nothing, and
   `TooManyItems` carries the count.
 - `pdi_by_name("")` returns `None` for an empty registry, so Rust returns `UnknownDex` where

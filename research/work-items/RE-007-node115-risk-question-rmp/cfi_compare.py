@@ -1,4 +1,7 @@
-"""Compare built and target CFI rows printed by cfi.sh (read from stdin), offsets relative to each FDE start."""
+"""Compare built and target CFI rows printed by cfi.sh (read from stdin), offsets relative to each FDE start.
+
+FDEs of one size are compared as a multiset (two windows may share a size).
+"""
 import re
 import sys
 
@@ -15,10 +18,12 @@ def fdes(block):
         base = int(m.group(1), 16)
         rows = [(int(l.split()[0], 16) - base, tuple(l.split()[1:]))
                 for l in fde.splitlines() if re.match(r"^[0-9a-f]{16} ", l)]
-        out[int(m.group(2), 16) - base] = rows
+        out.setdefault(int(m.group(2), 16) - base, []).append(tuple(rows))
     return out
 
 
 b, t = fdes(built), fdes(target)
-for size, rows in sorted(b.items()):
-    print(f"FDE size {size:#x}: {len(rows)} rows, equal to target: {rows == t.get(size)}")
+for size, groups in sorted(b.items()):
+    rows = groups[0]
+    equal = sorted(groups) == sorted(t.get(size, []))
+    print(f"FDE size {size:#x}: {len(groups)} FDE(s), {len(rows)} rows, equal to target: {equal}")

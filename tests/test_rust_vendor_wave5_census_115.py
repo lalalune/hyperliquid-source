@@ -16,6 +16,8 @@ import byte_progress  # noqa: E402
 import peer_comparisons  # noqa: E402
 import verify_packets  # noqa: E402
 
+EXPECTED = [('RE-006-node115-btree-helper-byte-matches', '0x1cc54f0', '0x1cc586f')]
+
 
 def _load():
     spec = importlib.util.spec_from_file_location('rust_vendor_wave5_census_115', PACKET / 'census.py')
@@ -135,6 +137,42 @@ class RustVendorWave5Census115Tests(unittest.TestCase):
                 comparison = dict(listing, source_body_sha256='b' * 64)
                 records.write_text(json.dumps({'windows': [listing, comparison]}))
                 self.assertEqual(self.mod.collect_peer_intervals(), [(start, end)])
+
+    def test_listed_btree_corroboration_is_not_a_second_claim(self):
+        # RE-006-node115-btree-registry-overlap lists BTreeMap rows with the
+        # same extent as an owned window; only those, with its target body, pass.
+        owned = peer_comparisons.owned_bodies(ROOT, self.mod.WINDOW_PREFIX)
+        accepted = peer_comparisons.corroborated_rows(ROOT, owned)
+        self.assertEqual(sorted((w, hex(s), hex(e)) for w, s, e in accepted), EXPECTED)
+        start, end = 0x1cc54f0, 0x1cc586f
+        owner = dict(id=self.mod.WINDOW_PREFIX + 'rust-alloc-1cc54f0', target='node115',
+                     start=start, end=end, target_body_sha256='b' * 64)
+        row = dict(start=hex(start), end=hex(end), size=end - start, sha256='b' * 64)
+        listed = dict(start=hex(start), end=hex(end), registered_exact=[owner['id']])
+        helper = 'RE-006-node115-btree-helper-byte-matches'
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / peer_comparisons.OVERLAP).parent.mkdir(parents=True)
+            (root / 'research/work-items' / helper).mkdir()
+
+            def reserved(peer_row, listing, held, item=helper):
+                (root / 'research/work-items' / helper / 'records.json').write_text(
+                    json.dumps({'windows': [peer_row]}))
+                (root / peer_comparisons.OVERLAP).write_text(json.dumps(
+                    {'packets': [{'work_item': item, 'rows': [listing]}]}))
+                with patch.object(self.mod, 'ROOT', root), \
+                        patch.object(self.mod, 'owned_bodies', lambda *_: held):
+                    return self.mod.collect_peer_intervals()
+
+            self.assertEqual(reserved(row, listed, {(start, end): owner}), [])
+            for peer_row, listing, held, item in (
+                    (dict(row, sha256='c' * 64), listed, {(start, end): owner}, helper),
+                    (row, dict(listed, registered_exact=['other']), {(start, end): owner}, helper),
+                    (row, listed, {(start, end): owner}, 'RE-006-node115-btree-search-byte-matches'),
+                    (row, listed, {(start, end + 1): owner}, helper),
+                    (row, listed, {}, helper)):
+                with self.subTest(row=peer_row, listing=listing, held=held, item=item):
+                    self.assertEqual(reserved(peer_row, listing, held, item), [(start, end)])
 
     def test_negative_controls_symbol_and_license_gates(self):
         self.assertIsNone(self.mod.extract_defining_crate_ident('_ZN4core3ptr13drop_in_place17h0000000000000000E'))
