@@ -12,6 +12,27 @@ pub enum SequenceError {
     DuplicateKey,
 }
 
+// 0x1dbe700 leaves both the value and the end marker for its caller.
+fn element(input: &[u8], pos: &mut usize, first: bool) -> Result<bool, SequenceError> {
+    use SequenceError::*;
+    skip(input, pos);
+    match input.get(*pos) {
+        None => Err(Exhausted),
+        Some(b']') => Ok(false),
+        _ if first => Ok(true),
+        Some(b',') => {
+            *pos += 1;
+            skip(input, pos);
+            match input.get(*pos) {
+                None => Err(MissingAfterComma),
+                Some(b']') => Err(TrailingComma),
+                _ => Ok(true),
+            }
+        }
+        _ => Err(ExpectedComma),
+    }
+}
+
 /// Start inside the array, with the caller's current depth and first-item
 /// flag. Success leaves the outer ']' unconsumed. A false first flag requires
 /// a comma before any new item. The local collection always starts empty.
@@ -28,22 +49,10 @@ pub fn read_sequence_body(
     let mut seen = BTreeSet::new();
     let mut records = Vec::new();
     loop {
-        skip(input, &mut pos);
-        match input.get(pos) {
-            None => return Err(Exhausted),
-            Some(b']') => return Ok((records, pos)),
-            _ if first => first = false,
-            Some(b',') => {
-                pos += 1;
-                skip(input, &mut pos);
-                match input.get(pos) {
-                    None => return Err(MissingAfterComma),
-                    Some(b']') => return Err(TrailingComma),
-                    _ => {}
-                }
-            }
-            _ => return Err(ExpectedComma),
+        if !element(input, &mut pos, first)? {
+            return Ok((records, pos));
         }
+        first = false;
         let (record, consumed) = read_tuple(&input[pos..], mode, depth, scratch).map_err(Tuple)?;
         if !seen.insert(record.key) {
             return Err(DuplicateKey);
@@ -265,4 +274,51 @@ mod member_tests {
         );
         assert!(field.into_records().is_empty());
     }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PositionalError {
+    Separator(SequenceError),
+    Value(ArrayError),
+}
+
+/// Decode slot 3 at 0x1ed23fa after three successful sibling values.
+/// Input starts before its separator, depth is inside the parent array.
+/// Return the logical collection and bytes consumed, leaving the next
+/// separator or parent close to the caller. An omitted slot defaults empty.
+pub fn read_positional_nonce(
+    input: &[u8],
+    mode: u8,
+    depth: u8,
+    scratch: &mut Vec<u8>,
+) -> Result<(Vec<Record>, usize), PositionalError> {
+    let mut pos = 0;
+    if !element(input, &mut pos, false).map_err(PositionalError::Separator)? {
+        return Ok((Vec::new(), pos));
+    }
+    let (records, n) =
+        read_array(&input[pos..], mode, depth, scratch).map_err(PositionalError::Value)?;
+    Ok((records, pos + n))
+}
+
+#[test]
+fn positional_nonce_boundaries() {
+    use PositionalError::*;
+    let parse = |s: &[u8], depth| read_positional_nonce(s, 0, depth, &mut Vec::new());
+    assert_eq!(parse(b" \t]tail", 1), Ok((Vec::new(), 2)));
+    assert_eq!(parse(b", []]", 1), Err(Value(ArrayError::DepthOne)));
+    assert_eq!(parse(b", []]", 2), Ok((Vec::new(), 4)));
+    assert_eq!(
+        parse(b", \r]", 2),
+        Err(Separator(SequenceError::TrailingComma))
+    );
+    assert_eq!(
+        parse(b", ", 2),
+        Err(Separator(SequenceError::MissingAfterComma))
+    );
+    let input = br#", [["0000000000000000000000000000000000000001",[7,8]]] ,{}]"#;
+    let (records, n) = parse(input, 4).unwrap();
+    assert_eq!(&input[n..], b" ,{}]");
+    assert_eq!(records[0].key[19], 1);
+    assert_eq!(records[0].values, [7, 8]);
 }
