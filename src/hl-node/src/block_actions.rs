@@ -52,7 +52,7 @@ use crate::ledgers::{AccountSettings, Ledgers, put, take};
 use crate::leverage;
 use crate::modify;
 use crate::perp_ledger::{self, PerpLedger};
-use crate::trades::Venue;
+use crate::trades::{Due, Venue};
 use crate::spot_send::{self, TokenIds};
 use crate::schedule_cancel::{self, Tracker};
 use crate::signers;
@@ -384,9 +384,13 @@ impl Plan {
         let clock = clock(ledgers.replay.time_ms).expect("block times are checked in `plan`");
         let now = staking_time(ledgers.replay.time_ms).expect("block times are checked in `plan`");
         let new_bucket = begin_block(ledgers, previous_ms, self.time_ms, now);
-        if let Some(trading) = &mut ledgers.perps.trading {
-            trading.begin_block(self.time_ms)?;
-        }
+        // Without a period, each block begins one for trades.
+        let due = match &mut ledgers.perps.trading {
+            Some(trading) if new_bucket || ledgers.begin_block.bucket_millis == 0 => {
+                trading.begin_block(ledgers.replay.time_ms)?
+            }
+            _ => Due::default(),
+        };
         // `0x5a052ed` does this for the whole block before the first action, so
         // an agent cannot act in the block that approves it.
         let actions: Vec<_> = self
@@ -398,6 +402,10 @@ impl Plan {
         let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, settings, agents, delegations, validators, epochs, triggers, scheduled_cancels, .. } = ledgers;
         perps.with_exchange(books, |venue, perps, books| {
             let time_ms = replay.time_ms;
+            if let Some(funding) = perps.trading.as_ref().and_then(|trading| trading.funding.as_ref()) {
+                let decimals: Vec<_> = perps.markets.iter().map(|market| market.sz_decimals).collect();
+                funding.begin_block(venue, &decimals, due, time_ms)?;
+            }
             if new_bucket {
                 schedule_cancel::expire(scheduled_cancels, venue, books, previous_ms, time_ms)?;
             }
@@ -885,6 +893,7 @@ impl ReplayLedger {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::funding::Funding;
     use crate::perp_ledger::PerpMarket;
     use crate::trades::{TradeTerms, Trading};
     use action_wire::user::orders::{Grouping, Modification, Order, OrderType, Quantity, TimeInForce};
@@ -1365,5 +1374,59 @@ mod tests {
             link_peers(ledgers.books.get_mut(&asset).unwrap(), &OWNER, 50, 51);
             assert!(try_at(&mut ledgers, START + 10_000, vec![]).unwrap_err().contains(reason));
         }
+    }
+
+    /// Samples run every second and payments every 20 here, but both wait for
+    /// the first block of a 10 second period.
+    #[test]
+    fn funding_is_paid_from_the_samples_of_the_books() {
+        let mut ledgers = traded();
+        // Oracle 0.952, with 0.9 bid and 1 asked for 10 USD.
+        ledgers.perps.markets[0].oracle_px = 9_520;
+        let trading = ledgers.perps.trading.as_mut().unwrap();
+        trading.funding_guard = BucketGuard { bucket_millis: 20_000, last_bucket: START / 20_000 };
+        let guard = BucketGuard { bucket_millis: 1_000, last_bucket: START / 1_000 };
+        trading.funding = Some(Funding::new(guard, 10_000_000, false, 0.0005));
+        let samples = |ledgers: &Ledgers| {
+            ledgers.perps.trading.as_ref().unwrap().funding.as_ref().unwrap().samples(0).to_vec()
+        };
+        let rows = vec![
+            (USER, START + 2, order(true, 10_000, 1_004)),
+            // Takes the only bid away in the block at 20 seconds, after the sample.
+            (USER, START + 3, Step::ScheduleCancel(Some(START + 15_000))),
+        ];
+        assert!(matches!(at(&mut ledgers, START + 9_999, rows)[..], [ActionResult::Placed(_), APPLIED]));
+        assert_eq!(samples(&ledgers).len(), 0);
+        let first = -0.0021008403361344463;
+        at(&mut ledgers, START + 10_000, vec![]);
+        at(&mut ledgers, START + 19_999, vec![]);
+        assert_eq!(samples(&ledgers), [first]);
+
+        // The rate is -0.0016008 / 8, and the value is that of the new price.
+        // All amounts are cut to whole units, and `USER` with the largest
+        // position takes the one that is missing.
+        ledgers.perps.markets[0].oracle_px = 9_400;
+        let balances = |ledgers: &Ledgers| [USER, OWNER, AGENT].map(|user| ledgers.perps.balances[&user]);
+        let mut before = balances(&ledgers);
+        let mut changes = |ledgers: &Ledgers| {
+            let now = balances(ledgers);
+            let was = std::mem::replace(&mut before, now);
+            [0, 1, 2].map(|i| now[i] - was[i])
+        };
+        at(&mut ledgers, START + 20_000, vec![]);
+        assert_eq!(changes(&ledgers), [188_100_627, -188_098_739, -1_888]);
+        let second = 0.010638297872340496;
+        assert_eq!(samples(&ledgers), [second]);
+        let held = ledgers.perps.trading.as_ref().unwrap().position(&AGENT, 0).unwrap();
+        assert_eq!((held.size, held.funding), (-1_004, [1_888; 3]));
+
+        // Without a bid there is no sample, and then no payment.
+        at(&mut ledgers, START + 30_000, vec![]);
+        assert_eq!(samples(&ledgers), [second]);
+        at(&mut ledgers, START + 40_000, vec![]);
+        assert_eq!(changes(&ledgers), [-1_191_261_960, 1_191_250_000, 11_960]);
+        assert_eq!(samples(&ledgers).len(), 0);
+        at(&mut ledgers, START + 60_000, vec![]);
+        assert_eq!(changes(&ledgers), [0; 3]);
     }
 }

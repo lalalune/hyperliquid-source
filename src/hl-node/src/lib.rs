@@ -9,6 +9,7 @@ pub mod cli;
 mod delegation;
 pub mod engine;
 pub mod epochs;
+pub mod funding;
 pub mod gossip;
 pub mod http_server;
 pub mod info_request;

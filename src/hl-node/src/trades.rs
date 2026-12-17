@@ -31,6 +31,7 @@ use node115_base::bucket_guard::BucketGuard;
 use node115_fees::credit::compute_fill_fee_triple;
 use node115_position_transition::{Fill, Origin, Row, select_side};
 
+use crate::funding::Funding;
 use crate::ledgers::{put, take};
 
 /// What #115 reads from its state for a trade. Nothing here changes them.
@@ -67,6 +68,9 @@ pub struct Trading {
     pub recent_oi_guard: BucketGuard,
     /// Distributes funding at the start of each bucket.
     pub funding_guard: BucketGuard,
+    /// Stored in a section of its own. Without it, a block that would pay
+    /// funding for a position is refused.
+    pub funding: Option<Funding>,
     positions: BTreeMap<(Address, u64), Held>,
     /// Recent change of the open interest by market.
     recent_oi: BTreeMap<u64, i64>,
@@ -74,6 +78,13 @@ pub struct Trading {
     aggregate: i64,
     fee_value: i64,
     zero_fee_volume: u64,
+}
+
+/// What the first block of a bucket does with funding.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) struct Due {
+    pub payments: bool,
+    pub sample: bool,
 }
 
 type HeldRow = ((Address, u64), ((i64, i64), ((i64, (i64, i64)), u64)));
@@ -94,6 +105,7 @@ impl Trading {
             terms,
             recent_oi_guard,
             funding_guard,
+            funding: None,
             positions: BTreeMap::new(),
             recent_oi: BTreeMap::new(),
             volumes: BTreeMap::new(),
@@ -174,17 +186,20 @@ impl Trading {
         Ok(Some(out))
     }
 
-    /// The work of `0x5483850` on this state, before the actions of a block.
-    /// Positions would get funding at the start of an hour, and the rates of it
-    /// need samples that are not stored, so that block is refused.
-    pub(crate) fn begin_block(&mut self, time_ms: u64) -> Result<(), String> {
+    /// The guards that `0x2bdf8f0` checks in this state. The result says what is
+    /// left to do with the books and balances.
+    pub(crate) fn begin_block(&mut self, time_ms: u64) -> Result<Due, String> {
         if advance(&mut self.recent_oi_guard, time_ms) {
             self.recent_oi.clear();
         }
-        if advance(&mut self.funding_guard, time_ms) && self.positions.values().any(|p| p.size != 0) {
-            return Err("funding of open positions is not implemented".into());
-        }
-        Ok(())
+        let payments = advance(&mut self.funding_guard, time_ms);
+        let Some(funding) = &mut self.funding else {
+            if payments && self.positions.values().any(|p| p.size != 0) {
+                return Err("funding of open positions needs its terms".into());
+            }
+            return Ok(Due::default());
+        };
+        Ok(Due { payments, sample: advance(&mut funding.sample_guard, time_ms) })
     }
 
     /// Put this state where the order path reads it. The accounts must already
@@ -202,6 +217,9 @@ impl Trading {
             let total = house.funding.absolute_sizes.entry(asset).or_default();
             *total = total.saturating_add(size);
             live.entries.insert((user, asset), held.entry_value);
+        }
+        if let Some(funding) = &self.funding {
+            house.funding_samples = funding.samples.clone();
         }
         house.margin.max_cross_leverage = self.terms.max_withdraw_leverage;
         house.order_caps.reset_interval_ms = NonZeroU64::new(self.recent_oi_guard.bucket_millis);
@@ -230,6 +248,9 @@ impl Trading {
             None => BTreeMap::new(),
         };
         let house = main_dex(ex)?;
+        if let Some(funding) = &mut self.funding {
+            funding.samples = std::mem::take(&mut house.funding_samples);
+        }
         self.recent_oi = house.order_caps.recent_oi.iter().map(|(asset, &n)| (asset.0, n)).collect();
         self.zero_fee_volume = house.fill_fee_counters.zero_fee_volume;
         (self.aggregate, self.fee_value) = (live.accounts.vaults.aggregate, live.accounts.vaults.fee_value);
@@ -251,7 +272,7 @@ impl Trading {
     }
 }
 
-fn main_dex(ex: &mut Exchange) -> Result<&mut PerpDexClearinghouse, String> {
+pub(crate) fn main_dex(ex: &mut Exchange) -> Result<&mut PerpDexClearinghouse, String> {
     let dex = ex.dex_registry.get_mut(Pdi(0)).map_err(|e| format!("{e:?}"))?;
     Ok(&mut dex.clearinghouse)
 }
@@ -394,6 +415,7 @@ impl Trading {
             },
             recent_oi_guard: guard(108, 109),
             funding_guard: guard(110, 111),
+            funding: Some(Funding::sample_state()),
             positions: [
                 (([93; 20], 0), Held { size: -112, isolated_balance: 113, funding: [114, -115, 116], entry_value: 117 }),
                 // Closed, with the funding of all time.
@@ -429,6 +451,8 @@ mod tests {
     fn a_stored_position_is_not_empty() {
         let mut trading = Trading::sample();
         let decode = |t: &Trading| Trading::decode(&mut &Trading::encode(Some(t))[..]);
+        // Its terms of funding have a section of their own.
+        trading.funding = None;
         assert_eq!(decode(&trading), Ok(Some(trading.clone())));
         trading.positions.insert(([1; 20], 0), Held::default());
         assert!(decode(&trading).is_err());
@@ -437,7 +461,7 @@ mod tests {
 
     #[test]
     fn a_new_bucket_clears_the_recent_interest_and_stops_at_open_positions() {
-        let mut t = Trading::sample();
+        let mut t = Trading { funding: None, ..Trading::sample() };
         t.recent_oi_guard = BucketGuard { bucket_millis: 10, last_bucket: 5 };
         t.funding_guard = BucketGuard { bucket_millis: 100, last_bucket: 0 };
         // The same bucket, and an earlier one.
