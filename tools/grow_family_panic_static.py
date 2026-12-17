@@ -443,7 +443,69 @@ CLASSIFY = {
 }
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_tuple(value, name):
+    if type(value) is not tuple:
+        raise ValueError("%s is not an exact tuple" % name)
+    return value
+
+
+def _exact_set(value, name):
+    if type(value) is not set:
+        raise ValueError("%s is not an exact set" % name)
+    return value
+
+
 def _sections(data):
+    data = _exact_data(data)
     secs = {}
     for section in sections(data):
         secs.setdefault(section['name'], section)
@@ -451,6 +513,10 @@ def _sections(data):
 
 
 def _reader(secs, data):
+    _exact_dict(secs, 'secs')
+    for _k, _v in secs.items():
+        _exact_str(_k, 'section name'); _exact_dict(_v, 'section')
+    data = _exact_data(data)
     def read(va, count):
         for name in ('.text', '.eh_frame', '.rodata', '.gcc_except_table',
                      '.data.rel.ro', '.data'):
@@ -466,6 +532,10 @@ def _reader(secs, data):
 
 
 def _relocations(secs, data):
+    _exact_dict(secs, 'secs')
+    for _k, _v in secs.items():
+        _exact_str(_k, 'section name'); _exact_dict(_v, 'section')
+    data = _exact_data(data)
     rela = secs['.rela.dyn']
     out = {}
     for offset in range(rela['offset'], rela['offset'] + rela['size'], 24):
@@ -475,6 +545,10 @@ def _relocations(secs, data):
 
 
 def _dynsym_names(secs, data):
+    _exact_dict(secs, 'secs')
+    for _k, _v in secs.items():
+        _exact_str(_k, 'section name'); _exact_dict(_v, 'section')
+    data = _exact_data(data)
     dynsym, dynstr = secs['.dynsym'], secs['.dynstr']
     names = []
     for index in range(dynsym['size'] // 24):
@@ -487,16 +561,19 @@ def _dynsym_names(secs, data):
 
 
 def _slot_bytes(site, slot):
+    _exact_int(site, 'site'); _exact_int(slot, 'slot')
     disp = slot - (site + 6)
     return b'\xff\x15' + struct.pack('<i', disp)
 
 
 def _direct_call(site, target):
+    _exact_int(site, 'site'); _exact_int(target, 'target')
     return b'\xe8' + struct.pack('<i', target - (site + 5))
 
 
 def _iter_pattern(blob, base_va, first):
     """Yield VAs of every occurrence of byte `first` in blob."""
+    _exact_bytes(blob, 'blob'); _exact_int(base_va, 'base_va'); _exact_int(first, 'first')
     pos = blob.find(bytes([first]))
     while pos != -1:
         yield base_va + pos
@@ -507,6 +584,10 @@ def _branch_scan(body, start, targets):
     """Every rel8/rel32 branch in the body whose target is in targets,
     found by a raw byte scan (same method and caveat as the grow-panic
     packet: every returned site is pinned by its full encoding)."""
+    _exact_bytes(body, 'body'); _exact_int(start, 'start')
+    _exact_set(targets, 'targets')
+    for _t in targets:
+        _exact_int(_t, 'target')
     found = {}
     for i in range(len(body) - 1):
         va = start + i
@@ -533,6 +614,7 @@ def _branch_scan(body, start, targets):
 
 
 def _uleb(blob, pos):
+    _exact_bytes(blob, 'blob'); _exact_int(pos, 'pos')
     result, shift = 0, 0
     while True:
         byte = blob[pos]
@@ -549,6 +631,7 @@ def _decode_lsda(read, lsda_va, fde_start):
     table omitted); anything else fails closed.  The pinned blob is
     the header plus the call-site table, extended to the type-table
     base when one is declared."""
+    _exact_int(lsda_va, 'lsda_va'); _exact_int(fde_start, 'fde_start')
     _off, blob = read(lsda_va, 0x400)
     pos = 0
     lp_enc = blob[pos]
@@ -599,6 +682,7 @@ def _decode_lsda(read, lsda_va, fde_start):
 
 
 def _covered(entries, site):
+    _exact_list(entries, 'entries'); _exact_int(site, 'site')
     for start, length, pad, _action in entries:
         if start <= site < start + length:
             return pad if pad else None
@@ -608,6 +692,10 @@ def _covered(entries, site):
 def _rip_refs(text_bytes, text_va, targets):
     """Every RIP-relative reference (call/jump/lea/mov/cmp forms) in
     .text resolving to one of targets: {site: target}."""
+    _exact_bytes(text_bytes, 'text_bytes'); _exact_int(text_va, 'text_va')
+    _exact_set(targets, 'targets')
+    for _t in targets:
+        _exact_int(_t, 'target')
     found = {}
     i = text_bytes.find(b'\xff')
     while i != -1:
@@ -634,6 +722,10 @@ def _rip_refs(text_bytes, text_va, targets):
 
 
 def _direct_calls(text_bytes, text_va, targets):
+    _exact_bytes(text_bytes, 'text_bytes'); _exact_int(text_va, 'text_va')
+    _exact_set(targets, 'targets')
+    for _t in targets:
+        _exact_int(_t, 'target')
     found = {}
     i = text_bytes.find(b'\xe8')
     while i != -1:
@@ -652,6 +744,8 @@ def analyze(data=None):
     # on is pinned below by its own extent/SHA-256/census check, so a
     # one-byte counterfactual fails at the specific check it attacks.
     # The test suite pins the whole artifact separately.
+    if data is not None:
+        data = _exact_data(data)
     if data is None:
         data = TARGET.read_bytes()
     secs = _sections(data)
@@ -942,6 +1036,8 @@ def behavioral(data=None):
     the three bodies plus the absorb is mapped privately from the
     artifact itself, so no initialiser of the original binary runs.
     """
+    if data is not None:
+        data = _exact_data(data)
     _require_captured_execution_opt_in()
     if data is None:
         data = TARGET.read_bytes()
@@ -1034,6 +1130,7 @@ def behavioral(data=None):
 
 
 def _objdump(start, end):
+    _exact_int(start, 'start'); _exact_int(end, 'end')
     return subprocess.run(
         ['objdump', '-d', '--start-address', hex(start),
          '--stop-address', hex(end), str(TARGET)],
@@ -1041,6 +1138,7 @@ def _objdump(start, end):
 
 
 def _classify(start, end, data):
+    _exact_int(start, 'start'); _exact_int(end, 'end'); data = _exact_data(data)
     read = _reader(_sections(data), data)
     _off, body = read(start, end - start)
     ins = decode_export(_objdump(start, end), start, end, body)
@@ -1077,6 +1175,8 @@ def _classify(start, end, data):
 
 
 def generate(out_dir=None):
+    if out_dir is not None:
+        _exact_path(out_dir, 'out_dir')
     data = TARGET.read_bytes()
     records = analyze(data)
     behavior = behavioral(data)
