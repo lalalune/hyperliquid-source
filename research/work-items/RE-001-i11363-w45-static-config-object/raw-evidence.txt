@@ -9,7 +9,7 @@
 0x15474ee: f20f1004c1               movsd xmm0, qword ptr [rcx + rax*8]
 0x15474f3: 4883c410                 add rsp, 0x10
 0x15474f7: 5b                       pop rbx
-0x15474f8: c3                       ret 
+0x15474f8: c3                       ret
 0x15474f9: 48891c24                 mov qword ptr [rsp], rbx
 0x15474fd: 4889e0                   mov rax, rsp
 0x1547500: 4889442408               mov qword ptr [rsp + 8], rax
@@ -35,4 +35,3 @@ warning: unused import: `read_aws_name_fallback`
   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
 
 warning: 1 warning emitted
-

@@ -80,3 +80,5 @@ requested. No inventory or literal inputs are interpreted or changed, so
 `make reproduce` is not applicable; full suite/catalogue checks are assigned
 to the coordinator. Next: select a vaults function with a real LSDA and bind
 its landing-pad/call-site records to its rebuilt body.
+
+The compiler receives repository-relative source paths. Using absolute paths in two different checkout directories shifted the object file offsets by eight bytes. The recorded section offsets, FDE bytes, symbols, code and relocation entries were identical. The replay compares all fields, including the file offsets, after rebuilding with the relative paths.

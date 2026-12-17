@@ -32,7 +32,7 @@ def main():
     commands=[]
     with tempfile.TemporaryDirectory(prefix='.build-',dir=P) as td:
         td=Path(td)
-        commands=[['rustc','+1.95.0','--edition=2021','--crate-type=rlib','-C','opt-level=3','-C','overflow-checks=yes','-C','embed-bitcode=no','-o',str(td/'libstubs.rlib'),str(S/'stubs.rs')],['rustc','+1.95.0','--edition=2021','--crate-type=bin','-C','opt-level=3','-C','overflow-checks=yes','-C','relocation-model=pie','-C','codegen-units=1','--extern','stubs='+str(td/'libstubs.rlib'),'--emit=obj','-o',str(td/'main.o'),str(S/'main.rs')]]
+        commands=[['rustc','+1.95.0','--edition=2021','--crate-type=rlib','-C','opt-level=3','-C','overflow-checks=yes','-C','embed-bitcode=no','-o',str(td/'libstubs.rlib'),str(S.relative_to(R)/'stubs.rs')],['rustc','+1.95.0','--edition=2021','--crate-type=bin','-C','opt-level=3','-C','overflow-checks=yes','-C','relocation-model=pie','-C','codegen-units=1','--extern','stubs='+str(td/'libstubs.rlib'),'--emit=obj','-o',str(td/'main.o'),str(S.relative_to(R)/'main.rs')]]
         for cmd in commands: subprocess.run(cmd,cwd=R,check=True,capture_output=True)
         obj=(td/'main.o').read_bytes()
         commands=[[x.replace(str(td),'$BUILD').replace(str(R)+'/', '') for x in cmd] for cmd in commands]

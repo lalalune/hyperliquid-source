@@ -89,10 +89,10 @@ def main():
     assert next(i for i in ins if i.address==0x15474e3).bytes.hex()=='0fb64348'
     sources={str(f.relative_to(ROOT)):sha(f.read_bytes()) for crate in ('global-constants','node115-chain-name-codec','node115-spot-mark-codec') for f in sorted((ROOT/'src'/crate/'src').rglob('*.rs'))}
     metrics={'target_sha256':DIGEST,'target':{'va':hex(VA),'file_offset':hex(offset),'section':section,'size':SIZE,'bytes_hex':target.hex(),'sha256':sha(target),'relocations':rels},'rebuilt':records[0],'source_sha256':sources,'commands':commands[:3], 'versions':{'rustc':subprocess.check_output(['rustc','-vV'],text=True).strip(),'python':subprocess.check_output(['python3','--version'],text=True).strip(),'capstone':capstone.__version__,'pyelftools':elftools.__version__},'comparison':{'raw_equal_bytes':88,'non_relocation_equal_bytes':80,'relocation_field_bytes':8,'byte_mismatches':[],'normalization_masks':[],'unresolved_relocation_targets':1,'initializer_body_compared':False,'two_builds_equal':True},'negative_controls':{'rejected':len(controls),'cases':controls},'consumer':{'va':'0x15474d0','size':89,'sha256':sha(body),'got':'0x64e0918','got_addend':hex(VA)}}
-    evidence='\n'.join(f'{i.address:#x}: {i.bytes.hex():24} {i.mnemonic} {i.op_str}' for i in ins)+'\n'
+    evidence='\n'.join(f'{i.address:#x}: {i.bytes.hex():24} {i.mnemonic} {i.op_str}'.rstrip() for i in ins)+'\n'
     evidence+='\nTarget bytes: '+target.hex()+'\nRebuilt bytes: '+rebuilt.hex()+'\n'
     evidence+='Target relocation: '+json.dumps(rels)+'\nObject relocation: '+json.dumps(records[0]['relocations'])+'\n'
-    evidence+='Compiler diagnostics (unmodified existing source):\n'+result.stderr
+    evidence+='Compiler diagnostics (unmodified existing source):\n'+result.stderr.rstrip()+'\n'
     if args.write:
         (P/'measurements.json').write_text(json.dumps(metrics,indent=2)+'\n'); (P/'raw-evidence.txt').write_text(evidence)
     else:
