@@ -88,3 +88,30 @@ impl WithdrawalInputs {
         )
     }
 }
+
+/// Initialized validator fields for the active-epoch queries. The address
+/// belongs to the validator, independently of the addresses in its stakes.
+pub type WithdrawalValidators = BTreeMap<[u8; 32], (Address, WithdrawalStakes)>;
+
+/// Logical projection of sorted, unique epoch and validator keys.
+#[derive(Default)]
+pub struct WithdrawalRoster(pub BTreeMap<u64, WithdrawalValidators>);
+
+impl WithdrawalRoster {
+    /// Project the writes of 0x36ca5b0 into the caller's initialized scratch
+    /// image. Only errors forward this entire image at 0x44d75d9.
+    pub fn resolve_signer(&self, epoch: u64, address: &Address, scratch: &mut [u8; 112]) {
+        let Some(validators) = self.0.get(&epoch) else {
+            scratch[..2].copy_from_slice(&0x9bu16.to_le_bytes());
+            scratch[8..16].fill(0);
+            return;
+        };
+        // Both native walks retain the last equal address in key order.
+        if let Some((key, _)) = validators.iter().rfind(|(_, (a, _))| a == address) {
+            scratch[..2].copy_from_slice(&0x1a2u16.to_le_bytes());
+            scratch[2..34].copy_from_slice(key);
+        } else {
+            scratch[..2].copy_from_slice(&0x2bu16.to_le_bytes());
+        }
+    }
+}
