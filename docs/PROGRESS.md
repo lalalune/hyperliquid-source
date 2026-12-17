@@ -8,7 +8,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 577,222 | 787 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 578,306 | 791 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 14,253 | 62 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 24,575 | 69 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 22,461 | 79 |
@@ -83,9 +83,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 30,481,938/83,719,936 bytes (36.40941%). Raw-equal positions: 29,987,291/83,719,936 (35.81858%). Whole ELF reproduced: no.
+Compared .text: 30,483,022/83,719,936 bytes (36.41071%). Raw-equal positions: 29,988,292/83,719,936 (35.81977%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 79,072 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 79,076 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -79180,5 +79180,9 @@ Of 135,313 node #115 unwind-index entries, 79,072 start at the address of a comp
 | [HyperEVM read precompile 0x0810 core user exists (0x38e3cf0)](../research/work-items/RE-011-node115-evm-identity-batch-2/records.json) | `0x38e3cf0..0x38e41eb` | first-party clean-room rebuild | 1,170/1,275 (91.76%) |
 | [HyperEVM read precompile 0x0805 delegator summary (0x38e7c90)](../research/work-items/RE-011-node115-evm-identity-batch-2/records.json) | `0x38e7c90..0x38e819b` | first-party clean-room rebuild | 1,188/1,291 (92.02%) |
 | [alloy-sol-types Error drop glue (0x38f9750)](../research/work-items/RE-011-node115-evm-identity-batch-2/records.json) | `0x38f9750..0x38f9825` | first-party clean-room rebuild | 193/213 (90.61%) |
+| [Foundation L1Map lazy value (0x24226c0)](../research/work-items/RE-001-node115-l1map-lazy-constructors/comparison.json) | `0x24226c0..0x24227d7` | Rust 1.95.0 node115-base Entry::or_insert_with with by-value captures | 259/279 (92.83%) |
+| [Foundation L1Map lazy value (0x2422930)](../research/work-items/RE-001-node115-l1map-lazy-constructors/comparison.json) | `0x2422930..0x2422a37` | Rust 1.95.0 node115-base Entry::or_insert_with with by-value captures | 242/263 (92.02%) |
+| [Foundation L1Map lazy value (0x4da4790)](../research/work-items/RE-001-node115-l1map-lazy-constructors/comparison.json) | `0x4da4790..0x4da48a7` | Rust 1.95.0 node115-base Entry::or_insert_with with by-value captures | 259/279 (92.83%) |
+| [Foundation L1Map lazy value (0x4da5330)](../research/work-items/RE-001-node115-l1map-lazy-constructors/comparison.json) | `0x4da5330..0x4da5437` | Rust 1.95.0 node115-base Entry::or_insert_with with by-value captures | 241/263 (91.63%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.

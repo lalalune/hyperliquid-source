@@ -145,6 +145,10 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
                 370, 371, 372, 373, 374, 375, 376, 377, 378, 379, 381, 382, 383,
                 384, 385, 387, 388, 389, 390, 391, 393,
             ])
+        lazy = [r for r in fp_rows if r['id'].startswith('node115-fp-foundation-lazy-')]
+        self.assertEqual({r['start']: (r['bytes'], r['raw_equal_bytes'], r['relocation_bytes'])
+                          for r in lazy}, {0x24226c0: (279, 259, 24), 0x4da4790: (279, 259, 24),
+                                          0x2422930: (263, 242, 24), 0x4da5330: (263, 241, 24)})
         visitor_packet = 'research/work-items/RE-001-node115-visitor-diagnostics'
         visitors = [r for r in fp_rows if r['evidence'] == visitor_packet + '/comparison.json']
         self.assertEqual(len(visitors), 80)
