@@ -12,6 +12,29 @@ pub enum BlockSelector {
     Number(u64),
 }
 
+impl BlockSelector {
+    pub(crate) fn from_number(sel: node115_block_number_text::NumberSelector) -> Option<Self> {
+        Some(match sel.raw_mode {
+            0 => Self::Latest,
+            1 => Self::Finalized,
+            2 => Self::Safe,
+            3 => Self::Earliest,
+            4 => Self::Pending,
+            5 => Self::Number(sel.number?),
+            _ => return None,
+        })
+    }
+
+    pub(crate) fn height(self, head: u64) -> Option<u64> {
+        Some(match self {
+            Self::Latest | Self::Finalized | Self::Safe => head,
+            Self::Earliest => 0,
+            Self::Pending => return None,
+            Self::Number(n) => n,
+        })
+    }
+}
+
 /// The inner read takes ownership of a cloned reader and the request options.
 pub trait BlockReader: Clone {
     type Block;
@@ -40,11 +63,8 @@ pub async fn read_by_number<R: BlockReader, S: BlockStore<Reader = R>>(
     head: u64,
     options: R::Options,
 ) -> Result<Option<R::Block>, S::Error> {
-    let height = match selector {
-        BlockSelector::Latest | BlockSelector::Finalized | BlockSelector::Safe => head,
-        BlockSelector::Earliest => 0,
-        BlockSelector::Pending => return Ok(None),
-        BlockSelector::Number(n) => n,
+    let Some(height) = selector.height(head) else {
+        return Ok(None);
     };
     let block = store.reader().clone().read_block(height, options).await?;
     Ok(Some(block))

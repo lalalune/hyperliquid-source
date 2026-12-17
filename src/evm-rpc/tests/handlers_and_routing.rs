@@ -314,3 +314,43 @@ fn adversarial_jsonrpc_errors_batch_limits_and_limiter_throttling() {
     assert!(lim_err.contains(&JSONRPC_SERVER_ERROR.to_string()));
     assert!(lim_err.contains("rate limit"));
 }
+
+#[test]
+fn block_number_archive_routes() {
+    use evm_rpc::{parse_json, JsonVal};
+    let mut differences = Vec::new();
+    for (input, number) in [
+        ("latest", Some("0x2")),
+        ("safe", Some("0x2")),
+        ("finalized", Some("0x2")),
+        ("earliest", Some("0x0")),
+        ("pending", None),
+        ("0x1", Some("0x1")),
+        ("0xffffffffffffffff", None),
+        ("0x0000000000000000000000000000000000000000000000000000000000000001", Some("0x1")),
+    ] {
+        for full in [true, false] {
+            let mut srv = seeded_server();
+            let mut genesis = srv.backend.blocks_by_number[&1].clone();
+            genesis.number = 0;
+            genesis.hash = [0x70; 32];
+            genesis.tx_hashes.clear();
+            srv.backend.insert_block(genesis);
+            let body = format!(
+                r#"{{"jsonrpc":"2.0","id":1,"method":"eth_getBlockByNumber","params":["{input}",{full}]}}"#
+            );
+            let (status, reply) = srv.handle_http_body(body.as_bytes());
+            assert_eq!(status, 200);
+            let value = parse_json(&reply).unwrap();
+            let got = match value.get_field("result") {
+                Some(JsonVal::Null) => None,
+                Some(block) => Some(block.get_field("number").unwrap().as_str().unwrap()),
+                None => Some("error"),
+            };
+            if got != number {
+                differences.push((input, full, got.map(str::to_owned), number));
+            }
+        }
+    }
+    assert!(differences.is_empty(), "{differences:?}");
+}
