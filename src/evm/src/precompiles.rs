@@ -416,14 +416,19 @@ impl SpotReadState<'_> {
     ) -> Option<u64> {
         let local = *books.get(spot)?;
         if !excluded {
-            if let Some(price) = self.paired_price(spot, token, books) {
+            if let Some(price) = self.paired_price(spot, token, |i| books.get(i).copied()) {
                 return Some(price);
             }
         }
         Some(local.fallback_price())
     }
 
-    fn paired_price(&self, spot: usize, token: &u64, books: &[SpotBook]) -> Option<u64> {
+    fn paired_price(
+        &self,
+        spot: usize,
+        token: &u64,
+        mut get: impl FnMut(usize) -> Option<SpotBook>,
+    ) -> Option<u64> {
         let pair = self.pairs.get(self.token_pairs.get(token)?)?;
         let mut levels = [0; 2];
         let mut stored = [0; 2];
@@ -432,7 +437,7 @@ impl SpotReadState<'_> {
             let &[index] = self.token_spots.get(id as usize)?.as_slice() else {
                 return None;
             };
-            let book = books.get(index)?;
+            let book = get(index)?;
             let mut sides = book.first_levels.map(i64::unsigned_abs);
             if index == spot {
                 member = true;
@@ -570,6 +575,59 @@ impl SpotSnapshot<'_> {
         gas_limit: u64,
         books: &[SpotBook],
     ) -> Option<ReadPrecompileOutput> {
+        self.execute_with_price(input, gas_limit, |state, spot| {
+            state.snapshot_price(spot, books, *self)
+        })
+    }
+
+    /// Follow the second argument of 0x38e35f0 in a contiguous image.
+    /// A missing book on a traversed path is an incomplete snapshot, even
+    /// when a local price could otherwise be returned.
+    pub fn execute_context(
+        image: &[u8],
+        base: u64,
+        context: u64,
+        input: &[u8],
+        gas_limit: u64,
+    ) -> Option<ReadPrecompileOutput> {
+        base.checked_add(image.len().checked_sub(1)? as u64)?;
+        let mut snapshot = SpotSnapshot {
+            image,
+            base,
+            state: 0,
+        };
+        snapshot.state = snapshot.word(context, 0x10)?;
+        snapshot.execute_with_price(input, gas_limit, |state, spot| {
+            let books = snapshot.word(context, 0x28)?;
+            if books == 0 {
+                return None;
+            }
+            let (token, excluded) = snapshot.pricing_route(spot)?;
+            let load = |index| SpotBook::from_snapshot(image, base, books, index);
+            if !excluded {
+                let mut missing = false;
+                let paired = state.paired_price(spot, &token, |index| {
+                    let book = load(index);
+                    missing |= book.is_none();
+                    book
+                });
+                if missing {
+                    return None;
+                }
+                if paired.is_some() {
+                    return paired;
+                }
+            }
+            Some(load(spot)?.fallback_price())
+        })
+    }
+
+    fn execute_with_price(
+        &self,
+        input: &[u8],
+        gas_limit: u64,
+        price: impl FnOnce(&SpotReadState<'_>, usize) -> Option<u64>,
+    ) -> Option<ReadPrecompileOutput> {
         let spots = self.word(self.state, 0x18)?;
         let spot_tokens = self
             .records(0x18, 32)?
@@ -618,7 +676,7 @@ impl SpotSnapshot<'_> {
         };
         let mut valid = true;
         let result = execute_spot_read_precompile(input, gas_limit, &state, |spot| {
-            state.snapshot_price(spot, books, *self).unwrap_or_else(|| {
+            price(&state, spot).unwrap_or_else(|| {
                 valid = false;
                 0
             })

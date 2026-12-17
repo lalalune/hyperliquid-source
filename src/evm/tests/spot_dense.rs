@@ -83,3 +83,78 @@ fn dense_entry_and_membership_controls() {
     );
     assert_eq!(run(&image, &books, 0), expected(50));
 }
+
+fn context_image(books: &[SpotBook; 2]) -> Vec<u8> {
+    let mut image = fixture();
+    image.resize(0x2400, 0);
+    put(&mut image, 0xc10, BASE);
+    put(&mut image, 0xc28, BASE + 0xd00);
+    put(&mut image, 0xd08, BASE + 0xe00);
+    put(&mut image, 0xd10, 2);
+    for (i, book) in books.iter().enumerate() {
+        let row = 0xe00 + i * 0x120;
+        put(&mut image, row + 0x108, book.last_price);
+        for (j, &key) in book.first_levels.iter().enumerate() {
+            let side = row + 0xa8 + j * 32;
+            let data = 0x1100 + i * 0x800 + j * 0x200;
+            put(&mut image, side + 8, BASE + data as u64);
+            put(&mut image, side + 24, u64::from(key != 0));
+            if j == 0 {
+                put(&mut image, side, 2);
+                put(&mut image, side + 16, 1);
+                put(&mut image, data + 0x88, key as u64);
+            } else {
+                put(&mut image, side, 1 << 63);
+                put(&mut image, data + 0x588, key as u64);
+                image[data + 0x5e2] = u8::from(key != 0);
+            }
+        }
+    }
+    image
+}
+
+fn native(image: &[u8], id: u32, gas: u64) -> Option<ReadPrecompileOutput> {
+    let mut input = [0; 32];
+    input[28..].copy_from_slice(&id.to_be_bytes());
+    SpotSnapshot::execute_context(image, BASE, BASE + 0xc00, &input, gas)
+}
+
+#[test]
+fn context_routes_only_reachable_books() {
+    let mut image = context_image(&[
+        SpotBook {
+            first_levels: [-10, 90],
+            last_price: 50,
+        },
+        SpotBook {
+            first_levels: [-99_999_970, 99_999_980],
+            last_price: 99_999_975,
+        },
+    ]);
+    let expected = |price| {
+        let mut bytes = vec![0; 32];
+        bytes[31] = price;
+        Some(ReadPrecompileOutput::Ok {
+            gas_used: 3112,
+            bytes,
+        })
+    };
+    assert_eq!(native(&image, 100_000_030, 3112), expected(27));
+    for (field, value) in [
+        (0xc10, 0),
+        (0xc28, 0),
+        (0xd08, u64::MAX),
+        (0xd10, 1),
+        (0xfd0, 0),
+    ] {
+        let mut bad = image.clone();
+        put(&mut bad, field, value);
+        assert_eq!(native(&bad, 0, 3112), None, "{field:x}");
+    }
+    put(&mut image, 0xd10, 1);
+    put(&mut image, 0x210, BASE + 0x2200);
+    put(&mut image, 0x2208, 1);
+    image[0x2262] = 1;
+    assert_eq!(native(&image, 0, 3112), expected(50));
+    assert_eq!(native(&image, 100_000_031, 3112), None);
+}
