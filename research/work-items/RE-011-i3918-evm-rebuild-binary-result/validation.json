@@ -1,0 +1,12 @@
+{
+  "make doctor verify": "exit 0; work/worker34/doctor-verify.log",
+  "make reproduce": "exit 0; work/worker34/binary-reproduce.log",
+  "cargo fmt --manifest-path src/node115-read-precompile-result/Cargo.toml -- --check": "exit 0",
+  "CARGO_BUILD_JOBS=2 cargo test --offline --locked --manifest-path src/node115-read-precompile-result/Cargo.toml --target-dir work/worker34/cargo": "5 passed",
+  "CARGO_BUILD_JOBS=2 cargo test --offline --locked --release --manifest-path src/node115-read-precompile-result/Cargo.toml --target-dir work/worker34/cargo": "5 passed",
+  "python3 -m unittest tests.test_evm_call_outcome_codec_115": "27 passed",
+  "python3 research/work-items/RE-011-i3918-evm-rebuild-result-envelope/replay.py": "2112 matched; all four mutants rejected",
+  "python3 research/work-items/RE-011-i3918-evm-rebuild-bytes-adapter/replay.py": "2280 matched; all four mutants rejected",
+  "python3 research/work-items/RE-011-i3918-evm-rebuild-binary-result/replay.py": "1856 matched; two reproducible rlibs; five Rust mutants and scratch target mutant rejected",
+  "make verify > work/worker34/binary-final-verify.log 2>&1": "exit 0; 9661 packet manifests and 70607 entries verified; 1 pre-existing grandfathered row"
+}
