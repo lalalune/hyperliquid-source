@@ -97,6 +97,22 @@ impl Book for Ledgers<'_> {
         &self.dexes
     }
 
+    fn dex_ledger<'b>(
+        &'b mut self,
+        accounts: &'b mut AccountState,
+        dex: usize,
+    ) -> Option<(&'b mut Context, &'b mut i64)> {
+        if dex == 0 {
+            Some((
+                accounts.weight_ledger.as_mut()?,
+                &mut accounts.vaults.aggregate,
+            ))
+        } else {
+            let other = self.other.get_mut(&dex)?;
+            Some((&mut other.ledger, &mut other.aggregate))
+        }
+    }
+
     fn capacity(&self, accounts: &AccountState, dex: usize) -> Option<(i64, i64)> {
         let cap = *self.caps.get(&dex)?;
         let used = if dex == 0 {

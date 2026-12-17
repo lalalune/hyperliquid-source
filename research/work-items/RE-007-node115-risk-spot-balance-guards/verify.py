@@ -218,9 +218,9 @@ def document(config, records):
             "summary": summary(records), "records": records}
 
 
-def check_committed(config, target):
+def check_committed(config, target, body_path):
     doc = json.loads((PACKET / "records.json").read_text())
-    bodies = (PACKET / "bodies.bin").read_bytes()
+    bodies = body_path.read_bytes()
     if doc["target"]["sha256"] != TARGET_SHA256 or doc["summary"] != summary(doc["records"]):
         raise SystemExit("records.json header or summary is inconsistent")
     if [r["id"] for r in doc["records"]] != [w["id"] for w in config["windows"]]:
@@ -280,14 +280,18 @@ def main() -> int:
     parser.add_argument("--rebuild", action="store_true")
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--report", action="store_true")
+    parser.add_argument("--bodies", type=Path,
+                        help="compare a temporary corruption fixture against the pinned records")
     args = parser.parse_args()
+    if args.bodies is not None and (args.write or args.rebuild):
+        parser.error("--bodies is for offline comparison only")
     config, target = load_config(), Target()
     if args.write or args.rebuild:
         bodies, records = make_records(config, target, functions(build(ROOT / config["crate"])))
         if args.write:
             (PACKET / "bodies.bin").write_bytes(bodies)
             (PACKET / "records.json").write_text(json.dumps(document(config, records), indent=1) + "\n")
-    doc, committed, controls = check_committed(config, target)
+    doc, committed, controls = check_committed(config, target, args.bodies or PACKET / "bodies.bin")
     def plain(rows):
         # Symbol names carry build-path-dependent hashes; they are descriptive only.
         return [{**r, "relocations": r["relocations"] and

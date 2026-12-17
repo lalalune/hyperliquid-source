@@ -1,0 +1,461 @@
+RE-012-node115-aux-output
+Linux x86_64
+043140db1f03cf49f10d462436a5f385ad28abb3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+07d51012425258d04ed5289a69633e07bed0b38cf91518e1585d3fe017e67b9d  src/node-runtime/src/aux.rs
+b858bbe24f1270791b9cfcc1a5d432f2436ed87a1cb7f1c9c726c27696df24c0  src/node-runtime/src/aux/steps.rs
+cd35bc063be8d955937ad7c130c0b07f4f9fe2b0522169a992b4c7149153c60e  src/node-runtime/src/aux/output.rs
+35546693d9748cefb301da80b56ea886d6fb69301b09cda76b904ec05e5dde68  src/node-runtime/src/lib.rs
+6c83db6b580095b5932822561dd52f01ec42348e499296c3a9daef0d0ac359e4  src/node-runtime/src/cli.rs
+fcdabc5e843f431a48e26d0a109fcfcb7b6f8d7b0f4a67dc5ddb8a820fe2cdcc  src/node-runtime/src/artifact.rs
+20c88e8b96c8685f43add41792de9d1e39c3874e06443dd0a1d8f52b5f9fa69d  src/node-runtime/src/artifact/metadata.rs
+2f63bbb4e67628a0688f9fd8242fe635b2511d0969e03dff1e40e35ebc9551f4  src/node-runtime/src/peer_report.rs
+caaac89761ab90f32ac6597717131e72cd1f71adf9fda514c64df0d859f0954f  src/node-runtime/tests/aux_output.rs
+6c1e0696aaee94bf7f4aa1ece86253dd4185136745d5ac7ee76baf793a773eb6  src/node-runtime/tests/step_samplers.rs
+a0895999b73fe310b36808323d0ada080a192b18d65239bfca2bafb87fc18bd5  src/node-runtime/tests/aux_and_samplers.rs
+c1db6a89c881a127733fd8e38b0241fe428263054b510f6029a0566f91080a80  src/node-runtime/tests/child_peers_report.rs
+49a2c8f434e8f35c41d4bfe8d07e57efe4e63feb95ac09578f9b01b64477ca79  src/node-runtime/tests/common_run_settings.rs
+b9edda80dc6f73518fee3fbc231d2de6f38c43770d75b7ec55c857cf24354a15  src/node-runtime/tests/indexed_node_metadata.rs
+c93cf1d34f8ae7e0385d74b5182981a02e4884c00739588125e236dc83b71d3b  src/node-runtime/tests/runtime_integration.rs
+059ea7e984ea60a13fc04a3563c2ac24a3b440bb7691d751a7a6e2408a0f5bd2  src/node-runtime/tests/cli_results.rs
+274b505fab7c459d2916c189b012213e568596a531ce1965f85954f323ea8f13  src/node-runtime/Cargo.lock
+cc0580ede3e650770b737af55309a0ab8b4980ca93835e03273905fb0e3c7473  src/node-runtime/Cargo.toml
+720bef5f094d7dc85128532f3fc3a70847cb1a79c77efe94847a598dea1460f9  src/node115-base/src/daily_liner.rs
+77848eef53707fb0f59106dada407d3a4f1a4a63247c3e680078509ab0476db9  src/node115-base/src/cadence.rs
+b2592b621f19bbbe0d8928088067bf9659ebf2f65e9e490fd90ad62729f9944d  src/node115-base/src/record_writer.rs
+c8c2d3a09d036342d5511f793f73798469f7ef3fe9c61237b97e0f1ab5b6feb6  src/node115-startup-output/src/lib.rs
+6094376a69610f56d902270cdf69bffae74a081fe8f55cea082d4f1d5ec199f5  src/global-constants/src/aws_name.rs
+742520cdd2b4def0371aad6f4bacbaeca34c6662acec14e79eecb84fc3caeab9  src/node115-chain-name-codec/src/lib.rs
+e4778a3b14ce9911fdc37dbefcf3aba3a85982b1e6c9636deead63c6b6c2676c  src/hl-node/Cargo.lock
+ca1b8ff876afd45ac4fc60141fe67946bc76e89b1155476c8a102f9a8f3dc378  src/hl-node/src/cli.rs
+322036a5a4451448243c7cca455a78b0999f9b6646842d8dda2ac07839b4feb3  src/hl-node/src/main.rs
+42da45e2292bd2088ab166eda2d9b1a6eb331a881cfea42f214f20a392a5515d  src/hl-node/src/http_server.rs
+ffaba57b711b6be172dbe708cd4508f1efa4e76781aec6a1e52c4f1f60738411  src/hl-node/tests/e2e_node_runtime.rs
+cfb139ca8e103aee0bff84dce27e6c439f0404a7757dd8dc927f2e5f6e0d6c23  src/hl-node/tests/cli_and_workspace.rs
+130b839d85f891279522ba16454b6d5bbeb5fa86ad137d7949fc445c68685001  src/hl-node/tests/command_help.rs
+ec7a4c51896d878588564bb58086c1fbaeac0745fe4f196df2f4a582e7374c70  src/hl-node/tests/pending_run_values.rs
+88b3614bd3e1c6c785f7228109f48f59f0c13b1677115543936783ded54c9a29  src/hl-node/tests/writer_switch_suffix.rs
+2f3fc6f68edb4db61f629c87647266dfb5f1fbf046ca73e86f1a446dca15251d  src/hl-node/tests/root_chain_scope.rs
+b00d22522be6f9cfdaa4fd5c5e23b8cc7fbcb6f6ddb699a2459488100ff2b737  src/hl-node/tests/command_version.rs
+1e7e6cbec8007bcaee035102ceaed8236020479c63b88d8bf83f2dcf89bf484e  src/info-api/src/response/spot_meta.rs
+ff2acb9b45c5ed63c4cc3ec7f1a3fa933bd5924825ed1637923325a8309cb6e9  research/work-items/RE-012-node115-step-samplers/../RE-012-node115-abci-latency-observers/construct.py
+919e8ee9c2919cab03f2918496254e33a6570ed49c35d05d16fa86199d708bff  research/work-items/RE-012-node115-step-samplers/../RE-012-node115-abci-latency-windows/cases.py
+b2c15c7fe6583aa9d75818f8a1d8b5014f2b144f2b2c792538300a28efa0114f  research/work-items/RE-012-node115-step-samplers/../RE-012-node115-abci-latency-windows/replay.py
+cea2c76853314da3e81653c2b3a17b3760c7bfd9a1886578d3dafb9fb0db2ac4  tools/byte_progress.py
+da5f6a98dc97f57b6d8c89e8acdb23abb1138005f1cbcc46c06e1da3f0c51e36  tools/bole_rate115.py
+3d780f5cc46ff30bd643ca117c6185855b3367f718b4329a8e30adf8d13fea03  tools/elf_index.py
+d0e245719151e784a0eba1c7dfe3e424362610797ce3b3c71516fc517da47bb2  tools/fde_extents.py
+Checked prior MIT revision 72b8ebb0231c334216a66c3978d81b0af03d2643
+src/node-runtime/src/artifact/metadata.rs verified
+src/node-runtime/src/peer_report.rs verified
+src/node-runtime/tests/child_peers_report.rs verified
+src/node-runtime/tests/common_run_settings.rs verified
+src/node-runtime/tests/indexed_node_metadata.rs verified
+src/node-runtime/tests/runtime_integration.rs verified
+Capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU nm (GNU Binutils) 2.47
+Python 3.14.10
+make doctor
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+  "captured_binaries_executed": false
+make verify before implementation
+python3 tools/verify_imports.py
+Verified 32 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: ../../../src/node115-consensus/src/certificate_decode.rs
+make: *** [Makefile:14: verify] Error 1
+CARGO_PROFILE_RELEASE_PANIC=unwind CARGO_PROFILE_RELEASE_LTO=thin cargo +1.95.0 build --offline --locked --manifest-path src/node-runtime/Cargo.toml --lib --release (build110,build111)
+   Compiling node115-startup-output v0.1.0 (<repo>/src/node115-startup-output)
+   Compiling node115-restart-delay v0.1.0 (<repo>/src/node115-restart-delay)
+   Compiling node-runtime v0.1.0 (<repo>/src/node-runtime)
+    Finished `release` profile [optimized] target(s) in 58.08s
+9dd398a1c82dc2799a79b87cbc26ac79d300e92e44d653b2b98ba40d2421ced1  work/runtime-gossip-115/build110/release/libnode_runtime.rlib
+04a510ec945c2a62ccf805ce13f13d72b725cd333ac71d5bf8deca923c983102  node_runtime-faf7b338a90479df.node_runtime.f62e2d9eef34c257-cgu.0.rcgu.o
+   Compiling node115-rpc-store-fifo v0.1.0 (<repo>/src/node115-rpc-store-fifo)
+   Compiling node115-bootstrap-range v0.1.0 (<repo>/src/node-runtime/wire/bootstrap)
+   Compiling node-runtime v0.1.0 (<repo>/src/node-runtime)
+    Finished `release` profile [optimized] target(s) in 1m 06s
+30c019a134d8f2f7e57ccf7b768726893f3838486e06d44d6f3d1b19861d6e1c  work/runtime-gossip-115/build111/release/libnode_runtime.rlib
+04a510ec945c2a62ccf805ce13f13d72b725cd333ac71d5bf8deca923c983102  node_runtime-faf7b338a90479df.node_runtime.f62e2d9eef34c257-cgu.0.rcgu.o
+python3 -B research/work-items/RE-012-node115-aux-output/verify.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'accepted': 6144, 'conflict': 2048, 'rpc': 3072, 'clearing': 4608, 'samplers': 3072, 'bucket': 3072}
+{'None': [], '[]': [], '[0]': [], '[2]': [5], '[3]': [18], '[2, 3]': [5, 18], '[1, 2, 3, 4]': [5, 18]}
+controls 22 steps 3314355 visited 1065
+First cargo test --test common_run_settings
+error[E0599]: no variant named `RunValidator` found for enum `node_runtime::Command`
+  --> tests/common_run_settings.rs:19:44
+   |
+19 |                 ("run-validator", Command::RunValidator { output })
+Earlier CLI inventory attempts (includes ignored pycache, then scratch copy with symlinks)
+common-settings packet: closed packet inventory
+common-settings packet: manifest containment/no symlink
+Replayed original SHA manifest files only in a scratch directory with the pinned target
+{"verifiedFiles": 13, "functions": 3, "bytes": 11696, "exactInstructionRows": 1575, "freshNativeReplay": false, "masks": [], "capturedExecution": false, "componentGate": false}
+Verified closed inventory, re-derived records, 15 full native ranges; no target execution
+python3 -B research/work-items/RE-012-runtime-state-export-inputs-115/verify.py
+node #115 state export: 2 command tags, 4 required path reads, 2 presence flags
+python3 -B research/work-items/RE-001-child-peers-status-line-115/verify.py
+wire key b'Ip' at 0x93a200; dotted-address call and 7 frame stores matched
+python3 -B research/work-items/RE-009-node115-node-metadata-visitor/verify.py
+Linux x86-64 node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x57c3e52: e869dc58ff -> 0x4d51ac0
+0x4d51b31: e87a7b0d00 -> 0x4e296b0
+0x4d51b3f: e88c3d0d00 -> 0x4e258d0
+0x4e25996: e845bef2ff -> 0x4d517e0
+0x4e25a58: e8c3bcf2ff -> 0x4d51720
+0x4e297db: e80080f2ff -> 0x4d517e0
+0x4e29938: e8e37df2ff -> 0x4d51720
+0x4e2986b: 66813f6876
+0x4e29876: 66813f6268
+0x4e25a3c: 48c784249800000020000000
+0x4e25aac: 4c897b28
+0x4e25ab0: 48c703000000004983fe02
+0x4d51729: 48b80300000000000080
+0x4d517e7: 48b80200000000000080
+Negative control: a changed target is rejected before interpretation
+python3 -B research/work-items/RE-009-indexed-node-metadata-reader-115/verify.py
+index=115 hv=109 bh=81ce5bc57375a1d5f91d0fa7809023626ab04b5fe38f489102054d4b280c5d6b; numeric, string and width sites match
+Initial hl-node --test command_help
+test missing_subcommand_reports_root_help_as_a_failure ... FAILED
+python3 -B research/work-items/RE-012-node115-cli-empty-help/verify.py
+node #115 omitted subcommand: root setting, renderer edge, failure kind, 2 corruption controls
+Next hl-node --test e2e_node_runtime
+info spotMeta missing "type":"spotMeta": {"universe":[],"tokens":[]}
+python3 -B research/work-items/RE-015-node115-spot-meta-response/verify.py
+Verified 128 selected instructions in 26 indexed ranges; 26 mutation controls passed
+bash research/work-items/RE-012-node115-aux-output/link.sh work/runtime-gossip-115
+
+running 3 tests
+test aux_stream_config_enforces_node115_names_and_mutual_exclusion ... ok
+test group_sampler_preserves_split_duration_rounding_in_reported_stats ... ok
+test priority_channel_group_sampler_and_block_on_guard ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test day_and_count_pairs_match_leaf_and_wrapped_storage ... ok
+test disabled_skips_both_clocks_and_leaves_checkpoint_alone ... ok
+test fresh_and_existing_keys_match_both_sampler_hosts ... ok
+test independent_strict_gates_and_daily_reset ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test conflict_sets_flush_before_rejection_and_hourly_files_obey_per_writer_flags ... ok
+test every_writer_mask_and_mode_matches_constructor_order ... ok
+test rpc_alias_is_scoped_to_a_run_command ... ok
+test rpc_columns_precede_evm_file_and_bucket_follows_last_clock ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test an_unrelated_flag_does_not_enable_rpc ... ok
+test both_run_commands_read_the_same_writer_and_rpc_options ... ok
+test rpc_switches_reject_explicit_values_in_both_run_modes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+test accepts_exactly_the_limit_and_rejects_a_byte_beyond_even_after_complete_json ... ok
+test map_order_and_positional_fields_produce_the_same_result ... ok
+test reads_the_checked_in_node_115_envelope ... ok
+test rejects_missing_fields_bad_width_and_the_wrong_variant ... ok
+test stops_reading_an_overlong_hash_at_the_envelope_limit ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test duplicate_addresses_do_not_form_a_record ... ok
+test emits_an_empty_snapshot_and_one_lf ... ok
+test emits_ordered_pairs_with_case_sensitive_key_flag_bit_and_unsigned_count ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test action_borrows_from_the_command_and_rejects_invalid_and_trailing_input ... ok
+test action_tail_matches_the_four_whitespace_bytes_at_1d77f7c ... ok
+test opaque_wallet_result_moves_success_and_drops_the_error_once ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test aux_stream_config_enforces_node115_names_and_mutual_exclusion ... ok
+test group_sampler_preserves_split_duration_rounding_in_reported_stats ... ok
+test priority_channel_group_sampler_and_block_on_guard ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test day_and_count_pairs_match_leaf_and_wrapped_storage ... ok
+test disabled_skips_both_clocks_and_leaves_checkpoint_alone ... ok
+test fresh_and_existing_keys_match_both_sampler_hosts ... ok
+test independent_strict_gates_and_daily_reset ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test conflict_sets_flush_before_rejection_and_hourly_files_obey_per_writer_flags ... ok
+test every_writer_mask_and_mode_matches_constructor_order ... ok
+test rpc_alias_is_scoped_to_a_run_command ... ok
+test rpc_columns_precede_evm_file_and_bucket_follows_last_clock ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test an_unrelated_flag_does_not_enable_rpc ... ok
+test both_run_commands_read_the_same_writer_and_rpc_options ... ok
+test rpc_switches_reject_explicit_values_in_both_run_modes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+test accepts_exactly_the_limit_and_rejects_a_byte_beyond_even_after_complete_json ... ok
+test map_order_and_positional_fields_produce_the_same_result ... ok
+test reads_the_checked_in_node_115_envelope ... ok
+test rejects_missing_fields_bad_width_and_the_wrong_variant ... ok
+test stops_reading_an_overlong_hash_at_the_envelope_limit ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test duplicate_addresses_do_not_form_a_record ... ok
+test emits_an_empty_snapshot_and_one_lf ... ok
+test emits_ordered_pairs_with_case_sensitive_key_flag_bit_and_unsigned_count ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test action_borrows_from_the_command_and_rejects_invalid_and_trailing_input ... ok
+test action_tail_matches_the_four_whitespace_bytes_at_1d77f7c ... ok
+test opaque_wallet_result_moves_success_and_drops_the_error_once ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+783a54af476a393324492cc08997d23102b6cf6b1d6e92fa2851017e4f8106cd  work/runtime-gossip-115/aux_and_samplers110
+783a54af476a393324492cc08997d23102b6cf6b1d6e92fa2851017e4f8106cd  work/runtime-gossip-115/aux_and_samplers111
+d3990de475c3e20c04c08beb222efc53a8aad46bf3cab011e77e3e0f76e498e9  work/runtime-gossip-115/step_samplers110
+d3990de475c3e20c04c08beb222efc53a8aad46bf3cab011e77e3e0f76e498e9  work/runtime-gossip-115/step_samplers111
+20760580c85ae65a647f4bbf4ce75c80b94aa33eb06ebde2d061c80b2a1761ca  work/runtime-gossip-115/aux_output110
+20760580c85ae65a647f4bbf4ce75c80b94aa33eb06ebde2d061c80b2a1761ca  work/runtime-gossip-115/aux_output111
+9be3a7b685caa7d202c6d555f5be777b1b48057bd2a39a8e099086e1952b3cce  work/runtime-gossip-115/common_run_settings110
+9be3a7b685caa7d202c6d555f5be777b1b48057bd2a39a8e099086e1952b3cce  work/runtime-gossip-115/common_run_settings111
+697a7176f22fef360eb30c5f447e83ffef32883c9fc98d9f5d6f63e18ef77e55  work/runtime-gossip-115/indexed_node_metadata110
+697a7176f22fef360eb30c5f447e83ffef32883c9fc98d9f5d6f63e18ef77e55  work/runtime-gossip-115/indexed_node_metadata111
+7a421140fefab355facf69b59ac57d60d4a6fe79e0d8f9f7ec14156e81793008  work/runtime-gossip-115/child_peers_report110
+7a421140fefab355facf69b59ac57d60d4a6fe79e0d8f9f7ec14156e81793008  work/runtime-gossip-115/child_peers_report111
+a23a2f862d0c985eee34fc5d1382b8e3cee46cc9d642dc81aa5fb6cd640dc71b  work/runtime-gossip-115/cli_results110
+a23a2f862d0c985eee34fc5d1382b8e3cee46cc9d642dc81aa5fb6cd640dc71b  work/runtime-gossip-115/cli_results111
+RUSTDOC=$(rustup which --toolchain 1.95.0 rustdoc) cargo +1.95.0 test --locked --offline --manifest-path src/node-runtime/Cargo.toml
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.25s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.66s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.86s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.66s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.05s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.33s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.66s
+cargo +1.95.0 test --no-fail-fast --locked --offline --manifest-path src/hl-node/Cargo.toml --lib --test cli_and_workspace --test gossip_override --test e2e_node_runtime --test gossip_checkpoint --test gossip_batch --test pending_run_values --test writer_switch_suffix --test root_chain_scope --test command_help --test command_version
+Final locked hl-node run
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.68s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+make -k verify test catalogue-check (full run across concurrent changes, started before this change)
+Isolated unittest discovery: 1793 files attempted; 55 failed.
+make: *** [Makefile:16: test] Error 1
+python3 tools/catalogue.py --check
+Stale catalogue: research/catalogue/byte-coverage.json; run make catalogue
+make: *** [Makefile:32: catalogue-check] Error 1
+test_first_party_byte_census_115.py
+test_node115_consensus_crate_map.py
+test_node115_lockwait_caller_1site_bitloop.py
+test_node115_lockwait_caller_1site_bitmapdrain.py
+test_node115_lockwait_caller_1site_duffs.py
+test_node115_lockwait_caller_1site_indirect.py
+test_node115_lockwait_caller_1site_indirectexp.py
+test_node115_lockwait_caller_1site_lookup.py
+test_node115_lockwait_caller_1site_resolver.py
+test_node115_lockwait_caller_1site_resolver_fixed.py
+test_node115_lockwait_caller_1site_resolver_fixed_100.py
+test_node115_lockwait_caller_1site_resolver_fixed_138.py
+test_node115_lockwait_caller_1site_resolver_fixed_140.py
+test_node115_lockwait_caller_1site_resolver_fixed_178.py
+test_node115_lockwait_caller_1site_resolver_fixed_180.py
+test_node115_lockwait_caller_1site_resolver_fixed_1b8.py
+test_node115_lockwait_caller_1site_resolver_fixed_1c0.py
+test_node115_lockwait_caller_1site_resolver_fixed_1f8.py
+test_node115_lockwait_caller_1site_resolver_fixed_200.py
+test_node115_lockwait_caller_1site_resolver_fixed_238.py
+test_node115_lockwait_caller_1site_resolver_fixed_240.py
+test_node115_lockwait_caller_1site_resolver_fixed_278.py
+test_node115_lockwait_caller_1site_resolver_fixed_280.py
+test_node115_lockwait_caller_1site_resolver_fixed_2b8.py
+test_node115_lockwait_caller_1site_resolver_fixed_2c0.py
+test_node115_lockwait_caller_1site_resolver_fixed_c0.py
+test_node115_lockwait_caller_1site_resolver_fixed_f8.py
+test_node115_lockwait_caller_1site_resolver_twin.py
+test_node115_lockwait_caller_1site_strcmp.py
+test_node115_lockwait_caller_1site_tablecopy.py
+test_node115_lockwait_caller_1site_thunk.py
+test_node115_lu_bintableinit_caller_4walk_resolveall_plainrsp_1site.py
+test_node115_lu_bintableinit_caller_lookup_10rsp_2sites.py
+test_node115_lu_bintableinit_caller_scan_bsr_1site.py
+test_node115_lu_bintableinit_caller_walk_bsr_2sites.py
+test_node115_lu_bintableinit_caller_walk_tailjump_1site.py
+test_node115_lu_coop_context.py
+test_node115_lu_entry_word.py
+test_node115_lu_miss_caller_10site_threewalk.py
+test_node115_lu_miss_caller_1site.py
+test_node115_lu_miss_caller_1site_arraywalk.py
+test_node115_lu_miss_caller_1site_dispatch2.py
+test_node115_lu_wait_callers.py
+test_node115_lu_wait_helper.py
+test_node115_lu_wait_provenance.py
+test_revm_alloy_wave18_census_115.py
+test_rust_tls_runtime_census_115.py
+test_rust_vendor_wave5_census_115.py
+test_rust_vendor_wave6_census_115.py
+test_stream_e1_orderbook_assets_logic_byte_matches_115.py
+test_verify_packets.py
+test_wave20_consolidation_115.py
+test_wave20_serde_json_b_115.py
+test_wave20_unattributed_a_115.py
+test_zforks_wave3_byte_matches_115.py
+make reproduce
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+make -k verify catalogue-check after change
+verify_packets: Packet file digest mismatch: tests/test_ttl_option_maps_115.py
+ValueError: Byte evidence digest changed: research/work-items/RE-010-node115-action-public-recovery/records.json
+python3 -B -m unittest discover -s tests -p test_output_flags_115.py -v
+Ran 11 tests in 2.111s
+OK
+python3 -B -m unittest discover -s tests -p test_output_flags_origin_115.py -v
+Ran 11 tests in 2.878s
+OK
+python3 -B -m unittest discover -s tests -p test_output_flags_path_115.py -v
+Ran 11 tests in 2.319s
+OK
+python3 -B -m unittest discover -s tests -p test_output_setter_consumers_115.py -v
+Ran 11 tests in 2.608s
+OK
+python3 -B -m unittest discover -s tests -p test_output_setter_state_115.py -v
+Ran 11 tests in 0.956s
+OK
+python3 -B -m unittest discover -s tests -p test_re015_config_gate115.py -v
+Ran 32 tests in 9.459s
+OK
+python3 -B -m unittest discover -s tests -p test_re015_db_root_open_115.py -v
+Ran 34 tests in 1.320s
+OK
+python3 -B -m unittest discover -s tests -p test_hourly_line_framing_115.py -v
+Ran 10 tests in 10.386s
+OK
+python3 -B -m unittest discover -s tests -p test_line_writer_owners_115.py -v
+Ran 11 tests in 1.880s
+OK
+python3 -B -m unittest discover -s tests -p test_line_writer_consumer_115.py -v
+Ran 11 tests in 7.740s
+OK
+python3 -B -m unittest discover -s tests -p test_node115_cli_common_settings.py -v
+Ran 13 tests in 4.832s
+OK
+python3 -B -m unittest discover -s tests -p test_node115_cli_output_config.py -v
+Ran 10 tests in 23.548s
+OK
+python3 -B -m unittest discover -s tests -p test_block_step_sampler_state_115.py -v
+Ran 10 tests in 9.759s
+OK
+python3 -B -m unittest discover -s tests -p test_node_runtime_115.py -v
+Ran 5 tests in 0.077s
+OK
+python3 -B -m unittest discover -s tests -p test_node_runtime_closure_115.py -v
+Ran 2 tests in 2.415s
+OK
+python3 -B -m unittest discover -s tests -p test_first_party_byte_census_115.py -v
+ValueError: Byte evidence digest changed: research/work-items/RE-010-node115-action-public-recovery/records.json
+Ran 5 tests in 4.883s
+FAILED (errors=1)
+python3 -B -m unittest discover -s tests -p test_node115_catalogue.py -v
+ValueError: Byte evidence digest changed: research/work-items/RE-010-node115-action-public-recovery/records.json
+AssertionError: "Relocation record belongs to another window" does not match "Byte evidence digest changed: research/work-items/RE-010-node115-action-public-recovery/records.json"
+Ran 14 tests in 396.681s
+FAILED (failures=1)
+python3 -B -m unittest discover -s tests -p test_verify_packets.py -v
+ValueError: Packet file digest mismatch: tests/test_ttl_option_maps_115.py
+Ran 14 tests in 29.810s
+FAILED (errors=1)
+make -k verify catalogue-check before refreshing this log
+verify_packets: Packet file digest mismatch: Cargo.lock
+Catalogue and progress tables match pinned inputs.

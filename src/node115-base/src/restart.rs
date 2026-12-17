@@ -29,14 +29,10 @@ pub fn restart_threshold<'a>(cham_dir: &String, home: impl FnOnce() -> &'a Strin
 #[track_caller]
 fn load_count<'a>(path: &str, home: impl FnOnce() -> &'a String) -> u64 {
     let expanded = expand_home(path, home);
-    // 0x1501bb0 shares the existence probe and second metadata lookup.
-    if !crate::daily_liner::is_file(&expanded) {
-        return 0;
+    match crate::file_read::read_document(expanded) {
+        Ok(crate::file_read::Document::Text(text)) => json_count(&text).unwrap_or(0),
+        _ => 0,
     }
-    std::fs::read_to_string(&expanded)
-        .ok()
-        .and_then(|text| json_count(&text))
-        .unwrap_or(0)
 }
 
 // The number visitor at 0x1574a60 requires an unsigned integer and a

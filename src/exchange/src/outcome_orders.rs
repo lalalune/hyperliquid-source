@@ -23,7 +23,7 @@ pub struct SpotPrices {
     pub ask: u64,
 }
 
-fn single_pair(state: &State, token: usize) -> Option<SpotAsset> {
+pub(crate) fn single_pair(state: &State, token: usize) -> Option<SpotAsset> {
     let [index] = state.token_spot_pairs.get(&token)?.as_slice() else {
         return None;
     };

@@ -1,0 +1,26 @@
+[package]
+name = "publish-checkpoint"
+version = "0.1.0"
+license = "MIT"
+edition = "2024"
+publish = false
+
+
+[[bin]]
+name = "publish-checkpoint"
+path = "main.rs"
+
+[dependencies]
+shlex = "=1.3.0"
+anyhow = "=1.0.86"
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+
+[workspace]
+
+[lib]
+path = "files.rs"
+

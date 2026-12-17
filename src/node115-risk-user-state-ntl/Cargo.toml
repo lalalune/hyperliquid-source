@@ -1,0 +1,19 @@
+[package]
+name = "node115-risk-user-state-ntl"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "recon"
+path = "main.rs"
+
+[dependencies]
+opaque = { path = "opaque" }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[profile.release]
+overflow-checks = true
+codegen-units = 1
