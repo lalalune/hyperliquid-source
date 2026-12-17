@@ -101,41 +101,101 @@ class TestConcreteCratesWave17Census115(unittest.TestCase):
                 with self.subTest(change=change):
                     self.assertTrue(occupied(**change))
 
-    def test_serializer_repeats_require_the_same_pinned_source(self):
+    def test_peer_record_is_skipped_only_when_the_registry_names_it(self):
         import tempfile
         from unittest.mock import patch
         with tempfile.TemporaryDirectory() as tmp, patch.object(self.mod, 'ROOT', Path(tmp)):
             root = Path(tmp)
-            path = root / 'research/work-items/RE-010-alt-action-serializers/comparison.json'
+            rel = 'research/work-items/RE-010-alt-action-serializers/comparison.json'
+            path = root / rel
             path.parent.mkdir(parents=True)
             bodies = path.with_name('bodies.bin')
-            bodies.write_bytes(b'xyz')
             sha = self.mod.sha(b'yz')
-            owner = dict(id=self.mod.WINDOW_PREFIX+'1000', start=4096, end=4098,
-                         target='node115', target_body_sha256='a'*64, source={'body_sha256': sha})
+            wid = self.mod.WINDOW_PREFIX + '1000'
+            census = 'research/work-items/' + self.mod.HERE.name + '/census.json'
+            (root / census).parent.mkdir(parents=True)
+            (root / census).write_text('{}')
 
-            def overlaps(bad_pin=None, target=self.mod.TARGET_SHA256, **changes):
+            def overlaps(bad_pin=None, target=self.mod.TARGET_SHA256, archived=b'xyz', named=True,
+                         nested=False, prior_change=None, exempted=None, **changes):
+                bodies.write_bytes(archived)
                 row = dict(start=4096, end=4098, source_offset=1, source_body_sha256=sha)
                 row.update(changes)
                 path.write_text(json.dumps(dict(target_sha256=target, records=[row])))
                 pins = {str(p.relative_to(root)): self.mod.sha(p.read_bytes()) if p != bad_pin else '0'*64
                         for p in (path, bodies)}
+                prior = dict(id='node115-alt-action-serialize-1000', start=4096, end=4098, target_body_sha256='a'*64,
+                             source=dict(path=str(bodies.relative_to(root)), encoding='binary', offset=1,
+                                         body_sha256=sha), evidence=rel)
+                prior.update(prior_change or {})
+                owner = dict(id=wid, start=4096, end=4098, target='node115', target_body_sha256='a'*64,
+                             source={'body_sha256': 'c'*64}, evidence=census)
+                if named and nested:
+                    owner['prior_candidate'] = dict(owner, source={'body_sha256': sha}, prior_candidate=prior)
+                elif named:
+                    owner['prior_candidate'] = prior
                 registry = dict(schema_version=1, windows=[owner], evidence_sha256=pins)
                 (root / 'research/byte-windows.json').write_text(json.dumps(registry))
-                return self.mod.load_occupied_intervals()
+                return self.mod.load_occupied_intervals(exempted=exempted)
 
-            self.assertFalse(overlaps())
-            for change in [dict(bad_pin=path), dict(bad_pin=bodies), dict(target='0'*64),
+            exempted = set()
+            self.assertFalse(overlaps(exempted=exempted))
+            self.assertEqual(exempted, {(4096, 4098)})
+            self.assertFalse(overlaps(nested=True))
+            # Equal bodies do not settle ownership: the registry has to name the record.
+            for change in [dict(named=False), dict(named=False, nested=True),
+                           dict(bad_pin=path), dict(bad_pin=bodies), dict(target='0'*64),
                            dict(start=4095), dict(source_offset=0), dict(source_offset=-1),
-                           dict(source_offset=2), dict(source_body_sha256='0'*64), dict(id='other')]:
+                           dict(source_offset=2), dict(source_body_sha256='0'*64), dict(id='other'), dict(id=wid),
+                           dict(archived=b'xyy'), dict(prior_change=dict(evidence=census)),
+                           dict(prior_change=dict(evidence='research/work-items/other/comparison.json')),
+                           dict(prior_change=dict(start=4095)), dict(prior_change=dict(end=4099)),
+                           dict(prior_change=dict(target_body_sha256='b'*64)),
+                           dict(prior_change=dict(source=dict(path=str(bodies.relative_to(root)), encoding='hex',
+                                                              offset=1, body_sha256=sha)))]:
                 with self.subTest(change=change):
-                    self.assertTrue(overlaps(**change))
+                    exempted = set()
+                    self.assertTrue(overlaps(exempted=exempted, **change))
+                    self.assertEqual(exempted, set())
 
-    def test_sibling_rebuild_of_own_body_is_not_a_claim(self):
+    def test_named_peer_records_are_impl_serde_fixed_hash_bodies(self):
+        from unittest.mock import patch
+
+        # The nine FDEs RE-010-alt-action-serializers lists as its own hex.rs stand-ins.
+        rows = {w['start']: w for w in self.doc['windows']}
+        exempted = {(s, rows[s]['end']) for s in self.mod.FIXED_HASH_SERIALIZERS}
+
+        def identity(exempted=exempted, loc_by_va=self.loc_by_va, rows=rows):
+            return self.mod.verify_fixed_hash_identity(self.target, self.text, loc_by_va, self.fde_by_start,
+                                                       rows, exempted)
+
+        self.assertEqual(identity(), 9)
+        self.assertEqual(sorted(self.mod.FIXED_HASH_SERIALIZERS.values()), [20] * 6 + [32] * 3)
+        first = min(exempted)
+        line62 = self.mod.IMPL_SERDE_SOURCE + ':62'
+        self.assertIn(line62, self.loc_by_va.values())
+        poisoned = {va: '/home/ubuntu/hl/code_Mainnet/l1/src/exchange.rs:62' if loc == line62 else loc
+                    for va, loc in self.loc_by_va.items()}
+        located = {**rows, first[0]: dict(rows[first[0]], locations=[line62])}
+        for name, call in [('missing FDE', lambda: identity(exempted - {first})),
+                           ('extra FDE', lambda: identity(exempted | {(0x1468ef0, 0x14691ad)})),
+                           ('first-party to_hex_raw Location', lambda: identity(loc_by_va=poisoned)),
+                           ('Location in a named FDE', lambda: identity(rows=located))]:
+            with self.subTest(name=name), self.assertRaises(SystemExit):
+                call()
+        for name, attr, value in [('H160 as 32 bytes', 'FIXED_HASH_SERIALIZERS',
+                                   {**self.mod.FIXED_HASH_SERIALIZERS, first[0]: 32}),
+                                  ('other GOT callee', 'IMPL_SERDE_TO_HEX_RAW', self.mod.IMPL_SERDE_TO_HEX_RAW + 16),
+                                  ('other Location lines', 'IMPL_SERDE_TO_HEX_RAW_LINES', [41, 47, 52, 56, 57, 63])]:
+            with self.subTest(name=name), patch.object(self.mod, attr, value), self.assertRaises(SystemExit):
+                identity()
+
+    def test_equal_body_without_registry_entry_is_a_claim(self):
         from tempfile import TemporaryDirectory
         from unittest.mock import patch
 
-        # Other sibling packets can list a linked or unlinked body for the same FDE.
+        # A sibling packet listing a linked or unlinked body for a Wave 17 FDE
+        # still claims it unless the registry names that record.
         with TemporaryDirectory() as tmp, patch.object(self.mod, 'ROOT', Path(tmp)):
             root = Path(tmp)
             path = 'research/work-items/sibling/comparison.json'
@@ -155,10 +215,10 @@ class TestConcreteCratesWave17Census115(unittest.TestCase):
                 peer.write_text(json.dumps(dict(target_sha256=target, records=[record])))
                 return self.mod.load_occupied_intervals()
 
-            self.assertFalse(occupied())
-            self.assertFalse(occupied(source_body_sha256=linked))
-            self.assertFalse(occupied(id=wid))
-            for change in [dict(target='0' * 64), dict(source_body_sha256='0' * 64),
+            # The unlinked body, the linked body and the window's own id were
+            # exempt by body equality before; none is named by the registry.
+            for change in [dict(), dict(source_body_sha256=linked), dict(id=wid),
+                           dict(target='0' * 64), dict(source_body_sha256='0' * 64),
                            dict(source_body_sha256=None), dict(id='other'),
                            dict(start=start - 1), dict(end=end + 1)]:
                 with self.subTest(change=change):
