@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**365 active Rust implementation areas · 365 top-level Cargo manifests · 8920 #115 research work items.**
+**365 active Rust implementation areas · 365 top-level Cargo manifests · 8921 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -49,15 +49,15 @@ These inventory counts describe available work, not completed components.
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
 | Target .text bytes compared | 55,264,450/83,719,936 | 66.01110% |
-| Target .text bytes raw-equal | 53,234,113/83,719,936 | 63.58595% |
+| Target .text bytes raw-equal | 53,234,097/83,719,936 | 63.58593% |
 | Target .text bytes relocation-qualified | 55,056,006/83,719,936 | 65.76212% |
 | Whole-ELF bytes compared | 55,264,450/105,896,032 | 52.18746% |
-| Whole-ELF bytes raw-equal | 53,234,113/105,896,032 | 50.27017% |
+| Whole-ELF bytes raw-equal | 53,234,097/105,896,032 | 50.27015% |
 | First-party .text bytes compared | 13,029,781/83,719,936 | 15.56353% |
 | Indexed unwind starts with a comparison window at the same address | 111,932/135,313 | 82.72080% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 365/365 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 8,805/8,920 | 98.71% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 8,806/8,921 | 98.71% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -109,7 +109,7 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 55,264,450/83,719,936 bytes (66.01110%). Raw-equal positions: 53,234,113/83,719,936 (63.58595%). Whole ELF reproduced: no.
+Compared .text: 55,264,450/83,719,936 bytes (66.01110%). Raw-equal positions: 53,234,097/83,719,936 (63.58593%). Whole ELF reproduced: no.
 
 Of 135,313 node #115 unwind-index entries, 111,932 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
@@ -97907,8 +97907,8 @@ Of 135,313 node #115 unwind-index entries, 111,932 start at the address of a com
 | [l1/dex_registry Hip3Star (8-variant) JSON visit_str (0x2ba4030)](../research/work-items/RE-001-i3920-dex-registry-relocations/comparison.json) | `0x2ba4030..0x2ba41b5` | first-party clean-room rebuild | 389/389 (100.00%) |
 | [l1/dex_registry Hip3Star (8-variant) JSON visit_str (0x444dce0)](../research/work-items/RE-001-i3920-dex-registry-relocations/comparison.json) | `0x444dce0..0x444de65` | first-party clean-room rebuild | 389/389 (100.00%) |
 | [l1/dex_registry Main/Hip3 RMP visit_str (0x2b94d80)](../research/work-items/RE-001-i3920-dex-registry-relocations/comparison.json) | `0x2b94d80..0x2b94dc3` | first-party clean-room rebuild | 67/67 (100.00%) |
-| [l1/dex_registry Main/Hip3 RMP visit_str (0x4440220)](../research/work-items/RE-001-i3920-dex-registry-relocations/comparison.json) | `0x4440220..0x4440263` | first-party clean-room rebuild | 67/67 (100.00%) |
-| [l1/dex_registry Main/Hip3 RMP visit_str (0x5469f10)](../research/work-items/RE-001-i3920-dex-registry-relocations/comparison.json) | `0x5469f10..0x5469f53` | first-party clean-room rebuild | 67/67 (100.00%) |
+| [l1/dex_registry Main/Hip3 RMP visit_str (0x4440220)](../research/work-items/RE-007-i3920-dex-registry-kind-visitors/records.json) | `0x4440220..0x4440263` | first-party clean-room rebuild | 59/67 (88.06%) |
+| [l1/dex_registry Main/Hip3 RMP visit_str (0x5469f10)](../research/work-items/RE-007-i3920-dex-registry-kind-visitors/records.json) | `0x5469f10..0x5469f53` | first-party clean-room rebuild | 59/67 (88.06%) |
 | [l1/dex_registry PerpDeployActionV2 (18-variant) RMP visit_str (0x287b080)](../research/work-items/RE-001-i3920-dex-registry-relocations/comparison.json) | `0x287b080..0x287b3ea` | first-party clean-room rebuild | 874/874 (100.00%) |
 | [l1/dex_registry PerpDeployActionV2 (18-variant) RMP visit_str (0x3666e10)](../research/work-items/RE-001-i3920-dex-registry-relocations/comparison.json) | `0x3666e10..0x366717a` | first-party clean-room rebuild | 874/874 (100.00%) |
 | [l1/dex_registry PerpDeployActionV2 (18-variant) RMP visit_str (0x5174d70)](../research/work-items/RE-001-i3920-dex-registry-relocations/comparison.json) | `0x5174d70..0x51750da` | first-party clean-room rebuild | 874/874 (100.00%) |
