@@ -630,3 +630,36 @@ impl State {
         Ok(child)
     }
 }
+
+#[test]
+fn fee_routes_truncate_each_full_fee_share_and_continue_past_zero() {
+    let mut state = State {
+        fee_routes: Some(FeeRoutes {
+            rates: vec![
+                ([1; 20], 0.0625),
+                ([2; 20], 0.5),
+                ([3; 20], 0.625),
+                ([4; 20], 0.25),
+            ],
+            remainder: [5; 20],
+        }),
+        ..State::default()
+    };
+    for (fee, expected) in [
+        (11, [0, 5, 6, 2, -2]),
+        (-11, [0, -5, -6, -2, 2]),
+        (0, [0; 5]),
+    ] {
+        let mut ledger = Context {
+            accounts: BTreeMap::new(),
+            reserves: BTreeMap::new(),
+            oracles: vec![],
+            cap: 0,
+        };
+        // #115 0x447981f truncates even the first sub-unit product. The
+        // back edge at 0x447985a still visits route four after 5 + 6.
+        state.pay_fee(&mut ledger, fee, 1.0, false);
+        let balances = [1, 2, 3, 4, 5].map(|id| ledger.accounts[&[id; 20]].base);
+        assert_eq!(balances, expected, "fee {fee}");
+    }
+}
