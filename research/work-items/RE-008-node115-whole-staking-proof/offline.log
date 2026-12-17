@@ -1,0 +1,61 @@
+RE-008 #3928 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+0x64e4d08 RELATIVE 0x2eabb50
+entry/site/entry 0x3d30d90 0x3d31172 0x3d32c00 0x3d32d0d 0x412c6c0 0x412ca42 0x3c392f0
+entry/site/entry 0x3d30d90 0x3d3122c 0x3d2eab0 0x3d2ebc9 0x418fb70 0x418fef2 0x3c38c90
+entry/site/entry 0x420b5f0 0x420b6d0 0x42261b0 0x42263a3 0x4169680 0x4169a38 0x4226090
+0x3d32c1e 0x7ba078 retired_signers write_str 0x3d32c36
+0x3d2eace 0x7b9caf user_states write_str 0x3d2eae6
+0x42262b1 0x7c951c validator_to_stake write_str 0x42262c0
+mapped 632 staking exact 550 other only 13 no exact 69 staking outside 0
+0x3c392f0 catalogue overlaps []
+0x3c38c90 catalogue overlaps []
+0x4226090 catalogue overlaps []
+0x2eabb50 398 outside node115-vendor-2eabb50
+0x3c38c90 346 mapped -
+0x3c392f0 303 mapped -
+0x3d2eab0 298 outside node115-fp-abci-rmp-l1map-user-states-serialize-field-3d2eab0
+0x3d30d90 1726 outside node115-fp-i3923-abci-w12-3d30d90
+0x3d32c00 286 outside node115-fp-abci-rmp-l1map-retired-signers-serialize-field-3d32c00
+0x3d4f6d0 713 outside node115-w20-rmp-serde-a-3d4f6d0
+0x3d50270 713 outside node115-w20-rmp-serde-a-3d50270
+0x3d517e0 626 outside -
+0x412c6c0 2120 outside -
+0x4169680 1451 outside node115-w20-rmp-serde-b-4169680
+0x418fb70 2120 outside -
+0x41a0380 172 outside node115-i3912-direct-ser-41a0380
+0x41c6110 1270 outside node115-rmp-encode-41c6110
+0x420b5f0 511 outside -
+0x4226090 276 mapped -
+0x42261b0 800 mapped -
+rustc 1.95.0 (59807616e 2026-04-14) --edition=2021 --crate-type=lib -Copt-level=3 -Ccodegen-units=1 -Coverflow-checks=yes --emit=obj
+  +030 type=4 map -> 0x3d4f6d0
+  +05f type=4 array -> 0x3d50270
+  +077 type=2 validator -> 0x7bbe92
+  +084 type=4 string -> 0x41c6110
+  +0b9 type=9 hex -> 0x64e4d08
+  +0c4 type=4 string -> 0x41c6110
+  +0d8 type=2 last_epoch_round -> 0x454310
+  +0e5 type=4 string -> 0x41c6110
+  +0f9 type=4 uint -> 0x3d517e0
+retired 0x3c392f0 unmasked 267 placed 303 diff=0 sha256 b279714caf776d6b9415d8276f3b3fc04c240e6bbd049a64146f7049e0c8da6a
+  +043 type=4 map -> 0x3d4f6d0
+  +06d type=4 array -> 0x3d50270
+  +08a type=2 b -> 0x7b9b3b
+  +097 type=4 string -> 0x41c6110
+  +0ab type=4 uint -> 0x3d517e0
+  +0c7 type=2 l -> 0x7b9af7
+  +0d4 type=4 string -> 0x41c6110
+  +0e5 type=2 Time -> 0x459f78
+  +0f8 type=4 time -> 0x41a0380
+balance 0x3c38c90 unmasked 310 placed 346 diff=0 sha256 f79c93fafa6d771cc068d59848166d8bdad1551add33c3288c9f4f9f825f4c63
+  +032 type=4 map -> 0x3d4f6d0
+  +064 type=4 array -> 0x3d50270
+  +07d type=2 e -> 0x7c8770
+  +08a type=4 string -> 0x41c6110
+  +0a0 type=4 uint -> 0x3d517e0
+  +0b9 type=2 t -> 0x7c842e
+  +0c6 type=4 string -> 0x41c6110
+  +0dd type=4 uint -> 0x3d517e0
+pair 0x4226090 unmasked 244 placed 276 diff=0 sha256 ca893efc4e7a0b13c97739aa6fded5a3bbe23650a8a3d65146b96e2767603bfe
+rejected retired +0x0 xor 1: placed mismatch
+rejected retired +0x30 xor 1: placed mismatch

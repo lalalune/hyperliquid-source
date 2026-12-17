@@ -1,0 +1,123 @@
+RE-002 #3929 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+FDE 105ab28 [15d0660,15d09d2)
+15d0885 ff15e50df104 [64e1670] SSL_CTX_up_ref@OPENSSL_3.0.0 libssl.so.3
+return 15d08ff vtable 6400f80 drop 15dbe70 size 296 align 8 poll 15d09e0
+15d08f9 ff1509ecf004 [64df508] memcpy@GLIBC_2.14 libc.so.6
+FDE 105ab80 [15d09e0,15d14eb)
+inner 15d089d -> 63ff730 +0x30 state0 15d0a0e call 15d0a34 -> 159d600
+FDE 105500c [159d600,159eab7)
+Location 159db06 -> 645b120 -> 44d4f3 z_forks/hyper-fork/src/client/connect/dns.rs:121:24
+Location 159e723 -> 63ff750 -> 448bd0 z_forks/hyper-fork/src/client/connect/http.rs:280:27
+dispatch 15d0a0c table 469998 0x15d0a0e 0x15d1358 0x15d134b 0x15d0a24 0x15d0a55
+dispatch 15d0a85 table 4699ac 0x15d0a87 0x15d1374 0x15d1365 0x15d0ba3
+dispatch 15d0bcb table 4699bc 0x15d0bcd 0x15d1383 0x15d1392 0x15d0c3c 0x15d0f20
+Location 15d134b -> 6401038 -> 43ab2d z_forks/hyper-tls-fork/src/client.rs:127:19
+Location 15d1365 -> 6401098 -> 442f84 z_vendor/tokio-native-tls/src/lib.rs:310:5
+15d0cb9 e892090000 -> 15d1650
+FDE 105abd4 [15d1650,15d1876)
+15d1678 ff15aa00f104 -> 5bab6c0
+FDE 13c5a4c [5bab6c0,5bab7e4)
+5bab6e6 ff1564099400 [64ec050] SSL_new@OPENSSL_3.0.0 libssl.so.3
+15d0cb9 e892090000 -> 15d1650
+15d1715 e8069ef2ff -> 14fb520
+FDE 104a798 [14fb520,14fb5e8)
+14fb566 e8f52cfdff -> 14ce260
+FDE 1047cac [14ce260,14ce3c3)
+14ce279 e8f2490100 -> 14e2c70
+FDE 1049134 [14e2c70,14e2faf)
+14e2e7e ff15ecd6ff04 [64e0570] BIO_new@OPENSSL_3.0.0 libcrypto.so.3
+15d0cb9 e892090000 -> 15d1650
+15d1715 e8069ef2ff -> 14fb520
+14fb566 e8f52cfdff -> 14ce260
+14ce2a8 ff156a1e0105 [64e0118] SSL_connect@OPENSSL_3.0.0 libssl.so.3
+Location 14ce364 -> 63fa4e0 -> 43fe2c z_vendor/openssl/src/ssl/mod.rs:4054:48
+15d0fc3 e808d0efff -> 14cdfd0
+FDE 1047c5c [14cdfd0,14ce25e)
+14cdfeb ff1517210105 [64e0108] SSL_do_handshake@OPENSSL_3.0.0 libssl.so.3
+FDE 1072240 [16d7df0,16d82b7)
+16d8159 ff151195e004 [64e1670] SSL_CTX_up_ref@OPENSSL_3.0.0 libssl.so.3
+return 16d81e3 vtable 640a620 drop 16dc0f0 size 296 align 8 poll 16d82c0
+16d81dd ff152573e004 [64df508] memcpy@GLIBC_2.14 libc.so.6
+FDE 1072298 [16d82c0,16d8ad1)
+inner 16d8171 -> 640e908 +0x30 state0 16d82ee call 16d8314 -> 17457f0
+FDE 107e6ac [17457f0,17480df)
+Location 1745ca6 -> 645b120 -> 44d4f3 z_forks/hyper-fork/src/client/connect/dns.rs:121:24
+Location 17467a5 -> 640e928 -> 448bd0 z_forks/hyper-fork/src/client/connect/http.rs:280:27
+dispatch 16d82ec table 47cf68 0x16d82ee 0x16d88fb 0x16d88ee 0x16d8304 0x16d8330
+dispatch 16d8350 table 47cf7c 0x16d8352 0x16d891c 0x16d8908 0x16d845c
+dispatch 16d847c table 47cf8c 0x16d847e 0x16d894d 0x16d8930 0x16d866a 0x16d8678
+Location 16d88ee -> 640a6d8 -> 43ab2d z_forks/hyper-tls-fork/src/client.rs:127:19
+Location 16d890d -> 640a898 -> 442f84 z_vendor/tokio-native-tls/src/lib.rs:310:5
+16d84f0 e82b4a0200 -> 16fcf20
+FDE cc88f8 [16fcf20,16fd057)
+16fcf77 e834870200 -> 17256b0
+FDE 107b1cc [17256b0,17259bb)
+17256d8 ff154ac0db04 -> 5bab6c0
+5bab6e6 ff1564099400 [64ec050] SSL_new@OPENSSL_3.0.0 libssl.so.3
+16d84f0 e82b4a0200 -> 16fcf20
+16fcf77 e834870200 -> 17256b0
+1725770 e88b7d0300 -> 175d500
+FDE 107ffb0 [175d500,175d5c8)
+175d546 e84580f7ff -> 16d5590
+FDE 1071d10 [16d5590,16d56f3)
+16d55a9 e822d00600 -> 17425d0
+FDE 107e4dc [17425d0,174290f)
+17427de ff158cddd904 [64e0570] BIO_new@OPENSSL_3.0.0 libcrypto.so.3
+16d84f0 e82b4a0200 -> 16fcf20
+16fcf77 e834870200 -> 17256b0
+1725770 e88b7d0300 -> 175d500
+175d546 e84580f7ff -> 16d5590
+16d55d8 ff153aabe004 [64e0118] SSL_connect@OPENSSL_3.0.0 libssl.so.3
+Location 16d5694 -> 640a590 -> 43fe2c z_vendor/openssl/src/ssl/mod.rs:4054:48
+16d8711 e85ad90200 -> 1706070
+FDE cc9084 [1706070,17061e3)
+17060f1 e81afa0100 -> 1725b10
+FDE cc9fe4 [1725b10,1725c44)
+1725b54 e8b7f7faff -> 16d5310
+FDE 1071cc0 [16d5310,16d558e)
+16d5335 ff15cdade004 [64e0108] SSL_do_handshake@OPENSSL_3.0.0 libssl.so.3
+FDE 115b774 [294f1a0,294f512)
+294f3c5 ff15a522b903 [64e1670] SSL_CTX_up_ref@OPENSSL_3.0.0 libssl.so.3
+return 294f43f vtable 6440d68 drop 29e74c0 size 296 align 8 poll 294f520
+294f439 ff15c900b903 [64df508] memcpy@GLIBC_2.14 libc.so.6
+FDE 115b7cc [294f520,294fdc8)
+inner 294f3dd -> 6446298 +0x30 state0 294f54e call 294f574 -> 2a64e20
+FDE 116e578 [2a64e20,2a66324)
+Location 2a65326 -> 645b120 -> 44d4f3 z_forks/hyper-fork/src/client/connect/dns.rs:121:24
+Location 2a65f7f -> 64462b8 -> 448bd0 z_forks/hyper-fork/src/client/connect/http.rs:280:27
+dispatch 294f54c table 5ffe78 0x294f54e 0x294fbdd 0x294fbd0 0x294f564 0x294f591
+dispatch 294f5b1 table 5ffe8c 0x294f5b3 0x294fbfe 0x294fbea 0x294f6c4
+dispatch 294f6e9 table 5ffe9c 0x294f6eb 0x294fc12 0x294fc2f 0x294f948 0x294f9bf
+Location 294fbd0 -> 6440e20 -> 43ab2d z_forks/hyper-tls-fork/src/client.rs:127:19
+Location 294fbef -> 64438b0 -> 442f84 z_vendor/tokio-native-tls/src/lib.rs:310:5
+294f758 e833c494ff -> 229bb90
+FDE cf5f64 [229bb90,229bcd2)
+229bbf8 e8335b3900 -> 2631730
+FDE 11259b8 [2631730,263191d)
+2631758 ff15caffea03 -> 5bab6c0
+5bab6e6 ff1564099400 [64ec050] SSL_new@OPENSSL_3.0.0 libssl.so.3
+294f758 e833c494ff -> 229bb90
+229bbf8 e8335b3900 -> 2631730
+26317f5 e8b66b6a00 -> 2cd83b0
+FDE 11980e0 [2cd83b0,2cd8478)
+2cd83f6 e8857e65ff -> 2330280
+FDE 10f96b4 [2330280,23303e3)
+2330299 e842cc6d00 -> 2a0cee0
+FDE 11696c8 [2a0cee0,2a0d294)
+2a0d140 ff152a34ad03 [64e0570] BIO_new@OPENSSL_3.0.0 libcrypto.so.3
+294f758 e833c494ff -> 229bb90
+229bbf8 e8335b3900 -> 2631730
+26317f5 e8b66b6a00 -> 2cd83b0
+2cd83f6 e8857e65ff -> 2330280
+23302c8 ff154afe1a04 [64e0118] SSL_connect@OPENSSL_3.0.0 libssl.so.3
+Location 2330384 -> 642de70 -> 43fe2c z_vendor/openssl/src/ssl/mod.rs:4054:48
+294f9d6 e8a5209eff -> 2331a80
+FDE d00ce8 [2331a80,2331be2)
+2331af2 e879ff2f00 -> 2631a70
+FDE d313b8 [2631a70,2631b84)
+2631ab2 e899e6cfff -> 2330150
+FDE 10f967c [2330150,233027e)
+2330166 ff159cff1a04 [64e0108] SSL_do_handshake@OPENSSL_3.0.0 libssl.so.3
+unique decoded FDEs 31
+PASS RELA file 182e0 redirected to 16d82c0 rejected by poll binding
+PASS RELA file 16450 redirected to 17457f0 rejected by inner binding

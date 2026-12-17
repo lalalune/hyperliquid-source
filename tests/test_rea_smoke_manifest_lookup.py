@@ -23,7 +23,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 TOOLS = REPO / 'tools'
-CONFIG = {'version': '6.8.0',
+CONFIG = {'version': '7.2.0',
           'targets': {'115': 'artifacts/node/115/hl-node'}}
 
 
@@ -35,7 +35,7 @@ def stage(manifest):
     for name in ('rea_smoke.py', 'artifacts.py'):
         shutil.copy(TOOLS / name, tmp / 'tools' / name)
     (tmp / 'tools/rea.py').write_text(
-        "import sys\nif '--version' in sys.argv: print('6.8.0')\n")
+        "import sys\nif '--version' in sys.argv: print('7.2.0')\n")
     (tmp / 'config/rea.json').write_text(json.dumps(CONFIG))
     (tmp / 'provenance/artifacts.json').write_text(json.dumps(manifest))
     return tmp
