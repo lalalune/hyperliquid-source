@@ -1,0 +1,13 @@
+[package]
+name = "exchange-reset-votes"
+version = "0.1.0"
+license = "MIT"
+edition = "2021"
+publish = false
+
+[lib]
+path = "../RE-010-node115-whole-exchange-proof/reset.rs"
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
