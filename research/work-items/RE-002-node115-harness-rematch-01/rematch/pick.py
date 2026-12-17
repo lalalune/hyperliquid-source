@@ -1,6 +1,7 @@
 """Choose, for every uncompared function, the compiled body whose references agree best, and say what is proven."""
 import collections, glob, hashlib, pickle, re
 import names as N
+from match import same_file
 import target as T
 
 ALLOC = re.compile(r"_rjem_|malloc$|sdallocx$|_Unwind_Resume$|rust_alloc|rust_dealloc|rust_realloc|memcpy$|memmove$|memset$|memcmp$|bcmp$|rust_no_alloc")
@@ -65,6 +66,9 @@ def site(s, votes, label):
         t = T.at(va, 48) or b""
         shown = "".join(chr(c) if 32 <= c < 127 else "." for c in t)
         return "!", "%s, node has %r" % (what, shown)
+    if mark == "!" and what.startswith("location ") and " vs /" in what:  # stored before vendored copies counted as the same file
+        mine, got = (x.rsplit(":", 2)[0] for x in what[9:].split(" vs "))
+        return ("~" if same_file(mine, got) else "!"), what
     if what == "writable" and va:  # results stored before 22:00Z did not compare constants that need relocation
         place = T.location(va)
         if place:

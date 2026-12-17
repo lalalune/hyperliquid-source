@@ -13,6 +13,14 @@ def tail(p):
     return re.sub(r"^([A-Za-z0-9_-]+?)-\d+\.\d+\.\d+[^/]*/", r"\1/", s)
 
 
+COPY = re.compile(r".*?(?:registry/src/[^/]+/|z_vendor/|z_forks/)([\w-]+?)(?:-\d+\.\d+\.\d+[^/]*)?/")
+
+
+def same_file(a, b):
+    """One source file, also when the node builds a vendored copy of the crate and the harness the one from crates.io."""
+    return COPY.sub(r"\1/", a) == COPY.sub(r"\1/", b)
+
+
 class Build:
     def __init__(self, paths):
         self.objs = []
@@ -78,7 +86,7 @@ class Build:
                 g = (tail(got[0]), got[1], got[2])
                 if g == mine:
                     return "=", "location %s:%d:%d" % g
-                return ("~" if g[0] == mine[0] else "!"), "location %s:%d:%d vs %s:%d:%d" % (mine + (got[0],) + g[1:])
+                return ("~" if same_file(g[0], mine[0]) else "!"), "location %s:%d:%d vs %s:%d:%d" % (mine + (got[0],) + g[1:])
         t = T.at(va, len(raw))
         if t is None:
             return "!", "table"
