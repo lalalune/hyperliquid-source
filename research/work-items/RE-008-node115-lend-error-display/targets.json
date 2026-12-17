@@ -1,0 +1,29 @@
+{
+ "identified_callees": {},
+ "codegen_units": [
+  16
+ ],
+ "windows": [
+  {
+   "start": "0x41c8ab0",
+   "codegen_units": 16,
+   "component": "action-wire",
+   "symbol": "lend\\.\\.BorrowLendError\\$u20\\$as\\$u20\\$core\\.\\.fmt\\.\\.Display",
+   "label": "<BorrowLendError as Display>::fmt: 12 borrow/lend error messages, Minimum amount supplied is ${} with 1.0"
+  },
+  {
+   "start": "0x41c6930",
+   "codegen_units": 16,
+   "component": "action-wire",
+   "symbol": "\\$LT\\$\\$RF\\$T\\$u20\\$as\\$u20\\$core\\.\\.fmt\\.\\.Display\\$GT\\$3fmt",
+   "label": "<&FastCancelError as Display>::fmt: Order not eligible for fast cancel. / Order was never placed, already canceled, or filled."
+  },
+  {
+   "start": "0x41c68e0",
+   "codegen_units": 16,
+   "component": "action-wire",
+   "symbol": "\\$LT\\$\\$RF\\$T\\$u20\\$as\\$u20\\$core\\.\\.fmt\\.\\.Display\\$GT\\$3fmt",
+   "label": "<&LendActionError as Display>::fmt: Internal error (tag 12), else the BorrowLendError Display"
+  }
+ ]
+}
