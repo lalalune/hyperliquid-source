@@ -132,6 +132,57 @@ impl<E, C> PreparedFamilies<E, C, usize> {
     }
 }
 
+/// Logical result fields after the successful directory and path checks.
+/// Native DB and family words remain opaque. No native Drop is supplied.
+pub struct OpenedDatabase<E, C> {
+    pub path: Vec<u8>,
+    pub retained: Vec<RetainedOptions<E, C>>,
+    pub database: core::num::NonZeroUsize,
+    pub families: BTreeMap<String, usize>,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum OpenFailure<T> {
+    Native(T),
+    MissingHandle(String),
+    NullDatabase(String),
+}
+
+impl<E, C> PreparedFamilies<E, C, usize> {
+    /// Both native callbacks capture the checked path and base options.
+    /// The release callback models options destruction and must not unwind.
+    /// This models normal returns only, including native errors.
+    pub fn open_database<T>(
+        self,
+        path: &[u8],
+        plain: impl FnOnce() -> Result<usize, T>,
+        named: impl FnOnce(i32, &[*const core::ffi::c_char], &[usize], &mut [usize]) -> Result<usize, T>,
+        mut release_options: impl FnMut(usize),
+    ) -> Result<OpenedDatabase<E, C>, OpenFailure<T>> {
+        let outcome = self.map_families(named);
+        for descriptor in self.descriptors {
+            drop(descriptor.name);
+            release_options(descriptor.native);
+            drop(descriptor.retained);
+        }
+        let (word, families) = match outcome {
+            FamilyCall::Plain => (plain().map_err(OpenFailure::Native)?, BTreeMap::new()),
+            FamilyCall::NativeError(error) => return Err(OpenFailure::Native(error)),
+            FamilyCall::MissingHandle(message) => return Err(OpenFailure::MissingHandle(message)),
+            FamilyCall::Collected { database, handles } => (database, handles),
+        };
+        let database = core::num::NonZeroUsize::new(word).ok_or_else(|| {
+            OpenFailure::NullDatabase(String::from("Could not initialize database."))
+        })?;
+        Ok(OpenedDatabase {
+            path: path.to_vec(),
+            retained: self.retained,
+            database,
+            families,
+        })
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
