@@ -1367,8 +1367,8 @@ impl NodeEngine {
         LedgerMut { engine: self, get: |l| &l.validators, get_mut: |l| &mut l.validators }
     }
 
-    /// The stakes of earlier rounds. Blocks take no `tokenDelegate` and no
-    /// `CValidatorAction` while the period is 0.
+    /// The stakes of earlier rounds. Blocks take no `tokenDelegate`, no
+    /// `CValidatorAction` and no `CSignerAction` while the period is 0.
     pub fn epochs_mut(&mut self) -> LedgerMut<'_, EpochTracker> {
         LedgerMut { engine: self, get: |l| &l.epochs, get_mut: |l| &mut l.epochs }
     }

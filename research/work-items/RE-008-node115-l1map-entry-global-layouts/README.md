@@ -1,7 +1,7 @@
-# RE-008 node 115: twenty-three global L1Map::entry instances and fourteen callees (users outside the l1map module)
+# RE-008 node 115: twenty-four global L1Map::entry instances and fourteen callees (users outside the l1map module)
 
-Status: **thirty-seven functions matched, relocation-qualified.** One rustc 1.95.0 build of `candidate.rs` (with the upstream
-rlib `bridge.rs`) reproduces twenty-three complete global `L1Map<K, V>::entry` FDEs and fourteen complete std callees outside
+Status: **thirty-eight functions matched, relocation-qualified.** One rustc 1.95.0 build of `candidate.rs` (with the upstream
+rlib `bridge.rs`) reproduces twenty-four complete global `L1Map<K, V>::entry` FDEs and fourteen complete std callees outside
 their relocation fields, with byte-equal LSDAs where the target has one. `candidate.rs` compiles
 the foundation [`src/node115-base/src/l1_map.rs`](../../../src/node115-base/src/l1_map.rs) unchanged through
 `#[path]` and calls `entry` from the crate root, so `entry` is a global symbol. This complements the internal-entry
@@ -36,6 +36,7 @@ These windows count for the foundation component. This packet does not close a g
 | `0x2db8650..0x2db8943` | 755 | `L1Map<u64, SSOV2>::entry` | 10 | 40 B equal |
 | `0x4dcab10..0x4dcae03` | 755 | `L1Map<u64, SSOV2>::entry` | 10 | 40 B equal |
 | `0x4dc6230..0x4dc6523` | 755 | `L1Map<u64, LB>::entry` | 10 | 40 B equal |
+| `0x2dbc240..0x2dbc536` | 758 | `L1Map<u64, MM>::entry` | 10 | 40 B equal |
 | `0x2376cb0..0x2376f81` | 721 | `Vec<(([u8; 20], u64), [u64; 4])>::from_iter` called by `0x2db54f0` | 14 | 64 B equal |
 | `0x24c9aa0..0x24c9d61` | 705 | `VecDeque<(([u8; 20], u64), [u64; 4])>::binary_search_by` called by `0x2db54f0` | 5 | none |
 | `0x23a99d0..0x23a9b73` | 419 | `BTreeMap<([u8; 20], u64), [u64; 4]>::from_iter(VecDeque)` called by `0x2db54f0` | 9 | 28 B equal |
@@ -51,14 +52,14 @@ These windows count for the foundation component. This packet does not close a g
 | `0x23ac100..0x23ac28d` | 397 | `BTreeMap<NonZeroI32, u64>::from_iter(VecDeque)` called by `0x2dbbe70` | 9 | 28 B equal |
 | `0x5160660..0x51607ed` | 397 | `BTreeMap<NonZeroI32, u64>::from_iter(VecDeque)` called by `0x4dc7560` | 9 | 28 B equal |
 
-* Total 29,390 bytes, 0 differences outside relocation fields (`0x4553c50` has no relocations and is raw-equal). No
+* Total 30,148 bytes, 0 differences outside relocation fields (`0x4553c50` has no relocations and is raw-equal). No
   other evidence registered these starts. The callee rows are reached through the resolved relocations of the
   matched entry bodies. The three `BTreeMap::from_iter` callees call `driftsort_main` through a GOT slot whose RELATIVE target is checked; `bridge.rs` defines `W` and `E3` and instantiates the same `from_iter` upstream so the downstream build takes that GOT form.
 * All source symbols are global (`T`). Every relocation resolves consistently: Rust callees to FDE starts, imports to
   their GOT slots (`_rjem_sdallocx` RELATIVE to a registered window, `memcmp` GLOB_DAT) and the `_Unwind_Resume` PLT
   stub. The log lists each destination and the windows registered there at the recorded run.
 * Negative control `control-internal.rs` (the same users inside a verbatim copy of `l1_map.rs`, so `entry` is local
-  `t`): 1105, 953 and 985 bytes against targets of 1108, 959 and 995 (for `SSOV2` and `LB`: 752 against 755). The difference is the internal/global form.
+  `t`): 1105, 953 and 985 bytes against targets of 1108, 959 and 995 (for `SSOV2` and `LB`: 752 against 755; for `MM`: 755 against 758). The difference is the internal/global form.
 
 ## Inferences
 
@@ -95,6 +96,12 @@ These windows count for the foundation component. This packet does not close a g
   are 32 bytes without drop glue (`shl rsi, 5`; otherwise a BTreeMap walked by `dying_next` with no element drops),
   then walks a plain BTreeMap at +0x20. Inner key/value types are stand-ins: `BTreeSet<u64>` or
   `BTreeMap<[u8; 20], u64>` in the second field give the same entry (scratch sweep, not recorded). Callees not matched.
+* `MM` is `(L1Map<u64, u64>, L1Map<u64, [u64; 4]>, [u64; 12])` (160 bytes; rows 168) for `0x2dbc240`. Read from the
+  target disassembly: binary search `0x24c9760` steps rows by 0xa8 with an unsigned `u64` key at offset 0; the row drop
+  `0x24b5e20` (called by the VecDeque drop `0x2501550`) frees a cap-niched map with 16-byte plain rows at row +0x8
+  (`shl rsi, 4`) and one with 40-byte plain rows at row +0x28 (`cap * 40`); the other 96 bytes have no drop glue. Inner
+  key/value types are stand-ins. `0x4dc31d0` (953 B) has the same row shape but a different body (it calls a 1908-byte
+  drop twice); `MM` builds 758 bytes there and it is not matched. Callees not matched.
 * Earlier layouts came from a sweep (prose-only exploration, scratch builds not recorded). Types of the same size,
   alignment, ordering and drop behaviour compile identically. For `0x2db54f0` a 32-byte `[u8; 32]` value gave the
   same `entry` as `[u64; 4]`. For `0x3cc7880`, `u8`, `bool` and `E3` give the same `entry`. The node type names are unknown.

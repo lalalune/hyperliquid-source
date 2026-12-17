@@ -18,13 +18,13 @@ pub fn is_validator<V: VoteMembership>(stakes: &V, round: u64, address: &Address
 }
 
 /// What the timer keeps of the state, 0x2e19800. `lookup_round` is state +0x380 and
-/// `word_750` is state +0x750.
+/// `high_qc_round` is state +0x750, inside the certificate at +0x720.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Observed {
     pub round: u64,
     pub last_voted_round: u64,
     pub lookup_round: u64,
-    pub word_750: u64,
+    pub high_qc_round: u64,
     /// `None` if the jailed lookup failed, unlike an empty set.
     pub jailed: Option<BTreeSet<Address>>,
 }
@@ -35,7 +35,7 @@ impl Observed {
         last_voted_round: u64,
         history: &JailedHistory,
         lookup_round: u64,
-        word_750: u64,
+        high_qc_round: u64,
     ) -> Self {
         let jailed = history
             .lookup(lookup_round)
@@ -45,7 +45,7 @@ impl Observed {
             round,
             last_voted_round,
             lookup_round,
-            word_750,
+            high_qc_round,
             jailed,
         }
     }
@@ -104,7 +104,7 @@ mod tests {
                 round: 4,
                 last_voted_round: 3,
                 lookup_round: 20,
-                word_750: 5,
+                high_qc_round: 5,
                 jailed: Some(BTreeSet::from([ME])),
             }
         );

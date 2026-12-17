@@ -7,7 +7,7 @@
  },
  "model": {
   "bytes": 665,
-  "body_sha256": "e73964605395ce0050f0a009fde0131c054d50d21b20e8300dcc032732cf10f0",
+  "body_sha256": "e91b79d8058625168240893fec941e738388206342167c421026302b50c5f371",
   "raw_equal": false
  },
  "facts": {
@@ -22,108 +22,10 @@
  },
  "comparison": {
   "target_instructions": 139,
-  "model_instructions": 141,
-  "aligned_equal_instructions": 122,
-  "target_multiset_equal": false,
-  "residual_hunks": [
-   {
-    "op": "delete",
-    "model": [
-     "mov rcx, qword ptr [rbx + 0x1c10]",
-     "xor edx, edx",
-     "mov rsi, rax"
-    ],
-    "target": []
-   },
-   {
-    "op": "delete",
-    "model": [
-     "setne dil"
-    ],
-    "target": []
-   },
-   {
-    "op": "replace",
-    "model": [
-     "mov rsi, qword ptr [rbx + 0x1c18]",
-     "mov dl, dil",
-     "mov qword ptr [rsp + 0x18], rdx",
-     "mov qword ptr [rsp + 0x20], 0",
-     "mov qword ptr [rsp + 0x28], rax",
-     "mov qword ptr [rsp + 0x30], rcx",
-     "mov qword ptr [rsp + 0x38], rdx"
-    ],
-    "target": [
-     "movdqu xmm0, xmmword ptr [rbx + 0x1c10]",
-     "mov ecx, 1",
-     "jmp T",
-     "pxor xmm0, xmm0",
-     "xor ecx, ecx",
-     "mov qword ptr [rsp + 0x38], rcx"
-    ]
-   },
-   {
-    "op": "replace",
-    "model": [
-     "mov qword ptr [rsp + 0x50], rcx",
-     "mov qword ptr [rsp + 0x58], rsi",
-     "lea rdi, [rsp + 0x18]"
-    ],
-    "target": [
-     "movq qword ptr [rsp + 0x50], xmm0",
-     "mov qword ptr [rsp + 0x58], rcx",
-     "mov qword ptr [rsp + 0x60], 0",
-     "mov qword ptr [rsp + 0x68], rax",
-     "movdqu xmmword ptr [rsp + 0x70], xmm0",
-     "lea rdi, [rsp + 0x38]"
-    ]
-   },
-   {
-    "op": "replace",
-    "model": [
-     "lea r15, [rsp + 0x60]"
-    ],
-    "target": [
-     "lea r15, [rsp + 0x20]"
-    ]
-   },
-   {
-    "op": "replace",
-    "model": [
-     "lea r12, [rsp + 0x18]"
-    ],
-    "target": [
-     "lea r12, [rsp + 0x38]"
-    ]
-   },
-   {
-    "op": "replace",
-    "model": [
-     "nop dword ptr [rax]"
-    ],
-    "target": [
-     "nop word ptr cs:[rax + rax]"
-    ]
-   },
-   {
-    "op": "replace",
-    "model": [
-     "mov dword ptr [rsp + 0x70], ecx"
-    ],
-    "target": [
-     "mov dword ptr [rsp + 0x30], ecx"
-    ]
-   },
-   {
-    "op": "replace",
-    "model": [
-     "movdqa xmmword ptr [rsp + 0x60], xmm0"
-    ],
-    "target": [
-     "movdqa xmmword ptr [rsp + 0x20], xmm0"
-    ]
-   }
-  ]
+  "model_instructions": 139,
+  "aligned_equal_instructions": 139,
+  "target_multiset_equal": true,
+  "residual_hunks": []
  },
  "controls_rejected": 4
 }

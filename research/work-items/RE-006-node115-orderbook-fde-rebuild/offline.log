@@ -612,3 +612,8 @@ candidates 180 uncovered 111 (712275 B)
 0x5938ac0 635 orderbook:l1/src/books.rs:14:16
 $ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
 PASS: 22/22 complete-FDE windows relocation-qualified, 14535 B (13403/14535 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
+
+REVIEW FIX (2026-12-17): the line "$ add sweep module (0x3d987f0) to lib_jem.rs" above is a narrative note (the module was edited by hand), not a command, and the census --diff after it had no captured output. Rerun on current main:
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --diff 0x3d987f0
+0x3d987f0 target 834 B, built _ZN6ob_jem5sweep17ob_sweep_t3d987f017h4bcd3ca3be1d5254E 834 B, 0 changed lines
+
