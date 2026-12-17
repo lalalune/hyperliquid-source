@@ -48,7 +48,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 5,989,230/6,119,773 (97.87%) | 9,574/16,440 (58.24%) | 16,222/16,440 (98.67%) |
 | node115 | rust-std | 480,589/498,641 (96.38%) | 595/1,423 (41.81%) | 1,414/1,423 (99.37%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 21,537,886/22,609,702 (95.26%) | 36,317/55,305 (65.67%) | 54,903/55,305 (99.27%) |
+| node115 | vendored-crates | 21,538,280/22,610,096 (95.26%) | 36,318/55,306 (65.67%) | 54,904/55,306 (99.27%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -74,9 +74,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 55,218,576/83,719,936 bytes (65.95630%). Raw-equal positions: 53,192,124/83,719,936 (63.53579%). Whole ELF reproduced: no.
+Compared .text: 55,218,970/83,719,936 bytes (65.95678%). Raw-equal positions: 53,192,518/83,719,936 (63.53626%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 111,756 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 111,757 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -107128,6 +107128,7 @@ Of 135,313 node #115 unwind-index entries, 111,756 start at the address of a com
 | [Snapshot Vec entry drop, 200-byte stride (0x2ddb800)](../research/work-items/RE-009-i3910-a-snapshot-vectors/records.json) | `0x2ddb800..0x2ddb8ca` | Rust 1.95.0 core drop glue for node115-db snapshot ownership projection | 178/202 (88.12%) |
 | [Storage hash tree root drop (0x26b16d0)](../research/work-items/RE-009-i3910-a-root-release/records.json) | `0x26b16d0..0x26b17fc` | Rust core drop glue for SnapshotRoot with buffered BLAKE3 leaves | 265/300 (88.33%) |
 | [Storage hash tree optional child drop (0x23128d0)](../research/work-items/RE-009-i3910-a-root-release/records.json) | `0x23128d0..0x2312a0c` | Rust core drop glue for SnapshotRoot with buffered BLAKE3 leaves | 288/316 (91.14%) |
+| [Rayon 1.10.0 storage root Folder::consume_iter (0x26e1660)](../research/work-items/RE-009-i3910-a-root-dispatch/records.json) | `0x26e1660..0x26e17ea` | Rayon 1.10.0 on reconstructed storage slot visits with rustc 1.95.0 | 394/394 (100.00%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2920..0x38d2af8` | first-party clean-room rebuild | 410/472 (86.86%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-i3914-l1-shared-relocations-wave1/comparison.json) | `0x38d2b00..0x38d2cd8` | first-party clean-room rebuild | 461/472 (97.67%) |
 | [l1/utils rmp_keccak256 (l1/src/utils.rs:19:42)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2ce0..0x38d2ee5` | first-party clean-room rebuild | 463/517 (89.56%) |
