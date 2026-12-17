@@ -4,6 +4,8 @@
 mod fee_history;
 #[cfg(test)]
 mod fee_history_rpc_tests;
+#[cfg(test)]
+mod perp_dexs_tests;
 mod rpc_params;
 
 use std::io::{self, Read, Write};
@@ -530,6 +532,10 @@ fn handle_info_request(
             String::from_utf8(out).expect("the writer emits UTF-8")
         }
         InfoRequest::Delegations { user: User(user) } => delegations_json(&eng.delegation_rows(user)),
+        // PerpLedger::with_exchange registers a single Main clearinghouse
+        // for all loaded markets. Its row at 0x294b988 has the Main sentinel,
+        // written as JSON null by 0x2eb4e63. See RE-012-i11361-main-perp-dexs.
+        InfoRequest::PerpDexs if !eng.perps().markets.is_empty() => "[null]".to_owned(),
         // A bare count of tenths of a basis point, 0 if there is no approval (`0x2f01481`).
         InfoRequest::MaxBuilderFee { user: User(user), builder: User(builder) } => {
             eng.approved_builder_fee(user, builder).unwrap_or(0).to_string()
