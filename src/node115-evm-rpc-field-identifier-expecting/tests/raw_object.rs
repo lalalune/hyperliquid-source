@@ -83,3 +83,18 @@ fn buffered_error_map_preserves_raw_failure_before_leftovers() {
         assert_eq!(error, Failure::Data(Error::Map(expected)));
     }
 }
+
+#[test]
+fn marker_errors_retain_decoded_coordinates() {
+    use objects::{parse_detailed, Fault, Unexpected};
+    let err =
+        parse_detailed(r#"{"$serde_json::private::RawValue":"\n[\"é\",]","x":0}"#).unwrap_err();
+    assert_eq!((err.line, err.column), (2, 7));
+    let Fault::Inner(inner, _) = err.fault else {
+        panic!()
+    };
+    assert_eq!(inner.fault, Fault::Parse(Syntax(21, 8)));
+    let bad = parse_detailed("{\"$serde_json::private::RawValue\":\n {").unwrap_err();
+    assert_eq!((bad.line, bad.column), (2, 1));
+    assert!(matches!(bad.fault, Fault::ExpectedRaw(Unexpected::Map, _)));
+}
