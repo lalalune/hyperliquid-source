@@ -1,0 +1,19 @@
+[package]
+name = "exch_ser"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = { version = "=1.0.140", features = ["raw_value", "unbounded_depth"] }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+codegen-units = 16
+lto = "thin"
