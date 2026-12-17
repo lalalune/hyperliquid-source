@@ -1,0 +1,37 @@
+$ git rev-parse HEAD
+fa24ada551c6deaabc11296811ddb5fea11b70ee
+exit=0
+
+$ python3 -B research/work-items/RE-001-node115-constants-scope-census/census.py
+{"referencing_fdes": 195, "bytes": 560577, "registered_fdes": 35, "registered_bytes": 35511, "by_registered_component": {"(unregistered)": 160, "abci": 4, "bridge": 1, "constants": 12, "evm-rpc": 3, "foundation": 4, "node-runtime": 1, "storage": 10}} anchors 10 candidates 452 fdes 349
+exit=0
+
+$ python3 -B research/work-items/RE-001-node115-constants-scope-census/scope.py
+{"scope_union": {"extents": 80, "bytes": 52888}, "cgu_only": {"extents": 2, "bytes": 173}, "outside_cgu": {"extents": 39, "bytes": 29732}, "registered": {"extents": 79, "bytes": 44382}, "registered_as_constants": {"extents": 77, "bytes": 44209}, "registered_other_component": [{"start": "0x1775ee0", "end": "0x1775f46", "bytes": 102, "sources": ["cgu"], "registered_components": ["foundation"]}, {"start": "0x1776c20", "end": "0x1776c67", "bytes": 71, "sources": ["cgu"], "registered_components": ["foundation"]}], "unregistered": [{"start": "0x2e11b00", "end": "0x2e13c3a", "bytes": 8506, "sources": ["own-anchor"], "registered_components": []}], "static_config_consumers_outside_scope": {"extents": 182, "bytes": 536273}, "static_config_consumers_registered": {"extents": 23, "bytes": 19713}}
+exit=0
+
+$ python3 -B -c import json; d=json.load(open('research/work-items/RE-001-node115-constants-scope-census/census.json')); [print(r['start'], r['end'], r['bytes'], r['registered'], r['components'], r['anchors']) for r in d['rows'] if any(not a.startswith('static-config') for a in r['anchors'])]
+0x14bf120 0x14c07bc 5788 True ['constants'] ['awsname-names-a']
+0x14c07c0 0x14c12a1 2785 True ['constants'] ['awsname-names-a']
+0x14c12b0 0x14c1cac 2556 True ['constants'] ['awsname-names-a']
+0x15474d0 0x1547529 89 True ['constants'] ['awsname-f64', 'static-config-got']
+0x1773fd0 0x17740fe 302 True ['constants'] ['loc:global_constants/src/aws_name.rs:295:44', 'loc:global_constants/src/aws_name.rs:295:68']
+0x1774100 0x1774be1 2785 True ['constants'] ['awsname-names-b']
+0x1778270 0x17782d7 103 True ['constants'] ['loc:global_constants/src/static_config.rs:61:17']
+0x17785f0 0x177876f 383 True ['constants'] ['loc:global_constants/src/static_config.rs:24:9']
+0x2e11b00 0x2e13c3a 8506 False [] ['loc:global_constants/src/aws_name.rs:213:29', 'static-config-got']
+exit=0
+
+$ python3 -B -m pytest -q tests/test_constants_scope_census_115.py
+...                                                                      [100%]
+3 passed in 6.38s
+exit=0
+
+$ python3 -B -c import importlib.util, collections; s=importlib.util.spec_from_file_location('c', 'research/work-items/RE-001-node115-constants-scope-census/census.py'); c=importlib.util.module_from_spec(s); s.loader.exec_module(c); reg=c.registry(); [print('data', a, hex(lo), sz, [w['id'] for w in reg if w['start'] < lo+sz and w['end'] > lo]) for a, lo, sz in [('awsname-f64', 0x4671d0, 632), ('awsname-names-a', 0x63f8788, 1264), ('awsname-names-b', 0x6410ce8, 1264), ('global_constants-locations', 0x64111d8, 0x78)]]; print('constants windows by source_kind', dict(collections.Counter(w.get('source_kind') for w in reg if w['component'] == 'constants')))
+data awsname-f64 0x4671d0 632 []
+data awsname-names-a 0x63f8788 1264 []
+data awsname-names-b 0x6410ce8 1264 []
+data global_constants-locations 0x64111d8 120 []
+constants windows by source_kind {'first-party clean-room rebuild': 34, 'Rust global-constants ThinLTO rebuild': 2, 'first-party clean-room rebuild (reused for an FDE twin)': 2, 'first-party clean-room rebuild (relocations placed)': 26, 'Rust JSON constants readers': 2, 'Rust constants JSON methods': 10, 'Rust std::io::Error value destructor': 1}
+exit=0
+
