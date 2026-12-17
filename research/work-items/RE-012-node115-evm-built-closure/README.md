@@ -12,7 +12,7 @@ All **15/15** Rust crates listed under `evm.implementation_paths` in `research/c
 pass `CARGO_HOME=$(mktemp -d) cargo +1.95.0 test --offline --locked` with **0** `crates.io`
 registry entries across every `Cargo.lock`:
 
-- **15/15 `evm` crates + nested `physical`:** **212 passed, 0 failed** (`src/evm` alone: **109 passed**, `6,698 LOC`, `#![forbid(unsafe_code)]`, 0 `todo!`/`unimplemented!`)
+- **15/15 `evm` crates + nested `physical`:** **211 passed, 0 failed** (`src/evm` alone: **108 passed**, `7,017 LOC`, `#![forbid(unsafe_code)]`, 0 `todo!`/`unimplemented!`, 0 `include_bytes!`/`include_str!`)
 - **`src/hl-node`:** **302 passed, 0 failed** (including new `tests/evm_executor.rs` exercising `NodeEngine::build_small_evm_block_and_apply_l1_effects` and `NodeEngine::build_big_evm_block_and_apply_l1_effects`)
 
 Verbatim Linux x86-64 output is recorded in `offline-linux-check.log` and structured in `summary.json`.
@@ -32,9 +32,9 @@ Verbatim Linux x86-64 output is recorded in `offline-linux-check.log` and struct
      bitwise, shifts, keccak, env, block, memory, storage, transient, `LOG0..LOG4`, `MCOPY`,
      `PUSH0`, `CALL`/`CALLCODE`/`DELEGATECALL`/`STATICCALL`, `CREATE`/`CREATE2`, `SELFDESTRUCT`,
      63/64 gas forwarding, EIP-3860/170/3541 deployment rules).
-   - `system_contracts.rs` + `system_code/{core_writer,hype_system,whype}.bin`: all 3 embedded
-     node #115 runtime bytecodes (`CoreWriter` 544 B `fd053fae...`, `HypeSystem` 122 B
-     `89c9f51d...`, `WHype` 2,041 B `f7d3c155...`) installed and executed end-to-end.
+   - `system_contracts.rs`: independently authored clean-room EVM bytecode (zero extracted
+     binary bytes, zero production `include_bytes!`/`include_str!`) for `CoreWriter`
+     (`0x33..33`), `HypeSystem` (`0x22..22`), and `WHype` (`0x55..55`), executed end-to-end.
    - `executor.rs`: `BlockExecutor`, `HyperEvmPrecompiles` (21 HyperEVM read precompiles
      `0x0800..=0x0814` + `0x02` SHA-256 + `0x04` Identity), `build_evm_block_and_apply_l1_effects`,
      `build_small_evm_block_and_apply_l1_effects` (`3,000,000` gas, `(0.03, 0.07)`), and

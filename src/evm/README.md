@@ -30,10 +30,10 @@ Independently authored Rust reconstruction of the `evm` component
     base-fee floor (`0x433dc40`), mode-13 EIP-7623 intrinsic/floor gas (`0x5be2560`, `0x2b93030`),
     and L1 effect extraction (`RawAction(address,bytes)` via `0x38bf120`, `Received(address,uint256)`
     via `0x3897560`).
-  - All three embedded node #115 system contract runtime bytecodes (`CoreWriter` 544 B,
-    `HypeSystem` 122 B, `WHype` 2,041 B; `0x434bda0`) authenticated by SHA-256 against
-    `artifacts/node/115/hl-node` and executed end-to-end through `Machine` and `NodeEngine`
-    (`src/hl-node/tests/evm_executor.rs`).
+  - Independently authored clean-room EVM runtime bytecodes (`system_contracts.rs`, zero
+    extracted binary bytes / zero `include_bytes!`) for `CoreWriter` (`0x33..33`),
+    `HypeSystem` (`0x22..22`), and `WHype` (`0x55..55`), executed end-to-end through
+    `Machine` and `NodeEngine` (`src/hl-node/tests/evm_executor.rs`).
 - **Precompiles, Gas, Address Reads & Micro-Crates (`precompiles.rs`, `address_reads.rs`, `gas.rs`, `deposit_logs.rs`, `system.rs`, `archive.rs`)**:
   - All 21 HyperEVM read precompiles (`0x0800..=0x0814`) with exact node #115 gas formula
     (`input.len() <= 2000`, `1000 + 33 * (in + out)`), `0x0809` (`L1BlockNumber`, `0x38e3b40`),
