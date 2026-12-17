@@ -1,0 +1,58 @@
+{
+  "status": "PASS",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "functions": {
+    "0x1d7f620": {
+      "size": 77343,
+      "instruction_count": 15421,
+      "call_count": 488
+    },
+    "0x1f2bd40": {
+      "size": 13678,
+      "instruction_count": 2198,
+      "call_count": 228
+    },
+    "0x2baba10": {
+      "size": 2919,
+      "instruction_count": 743,
+      "call_count": 3
+    }
+  },
+  "callers": [
+    {
+      "site": "0x1d7f998",
+      "target": "0x2baba10",
+      "kind": "call",
+      "caller": "0x1d7f620",
+      "caller_end": "0x1d9243f",
+      "instruction": "0x1d7f998 e873c0e200 call 0x2baba10"
+    },
+    {
+      "site": "0x1f2be3b",
+      "target": "0x1d7f620",
+      "kind": "call",
+      "caller": "0x1f2bd40",
+      "caller_end": "0x1f2f2ae",
+      "instruction": "0x1f2be3b e8e037e5ff call 0x1d7f620"
+    },
+    {
+      "site": "0x1f3d9d6",
+      "target": "0x1f2bd40",
+      "kind": "call",
+      "caller": "0x1f3d760",
+      "caller_end": "0x1f3dfa3",
+      "instruction": "0x1f3d9d6 e865e3feff call 0x1f2bd40"
+    },
+    {
+      "site": "0x1f3dad8",
+      "target": "0x1f2bd40",
+      "kind": "call",
+      "caller": "0x1f3d760",
+      "caller_end": "0x1f3dfa3",
+      "instruction": "0x1f3dad8 e863e2feff call 0x1f2bd40"
+    }
+  ],
+  "controls": 7,
+  "python": "3.12.3",
+  "capstone": "5.0.7"
+}

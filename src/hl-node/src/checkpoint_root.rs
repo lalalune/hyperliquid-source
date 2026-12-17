@@ -4,6 +4,8 @@
 //! joined to both checkpoint writers in RE-009-node115-checkpoint-to-root-slots.
 //! A missing input must never become an empty or omitted capture in the fold.
 
+mod bucket_guards;
+
 use std::fmt;
 
 use crate::engine::NodeEngine;
@@ -118,7 +120,10 @@ impl Node115RootReport {
     /// authenticate that object or associate it with a running engine.
     pub fn from_compact_exchange(image: &[u8], height: u64) -> Result<Self, FragmentError> {
         let mut slots = std::array::from_fn(|_| None);
-        for row in compact_exchange_rows(image, height)? {
+        // The checked compact decoder validates extent, height and tags
+        // before any additional offset is read from this image.
+        let rows = compact_exchange_rows(image, height)?;
+        for row in rows.into_iter().chain(bucket_guards::rows(image)) {
             // Indices are constants of the recovered visitors, never supplied
             // by the checkpoint. Do not compact the gaps between those indices.
             let slot = &mut slots[row.index as usize];
