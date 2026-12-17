@@ -1,0 +1,25 @@
+RE-001 #3906 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 x86_64 Linux 3.12.3 capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+GNU objcopy (GNU Binutils for Ubuntu) 2.42
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+  [15] .text             PROGBITS        0000000001419300 1418300 4fd7700 00  AX  0   0 256
+002ab2a0 0000000000000010 002ab2a4 FDE cie=00000000 pc=00000000050efea0..00000000050efeae
+0x50efea0 488b7f10 mov rdi, qword ptr [rdi + 0x10]
+0x50efea4 4885ff test rdi, rdi
+0x50efea7 0f85d3060000 jne 0x50f0580
+0x50efead c3 ret
+target 14 4e97114667ffc9329daa31fcb999d0cb3e7d336ed887381aae29e92d68c528c1
+000000000649ff88  0000000000000008 R_X86_64_RELATIVE                         50efea0
+000000000649ffd0  0000000000000008 R_X86_64_RELATIVE                         50efea0
+registered io::Error 0x50f0580 206 9954d9588fa29f8ed9d3c745a3fca27d041b96e21dedcd56034310bc7886b795
+running 1 test
+test ownership ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+vtable 0000000000000000 R_X86_64_64 .text._ZN4core3ptr35drop_in_place$LT$probe..Adapter$GT$17hfb32936bc6ab5d6cE
+branch 0000000000000009 R_X86_64_PLT32 .text._ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h19fd93494ecc85a2E-0x0000000000000004
+local helper extent mismatch 172 206 70db87cece47cc739804af486e1da7025f3bf82874aa63b95aa9945bf291b874
+raw 488b7f104885ff0f8500000000c3 7701ce1d2eb32c0df7f40f7846bfb16cd608f5e467bfe9a673ec8473de9cfa00
+placed 488b7f104885ff0f85d3060000c3 raw equal 12 of 14
+rejected two wrong destinations and 14 changed input bytes including nonzero placeholders
