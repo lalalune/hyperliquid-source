@@ -55,7 +55,8 @@ impl TrackerProjection {
         registry: &Registry,
         context: u64,
     ) -> Vec<ReferenceRow> {
-        self.scan(pending, now, registry, context, |t| t)
+        self.scan(pending, now, registry, context, |t| t);
+        self.drain_ready()
     }
 
     /// Finalization through the replay comparison prefix for the pending tree.
@@ -71,13 +72,25 @@ impl TrackerProjection {
         context: u64,
         local_history: &BTreeMap<u64, Digest>,
     ) -> Option<ReplayHandoff> {
+        self.scan_insertions(pending, now, delay_seconds, registry, context)?;
+        Some(replay_handoff(&self.drain_ready(), local_history))
+    }
+
+    fn scan_insertions(
+        &mut self,
+        pending: &mut BTreeMap<u64, Clock>,
+        now: Clock,
+        delay_seconds: f64,
+        registry: &Registry,
+        context: u64,
+    ) -> Option<()> {
         now.validate()?;
         pending.values().try_for_each(|clock| clock.validate())?;
         let delay = delay_nanos(delay_seconds);
-        let rows = self.scan(pending, now, registry, context, |clock| {
+        self.scan(pending, now, registry, context, |clock| {
             clock.deadlines(delay)
         });
-        Some(replay_handoff(&rows, local_history))
+        Some(())
     }
 
     fn scan<T: Copy>(
@@ -87,7 +100,7 @@ impl TrackerProjection {
         registry: &Registry,
         context: u64,
         deadlines: impl Fn(T) -> Thresholds,
-    ) -> Vec<ReferenceRow> {
+    ) {
         let mut budget = Budget::new(pending.len());
         pending.retain(
             |&height, thresholds| match budget.decide(now, deadlines(*thresholds)) {
@@ -99,7 +112,6 @@ impl TrackerProjection {
                 Action::Keep => true,
             },
         );
-        self.drain_ready()
     }
 }
 
@@ -290,5 +302,76 @@ impl TrackerProjection {
         }
         pending.len = retained;
         Some(replay_handoff(&self.drain_ready(), local_history))
+    }
+}
+
+/// Pending storage across finalization passes. A tree's leading native
+/// sentinel selects the ordered scan. A flat descriptor keeps its allocation
+/// and head across removals.
+#[derive(Debug, PartialEq, Eq)]
+pub enum PendingStorage {
+    Tree(BTreeMap<u64, Clock>),
+    Ring {
+        slots: Vec<[u8; 24]>,
+        head: usize,
+        len: usize,
+    },
+}
+
+impl TrackerProjection {
+    /// Dispatch once per pass. On the tree path the conversion threshold
+    /// uses the surviving count, before the next pass can inspect storage.
+    pub fn replay_pending(
+        &mut self,
+        pending: &mut PendingStorage,
+        now: Clock,
+        delay_seconds: f64,
+        registry: &Registry,
+        context: u64,
+        local_history: &BTreeMap<u64, Digest>,
+    ) -> Option<ReplayHandoff> {
+        match pending {
+            PendingStorage::Ring { slots, head, len } => {
+                let mut ring = PendingRing {
+                    slots,
+                    head: *head,
+                    len: *len,
+                };
+                let result = self.replay_pending_ring(
+                    &mut ring,
+                    now,
+                    delay_seconds,
+                    registry,
+                    context,
+                    local_history,
+                )?;
+                *len = ring.len;
+                Some(result)
+            }
+            PendingStorage::Tree(tree) => {
+                self.scan_insertions(tree, now, delay_seconds, registry, context)?;
+                if tree.len() < 32 {
+                    // 0x5b86994 stops on a zero date. It cannot occur in
+                    // the canonical clocks validated before this pass.
+                    let slots = tree
+                        .iter()
+                        .map(|(&height, &Clock(date, seconds, nanos))| {
+                            let mut raw = [0; 24];
+                            raw[..8].copy_from_slice(&height.to_le_bytes());
+                            raw[8..12].copy_from_slice(&date.to_le_bytes());
+                            raw[12..16].copy_from_slice(&seconds.to_le_bytes());
+                            raw[16..20].copy_from_slice(&nanos.to_le_bytes());
+                            raw
+                        })
+                        .collect();
+                    *pending = PendingStorage::Ring {
+                        slots,
+                        head: 0,
+                        len: tree.len(),
+                    };
+                }
+                Some(replay_handoff(&self.drain_ready(), local_history))
+            }
+        }
     }
 }
