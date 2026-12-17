@@ -161,6 +161,15 @@ def test_bool_and_float_fields_refuse():
         pass
     assert obj == {0x70: 5}
 
+def test_raise70_no_move_stores_nothing():
+    # cmovb stores only on the below arm: equal/above leave the
+    # field spelling untouched, even a wide one.
+    obj = {0x70: (1 << 32) | 5}
+    raise_field70(obj, 5)
+    expect_equal(obj[0x70], (1 << 32) | 5)
+    raise_field70(obj, 3)
+    expect_equal(obj[0x70], (1 << 32) | 5)
+
 def main():
     tests = [
         ("get70 zero", test_get70_zero),
@@ -181,6 +190,7 @@ def main():
         ("shared caller first step", test_shared_caller_first_step),
         ("getter and raiser agree", test_getter_and_raiser_agree),
         ("bool/float fields refuse", test_bool_and_float_fields_refuse),
+        ("raise70 no-move stores nothing", test_raise70_no_move_stores_nothing),
     ]
     passed = sum(check(name, fn) for name, fn in tests)
     print("%d/%d checks pass" % (passed, len(tests)))
