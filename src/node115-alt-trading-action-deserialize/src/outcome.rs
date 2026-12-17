@@ -1,8 +1,13 @@
 //! Operations that deploy and settle outcome markets.
-use crate::types::{Address, Index, L1Map, Text};
-use crate::unvalidated::UnvalidatedCollection;
+use crate::types::{Address, L1Map, Text};
+use crate::unvalidated::{Unvalidated, UnvalidatedCollection};
+use crate::vote_global::Token;
 use serde::Deserialize;
 use std::collections::BTreeSet;
+
+/// Names of the two sides of an outcome.
+#[derive(PartialEq, Eq, PartialOrd, Ord, Deserialize)]
+pub struct SideNames(pub [Text; 2]);
 
 /// One value for each side: names of an outcome, or the tokens of a spot pair.
 #[derive(PartialEq, Eq, PartialOrd, Ord, Deserialize)]
@@ -14,19 +19,19 @@ pub struct UnvalidatedOutcomeNameAndDescription(pub Text, pub Text);
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RegisterTokensAndOutcomeArgs {
-    pub quote_token: Index,
+    pub quote_token: Unvalidated<Token>,
     pub name_and_description: UnvalidatedOutcomeNameAndDescription,
-    pub side_names: SideMap,
+    pub side_names: SideNames,
 }
 
 #[derive(PartialEq, Eq, PartialOrd, Ord, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SettleOutcomeArgs {
-    pub outcome: Index,
+    pub outcome: Unvalidated<Token>,
     pub settle_fraction: Text,
     pub details: Text,
     pub name_and_description: UnvalidatedOutcomeNameAndDescription,
-    pub side_names: SideMap,
+    pub side_names: SideNames,
 }
 
 #[derive(Deserialize)]
@@ -44,7 +49,7 @@ pub enum HintKind {
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", rename_all_fields = "camelCase")]
 pub enum UnvalidatedTemplateRole {
-    StandaloneOutcome { side_names: SideMap },
+    StandaloneOutcome { side_names: SideNames },
     Question,
     QuestionOutcome { parent: Text },
 }
@@ -93,7 +98,7 @@ pub struct SetSubDeployerInput {
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RegisterTokensAndQuestionArgs {
-    pub quote_token: Index,
+    pub quote_token: Unvalidated<Token>,
     pub question_name_and_description: UnvalidatedOutcomeNameAndDescription,
     pub fallback_name_and_description: UnvalidatedOutcomeNameAndDescription,
     pub named_outcomes: UnvalidatedCollection<Vec<UnvalidatedOutcomeNameAndDescription>>,
@@ -102,7 +107,7 @@ pub struct RegisterTokensAndQuestionArgs {
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SettleQuestionArgs {
-    pub question: Index,
+    pub question: Unvalidated<Token>,
     pub outcome_settlements: UnvalidatedCollection<BTreeSet<SettleOutcomeArgs>>,
     pub name_and_description: UnvalidatedOutcomeNameAndDescription,
 }
@@ -122,15 +127,15 @@ pub enum OutcomeDeployOperation {
     SettleOutcome(SettleOutcomeArgs),
     SettleQuestion2(SettleQuestionArgs),
     ChangeOutcomeDescription {
-        outcome: Index,
+        outcome: Unvalidated<Token>,
         description: Text,
     },
     RegisterAndAssociateNamedOutcome {
-        question: Index,
+        question: Unvalidated<Token>,
         args: RegisterTokensAndOutcomeArgs,
     },
     ChangeQuestionDescription {
-        question: Index,
+        question: Unvalidated<Token>,
         description: Text,
     },
     RegisterTemplate(RegisterTemplateArgs),
@@ -142,7 +147,7 @@ pub enum OutcomeDeployOperation {
             UnvalidatedCollection<Vec<UnvalidatedNamedOutcomeTemplateInstance>>,
     },
     RegisterAndAssociateNamedOutcomeFromTemplate {
-        question: Index,
+        question: Unvalidated<Token>,
         named_outcome_template_instance: UnvalidatedNamedOutcomeTemplateInstance,
     },
     SetSubDeployers(UnvalidatedCollection<Vec<SetSubDeployerInput>>),

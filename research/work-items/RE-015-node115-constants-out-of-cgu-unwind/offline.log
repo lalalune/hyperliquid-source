@@ -216,3 +216,312 @@ $ (cd research/work-items/RE-015-node115-constants-out-of-cgu-unwind && python3 
 
 $ python3 -c import unwind; unwind.overlap_with_codec_unwind()
 (['0x14bde70', '0x14be010', '0x14be0b0', '0x22e20d0', '0x2674860', '0x26749f0', '0x26909a0', '0x2690b40', '0x2690cd0', '0x2690d70', '0x3d47cb0', '0x46822e0', '0x4682470', '0x4682610', '0x46826b0', '0x46ddb50', '0x535bee0', '0x57c20a0', '0x57c2230', '0x57c32d0', '0x57c3470', '0x57c3520', '0x57d1bb0'], ['0x14be160', '0x14be630', '0x14bf120', '0x14c07c0', '0x14c12b0', '0x15474d0', '0x154aa00'])
+
+$ (cd research/work-items/RE-015-node115-constants-out-of-cgu-unwind && python3 unwind.py --build --write)   third run, adds the scratch-name-pair build (harness/)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /home/user/hl/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /home/user/hl/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /home/user/hl/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /home/user/hl/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+0x14bde70 0x42d50 405 body raw-equal 381 pc_range True aug [4, 4] cfa_equal True cie 0x103d604 lsda {'size': [20, 20], 'equal': True, 'offset': 79} node115-fp-serde2-constants-14bde70
+0x14bde70 0x42e50 405 body raw-equal 381 pc_range True aug [4, 4] cfa_equal True cie 0x103d604 lsda {'size': [20, 20], 'equal': True, 'offset': 178} node115-fp-serde2-constants-14bde70
+0x14be010 0x42fa0 150 body raw-equal 142 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-chain-name-rmp-14be010
+0x14be010 0x42ff0 150 body raw-equal 142 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-chain-name-rmp-14be010
+0x14be0b0 0x3cec0 172 body raw-equal 165 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-chain-name-json-14be0b0
+0x14be0b0 0x42ef0 172 body raw-equal 165 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-chain-name-json-14be0b0
+0x14be0b0 0x43090 172 body raw-equal 165 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-chain-name-json-14be0b0
+0x14be0b0 0x3cf50 172 body raw-equal 165 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-chain-name-json-14be0b0
+0x14be160 0x40be0 1223 body raw-equal 1215 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-serde3r-constants-14be160
+0x14be160 0x426f0 1223 body raw-equal 1215 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-serde3r-constants-14be160
+0x14be160 0x417d0 1223 body raw-equal 1215 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-serde3r-constants-14be160
+0x14be160 0x41ca0 1223 body raw-equal 1215 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-serde3r-constants-14be160
+0x14be630 0x41c00 2800 body raw-equal 2602 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-constants-aws-name-visit-enum-14be630
+0x14be630 0x406e0 2800 body raw-equal 2602 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-constants-aws-name-visit-enum-14be630
+0x14bf120 0x43040 5788 body raw-equal 5724 pc_range True aug [4, 4] cfa_equal True cie 0x103d604 lsda {'size': [21, 21], 'equal': True, 'offset': 4249} node115-fp-serde3-constants-14bf120
+0x14bf120 0x43140 5788 body raw-equal 5724 pc_range True aug [4, 4] cfa_equal True cie 0x103d604 lsda {'size': [21, 21], 'equal': True, 'offset': 5293} node115-fp-serde3-constants-14bf120
+0x14c07c0 0x36710 2785 body raw-equal 2774 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-env79-json-14c07c0
+0x14c07c0 0x49b70 2785 body raw-equal 2774 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-env79-json-14c07c0
+0x14c07c0 0x450e0 2785 body raw-equal 2774 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-env79-json-14c07c0
+0x14c07c0 0x451e0 2785 body raw-equal 2774 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-env79-json-14c07c0
+0x14c07c0 0x36780 2785 body raw-equal 2774 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-env79-json-14c07c0
+0x14c07c0 0x49c00 2785 body raw-equal 2774 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-env79-json-14c07c0
+0x14c07c0 0x3cea0 2785 body raw-equal 2774 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-env79-json-14c07c0
+0x14c12b0 0x446e0 2556 body raw-equal 2544 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-env79-rmp-14c12b0
+0x14c12b0 0x447e0 2556 body raw-equal 2544 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-env79-rmp-14c12b0
+0x15474d0 0x4db30 89 body raw-equal 69 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-constants-scheduled-factor-15474d0
+0x15474d0 0x4dbc0 89 body raw-equal 69 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-constants-scheduled-factor-15474d0
+0x154aa00 0x4a820 483 body raw-equal 439 pc_range True aug [0, 0] cfa_equal False cie 0xca6ed8 lsda None node115-constants-replica-bucket-lookup-154aa00
+0x1568d80 0x4dc20 86 body raw-equal 70 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-constants-scratch-name-pair-1568d80
+0x22e20d0 0x46470 110 body raw-equal 102 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-spot-mark-rmp-22e20d0
+0x22e20d0 0x465c0 110 body raw-equal 102 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-spot-mark-rmp-22e20d0
+0x2674860 0x48550 386 body raw-equal 342 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-2674860
+0x2674860 0x490a0 386 body raw-equal 342 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-2674860
+0x2674860 0x32ba0 386 body raw-equal 348 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-2674860
+0x2674860 0x32d30 386 body raw-equal 348 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-2674860
+0x2674860 0x48190 386 body raw-equal 342 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-2674860
+0x2674860 0x49420 386 body raw-equal 342 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-2674860
+0x2674860 0x32ac0 386 body raw-equal 348 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-2674860
+0x2674860 0x32f10 386 body raw-equal 348 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-2674860
+0x26749f0 0x48550 386 body raw-equal 343 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-26749f0
+0x26749f0 0x490a0 386 body raw-equal 342 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-26749f0
+0x26749f0 0x32ba0 386 body raw-equal 348 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-26749f0
+0x26749f0 0x32d30 386 body raw-equal 348 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-26749f0
+0x26749f0 0x48190 386 body raw-equal 342 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-26749f0
+0x26749f0 0x49420 386 body raw-equal 342 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-26749f0
+0x26749f0 0x32ac0 386 body raw-equal 348 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-26749f0
+0x26749f0 0x32f10 386 body raw-equal 348 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-26749f0
+0x26909a0 0x42d50 405 body raw-equal 381 pc_range True aug [4, 4] cfa_equal True cie 0x103d604 lsda {'size': [20, 20], 'equal': True, 'offset': 5874} node115-fp-serde2-constants-26909a0
+0x26909a0 0x42e50 405 body raw-equal 381 pc_range True aug [4, 4] cfa_equal True cie 0x103d604 lsda {'size': [20, 20], 'equal': True, 'offset': 5973} node115-fp-serde2-constants-26909a0
+0x2690b40 0x42bc0 391 body raw-equal 369 pc_range True aug [4, 4] cfa_equal True cie 0x103d604 lsda {'size': [20, 20], 'equal': True, 'offset': 6072} node115-fp-serde3-constants-2690b40
+0x2690b40 0x42cc0 391 body raw-equal 368 pc_range True aug [4, 4] cfa_equal True cie 0x103d604 lsda {'size': [20, 20], 'equal': True, 'offset': 6171} node115-fp-serde3-constants-2690b40
+0x2690cd0 0x42fa0 150 body raw-equal 142 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-chain-name-rmp-2690cd0
+0x2690cd0 0x42ff0 150 body raw-equal 142 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-chain-name-rmp-2690cd0
+0x2690d70 0x3cec0 172 body raw-equal 165 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-chain-name-json-2690d70
+0x2690d70 0x42ef0 172 body raw-equal 165 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-chain-name-json-2690d70
+0x2690d70 0x43090 172 body raw-equal 165 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-chain-name-json-2690d70
+0x2690d70 0x3cf50 172 body raw-equal 165 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-chain-name-json-2690d70
+0x3d47cb0 0x46470 110 body raw-equal 102 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-spot-mark-rmp-3d47cb0
+0x3d47cb0 0x465c0 110 body raw-equal 103 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-spot-mark-rmp-3d47cb0
+0x46822e0 0x42bc0 391 body raw-equal 367 pc_range True aug [4, 4] cfa_equal True cie 0x103d604 lsda {'size': [20, 20], 'equal': True, 'offset': 6358} node115-fp-serde3-constants-46822e0
+0x46822e0 0x42cc0 391 body raw-equal 367 pc_range True aug [4, 4] cfa_equal True cie 0x103d604 lsda {'size': [20, 20], 'equal': True, 'offset': 6457} node115-fp-serde3-constants-46822e0
+0x4682470 0x42d50 405 body raw-equal 381 pc_range True aug [4, 4] cfa_equal True cie 0x103d604 lsda {'size': [20, 20], 'equal': True, 'offset': 6556} node115-fp-serde2-constants-4682470
+0x4682470 0x42e50 405 body raw-equal 381 pc_range True aug [4, 4] cfa_equal True cie 0x103d604 lsda {'size': [20, 20], 'equal': True, 'offset': 6655} node115-fp-serde2-constants-4682470
+0x4682610 0x42fa0 150 body raw-equal 142 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-chain-name-rmp-4682610
+0x4682610 0x42ff0 150 body raw-equal 142 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-chain-name-rmp-4682610
+0x46826b0 0x3cec0 172 body raw-equal 164 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-chain-name-json-46826b0
+0x46826b0 0x42ef0 172 body raw-equal 164 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-chain-name-json-46826b0
+0x46826b0 0x43090 172 body raw-equal 164 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-chain-name-json-46826b0
+0x46826b0 0x3cf50 172 body raw-equal 164 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-chain-name-json-46826b0
+0x46ddb50 0x3cf90 25 body raw-equal 21 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-w3-exp-001-enum-chain-46ddb50
+0x46ddb50 0x4c500 25 body raw-equal 21 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-w3-exp-001-enum-chain-46ddb50
+0x46ddb50 0x4c650 25 body raw-equal 21 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-w3-exp-001-enum-chain-46ddb50
+0x46ddb50 0x3d020 25 body raw-equal 21 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-w3-exp-001-enum-chain-46ddb50
+0x535bee0 0x46470 110 body raw-equal 102 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-spot-mark-rmp-535bee0
+0x535bee0 0x465c0 110 body raw-equal 102 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-spot-mark-rmp-535bee0
+0x57c20a0 0x48550 386 body raw-equal 347 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-57c20a0
+0x57c20a0 0x490a0 386 body raw-equal 347 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-57c20a0
+0x57c20a0 0x32ba0 386 body raw-equal 343 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-57c20a0
+0x57c20a0 0x32d30 386 body raw-equal 348 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-57c20a0
+0x57c20a0 0x48190 386 body raw-equal 348 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-57c20a0
+0x57c20a0 0x49420 386 body raw-equal 347 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-57c20a0
+0x57c20a0 0x32ac0 386 body raw-equal 348 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-57c20a0
+0x57c20a0 0x32f10 386 body raw-equal 343 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-57c20a0
+0x57c2230 0x48550 386 body raw-equal 347 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-57c2230
+0x57c2230 0x490a0 386 body raw-equal 347 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-57c2230
+0x57c2230 0x32ba0 386 body raw-equal 343 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-57c2230
+0x57c2230 0x32d30 386 body raw-equal 343 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-57c2230
+0x57c2230 0x48190 386 body raw-equal 347 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-57c2230
+0x57c2230 0x49420 386 body raw-equal 348 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-57c2230
+0x57c2230 0x32ac0 386 body raw-equal 343 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-57c2230
+0x57c2230 0x32f10 386 body raw-equal 343 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-57c2230
+0x57c32d0 0x42d50 405 body raw-equal 388 pc_range True aug [4, 4] cfa_equal True cie 0x103d604 lsda {'size': [20, 20], 'equal': True, 'offset': 7094} node115-fp-serde2-constants-57c32d0
+0x57c32d0 0x42e50 405 body raw-equal 387 pc_range True aug [4, 4] cfa_equal True cie 0x103d604 lsda {'size': [20, 20], 'equal': True, 'offset': 7193} node115-fp-serde2-constants-57c32d0
+0x57c3470 0x3cec0 172 body raw-equal 165 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-chain-name-json-57c3470
+0x57c3470 0x42ef0 172 body raw-equal 165 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-chain-name-json-57c3470
+0x57c3470 0x43090 172 body raw-equal 165 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-chain-name-json-57c3470
+0x57c3470 0x3cf50 172 body raw-equal 165 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-chain-name-json-57c3470
+0x57c3520 0x42fa0 150 body raw-equal 144 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-chain-name-rmp-57c3520
+0x57c3520 0x42ff0 150 body raw-equal 144 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-chain-name-rmp-57c3520
+0x57d1bb0 0x3cf90 25 body raw-equal 21 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-w3-exp-001-enum-chain-57d1bb0
+0x57d1bb0 0x4c500 25 body raw-equal 21 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-w3-exp-001-enum-chain-57d1bb0
+0x57d1bb0 0x4c650 25 body raw-equal 21 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-w3-exp-001-enum-chain-57d1bb0
+0x57d1bb0 0x3d020 25 body raw-equal 21 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-w3-exp-001-enum-chain-57d1bb0
+{"cfa_equal": 102, "cfa_equal_mod_trailing_nops": 103, "cies": ["0x103d604", "0xca6ed8"], "lsda_bytes": 282, "lsda_equal": 14, "lsda_presence_mismatch": 0, "lsdas": 14, "out_of_cgu_constants_windows": 35, "pairs": 103, "pc_range_equal": 103, "trailing_nop_differences": ["0x154aa00"], "unpaired": ["node115-re008-chainname-debug-ref-14c2880", "node115-fp-ser-constants-2674b80", "node115-fp-ser-constants-467f2d0", "node115-fp-ser-constants-57c1de0"], "windows_all_pairs_cfa_equal": 30, "windows_paired": 31}
+already compared by RE-015-node115-constants-codec-unwind: 23 new here: 8 ['0x14be160', '0x14be630', '0x14bf120', '0x14c07c0', '0x14c12b0', '0x15474d0', '0x154aa00', '0x1568d80']
+EXIT=0
+
+$ (cd research/work-items/RE-015-node115-constants-out-of-cgu-unwind && python3 unwind.py --build --write)   fourth run, adds the RE-008 chainname-debug-forwarders build
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /home/user/hl/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /home/user/hl/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /home/user/hl/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /home/user/hl/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+0x14bde70 0x42d50 405 body raw-equal 381 pc_range True aug [4, 4] cfa_equal True cie 0x103d604 lsda {'size': [20, 20], 'equal': True, 'offset': 79} node115-fp-serde2-constants-14bde70
+0x14bde70 0x42e50 405 body raw-equal 381 pc_range True aug [4, 4] cfa_equal True cie 0x103d604 lsda {'size': [20, 20], 'equal': True, 'offset': 178} node115-fp-serde2-constants-14bde70
+0x14be010 0x42fa0 150 body raw-equal 142 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-chain-name-rmp-14be010
+0x14be010 0x42ff0 150 body raw-equal 142 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-chain-name-rmp-14be010
+0x14be0b0 0x3cec0 172 body raw-equal 165 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-chain-name-json-14be0b0
+0x14be0b0 0x42ef0 172 body raw-equal 165 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-chain-name-json-14be0b0
+0x14be0b0 0x43090 172 body raw-equal 165 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-chain-name-json-14be0b0
+0x14be0b0 0x3cf50 172 body raw-equal 165 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-chain-name-json-14be0b0
+0x14be160 0x40be0 1223 body raw-equal 1215 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-serde3r-constants-14be160
+0x14be160 0x426f0 1223 body raw-equal 1215 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-serde3r-constants-14be160
+0x14be160 0x417d0 1223 body raw-equal 1215 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-serde3r-constants-14be160
+0x14be160 0x41ca0 1223 body raw-equal 1215 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-serde3r-constants-14be160
+0x14be630 0x41c00 2800 body raw-equal 2602 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-constants-aws-name-visit-enum-14be630
+0x14be630 0x406e0 2800 body raw-equal 2602 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-constants-aws-name-visit-enum-14be630
+0x14bf120 0x43040 5788 body raw-equal 5724 pc_range True aug [4, 4] cfa_equal True cie 0x103d604 lsda {'size': [21, 21], 'equal': True, 'offset': 4249} node115-fp-serde3-constants-14bf120
+0x14bf120 0x43140 5788 body raw-equal 5724 pc_range True aug [4, 4] cfa_equal True cie 0x103d604 lsda {'size': [21, 21], 'equal': True, 'offset': 5293} node115-fp-serde3-constants-14bf120
+0x14c07c0 0x36710 2785 body raw-equal 2774 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-env79-json-14c07c0
+0x14c07c0 0x49b70 2785 body raw-equal 2774 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-env79-json-14c07c0
+0x14c07c0 0x450e0 2785 body raw-equal 2774 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-env79-json-14c07c0
+0x14c07c0 0x451e0 2785 body raw-equal 2774 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-env79-json-14c07c0
+0x14c07c0 0x36780 2785 body raw-equal 2774 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-env79-json-14c07c0
+0x14c07c0 0x49c00 2785 body raw-equal 2774 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-env79-json-14c07c0
+0x14c07c0 0x3cea0 2785 body raw-equal 2774 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-env79-json-14c07c0
+0x14c12b0 0x446e0 2556 body raw-equal 2544 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-env79-rmp-14c12b0
+0x14c12b0 0x447e0 2556 body raw-equal 2544 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-env79-rmp-14c12b0
+0x14c2880 0x4fbd0 47 body raw-equal 39 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-re008-chainname-debug-ref-14c2880
+0x15474d0 0x4db30 89 body raw-equal 69 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-constants-scheduled-factor-15474d0
+0x15474d0 0x4dbc0 89 body raw-equal 69 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-constants-scheduled-factor-15474d0
+0x154aa00 0x4a820 483 body raw-equal 439 pc_range True aug [0, 0] cfa_equal False cie 0xca6ed8 lsda None node115-constants-replica-bucket-lookup-154aa00
+0x1568d80 0x4dc20 86 body raw-equal 70 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-constants-scratch-name-pair-1568d80
+0x22e20d0 0x46470 110 body raw-equal 102 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-spot-mark-rmp-22e20d0
+0x22e20d0 0x465c0 110 body raw-equal 102 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-spot-mark-rmp-22e20d0
+0x2674860 0x48550 386 body raw-equal 342 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-2674860
+0x2674860 0x490a0 386 body raw-equal 342 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-2674860
+0x2674860 0x32ba0 386 body raw-equal 348 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-2674860
+0x2674860 0x32d30 386 body raw-equal 348 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-2674860
+0x2674860 0x48190 386 body raw-equal 342 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-2674860
+0x2674860 0x49420 386 body raw-equal 342 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-2674860
+0x2674860 0x32ac0 386 body raw-equal 348 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-2674860
+0x2674860 0x32f10 386 body raw-equal 348 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-2674860
+0x26749f0 0x48550 386 body raw-equal 343 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-26749f0
+0x26749f0 0x490a0 386 body raw-equal 342 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-26749f0
+0x26749f0 0x32ba0 386 body raw-equal 348 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-26749f0
+0x26749f0 0x32d30 386 body raw-equal 348 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-26749f0
+0x26749f0 0x48190 386 body raw-equal 342 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-26749f0
+0x26749f0 0x49420 386 body raw-equal 342 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-26749f0
+0x26749f0 0x32ac0 386 body raw-equal 348 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-26749f0
+0x26749f0 0x32f10 386 body raw-equal 348 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-26749f0
+0x26909a0 0x42d50 405 body raw-equal 381 pc_range True aug [4, 4] cfa_equal True cie 0x103d604 lsda {'size': [20, 20], 'equal': True, 'offset': 5877} node115-fp-serde2-constants-26909a0
+0x26909a0 0x42e50 405 body raw-equal 381 pc_range True aug [4, 4] cfa_equal True cie 0x103d604 lsda {'size': [20, 20], 'equal': True, 'offset': 5976} node115-fp-serde2-constants-26909a0
+0x2690b40 0x42bc0 391 body raw-equal 369 pc_range True aug [4, 4] cfa_equal True cie 0x103d604 lsda {'size': [20, 20], 'equal': True, 'offset': 6075} node115-fp-serde3-constants-2690b40
+0x2690b40 0x42cc0 391 body raw-equal 368 pc_range True aug [4, 4] cfa_equal True cie 0x103d604 lsda {'size': [20, 20], 'equal': True, 'offset': 6174} node115-fp-serde3-constants-2690b40
+0x2690cd0 0x42fa0 150 body raw-equal 142 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-chain-name-rmp-2690cd0
+0x2690cd0 0x42ff0 150 body raw-equal 142 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-chain-name-rmp-2690cd0
+0x2690d70 0x3cec0 172 body raw-equal 165 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-chain-name-json-2690d70
+0x2690d70 0x42ef0 172 body raw-equal 165 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-chain-name-json-2690d70
+0x2690d70 0x43090 172 body raw-equal 165 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-chain-name-json-2690d70
+0x2690d70 0x3cf50 172 body raw-equal 165 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-chain-name-json-2690d70
+0x3d47cb0 0x46470 110 body raw-equal 102 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-spot-mark-rmp-3d47cb0
+0x3d47cb0 0x465c0 110 body raw-equal 103 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-spot-mark-rmp-3d47cb0
+0x46822e0 0x42bc0 391 body raw-equal 367 pc_range True aug [4, 4] cfa_equal True cie 0x103d604 lsda {'size': [20, 20], 'equal': True, 'offset': 6361} node115-fp-serde3-constants-46822e0
+0x46822e0 0x42cc0 391 body raw-equal 367 pc_range True aug [4, 4] cfa_equal True cie 0x103d604 lsda {'size': [20, 20], 'equal': True, 'offset': 6460} node115-fp-serde3-constants-46822e0
+0x4682470 0x42d50 405 body raw-equal 381 pc_range True aug [4, 4] cfa_equal True cie 0x103d604 lsda {'size': [20, 20], 'equal': True, 'offset': 6559} node115-fp-serde2-constants-4682470
+0x4682470 0x42e50 405 body raw-equal 381 pc_range True aug [4, 4] cfa_equal True cie 0x103d604 lsda {'size': [20, 20], 'equal': True, 'offset': 6658} node115-fp-serde2-constants-4682470
+0x4682610 0x42fa0 150 body raw-equal 142 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-chain-name-rmp-4682610
+0x4682610 0x42ff0 150 body raw-equal 142 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-chain-name-rmp-4682610
+0x46826b0 0x3cec0 172 body raw-equal 164 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-chain-name-json-46826b0
+0x46826b0 0x42ef0 172 body raw-equal 164 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-chain-name-json-46826b0
+0x46826b0 0x43090 172 body raw-equal 164 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-chain-name-json-46826b0
+0x46826b0 0x3cf50 172 body raw-equal 164 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-chain-name-json-46826b0
+0x46ddb50 0x3cf90 25 body raw-equal 21 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-w3-exp-001-enum-chain-46ddb50
+0x46ddb50 0x4c500 25 body raw-equal 21 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-w3-exp-001-enum-chain-46ddb50
+0x46ddb50 0x4c650 25 body raw-equal 21 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-w3-exp-001-enum-chain-46ddb50
+0x46ddb50 0x3d020 25 body raw-equal 21 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-w3-exp-001-enum-chain-46ddb50
+0x535bee0 0x46470 110 body raw-equal 102 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-spot-mark-rmp-535bee0
+0x535bee0 0x465c0 110 body raw-equal 102 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-spot-mark-rmp-535bee0
+0x57c20a0 0x48550 386 body raw-equal 347 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-57c20a0
+0x57c20a0 0x490a0 386 body raw-equal 347 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-57c20a0
+0x57c20a0 0x32ba0 386 body raw-equal 343 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-57c20a0
+0x57c20a0 0x32d30 386 body raw-equal 348 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-57c20a0
+0x57c20a0 0x48190 386 body raw-equal 348 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-57c20a0
+0x57c20a0 0x49420 386 body raw-equal 347 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-57c20a0
+0x57c20a0 0x32ac0 386 body raw-equal 348 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-57c20a0
+0x57c20a0 0x32f10 386 body raw-equal 343 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-57c20a0
+0x57c2230 0x48550 386 body raw-equal 347 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-57c2230
+0x57c2230 0x490a0 386 body raw-equal 347 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-57c2230
+0x57c2230 0x32ba0 386 body raw-equal 343 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-57c2230
+0x57c2230 0x32d30 386 body raw-equal 343 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-57c2230
+0x57c2230 0x48190 386 body raw-equal 347 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-57c2230
+0x57c2230 0x49420 386 body raw-equal 348 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-57c2230
+0x57c2230 0x32ac0 386 body raw-equal 343 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-57c2230
+0x57c2230 0x32f10 386 body raw-equal 343 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-ser-constants-57c2230
+0x57c32d0 0x42d50 405 body raw-equal 388 pc_range True aug [4, 4] cfa_equal True cie 0x103d604 lsda {'size': [20, 20], 'equal': True, 'offset': 7097} node115-fp-serde2-constants-57c32d0
+0x57c32d0 0x42e50 405 body raw-equal 387 pc_range True aug [4, 4] cfa_equal True cie 0x103d604 lsda {'size': [20, 20], 'equal': True, 'offset': 7196} node115-fp-serde2-constants-57c32d0
+0x57c3470 0x3cec0 172 body raw-equal 165 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-chain-name-json-57c3470
+0x57c3470 0x42ef0 172 body raw-equal 165 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-chain-name-json-57c3470
+0x57c3470 0x43090 172 body raw-equal 165 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-chain-name-json-57c3470
+0x57c3470 0x3cf50 172 body raw-equal 165 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-chain-name-json-57c3470
+0x57c3520 0x42fa0 150 body raw-equal 144 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-chain-name-rmp-57c3520
+0x57c3520 0x42ff0 150 body raw-equal 144 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-chain-name-rmp-57c3520
+0x57d1bb0 0x3cf90 25 body raw-equal 21 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-w3-exp-001-enum-chain-57d1bb0
+0x57d1bb0 0x4c500 25 body raw-equal 21 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-w3-exp-001-enum-chain-57d1bb0
+0x57d1bb0 0x4c650 25 body raw-equal 21 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-w3-exp-001-enum-chain-57d1bb0
+0x57d1bb0 0x3d020 25 body raw-equal 21 pc_range True aug [0, 0] cfa_equal True cie 0xca6ed8 lsda None node115-fp-w3-exp-001-enum-chain-57d1bb0
+{"cfa_equal": 103, "cfa_equal_mod_trailing_nops": 104, "cies": ["0x103d604", "0xca6ed8"], "lsda_bytes": 282, "lsda_equal": 14, "lsda_presence_mismatch": 0, "lsdas": 14, "out_of_cgu_constants_windows": 35, "pairs": 104, "pc_range_equal": 104, "trailing_nop_differences": ["0x154aa00"], "unpaired": ["node115-fp-ser-constants-2674b80", "node115-fp-ser-constants-467f2d0", "node115-fp-ser-constants-57c1de0"], "windows_all_pairs_cfa_equal": 31, "windows_paired": 32}
+already compared by RE-015-node115-constants-codec-unwind: 23 new here: 9 ['0x14be160', '0x14be630', '0x14bf120', '0x14c07c0', '0x14c12b0', '0x14c2880', '0x15474d0', '0x154aa00', '0x1568d80']
+EXIT=0

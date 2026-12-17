@@ -15,6 +15,13 @@ PACKET = "research/work-items/RE-008-node115-staking-identity-batch-21"
 REGISTERED = {"expire"}
 
 
+def evidence(window):
+    """The evidence of a window and of the candidates it replaced."""
+    while window:
+        yield window.get("evidence")
+        window = window.get("prior_candidate")
+
+
 class StakingIdentityBatch21Tests(unittest.TestCase):
     def test_saved_bodies_and_controls(self):
         result = subprocess.run(
@@ -31,7 +38,7 @@ class StakingIdentityBatch21Tests(unittest.TestCase):
     def test_registered_windows(self):
         records = json.loads((ROOT / PACKET / "records.json").read_text())["records"]
         windows = byte_progress.load_registry(ROOT)["windows"]
-        ours = [w for w in windows if w["evidence"] == f"{PACKET}/records.json"]
+        ours = [w for w in windows if f"{PACKET}/records.json" in evidence(w)]
         self.assertEqual([(w["start"], w["end"]) for w in ours],
                          [(r["start"], r["end"]) for r in records if r["name"] in REGISTERED])
         self.assertEqual({w["component"] for w in ours}, {"staking"})

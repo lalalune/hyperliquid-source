@@ -1,0 +1,797 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "vendors": [
+  "src/net-utils/vendor",
+  "src/node-runtime/vendor"
+ ],
+ "manifest": "[workspace]\n[package]\nname = \"tk\"\nversion = \"0.1.0\"\nedition = \"2021\"\n[dependencies]\ntokio = { version = \"=1.53.1\", features = [\"sync\", \"rt\", \"macros\", \"parking_lot\", \"time\", \"net\", \"rt-multi-thread\"] }\n[profile.release]\noverflow-checks = true\nlto = \"thin\"\n[patch.crates-io]\n",
+ "builds": {
+  "out": [
+   [
+    "rustc",
+    "+1.95.0",
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Ldependency=DEPS",
+    "--extern=tokio=TOKIO",
+    "-Ldependency=out",
+    "-Cembed-bitcode=yes",
+    "--out-dir=out",
+    "-Ccodegen-units=1",
+    "--crate-type=rlib",
+    "--crate-name=messages",
+    "messages.rs"
+   ],
+   [
+    "rustc",
+    "+1.95.0",
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Ldependency=DEPS",
+    "--extern=tokio=TOKIO",
+    "-Ldependency=out",
+    "-Cembed-bitcode=yes",
+    "--out-dir=out",
+    "-Ccodegen-units=5",
+    "--crate-type=rlib",
+    "--crate-name=node",
+    "--extern=messages=out/libmessages.rlib",
+    "node.rs"
+   ],
+   [
+    "rustc",
+    "+1.95.0",
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Ldependency=DEPS",
+    "--extern=tokio=TOKIO",
+    "-Ldependency=out",
+    "-Cembed-bitcode=yes",
+    "--out-dir=out",
+    "-Ccodegen-units=1",
+    "-Clto=thin",
+    "--crate-type=bin",
+    "--crate-name=main",
+    "-Csave-temps",
+    "--extern=node=out/libnode.rlib",
+    "-Clink-arg=-Wl,--unresolved-symbols=ignore-all",
+    "main.rs"
+   ]
+  ]
+ },
+ "source_sha256": {
+  "main.rs": "f366e3508da3031af8ea4cc83ddc5f064b4877c022aedd06cddbe2a5f814e4a2",
+  "messages.rs": "0162cdd546338485a9dc9f663167cce30239121edc96bc4c79f73ffbed615a9b",
+  "node.rs": "8ecf8cded0ff383ef4f002e48799b479dd457fcb7ccf7b3cfc4e70f1f82b56dc"
+ },
+ "got": {
+  "0x64df480": "0x6355830",
+  "0x64df4a0": "0x635de30",
+  "0x64df490": "0x141e251",
+  "0x64df4c0": "0x1680cab",
+  "0x64df6e8": "0x141e3a0",
+  "0x64e02e8": "0x5c9b050",
+  "0x64ebcd0": "0x581fd50",
+  "0x64e4cb8": "0x5a8e7c0"
+ },
+ "imports": {
+  "0x64df508": "memcpy",
+  "0x64df568": "memmove"
+ },
+ "locations": {
+  "0x64b9050": "node/src/consensus/server.rs:472:31",
+  "0x64b8ee8": "node/src/consensus/server.rs:459:35"
+ },
+ "data": {
+  "0x449289": "14636f6e73656e7375732062726f61646361737420c000",
+  "0x93b84a": "62726f616463617374",
+  "0x449fbe": "0f636f6e73656e7375732073656e6420c000",
+  "0x93b707": "73656e645f746f5f64657374696e6174696f6e"
+ },
+ "control": {
+  "edit": [
+   "        let shared = Box::new(Shared {\n            strong: AtomicUsize::new(1),\n            weak: AtomicUsize::new(1),\n            data: encode(message, blocking, label),\n        });\n        unsafe { Arc::from_raw(&raw const (*Box::into_raw(shared)).data) }\n",
+   "        Arc::new(encode(message, blocking, label))\n"
+  ],
+  "broadcast_size": 709
+ },
+ "records": [
+  {
+   "start": 94892960,
+   "end": 94893800,
+   "role": "send a message to every peer",
+   "symbol": "_ZN4node4Node9broadcast",
+   "source_body_sha256": "2c9ca2f239b3ce5d3a28e9c2eba1666ece43fc1fdc321f7ec8ed3048c8ca0b5a",
+   "target_body_sha256": "768ad2c00b18cbc4ebfe7a4f45ae66e5d862bfaf3ff9a88a634624fb2d770156",
+   "prediction_sha256": "768ad2c00b18cbc4ebfe7a4f45ae66e5d862bfaf3ff9a88a634624fb2d770156",
+   "comparison": {
+    "bytes": 840,
+    "raw_equal_bytes": 755,
+    "relocation_bytes": 104,
+    "non_relocation_bytes": 736,
+    "equal_non_relocation_bytes": 736,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     70,
+     71,
+     72,
+     82,
+     83,
+     84,
+     85,
+     98,
+     99,
+     100,
+     141,
+     143,
+     197,
+     198,
+     199,
+     200,
+     226,
+     227,
+     228,
+     285,
+     286,
+     287,
+     331,
+     333,
+     420,
+     421,
+     422,
+     423,
+     515,
+     516,
+     517,
+     518,
+     543,
+     544,
+     545,
+     546,
+     600,
+     601,
+     602,
+     612,
+     613,
+     614,
+     615,
+     633,
+     634,
+     635,
+     657,
+     658,
+     659,
+     673,
+     674,
+     675,
+     691,
+     692,
+     693,
+     714,
+     715,
+     716,
+     717,
+     739,
+     740,
+     741,
+     742,
+     757,
+     758,
+     759,
+     765,
+     766,
+     767,
+     791,
+     792,
+     793,
+     801,
+     802,
+     803,
+     804,
+     822,
+     823,
+     824,
+     830,
+     831,
+     832,
+     836,
+     837,
+     838
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 70,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 82,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 98,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 141,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 197,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 226,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 285,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 331,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 420,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 515,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 543,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 600,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 612,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 633,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 657,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 673,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 691,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 714,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 739,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 757,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 765,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 791,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 801,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 822,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 830,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 836,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "role": "Kind$u20$as$u20$core..fmt..Display$GT$3fmt",
+     "destination": 105823440
+    },
+    {
+     "role": "anon.",
+     "destination": 4493961
+    },
+    {
+     "role": "6format12format_inner",
+     "destination": 105772776
+    },
+    {
+     "role": "memcpy",
+     "destination": 105772296
+    },
+    {
+     "role": "7network6encode",
+     "destination": 92672176
+    },
+    {
+     "role": "_rjem_malloc",
+     "destination": 105772160
+    },
+    {
+     "role": "_rjem_malloc",
+     "destination": 105772160
+    },
+    {
+     "role": "memmove",
+     "destination": 105772392
+    },
+    {
+     "role": "list11Tx$LT$T$GT$4push",
+     "destination": 92386992
+    },
+    {
+     "role": "drop_in_place$LT$messages..Task$GT$",
+     "destination": 94684704
+    },
+    {
+     "role": "anon.",
+     "destination": 9680970
+    },
+    {
+     "role": "anon.",
+     "destination": 105615440
+    },
+    {
+     "role": "7network4Lock5scope",
+     "destination": 82921744
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "7process5abort",
+     "destination": 105775848
+    },
+    {
+     "role": "18handle_alloc_error",
+     "destination": 105772176
+    },
+    {
+     "role": "18handle_alloc_error",
+     "destination": 105772176
+    },
+    {
+     "role": "drop_in_place$LT$messages..Message$GT$",
+     "destination": 94683056
+    },
+    {
+     "role": "drop_in_place$LT$messages..Message$GT$",
+     "destination": 94683056
+    },
+    {
+     "role": "Arc$LT$T$C$A$GT$9drop_slow",
+     "destination": 105794744
+    },
+    {
+     "role": "panic_in_cleanup",
+     "destination": 105772224
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "drop_in_place$LT$messages..Message$GT$",
+     "destination": 94683056
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "_Unwind_Resume",
+     "destination": 104794704
+    },
+    {
+     "role": "panic_in_cleanup",
+     "destination": 105772224
+    }
+   ],
+   "source_offset": 0,
+   "build": "out"
+  },
+  {
+   "start": 94880976,
+   "end": 94881741,
+   "role": "send a message to one peer",
+   "symbol": "_ZN4node4Node4send",
+   "source_body_sha256": "3398a9360665f69091993946af2c3ae6099fc342d25d384f0d6ce85548c55ae5",
+   "target_body_sha256": "8c8950c0d5b0557f4b7792c8671103a840621b0f4d3f3176520dadeef0162a71",
+   "prediction_sha256": "8c8950c0d5b0557f4b7792c8671103a840621b0f4d3f3176520dadeef0162a71",
+   "comparison": {
+    "bytes": 765,
+    "raw_equal_bytes": 690,
+    "relocation_bytes": 88,
+    "non_relocation_bytes": 677,
+    "equal_non_relocation_bytes": 677,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     100,
+     101,
+     102,
+     112,
+     113,
+     114,
+     115,
+     131,
+     132,
+     133,
+     188,
+     189,
+     190,
+     273,
+     274,
+     275,
+     276,
+     338,
+     339,
+     340,
+     350,
+     351,
+     352,
+     353,
+     363,
+     364,
+     365,
+     366,
+     379,
+     380,
+     381,
+     423,
+     424,
+     425,
+     500,
+     501,
+     502,
+     503,
+     595,
+     596,
+     597,
+     598,
+     623,
+     624,
+     625,
+     647,
+     648,
+     649,
+     663,
+     664,
+     665,
+     688,
+     689,
+     690,
+     691,
+     701,
+     702,
+     703,
+     704,
+     709,
+     710,
+     711,
+     725,
+     726,
+     727,
+     728,
+     747,
+     748,
+     749,
+     755,
+     756,
+     757,
+     761,
+     762,
+     763
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 100,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 112,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 131,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 188,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 273,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 338,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 350,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 363,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 379,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 423,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 500,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 595,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 623,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 647,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 663,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 688,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 701,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 709,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 725,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 747,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 755,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 761,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "role": "Kind$u20$as$u20$core..fmt..Display$GT$3fmt",
+     "destination": 105823440
+    },
+    {
+     "role": "anon.",
+     "destination": 4497342
+    },
+    {
+     "role": "6format12format_inner",
+     "destination": 105772776
+    },
+    {
+     "role": "memcpy",
+     "destination": 105772296
+    },
+    {
+     "role": "anon.",
+     "destination": 9680647
+    },
+    {
+     "role": "anon.",
+     "destination": 105615080
+    },
+    {
+     "role": "7network4Lock5scope",
+     "destination": 82965840
+    },
+    {
+     "role": "drop_in_place$LT$messages..Message$GT$",
+     "destination": 94683056
+    },
+    {
+     "role": "_rjem_malloc",
+     "destination": 105772160
+    },
+    {
+     "role": "memcpy",
+     "destination": 105772296
+    },
+    {
+     "role": "list11Tx$LT$T$GT$4push",
+     "destination": 92386992
+    },
+    {
+     "role": "drop_in_place$LT$messages..Task$GT$",
+     "destination": 94684704
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "7process5abort",
+     "destination": 105775848
+    },
+    {
+     "role": "18handle_alloc_error",
+     "destination": 105772176
+    },
+    {
+     "role": "drop_in_place$LT$messages..Message$GT$",
+     "destination": 94683056
+    },
+    {
+     "role": "drop_in_place$LT$messages..Message$GT$",
+     "destination": 94683056
+    },
+    {
+     "role": "panic_in_cleanup",
+     "destination": 105772224
+    },
+    {
+     "role": "drop_in_place$LT$messages..Message$GT$",
+     "destination": 94683056
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "_Unwind_Resume",
+     "destination": 104794704
+    },
+    {
+     "role": "panic_in_cleanup",
+     "destination": 105772224
+    }
+   ],
+   "source_offset": 840,
+   "build": "out"
+  }
+ ]
+}

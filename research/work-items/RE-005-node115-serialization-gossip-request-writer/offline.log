@@ -1,0 +1,11 @@
+$ rebuild.py --rebuild
+REBUILT request 0x2e37360 372 B: +112 -> 0x2935e30 (node115-w2-thinlto-2935e30), +142 -> 0x2935e30 (node115-w2-thinlto-2935e30), +267 -> 0x231e050 (node115-coll-w12-231e050), +309 -> 0x231e050 (node115-coll-w12-231e050), +353 -> 0x231e050 (node115-coll-w12-231e050)
+REBUILD OK: 1 windows, 372 B relocation-qualified
+$ rebuild.py --check
+OK 0x2e37360..0x2e374d4 352/352 non-relocation B, 352/372 raw, 5 relocations
+CHECK OK: 1 windows, 372 B relocation-qualified
+$ rebuild.py --negatives
+NEGATIVE neg_forwarded (1 units) vs 0x2e37360: 356 B (target 372 B), 288 bytes differ in the common prefix
+NEGATIVE neg_swapped (1 units) vs 0x2e37360: 372 B (target 372 B), 2 bytes differ in the common prefix
+NEGATIVE request (1 units, no other vectors) vs 0x2e37360: 332 B (target 372 B), 258 bytes differ in the common prefix
+NEGATIVE corrupted body rejected: FAIL: 0x2e37360 relocation-qualified

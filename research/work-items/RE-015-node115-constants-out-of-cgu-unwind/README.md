@@ -1,4 +1,4 @@
-# RE-015 node 115: unwind identity of out-of-CGU constants windows (30 of 35 windows, 7 not compared before; partial)
+# RE-015 node 115: unwind identity of out-of-CGU constants windows (32 of 35 windows, 9 not compared before; 35/35 with codec-unwind)
 
 Linux x86-64 node 115, SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
 Component: constants (issue 3909, identity gate, unwind item 5 of RE-001-node115-constants-scope-census).
@@ -13,6 +13,8 @@ Builds (rustc 1.95.0; `unwind.py --build` puts the target dirs under `build/`, w
 | table-data-identity | RE-015-node115-constants-table-data-identity/harness | app |
 | cross-cgu-codec-placements | RE-015-i3909-cross-cgu-codec-placements/harness | constants_cross_cgu_codecs, chain_ser |
 | aws-name-visit-enum | RE-015-node115-aws-name-visit-enum/harness (rmp 0.8.14 lock) | constants_cross_cgu_codecs, chain_ser |
+| scratch-name-pair | harness/ (this packet: the table-data-identity link root plus `static_config::scratch_name_pair()`) | app |
+| chainname-debug-forwarders | RE-008-node115-chainname-debug-forwarders/harness | one, two |
 | replica-bucket-lookup | RE-015-node115-replica-bucket-lookup/harness | app |
 
 For each registered constants window outside the CGU `0x1772000..0x1779000` (35 at this commit), every harness FDE of
@@ -23,16 +25,17 @@ CFA programs and LSDAs hold only function- or LSDA-relative offsets, so byte equ
 
 ## Observed (offline.log, records.json)
 
-- 30 of 35 windows pair, 93 pairs in total (twin windows pair with several harness copies).
-- pc_range: 93/93 equal. Augmentation length: 0 in all pairs.
-- CFA programs: 92/93 byte-equal; 93/93 equal after removing trailing `DW_CFA_nop` bytes. The one difference is
+- 32 of 35 windows pair, 104 pairs in total (twin windows pair with several harness copies).
+- pc_range: 104/104 equal. Augmentation length: 0 in all pairs.
+- CFA programs: 103/104 byte-equal; 104/104 equal after removing trailing `DW_CFA_nop` bytes. The one difference is
   `0x154aa00` (replica bucket lookup): the harness FDE carries 4 more trailing zero bytes than the node FDE.
 - LSDAs: 14 pairs carry one in both images, 14/14 byte-equal (282 node bytes in total; 20 or 21 B each, on
   `0x14bde70`, `0x14bf120`, `0x26909a0`, `0x2690b40`, `0x46822e0`, `0x4682470`, `0x57c32d0`). No presence mismatch.
 - Node CIEs used: `0x103d604` (zPLR) and `0xca6ed8` (zR); RE-015-node115-constants-cgu-unwind-identity already shows
   both byte-equal outside the personality pointer.
-- Unpaired (5): `0x14c2880` (RE-008 Chain Debug forwarder), `0x1568d80` (scratch_name_pair, placed-operand window),
-  and the three 689-B serializers `0x2674b80`, `0x467f2d0`, `0x57c1de0`. None of the four builds holds a
+- `0x1568d80` (scratch_name_pair) pairs with the scratch-name-pair build (body 70/86 raw-equal, relocation-qualified).
+- `0x14c2880` (RE-008 Chain Debug forwarder) pairs with the chainname-debug-forwarders build (body 39/47).
+- Unpaired (3): the three 689-B serializers `0x2674b80`, `0x467f2d0`, `0x57c1de0`. None of the six builds holds a
   relocation-qualified body of the same size for them.
 - Body raw-equal counts in records.json are for pairing only; these windows were registered by earlier packets with
   their own sources and are not re-credited. Placed-operand windows (`0x15474d0`, `0x1568d80`) are left untouched.
@@ -40,16 +43,15 @@ CFA programs and LSDAs hold only function- or LSDA-relative offsets, so byte equ
 ## Relation to earlier packets
 
 RE-015-node115-constants-codec-unwind already compared complete linked CIE/FDE records and LSDAs for 26 windows built
-from the cross-cgu-codec-placements harness. 23 of the 30 windows paired here are among them, so for those this packet is
-an independent re-check, not a new result. **New here: 7 windows**: `0x14be160`, `0x14be630`, `0x14bf120`, `0x14c07c0`, `0x14c12b0`, `0x15474d0`, `0x154aa00`
-(CFA equal for all 7, `0x154aa00` modulo 4 trailing nops; the 21-B LSDA of `0x14bf120` equal).
+from the cross-cgu-codec-placements harness. 23 of the 32 windows paired here are among them, so for those this packet is
+an independent re-check, not a new result. **New here: 9 windows**: `0x14be160`, `0x14be630`, `0x14bf120`, `0x14c07c0`, `0x14c12b0`, `0x14c2880`, `0x15474d0`, `0x154aa00`, `0x1568d80`
+(CFA equal for all 9, `0x154aa00` modulo 4 trailing nops; the 21-B LSDA of `0x14bf120` equal).
 The three unpaired 689-B serializers (`0x2674b80`, `0x467f2d0`, `0x57c1de0`) are among the 26 that packet
-already compared, so across both packets only `0x14c2880` and `0x1568d80` of the 35 out-of-CGU constants windows lack an unwind comparison.
+already compared, so across both packets all 35 out-of-CGU constants windows registered at this commit have an unwind comparison.
 `unwind.py` prints the split; the unit test checks it.
 
 ## Not covered
 
-- Unwind of the 5 unpaired windows.
 - .eh_frame_hdr placement, absolute FDE positions and the order of FDE records.
 
 ## Reproduce

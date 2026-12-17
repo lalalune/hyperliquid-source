@@ -1,0 +1,35 @@
+6d960a5c7bc348aabd01a7a7d7ddd5826cf268c9
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+binary: rustc
+commit-hash: 8bab26f4f68e0e26f0bb7960be334d5b520ea452
+commit-date: 2026-07-14
+host: x86_64-unknown-linux-gnu
+release: 1.97.1
+LLVM version: 22.1.6
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+42b6e6c978fa0555fe2ac0841bb924b54d0b5ba2e5e649fd81724a6adf868ddd  tools/re007_oracle_dispatch_115.py
+0x2753b90	0x2753ec4	820	.text	0x1137208	0x103d604	0x233204	29110
+0x2d35a80	0x2d3685c	3548	.text	0x119c694	0x103d604	0x27b110	40016
+ 2753ca0:	49 8b 87 d0 39 00 00 	mov    rax,QWORD PTR [r15+0x39d0]
+ 2753d23:	48 89 84 24 a8 00 00 	mov    QWORD PTR [rsp+0xa8],rax
+ 2753d33:	48 8d 54 24 30       	lea    rdx,[rsp+0x30]
+ 2753d3b:	e8 40 1d 5e 00       	call   2d35a80 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x30129b0>
+ 2d35b1d:	4c 8b 7a 78          	mov    r15,QWORD PTR [rdx+0x78]
+ 2d35b27:	e8 a4 fc ff ff       	call   2d357d0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3012c60>
+ 2d35b36:	48 83 f8 09          	cmp    rax,0x9
+ 2d35b3a:	76 23                	jbe    2d35b5f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x30128d1>
+ 2d35b41:	66 c7 03 d2 00       	mov    WORD PTR [rbx],0xd2
+ 2d35be2:	49 8b 5e 10          	mov    rbx,QWORD PTR [r14+0x10]
+ 2d35c3c:	e8 ff 4e c1 ff       	call   294ab40 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x33fd8f0>
+ 2d35c41:	48 01 c3             	add    rbx,rax
+ 2d35c44:	48 c7 c0 ff ff ff ff 	mov    rax,0xffffffffffffffff
+ 2d35c4b:	48 0f 43 c3          	cmovae rax,rbx
+ 2d35c4f:	48 0f 43 c3          	cmovae rax,rbx
+ 2d35c53:	4c 39 f8             	cmp    rax,r15
+ 2d35c56:	0f 83 18 02 00 00    	jae    2d35e74 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x30125bc>
+ 2d35ca4:	e8 d7 f6 5a ff       	call   22e5380 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a630b0>
+ 2d35e74:	48 8b 5c 24 28       	mov    rbx,QWORD PTR [rsp+0x28]
+ 2d35e79:	66 c7 03 dd 00       	mov    WORD PTR [rbx],0xdd

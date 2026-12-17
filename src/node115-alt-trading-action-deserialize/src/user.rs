@@ -56,6 +56,7 @@ pub mod c_signer {
     pub struct Time(pub NaiveDateTime);
 
     #[derive(Deserialize)]
+    #[serde(deny_unknown_fields)]
     pub enum CSignerAction {
         #[serde(rename = "unjailSelf")]
         UnjailSelf,
@@ -70,7 +71,11 @@ pub mod activate_outcome_deployer {
     use super::*;
 
     #[derive(Deserialize)]
-    #[serde(rename_all = "camelCase", rename_all_fields = "camelCase")]
+    #[serde(
+        rename_all = "camelCase",
+        rename_all_fields = "camelCase",
+        deny_unknown_fields
+    )]
     pub enum ActivateOutcomeDeployerAction {
         Activate { venue_name: UnvalidatedString },
         Deactivate,
@@ -81,7 +86,11 @@ pub mod spot_user {
     use super::*;
 
     #[derive(Deserialize)]
-    #[serde(rename_all = "camelCase", rename_all_fields = "camelCase")]
+    #[serde(
+        rename_all = "camelCase",
+        rename_all_fields = "camelCase",
+        deny_unknown_fields
+    )]
     pub enum SpotUserAction {
         ToggleSpotDusting { opt_out: bool },
     }

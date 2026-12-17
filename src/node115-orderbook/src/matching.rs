@@ -569,23 +569,34 @@ impl Book {
         if req.limit_px.raw() == 0 {
             return Err(InsertError::ZeroPrice);
         }
-        if req.limit_px.raw() > MAX_ORDER_CAP || req.sz.raw() > MAX_ORDER_CAP {
+        if req.sz.raw() > MAX_ORDER_CAP {
             return Err(InsertError::ExceedsMaxCap);
         }
+        // The target orders TIF errors before the price cap. Keep the prior
+        // cap result for simultaneous ID or open-interest failures, whose
+        // precedence has not been established.
+        let over_price_cap = req.limit_px.raw() > MAX_ORDER_CAP;
+        let price_cap_or = |reason| {
+            if over_price_cap {
+                InsertError::ExceedsMaxCap
+            } else {
+                reason
+            }
+        };
         if self.oid_to_slot.contains_key(&req.oid) {
-            return Err(InsertError::DuplicateOid(req.oid));
+            return Err(price_cap_or(InsertError::DuplicateOid(req.oid)));
         }
         if let Some(cloid) = req.cloid
             && self.cloid_tracker.contains_key(&(req.user, cloid))
         {
-            return Err(InsertError::DuplicateCloid(cloid));
+            return Err(price_cap_or(InsertError::DuplicateCloid(cloid)));
         }
         if self.kind == BookKind::Perp
             && !req.reduce_only
             && let Some(oi_cap) = self.max_open_interest
             && self.current_open_interest.raw() >= oi_cap.raw()
         {
-            return Err(InsertError::OpenInterestCapExceeded);
+            return Err(price_cap_or(InsertError::OpenInterestCapExceeded));
         }
 
         let opp_side = req.side.opposite();
@@ -607,6 +618,12 @@ impl Book {
             }
             Tif::Gtc => false,
         };
+
+        // #115 returns the TIF errors at 0x59025bd and 0x5902611 before
+        // comparing the same limit used for crossing against 10^15 at 0x590265a.
+        if over_price_cap {
+            return Err(InsertError::ExceedsMaxCap);
+        }
 
         let mut remaining = req.sz;
         let mut fills = Vec::new();

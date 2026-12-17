@@ -33,6 +33,12 @@ addresses, FDE sizes and SHA-256s). A copy fails when any site is `fde-size-diff
 - Both RE-010 `rebuild.py` now key `reused()` on (offset, symbol) and skip the failing copies in
   `register()` (reading `table.json`), so a rerun of `--write` does not bring them back.
 
+## Update 2026-12-17: newer decoder record
+
+`RE-010-alt-action-deserializers` got a larger record (9,254 functions). `table.json` still judges the first one, which is
+kept here as `first-decoder-record.json` (the `comparison.json` of that packet at `a39a24faf9`). Figures and
+acceptance rule are unchanged. For the newer record that packet runs `site()` itself, also for library records.
+
 ## Not changed (unknowns / held)
 
 - 220 failing copies in `fp-action-wire.json` stay registered from other sources: 216 windows sourced
