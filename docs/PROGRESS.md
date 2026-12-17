@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**371 active Rust implementation areas · 369 top-level Cargo manifests · 10016 #115 research work items.**
+**372 active Rust implementation areas · 370 top-level Cargo manifests · 10018 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,16 +48,16 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 62,923,638/83,719,936 | 75.15968% |
-| Target .text bytes raw-equal | 60,419,912/83,719,936 | 72.16909% |
-| Target .text bytes relocation-qualified | 62,786,171/83,719,936 | 74.99548% |
-| Whole-ELF bytes compared | 62,923,638/105,896,032 | 59.42020% |
-| Whole-ELF bytes raw-equal | 60,419,912/105,896,032 | 57.05588% |
+| Target .text bytes compared | 62,923,698/83,719,936 | 75.15975% |
+| Target .text bytes raw-equal | 60,419,968/83,719,936 | 72.16915% |
+| Target .text bytes relocation-qualified | 62,786,231/83,719,936 | 74.99556% |
+| Whole-ELF bytes compared | 62,923,698/105,896,032 | 59.42026% |
+| Whole-ELF bytes raw-equal | 60,419,968/105,896,032 | 57.05593% |
 | First-party .text bytes compared | 16,894,861/83,719,936 | 20.18021% |
-| Indexed unwind starts with a comparison window at the same address | 120,998/135,313 | 89.42082% |
+| Indexed unwind starts with a comparison window at the same address | 120,999/135,313 | 89.42156% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
-| Active `src/` Rust areas registered in `components.json` | 371/371 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 9,888/10,016 | 98.72% |
+| Active `src/` Rust areas registered in `components.json` | 372/372 | 100.00% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 9,890/10,018 | 98.72% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -66,7 +66,7 @@ they do not measure whole-node completion or remaining engineering effort.
 Unwind starts (`make index`) are not a complete function census, and inventory/registration percentages do not claim component completion.
 
 Registered bounded Rust work occurs in **23/23 component work areas**
-(**374 implementation paths**, 100.00% of work areas). These are fragment registrations, not completed components.
+(**375 implementation paths**, 100.00% of work areas). These are fragment registrations, not completed components.
 Each fragment keeps its own #115 contract; an integrated node executable remains unaccepted.
 
 ### Existing open-source dependency comparisons
@@ -80,7 +80,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | compiler-builtins | 3,003/3,003 (100.00%) | 18/18 (100.00%) | 18/18 (100.00%) |
 | node115 | native-libraries | 7,132,888/7,132,888 (100.00%) | 12,353/12,353 (100.00%) | 12,353/12,353 (100.00%) |
 | node115 | rust-alloc | 6,145,497/6,270,653 (98.00%) | 5,534/9,619 (57.53%) | 9,578/9,619 (99.57%) |
-| node115 | rust-core | 6,695,267/6,872,778 (97.42%) | 9,806/18,921 (51.83%) | 18,774/18,921 (99.22%) |
+| node115 | rust-core | 6,695,323/6,872,838 (97.42%) | 9,806/18,922 (51.82%) | 18,775/18,922 (99.22%) |
 | node115 | rust-std | 503,654/523,522 (96.20%) | 609/1,273 (47.84%) | 1,264/1,273 (99.29%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 23,996,135/25,223,061 (95.14%) | 36,509/58,157 (62.78%) | 57,956/58,157 (99.65%) |
@@ -107,9 +107,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 62,923,638/83,719,936 bytes (75.15968%). Raw-equal positions: 60,419,912/83,719,936 (72.16909%). Whole ELF reproduced: no.
+Compared .text: 62,923,698/83,719,936 bytes (75.15975%). Raw-equal positions: 60,419,968/83,719,936 (72.16915%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 120,998 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 120,999 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -116135,6 +116135,7 @@ Of 135,313 node #115 unwind-index entries, 120,998 start at the address of a com
 | [<&T as core::fmt::Debug>::fmt (0x5c3e4f0): 50 of 50 references agree](../research/work-items/RE-002-node115-harness-rematch-05/census.json) | `0x5c3e4f0..0x5c3eab6` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 1,291/1,478 (87.35%) |
 | [rust_decimal::str::handle_point (0x5c423d0): 3 of 3 references agree](../research/work-items/RE-002-node115-harness-rematch-05/census.json) | `0x5c423d0..0x5c42401` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 41/49 (83.67%) |
 | [rust_decimal::str::handle_point (0x5c42460): 3 of 3 references agree](../research/work-items/RE-002-node115-harness-rematch-05/census.json) | `0x5c42460..0x5c42491` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 41/49 (83.67%) |
+| [Slice drop loop over 648-byte entries, reached from auto-deleveraging](../research/work-items/RE-007-node115-risk-adl-slice-drop/records.json) | `0x3da3bd0..0x3da3c0c` | independently authored Rust calling core::ptr::drop_in_place; unplaced compiler object | 56/60 (93.33%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2920..0x38d2af8` | first-party clean-room rebuild | 410/472 (86.86%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-i3914-l1-shared-relocations-wave1/comparison.json) | `0x38d2b00..0x38d2cd8` | first-party clean-room rebuild | 461/472 (97.67%) |
 | [l1/utils rmp_keccak256 (l1/src/utils.rs:19:42)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2ce0..0x38d2ee5` | first-party clean-room rebuild | 463/517 (89.56%) |
