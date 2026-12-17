@@ -191,8 +191,12 @@ pub fn encode_string_record(
             ("usdClassTransfer", &["amount"], Some(flag), "nonce")
         }
         // 0x2407270 passes descriptor five to the amount writer at 0x24599a0.
-        0xcb => (
-            "sendAsset",
+        0xcb | 0xd7 => (
+            if action == 0xcb {
+                "sendAsset"
+            } else {
+                "agentSendAsset"
+            },
             &[
                 "destination",
                 "sourceDex",
@@ -216,13 +220,14 @@ pub fn encode_string_record(
         _ => return None,
     };
     // Each native string occupies capacity, pointer and length, in that order.
-    let id_at = 8 + keys.len() * 24;
-    let id = record.get(id_at..id_at + 32)?.try_into().ok()?;
-    let time = word(id_at + 32)?;
-    let chain_at = id_at + 40 + usize::from(to_perp.is_some());
-    let chain = HyperliquidChain::from_byte(*record.get(chain_at)?)?;
+    let after_spans = 8 + keys.len() * 24;
+    // 0x2409e80 reads nonce at payload +0x90 directly after the six
+    // strings. Only the chain-bearing records carry a U256 before it.
+    let agent = action == 0xd7;
+    let time_at = if agent { after_spans } else { after_spans + 32 };
+    let time = word(time_at)?;
     let mut out = prefix.to_vec();
-    let count = 4 + keys.len() as u8 + u8::from(to_perp.is_some());
+    let count = (if agent { 2 } else { 4 }) + keys.len() as u8 + u8::from(to_perp.is_some());
     match mode {
         ContainerMode::Map => {
             out.push(0x80 | count);
@@ -231,13 +236,18 @@ pub fn encode_string_record(
         ContainerMode::Array => out.push(0x90 | count),
     }
     write_str(&mut out, variant.as_bytes());
-    field_str(&mut out, mode, "signatureChainId", &u256_hex(id));
-    field_str(
-        &mut out,
-        mode,
-        "hyperliquidChain",
-        chain.as_str().as_bytes(),
-    );
+    if !agent {
+        let id = record.get(after_spans..time_at)?.try_into().ok()?;
+        let chain_at = time_at + 8 + usize::from(to_perp.is_some());
+        let chain = HyperliquidChain::from_byte(*record.get(chain_at)?)?;
+        field_str(&mut out, mode, "signatureChainId", &u256_hex(id));
+        field_str(
+            &mut out,
+            mode,
+            "hyperliquidChain",
+            chain.as_str().as_bytes(),
+        );
+    }
     for (index, key) in keys.iter().enumerate() {
         field_str(&mut out, mode, key, span(8 + index * 24)?);
     }
@@ -265,6 +275,23 @@ pub(super) fn address_hex(bytes: &[u8; 20]) -> [u8; 42] {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn agent_transfer_ends_at_nonce_without_chain_fields() {
+        let mut record = [0; 193];
+        record[0] = 0xd7;
+        record[152..160].copy_from_slice(&256u64.to_le_bytes());
+        record[160..].fill(255);
+        let encode = |r: &[u8]| encode_string_record(&[], ContainerMode::Array, r, 0, &[]);
+        for end in 0..160 {
+            assert!(encode(&record[..end]).is_none());
+        }
+        let expected = b"\x98\xaeagentSendAsset\xa0\xa0\xa0\xa0\xa0\xa0\xcd\x01\x00";
+        assert_eq!(encode(&record[..160]).unwrap(), expected);
+        assert_eq!(encode(&record).unwrap(), expected);
+        record[0] = 0xcb;
+        assert!(encode(&record[..160]).is_none());
+    }
 
     #[test]
     fn send_asset_keeps_all_six_spans_even_when_empty() {
