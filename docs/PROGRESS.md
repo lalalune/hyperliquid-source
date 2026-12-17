@@ -28,7 +28,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 488,917 | 485 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 195,319 | 375 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 23,683 | 104 |
-| [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 74,961 | 306 |
+| [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 76,499 | 308 |
 | [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 38,764 | 53 |
 | [Global configuration](COMPONENTS.md#constants) | 3/4 | 75% | 34,313 | 59 |
 
@@ -73,9 +73,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 36,242,687/83,719,936 bytes (43.29039%). Raw-equal positions: 35,493,228/83,719,936 (42.39519%). Whole ELF reproduced: no.
+Compared .text: 36,244,225/83,719,936 bytes (43.29223%). Raw-equal positions: 35,494,632/83,719,936 (42.39687%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 89,948 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 89,950 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -90046,5 +90046,7 @@ Of 135,313 node #115 unwind-index entries, 89,948 start at the address of a comp
 | [core::num::TryFromIntError as Debug (rustc 1.95.0, 0x155c410)](../research/work-items/RE-001-node115-foundation-hour/records.json) | `0x155c410..0x155c535` | Rust sysroot ThinLTO rebuild with target-bound placement | 293/293 (100.00%) |
 | [two-leg Wei settle: quote callee (0x2c62820) with Req{leg: tag 2 (amount)}; rem = amount; rem -= quote.filled(b, c) (GOT 0x64e7e60; Wei SubAssign alert impl_wei.rs:6:1); if rem == 0 return 0; second quote with tag 1 (rem); rem -= filled; return rem (RE-004 reconstruction; field meanings inferred)](../research/work-items/RE-004-node115-wei-two-leg-settle/README.md) | `0x2c619b0..0x2c61b23` | first-party clean-room rebuild | 343/371 (92.45%) |
 | [two-leg Wei settle: quote callee (0x55e16d0) with Req{leg: tag 2 (amount)}; rem = amount; rem -= quote.filled(b, c) (GOT 0x64e7e60; Wei SubAssign alert impl_wei.rs:6:1); if rem == 0 return 0; second quote with tag 1 (rem); rem -= filled; return rem (RE-004 reconstruction; field meanings inferred)](../research/work-items/RE-004-node115-wei-two-leg-settle/README.md) | `0x55debb0..0x55ded23` | first-party clean-room rebuild | 350/371 (94.34%) |
+| [Two-query reply body](../research/work-items/RE-015-node115-info-api-identity-batch-5/records.json) | `0x29698d0..0x2969e48` | first-party clean-room rebuild | 1,278/1,400 (91.29%) |
+| [Destructor shared by both query futures](../research/work-items/RE-015-node115-info-api-identity-batch-5/records.json) | `0x29f21e0..0x29f226a` | first-party clean-room rebuild | 126/138 (91.30%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
