@@ -1,0 +1,78 @@
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x60bf5f0..0x60bf78d ef7577ea4f98821f6106fbb72de748d2f2a91af2ed87d6da01cd726555abbcbf
+0x5e4bcf0..0x5e4bd2b fc7f8665bfc834a8c8bf7f4df33591ec4787203057289643bcbd3082ca3f7769
+0x6086b70..0x6086cc9 925580f18bfcc979cf498d22f82a61fdf328f6f76d1e4905f268e43cb82682a8
+0x60a7420..0x60a7579 069e41a6bc6ccca2251892da6d1e942466cb7955a8e8843c123537233501912e
+0x607e710..0x607ea0a f18d7eaa67dbd5e1da5f77b6e18cfb33c0462f11ba1c19c9e4186c5c6d3172e2
+0x5d66e30..0x5d66f67 1e91c3e60731e2f40c0e8ff2e395e33ccfa360c07e6e60011d65be928edd611d
+0x6086bd7 4885ff test rdi, rdi
+0x6086bdf e84c02ceff call 0x5d66e30
+0x6086be4 4885c0 test rax, rax
+0x6086be9 4c8d4028 lea r8, [rax + 0x28]
+0x6086bf9 e8f2890300 call 0x60bf5f0
+0x6086c47 4885ff test rdi, rdi
+0x6086c4c 4885ed test rbp, rbp
+0x6086c57 f6c408 test ah, 8
+0x6086c5c f6c404 test ah, 4
+0x6086ca8 f6c402 test ah, 2
+0x6086c69 4885c0 test rax, rax
+0x6086c76 4885c0 test rax, rax
+0x60a7487 4885ff test rdi, rdi
+0x60a748f e89cf9cbff call 0x5d66e30
+0x60a7494 4885c0 test rax, rax
+0x60a7499 4c8d4028 lea r8, [rax + 0x28]
+0x60a74a9 e842810100 call 0x60bf5f0
+0x60a74f7 4885ff test rdi, rdi
+0x60a74fc 4885ed test rbp, rbp
+0x60a7507 f6c408 test ah, 8
+0x60a750c f6c404 test ah, 4
+0x60a7558 f6c402 test ah, 2
+0x60a7519 4885c0 test rax, rax
+0x60a7526 4885c0 test rax, rax
+0x607e73d 4885f6 test rsi, rsi
+0x607e740 0f849a010000 je 0x607e8e0
+0x5d66e48 48837f1814 cmp qword ptr [rdi + 0x18], 0x14
+0x5d66e53 4885db test rbx, rbx
+0x5d66e5f 744f je 0x5d66eb0
+0x5d66e61 48396b10 cmp qword ptr [rbx + 0x10], rbp
+0x60bf5f8 4531f6 xor r14d, r14d
+0x60bf615 8b87ac000000 mov eax, dword ptr [rdi + 0xac]
+0x60bf62e 83e801 sub eax, 1
+0x60bf636 83f802 cmp eax, 2
+0x60bf639 762d jbe 0x60bf668
+0x60bf653 4489f0 mov eax, r14d
+0x60bf685 e816c3ffff call 0x60bb9a0
+0x60bf68f 440fb63c24 movzx r15d, byte ptr [rsp]
+0x60bf6a6 4584ff test r15b, r15b
+0x60bf6a9 7545 jne 0x60bf6f0
+0x60bf6ab 8b83ac000000 mov eax, dword ptr [rbx + 0xac]
+0x60bf6b4 747a je 0x60bf730
+0x60bf6b6 83f802 cmp eax, 2
+0x60bf6b9 7455 je 0x60bf710
+0x60bf71a e8d1c5d8ff call 0x5e4bcf0
+0x60bf722 84c0 test al, al
+0x60bf724 7495 je 0x60bf6bb
+0x60bf6bb 488b5d08 mov rbx, qword ptr [rbp + 8]
+0x60bf6c7 4839d3 cmp rbx, rdx
+0x60bf6ca 7524 jne 0x60bf6f0
+0x60bf6d2 4885d2 test rdx, rdx
+0x60bf6d5 7419 je 0x60bf6f0
+0x60bf6e1 e8ba133300 call 0x63f0aa0
+0x60bf6e8 410f94c6 sete r14b
+0x60bf73f 0f857affffff jne 0x60bf6bf
+0x60bf75d e83e133300 call 0x63f0aa0
+0x60bf777 e95fffffff jmp 0x60bf6db
+0x5e4bcfe 7408 je 0x5e4bd08
+0x5e4bd10 74ee je 0x5e4bd00
+0x5e4bd1c e87f4d5a00 call 0x63f0aa0
+rejected 0x60bf639 ja 0x60bf668
+rejected 0x60bf6a9 je 0x60bf6f0
+rejected 0x60bf724 jne 0x60bf6bb
+rejected 0x60bf6ca je 0x60bf6f0
+rejected 0x5e4bd10 jne 0x5e4bd00
+0 custom vs custom False
+1 custom vs custom True
+2 custom vs custom True
+3 custom vs custom True
+4 custom vs custom False
+PASS 6 FDEs, 2 direct callers, 5/5 branch inversions rejected
