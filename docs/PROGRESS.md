@@ -15,7 +15,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 185,711 | 589 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 64,305 | 328 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 663,924 | 1,835 |
-| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 1,188,697 | 2,402 |
+| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 1,194,407 | 2,404 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 215,974 | 278 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 112,995 | 423 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 138,581 | 493 |
@@ -72,9 +72,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 39,625,291/83,719,936 bytes (47.33077%). Raw-equal positions: 38,632,033/83,719,936 (46.14437%). Whole ELF reproduced: no.
+Compared .text: 39,631,001/83,719,936 bytes (47.33759%). Raw-equal positions: 38,637,172/83,719,936 (46.15050%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 96,088 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 96,090 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -96185,5 +96185,7 @@ Of 135,313 node #115 unwind-index entries, 96,088 start at the address of a comp
 | [masked twin of FDE 0x26ac2d0 (0x5a44fa0)](../research/work-items/RE-001-node115-upper-twins-8/comparison.json) | `0x5a44fa0..0x5a4515e` | sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x26ac2d0 | 407/446 (91.26%) |
 | [masked twin of FDE 0x4232010 (0x5a4ca80)](../research/work-items/RE-001-node115-upper-twins-8/comparison.json) | `0x5a4ca80..0x5a4cad0` | sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x4232010 | 66/80 (82.50%) |
 | [masked twin of FDE 0x14f0990 (0x5bcc500)](../research/work-items/RE-001-node115-upper-twins-8/comparison.json) | `0x5bcc500..0x5bcc523` | sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x14f0990 | 32/35 (91.43%) |
+| [action-wire EIP-712 struct hash HyperliquidTransaction:SendToEvmWithData (0x4428520, type builder 0x44290c0)](../research/work-items/RE-005-i3912-eip712-struct-hash-bytes/records.json) | `0x4428520..0x44290b4` | first-party clean-room rebuild | 2,672/2,964 (90.15%) |
+| [action-wire EIP-712 struct hash HyperliquidTransaction:SendToEvmWithData (0x44396b0, type builder 0x443a170)](../research/work-items/RE-005-i3912-eip712-struct-hash-bytes/records.json) | `0x44396b0..0x443a16a` | first-party clean-room rebuild | 2,467/2,746 (89.84%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
