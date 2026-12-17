@@ -1,0 +1,423 @@
+{
+  "caller": {
+    "call": "0x4dddbd6",
+    "callee": "0x5ba66c0",
+    "start": "0x4ddda90"
+  },
+  "controls": {
+    "extents": 8,
+    "interior_entries": 4,
+    "opcode_bytes": 1838,
+    "operand_bytes": 116,
+    "wrong_callee": 29
+  },
+  "rows": {
+    "collector": {
+      "bindings": [
+        {
+          "addend": -4,
+          "destination": "0x64df498",
+          "kind": 9,
+          "offset": 64,
+          "referent": "12handle_error"
+        },
+        {
+          "addend": -4,
+          "destination": "0x64df480",
+          "kind": 9,
+          "offset": 86,
+          "referent": "_rjem_malloc"
+        },
+        {
+          "addend": -4,
+          "destination": "0x51db960",
+          "kind": 4,
+          "offset": 295,
+          "referent": "iterator"
+        },
+        {
+          "addend": -4,
+          "destination": "0x51db960",
+          "kind": 4,
+          "offset": 375,
+          "referent": "iterator"
+        },
+        {
+          "addend": -4,
+          "destination": "0x5963a10",
+          "kind": 4,
+          "offset": 443,
+          "referent": "reserve"
+        },
+        {
+          "addend": -4,
+          "destination": "0x51db960",
+          "kind": 4,
+          "offset": 485,
+          "referent": "iterator"
+        },
+        {
+          "addend": -4,
+          "destination": "0x64df4c0",
+          "kind": 9,
+          "offset": 501,
+          "referent": "16panic_in_cleanup"
+        },
+        {
+          "addend": -4,
+          "destination": "0x51db960",
+          "kind": 4,
+          "offset": 535,
+          "referent": "iterator"
+        },
+        {
+          "addend": -4,
+          "destination": "0x64df4a0",
+          "kind": 9,
+          "offset": 570,
+          "referent": "_rjem_sdallocx"
+        },
+        {
+          "addend": -4,
+          "destination": "0x63f0a50",
+          "kind": 4,
+          "offset": 578,
+          "referent": "_Unwind_Resume"
+        },
+        {
+          "addend": -4,
+          "destination": "0x64df4c0",
+          "kind": 9,
+          "offset": 584,
+          "referent": "16panic_in_cleanup"
+        },
+        {
+          "addend": -4,
+          "destination": "0x51db960",
+          "kind": 4,
+          "offset": 615,
+          "referent": "iterator"
+        },
+        {
+          "addend": -4,
+          "destination": "0x63f0a50",
+          "kind": 4,
+          "offset": 631,
+          "referent": "_Unwind_Resume"
+        },
+        {
+          "addend": -4,
+          "destination": "0x64df4c0",
+          "kind": 9,
+          "offset": 637,
+          "referent": "16panic_in_cleanup"
+        }
+      ],
+      "bytes": 641,
+      "end": "0x5ba6941",
+      "file_offset": 96097984,
+      "instructions": [
+        "5ba66c0 4157 push r15",
+        "5ba66c2 4156 push r14",
+        "5ba66c4 4155 push r13",
+        "5ba66c6 4154 push r12",
+        "5ba66c8 53 push rbx",
+        "5ba66c9 4881ecf0000000 sub rsp, 0xf0",
+        "5ba66d0 4989f6 mov r14, rsi",
+        "5ba66d3 4c8b7e40 mov r15, qword ptr [rsi + 0x40]",
+        "5ba66d7 4c89fe mov rsi, r15",
+        "5ba66da 48c1e604 shl rsi, 4",
+        "5ba66de 4c89f8 mov rax, r15",
+        "5ba66e1 48c1e83c shr rax, 0x3c",
+        "5ba66e5 0f95c0 setne al",
+        "5ba66e8 48b9f8ffffffffffff7f movabs rcx, 0x7ffffffffffffff8",
+        "5ba66f2 4839ce cmp rsi, rcx",
+        "5ba66f5 0f97c1 seta cl",
+        "5ba66f8 08c1 or cl, al",
+        "5ba66fa 740a je 0x5ba6706",
+        "5ba66fc 31ff xor edi, edi",
+        "5ba66fe ff15948d9300 call qword ptr [rip + 0x938d94]",
+        "5ba6704 0f0b ud2",
+        "5ba6706 4889fb mov rbx, rdi",
+        "5ba6709 4885f6 test rsi, rsi",
+        "5ba670c 741b je 0x5ba6729",
+        "5ba670e 4989f4 mov r12, rsi",
+        "5ba6711 4889f7 mov rdi, rsi",
+        "5ba6714 ff15668d9300 call qword ptr [rip + 0x938d66]",
+        "5ba671a 4885c0 test rax, rax",
+        "5ba671d 7512 jne 0x5ba6731",
+        "5ba671f bf08000000 mov edi, 8",
+        "5ba6724 4c89e6 mov rsi, r12",
+        "5ba6727 ebd5 jmp 0x5ba66fe",
+        "5ba6729 b808000000 mov eax, 8",
+        "5ba672e 4531ff xor r15d, r15d",
+        "5ba6731 4c897c2408 mov qword ptr [rsp + 8], r15",
+        "5ba6736 4889442410 mov qword ptr [rsp + 0x10], rax",
+        "5ba673b 48c744241800000000 mov qword ptr [rsp + 0x18], 0",
+        "5ba6744 498b5640 mov rdx, qword ptr [r14 + 0x40]",
+        "5ba6748 48899424e0000000 mov qword ptr [rsp + 0xe0], rdx",
+        "5ba6750 410f1006 movups xmm0, xmmword ptr [r14]",
+        "5ba6754 410f104e10 movups xmm1, xmmword ptr [r14 + 0x10]",
+        "5ba6759 410f105620 movups xmm2, xmmword ptr [r14 + 0x20]",
+        "5ba675e 410f105e30 movups xmm3, xmmword ptr [r14 + 0x30]",
+        "5ba6763 0f299c24d0000000 movaps xmmword ptr [rsp + 0xd0], xmm3",
+        "5ba676b 0f299424c0000000 movaps xmmword ptr [rsp + 0xc0], xmm2",
+        "5ba6773 0f298c24b0000000 movaps xmmword ptr [rsp + 0xb0], xmm1",
+        "5ba677b 0f298424a0000000 movaps xmmword ptr [rsp + 0xa0], xmm0",
+        "5ba6783 4c39fa cmp rdx, r15",
+        "5ba6786 0f87dc000000 ja 0x5ba6868",
+        "5ba678c 4531e4 xor r12d, r12d",
+        "5ba678f 498b4e40 mov rcx, qword ptr [r14 + 0x40]",
+        "5ba6793 48894c2460 mov qword ptr [rsp + 0x60], rcx",
+        "5ba6798 410f1006 movups xmm0, xmmword ptr [r14]",
+        "5ba679c 410f104e10 movups xmm1, xmmword ptr [r14 + 0x10]",
+        "5ba67a1 410f105620 movups xmm2, xmmword ptr [r14 + 0x20]",
+        "5ba67a6 410f105e30 movups xmm3, xmmword ptr [r14 + 0x30]",
+        "5ba67ab 0f295c2450 movaps xmmword ptr [rsp + 0x50], xmm3",
+        "5ba67b0 0f29542440 movaps xmmword ptr [rsp + 0x40], xmm2",
+        "5ba67b5 0f294c2430 movaps xmmword ptr [rsp + 0x30], xmm1",
+        "5ba67ba 0f29442420 movaps xmmword ptr [rsp + 0x20], xmm0",
+        "5ba67bf 4c89e1 mov rcx, r12",
+        "5ba67c2 48c1e104 shl rcx, 4",
+        "5ba67c6 4c8d2c01 lea r13, [rcx + rax]",
+        "5ba67ca 4983c508 add r13, 8",
+        "5ba67ce 4c8db42488000000 lea r14, [rsp + 0x88]",
+        "5ba67d6 4c8d7c2420 lea r15, [rsp + 0x20]",
+        "5ba67db 0f1f440000 nop dword ptr [rax + rax]",
+        "5ba67e0 4c89f7 mov rdi, r14",
+        "5ba67e3 4c89fe mov rsi, r15",
+        "5ba67e6 e8755163ff call 0x51db960",
+        "5ba67eb 488b842488000000 mov rax, qword ptr [rsp + 0x88]",
+        "5ba67f3 4885c0 test rax, rax",
+        "5ba67f6 7423 je 0x5ba681b",
+        "5ba67f8 488b8c2498000000 mov rcx, qword ptr [rsp + 0x98]",
+        "5ba6800 488b54c808 mov rdx, qword ptr [rax + rcx*8 + 8]",
+        "5ba6805 488b44c860 mov rax, qword ptr [rax + rcx*8 + 0x60]",
+        "5ba680a 498955f8 mov qword ptr [r13 - 8], rdx",
+        "5ba680e 49894500 mov qword ptr [r13], rax",
+        "5ba6812 49ffc4 inc r12",
+        "5ba6815 4983c510 add r13, 0x10",
+        "5ba6819 ebc5 jmp 0x5ba67e0",
+        "5ba681b 4c89642418 mov qword ptr [rsp + 0x18], r12",
+        "5ba6820 4c8d742470 lea r14, [rsp + 0x70]",
+        "5ba6825 4c8d7c2420 lea r15, [rsp + 0x20]",
+        "5ba682a 660f1f440000 nop word ptr [rax + rax]",
+        "5ba6830 4c89f7 mov rdi, r14",
+        "5ba6833 4c89fe mov rsi, r15",
+        "5ba6836 e8255163ff call 0x51db960",
+        "5ba683b 48837c247000 cmp qword ptr [rsp + 0x70], 0",
+        "5ba6841 75ed jne 0x5ba6830",
+        "5ba6843 488b442418 mov rax, qword ptr [rsp + 0x18]",
+        "5ba6848 48894310 mov qword ptr [rbx + 0x10], rax",
+        "5ba684c 0f10442408 movups xmm0, xmmword ptr [rsp + 8]",
+        "5ba6851 0f1103 movups xmmword ptr [rbx], xmm0",
+        "5ba6854 4889d8 mov rax, rbx",
+        "5ba6857 4881c4f0000000 add rsp, 0xf0",
+        "5ba685e 5b pop rbx",
+        "5ba685f 415c pop r12",
+        "5ba6861 415d pop r13",
+        "5ba6863 415e pop r14",
+        "5ba6865 415f pop r15",
+        "5ba6867 c3 ret",
+        "5ba6868 488d7c2408 lea rdi, [rsp + 8]",
+        "5ba686d b908000000 mov ecx, 8",
+        "5ba6872 41b810000000 mov r8d, 0x10",
+        "5ba6878 31f6 xor esi, esi",
+        "5ba687a e891d1dbff call 0x5963a10",
+        "5ba687f 488b442410 mov rax, qword ptr [rsp + 0x10]",
+        "5ba6884 4c8b642418 mov r12, qword ptr [rsp + 0x18]",
+        "5ba6889 e901ffffff jmp 0x5ba678f",
+        "5ba688e 4889c3 mov rbx, rax",
+        "5ba6891 4c8d742420 lea r14, [rsp + 0x20]",
+        "5ba6896 4c8dbc24a0000000 lea r15, [rsp + 0xa0]",
+        "5ba689e 4c89f7 mov rdi, r14",
+        "5ba68a1 4c89fe mov rsi, r15",
+        "5ba68a4 e8b75063ff call 0x51db960",
+        "5ba68a9 48837c242000 cmp qword ptr [rsp + 0x20], 0",
+        "5ba68af 75ed jne 0x5ba689e",
+        "5ba68b1 eb30 jmp 0x5ba68e3",
+        "5ba68b3 ff15078c9300 call qword ptr [rip + 0x938c07]",
+        "5ba68b9 4889c3 mov rbx, rax",
+        "5ba68bc eb25 jmp 0x5ba68e3",
+        "5ba68be 4889c3 mov rbx, rax",
+        "5ba68c1 4c8d742470 lea r14, [rsp + 0x70]",
+        "5ba68c6 4c8d7c2420 lea r15, [rsp + 0x20]",
+        "5ba68cb 0f1f440000 nop dword ptr [rax + rax]",
+        "5ba68d0 4c89f7 mov rdi, r14",
+        "5ba68d3 4c89fe mov rsi, r15",
+        "5ba68d6 e8855063ff call 0x51db960",
+        "5ba68db 48837c247000 cmp qword ptr [rsp + 0x70], 0",
+        "5ba68e1 75ed jne 0x5ba68d0",
+        "5ba68e3 488b742408 mov rsi, qword ptr [rsp + 8]",
+        "5ba68e8 4885f6 test rsi, rsi",
+        "5ba68eb 7446 je 0x5ba6933",
+        "5ba68ed 488b7c2410 mov rdi, qword ptr [rsp + 0x10]",
+        "5ba68f2 48c1e604 shl rsi, 4",
+        "5ba68f6 31d2 xor edx, edx",
+        "5ba68f8 ff15a28b9300 call qword ptr [rip + 0x938ba2]",
+        "5ba68fe 4889df mov rdi, rbx",
+        "5ba6901 e84aa18400 call 0x63f0a50",
+        "5ba6906 ff15b48b9300 call qword ptr [rip + 0x938bb4]",
+        "5ba690c 4889c3 mov rbx, rax",
+        "5ba690f 4c8d7c2420 lea r15, [rsp + 0x20]",
+        "5ba6914 6666662e0f1f840000000000 nop word ptr cs:[rax + rax]",
+        "5ba6920 4c89ff mov rdi, r15",
+        "5ba6923 4c89f6 mov rsi, r14",
+        "5ba6926 e8355063ff call 0x51db960",
+        "5ba692b 48837c242000 cmp qword ptr [rsp + 0x20], 0",
+        "5ba6931 75ed jne 0x5ba6920",
+        "5ba6933 4889df mov rdi, rbx",
+        "5ba6936 e815a18400 call 0x63f0a50",
+        "5ba693b ff157f8b9300 call qword ptr [rip + 0x938b7f]"
+      ],
+      "raw_equal_after": 641,
+      "raw_equal_before": 593,
+      "source_hex": "4157415641554154534881ecf00000004989f64c8b7e404c89fe48c1e6044c89f848c1e83c0f95c048b9f8ffffffffffff7f4839ce0f97c108c1740a31ffff15000000000f0b4889fb4885f6741b4989f44889f7ff15000000004885c07512bf080000004c89e6ebd5b8080000004531ff4c897c2408488944241048c744241800000000498b564048899424e0000000410f1006410f104e10410f105620410f105e300f299c24d00000000f299424c00000000f298c24b00000000f298424a00000004c39fa0f87dc0000004531e4498b4e4048894c2460410f1006410f104e10410f105620410f105e300f295c24500f295424400f294c24300f294424204c89e148c1e1044c8d2c014983c5084c8db424880000004c8d7c24200f1f4400004c89f74c89fee800000000488b8424880000004885c07423488b8c2498000000488b54c808488b44c860498955f84989450049ffc44983c510ebc54c896424184c8d7424704c8d7c2420660f1f4400004c89f74c89fee80000000048837c24700075ed488b442418488943100f104424080f11034889d84881c4f00000005b415c415d415e415fc3488d7c2408b90800000041b81000000031f6e800000000488b4424104c8b642418e901ffffff4889c34c8d7424204c8dbc24a00000004c89f74c89fee80000000048837c24200075edeb30ff15000000004889c3eb254889c34c8d7424704c8d7c24200f1f4400004c89f74c89fee80000000048837c24700075ed488b7424084885f67446488b7c241048c1e60431d2ff15000000004889dfe800000000ff15000000004889c34c8d7c24206666662e0f1f8400000000004c89ff4c89f6e80000000048837c24200075ed4889dfe800000000ff1500000000",
+      "source_sha256": "425fb5262dff8e33f3c36d795e9fed73c64056ee65b698a80a92af09cf0ee5ab",
+      "start": "0x5ba66c0",
+      "target_sha256": "7b198790f0a1bcd556a27694303c60670325de53737cca09ee4f58b6f8874589"
+    },
+    "finish": {
+      "bindings": [
+        {
+          "addend": -4,
+          "destination": "0x64df580",
+          "kind": 9,
+          "offset": 111,
+          "referent": "_rjem_rallocx"
+        },
+        {
+          "addend": -4,
+          "destination": "0x64df588",
+          "kind": 9,
+          "offset": 125,
+          "referent": "_rjem_realloc"
+        },
+        {
+          "addend": -4,
+          "destination": "0x64df590",
+          "kind": 9,
+          "offset": 168,
+          "referent": "_rjem_mallocx"
+        },
+        {
+          "addend": -4,
+          "destination": "0x64df480",
+          "kind": 9,
+          "offset": 179,
+          "referent": "_rjem_malloc"
+        }
+      ],
+      "bytes": 233,
+      "end": "0x5963739",
+      "file_offset": 93726288,
+      "raw_equal_after": 233,
+      "raw_equal_before": 221,
+      "source_sha256": "2a1792761f9d4084463a4e1493fd2adac08d397bf6b18c1bc946738c13b2e778",
+      "start": "0x5963650",
+      "target_sha256": "2f2072b8150471eda3ff36a70d029b609d17a224f93abbabb08ef5dc22659896"
+    },
+    "iterator": {
+      "bindings": [
+        {
+          "addend": -4,
+          "destination": "0x64df4a0",
+          "kind": 9,
+          "offset": 229,
+          "referent": "_rjem_sdallocx"
+        },
+        {
+          "addend": -4,
+          "destination": "0x64df4a0",
+          "kind": 9,
+          "offset": 298,
+          "referent": "_rjem_sdallocx"
+        },
+        {
+          "addend": -4,
+          "destination": "0x64df4a0",
+          "kind": 9,
+          "offset": 499,
+          "referent": "_rjem_sdallocx"
+        },
+        {
+          "addend": -4,
+          "destination": "0x64df4a0",
+          "kind": 9,
+          "offset": 904,
+          "referent": "_rjem_sdallocx"
+        },
+        {
+          "addend": -4,
+          "destination": "0x64a36e8",
+          "kind": 2,
+          "offset": 911,
+          "referent": "Location"
+        },
+        {
+          "addend": -4,
+          "destination": "0x64df830",
+          "kind": 9,
+          "offset": 917,
+          "referent": "13unwrap_failed"
+        },
+        {
+          "addend": -4,
+          "destination": "0x64a37a8",
+          "kind": 2,
+          "offset": 926,
+          "referent": "Location"
+        },
+        {
+          "addend": -4,
+          "destination": "0x64df830",
+          "kind": 9,
+          "offset": 932,
+          "referent": "13unwrap_failed"
+        }
+      ],
+      "bytes": 938,
+      "end": "0x51dbd0a",
+      "file_offset": 85829984,
+      "raw_equal_after": 938,
+      "raw_equal_before": 906,
+      "source_sha256": "0ae57940ea9766cd77cb5a7295572bfcaf34d78c3077691cd21d2a484c0192e0",
+      "start": "0x51db960",
+      "target_sha256": "409316c059cbcd7cba56f9981a881a547c3f5082c18ffe63786dd4a2b0ee349b"
+    },
+    "reserve": {
+      "bindings": [
+        {
+          "addend": -4,
+          "destination": "0x64df498",
+          "kind": 9,
+          "offset": 19,
+          "referent": "12handle_error"
+        },
+        {
+          "addend": -4,
+          "destination": "0x5963650",
+          "kind": 4,
+          "offset": 96,
+          "referent": "finish"
+        },
+        {
+          "addend": -4,
+          "destination": "0x64df498",
+          "kind": 9,
+          "offset": 138,
+          "referent": "12handle_error"
+        }
+      ],
+      "bytes": 142,
+      "end": "0x5963a9e",
+      "file_offset": 93727248,
+      "raw_equal_after": 142,
+      "raw_equal_before": 132,
+      "source_sha256": "c10ebdaa5d0aeb47f00439a82a0e64fa4b7852702a972e58507af4dcde793ea8",
+      "start": "0x5963a10",
+      "target_sha256": "37f864d40da7794e460e18291f2e0762d6b0a6b0656e4d9dd13edb27ea145db0"
+    }
+  },
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+}

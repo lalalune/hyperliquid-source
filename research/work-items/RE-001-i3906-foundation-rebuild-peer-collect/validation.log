@@ -1,0 +1,16 @@
+Resumed validation on Linux x86-64; static analysis only.
+make doctor verify: exit 0
+make reproduce: exit 0
+Command: bash research/work-items/RE-001-i3906-foundation-rebuild-peer-collect/replay.sh
+Exit: 0; two fresh probe builds
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+PASS {"extents": 8, "interior_entries": 4, "opcode_bytes": 1838, "operand_bytes": 116, "wrong_callee": 29}
+collector: 641/641 bytes after 14 compiler relocations; four same-build bodies: 1954/1954
+PASS {"extents": 8, "interior_entries": 4, "opcode_bytes": 1838, "operand_bytes": 116, "wrong_callee": 29}
+collector: 641/641 bytes after 14 compiler relocations; four same-build bodies: 1954/1954
