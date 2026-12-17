@@ -12,7 +12,7 @@ The window is wave5 harness `serialize` h`af9ad4544d9be1d9` (`rustc 1.95.0`, thi
 | Role | Type | Rule | Candidates |
 | --- | --- | --- | ---: |
 | 8 map keys | PC32 | **candidate-constrained** over all `.rodata` hits of the key | 1 to 461 |
-| 20 direct callees (`Compound::serialize_key` x2, `K2::serialize` x2, `serialize_entry` x7, `k3_serialize_field` x7, `k3_end`) | PLT32 | **candidate-constrained** over all `.eh_frame_hdr` FDE starts | 135,313 |
+| 18 direct callees (`Compound::serialize_key` x2, `K2::serialize` x2, `serialize_entry` x6, `k3_serialize_field` x7, `k3_end`) | PLT32 | **candidate-constrained** over all `.eh_frame_hdr` FDE starts | 135,313 |
 | `do_reserve_and_handle` x3 | PLT32 | **candidate-constrained** over the 49 registry copies | 49 |
 | `unreachable!()` message | PC32 | **candidate-constrained** over all `.rodata` hits | 151 |
 | two panic `Location`s | PC32 | **candidate-constrained** over the 153 `.data.rel.ro` Locations whose file ends in `serde_json/src/ser.rs` | 153 |
