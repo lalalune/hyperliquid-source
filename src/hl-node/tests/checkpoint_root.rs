@@ -62,7 +62,7 @@ fn compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves() {
         let report = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
         assert_eq!(report.source(), RootInputSource::CompactExchange);
         assert_eq!(report.height(), 41);
-        assert_eq!(report.missing_slots().count(), 7);
+        assert_eq!(report.missing_slots().count(), 6);
         assert_eq!(
             report
                 .slots()
@@ -71,15 +71,15 @@ fn compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves() {
                 .collect::<Vec<_>>(),
             [
                 3, 4, 5, 6, 7, 9, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26,
-                27, 28, 29, 30, 32, 33, 34, 35, 36, 37, 38, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49,
-                50, 51, 52, 53, 54, 55, 56, 57, 58
+                27, 28, 29, 30, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48,
+                49, 50, 51, 52, 53, 54, 55, 56, 57, 58
             ]
         );
         let text = report.to_string();
-        assert!(text.contains("missing 7/59 slots"));
+        assert!(text.contains("missing 6/59 slots"));
         assert!(!text.contains("[34] user_to_evm_state"));
         assert!(!text.contains("[35] multi_sig_tracker"));
-        assert!(text.contains("[39] validator_l1_vote_tracker"));
+        assert!(text.contains("[31] hyper_evm"));
         assert!(!text.contains("[38] evm_enabled"));
         let mut count = 0;
         for line in LEAVES.lines() {
@@ -700,7 +700,7 @@ fn empty_address_sets_are_count_only_but_missing_nodes_stay_unknown() {
     let report = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
     assert!(report.slots().nth(7).unwrap().capture.is_none());
     assert!(report.slots().nth(44).unwrap().capture.is_none());
-    assert_eq!(report.missing_slots().count(), 9);
+    assert_eq!(report.missing_slots().count(), 8);
 }
 
 #[test]
@@ -2919,6 +2919,174 @@ fn delayed_actions_mix_supported_variants_without_renumbering_or_reordering_tags
                 .capture
                 .is_none(),
             "{raw:#x}"
+        );
+    }
+}
+
+#[test]
+fn validator_vote_tracker_keeps_sparse_keys_and_traverses_both_member_columns() {
+    let mut image = compact_image();
+    let base = 0x4058;
+    map_descriptor(&mut image, base, 6, 1, 5, 6);
+    set_descriptor(&mut image, base + 32, 1, 2, 3);
+    image[base + 56..base + 64].copy_from_slice(&4u64.to_le_bytes());
+    image[base + 64] = 1;
+    let mut entries = vec![0xdf; 304 * 6];
+    let tags = [0u64, 1, 2, 3, 4, 6];
+    let start = (1u64 << 63) + 13;
+    for (i, b) in entries.chunks_exact_mut(304).enumerate() {
+        b[..8].copy_from_slice(&(start + tags[i]).to_le_bytes());
+        match tags[i] {
+            0 | 2 | 3 | 4 => {
+                set_descriptor(b, 8, 1, 10 + i as u64, 1);
+                b[32..52].fill(1);
+            }
+            1 => {
+                b[8] = 0;
+                b[9..29].fill(10);
+            }
+            6 => {
+                b[8..16].copy_from_slice(&11u64.to_le_bytes());
+                for j in 0..4 {
+                    b[16 + 20 * j..36 + 20 * j].fill(12 + j as u8);
+                }
+            }
+            _ => unreachable!(),
+        }
+        let v = &mut b[176..304];
+        set_descriptor(v, 0, 0, 0, 0);
+        map_descriptor(v, 24, 0, 0, 0, 0);
+        v[56..64].copy_from_slice(&(20 + i as u64).to_le_bytes());
+        v[64..72].copy_from_slice(&26u64.to_le_bytes());
+        map_descriptor(v, 72, 0, 0, 0, 0);
+        v[104..112].copy_from_slice(&27u64.to_le_bytes());
+        put_clock(v, 112, 1970, 1, 28 + i as u32, 34);
+        v[124] = (i % 2) as u8;
+    }
+    let first = &mut entries[304 * 5 + 176..];
+    set_descriptor(first, 0, 2, 15, 2);
+    map_descriptor(first, 24, 2, 2, 0, 2);
+    map_descriptor(first, 72, 1, 3, 0, 1);
+    let mut groups = [0x88; 80];
+    map_descriptor(&mut groups, 0, 1, 4, 0, 1);
+    groups[32] = 1;
+    map_descriptor(&mut groups, 40, 0, 0, 0, 0);
+    groups[72] = 0;
+    let mut balance = [0xec; 32];
+    balance[..20].fill(36);
+    balance[24..].copy_from_slice(&37u64.to_le_bytes());
+    let mut pair = [0; 64];
+    map_descriptor(&mut pair, 0, 2, 5, 1, 2);
+    map_descriptor(&mut pair, 32, 1, 6, 0, 1);
+    let left = [[38; 20], [39; 20]].concat();
+    let inputs: [(u64, &[u8]); 11] = [
+        (1, &entries),
+        (2, &groups),
+        (3, &balance),
+        (4, &pair),
+        (5, &left),
+        (6, &[40; 20]),
+        (10, b"a"),
+        (12, b"b"),
+        (13, b"c"),
+        (14, b"d"),
+        (15, b"hi"),
+    ];
+    let report = with_buffers(&image, &inputs);
+    let word = |n| word_stream(&[n]);
+    let name = |c: u8| digest(&[1, 0, 0, 0, 0, 0, 0, 0, c]);
+    let address = |c: u8| digest(&[c; 20]);
+    let unit = || digest(&[]);
+    let keys = branch([
+        (0, name(b'a')),
+        (1, address(10)),
+        (2, digest(&[0])),
+        (3, name(b'b')),
+        (4, address(1)),
+        (5, name(b'c')),
+        (6, digest(&[1])),
+        (7, name(b'd')),
+        (8, digest(&[1])),
+        (10, word(11)),
+        (11, address(12)),
+        (12, address(13)),
+        (13, address(14)),
+        (14, address(15)),
+        (15, word_stream(&[6, 0, 1, 2, 3, 4])),
+    ]);
+    let map = |k, v, n| branch([(0, k), (1, v), (2, n)]);
+    let pair = branch([
+        (
+            0,
+            map(digest(&[[39; 20], [38; 20]].concat()), unit(), word(2)),
+        ),
+        (1, map(address(40), unit(), word(1))),
+    ]);
+    let grouped = branch([
+        (0, branch([(0, unit()), (1, word_stream(&[1, 0]))])),
+        (1, map(unit(), pair, word_stream(&[1, 0]))),
+    ]);
+    let records = map(unit(), grouped, word_stream(&[2, 0, 0, 0, 0, 0]));
+    let mut names = 2u64.to_le_bytes().to_vec();
+    names.extend_from_slice(b"hi");
+    names.extend_from_slice(&[0; 40]);
+    let doubles = |a, b| branch([(0, a), (1, b), (2, unit())]);
+    let payload = branch([
+        (0, digest(&names)),
+        (
+            1,
+            doubles(
+                word_stream(&[25, 20, 21, 22, 23, 24]),
+                word_stream(&[26; 6]),
+            ),
+        ),
+        (2, records),
+    ]);
+    let balances = map(
+        address(36),
+        quantity_stream(&[37]),
+        word_stream(&[1, 0, 0, 0, 0, 0]),
+    );
+    let values = branch([
+        (
+            0,
+            times(&[(33, 34), (28, 34), (29, 34), (30, 34), (31, 34), (32, 34)]),
+        ),
+        (1, payload),
+        (2, digest(&[1, 0, 1, 0, 1, 0])),
+        (3, branch([(0, balances), (1, word_stream(&[27; 6]))])),
+    ]);
+    let expected = branch([
+        (0, branch([(0, word(2)), (1, word(1))])),
+        (1, map(keys, values, word(6))),
+        (2, digest(&[1])),
+        (3, doubles(word(3), word(4))),
+    ]);
+    assert_eq!(captured(&report, 39), &expected);
+    for i in 0..inputs.len() {
+        let mut bad = inputs;
+        bad[i].1 = &bad[i].1[..bad[i].1.len() - 1];
+        assert!(
+            with_buffers(&image, &bad)
+                .slots()
+                .nth(39)
+                .unwrap()
+                .capture
+                .is_none()
+        );
+    }
+    for raw in [0, start - 1, start + 5, start + 7, u64::MAX] {
+        let mut changed = entries.clone();
+        changed[..8].copy_from_slice(&raw.to_le_bytes());
+        let mut bad = inputs;
+        bad[0].1 = &changed;
+        assert!(
+            with_buffers(&image, &bad)
+                .slots()
+                .nth(39)
+                .unwrap()
+                .capture
+                .is_none()
         );
     }
 }
