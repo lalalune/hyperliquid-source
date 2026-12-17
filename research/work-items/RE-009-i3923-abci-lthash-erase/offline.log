@@ -1,0 +1,47 @@
+RE-009 #3923 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc +1.95.0 --target x86_64-unknown-linux-gnu --edition=2021 --crate-type=lib -O -Coverflow-checks=true --emit=obj probe.rs
+two identical objects d43c91d4b61c7abb0e84a77541269d740e6e23ed36b7831740709c85abf13b5c
+remove_slot 0x3c27a20 0x3c27b98 raw 360 / 376 outside relocations 356 / 356 CFI equal, LSDA absent
+callers ['0x38c364d', '0x434d749', '0x434d7e5', '0x434d875']
+0x3c27a69 slot_read 0x3d48700 0x3d48700
+0x3c27aaa sdallocx 0x64df4a0 0x635de30
+0x3c27acc slot_entry 0x3c29370 0x3c29370
+0x3c27b09 expand 0x36c6100 0x36c6100
+0x3c27b78 erase_slot 0x3d4c6a0 0x3d4c6a0
+dynamic cleanup 0x3c27b94
+reject truncation, entry and psubw changes, all masked operand mutations
+remove_account 0x3c27ba0 0x3c27d08 raw 344 / 360 outside relocations 340 / 340 CFI equal, LSDA absent
+callers ['0x38c2d1b', '0x38c34f9', '0x434d713']
+0x3c27bd6 account_read 0x3d48970 0x3d48970
+0x3c27c18 sdallocx 0x64df4a0 0x635de30
+0x3c27c3a account_entry 0x3c29090 0x3c29090
+0x3c27c77 expand 0x36c6100 0x36c6100
+0x3c27ce8 erase_account 0x3d4c310 0x3d4c310
+dynamic cleanup 0x3c27d04
+reject truncation, entry and psubw changes, all masked operand mutations
+remove_batch 0x3c27d10 0x3c27f22 raw 499 / 530 outside relocations 494 / 494 CFI equal, LSDA equal
+callers ['0x38c2d49', '0x38c352a', '0x434d739']
+0x3c27d33 scan 0x3d4a1f0 0x3d4a1f0
+0x3c27d66 cleanup_table 0x7b3784 0x7b3784
+0x3c27d7d sdallocx 0x64df4a0 0x635de30
+0x3c27e1a slot_entry 0x3c29370 0x3c29370
+0x3c27e52 expand 0x36c6100 0x36c6100
+0x3c27ee9 batch 0x3d4c440 0x3d4c440
+0x3c27f0f drop_rows 0x3cfb490 0x3cfb490
+0x3c27f17 _Unwind_Resume 0x63f0a50 0x63f0a50
+0x3c27f1c panic_in_cleanup 0x64df4c0 0x1680cab
+dispatch ['0x3c27d8d', '0x3c27d8d', '0x3c27d85', '0x3c27d76', '0x3c27d76', '0x3c27d8d']
+dynamic cleanup 0x3c27d8b
+reject truncation, entry and psubw changes, all masked operand mutations
+update 0x3c287d0 0x3c28a81 raw 634 / 689 no shared mask CFI equal, LSDA absent
+callers ['0x38c3809', '0x434d706', '0x434d7d8', '0x434d868']
+0x3c28829 slot_read 0x3d48700 0x3d48700
+0x3c2886f sdallocx 0x64df4a0 0x635de30
+0x3c288bc slot_entry 0x3c29370 0x3c29370
+0x3c288f9 expand 0x36c6100 0x36c6100
+0x3c2897a slot_entry 0x3c29370 0x3c29370
+0x3c289be expand 0x36c6100 0x36c6100
+0x3c28a6b store 0x3d49270 0x3d49270
+dynamic cleanup 0x3c2896a
+unaligned calls, raw differences only [90, 91, 92, 161, 162, 163, 164, 237, 238, 298, 299, 300, 301, 427, 428, 465, 466, 467, 468, 469, 470, 471, 472, 473, 474, 476, 477, 478, 479, 480, 481, 482, 483, 484, 485, 486, 487, 488, 489, 490, 491, 492, 493, 494, 495, 496, 497, 498, 499, 500, 501, 502, 503, 669, 670]
+PASS, three deletion windows only {'research/work-items/RE-009-i3923-abci-lthash-erase/records.json': '6a5159c4c95929bb082cd56f5130f73bd3605d81a3be49e6cdc7a603cb26470d', 'research/work-items/RE-009-i3923-abci-lthash-erase/objects.bin': '68e7d705cf3a065eb3b9cd983aab70e272898f42a611771b392338a34f2b66a8'}
