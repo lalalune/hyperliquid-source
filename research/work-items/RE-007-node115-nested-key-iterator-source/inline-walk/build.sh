@@ -6,11 +6,11 @@ mkdir "$o"
 rustc -V
 objdump -V | head -1
 python3 -V
-sha256sum "$s"/{lib,native_filter}.rs "$p"/*.rs tools/re007_oracle_sum_115.py
+sha256sum "$s"/{lib,native_filter,dispatch}.rs "$p"/*.rs tools/re007_oracle_sum_115.py
 for mode in base inline; do
     d=$o/$mode
     mkdir "$d"
-    cp "$s"/{lib,native_filter}.rs "$d/"
+    cp "$s"/{lib,native_filter,dispatch}.rs "$d/"
     cat "$p/roots.rs" >>"$d/lib.rs"
     if [[ $mode == inline ]]; then
         sed -i '/fn next(\&mut self) -> Option<Self::Item>/i\    #[inline(always)]' "$d/lib.rs"
