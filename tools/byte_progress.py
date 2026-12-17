@@ -86,7 +86,9 @@ def relaxation_bytes(source, target, offset, kind, name):
         if s3[1] == 0x03:
             exp_lea = bytes((0x48 if s3[0] == 0x48 else 0x4d, 0x8d, 0x80 | (reg << 3) | reg))
             exp_add = bytes((0x48 if s3[0] == 0x48 else 0x49, 0x81, 0xc0 | reg))
-            if t3 not in (exp_lea, exp_add):
+            # rm=100 (rsp/r12) lea needs a SIB byte, so no three-byte lea
+            # rewrite exists for that register field; only add-imm32 does.
+            if t3 != exp_add and not (reg != 4 and t3 == exp_lea):
                 return None
             return set(range(offset - 3, offset))
         return None
