@@ -151,3 +151,24 @@ pub fn lookup_fresh_withdrawal(
         tagged_lookup,
     })
 }
+
+impl WithdrawalHandoff {
+    /// Complete the normal return path given the initialized offline result
+    /// image of 0x368c5b0. The callback stands for the ordered owner +0x80,
+    /// +0xb8 and +0x1a0 operations on the same logical key. Native key padding
+    /// and disposal of helper-owned storage are outside this model.
+    pub fn finish(
+        self,
+        helper: &[u8; 96],
+        on_present: impl FnOnce(&crate::BridgeRequestKey),
+        output: &mut [u8; 112],
+    ) {
+        let present = helper[..8] != 0x8000_0000_0000_0001_u64.to_le_bytes();
+        if present {
+            on_present(&self.key);
+            output[3..35].copy_from_slice(&helper[64..96]);
+        }
+        output[2] = u8::from(present);
+        output[..2].copy_from_slice(&BRIDGE2_OK_DISCRIMINANT.to_le_bytes());
+    }
+}
