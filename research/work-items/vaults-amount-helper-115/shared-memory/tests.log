@@ -1,0 +1,88 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+08bcbdd9e423797ce273d4177c6e491c686c13b547317ef7d5d50d435d86895a  src/vaults/Cargo.lock
+492ca2acaabcd675ce28f337eaa7fd20ae440ffdd23630265af2535c05204667  src/vaults/src/amount.rs
+9a7fddde32d4c5a5e113d423cedae5dbabd1936fcf2776ffbbc6d9e6bb3d048d  src/node115-vault-weight-update/amount.rs
+
+running 6 tests
+test amount::index::tests::candidates_after_empty_and_deleted_controls ... ok
+test amount::index::tests::hashes_at_the_two_probe_entries ... ok
+test amount::tests::conversion_reads_dword_tags_and_divisors_and_byte_caps ... ok
+test amount::tests::missing_zero_does_not_retry_the_default_store ... ok
+test amount::tests::selected_cell_converts_tagged_rows_before_adding_held_amount ... ok
+test lifecycle::tests::signed_share_product_is_checked_after_multiplication ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 15 tests
+test base_conversion_modes_bounds_and_saturation ... ok
+test checked_ratio_matches_0x14ca350_boundaries ... ok
+test protected_vault_sets_match_node115_binary_constants ... ok
+test share_split_cast_sends_nonfinite_products_to_zero_like_0x44af2f0 ... ok
+test share_split_computes_leader_profit_commission_and_updates_state ... ok
+test share_split_infinite_commission_rate_pays_no_leader_commission ... ok
+test sub_account_admission_and_label_guard_match_0x366a620_and_0x366b350 ... ok
+test end_to_end_vault_creation_handoff_and_reweight_pipeline ... ok
+test sub_account_modify_0x366b0d0_enforces_label_guard_and_membership ... ok
+test vault_aggregation_visits_every_stored_key ... ok
+test vault_amount_helper_handles_floor_div_100_and_overflows ... ok
+test vault_distribute_0x44a97b0_enforces_gates_profit_share_and_residual ... ok
+test vault_lifecycle_0x44ae320_0x44aad40_0x44abfb0_match_node115_constants ... ok
+test vault_move_core_enforces_identity_protected_sets_and_leader_5_percent ... ok
+test withdraw_gate_enforces_lockup_dust_leader_slack_and_kind_floor ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 6 tests
+test amount::tests::conversion_reads_dword_tags_and_divisors_and_byte_caps ... ok
+test amount::index::tests::candidates_after_empty_and_deleted_controls ... ok
+test amount::index::tests::hashes_at_the_two_probe_entries ... ok
+test amount::tests::missing_zero_does_not_retry_the_default_store ... ok
+test amount::tests::selected_cell_converts_tagged_rows_before_adding_held_amount ... ok
+test lifecycle::tests::signed_share_product_is_checked_after_multiplication ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 15 tests
+test base_conversion_modes_bounds_and_saturation ... ok
+test checked_ratio_matches_0x14ca350_boundaries ... ok
+test end_to_end_vault_creation_handoff_and_reweight_pipeline ... ok
+test share_split_cast_sends_nonfinite_products_to_zero_like_0x44af2f0 ... ok
+test share_split_computes_leader_profit_commission_and_updates_state ... ok
+test share_split_infinite_commission_rate_pays_no_leader_commission ... ok
+test protected_vault_sets_match_node115_binary_constants ... ok
+test sub_account_admission_and_label_guard_match_0x366a620_and_0x366b350 ... ok
+test sub_account_modify_0x366b0d0_enforces_label_guard_and_membership ... ok
+test vault_aggregation_visits_every_stored_key ... ok
+test vault_amount_helper_handles_floor_div_100_and_overflows ... ok
+test vault_distribute_0x44a97b0_enforces_gates_profit_share_and_residual ... ok
+test vault_lifecycle_0x44ae320_0x44aad40_0x44abfb0_match_node115_constants ... ok
+test vault_move_core_enforces_identity_protected_sets_and_leader_5_percent ... ok
+test withdraw_gate_enforces_lockup_dust_leader_slack_and_kind_floor ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+6 bounds 3 3
+Counter({('btree', 'ok'): 438, ('deque', 'ok'): 424, 'wrapped': 303, 'internal': 183, ('btree', 'unwrap'): 65, ('deque', 'unwrap'): 61, ('btree', 'bounds'): 56, ('deque', 'bounds'): 44, ('deque', 'div0'): 1, ('btree', 'div0'): 1})
+debug 1090 matches e6e8a705b3b50ea0048b5520d35895ccca21b334abb33ba05fcf0773e1bf5922 first divisor bit changes 381
+release 1090 matches e6e8a705b3b50ea0048b5520d35895ccca21b334abb33ba05fcf0773e1bf5922 first divisor bit changes 381
+Counter({'return': 368, 'IndexOutOfBounds': 48, 'UnwrapPanic': 48, 'DivideByZeroHalt': 48})
+debug 512 matches bc4f31e1d84f1632cc593d1e24f147943972d984280dd8b394d329b8600b1a06
+release 512 matches bc4f31e1d84f1632cc593d1e24f147943972d984280dd8b394d329b8600b1a06
+early held lookup 144 state mismatches ('100 IndexOutOfBounds { index: 2, len: 2 }', '110 IndexOutOfBounds { index: 2, len: 2 }')

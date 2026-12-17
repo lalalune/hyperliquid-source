@@ -6,7 +6,7 @@
 
 pub mod index;
 
-use crate::weight_update::amount::{AmountStore, BaseFallback, IndexedAmounts};
+use crate::weight_update::amount::{BaseFallback, BaseOverflow, BaseStop, IndexedAmounts};
 use crate::{sat_add_i64, sat_add_u64};
 
 /// Overflow event emitted by [`vault_amount`] (`0x44a9430`).
@@ -232,7 +232,28 @@ pub fn packed_amount(
     amounts: &IndexedAmounts<'_>,
     values: &[[u64; 12]],
 ) -> Result<(VaultAmountResult, ConversionAccumulators), ConversionStop> {
-    let converted = convert_base_store(amounts.base.lookup(key), values)?;
+    packed_amount_reporting(key, amounts, values, |_| {})
+        .map_err(|e| conversion_stop(e, values.len()))
+}
+
+fn conversion_stop(stop: BaseStop, len: usize) -> ConversionStop {
+    match stop {
+        BaseStop::Bounds { index, .. } => ConversionStop::IndexOutOfBounds { index, len },
+        BaseStop::InvalidProduct => ConversionStop::UnwrapPanic,
+        BaseStop::ZeroDivisor => ConversionStop::DivideByZeroHalt,
+    }
+}
+
+/// Retain diagnostics from completed rows on a later stop. On a bounds
+/// failure the loop also writes four partial words to the caller's buffer.
+/// Settlement diagnostics are returned separately on success.
+pub fn packed_amount_reporting(
+    key: &crate::Address,
+    amounts: &IndexedAmounts<'_>,
+    values: &[[u64; 12]],
+    report: impl FnMut(BaseOverflow),
+) -> Result<(VaultAmountResult, ConversionAccumulators), BaseStop> {
+    let converted = convert_reporting(amounts.base.lookup(key), values, report)?;
     let held = amounts.held.lookup(key).balances.held();
     Ok((
         finish_third(key, converted.signed_total, held, &amounts.third),
@@ -246,34 +267,31 @@ pub fn convert_base_store(
     cell: &BaseFallback,
     values: &[[u64; 12]],
 ) -> Result<ConversionAccumulators, ConversionStop> {
-    fn decode(key: u64, words: &[u64; 8]) -> (u64, ConversionRow) {
-        (
-            key,
-            ConversionRow {
-                tag: words[0] as u32,
-                divisor: words[0] >> 32,
-                offset: words[1] as i64,
-                multiplier: words[2] as i64,
-                precision: words[7] as u32,
-            },
-        )
-    }
-    let convert = |items: &mut dyn Iterator<Item = (u64, ConversionRow)>| {
-        accumulate_rows(
-            cell.start,
-            true,
-            items,
-            values,
-            |row| row[4],
-            ConversionMode::DirectDivisor,
-            0,
-            |_, _, _| unreachable!(),
-        )
-    };
-    match &cell.entries.rows {
-        AmountStore::Ring(rows) => convert(&mut rows.iter().map(|(k, v)| decode(*k, v))),
-        AmountStore::Tree(rows) => convert(&mut rows.iter().map(|(&k, v)| decode(k, v))),
-    }
+    convert_reporting(cell, values, |_| {}).map_err(|e| conversion_stop(e, values.len()))
+}
+
+fn convert_reporting(
+    cell: &BaseFallback,
+    values: &[[u64; 12]],
+    mut report: impl FnMut(BaseOverflow),
+) -> Result<ConversionAccumulators, BaseStop> {
+    let mut signed_overflows = 0;
+    let mut unsigned_overflows = 0;
+    let sums = cell.convert_rows(values, |event| {
+        match event {
+            BaseOverflow::Row | BaseOverflow::Signed => signed_overflows += 1,
+            BaseOverflow::Unsigned => unsigned_overflows += 1,
+        }
+        report(event);
+    })?;
+    Ok(ConversionAccumulators {
+        signed_total: sums.total,
+        unsigned_second: sums.reserve,
+        unsigned_magnitude: sums.magnitude,
+        signed_offset_total: sums.adjusted_start,
+        signed_overflows,
+        unsigned_overflows,
+    })
 }
 
 fn accumulate_rows<V>(
