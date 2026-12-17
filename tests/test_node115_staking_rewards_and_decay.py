@@ -2,6 +2,7 @@
 """Verify RE-008-node115-staking-rewards-and-decay packet and node #115 binary anchors."""
 
 from __future__ import annotations
+import os
 
 import importlib.util
 import json
@@ -47,6 +48,33 @@ class TestNode115StakingRewardsAndDecay(unittest.TestCase):
         self.assertEqual(by_name["commission_bps_scale"]["value"], 0.0001)
         self.assertEqual(by_name["reward_fraction_ceiling"]["value"], 1.01)
         self.assertEqual(by_name["staking_decay_factor"]["value"], 0.99)
+
+
+
+class Node115StakingRewardsAndDecayExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-008-node115-staking-rewards-and-decay', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _B(bytes):
+            pass
+        class _D(dict):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.parse_sections(_B(bytes(64)))
+        with self.assertRaises(ValueError):
+            tool.build_records(_B(b'abcd'))
+        with self.assertRaisesRegex(ValueError, 'must be an exact dict'):
+            tool.verify_records(_D(), b'')
+        with self.assertRaisesRegex(ValueError, 'must be an exact dict'):
+            tool.run_negative_controls(_D(), b'')
+        self.assertEqual(tool.parse_sections(bytes(64)), {})
+
 
 
 if __name__ == "__main__":
