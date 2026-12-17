@@ -1,0 +1,14 @@
+{
+ "task": "RE-007",
+ "component": "risk",
+ "crate": "src/node115-risk-question-outcome",
+ "windows": [
+  {
+   "id": "node115-risk-question-outcome-3c0a5b0",
+   "function": "question_outcome",
+   "start": "0x3c0a5b0",
+   "role": "Result<&Question, RiskError>: question in the 0x78-bucket map (else 0x193/8), at most 99 outcomes (else 0x191 \"too many outcomes for question\"), its row in the 0xa0-bucket map, both row sides through 0x46dfab0 must resolve to the same slot value equal to the outcome argument (else 0x193/8 or 0x191 \"outcome not compatible with question\")",
+   "attribution": "Uses the book maps at +0x90/+0xd8 of the registered 0x3c06980/0x3c09af0 and the RiskError niche of 0x3c06c10 (Ok tag 0x1a2); the strings name questions and outcomes. Placement next to the risk book functions is the only risk attribution."
+  }
+ ]
+}
