@@ -1,0 +1,14 @@
+error[E0599]: no method named `handle_leader_timer_expiry` found for struct `node115_consensus::HotStuffVoteState` in the current scope
+   --> tests/timeout_ingress.rs:726:38
+    |
+726 |         let (step, proposal) = votes.handle_leader_timer_expiry(
+    |                                ------^^^^^^^^^^^^^^^^^^^^^^^^^^ method not found in `node115_consensus::HotStuffVoteState`
+
+error[E0599]: no method named `handle_leader_timer_expiry` found for struct `node115_consensus::HotStuffVoteState` in the current scope
+   --> tests/timeout_ingress.rs:774:38
+    |
+774 |         let (step, proposal) = votes.handle_leader_timer_expiry(
+    |                                ------^^^^^^^^^^^^^^^^^^^^^^^^^^ method not found in `node115_consensus::HotStuffVoteState`
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `node115-consensus` (test "timeout_ingress") due to 2 previous errors
