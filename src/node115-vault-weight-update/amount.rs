@@ -319,3 +319,80 @@ fn base_fallback_starts_at_zero_without_rows() {
     assert_eq!(cell.start, 0);
     assert!(matches!(cell.entries.rows, AmountStore::Ring(r) if r.is_empty()));
 }
+
+/// Read-only projection of the entries at 0x4716be0 and 0x4716cc0.
+/// The cached hash is skipped by these lookups.
+#[repr(C)]
+pub struct AddressRow<T> {
+    pub value: T,
+    pub cached_hash: u64,
+    pub key: [u8; 20],
+}
+
+/// Logical view of the two amount indices. Supply buckets in increasing
+/// control-byte order (bucket i lives i+1 words before the controls).
+/// Controls include the 16-byte suffix used for unaligned group loads.
+/// Multi-row tables must have a power-of-two bucket count and an empty lane.
+pub struct AddressIndex<'a, T> {
+    pub rows: &'a [AddressRow<T>],
+    pub buckets: &'a [usize],
+    pub controls: &'a [u8],
+}
+
+impl<T> AddressIndex<'_, T> {
+    /// Only hash multi-entry queries. A matching tag with a corrupt row
+    /// index reaches the bounds check even if the key would not match.
+    pub fn find(&self, key: &[u8; 20], hash: impl FnOnce(&[u8; 20]) -> u64) -> Option<&T> {
+        match self.rows {
+            [] => return None,
+            [row] => return (row.key == *key).then_some(&row.value),
+            _ => {}
+        }
+        let hash = hash(key);
+        let tag = (hash >> 57) as u8;
+        let count = self.buckets.len();
+        assert!(count.is_power_of_two());
+        let mask = count - 1;
+        let mut start = hash as usize & mask;
+        // A well-formed table reaches an empty lane within one traversal.
+        for step in (16..=count.max(16)).step_by(16) {
+            let group = &self.controls[start..start + 16];
+            for (lane, &byte) in group.iter().enumerate() {
+                if byte == tag {
+                    let row = &self.rows[self.buckets[(start + lane) & mask]];
+                    if row.key == *key {
+                        return Some(&row.value);
+                    }
+                }
+            }
+            if group.contains(&0xff) {
+                return None;
+            }
+            start = (start + step) & mask;
+        }
+        panic!("address table has no empty control byte")
+    }
+}
+
+#[test]
+fn address_row_offsets_and_shortcuts() {
+    use std::mem::{offset_of, size_of};
+    type Base = AddressRow<BaseFallback>;
+    type Held = AddressRow<HeldFallback>;
+    assert_eq!((size_of::<Base>(), offset_of!(Base, key)), (152, 128));
+    assert_eq!((size_of::<Held>(), offset_of!(Held, key)), (112, 88));
+    let rows = [AddressRow {
+        value: 7,
+        cached_hash: 0,
+        key: [0; 20],
+    }];
+    let mut index = AddressIndex {
+        rows: &[],
+        buckets: &[],
+        controls: &[],
+    };
+    assert_eq!(index.find(&[0; 20], |_| unreachable!()), None);
+    index.rows = &rows;
+    assert_eq!(index.find(&[0; 20], |_| unreachable!()), Some(&7));
+    assert_eq!(index.find(&[1; 20], |_| unreachable!()), None);
+}
