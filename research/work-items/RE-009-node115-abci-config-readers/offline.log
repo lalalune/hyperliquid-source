@@ -1,0 +1,30 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 research/work-items/RE-009-node115-abci-config-readers/check.py --out SCRATCH
+node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+ 919 B  24 relocations _ZN2fu14read_from_file17h02f101656da8f50bE
+       census ['0x26a3270', '0x50dc030']
+       0x26a3270 reader of a 56-byte value (hl-node unit): 823 of 823 bytes outside relocation fields equal, 832 raw-equal of 919
+       0x50dc030 reader of a 56-byte value (reload unit): 823 of 823 bytes outside relocation fields equal, 833 raw-equal of 919
+ 896 B  24 relocations _ZN2fu14read_from_file17h720686094ed45fbaE
+       census ['0x26a3930', '0x50db930']
+       0x26a3930 reader of a 40-byte value (hl-node unit): 800 of 800 bytes outside relocation fields equal, 809 raw-equal of 896
+       0x50db930 reader of a 40-byte value (reload unit): 800 of 800 bytes outside relocation fields equal, 810 raw-equal of 896
+ 875 B  25 relocations _ZN2fu14read_from_file17hf881bbd5aa2e9acaE
+       census ['0x26a3cb0', '0x50dc3d0']
+       0x26a3cb0 reader of FirewallIps (hl-node unit): 775 of 775 bytes outside relocation fields equal, 785 raw-equal of 875
+       0x50dc3d0 reader of FirewallIps (reload unit): 775 of 775 bytes outside relocation fields equal, 785 raw-equal of 875
+ 115 B   8 relocations _ZN2fu14read_from_file28_$u7b$$u7b$closure$u7d$$u7d$17h30909fa6ab76a1f3E
+       census ['0x26a40c0', '0x50dd470']
+       0x26a40c0 read failure closure: 83 of 83 bytes outside relocation fields equal, 88 raw-equal of 115
+ 115 B   8 relocations _ZN2fu14read_from_file28_$u7b$$u7b$closure$u7d$$u7d$17h4026eca8687c4823E
+       census ['0x26a4140', '0x50dd4f0']
+       0x26a4140 read_to_string failure closure: 83 of 83 bytes outside relocation fields equal, 88 raw-equal of 115
+ 198 B  12 relocations _ZN2fu14read_from_file28_$u7b$$u7b$closure$u7d$$u7d$17h809a1fb3911ecafeE
+       census ['0x26a41c0', '0x50dd610']
+       0x26a41c0 JSON failure closure: 150 of 150 bytes outside relocation fields equal, 155 raw-equal of 198
+ 160 B  10 relocations _ZN2fu14read_from_file28_$u7b$$u7b$closure$u7d$$u7d$17h098d91a6cba99403E
+       census ['0x26a4020', '0x50dd570']
+       0x26a4020 MessagePack failure closure: 120 of 120 bytes outside relocation fields equal, 126 raw-equal of 160
+bodies.bin bef84c4b3fd58b15e04e4df1079c1d29bfba1b706dea7764f9a85f82c852b15b
+records.json 2e7b367455fa429480056b89d05547da4b32f78750ae3dfdc6890c85ff1cf68c
+exit 0
