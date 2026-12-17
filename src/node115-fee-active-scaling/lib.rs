@@ -388,3 +388,52 @@ pub fn clone_fill_rows(
 fn side_word(side: &[u8; 0xb0], offset: usize) -> u64 {
     u64::from_le_bytes(side[offset..offset + 8].try_into().unwrap())
 }
+
+/// Active arguments and saved release at 0x3c10bc9. Unlike 0x4489d83,
+/// this path passes the side amounts directly, without multiplying by 100.
+#[derive(Debug, PartialEq, Eq)]
+pub struct FillDistribution {
+    pub gross: u64,
+    pub rebate: u64,
+    pub protocol: u64,
+    pub primary: Option<(u64, [u8; 20])>,
+    /// Conditional on reaching the secondary check in the distributor.
+    pub secondary: Option<SecondaryEntry>,
+    /// Same arguments on normal return and on the distribution landing pad.
+    pub release: Option<Release>,
+}
+
+/// Kind 2 bypasses distribution. For other kinds assume all intervening
+/// ledger operations succeed and the side remains unchanged.
+pub fn fill_distribution(
+    side: &[u8; 0xb0],
+    allocate: impl FnOnce(u64) -> u64,
+    copy_rows: impl FnOnce(u64, u64, u64),
+) -> Result<Option<FillDistribution>, CloneFailure> {
+    let kind = side_word(side, 0x38);
+    if kind == 2 {
+        return Ok(None);
+    }
+    let rows = clone_fill_rows(side, allocate, copy_rows)?;
+    let release = rows
+        .as_ref()
+        .and_then(|h| (h.length != 0).then_some(release(h.length, h.address)));
+    let secondary = rows.and_then(|h| {
+        let remaining = side_word(side, 0x78);
+        (remaining != 0).then(|| SecondaryEntry {
+            cursor: h.address,
+            end: h.address.wrapping_add(h.length * 32),
+            remaining,
+            destination: side[0x80..0x94].try_into().unwrap(),
+        })
+    });
+    Ok(Some(FillDistribution {
+        gross: side_word(side, 0x98),
+        rebate: side_word(side, 0xa0),
+        protocol: side_word(side, 0xa8),
+        primary: (kind & 1 != 0)
+            .then(|| (side_word(side, 0x40), side[0x48..0x5c].try_into().unwrap())),
+        secondary,
+        release,
+    }))
+}
