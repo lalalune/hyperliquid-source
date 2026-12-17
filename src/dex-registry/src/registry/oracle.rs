@@ -36,9 +36,32 @@ pub struct OracleStep<C, V> {
     pub register_metadata: V,
 }
 
-impl<M, E, C, V> RegistrationAssetStep<Clearinghouse<M>> for OracleStep<C, V>
+pub(super) trait AssetCheck<M, E> {
+    fn validate(
+        &mut self,
+        selected: &Clearinghouse<M>,
+        main: &Clearinghouse<M>,
+        prefix: Option<&str>,
+    ) -> Result<[u64; 2], E>;
+}
+
+impl<M, E, C> AssetCheck<M, E> for C
 where
     C: FnMut(&Clearinghouse<M>, &Clearinghouse<M>) -> Result<[u64; 2], E>,
+{
+    fn validate(
+        &mut self,
+        selected: &Clearinghouse<M>,
+        main: &Clearinghouse<M>,
+        _: Option<&str>,
+    ) -> Result<[u64; 2], E> {
+        self(selected, main)
+    }
+}
+
+impl<M, E, C, V> RegistrationAssetStep<Clearinghouse<M>> for OracleStep<C, V>
+where
+    C: AssetCheck<M, E>,
     V: FnMut(&mut M) -> Result<[u64; 2], E>,
 {
     type Error = AppendError<E>;
@@ -48,7 +71,23 @@ where
         selected: &Clearinghouse<M>,
         main: &Clearinghouse<M>,
     ) -> Result<[u64; 2], Self::Error> {
-        (self.check_asset)(selected, main).map_err(AppendError::Rejected)
+        self.check_asset
+            .validate(selected, main, None)
+            .map_err(AppendError::Rejected)
+    }
+
+    fn check_slot(
+        &mut self,
+        slot: &super::PerpDexSlot<Clearinghouse<M>>,
+        main: &Clearinghouse<M>,
+    ) -> Result<[u64; 2], Self::Error> {
+        let prefix = match &slot.metadata {
+            super::DexMetadata::Hip3 { schema, .. } => Some(schema.name.as_str()),
+            super::DexMetadata::Main { .. } => None,
+        };
+        self.check_asset
+            .validate(&slot.clearinghouse, main, prefix)
+            .map_err(AppendError::Rejected)
     }
 
     fn apply(

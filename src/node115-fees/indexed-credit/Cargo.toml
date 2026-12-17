@@ -1,0 +1,18 @@
+[package]
+name = "node115-indexed-fee-credit"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.95"
+license = "MIT"
+description = "Node #115 indexed user and token fee credits"
+
+[dependencies]
+indexmap = "=2.10.0"
+node115-base = { path = "../../node115-base" }
+node115-fees = { path = ".." }
+node115-assets = { path = "../../node115-assets" }
+
+[profile.release]
+overflow-checks = true
+
+[workspace]

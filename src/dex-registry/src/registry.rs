@@ -219,6 +219,11 @@ pub trait RegistrationAssetStep<C> {
 
     /// 0x447d760 receives the selected clearinghouse and Main.
     fn check(&mut self, selected: &C, main: &C) -> Result<[u64; 2], Self::Error>;
+    /// The live or staged slot owns the schema referenced by selected +0x4a0.
+    fn check_slot(&mut self, slot: &PerpDexSlot<C>, main: &C) -> Result<[u64; 2], Self::Error> {
+        self.check(&slot.clearinghouse, main)
+    }
+
     /// 0x446bf60 receives the two success words from check.
     fn apply(&mut self, selected: &mut C, checked: [u64; 2]) -> Result<[u64; 2], Self::Error>;
 }
@@ -625,8 +630,8 @@ impl<C> DexRegistry<C> {
         };
         let mut staged = match prepared {
             PreparedRegistration::Existing(pdi) => {
-                let selected = &self.get(pdi).map_err(Registry)?.clearinghouse;
-                let checked = asset.check(selected, main).map_err(Asset)?;
+                let selected = self.get(pdi).map_err(Registry)?;
+                let checked = asset.check_slot(selected, main).map_err(Asset)?;
                 apply(asset, self.get_mut(pdi).map_err(Registry)?, checked)?;
                 return Ok(pdi);
             }
@@ -651,7 +656,7 @@ impl<C> DexRegistry<C> {
                 }
             }
         };
-        let checked = asset.check(&staged.clearinghouse, main).map_err(Asset)?;
+        let checked = asset.check_slot(&staged, main).map_err(Asset)?;
         apply(asset, &mut staged, checked)?;
         let pdi = staged.pdi;
         if pdi.0 != self.len() {

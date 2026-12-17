@@ -350,6 +350,13 @@ fn admission_before_metadata_for_staged_and_existing_pairs() {
     let mut retained = 0;
     for (name, flag, value, error, accesses) in [
         (
+            "bad:A",
+            1,
+            "0.42",
+            Some(Admission(AdmissionError::Prefix)),
+            0,
+        ),
+        (
             "xyz:C",
             1,
             "?",
@@ -357,6 +364,13 @@ fn admission_before_metadata_for_staged_and_existing_pairs() {
             0,
         ),
         ("xyz:A", 1, "0.42", None, 2),
+        (
+            "bad:B",
+            1,
+            "0.42",
+            Some(Admission(AdmissionError::Prefix)),
+            0,
+        ),
         (
             "xyz:A",
             0,
@@ -388,7 +402,7 @@ fn admission_before_metadata_for_staged_and_existing_pairs() {
         let record = row(name.as_bytes(), flag);
         let request = AssetRequest {
             rules: Admission {
-                prefix: "xyz",
+                prefix: "bad",
                 kind: 0,
                 require_flag: true,
             },
@@ -504,7 +518,7 @@ fn selected_keys_and_main_names_have_distinct_sources() {
                 let record = row(name.as_bytes(), key);
                 let request = AssetRequest {
                     rules: Admission {
-                        prefix: "xyz",
+                        prefix: "bad",
                         kind: 0,
                         require_flag: true,
                     },
