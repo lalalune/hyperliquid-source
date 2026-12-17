@@ -1,0 +1,77 @@
+RE-009 #3910 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+capstone 5.0.7 pyelftools 0.32 rustc 1.95.0 (59807616e 2026-04-14)
+543e63e e8ed7e3800 call 57c6530 FDE 1376ac8 span 2948 LSDA 3cd9d8
+57c683b e820463d00 call 5b9ae60 [57c682e,57c6840) -> 57c6fa5
+57c684e ff15ec8dd100 call 141ca00 [57c6840,57c6854) -> 57c6fa0
+57c686c ff15a68ed100 call 141e960 [57c6864,57c6872) -> 57c6f8b
+57c68f1 ff15f18dd100 call 141e3a0 [57c68da,57c68f7) -> 57c6f0e
+57c6978 ff15c29fd100 call 5c8f4c0 [57c696a,57c697e) -> 57c6fe3
+57c69b4 e8871f0600 call 5828940 [57c69a7,57c69b9) -> 57c6fd1
+57c6f0e 4889c3 mov rbx, rax
+57c6f11 488bb424a0000000 mov rsi, qword ptr [rsp + 0xa0]
+57c6f19 4885f6 test rsi, rsi
+57c6f1c 7470 je 0x57c6f8e
+57c6f1e 488bbc24a8000000 mov rdi, qword ptr [rsp + 0xa8]
+57c6f26 31d2 xor edx, edx
+57c6f28 ff157285d100 call qword ptr [rip + 0xd18572] -> 635de30
+57c6f2e eb5e jmp 0x57c6f8e
+57c6f8b 4889c3 mov rbx, rax
+57c6f8e 488bb424f0000000 mov rsi, qword ptr [rsp + 0xf0]
+57c6f96 4885f6 test rsi, rsi
+57c6f99 7e6d jle 0x57c7008
+57c6f9b 4c89f7 mov rdi, r14
+57c6f9e eb60 jmp 0x57c7000
+57c6fa0 4889c3 mov rbx, rax
+57c6fa3 eb63 jmp 0x57c7008
+57c6fa5 4889c3 mov rbx, rax
+57c6fa8 eb68 jmp 0x57c7012
+57c6fd1 4889c3 mov rbx, rax
+57c6fd4 488dbc2428010000 lea rdi, [rsp + 0x128]
+57c6fdc e8cf17a8ff call 0x52487b0 -> 52487b0
+57c6fe1 eb03 jmp 0x57c6fe6
+57c6fe3 4889c3 mov rbx, rax
+57c6fe6 488b442408 mov rax, qword ptr [rsp + 8]
+57c6feb c60000 mov byte ptr [rax], 0
+57c6fee 48837c241000 cmp qword ptr [rsp + 0x10], 0
+57c6ff4 7412 je 0x57c7008
+57c6ff6 488b7c2408 mov rdi, qword ptr [rsp + 8]
+57c6ffb 488b742410 mov rsi, qword ptr [rsp + 0x10]
+57c7000 31d2 xor edx, edx
+57c7002 ff159884d100 call qword ptr [rip + 0xd18498] -> 635de30
+57c7008 488d7c2460 lea rdi, [rsp + 0x60]
+57c700d e80ee30100 call 0x57e5320 -> 57e5320
+57c7012 488dbc2448010000 lea rdi, [rsp + 0x148]
+57c701a e881e50100 call 0x57e55a0 -> 57e55a0
+57c701f 488bbc2498000000 mov rdi, qword ptr [rsp + 0x98]
+57c7027 ff158bdfd100 call qword ptr [rip + 0xd1df8b] -> 5d35930
+57c702d 40b501 mov bpl, 1
+57c7030 488d7c2478 lea rdi, [rsp + 0x78]
+57c7035 e8a6bf0100 call 0x57e2fe0 -> 57e2fe0
+57c703a eb24 jmp 0x57c7060
+57c7060 488b442430 mov rax, qword ptr [rsp + 0x30]
+57c7065 f048ff08 lock dec qword ptr [rax]
+57c7069 7515 jne 0x57c7080
+57c706b 488d7c2430 lea rdi, [rsp + 0x30]
+57c7070 ff15aab0d100 call qword ptr [rip + 0xd1b0aa] -> 5c414a0
+57c7076 eb08 jmp 0x57c7080
+57c7080 488d7c2418 lea rdi, [rsp + 0x18]
+57c7085 e876bb0100 call 0x57e2c00 -> 57e2c00
+57c708a 4084ed test bpl, bpl
+57c708d 7417 je 0x57c70a6
+57c708f 4c8b642458 mov r12, qword ptr [rsp + 0x58]
+57c7094 f049ff0c24 lock dec qword ptr [r12]
+57c7099 750b jne 0x57c70a6
+57c709b 488d7c2458 lea rdi, [rsp + 0x58]
+57c70a0 ff155ab0d100 call qword ptr [rip + 0xd1b05a] -> 1697d00
+57c70a6 4889df mov rdi, rbx
+57c70a9 e8a299c200 call 0x63f0a50 -> 63f0a50
+42 Rust traces agree with all four last-reference combinations
+0x57c683b () [DropDescriptors, Outer(DestroyOptions), Outer(DropOptionsRecord), Outer(ReleaseCache), Outer(DropBlockOptions), Outer(ReleaseDirectory)]
+0x57c684e () [DropRetained, DropDescriptors, Outer(DestroyOptions), Outer(DropOptionsRecord), Outer(ReleaseCache), Outer(DropBlockOptions), Outer(ReleaseDirectory)]
+0x57c686c (0,) [DropRetained, DropDescriptors, Outer(DestroyOptions), Outer(DropOptionsRecord), Outer(ReleaseCache), Outer(DropBlockOptions), Outer(ReleaseDirectory)]
+0x57c6978 (0,) [ClearFirstByte, DropRetained, DropDescriptors, Outer(DestroyOptions), Outer(DropOptionsRecord), Outer(ReleaseCache), Outer(DropBlockOptions), Outer(ReleaseDirectory)]
+0x57c69b4 (0,) [DropOpenScratch, ClearFirstByte, DropRetained, DropDescriptors, Outer(DestroyOptions), Outer(DropOptionsRecord), Outer(ReleaseCache), Outer(DropBlockOptions), Outer(ReleaseDirectory)]
+0x57c68f1 (17, 1) [FreeNulInput(1), FreeConvertedPath(17), DropRetained, DropDescriptors, Outer(DestroyOptions), Outer(DropOptionsRecord), Outer(ReleaseCache), Outer(DropBlockOptions), Outer(ReleaseDirectory)]
+0x57c69b4 (17,) [DropOpenScratch, ClearFirstByte, FreeCString(17), DropRetained, DropDescriptors, Outer(DestroyOptions), Outer(DropOptionsRecord), Outer(ReleaseCache), Outer(DropBlockOptions), Outer(ReleaseDirectory)]
+57c6f99 JLE -> JE rejected: 12 mismatches
+first (92039276, 9223372036854775808) [FreeConvertedPath(9223372036854775808), DropRetained, DropDescriptors, Outer(DestroyOptions), Outer(DropOptionsRecord), Outer(ReleaseCache), Outer(DropBlockOptions), Outer(ReleaseDirectory)]
