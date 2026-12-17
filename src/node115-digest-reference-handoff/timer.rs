@@ -126,10 +126,8 @@ impl Clock {
 
 impl Thresholds {
     /// Construct the configured and fixed 60-second deadlines for the same
-    /// insertion. The outer None rejects noncanonical inputs and delays
-    /// outside the ordinary duration path. Inner None selects FALLBACK.
+    /// insertion. The outer None rejects noncanonical clocks. Inner None selects FALLBACK.
     pub fn from_insertion(inserted: Clock, delay_seconds: f64) -> Option<Self> {
-        let duration = core::time::Duration::try_from_secs_f64(delay_seconds).ok()?;
         inserted.shift_days(0)?;
         if inserted.1 >= 86_400
             || inserted.2 >= 2_000_000_000
@@ -137,7 +135,15 @@ impl Thresholds {
         {
             return None;
         }
-        let delay = duration.as_nanos().min(i64::MAX as u128) as u64;
+        // 0x15ed96e retries in rounded microseconds. On this edge the
+        // only positive finite inputs are >= 2^64 seconds, so every
+        // finite positive product saturates after the caller's ns cap.
+        // A nonfinite product resets to zero before that cap.
+        let delay = match core::time::Duration::try_from_secs_f64(delay_seconds) {
+            Ok(duration) => duration.as_nanos().min(i64::MAX as u128) as u64,
+            Err(_) if delay_seconds > 0.0 && (delay_seconds * 1e6).is_finite() => i64::MAX as u64,
+            Err(_) => 0,
+        };
         Some(Self {
             primary: inserted.after_nanos(delay),
             secondary: inserted.after_nanos(60_000_000_000),

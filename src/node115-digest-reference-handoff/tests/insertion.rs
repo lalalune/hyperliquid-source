@@ -49,8 +49,8 @@ fn leap_and_range_boundaries() {
         }
     );
     assert_eq!(Budget::new(1001).decide(FALLBACK, end), Action::Extract);
-    for d in [-1., f64::NAN, f64::INFINITY, f64::MAX] {
-        assert_eq!(Thresholds::from_insertion(leap, d), None);
+    for d in [-1., f64::NAN, f64::INFINITY, f64::NEG_INFINITY, f64::MAX] {
+        assert_eq!(primary(d), leap);
     }
     for c in [
         Clock(20, 86400, 0),
@@ -60,4 +60,22 @@ fn leap_and_range_boundaries() {
     ] {
         assert_eq!(Thresholds::from_insertion(c, 0.), None);
     }
+}
+
+#[test]
+fn microsecond_overflow_reopens_primary_before_eviction() {
+    let inserted = Clock(20, 0, 0);
+    let now = Clock(20, 60, 0);
+    let edge = f64::MAX / 1e6;
+    let mut budget = Budget::new(1001);
+    let thresholds = |d| Thresholds::from_insertion(inserted, d).unwrap();
+    assert_eq!(
+        budget.decide(now, thresholds(edge.next_up())),
+        Action::Extract
+    );
+    assert_eq!(
+        budget.decide(now, thresholds(edge.next_down())),
+        Action::Evict
+    );
+    assert_eq!(budget.decide(now, thresholds(2_f64.powi(64))), Action::Keep);
 }
