@@ -12,6 +12,7 @@ mod base;
 pub(crate) use base::*;
 // MODS
 mod b31;
+mod c137;
 mod c33;
 mod d36;
 mod e42;
@@ -31,6 +32,7 @@ pub fn run() {
     let mut k = 0;
     // CALL
     k ^= b31::go();
+    k ^= c137::go();
     k ^= c33::go();
     k ^= d36::go();
     k ^= e42::go();
