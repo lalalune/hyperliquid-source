@@ -6,6 +6,36 @@ use std::borrow::Cow;
 use std::io::{self, Write};
 use std::time::Duration;
 
+/// Build a chunk timer for a driver with a known monotonic epoch.
+/// Supply this from the arm callback of chunk_deadlines. On the first
+/// admitted poll, register receives the driver tick and returns a poller
+/// owning its registration. The caller provides any cooperative budgeting.
+pub fn lazy_timer<T>(
+    deadline: Duration,
+    epoch: Duration,
+    register: impl FnMut(u64) -> T,
+) -> impl FnMut() -> std::task::Poll<()>
+where
+    T: FnMut() -> std::task::Poll<()>,
+{
+    // Drop the outer handle before the optional entry on both exit paths.
+    // None corresponds to tag 2 at timer +0x10, skipped by 0x5a52494.
+    let mut state = (register, None);
+    move || {
+        let (register, entry) = &mut state;
+        let poll = entry.get_or_insert_with(|| {
+            // 0x5cead70 rounds before subtracting the driver epoch.
+            let rounded = deadline
+                .checked_add(Duration::from_nanos(999_999))
+                .filter(|t| t.as_secs() <= i64::MAX as u64)
+                .expect("overflow when adding duration to instant");
+            let tick = rounded.saturating_sub(epoch).as_millis();
+            register(tick.min(u128::from(u64::MAX - 2)) as u64)
+        });
+        poll()
+    }
+}
+
 /// Factory for TimedSender after conversion of the timeout to Duration.
 /// Clock readings are nonnegative monotonic times with signed 64-bit seconds.
 /// The fallback at #115 0x5cf1ef0 samples the clock independently.
