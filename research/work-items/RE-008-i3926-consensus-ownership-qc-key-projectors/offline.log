@@ -1,0 +1,30 @@
+$ python3 research/work-items/RE-008-i3926-consensus-ownership-qc-key-projectors/check.py
+Nonmatching candidate shape exclusions: {'unresolved indirect jump': 14, 'RIP displacement size': 2, 'unexpected external control edge': 6}
+PASS seven distinct external-binding classes among nine structural builder matches
+PASS target SHA-256; complete FDE decode/CFG checks for 12 selected bodies
+PASS 856-byte projector twin: exact CFG, all nonmasked bytes, all external destinations/slots
+PASS nine 415-byte builder bodies: eight natural negative controls distinguished by callees
+PASS direct E8 xrefs: 19 ; rejected candidate offsets: 0
+PASS mutation/boundary control groups: 5
+observations.json sha256 42f343d10080737066824dbb72a312619b4d8ceb78a1477bbaabf48950b7ebd9
+exit=0
+$ python3 -O research/work-items/RE-008-i3926-consensus-ownership-qc-key-projectors/check.py
+Nonmatching candidate shape exclusions: {'unresolved indirect jump': 14, 'RIP displacement size': 2, 'unexpected external control edge': 6}
+PASS seven distinct external-binding classes among nine structural builder matches
+PASS target SHA-256; complete FDE decode/CFG checks for 12 selected bodies
+PASS 856-byte projector twin: exact CFG, all nonmasked bytes, all external destinations/slots
+PASS nine 415-byte builder bodies: eight natural negative controls distinguished by callees
+PASS direct E8 xrefs: 19 ; rejected candidate offsets: 0
+PASS mutation/boundary control groups: 5
+observations.json sha256 42f343d10080737066824dbb72a312619b4d8ceb78a1477bbaabf48950b7ebd9
+exit=0
+Earlier repository checks (full verbose logs in ignored work/worker09):
+make -j2 doctor verify: exit=0
+make -j2 reproduce: exit=0
+doctor-verify.log sha256=5aa075ce63140e6b270530a7d5221d99bcab8551b54356666f5fd3329d2d0bc9
+reproduce.log sha256=8df90fc43ec45df589cd9c1f2d1b192e53acdec5ff861ebaa259582102ac20af
+Initial git pull --ff-only origin main: exit=1; fatal: fetch-pack: invalid index-pack output
+timeout 45 git fetch origin main: exit=124; no diagnostic output
+timeout 60 git fetch origin main: exit=124; no diagnostic output
+Subsequent HEAD and origin/main: 8409173c6cb66551396240d752e8c47772b1df9b
+git diff --name-only 1adeb7f9141e8f00ffc700769619bc631a1c700f..HEAD -- tools research/catalogue/seed-candidates.json provenance artifacts: empty

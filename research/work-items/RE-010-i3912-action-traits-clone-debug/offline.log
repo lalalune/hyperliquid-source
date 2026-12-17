@@ -1,0 +1,5 @@
+# Offline replay of RE-010-i3912-action-traits-clone-debug against node #115
+$ python3 research/work-items/RE-010-i3912-action-traits-clone-debug/rebuild.py --self-test
+PASS_W7: 61 FDEs (16,417 B, raw=14,997 B, FP=25/7,625 B, LIB=36/8,792 B, withheld=6/1,748 B, controls=5/5)
+$ grep -c 'registry+' research/work-items/RE-010-i3912-action-traits-clone-debug/harness/Cargo.lock || true
+0

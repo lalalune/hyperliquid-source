@@ -1,0 +1,14 @@
+Python 3.12.3
+capstone 5.0.7 pyelftools 0.33
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+PASS: FDE 0x3ee1680..0x3ee1cb6; 392 instructions; 3 transfers / 416 byte labels; 40 rejected displacement controls; 8 layout boundaries
+PASS: FDE 0x3ee1680..0x3ee1cb6; 392 instructions; 3 transfers / 416 byte labels; 40 rejected displacement controls; 8 layout boundaries
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9654 evidence-packet manifests and 70560 entries (1 grandfathered rows reference no committed file).

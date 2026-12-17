@@ -1,0 +1,67 @@
+   Compiling node115-daycount-date v0.1.0 (/home/user/jobs/4/src/node115-daycount-date)
+   Compiling node115-quantity-preparation-adapter v0.1.0 (/home/user/jobs/4/src/node115-quantity-preparation-adapter)
+   Compiling node115-open-interest-cap v0.1.0 (/home/user/jobs/4/src/node115-open-interest-cap)
+   Compiling node115-f64-powi-leaf v0.1.0 (/home/user/jobs/4/src/node115-f64-powi-leaf)
+   Compiling node115-spot-scalar-conversions v0.1.0 (/home/user/jobs/4/src/node115-spot-scalar-conversions)
+   Compiling node115-price-list-retain v0.1.0 (/home/user/jobs/4/src/node115-price-list-retain)
+   Compiling node115-five-significant-digits v0.1.0 (/home/user/jobs/4/src/node115-five-significant-digits)
+   Compiling node115-spot-price-band v0.1.0 (/home/user/jobs/4/src/node115-spot-price-band)
+   Compiling node115-signed-scalar v0.1.0 (/home/user/jobs/4/src/node115-signed-scalar)
+   Compiling node115-fee-point-classifier v0.1.0 (/home/user/jobs/4/src/node115-fee-point-classifier)
+   Compiling node115-f64-decimal v0.1.0 (/home/user/jobs/4/src/node115-f64-decimal)
+   Compiling node115-three-digit-decimal v0.1.0 (/home/user/jobs/4/src/node115-three-digit-decimal)
+   Compiling node115-u256-decimal-scale v0.1.0 (/home/user/jobs/4/src/node115-u256-decimal-scale)
+   Compiling node115-quantity-notification v0.1.0 (/home/user/jobs/4/src/node115-quantity-notification)
+   Compiling node115-decimal96-conversion v0.1.0 (/home/user/jobs/4/src/node115-decimal96-conversion)
+   Compiling node115-quantity-source v0.1.0 (/home/user/jobs/4/src/node115-quantity-source)
+   Compiling node115-assets v0.1.0 (/home/user/jobs/4/src/node115-assets)
+   Compiling node115-fee-failure-selection v0.1.0 (/home/user/jobs/4/src/node115-fee-failure-selection)
+   Compiling node115-fee-trial v0.1.0 (/home/user/jobs/4/src/node115-fee-trial)
+   Compiling node115-fee-rate-map-codec v0.1.0 (/home/user/jobs/4/src/node115-fee-rate-map-codec)
+   Compiling node115-fee-history-reward v0.1.0 (/home/user/jobs/4/src/node115-fee-history-reward)
+   Compiling node115-fee-schedule-compose v0.1.0 (/home/user/jobs/4/src/node115-fee-schedule-compose)
+   Compiling node115-twap-cancel-permutation-adapter v0.1.0 (/home/user/jobs/4/src/node115-twap-cancel-signing-input/permutation-adapter)
+   Compiling node115-fee-map-iteration v0.1.0 (/home/user/jobs/4/src/node115-fee-map-iteration)
+   Compiling node115-twap-cancel-signing-input v0.1.0 (/home/user/jobs/4/src/node115-twap-cancel-signing-input)
+   Compiling node115-fees v0.1.0 (/home/user/jobs/4/src/node115-fees)
+   Compiling node115-twap-action-wire v0.1.0 (/home/user/jobs/4/src/node115-twap-action-wire)
+   Compiling node115-schedule-cancel v0.1.0 (/home/user/jobs/4/src/node115-schedule-cancel)
+   Compiling node115-twap-advance v0.1.0 (/home/user/jobs/4/src/node115-twap-advance)
+   Compiling node115-twap-finish v0.1.0 (/home/user/jobs/4/src/node115-twap-finish)
+   Compiling node115-order-band-gates v0.1.0 (/home/user/jobs/4/src/node115-order-band-gates)
+   Compiling node115-order-group-admission v0.1.0 (/home/user/jobs/4/src/node115-order-group-admission)
+   Compiling node115-tif-name-codec v0.1.0 (/home/user/jobs/4/src/node115-tif-name-codec)
+   Compiling node115-mid-market-plan v0.1.0 (/home/user/jobs/4/src/node115-mid-market-plan)
+   Compiling node115-level-change-record v0.1.0 (/home/user/jobs/4/src/node115-level-change-record)
+   Compiling node115-priority-three v0.1.0 (/home/user/jobs/4/src/node115-priority-three)
+   Compiling node115-mid-market-order-builder v0.1.0 (/home/user/jobs/4/src/node115-mid-market-order-builder)
+   Compiling node115-order-ring-growth v0.1.0 (/home/user/jobs/4/src/node115-order-ring-growth)
+   Compiling node115-order-unlink-level v0.1.0 (/home/user/jobs/4/src/node115-order-unlink-level)
+   Compiling node115-post-broadcast-targets v0.1.0 (/home/user/jobs/4/src/node115-post-broadcast-targets)
+   Compiling node115-twap-limit-price v0.1.0 (/home/user/jobs/4/src/node115-twap-limit-price)
+   Compiling node115-twap-quantity v0.1.0 (/home/user/jobs/4/src/node115-twap-quantity)
+   Compiling node115-twap-tag4-cleanup v0.1.0 (/home/user/jobs/4/src/node115-twap-tag4-cleanup)
+   Compiling node115-orderbook v0.1.0 (/home/user/jobs/4/src/node115-orderbook)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 40.91s
+     Running tests/twap_spot_units.rs (src/node115-orderbook/target/debug/deps/twap_spot_units-a38cf44938f35c25)
+
+running 1 test
+test spot_small_notional_flushes_into_matcher_and_finishes ... FAILED
+
+failures:
+
+---- spot_small_notional_flushes_into_matcher_and_finishes stdout ----
+
+thread 'spot_small_notional_flushes_into_matcher_and_finishes' (23008) panicked at tests/twap_spot_units.rs:28:5:
+assertion `left == right` failed
+  left: Sz(116500)
+ right: Sz(1000000)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    spot_small_notional_flushes_into_matcher_and_finishes
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--test twap_spot_units`

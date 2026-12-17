@@ -1,0 +1,34 @@
+RE-012 #3911 static codec unwind ownership
+base: 1adeb7f9141e8f00ffc700769619bc631a1c700f
+Python 3.12.3
+Capstone 5.0.7
+pyelftools 0.33
+make doctor verify: exit 0; full log work/worker7/doctor-verify.log
+make reproduce: exit 0; full log work/worker7/reproduce.log
+git pull --ff-only origin main: exit 1; fatal: fetch-pack: invalid index-pack output
+timeout 45 git fetch origin main: exit 124, no output
+Exploratory sed of elf-poll-unwind/verify.py: exit 2 (file absent); corrected to replay.py.
+python3 -B check.py --record: exit 0
+{"capstone": "5.0.7", "captured_execution": false, "post_result_paths": 4, "pre_result_paths": 2, "structural_controls_rejected": 5, "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "unwind_edges": 5}
+python3 -B check.py: exit 0
+{"capstone": "5.0.7", "captured_execution": false, "post_result_paths": 4, "pre_result_paths": 2, "structural_controls_rejected": 5, "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "unwind_edges": 5}
+2d60ea268f9ecd9dc4649983b521b7a48104e51ba72e7e420adf1c4977aab9e7  research/work-items/RE-002-node115-elf-relro-lsda/census.py
+d0e245719151e784a0eba1c7dfe3e424362610797ce3b3c71516fc517da47bb2  tools/fde_extents.py
+make doctor verify log tail:
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9654 evidence-packet manifests and 70560 entries (1 grandfathered rows reference no committed file).
+make reproduce log tail:
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.

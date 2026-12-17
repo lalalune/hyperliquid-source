@@ -2,6 +2,9 @@
 //! `node115-twap-limit-price`, and `Book::insert_order` grounded in node #115
 //! (`struct TwapState` `0x458360`, `struct TwapHeapKey` `0x5c9d18`).
 
+#[path = "twap_spot_quantity.rs"]
+pub mod spot_quantity;
+
 use std::collections::BTreeMap;
 use std::num::NonZeroU64;
 
@@ -162,17 +165,17 @@ impl TwapEngine {
         let nz_px = NonZeroU64::new(px_raw)?;
         let ts = TimestampMs::new(now_ms)?;
 
-        let planned = match plan_slice(
-            TwapQtyState {
-                total: current.total,
-                filled: current.filled,
-                slice_index: current.counter,
-                duration: current.duration,
-                jitter: active.randomize,
-            },
-            nz_px,
-            ts,
-        ) {
+        let state = TwapQtyState {
+            total: current.total,
+            filled: current.filled,
+            slice_index: current.counter,
+            duration: current.duration,
+            jitter: active.randomize,
+        };
+        let planned = match match family {
+            MarketFamily::Perp => plan_slice(state, nz_px, ts),
+            MarketFamily::Spot => spot_quantity::plan(state, nz_px, now_ms),
+        } {
             Some(planned) => planned,
             // `plan` returns `None` for the no-slice/advance decision
             // (target below filled, or zero quantity): the slice is
