@@ -272,3 +272,44 @@ impl WithdrawalTracker {
         reply
     }
 }
+
+impl WithdrawalTracker {
+    /// Successful tag-five conversion, after resolving the contract for
+    /// the selected mode. Supply Keccak-256. No signature or key is needed.
+    /// The result feeds process_converted_withdrawal's convert callback.
+    pub fn withdrawal_digest_reply(
+        encoded: &[u8; crate::ENCODED_LEN],
+        contract: &[u8; 20],
+        mode: u8,
+        mut keccak: impl FnMut(&[u8]) -> [u8; 32],
+    ) -> [u8; 33] {
+        // 0x4526f31 flattens the resolved address and request digest.
+        let mut pair = [0; 64];
+        pair[12..32].copy_from_slice(contract);
+        pair[32..].copy_from_slice(&keccak(encoded));
+        let connection = keccak(&pair);
+
+        // 0x452704b selects the chain, but the source stays 'a'.
+        let chain: u64 = if mode == 3 { 42161 } else { 421614 };
+        let mut fields = [0; 160];
+        fields[..32].copy_from_slice(&keccak(
+            b"EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)",
+        ));
+        fields[32..64].copy_from_slice(&keccak(b"Exchange"));
+        fields[64..96].copy_from_slice(&keccak(b"1"));
+        fields[120..128].copy_from_slice(&chain.to_be_bytes());
+        // Present zero verifying contract, absent salt.
+        let domain = keccak(&fields);
+        let mut agent = [0; 33];
+        agent[1..].copy_from_slice(&keccak(b"Agent(string source,bytes32 connectionId)"));
+        let structure = Self::withdrawal_structure(&agent, b"a", &connection, &mut keccak);
+        Self::withdrawal_conversion(
+            &domain,
+            &structure,
+            |bytes| keccak(bytes),
+            |_| unreachable!("fixed Agent type succeeded"),
+            |_| unreachable!("fixed Agent type succeeded"),
+        )
+        .expect("success has no error selector")
+    }
+}
