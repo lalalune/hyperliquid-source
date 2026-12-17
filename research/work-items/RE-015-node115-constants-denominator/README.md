@@ -5,33 +5,34 @@
 - **Claim status**: the window counts below are observations recomputed by `audit.py` from the ELF and the
   committed pins. That the set is complete is an inference bounded by the methods listed under *Limits*.
   This packet changes no gate.
-- **Progress record**: `research/progress.json` holds first-party counts `total_function_windows: 43`,
-  `raw_equal_bodies: 38`, `normalized_only_bodies: 5`, excluding the 27 dependency-lane windows. They were 47, 43 and 4
+- **Progress record**: `research/progress.json` holds first-party counts `total_function_windows: 44`,
+  `raw_equal_bodies: 38`, `normalized_only_bodies: 6`, excluding the 27 dependency-lane windows. They were 47, 43 and 4
   until six windows moved to their real owners
   ([RE-001-node115-constants-window-owners](../RE-001-node115-constants-window-owners/README.md)): three OracleKind
   readers to `risk` and three `base` functions to `foundation`. Two derived Debug bodies of Chain came in: `0x57d15b0`
   (registered by RE-001-node115-exact-copy-registration) and `0x564d360`
   ([RE-015-node115-chain-debug-564d360](../RE-015-node115-chain-debug-564d360/README.md)). The test `test_progress_json_matches_records` keeps the
   numbers tied to `records.json`.
-- **Known gap**: the text census below finds `0x14c1cb0` (637 B), the derived integer reader of AwsName. It is a constants
-  function with no window at this revision, so the 43 does not include it.
+- **Issue 3909 item 1**: `0x14c1cb0` (637 B), the derived integer reader of AwsName, is in `D`
+  ([RE-015-node115-aws-name-visit-u64](../RE-015-node115-aws-name-visit-u64/README.md)). The text census below found it
+  independently.
 
 ## Definition of the denominator
 
 `D` = every node #115 byte-window whose registry component is `constants`, pinned in `windows.json`
-(live registry at `--write` time). `audit.py` checks that each of the 70 windows
+(live registry at `--write` time). `audit.py` checks that each of the 71 windows
 
-1. is a complete `.eh_frame` FDE extent of #115 (0 not-FDE, 0 overlaps, 0 duplicates, 45,624 B), and
+1. is a complete `.eh_frame` FDE extent of #115 (0 not-FDE, 0 overlaps, 0 duplicates, 46,261 B), and
 2. has a body whose SHA-256 equals the registry's `target_body_sha256`.
 
 | Split | Windows | Bytes |
 | --- | ---: | ---: |
-| first-party (no `dependency` tag; progress-table denominator) | 43 (38 raw-equal, 5 normalized-only) | 35,475 B |
+| first-party (no `dependency` tag; progress-table denominator) | 44 (38 raw-equal, 6 normalized-only) | 36,112 B |
 | dependency lane inside the constants CGU (`vendored-crates` 16, `rust-core` 7, `rust-std` 2, `rust-alloc` 2) | 27 (all raw-equal) | 10,149 B |
-| **total in `D`** | **70 (65 raw-equal, 5 normalized-only, 70/70 relocation-qualified)** | **45,624 B** |
+| **total in `D`** | **71 (65 raw-equal, 6 normalized-only, 71/71 relocation-qualified)** | **46,261 B** |
 
 Normalized-only (relocations placed, not byte-equal before masking): `0x14be160` (1,223 B), `0x14be630` (2,800 B),
-`0x14c2880` and `0x57d15b0` (47 B each), `0x564d360` (44 B). Whether a window counts as `raw_equal` is the generated
+`0x14c1cb0` (637 B), `0x14c2880` and `0x57d15b0` (47 B each), `0x564d360` (44 B). Whether a window counts as `raw_equal` is the generated
 `research/catalogue/byte-coverage.json` flag; this packet does not decide it.
 
 ## Zero unattributed gaps, as far as the three binary-derived inventories reach
@@ -48,8 +49,8 @@ Normalized-only (relocations placed, not byte-equal before masking): `0x14be160`
 - **Text and name-pool census** (`text_anchor_census`, recomputed from the binary): every FDE that references
   "variant index 0 <= i < 79", "enum Chain" or "struct StaticConfig", directly or through a relocated pointer cell, or one
   of the six relocated name pools of Chain (4) and AwsName (2), or one of the five name-pointer arrays of Chain. 66 FDEs:
-  24 in `D`, 41 registered under `action-wire` (struct-hash functions that inline the Chain name lookup), and
-  **1 unaccounted: `0x14c1cb0`.** The
+  25 in `D` and 41 registered under `action-wire` (struct-hash functions that inline the Chain name lookup).
+  **Unaccounted: 0.** Before `0x14c1cb0` was registered this census reported it as the only gap; the old census missed it The
   earlier census missed it because it touches only its error text.
 - **Out-of-CGU unwind**: the 35 out-of-CGU windows of the earlier set, six of them now owned elsewhere, have an unwind
   comparison; `0x57d15b0` and `0x564d360` have none (C2, `58a9259d94`; 32 in
@@ -79,12 +80,12 @@ foundation, evidence in RE-001-node115-constants-window-owners.
 
 ## Masked-twin scan (completeness probe beyond the anchors)
 
-For each of the 67 windows of at least 24 B, every node FDE of the same size was compared with the window body outside
+For each of the 68 windows of at least 24 B, every node FDE of the same size was compared with the window body outside
 its RIP-relative `disp32` and `rel32` branch fields. 64 twin pairs are other windows of `D` (the 4 codegen copies of the
 ChainName, SpotMark and AwsName serde visitors). The remaining pairs are generic shapes (`String` drop, `trim`, `Vec` drop,
-`&T as Debug`, `expecting` thunks): 383 `foundation`, 37 `orderbook`, 30 `exchange`, 28 `evm` and 160 more registered in
-other components, and 36 unregistered. **For the 36 unregistered pairs the destinations of the masked fields differ in
-every case**, so none is a second copy of a constants function (`unregistered_same_destination_twins: []`). The 25-B
+`&T as Debug`, `expecting` thunks): 383 `foundation`, 37 `orderbook`, 30 `exchange`, 28 `evm` and 216 more registered in
+other components, and 0 unregistered (36 at the previous revision; for each of those the destinations of the masked
+fields differed), so none is a second copy of a constants function (`unregistered_same_destination_twins: []`). The 25-B
 `0x24202c0` twin was already retired by rule (h) in
 [RE-001-node115-foundation-fde-twins](../RE-001-node115-foundation-fde-twins/README.md).
 
@@ -93,9 +94,9 @@ every case**, so none is a second copy of a constants function (`unregistered_sa
 - `D` is bounded by the registry, the CGU inventory, the anchor census and the twin probe. A constants function that
   touches no anchor, is inlined into a foreign FDE, and has no same-size masked twin would not appear. The audit finds
   none; it cannot prove there is none.
-- `research/progress.json` records the 43 first-party windows (`38` raw-equal + `5` normalized-only) per
+- `research/progress.json` records the 44 first-party windows (`38` raw-equal + `6` normalized-only) per
   `tests/test_constants_cgu_attribution_115.py`; `records.json` also tracks all 27 dependency-lane windows in `D`
-  (`70` total, `65` raw-equal + `5` normalized-only) plus the 2 `foundation`-lane CGU `serde_json` FDEs (`0x1775ee0`,
+  (`71` total, `65` raw-equal + `6` normalized-only) plus the 2 `foundation`-lane CGU `serde_json` FDEs (`0x1775ee0`,
   `0x1776c20`).
 - The masked-twin check compares destinations by address, not by equivalence of the destination functions.
 - Source-level identity (the Rust crates compile to these bytes in one build) is not decided here; see the
