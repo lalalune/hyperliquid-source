@@ -1,0 +1,8 @@
+$ python3 -B verify.py
+RE-007-node115-dex-registry-identity-batch-7 29 FDEs {'bytes': 19129, 'raw_equal_bytes': 18115, 'relocation_bytes': 1096, 'non_relocation_bytes': 18033, 'equal_non_relocation_bytes': 18033, 'windows': 29, 'raw_equal_windows': 0, 'relocation_qualified_windows': 29} first-party {'bytes': 7110, 'raw_equal_bytes': 6624, 'relocation_bytes': 516, 'non_relocation_bytes': 6594, 'equal_non_relocation_bytes': 6594, 'windows': 9, 'raw_equal_windows': 0, 'relocation_qualified_windows': 9} 332 controls rejected
+
+$ cargo +1.95.0 test --offline --locked (harness)
+test tests::star_state_agrees ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+$ cargo +1.95.0 test --offline --locked (src/dex-registry)
