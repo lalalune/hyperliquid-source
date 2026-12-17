@@ -83,7 +83,7 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 30,418,462/83,719,936 bytes (36.33359%). Raw-equal positions: 29,933,504/83,719,936 (35.75433%). Whole ELF reproduced: no.
+Compared .text: 30,418,462/83,719,936 bytes (36.33359%). Raw-equal positions: 29,933,525/83,719,936 (35.75436%). Whole ELF reproduced: no.
 
 Of 135,313 node #115 unwind-index entries, 79,045 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
@@ -79033,7 +79033,7 @@ Of 135,313 node #115 unwind-index entries, 79,045 start at the address of a comp
 | [base/lu.rs boxed spawn, 0x1ad0-byte future (0x2a910c0)](../research/work-items/RE-001-node115-lu-boxed-spawn/comparison.json) | `0x2a910c0..0x2a911a0` | Rust 1.95.0 ThinLTO post-LTO object, independently authored generic spawn probe | 163/224 (72.77%) |
 | [Bridge invalidation message array token conversion](../research/work-items/RE-011-node115-bridge-identity-batch-8/records.json) | `0x3da7c40..0x3da7d5b` | Rust 1.95.0 token conversion and ELF-based placement | 283/283 (100.00%) |
 | [foundation TAR_COMPLETE marker attempt (0x4468b70)](../research/work-items/RE-001-node115-foundation-tar-marker/records.json) | `0x4468b70..0x4468c17` | first-party clean-room rebuild | 128/167 (76.65%) |
-| [foundation direct or tracked value selection (0x565c340)](../research/work-items/RE-001-node115-foundation-file-value/records.json) | `0x565c340..0x565c3ee` | first-party clean-room rebuild | 153/174 (87.93%) |
+| [foundation direct or tracked value selection (0x565c340)](../research/work-items/RE-001-node115-foundation-file-value-placement/records.json) | `0x565c340..0x565c3ee` | Rust file value selector with six references placed from the rate-limit caller | 174/174 (100.00%) |
 | [alloc VecDeque::binary_search_by for custom margin table IDs](../research/work-items/RE-007-node115-margin-search/records.json) | `0x4556c50..0x4556d6b` | sysroot-crate rebuild | 283/283 (100.00%) |
 | [Consensus write_tree (0x51ff790)](../research/work-items/RE-008-node115-consensus-tree-writers/records.json) | `0x51ff790..0x51ffa9d` | independent Rust bincode-fork ordered key and certificate encoders | 756/781 (96.80%) |
 | [Consensus write_set (0x542d2c0)](../research/work-items/RE-008-node115-consensus-tree-writers/records.json) | `0x542d2c0..0x542d591` | independent Rust bincode-fork ordered key and certificate encoders | 699/721 (96.95%) |
