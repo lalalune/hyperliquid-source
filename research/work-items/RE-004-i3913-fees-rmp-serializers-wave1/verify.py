@@ -434,23 +434,21 @@ def main() -> int:
         )
         return 0
 
-    if args.verify:
-        res = verify_stored(rebuild=args.rebuild)
-        print(
-            "PASS: %d windows, %d B (%d B raw-equal), %d relocs, rebuild=%s, negative_controls=%d/6"
-            % (
-                res["window_count"],
-                res["total_bytes"],
-                res["raw_equal_bytes"],
-                res["total_relocations"],
-                res["rebuild_verified"],
-                len(res["negative_controls"]),
-            )
+    # Verification is the default: the README runs --rebuild alone, and a bare run checks everything.
+    # --verify alone keeps its stored-evidence-only meaning.
+    res = verify_stored(rebuild=args.rebuild or not args.verify)
+    print(
+        "PASS: %d windows, %d B (%d B raw-equal), %d relocs, rebuild=%s, negative_controls=%d/6"
+        % (
+            res["window_count"],
+            res["total_bytes"],
+            res["raw_equal_bytes"],
+            res["total_relocations"],
+            res["rebuild_verified"],
+            len(res["negative_controls"]),
         )
-        return 0
-
-    ap.print_help()
-    return 1
+    )
+    return 0
 
 
 if __name__ == "__main__":

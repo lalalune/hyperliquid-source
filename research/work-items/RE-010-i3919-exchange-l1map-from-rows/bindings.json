@@ -172,5 +172,85 @@
       ]
     }
   ],
-  "unclaimed_controls": []
+  "unclaimed_controls": [
+    {
+      "name": "vec_dedup_by_last_wins",
+      "start": 95610288,
+      "end": 95610672,
+      "comparison": {
+        "bytes": 384,
+        "raw_equal_bytes": 378,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 376,
+        "equal_non_relocation_bytes": 376,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          168,
+          169,
+          170,
+          191,
+          192,
+          193
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "direct_callers": [
+        "0x4dc011c"
+      ]
+    },
+    {
+      "name": "btreemap_from_iter_rows",
+      "start": 85276416,
+      "end": 85276792,
+      "comparison": {
+        "bytes": 376,
+        "raw_equal_bytes": 343,
+        "relocation_bytes": 36,
+        "non_relocation_bytes": 340,
+        "equal_non_relocation_bytes": 340,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          23,
+          24,
+          25,
+          88,
+          89,
+          90,
+          91,
+          206,
+          207,
+          208,
+          209,
+          271,
+          272,
+          273,
+          274,
+          310,
+          311,
+          312,
+          331,
+          332,
+          333,
+          334,
+          344,
+          345,
+          346,
+          347,
+          364,
+          365,
+          366,
+          372,
+          373,
+          374,
+          375
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "direct_callers": [
+        "0x4dc0157"
+      ]
+    }
+  ]
 }

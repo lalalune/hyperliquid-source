@@ -1,0 +1,352 @@
+{
+  "work_item": "RE-007-node115-risk-available-margin",
+  "target": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "component": "risk",
+  "crate": "src/node115-risk-available-margin",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2\n",
+  "build": [
+    "rustc",
+    "+1.95.0",
+    "--crate-name",
+    "probe",
+    "--crate-type=lib",
+    "--edition=2021",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "overflow-checks=on",
+    "-C",
+    "codegen-units=16",
+    "--emit=obj",
+    "src/node115-risk-available-margin/src/lib.rs",
+    "--out-dir",
+    "TMPDIR"
+  ],
+  "sources": {
+    "src/node115-risk-available-margin/src/lib.rs": "9f532e16ff3c94f52fb45bde7692805aafa765992fbc986bb45276bc6d26aa5d",
+    "src/node115-risk-available-margin/src/am.rs": "93be20ef1bdce5f2f5682ca7fe59ce0b731209f1251d7118287f5b45519aa0f1",
+    "src/clearinghouse/src/position_summary.rs": "c2aaff638716fc4a88eb5b54e7bfdad80db6e5042fc81b0653615b98de077583",
+    "src/clearinghouse/src/margin_resolver.rs": "f9a24cf880c182e36f939d9b5a398e0dd62ce36e8e9184f1544020e227c2b10a",
+    "src/clearinghouse/src/margin_tiers.rs": "0cfb3fbf9e6bc94cb6320bcadb9f26af9760a0efc4002e3ad2d9f32d39a65d07",
+    "src/clearinghouse/src/margin_user_state.rs": "dded0d5b13ab793f82b0d9e8cf8cb289cbbf20250250c1259a5f671481c72f45"
+  },
+  "records": [
+    {
+      "id": "node115-risk-available-margin-3beb700",
+      "component": "risk",
+      "role": "UserState::available_margin",
+      "function": "probe::am::UserState::available_margin",
+      "start": 62830336,
+      "end": 62830962,
+      "fde": {
+        "fde": 15003416,
+        "cie": 13266648,
+        "start": 62830336,
+        "end": 62830962,
+        "lsda": null
+      },
+      "file_offset": 62826240,
+      "source_offset": 0,
+      "built_bytes": 626,
+      "source_body_sha256": "be86e8d560e640bb61e17d372e1bac6f2fca0475137c147c9ae1c62ddee1adb3",
+      "target_body_sha256": "fea574e8264076e7e4fd7a71576f5c6444a209a270ff148aec8528713e8fe983",
+      "relocations": [
+        {
+          "offset": 209,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 269,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 281,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 307,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 515,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 551,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 558,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 565,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 581,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 588,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 595,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 606,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 613,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 622,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 209,
+          "kind": 9,
+          "source_symbol": "_ZN5probe2am13cross_summary17h7c3a1c047bd8d46aE",
+          "linked": "0x64e6d20",
+          "slot_value": "0x3beb980",
+          "role": "cross-margin account fold (stand-in body, not compared)"
+        },
+        {
+          "offset": 269,
+          "kind": 2,
+          "source_symbol": ".data.rel.ro..Lanon.921650636ef4ef7d11b653c91e2fa4d0.9",
+          "linked": "0x64765a0",
+          "location": [
+            "l1/src/qtys/impl_ntl.rs",
+            70,
+            1
+          ]
+        },
+        {
+          "offset": 281,
+          "kind": 9,
+          "source_symbol": "_ZN5probe16position_summary17report_saturation17h9b6192e5d4eb5502E",
+          "linked": "0x64e4ea8",
+          "slot_value": "0x4524e40",
+          "role": "saturation report, same slot as 0x448b800"
+        },
+        {
+          "offset": 307,
+          "kind": 4,
+          "source_symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h716017f4cace3d26E",
+          "linked": "0x455cb20",
+          "role": "VecDeque::binary_search_by instance, registered in another window"
+        },
+        {
+          "offset": 515,
+          "kind": 9,
+          "source_symbol": "_ZN5probe16position_summary7summary17h497b4a320535c07bE",
+          "linked": "0x64e95d8",
+          "slot_value": "0x448b800",
+          "role": "position margin summary (RE-007-node115-position-summary)"
+        },
+        {
+          "offset": 551,
+          "kind": 2,
+          "source_symbol": ".rodata..Lanon.921650636ef4ef7d11b653c91e2fa4d0.3",
+          "linked": "0x7bc44d",
+          "literal": "called `Result::unwrap()` on an `Err` value"
+        },
+        {
+          "offset": 558,
+          "kind": 2,
+          "source_symbol": ".data.rel.ro..Lanon.921650636ef4ef7d11b653c91e2fa4d0.2",
+          "linked": "0x6478138",
+          "role": "dyn Debug vtable of the unwrap error (contents not compared)"
+        },
+        {
+          "offset": 565,
+          "kind": 2,
+          "source_symbol": ".data.rel.ro..Lanon.921650636ef4ef7d11b653c91e2fa4d0.8",
+          "linked": "0x6476588",
+          "location": [
+            "l1/src/qtys/mod.rs",
+            847,
+            1
+          ]
+        },
+        {
+          "offset": 581,
+          "kind": 9,
+          "source_symbol": "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed",
+          "linked": "0x64df6a0",
+          "slot_value": "0x1680c30",
+          "role": "Result::unwrap failure (msg, len 43, dyn Debug, Location)"
+        },
+        {
+          "offset": 588,
+          "kind": 2,
+          "source_symbol": ".rodata..Lanon.921650636ef4ef7d11b653c91e2fa4d0.6",
+          "linked": "0x7bad6b",
+          "literal": "internal error: entered unreachable code"
+        },
+        {
+          "offset": 595,
+          "kind": 2,
+          "source_symbol": ".data.rel.ro..Lanon.921650636ef4ef7d11b653c91e2fa4d0.7",
+          "linked": "0x6476570",
+          "location": [
+            "l1/src/clearinghouse/user_state.rs",
+            89,
+            60
+          ]
+        },
+        {
+          "offset": 606,
+          "kind": 9,
+          "source_symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+          "linked": "0x64df730",
+          "slot_value": "0x1680e60",
+          "role": "core panic (msg, len 40, Location)"
+        },
+        {
+          "offset": 613,
+          "kind": 2,
+          "source_symbol": ".data.rel.ro..Lanon.921650636ef4ef7d11b653c91e2fa4d0.5",
+          "linked": "0x6476558",
+          "location": [
+            "l1/src/clearinghouse/oracle/oracle.rs",
+            433,
+            18
+          ]
+        },
+        {
+          "offset": 622,
+          "kind": 9,
+          "source_symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+          "linked": "0x64df620",
+          "slot_value": "0x1680cbf",
+          "role": "bounds-check panic (index, len, Location)"
+        }
+      ],
+      "differences": [
+        {
+          "offset": 45,
+          "source": "0x58",
+          "target": "0x10"
+        },
+        {
+          "offset": 294,
+          "source": "0x58",
+          "target": "0x10"
+        }
+      ],
+      "rejected": [
+        "short source",
+        "missing relocation",
+        "flipped opcode"
+      ],
+      "codegen_objects": 16,
+      "bytes": 626,
+      "raw_equal_bytes": 569,
+      "relocation_bytes": 56,
+      "non_relocation_bytes": 570,
+      "equal_non_relocation_bytes": 568,
+      "raw_equal": false,
+      "relocation_qualified": false,
+      "raw_difference_offsets": [
+        45,
+        209,
+        210,
+        211,
+        212,
+        269,
+        270,
+        271,
+        272,
+        281,
+        282,
+        283,
+        284,
+        294,
+        307,
+        308,
+        309,
+        515,
+        516,
+        517,
+        518,
+        551,
+        552,
+        553,
+        554,
+        558,
+        559,
+        560,
+        561,
+        565,
+        566,
+        567,
+        568,
+        581,
+        582,
+        583,
+        584,
+        588,
+        589,
+        590,
+        591,
+        595,
+        596,
+        597,
+        598,
+        606,
+        607,
+        608,
+        609,
+        613,
+        614,
+        615,
+        616,
+        622,
+        623,
+        624,
+        625
+      ],
+      "non_relocation_difference_offsets": [
+        45,
+        294
+      ]
+    }
+  ]
+}

@@ -57,8 +57,8 @@ class StakingGlobalEntry115(unittest.TestCase):
         self.assertEqual(hashlib.sha256(self.data).hexdigest(), SHA)
 
     def test_counts(self):
-        self.assertEqual(len(self.records), 39)
-        self.assertEqual(sum(r['end'] - r['start'] for _, r in self.records), 30148 + 411)
+        self.assertEqual(len(self.records), 40)
+        self.assertEqual(sum(r['end'] - r['start'] for _, r in self.records), 31053 + 411)
 
     def test_bodies_match_outside_relocations(self):
         for p, r in self.records:

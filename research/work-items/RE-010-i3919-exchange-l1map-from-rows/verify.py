@@ -3,7 +3,10 @@
 0x4dc00f0 takes a Vec of 40-byte rows keyed by u64, stable-sorts it by key (insertion sort 0x53e5c30
 below 21 rows, else driftsort_main through the GOT), dedups equal keys keeping the last value
 (0x5b2e5b0), and builds Large(BTreeMap) above 64 rows (0x5153700) or a shrunk Small(VecDeque)
-(0x580a260). Both direct call sites are pinned and lie in exchange windows.
+(0x580a260). Both direct call sites are pinned and lie in exchange windows. Its two std
+callees, the dedup 0x5b2e5b0 and BTreeMap::from_iter 0x5153700, are rebuilt as unclaimed controls:
+other packets already register them (RE-010-i3919-exchange-dedup-s22-wave5 and the foundation
+L1Map library window node115-alt-l1map-library-5153700).
 """
 import argparse
 import json
@@ -36,6 +39,13 @@ CODE = {
     "drop_deque": (0x4DEE250, "node115-w20-unattributed-b-4dee250"),
     "drop_vec": (0x4DEBFC0, "node115-w20-unattributed-b-4debfc0"),
     "_Unwind_Resume": (0x63F0A50, None),
+    "_rjem_sdallocx": (0x635DE30, "node115-native-w3-tls-0320"),
+    "_rjem_malloc": (0x6355830, "node115-native-w3-tls-0315"),
+    "vec_from_iter": (0x5AD3BD0, "node115-coll-w12-5ad3bd0"),
+    "bulk_push": (0x4CDD8B0, "node115-rsc-4cdd8b0"),
+    "handle_alloc_error": (0x141E251, "node115-reserve-failure-141e251"),
+    "driftsort_pairs": (0x4F39680, "node115-coll-w12-4f39680"),
+    "drop_vec_pairs": (0x51B62E0, "node115-w20-unattributed-b-51b62e0"),
 }
 SYMBOL = {
     "dedup_by": "8dedup_by",
@@ -46,6 +56,13 @@ SYMBOL = {
     "drop_deque": "drop_in_place$LT$alloc..collections..vec_deque..VecDeque",
     "drop_vec": "drop_in_place$LT$alloc..vec..Vec",
     "_Unwind_Resume": "_Unwind_Resume",
+    "_rjem_sdallocx": "_rjem_sdallocx",
+    "_rjem_malloc": "_rjem_malloc",
+    "vec_from_iter": "spec_from_iter..SpecFromIter",
+    "bulk_push": "btree6append",
+    "handle_alloc_error": "handle_alloc_error",
+    "driftsort_pairs": "driftsort_main",
+    "drop_vec_pairs": "drop_in_place$LT$alloc..vec..Vec",
 }
 FUNCS = [
     dict(name="l1map_from_rows", start=0x4DC00F0, end=0x4DC0200, claim=True, marker="4exch8rows_map",
@@ -53,6 +70,15 @@ FUNCS = [
                  0xCF: (PLT, "insertion_sort"), 0xDF: (GOT, "driftsort_main"), 0xF1: (PLT, "drop_deque"),
                  0xF9: (PLT, "_Unwind_Resume"), 0x104: (PLT, "drop_vec"), 0x10C: (PLT, "_Unwind_Resume")},
          callers=tuple(sorted(EXCHANGE_CALLERS))),
+    dict(name="vec_dedup_by_last_wins", start=0x5B2E5B0, end=0x5B2E730, claim=False,
+         marker="Vec$LT$T$C$A$GT$8dedup_by",
+         fields={0xA8: (GOT, "_rjem_sdallocx"), 0xBF: (GOT, "_rjem_sdallocx")}, callers=(0x4DC011C,)),
+    dict(name="btreemap_from_iter_rows", start=0x5153700, end=0x5153878, claim=False,
+         marker="btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator",
+         fields={0x17: (PLT, "vec_from_iter"), 0x58: (GOT, "_rjem_malloc"), 0xCE: (PLT, "bulk_push"),
+                 0x10F: (GOT, "_rjem_sdallocx"), 0x136: (PLT, "insertion_sort"), 0x14B: (GOT, "handle_alloc_error"),
+                 0x158: (GOT, "driftsort_pairs"), 0x16C: (PLT, "drop_vec_pairs"), 0x174: (PLT, "_Unwind_Resume")},
+         callers=(0x4DC0157,)),
 ]
 
 
@@ -203,6 +229,7 @@ def main():
                         "source_body_sha256": digest(body), "target_body_sha256": digest(linked),
                         "target_hex": linked.hex(), "relocations": masks, "bindings": bindings,
                         "comparison": metrics, "corruptions_rejected": counts,
+                        **({"dependency": func["dependency"]} if func.get("dependency") else {}),
                         "direct_callers": [hex(c) for c in callers]})
         rebuilt += body
         offset += len(body)

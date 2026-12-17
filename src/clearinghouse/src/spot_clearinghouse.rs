@@ -578,8 +578,8 @@ impl SpotClearinghouse {
 
     /// Reconstructs `#66504` (`0x3bfb650..0x3bfbeee`) + `#66512` (`0x3bfd3c0`) + `#69259` (`0x3d5e540`):
     /// computes the pro-rata distribution of `target_wei_to_distribute` of `new_token` across
-    /// non-blacklisted holders of `existing_token` whose existing balance meets the `1e-6 * max_supply`
-    /// dust threshold, reconciling rounding error with `max_clawback_frac = 0.01`.
+    /// non-blacklisted holders other than the Hyperliquidity address. Each weight is the
+    /// positive balance remaining after subtracting `floor(1e-6 * max_supply)` wei.
     pub fn distribute_to_existing_token_holders(
         &self,
         new_token: usize,
@@ -595,17 +595,18 @@ impl SpotClearinghouse {
             .get(&new_token)
             .map(|g| &g.blacklist_users);
 
-        let min_existing_wei =
+        let dust_wei =
             saturating_floor_u64((existing_max_supply as f64) * EXISTING_TOKEN_DUST_FRACTION);
 
         let mut eligible = Vec::new();
         for (&user, balances) in &self.user_states {
-            if blacklist.is_some_and(|bl| bl.contains(&user)) {
+            if user == HYPERLIQUIDITY_ADDRESS || blacklist.is_some_and(|bl| bl.contains(&user)) {
                 continue;
             }
             if let Some(bal) = balances.get(&existing_token) {
-                if bal.total >= min_existing_wei && bal.total > 0 {
-                    eligible.push((user, bal.total));
+                // #115 0x38db1a0..0x38db1eb emits the difference only on unsigned >.
+                if bal.total > dust_wei {
+                    eligible.push((user, bal.total - dust_wei));
                 }
             }
         }
