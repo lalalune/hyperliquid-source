@@ -14,6 +14,7 @@ fn order(px: u64) -> OrderRecord {
         orig_sz: Sz(10),
         reduce_only: false,
         timestamp: 1,
+        tif: None,
         cloid: None,
         prev: None,
         next: None,
