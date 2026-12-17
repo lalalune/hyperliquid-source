@@ -14,7 +14,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 80,690 | 192 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 299,766 | 757 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 183,304 | 589 |
-| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 653,690 | 1,809 |
+| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 657,066 | 1,816 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 2,364,478 | 3,198 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 553,133 | 573 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 387,576 | 447 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**365 active Rust implementation areas · 365 top-level Cargo manifests · 8948 #115 research work items.**
+**365 active Rust implementation areas · 365 top-level Cargo manifests · 8985 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,16 +48,16 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 55,483,669/83,719,936 | 66.27295% |
-| Target .text bytes raw-equal | 53,434,680/83,719,936 | 63.82551% |
-| Target .text bytes relocation-qualified | 55,275,225/83,719,936 | 66.02397% |
-| Whole-ELF bytes compared | 55,483,669/105,896,032 | 52.39447% |
-| Whole-ELF bytes raw-equal | 53,434,680/105,896,032 | 50.45957% |
-| First-party .text bytes compared | 13,175,133/83,719,936 | 15.73715% |
-| Indexed unwind starts with a comparison window at the same address | 112,722/135,313 | 83.30463% |
+| Target .text bytes compared | 55,487,045/83,719,936 | 66.27698% |
+| Target .text bytes raw-equal | 53,437,893/83,719,936 | 63.82935% |
+| Target .text bytes relocation-qualified | 55,278,601/83,719,936 | 66.02800% |
+| Whole-ELF bytes compared | 55,487,045/105,896,032 | 52.39766% |
+| Whole-ELF bytes raw-equal | 53,437,893/105,896,032 | 50.46260% |
+| First-party .text bytes compared | 13,178,509/83,719,936 | 15.74118% |
+| Indexed unwind starts with a comparison window at the same address | 112,729/135,313 | 83.30981% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 365/365 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 8,833/8,948 | 98.71% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 8,870/8,985 | 98.72% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -109,9 +109,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 55,483,669/83,719,936 bytes (66.27295%). Raw-equal positions: 53,434,680/83,719,936 (63.82551%). Whole ELF reproduced: no.
+Compared .text: 55,487,045/83,719,936 bytes (66.27698%). Raw-equal positions: 53,437,893/83,719,936 (63.82935%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 112,722 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 112,729 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -91077,6 +91077,13 @@ Of 135,313 node #115 unwind-index entries, 112,722 start at the address of a com
 | [abci Compound::serialize_field::<RefDyn> (dynamic key, copy 2) (0x3d35370)](../research/work-items/RE-009-i3923-abci-rmp-serde-wave12/README.md) | `0x3d35370..0x3d353c6` | clean-room rust reconstruction | 80/86 (93.02%) |
 | [abci Compound::serialize_field::<VecDyn> (dynamic key, copy 1) (0x3d35e90)](../research/work-items/RE-009-i3923-abci-rmp-serde-wave12/README.md) | `0x3d35e90..0x3d35ee6` | clean-room rust reconstruction | 80/86 (93.02%) |
 | [abci Compound::serialize_field::<VecDyn> (dynamic key, copy 2) (0x3d375a0)](../research/work-items/RE-009-i3923-abci-rmp-serde-wave12/README.md) | `0x3d375a0..0x3d375f6` | clean-room rust reconstruction | 80/86 (93.02%) |
+| [ABCI Exchange validator_to_profile (0x4da9f80)](../research/work-items/RE-009-node115-abci-high-state-maps/README.md) | `0x4da9f80..0x4daa05b` | clean-room rust reconstruction | 215/219 (98.17%) |
+| [ABCI Exchange code_to_referrer (0x4daa060)](../research/work-items/RE-009-node115-abci-high-state-maps/README.md) | `0x4daa060..0x4daa149` | clean-room rust reconstruction | 229/233 (98.28%) |
+| [ABCI Exchange token_to_genesises (0x4da94e0)](../research/work-items/RE-009-node115-abci-high-state-maps/README.md) | `0x4da94e0..0x4da95c9` | clean-room rust reconstruction | 229/233 (98.28%) |
+| [ABCI Exchange token_to_max_supply (0x4da9cc0)](../research/work-items/RE-009-node115-abci-high-state-maps/README.md) | `0x4da9cc0..0x4da9d9a` | clean-room rust reconstruction | 214/218 (98.17%) |
+| [ABCI Exchange validator profile (0x51a94e0)](../research/work-items/RE-009-node115-abci-high-state-maps/README.md) | `0x51a94e0..0x51a9756` | clean-room rust reconstruction | 559/630 (88.73%) |
+| [ABCI Exchange token genesis (0x4d77b00)](../research/work-items/RE-009-node115-abci-high-state-maps/README.md) | `0x4d77b00..0x4d77df8` | clean-room rust reconstruction | 721/760 (94.87%) |
+| [ABCI Exchange buffered token genesis (0x4d77e00)](../research/work-items/RE-009-node115-abci-high-state-maps/README.md) | `0x4d77e00..0x4d7823b` | clean-room rust reconstruction | 1,046/1,083 (96.58%) |
 | [l1/action Action (92-variant) RMP visit_str (0x2ba1af0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x2ba1af0..0x2ba2bde` | first-party clean-room rebuild | 4,306/4,334 (99.35%) |
 | [l1/action Action (92-variant) RMP visit_str (0x3662730)](../research/work-items/RE-010-i3924-action-dispatch-peer-relocations/comparison.json) | `0x3662730..0x366381e` | first-party clean-room rebuild | 4,318/4,334 (99.63%) |
 | [l1/action Action (92-variant) RMP visit_str (0x4d67530)](../research/work-items/RE-010-i3924-action-dispatch-peer-relocations/comparison.json) | `0x4d67530..0x4d6861e` | first-party clean-room rebuild | 4,318/4,334 (99.63%) |
