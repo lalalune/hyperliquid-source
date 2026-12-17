@@ -13,9 +13,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from tools.take_record_4e420_115 import (
-    REPORT_LEVEL,
+    REPORT_CODE,
     REPORT_MESSAGE,
-    REPORT_PATH,
+    REPORT_DETAIL,
     ModelError,
     Record,
     Source,
@@ -46,8 +46,8 @@ def harness(slot):
     def delete_object(slot_object, size):
         calls.append(("delete_object", slot_object, size))
 
-    def report(temp, level, message, path):
-        calls.append(("report", level, message, path))
+    def report(temp, code, message, detail):
+        calls.append(("report", code, message, detail))
         temp.value = 7
         temp.flags = 3
         temp.pointer = "err"
@@ -88,11 +88,11 @@ def test_empty_slot_report_path():
     assert (out.value, out.flags, out.pointer) == (7, 3, "err")
     assert source.slot is None
     assert calls == [("acquire", "G"),
-                     ("report", REPORT_LEVEL, REPORT_MESSAGE, REPORT_PATH),
+                     ("report", 5, "No trace file to close", ""),
                      ("release", "G")]
     assert REPORT_MESSAGE == "No trace file to close"
     assert len(REPORT_MESSAGE) == 22
-    assert REPORT_PATH.endswith("futures-channel/src/oneshot.rs")
+    assert REPORT_DETAIL == ""
     print("ok: empty slot reports, move-assigns, releases, no destroy/delete")
 
 
@@ -169,8 +169,8 @@ def test_null_qword_slot_and_old_pointer():
         assert (out.value, out.flags, out.pointer) == (7, 3, "err")
         assert source.slot == null_pointer
         assert calls == [("acquire", "G"),
-                         ("report", REPORT_LEVEL, REPORT_MESSAGE,
-                          REPORT_PATH),
+                         ("report", REPORT_CODE, REPORT_MESSAGE,
+                          REPORT_DETAIL),
                          ("release", "G")], calls
         deleted = []
         dest = Record(value=1, flags=1, pointer=null_pointer)
@@ -349,7 +349,7 @@ def test_report_skips_reload():
     run(out, source, acquire, release, fill, destroy, delete, replace, free)
     assert source.slot == "new" and out.pointer == "err"
     assert calls == [("acquire", "G"),
-                     ("report", REPORT_LEVEL, REPORT_MESSAGE, REPORT_PATH),
+                     ("report", REPORT_CODE, REPORT_MESSAGE, REPORT_DETAIL),
                      ("release", "G")]
 
 
@@ -377,7 +377,7 @@ def test_protected_calls_unwind():
                 assert caught is failure
             else:
                 raise AssertionError("unwind was swallowed")
-            args = (slot,) if slot else (REPORT_LEVEL, REPORT_MESSAGE, REPORT_PATH)
+            args = (slot,) if slot else (REPORT_CODE, REPORT_MESSAGE, REPORT_DETAIL)
             expected = [("acquire", "G"), ("callee", args)]
             if pointer == "live":
                 expected.append(("delete_array", pointer))

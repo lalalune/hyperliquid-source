@@ -1,0 +1,26 @@
+python3 tests/test_take_record_4e420_115.py
+ok: normal take moves fields, clears slot, destroys, deletes 0x38
+ok: pre-filled out pointer is dropped by the init, never deleted
+ok: empty slot reports, move-assigns, releases, no destroy/delete
+ok: report path deletes nothing (temp pointer already moved)
+ok: helper copies six bytes, moves pointer, deletes old, self no-op
+ok: record value/flags read at dword/word width
+ok: take path copies temp dword/word only
+ok: null qword slot reports; null qword old pointer not deleted
+ok: null inputs raise
+ALL MODEL TESTS PASSED
+python3 tests/test_slot_replace_4cc80_115.py
+79 checks pass
+python3 tests/test_record_copy_4fce0_115.py
+..............
+----------------------------------------------------------------------
+Ran 14 tests in 0.001s
+
+OK
+python3 research/work-items/RE-001-take-record-4e420-115/verify.py
+ALL CHECKS PASSED
+python3 research/work-items/RE-001-slot-replace-4cc80-115/verify.py
+ALL CHECKS PASSED
+python3 research/work-items/RE-001-record-copy-4fce0-115/verify.py
+instruction bytes checked: 75
+ALL CHECKS PASSED

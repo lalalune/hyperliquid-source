@@ -31,10 +31,8 @@ MASK64 = (1 << 64) - 1
 
 
 def _is_null_pointer(value):
-    # Destination (rdi), source (rsi) and the +0x08 string
-    # field are qword pointers: a plain integer 0 (or 2**64
-    # wrapping to it) is the null the binary tests for, exactly
-    # like None. Opaque allocation ids stay live.
+    # The native null branch at 0x5d4fd10 tests the +0x08 string.
+    # Checking RDI/RSI is a model input guard only.
     return value is None or (type(value) is int
                              and value & MASK64 == 0)
 
@@ -46,7 +44,7 @@ class NullRecordError(ValueError):
 def clone_string(text, tracker):
     """The 0x61cf610 clone: strlen + new[] + strncpy_chk of len + 1.
 
-    Returns a fresh allocation id whose string equals the input.
+    Returns a fresh id for the prefix preceding the first NUL.
     """
     # The id must be fresh: len() alone collides when the tracker was
     # seeded with non-contiguous ids (e.g. only "alloc1" present), which
@@ -58,7 +56,7 @@ def clone_string(text, tracker):
     while new_id in tracker["strings"]:
         suffix += 1
         new_id = f"alloc{suffix}"
-    tracker["strings"][new_id] = text
+    tracker["strings"][new_id] = text.partition("\0")[0]
     return new_id
 
 
