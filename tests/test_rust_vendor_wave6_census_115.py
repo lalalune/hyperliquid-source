@@ -60,7 +60,16 @@ class RustVendorWave6Census115Tests(unittest.TestCase):
             for w in bw['windows']
             if w['target'] == 'node115' and not w['id'].startswith(self.mod.WINDOW_PREFIX)
         ]
-        other.extend(self.mod.collect_peer_intervals())
+        # Repeated peer experiments need actual source/target proof; they do not
+        # add registry ownership or coverage. Keep the frozen census unchanged.
+        spec = importlib.util.spec_from_file_location(
+            'wave6_peer_proof', ROOT / 'research/work-items/'
+            'RE-001-i3929-w14n30-wave6-peer-replay/replay.py')
+        proof_module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(proof_module)
+        peer_intervals, proof = proof_module.collect_peer_intervals(self.mod, bw)
+        proof_module.controls(proof)
+        other.extend(peer_intervals)
         merged, starts = self.mod._build_merged(other)
         for rec in self.census['records']:
             self.assertFalse(

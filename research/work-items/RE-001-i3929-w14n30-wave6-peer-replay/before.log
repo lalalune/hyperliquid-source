@@ -1,0 +1,25 @@
+
+[1/1] test_rust_vendor_wave6_census_115.py
+test_disjoint_from_registry_and_siblings_or_registered (test_rust_vendor_wave6_census_115.RustVendorWave6Census115Tests.test_disjoint_from_registry_and_siblings_or_registered) ... FAIL
+test_negative_controls_symbol_and_license_gates (test_rust_vendor_wave6_census_115.RustVendorWave6Census115Tests.test_negative_controls_symbol_and_license_gates) ... ok
+test_negative_controls_unmasked_mutation_and_tls_relaxation_tamper (test_rust_vendor_wave6_census_115.RustVendorWave6Census115Tests.test_negative_controls_unmasked_mutation_and_tls_relaxation_tamper) ... ok
+test_packet_verifies_and_manifest_sha256 (test_rust_vendor_wave6_census_115.RustVendorWave6Census115Tests.test_packet_verifies_and_manifest_sha256) ... ok
+test_summary_attribution_and_permissive_licenses (test_rust_vendor_wave6_census_115.RustVendorWave6Census115Tests.test_summary_attribution_and_permissive_licenses) ... ok
+
+======================================================================
+FAIL: test_disjoint_from_registry_and_siblings_or_registered (test_rust_vendor_wave6_census_115.RustVendorWave6Census115Tests.test_disjoint_from_registry_and_siblings_or_registered)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/jobs/5/tests/test_rust_vendor_wave6_census_115.py", line 66, in test_disjoint_from_registry_and_siblings_or_registered
+    self.assertFalse(
+AssertionError: True is not false : overlap at 0x2eabf70
+
+----------------------------------------------------------------------
+Ran 5 tests in 12.770s
+
+FAILED (failures=1)
+PASS: RE-002-node115-rust-vendor-wave6-census: 240 windows, 145,845 B (29 TLS-relaxed = 21,383 B / 32 sites, 0 GOTPCRELX, 3 raw-equal, 24 crates)
+Unittest child exited with status 1
+
+Isolated unittest discovery: 1 files attempted; 1 failed.
+FAILED FILE: test_rust_vendor_wave6_census_115.py
