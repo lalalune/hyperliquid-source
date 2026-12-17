@@ -407,6 +407,30 @@ impl DelayedWrite<'_> {
     }
 }
 
+/// Calls made by the borrowed serializer at #115 VA 0x2755900.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BorrowedWrite<'a> {
+    /// Fixed container size, six fields for the envelope or two for its id.
+    Header(u8),
+    Field(DelayedWrite<'a>),
+}
+
+impl BorrowedWrite<'_> {
+    pub fn append(self, out: &mut Vec<u8>, mode: ContainerMode, data: DataMode) {
+        match self {
+            Self::Header(n) => {
+                assert!(n < 16);
+                out.push(if mode == ContainerMode::Map {
+                    0x80 | n
+                } else {
+                    0x90 | n
+                });
+            }
+            Self::Field(field) => field.append(out, mode, data),
+        }
+    }
+}
+
 impl<'a> rmp_signable::DelayedActionRecord<'a> {
     /// Return None before writing if the nested framing is invalid.
     /// Otherwise preserve the first helper error and all bytes written.
@@ -426,21 +450,51 @@ impl<'a> rmp_signable::DelayedActionRecord<'a> {
         mode: ContainerMode,
         mut write: impl FnMut(&mut Vec<u8>, DelayedWrite<'a>) -> Result<(), E>,
     ) -> Result<(), E> {
+        self.borrowed_fields(out, mode, |buf, call| match call {
+            // The inline writer emits these bytes without a fallible call.
+            BorrowedWrite::Header(_)
+            | BorrowedWrite::Field(DelayedWrite::Key("user" | "action" | "id")) => {
+                call.append(buf, mode, DataMode::Binary);
+                Ok(())
+            }
+            BorrowedWrite::Field(field) => write(buf, field),
+        })
+    }
+
+    /// Like try_append, with fallible headers and all named keys.
+    pub fn try_append_borrowed<E>(
+        &self,
+        out: &mut Vec<u8>,
+        mode: ContainerMode,
+        write: impl FnMut(&mut Vec<u8>, BorrowedWrite<'a>) -> Result<(), E>,
+    ) -> Option<Result<(), E>> {
+        self.action_variant(mode)?;
+        Some(self.borrowed_fields(out, mode, write))
+    }
+
+    fn borrowed_fields<E>(
+        &self,
+        out: &mut Vec<u8>,
+        mode: ContainerMode,
+        mut write: impl FnMut(&mut Vec<u8>, BorrowedWrite<'a>) -> Result<(), E>,
+    ) -> Result<(), E> {
+        use BorrowedWrite::{Field, Header};
         use DelayedWrite::*;
         let named = mode == ContainerMode::Map;
-        out.push(if named { 0x86 } else { 0x96 });
+        write(out, Header(6))?;
         if named {
-            out.extend_from_slice(b"\xa4user");
+            write(out, Field(Key("user")))?;
         }
-        write(out, User(self.user))?;
+        write(out, Field(User(self.user)))?;
         if named {
-            out.extend_from_slice(b"\xa6action");
+            write(out, Field(Key("action")))?;
         }
-        write(out, Action(self.action))?;
+        write(out, Field(Action(self.action)))?;
         if named {
-            out.extend_from_slice(b"\xa2id");
+            write(out, Field(Key("id")))?;
         }
-        out.push(if named { 0x82 } else { 0x92 });
+        write(out, Header(2))?;
+        let mut write = |buf: &mut Vec<u8>, field| write(buf, Field(field));
         if named {
             write(out, Key("height"))?;
         }
