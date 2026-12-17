@@ -72,6 +72,11 @@ class FastHeightTests(unittest.TestCase):
         # 3.0 -> 3.5
         self._rejects(self._patch(packet.THRESHOLD + 6, b'\x0c'))
 
+    def test_node_location_rejected(self):
+        # line 623 -> 624: the tracked-read Location is pinned in the
+        # docstring and packet, like the engine Location below.
+        self._rejects(self._patch(packet.LOC_NODE + 16, b'\x70'))
+
     def test_engine_location_rejected(self):
         # line 262 -> 263
         self._rejects(self._patch(packet.LOC_ENGINE + 16, b'\x07'))
