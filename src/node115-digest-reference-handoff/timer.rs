@@ -69,3 +69,57 @@ impl TrackerProjection {
         self.drain_ready()
     }
 }
+
+/// Days preceding January 1, relative to year zero. Use Euclidean
+/// division because the packed year is signed.
+fn year_start(year: i64) -> i64 {
+    365 * year + (year + 3).div_euclid(4) - (year + 99).div_euclid(100)
+        + (year + 399).div_euclid(400)
+}
+
+impl Clock {
+    /// Shift a canonical native date (0x16290d0), retaining time of day.
+    /// Reject malformed calendar fields at this API boundary. Native
+    /// callers are assumed to supply valid packed words.
+    pub fn shift_days(self, days: i32) -> Option<Self> {
+        let year = i64::from(self.0 >> 13);
+        let ordinal = i64::from((self.0 >> 4) & 511);
+        let flags = |y| {
+            let start = year_start(y);
+            let common = year_start(y + 1) - start == 365;
+            (i32::from(common) << 3) | ((start + 3).rem_euclid(7) as i32 + 1)
+        };
+        const FIRST: i64 = -262143;
+        const END: i64 = 262143;
+        let start = year_start(year);
+        if !(FIRST..END).contains(&year)
+            || self.0 & 15 != flags(year)
+            || !(1..=year_start(year + 1) - start).contains(&ordinal)
+        {
+            return None;
+        }
+        let day = start + ordinal - 1 + i64::from(days);
+        if !(year_start(FIRST)..year_start(END)).contains(&day) {
+            return None;
+        }
+        if days == 0 {
+            return Some(self);
+        }
+        // Invert the absolute day without relying on native lookup tables.
+        let (mut lo, mut hi) = (FIRST, END);
+        while hi - lo > 1 {
+            let mid = (lo + hi).div_euclid(2);
+            if year_start(mid) <= day {
+                lo = mid;
+            } else {
+                hi = mid;
+            }
+        }
+        let ordinal = (day - year_start(lo) + 1) as i32;
+        Some(Self(
+            ((lo as i32) << 13) | (ordinal << 4) | flags(lo),
+            self.1,
+            self.2,
+        ))
+    }
+}
