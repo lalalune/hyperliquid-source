@@ -1,0 +1,63 @@
+artifacts/node/115/hl-node: OK
+Linux x86_64
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+2bbd37025312a75fcd5729dd1cf600c4fb1af91fa8cef1a68b62bf461c500bf9  src/info-api/Cargo.lock
+9681aefbfc07d305f39cb6ed0c22e5a56137dc20fa8e61c71bce7e033dad1e9a  src/info-api/src/handler.rs
+1d104971303c518a1e67099e07abbab5db28a5777e111607105f53aad3c786c4  src/info-api/tests/handler_and_variants.rs
+Verified 128 selected instructions in 26 indexed ranges; 26 mutation controls passed
+0x2f19127 0x459be0 8 b'universe'
+0x2f19150 0x644663 6 b'tokens'
+0x2ec4b50 0x2ec4dde
+ 2ec4b64:	49 89 cf             	mov    r15,rcx
+ 2ec4b6b:	80 7f 01 01          	cmp    BYTE PTR [rdi+0x1],0x1
+ 2ec4b6f:	74 1f                	je     2ec4b90 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2e838a0>
+ 2ec4b85:	c6 04 01 2c          	mov    BYTE PTR [rcx+rax*1],0x2c
+ 2ec4b90:	c6 47 01 02          	mov    BYTE PTR [rdi+0x1],0x2
+ 2ec4ba8:	c6 04 01 22          	mov    BYTE PTR [rcx+rax*1],0x22
+ 2ec4bb6:	e8 15 60 00 00       	call   2ecabd0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2e7d860>
+ 2ec4bcc:	c6 04 30 22          	mov    BYTE PTR [rax+rsi*1],0x22
+ 2ec4bdb:	4d 8b 67 10          	mov    r12,QWORD PTR [r15+0x10]
+ 2ec4bf3:	c6 04 30 3a          	mov    BYTE PTR [rax+rsi*1],0x3a
+ 2ec4c12:	c6 04 30 5b          	mov    BYTE PTR [rax+rsi*1],0x5b
+ 2ec4c1d:	4d 85 e4             	test   r12,r12
+ 2ec4c20:	0f 84 8c 00 00 00    	je     2ec4cb2 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2e8377e>
+ 2ec4c2c:	e8 cf 3f 05 00       	call   2f18c00 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2e2f830>
+ 2ec4cb2:	49 39 37             	cmp    QWORD PTR [r15],rsi
+ 2ec4cbf:	c6 04 30 5d          	mov    BYTE PTR [rax+rsi*1],0x5d
+ 2ec4cca:	31 c0                	xor    eax,eax
+0x2ec8ec0 0x2ec9148
+ 2ec8ed4:	49 89 cf             	mov    r15,rcx
+ 2ec8edb:	80 7f 01 01          	cmp    BYTE PTR [rdi+0x1],0x1
+ 2ec8edf:	74 1f                	je     2ec8f00 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2e7f530>
+ 2ec8ef5:	c6 04 01 2c          	mov    BYTE PTR [rcx+rax*1],0x2c
+ 2ec8f00:	c6 47 01 02          	mov    BYTE PTR [rdi+0x1],0x2
+ 2ec8f18:	c6 04 01 22          	mov    BYTE PTR [rcx+rax*1],0x22
+ 2ec8f26:	e8 a5 1c 00 00       	call   2ecabd0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2e7d860>
+ 2ec8f3c:	c6 04 30 22          	mov    BYTE PTR [rax+rsi*1],0x22
+ 2ec8f4b:	4d 8b 67 10          	mov    r12,QWORD PTR [r15+0x10]
+ 2ec8f63:	c6 04 30 3a          	mov    BYTE PTR [rax+rsi*1],0x3a
+ 2ec8f82:	c6 04 30 5b          	mov    BYTE PTR [rax+rsi*1],0x5b
+ 2ec8f8d:	4d 85 e4             	test   r12,r12
+ 2ec8f90:	0f 84 86 00 00 00    	je     2ec901c <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2e7f414>
+ 2ec8f9c:	e8 ff ff 04 00       	call   2f18fa0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2e2f490>
+ 2ec901c:	49 39 37             	cmp    QWORD PTR [r15],rsi
+ 2ec9029:	c6 04 30 5d          	mov    BYTE PTR [rax+rsi*1],0x5d
+ 2ec9034:	31 c0                	xor    eax,eax
+0x2ef5c90 0x2ef603b
+ 2ef5ce1:	e8 0a 34 02 00       	call   2f190f0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2e2f340>
+0x2f190f0 0x2f1920c
+ 2f19110:	c6 04 01 7b          	mov    BYTE PTR [rcx+rax*1],0x7b
+ 2f1911b:	66 c7 44 24 08 00 01 	mov    WORD PTR [rsp+0x8],0x100
+ 2f19127:	48 8d 35 b2 0a 54 fd 	lea    rsi,[rip+0xfffffffffd540ab2]        # 459be0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58ee850>
+ 2f19133:	ba 08 00 00 00       	mov    edx,0x8
+ 2f19138:	48 89 d9             	mov    rcx,rbx
+ 2f1913b:	e8 80 fd fa ff       	call   2ec8ec0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2e7f570>
+ 2f1914c:	48 83 c3 18          	add    rbx,0x18
+ 2f19150:	48 8d 35 0c b5 72 fd 	lea    rsi,[rip+0xfffffffffd72b50c]        # 644663 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x5703dcd>
+ 2f1915c:	ba 06 00 00 00       	mov    edx,0x6
+ 2f19161:	48 89 d9             	mov    rcx,rbx
+ 2f19164:	e8 e7 b9 fa ff       	call   2ec4b50 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2e838e0>
+ 2f19193:	c6 04 30 7d          	mov    BYTE PTR [rax+rsi*1],0x7d

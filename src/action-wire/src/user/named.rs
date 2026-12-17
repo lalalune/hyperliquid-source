@@ -12,7 +12,7 @@ use crate::{eip712, recover, rmp_signable, ActionContext, Address};
 
 use super::{
     nested::{global::GlobalVote, NestedAction},
-    orders::OrderAction,
+    orders::{OrderAction, OrderKey},
 };
 
 mod multi_sig;
@@ -293,7 +293,7 @@ pub(super) struct Reader<'a> {
     pub(super) mode: ContainerMode,
     hex_data: Option<&'a mut [u8]>,
     // Only standalone order decoding opts in. Positions count from the end of input.
-    pub(super) limit_px_keys: Option<Vec<usize>>,
+    pub(super) order_aliases: Option<Vec<(usize, OrderKey)>>,
 }
 
 impl<'a> Reader<'a> {
@@ -302,7 +302,7 @@ impl<'a> Reader<'a> {
             input,
             mode: ContainerMode::Map,
             hex_data: None,
-            limit_px_keys: None,
+            order_aliases: None,
         }
     }
 
@@ -320,7 +320,7 @@ impl<'a> Reader<'a> {
             input,
             mode,
             hex_data,
-            limit_px_keys: None,
+            order_aliases: None,
         }
     }
 
@@ -442,13 +442,17 @@ impl<'a> Reader<'a> {
         Some((variant_by_wire_name(self.string()?)?, n))
     }
 
-    pub(super) fn order_price<T: Decode<'a>>(&mut self) -> Option<T> {
-        if self.mode == ContainerMode::Map && self.input.starts_with(b"\xa7limitPx") {
-            self.limit_px_keys.as_mut()?.push(self.input.len());
-            self.field("limitPx")
-        } else {
-            self.field("p")
+    pub(super) fn order_field<T: Decode<'a>>(&mut self, key: OrderKey) -> Option<T> {
+        if self.mode == ContainerMode::Map {
+            let (short, long) = key.spellings();
+            if let Some(rest) = self.input.strip_prefix(long) {
+                self.order_aliases.as_mut()?.push((self.input.len(), key));
+                self.input = rest;
+            } else {
+                self.input = self.input.strip_prefix(short)?;
+            }
         }
+        T::read(self)
     }
 
     pub(super) fn field<T: Decode<'a>>(&mut self, key: &str) -> Option<T> {
