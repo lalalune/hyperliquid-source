@@ -1,0 +1,121 @@
+RE-011 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7
+indexed FDE 0x1700bd0 0x1700d8d
+0x1700c85 488b442420 mov rax, qword ptr [rsp + 0x20]
+0x1700c8a 488b4c2428 mov rcx, qword ptr [rsp + 0x28]
+0x1700c8f 4839c1 cmp rcx, rax
+0x1700c92 7342 jae 0x1700cd6
+0x1700c94 488b542418 mov rdx, qword ptr [rsp + 0x18]
+0x1700c99 48f7d8 neg rax
+0x1700c9c 48ffc1 inc rcx
+0x1700c9f 48be0026000001000000 movabs rsi, 0x100002600
+0x1700ca9 0f1f8000000000 nop dword ptr [rax]
+0x1700cb0 0fb67c0aff movzx edi, byte ptr [rdx + rcx - 1]
+0x1700cb5 4883ff20 cmp rdi, 0x20
+0x1700cb9 7741 ja 0x1700cfc
+0x1700cbb 480fa3fe bt rsi, rdi
+0x1700cbf 733b jae 0x1700cfc
+0x1700cc1 48894c2428 mov qword ptr [rsp + 0x28], rcx
+0x1700cc6 488d3c08 lea rdi, [rax + rcx]
+0x1700cca 48ffc7 inc rdi
+0x1700ccd 48ffc1 inc rcx
+0x1700cd0 4883ff01 cmp rdi, 1
+0x1700cd4 75da jne 0x1700cb0
+0x1700cfc 48c78424b800000016000000 mov qword ptr [rsp + 0xb8], 0x16
+0x1700d08 4889e7 mov rdi, rsp
+0x1700d0b 488db424b8000000 lea rsi, [rsp + 0xb8]
+0x1700d13 e868efffff call 0x16ffc80
+0x1700d18 48894308 mov qword ptr [rbx + 8], rax
+0x1700d1c 4c8933 mov qword ptr [rbx], r14
+indexed FDE 0x16ffc80 0x16ffce6
+0x16ffc80 4156 push r14
+0x16ffc82 53 push rbx
+0x16ffc83 50 push rax
+0x16ffc84 4889f3 mov rbx, rsi
+0x16ffc87 488b5728 mov rdx, qword ptr [rdi + 0x28]
+0x16ffc8b 4883faff cmp rdx, -1
+0x16ffc8f 742d je 0x16ffcbe
+0x16ffc91 48ffc2 inc rdx
+0x16ffc94 488b4718 mov rax, qword ptr [rdi + 0x18]
+0x16ffc98 488b7720 mov rsi, qword ptr [rdi + 0x20]
+0x16ffc9c 4839f2 cmp rdx, rsi
+0x16ffc9f 480f43d6 cmovae rdx, rsi
+0x16ffca3 4889c7 mov rdi, rax
+0x16ffca6 e8756c5504 call 0x5c56920
+0x16ffcab 4889df mov rdi, rbx
+0x16ffcae 4889c6 mov rsi, rax
+0x16ffcb1 4883c408 add rsp, 8
+0x16ffcb5 5b pop rbx
+0x16ffcb6 415e pop r14
+0x16ffcb8 ff254a0ede04 jmp qword ptr [rip + 0x4de0e4a]
+RELATIVE 0x64e0b08 0x5c54800 shifted slot rejected
+RE-016-node115-raw-response-translation {
+  "issue": null,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "selected_windows": 8,
+  "selected_bytes": 3418,
+  "selected_instructions": 813,
+  "semantic_facts": 838,
+  "semantic_corruptions_rejected": [
+    "different helper edge",
+    "different helper edge",
+    "different helper edge",
+    "differe
+RE-014-node115-json-error-position {
+  "issue": null,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "selected_windows": 9,
+  "selected_bytes": 2449,
+  "selected_instructions": 676,
+  "semantic_facts": 690,
+  "semantic_corruptions_rejected": [
+    "wrong edge 0x2cf83a4",
+    "wrong edge 0x1d77b36",
+    "wrong edge 0x1def969",
+    "gate colum
+omitting peek changes column in 5040 cases
+rustc -V
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo build --offline --locked --manifest-path src/node115-raw-response-translation/Cargo.toml --target-dir work/rpc-position
+
+rustc --edition=2024 research/work-items/RE-016-node115-raw-response-translation/trailing-position/probe.rs --extern node115_raw_response_translation=work/rpc-position/debug/libnode115_raw_response_translation.rlib -L dependency=work/rpc-position/debug/deps -o work/rpc-position/probe
+
+cases 5040 mismatches 0 [] last TrailingError22 { cursor: 259, line: 66, column: 130 }
+
+running 10 tests
+test tests::absent_and_null_are_distinct_and_message_code_preserved ... ok
+test tests::exact_whitespace_and_decode_error_precedence ... ok
+test tests::finite_error_data_continues_through_nested_values ... ok
+test tests::response_keeps_object_entry_order_and_recursively_quotes_text ... ok
+test tests::full_width_decimal_and_integrated_nested_data ... ok
+test tests::selected_data_exact_bytes_and_integer_oracle ... ok
+test tests::stop_keeps_already_written_prefix ... ok
+test tests::successful_hash_every_byte_and_end_cursor ... ok
+test tests::trailing_error_peeks_one_byte_after_crlf ... ok
+test tests::code_map_exhaustive_short_range_and_full_width ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 10 tests
+test tests::exact_whitespace_and_decode_error_precedence ... ok
+test tests::absent_and_null_are_distinct_and_message_code_preserved ... ok
+test tests::finite_error_data_continues_through_nested_values ... ok
+test tests::code_map_exhaustive_short_range_and_full_width ... ok
+test tests::response_keeps_object_entry_order_and_recursively_quotes_text ... ok
+test tests::full_width_decimal_and_integrated_nested_data ... ok
+test tests::selected_data_exact_bytes_and_integer_oracle ... ok
+test tests::stop_keeps_already_written_prefix ... ok
+test tests::successful_hash_every_byte_and_end_cursor ... ok
+test tests::trailing_error_peeks_one_byte_after_crlf ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
