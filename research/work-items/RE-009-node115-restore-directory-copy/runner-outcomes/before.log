@@ -1,0 +1,14 @@
+error[E0432]: unresolved import `node115_db::db_home::RestoreCopyOutcome`
+   --> tests/restore.rs:270:30
+    |
+270 |     use node115_db::db_home::RestoreCopyOutcome::{SpawnError, Status, WaitError};
+    |                              ^^^^^^^^^^^^^^^^^^ could not find `RestoreCopyOutcome` in `db_home`
+
+error[E0432]: unresolved import `node115_db::db_home::RestoreCopyOutcome`
+   --> tests/restore.rs:328:30
+    |
+328 |     use node115_db::db_home::RestoreCopyOutcome::Status;
+    |                              ^^^^^^^^^^^^^^^^^^ could not find `RestoreCopyOutcome` in `db_home`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `node115-db` (test "restore") due to 2 previous errors

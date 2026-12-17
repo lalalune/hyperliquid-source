@@ -34,8 +34,11 @@ LINK = ["-C", "link-arg=-Wl,--unresolved-symbols=ignore-all"]
 KINDS = {"PC32": 2, "PLT32": 4, "GOTPCREL": 9}
 LAYOUTS = {
     "g_p20_q4": {"key": "([u8; 20], u64)", "value": "[u64; 4]", "targets": [0x2DB54F0]},
-    "g_u32_u8": {"key": "u32", "value": "u8", "targets": [0x3CC7880]},
-    "g_u64_q8": {"key": "u64", "value": "[u64; 8]", "targets": [0x3CD25C0]},
+    "g_u32_u8": {"key": "u32", "value": "E3", "targets": [0x3CC7880]},
+    "g_u64_q8": {"key": "u64", "value": "W", "targets": [0x3CD25C0]},
+    "g_u64_n72": {"key": "u64", "value": "N72", "targets": [0x2DB1860, 0x2DB8200, 0x4DC4C70, 0x4DC8170]},
+    "g_u64_n88": {"key": "u64", "value": "N88", "targets": [0x2DB48C0]},
+    "g_u64_n40": {"key": "u64", "value": "N40", "targets": [0x3CCEF30, 0x3CD0950]},
 }
 IMPORTS = {"_Unwind_Resume": 0x63F0A50, "_rjem_sdallocx": 0x64DF4A0, "memcmp": 0x64DFB50, "_rjem_malloc": 0x64DF480,
            "handle_error": 0x64DF498, "panic_in_cleanup": 0x64DF4C0, "handle_alloc_error": 0x64DF490}
@@ -43,7 +46,9 @@ GOT_RELATIVE = {0x64DF4A0: (0x635DE30, "node115-native-w3-tls-0320"), 0x64DF480:
                 0x64DF498: (0x141E264, "node115-std-141e264"), 0x64DF4C0: (0x1680CAB, "node115-std-1680cab"),
                 0x64DF490: (0x141E251, "node115-reserve-failure-141e251")}
 CALLEES = [("g_p20_q4", r"vec\.\.spec_from_iter", 0x2376CB0), ("g_p20_q4", r"binary_search_by", 0x24C9AA0),
-           ("g_p20_q4", r"BTreeMap.*FromIterator.*from_iter", 0x23A99D0), ("g_u32_u8", r"binary_search_by", 0x4553C50)]
+           ("g_p20_q4", r"BTreeMap.*FromIterator.*from_iter", 0x23A99D0), ("g_u32_u8", r"binary_search_by", 0x4553C50),
+           ("g_u32_u8", r"BTreeMap.*FromIterator.*from_iter", 0x38921E0),
+           ("g_u64_q8", r"BTreeMap.*FromIterator.*from_iter", 0x388E7C0), ("g_u64_q8", r"vec\.\.spec_from_iter", 0x3DB0EA0)]
 BRIDGE = ["--edition=2021", "-C", "opt-level=3", "-C", "overflow-checks=yes", "--crate-type=rlib", "--crate-name=bridge"]
 RELATIVE = {}
 

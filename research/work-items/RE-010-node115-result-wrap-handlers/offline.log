@@ -1,0 +1,12 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 research/work-items/RE-010-node115-result-wrap-handlers/verify.py
+{"vote_global": [["0x29492f0", 162], ["0x543aed0", 162]], "validator_l1_update_reference_oracle": [["0x273fdb0", 205], ["0x534bc90", 205]]}
+exit=0
+$ python3 -c (records summary)
+vote_global {"start": "0x29492f0", "end": "0x2949399", "sha256": "7429a2a873d2dabc6069fcac2d87543ce60505bd29f3ae1419b8a786c9ced4fc", "callees": ["0x2936420", "0x2bf00f0"], "router_call": "0x2bdc372", "router": "direct 0x2bdbaa0", "raw_equal_unplaced": 162, "placed_equal": true, "bit_flips_rejected": 1352}
+vote_global {"start": "0x543aed0", "end": "0x543af79", "sha256": "316f8453b64764157f4077c8a3dee7dbf4224e75a52f04d384f761551d08d5fe", "callees": ["0x542ddb0", "0x54cd440"], "router_call": "0x55fa26e", "router": "timed 0x55f99b0", "raw_equal_unplaced": 162, "placed_equal": true, "bit_flips_rejected": 1352}
+validator_l1_update_reference_oracle {"start": "0x273fdb0", "end": "0x273fe80", "sha256": "ca06e8c2831a621dd5da0efe3282625b61c519c35261fd049f309dd170909d68", "callees": ["0x2bf1e90"], "router_call": "0x2bdc187", "router": "direct 0x2bdbaa0", "raw_equal_unplaced": 205, "placed_equal": true, "bit_flips_rejected": 1664}
+validator_l1_update_reference_oracle {"start": "0x534bc90", "end": "0x534bd60", "sha256": "e41a7831b9562ccb647773b037b11c366e8cd7f4d12a38bb5da44e6e05f784ff", "callees": ["0x54ce5a0"], "router_call": "0x55fa083", "router": "timed 0x55f99b0", "raw_equal_unplaced": 205, "placed_equal": true, "bit_flips_rejected": 1664}
+vote_global {"symbol": "_ZN2rw11vote_global17hb7be6d102f31a653E", "sha256": "6511f635a4d1c21d6fea33980b0c53779b41363fd4147d6be157b98b528dcd6c", "relocations": [{"offset": 32, "kind": 4, "symbol": ".text._ZN2rw6ballot17haf58d90b2a543c71E", "addend": -4}, {"offset": 49, "kind": 4, "symbol": ".text._ZN2rw4vote17h57d34f0234fa6b3fE", "addend": -4}]}
+validator_l1_update_reference_oracle {"symbol": "_ZN2rw36validator_l1_update_reference_oracle17hbf30dbda7f837035E", "sha256": "305c13383998f7171d0292b2aa8c25ec1ba11d342a5c7064a07a6cee65754785", "relocations": [{"offset": 24, "kind": 4, "symbol": ".text._ZN2rw6update17h4e7c320be06ee7b5E", "addend": -4}]}

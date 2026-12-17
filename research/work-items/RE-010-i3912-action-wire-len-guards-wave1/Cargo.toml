@@ -1,0 +1,23 @@
+[package]
+name = "node115-action-wire-len-guards-w1"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+codegen-units = 4
+lto = "thin"
+
+[[bin]]
+name = "inline_guards"
+path = "inline_guards.rs"
+
+[[bin]]
+name = "outlined_guards"
+path = "outlined_guards.rs"

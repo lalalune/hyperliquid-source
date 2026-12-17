@@ -264,3 +264,77 @@ fn exhausted_sidecar_reports_the_schedule_and_only_the_last_error() -> io::Resul
     assert_eq!(original.to_string(), last.to_string());
     Ok(())
 }
+
+#[test]
+fn copy_runner_failures_reach_the_parent_before_publication() {
+    use node115_db::db_home::RestoreCopyOutcome::{SpawnError, Status, WaitError};
+    use std::os::unix::process::ExitStatusExt;
+    use std::process::ExitStatus;
+
+    // The runner supplies the final statement, including any output redirection.
+    let statement = "(cp -al src/EvmState home) > out 2>&1 && rm out";
+    let os_error = || io::Error::from_raw_os_error(13);
+    for (mode, fail_at, outcome, expected) in [
+        (
+            CheckpointMode::Zero,
+            1,
+            SpawnError(os_error()),
+            format!("spawn error {statement}: {}", os_error()),
+        ),
+        (
+            CheckpointMode::Checkpoint,
+            1,
+            WaitError(os_error()),
+            format!("wait error {statement}: {}", os_error()),
+        ),
+        (
+            CheckpointMode::Checkpoint,
+            2,
+            Status(ExitStatus::from_raw(1 << 8)),
+            format!("Shell::wait_inner failed, cmd: {statement}"),
+        ),
+    ] {
+        let (_tree, row, home) = fixture(37);
+        let mut staging = Staging::new(home.root().to_str().unwrap());
+        let mut calls = 0;
+        let mut failure = Some(outcome);
+        let error = home
+            .restore_evm_checkpoint_staged(
+                &row,
+                mode,
+                &mut staging,
+                |command| {
+                    assert_eq!(command.get_program(), "cp");
+                    calls += 1;
+                    if calls == fail_at {
+                        failure.take().unwrap().into_result(statement)
+                    } else {
+                        Status(ExitStatus::from_raw(0)).into_result(statement)
+                    }
+                },
+                |_| panic!("unexpected publication"),
+                |_| panic!("unexpected retry"),
+            )
+            .unwrap_err();
+        assert_eq!(error.to_string(), expected);
+        assert_eq!(calls, fail_at);
+        assert!(!home.lt_hashes_path(37).exists());
+        assert!(!home.root().join("cp_checkpoint_height").exists());
+    }
+}
+
+#[test]
+fn copy_status_tests_the_entire_wait_word() {
+    use node115_db::db_home::RestoreCopyOutcome::Status;
+    use std::os::unix::process::ExitStatusExt;
+    use std::process::ExitStatus;
+
+    let result = |raw| Status(ExitStatus::from_raw(raw)).into_result("cp -al a b");
+    result(0).unwrap();
+    for raw in [9, 0x100, 0x10000] {
+        assert_eq!(
+            result(raw).unwrap_err().to_string(),
+            "Shell::wait_inner failed, cmd: cp -al a b"
+        );
+    }
+}

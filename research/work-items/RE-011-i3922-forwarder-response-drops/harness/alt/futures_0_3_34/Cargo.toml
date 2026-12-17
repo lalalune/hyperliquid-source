@@ -1,0 +1,22 @@
+[package]
+name = "h174d300"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+futures-core = "=0.3.34"
+futures-util = "=0.3.34"
+futures-channel = "=0.3.34"
+futures-task = "=0.3.34"
+futures-sink = "=0.3.34"
+bytes = "=1.11.1"
+http = "=0.2.12"
+hyper = { version = "=0.14.16", features = ["client", "http1", "http2", "stream"] }
+
+[profile.release]
+opt-level = 3
+codegen-units = 256
+lto = "thin"
+overflow-checks = true

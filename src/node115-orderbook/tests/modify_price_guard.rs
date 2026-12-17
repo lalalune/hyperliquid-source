@@ -3,6 +3,8 @@ use node115_assets::qtys::{OverflowKind, Px, RecordingOverflowSink, Sz};
 use node115_orderbook::{LevelDiffEvent, OrderRecord, OrderSlab, PriorityLevelQueue};
 
 const SIGN: u64 = 1 << 63;
+/// Book `asset`; only carried into the diff records.
+const ASSET: u64 = 0;
 
 fn order(px: u64) -> OrderRecord {
     OrderRecord {
@@ -49,6 +51,7 @@ fn present_level_bypasses_sign_check_even_on_total_borrow() {
             order(1),
             None,
             1,
+            ASSET,
             &mut total,
             &mut diffs,
             &mut sink,

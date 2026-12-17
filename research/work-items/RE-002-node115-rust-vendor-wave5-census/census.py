@@ -98,7 +98,7 @@ DEFAULT_BUILDS = [
 
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections  # noqa: E402
-from peer_comparisons import owned_bodies, repeats_body  # noqa: E402
+from peer_comparisons import corroborated_rows, owned_bodies, repeats_body  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 import byte_progress as bp  # noqa: E402
 
@@ -315,6 +315,7 @@ def _parse_int(v):
 
 def collect_peer_intervals():
     owned = owned_bodies(ROOT, WINDOW_PREFIX)
+    corroborated = corroborated_rows(ROOT, owned)
     intervals = []
     for pat in ('*/records.json', '*/census.json'):
         for rec_file in sorted((ROOT / 'research/work-items').glob(pat)):
@@ -345,6 +346,10 @@ def collect_peer_intervals():
                     if e is not None:
                         sz = e - v
                 if sz is not None and sz > 0:
+                    # RE-006 lists this row as the same target body as an owned window.
+                    owner = corroborated.get((rec_file.parent.name, v, v + sz))
+                    if owner and r.get('sha256') == owner['target_body_sha256']:
+                        continue
                     intervals.append((v, v + sz))
     return intervals
 

@@ -2,6 +2,9 @@ use node115_assets::pdi::Side;
 use node115_assets::qtys::{Px, RecordingOverflowSink, Sz};
 use node115_orderbook::{OrderRecord, OrderSlab, PriorityLevelQueue};
 
+/// Book `asset`; only carried into the diff records.
+const ASSET: u64 = 0;
+
 #[derive(Default)]
 struct Orders {
     queue: PriorityLevelQueue,
@@ -34,6 +37,7 @@ impl Orders {
                 order,
                 priority,
                 timestamp,
+                ASSET,
                 &mut self.total,
                 &mut vec![],
                 &mut RecordingOverflowSink::default(),
@@ -73,6 +77,7 @@ fn cancelled_key_does_not_drain_live_prefix() {
             &mut book.slab,
             cancelled,
             Some(1),
+            ASSET,
             &mut book.total,
             &mut vec![],
             &mut RecordingOverflowSink::default(),

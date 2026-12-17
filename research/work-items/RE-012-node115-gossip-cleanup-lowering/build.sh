@@ -30,6 +30,23 @@ three() {
     -L "dependency=$o" -L "dependency=$D/deps" -L "native=$n" $root --out-dir "$o"
 }
 one o3-cdylib
+attr() {
+  local name=$1 o=v/$1; mkdir -p "$o"
+  "$c" "${base[@]}" -C opt-level=3 --crate-type=rlib error.rs --out-dir "$o"
+  RUSTC_BOOTSTRAP=1 "$c" "${base[@]}" -C opt-level=3 --extern "error=$o/liberror.rlib" -C lto=thin --crate-type=cdylib \
+    --emit=obj,link -C save-temps --crate-name startup --out-dir "$o" -L "dependency=$D/deps" -L "native=$n" \
+    --extern "tikv_jemallocator=$j" "$2"
+}
+python3 - <<'PY'
+import re
+s = open('startup.rs').read()
+k = chr(35) + '[inline(never)]'
+assert s.count(k) == 1
+open('startup_optsize.rs', 'w').write(chr(35) + '![feature(optimize_attribute)]' + chr(10) + s.replace(k, k + chr(10) + chr(35) + '[optimize(size)]'))
+open('startup_cold.rs', 'w').write(s.replace(k, k + chr(10) + chr(35) + '[cold]'))
+PY
+attr attr-optimize-size startup_optsize.rs
+attr attr-cold startup_cold.rs
 one jump-tables-no -C jump-tables=no
 one density40 -C llvm-args=-jump-table-density=40
 one os-cdylib -C opt-level=s

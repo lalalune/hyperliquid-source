@@ -27,6 +27,14 @@ CONTROLS = [
     ("reversed_octets", "table.into_iter().any(|(_, ip)| u32::from(*ip).swap_bytes() == u32::from(peer))"),
     ("all_instead_of_any", "table.into_iter().all(|(_, ip)| *ip == peer)"),
     ("first_entry_only", "table.into_iter().take(1).any(|(_, ip)| *ip == peer)"),
+    # Round-2 review: the first two survived the original 40 rows (no loopback query, no live
+    # 0.0.0.0 value). Arm 1 exempts only exactly 127.0.0.1 before the call (0x2afa760), so the
+    # predicate itself must treat every other address, loopback or unspecified, as a plain value.
+    ("loopback_peer_trusted", "peer.is_loopback() || table.into_iter().any(|(_, ip)| *ip == peer)"),
+    ("unspecified_value_matches", "table.into_iter().any(|(_, ip)| *ip == peer || ip.is_unspecified())"),
+    ("localhost_exempt_in_predicate", "peer == Ipv4Addr::LOCALHOST || table.into_iter().any(|(_, ip)| *ip == peer)"),
+    ("unspecified_peer_matches", "peer.is_unspecified() || table.into_iter().any(|(_, ip)| *ip == peer)"),
+    ("exactly_one_match", "table.into_iter().filter(|(_, ip)| *ip == peer).count() == 1"),
 ]
 
 

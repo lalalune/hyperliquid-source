@@ -1,0 +1,180 @@
+{
+ "target": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "function": {
+  "start": "0x38d8100",
+  "end": "0x38d823b",
+  "size": 315,
+  "node_sha256": "c4ee9c779d0ed1dc009c81357833683ede45189759442abb958f0f7f6e8c34d1",
+  "ours_symbol": "_ZN10abci_paths24periodic_abci_state_path17hcfb501aadfc97406E",
+  "ours_sha256": "9cdc2acaa450928975d2495b8d92e058df3e4ae885c0979f0bdb08a92874c444",
+  "masked_equal": true,
+  "operands": 17,
+  "linked_sha256": "c4ee9c779d0ed1dc009c81357833683ede45189759442abb958f0f7f6e8c34d1",
+  "linked_equals_node": true
+ },
+ "operands": [
+  {
+   "off": 23,
+   "field": 26,
+   "mnem": "mov",
+   "region": "got",
+   "ours_symbol": "_ZN16global_constants13static_config13STATIC_CONFIG17ha3f714b1204049efE",
+   "node_target": "0x64e0918",
+   "check": "GOT 0x64e0918 -> STATIC_CONFIG 0x64f06c0 (anchor shared with RE-015 freeze-abci-height-path)"
+  },
+  {
+   "off": 36,
+   "field": 38,
+   "mnem": "jne",
+   "region": "internal",
+   "ours_symbol": null,
+   "node_target": "0x38d81e3",
+   "check": "internal branch to +227"
+  },
+  {
+   "off": 51,
+   "field": 54,
+   "mnem": "lea",
+   "region": "text",
+   "ours_symbol": "_RNvXsq_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt7Display3fmt",
+   "node_target": "0x37be6f0",
+   "check": "local helper 0x37be6f0 (20 B) equal to ours modulo 1 rip field(s); tail targets 0x167fa70"
+  },
+  {
+   "off": 63,
+   "field": 66,
+   "mnem": "lea",
+   "region": "data",
+   "ours_symbol": null,
+   "node_target": "0x646e9f0",
+   "check": "data .data.rel.ro 0x646e9f0: 16 B equal with 1 pointer slot(s) matched"
+  },
+  {
+   "off": 75,
+   "field": 78,
+   "mnem": "lea",
+   "region": "text",
+   "ours_symbol": "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17hfa35edb28b44d2e9E",
+   "node_target": "0x46dd7f0",
+   "check": "local helper 0x46dd7f0 (19 B) equal to ours modulo 1 rip field(s); tail targets 0x167fa70"
+  },
+  {
+   "off": 87,
+   "field": 90,
+   "mnem": "lea",
+   "region": "data",
+   "ours_symbol": null,
+   "node_target": "0x448b77",
+   "check": "data .rodata 0x448b77: 10 B equal with 0 pointer slot(s) matched"
+  },
+  {
+   "off": 94,
+   "field": 97,
+   "mnem": "mov",
+   "region": "got",
+   "ours_symbol": "_RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner",
+   "node_target": "0x64df6e8",
+   "check": "GOT 0x64df6e8 -> 0x141e3a0, registered window label contains 'format12format_inner'"
+  },
+  {
+   "off": 137,
+   "field": 140,
+   "mnem": "mov",
+   "region": "got",
+   "ours_symbol": "_ZN54_$LT$liner_date..Day$u20$as$u20$core..fmt..Display$GT$3fmt17h429272ed5456f0fcE",
+   "node_target": "0x64e0b68",
+   "check": "GOT 0x64e0b68 -> 0x150ce90, registered window label contains 'foundation day display'"
+  },
+  {
+   "off": 159,
+   "field": 162,
+   "mnem": "mov",
+   "region": "got",
+   "ours_symbol": "_RNvXsd_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impyNtB9_7Display3fmt",
+   "node_target": "0x64e0a98",
+   "check": "GOT 0x64e0a98 -> 0x1689420, registered window label contains '3impyNtB9_7Display3fmt'"
+  },
+  {
+   "off": 171,
+   "field": 174,
+   "mnem": "lea",
+   "region": "data",
+   "ours_symbol": null,
+   "node_target": "0x432d1a",
+   "check": "data .rodata 0x432d1a: 13 B equal with 0 pointer slot(s) matched"
+  },
+  {
+   "off": 206,
+   "field": 208,
+   "mnem": "call",
+   "region": "got",
+   "ours_symbol": "_rjem_sdallocx",
+   "node_target": "0x64df4a0",
+   "check": "GOT 0x64df4a0 -> 0x635de30, registered window label contains '_rjem_sdallocx'"
+  },
+  {
+   "off": 246,
+   "field": 249,
+   "mnem": "lea",
+   "region": "data",
+   "ours_symbol": null,
+   "node_target": "0x646ea50",
+   "check": "data .data.rel.ro 0x646ea50: 40 B equal with 2 pointer slot(s) matched; vtable listed in RE-015 static-config-force-instances records"
+  },
+  {
+   "off": 253,
+   "field": 256,
+   "mnem": "lea",
+   "region": "data",
+   "ours_symbol": null,
+   "node_target": "0x646ea38",
+   "check": "data .data.rel.ro 0x646ea38: 24 B equal with 1 pointer slot(s) matched"
+  },
+  {
+   "off": 270,
+   "field": 272,
+   "mnem": "call",
+   "region": "got",
+   "ours_symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+   "node_target": "0x64df9f0",
+   "check": "GOT 0x64df9f0 -> 0x5c87d50, registered window label contains '4Once4call'"
+  },
+  {
+   "off": 276,
+   "field": 277,
+   "mnem": "jmp",
+   "region": "internal",
+   "ours_symbol": null,
+   "node_target": "0x38d812a",
+   "check": "internal branch to +42"
+  },
+  {
+   "off": 301,
+   "field": 303,
+   "mnem": "call",
+   "region": "got",
+   "ours_symbol": "_rjem_sdallocx",
+   "node_target": "0x64df4a0",
+   "check": "GOT 0x64df4a0 -> 0x635de30, registered window label contains '_rjem_sdallocx'"
+  },
+  {
+   "off": 310,
+   "field": 311,
+   "mnem": "call",
+   "region": "plt",
+   "ours_symbol": "_Unwind_Resume",
+   "node_target": "0x63f0a50",
+   "check": "PLT 0x63f0a50 -> _Unwind_Resume"
+  }
+ ],
+ "caller_negative": {
+  "start": "0x38d8240",
+  "end": "0x38d8416",
+  "node_size": 470,
+  "ours_symbol": "_ZN3app25periodic_abci_state_paths17he89bee39adb5862cE",
+  "ours_size": 501,
+  "positional_masked_equal_bytes": 221,
+  "matched": false
+ }
+}

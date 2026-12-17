@@ -7,11 +7,14 @@
   field names are strings the #115 serializer `0x53d2ff0` writes.
 - Claim status: **observation** for the call census, the delta images, the sinks and receivers, and what
   `Vault::new` (`0x44ae320`) does after the move core. All of these come from interpreting the real bytes.
+  The choice of `fee` by the flag byte is an **observation** from the static CFG plus runs of both tails
+  (section 4; corrected after review, see "Review correction").
   **Inference**, marked where used: that the frame key listed first in the users vector is the creator, and that
   the frame word converted to `usdc` is the initial deposit. **Unresolved**: the frame provenance before the
   entry points, and who drains the recorded rows.
-- Scope included: the tails of the three bodies that call `Vault::new` through slot `0x64e7b90`, from the
-  point after their `0x370e9c0` call to their sink call. Also `Vault::new` from the move-core return
+- Scope included: the tails of the three bodies that call `Vault::new` through slot `0x64e7b90`, from each of
+  the two points where the fee is chosen (the `xorpd` tail and the `movsd [0x459380]` tail) to their sink call;
+  the flag test that selects between them, read as an intra-FDE CFG. Also `Vault::new` from the move-core return
   (`0x44ae5b3`) to `0x44ae3a7`, the LedgerDelta serializer on the recorded deltas, and the arithmetic branch of
   `0x421dc00`. Excluded: the start of each body (action decoding, guards), `Vault::new`'s validation before the
   move core (`RE-007-node115-vaults-closure`), the move core itself (`vaults-move-core-115`), the drop glue
@@ -69,7 +72,7 @@ Every body builds the same delta and differs only in the sink:
 |---|---|---|
 | `+0x00` | `2^63+3` (`vaultCreate`) | `0x559b9f5` `movabs`, `0x559b9ff` `add rax,3`, `0x559ba03` store |
 | `+0x08` | `usdc` = u64 frame word converted to f64 (`0x451210`/`0x450170` magic), divided by 1e6 (`0x4599a0`) | `0x559b98d`..`0x559b9e3` |
-| `+0x10` | `fee` = 0.0 (`xorpd xmm0,xmm0`) | `0x559b989`, `0x559b9ec` |
+| `+0x10` | `fee` = 0.0 (`xorpd xmm0,xmm0`) on this tail; 10000.0 on the flag-0 tail (section 4) | `0x559b989` or `0x559b907`, `0x559b9ec` |
 | `+0x18` | `vault`, the 20-byte frame address at `rsp+0x90` | `0x559b9c3`..`0x559b9da` |
 | `+0x2c..+0xb0` | not written: the buffer's previous contents | |
 
@@ -93,37 +96,111 @@ The other sink arguments:
 
 So vault creation records a **`vaultCreate`** (index 3), not a `vaultDeposit`, and only inner A records it, through
 the recording sink `0x51fb310` with the same receiver (`state+0x7c0`) as the vault transfer events. The move core's
-own `vaultDeposit` for the initial deposit is dropped inside `Vault::new`. `fee` is the constant 0.0 at all three
-sites.
+own `vaultDeposit` for the initial deposit is dropped inside `Vault::new`. `fee` depends on the flag byte that is
+also `Vault::new`'s `r8` (section 4): 10000.0 when it is 0, 0.0 otherwise.
+
+### 4. The fee follows the flag byte (review correction; static CFG plus real-byte runs of both tails)
+
+Each body tests one byte before building the delta, and the two sides of that test load different fees:
+
+| | inner A | inner B | arm |
+|---|---|---|---|
+| flag byte | `r12b` = byte `[rsp+0xb0]` (`0x559b08e`) | `r12b` = byte `[rsp+0xb0]` (`0x559ed7e`) | byte `[rsp+0x18]`, stored once from `byte [rdi]` (`0x2c3d71f`, `0x2c3d722`) |
+| same byte as `Vault::new`'s `r8` | `0x559b18e movzx r8d,r12b` | `0x559ee7e movzx r8d,r12b` | `0x2c3dc1b movzx r8d,byte [rsp+0x18]` |
+| test, `je` to the flag-0 side | `0x559b40e test r12b,r12b`, `je 0x559b51f` | `0x559f0fe`, `je 0x559f20f` | `0x2c3deb3 cmp byte [rsp+0x18],0`, `je 0x2c3dfdc` |
+| flag-0 side charges | slots `0x64e7170` (`0x559b58f`) and `0x64e7918` (`0x559b5b8`), `rdx = 0x2540be400` | same slots, same `rdx` | `0x2c3e04a`, `0x2c3e06e`, same `rdx` |
+| flag-0 tail | `0x559b907 movsd xmm0,[0x459380]`, `jmp 0x559b98d` | `0x559f5f7`, `jmp 0x559f67d` | `0x2c3e27f`, `jmp 0x2c3e31d` |
+| non-zero tail | `0x559b989 xorpd xmm0,xmm0` | `0x559f679` | `0x2c3e305` (block from `0x2c3e2fb`) |
+| fee store (delta `+0x10`) | `0x559b9ec` | `0x559f6dc` | `0x2c3e37c` |
+
+`0x459380` holds `00 00 00 00 00 88 c3 40` = f64 10000.0. The `jmp` skips the `xorpd`, and from the join to the
+store the code is straight-line and does not write `xmm0`. `verify.py` builds each FDE's successor map (calls
+assumed to return, which can only add paths) and checks, for all three bodies:
+
+- from the flag-0 side the 10000.0 load is reachable and the `xorpd` is not;
+- from the non-zero side the `xorpd` is reachable and the 10000.0 load is not;
+- both sides reach the sink call, and neither side reaches an indirect jump;
+- both charge slots are called with `rdx = 0x2540be400` only on the flag-0 side;
+- no path from the flag load (store) through `Vault::new` to the test writes `r12` (inner bodies) or stores over
+  `[rsp+0x18]` (arm). On that path `rsp` moves only by `Vault::new`'s two argument pushes and their
+  `add rsp,0x10`.
+
+The flag-0 tails run with the same frames and hooks as section 3 (`entry = fee_load`; the arm's flag-0 path
+addresses the state through `rbp`, `0x2c3dfdc`/`0x2c3e275`, so that run enters with `rbp` = the state image,
+which the no-fee entry loads from `[rsp+0x30]` itself). All six runs record head `2^63+3`, the same `usdc`,
+`fee` = `0x40c3880000000000` (10000.0), the vault at `+0x18`, and the same sink, receiver, users, time and hash
+as the no-fee runs. The serializer names the same three fields.
+
+`RE-001-node115-vault-create-context` shows that on the creation path `0x2bdd3b0 -> 0x2c3c800 -> 0x2c3d6a0` the
+pointed-to byte is the zero stored at `0x2bdd74d` and the arm calls `Vault::new` with `R8B = 0`. The arm's `r8`
+load and its test read the same byte with no store between them (above), so that path takes the flag-0 side: it
+charges `0x2540be400` (10,000 USDC in 1e6 units; `RE-010-node115-vault-dispatch` lists the extra 10,000,000,000
+the direct `0x2c3d6a0` path requires) and builds `fee` = 10000.0 before the discarding sink. Which callers reach
+inner A or inner B, and with which flag value, is not established.
+
+## Review correction
+
+The first version of this packet ran only the tails after the `0x370e9c0` call (`0x559b989`, `0x559f679`,
+`0x2c3e2fb`) and concluded that `fee` is "the constant 0.0 at all three sites". A bytes review found the second
+predecessor of each join, the `movsd [0x459380]` tail. Those runs are unchanged and still pass; they now describe
+only the non-zero-flag side. The section 3 conclusion, the planned Rust and the controls were corrected; the flag
+test, the CFG checks, the six flag-0 runs and three controls on the choice were added.
 
 ## Implementation and comparison
 
-No Rust in this packet. `src/vaults/src/ledger_events.rs` models the transfer events; adding a `VaultCreate`
-variant (head `2^63+3`, `usdc` +0x08, `fee` +0x10 = 0.0, `vault` +0x18, written length 0x2c) and the create-path
-emission is the next step. Controls change one byte of the real code each, and every control must fail its own
-check. 4/4 are detected:
+Rust (MIT): [`src/vaults/src/ledger_events.rs`](../../../src/vaults/src/ledger_events.rs) now holds:
+
+- `LedgerDelta::VaultCreate(VaultCreate { usdc, fee, vault })`: head `2^63+3`, `usdc` +0x08, `fee` +0x10, `vault`
+  +0x18, written length 0x2c (`write_image` keeps the rest of the buffer, `from_image` reads it back);
+- `VaultCreate::from_frame(amount, flag, vault)`: `usdc = amount as f64 / 1e6` and `fee` = `VAULT_CREATE_FEE`
+  (10000.0) when the flag byte is 0, 0.0 otherwise;
+- `create_sink_calls`: inner A's one recording sink call at `SITE_CREATE` (`0x559baf2`) for `[creator, vault]`;
+- `create_events`: an accepted move yields the `vaultCreate` alone (no `vaultDeposit`), a rejected one nothing.
+
+`src/vaults/tests/ledger_events_115.rs` replays this `records.json` in three tests: all 12 fee-tail runs of the
+three bodies at the byte level (inner A's also through `create_sink_calls`), the `2^63+1025` rounding
+(`0x42a0c6f7a0b5ed8e`) and the fee bits `0x40c3880000000000`, the serializer field offsets of every run, the
+`Vault::new` Ok tail (the move core's delta dropped) and the `vault_new_result` CFG facts. The mutants are in
+`RE-010-node115-vault-ledger-events/rust_mutants.py` (eight for creation: fee ignores or inverts the flag, signed
+`usdc` conversion, `vault` at +0x10, tag `2^63+4`, users swapped in either function, records on a rejected
+move).
+
+`static.vault_new_result` (`new_result_branch` in `verify.py`) checks, for all three bodies, that `Vault::new`'s
+result word is compared with 1 right after the call (`0x559b1be`, `0x559eeae`, `0x2c3dc48`) and that only the Ok
+side of that `jne` reaches `0x421dc00` and the sink call (static CFG; the Err side is not run).
+
+Controls change the real code (one byte, or two for the `je` displacement), and every control must fail its own
+check. 7/7 are detected:
 
 1. inner A head `add rax,3` → `4` (`0x559ba02`);
 2. inner B head `add rax,3` → `4` (`0x559f6f2`);
 3. arm receiver `+0xb9b` → `+0xb9c` (`0x2c3e458`);
-4. `Vault::new` Err constant `2^63+0x19` → `2^63+4` (`0x44ae5bd`): the Ok result is then treated as Err.
+4. `Vault::new` Err constant `2^63+0x19` → `2^63+4` (`0x44ae5bd`): the Ok result is then treated as Err;
+5. inner A flag-0 `jmp` lands on the `xorpd` (`0x559b910` `0x7c` → `0x78`): the run records fee 0.0;
+6. arm flag-0 `jmp` lands on the `xorpd` (`0x2c3e288` `0x91` → `0x79`): the run records fee 0.0;
+7. inner A `je` retargeted to its fall-through (`0x559b413`/`0x559b414` → 0): the CFG check sees the flag-0
+   side reach the `xorpd`.
 
 The original byte at each site is asserted before patching.
 
 ## Results and limitations
 
 - Results:
-  - 7 body runs (3 bodies × 2 amounts, and inner A with state dword 0);
+  - 13 body runs (3 bodies × 2 tails × 2 amounts, and inner A with state dword 0);
+  - the flag test and CFG reachability for all three bodies;
   - 2 `Vault::new` tails;
   - 6 serializer runs;
-  - 4/4 controls.
+  - 7/7 controls.
 - Not established:
   - what precedes the entry points: where the amount, the vault address and the first users key come from;
+  - a run through the flag test itself: the link from the flag to the tail is the static CFG, and the code
+    between the test and the tails (the charges, the lookups on the non-zero side) is not interpreted;
+  - which callers reach inner A or inner B with which flag value, and what the flag means;
   - why the first users key and the amount mean what the inferences above say;
   - the behaviour of the drop glue `0x44e1250`/`0x44e0b60` beyond the call;
   - the consumer of the recorded rows.
 - No progress gate is requested.
 
-Next question: add `VaultCreate` and the create-path emission to `src/vaults/src/ledger_events.rs` and test them
-against this `records.json`. Then trace where the arm and inner bodies get the `usdc` word, to tie it to the
-`Vault::new` initial-deposit argument.
+Next question: trace where the bodies get the `usdc` word (`[rsp+0xb8]`, arm `[rsp+0x88]`) and the first users
+key (`[rsp+0x210]`, arm `[rsp+0x1e0]`) before the fee tails, to tie them to `Vault::new`'s arguments
+(`RCX` = A, `RSI` = B in `RE-001-node115-vault-create-context`) and its initial-deposit argument.

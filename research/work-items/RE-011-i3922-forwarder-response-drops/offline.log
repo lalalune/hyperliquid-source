@@ -1,32 +1,42 @@
 $ rustc +1.95.0 --version
 rustc 1.95.0 (59807616e 2026-04-14)
-$ readelf -wf artifacts/node/115/hl-node | grep -E "pc=000000000174(d300|f040|f360|d520|e620|e5d0|e670|def0)"
+$ readelf -wf artifacts/node/115/hl-node | grep -E "pc=000000000174(d300|f040|e090|fe20|f360|d520|e620|e5d0|e670|def0|eff0|de10)"
 003d7c98 0000000000000050 00041570 FDE cie=0039672c pc=000000000174d300..000000000174d3c9
 003d7d68 0000000000000038 00041640 FDE cie=0039672c pc=000000000174d520..000000000174d57a
+003d7fc0 0000000000000038 00041898 FDE cie=0039672c pc=000000000174de10..000000000174dec4
 003d7ffc 0000000000000038 000418d4 FDE cie=0039672c pc=000000000174def0..000000000174df5c
+003d80c8 0000000000000040 000419a0 FDE cie=0039672c pc=000000000174e090..000000000174e346
 003d81d4 0000000000000038 00041aac FDE cie=0039672c pc=000000000174e5d0..000000000174e61b
 003d8210 0000000000000038 00041ae8 FDE cie=0039672c pc=000000000174e620..000000000174e66b
 003d824c 0000000000000064 00041b24 FDE cie=0039672c pc=000000000174e670..000000000174e7ae
+003d8524 000000000000002c 00041dfc FDE cie=0039672c pc=000000000174eff0..000000000174f032
 003d8554 000000000000002c 00041e2c FDE cie=0039672c pc=000000000174f040..000000000174f0c0
 003d8688 000000000000003c 00041f60 FDE cie=0039672c pc=000000000174f360..000000000174f41b
+003d8890 0000000000000050 00042168 FDE cie=0039672c pc=000000000174fe20..000000000174ff07
 $ objdump -d --no-show-raw-insn -M intel --start-address=0x174b57a --stop-address=0x174b586 artifacts/node/115/hl-node | grep 174b581
  174b581:	call   174d300 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45fb130>
 $ python3 research/work-items/RE-011-i3922-forwarder-response-drops/verify.py --rebuild
-PASS (REBUILD): 8 window bodies rebuilt byte-identical to bodies.bin with identical relocations
-window 0x174d300..0x174d3c9  201 B raw_equal  179 relocs 6 callers 1  drop_in_place::<Result<Response<Incoming>, hyper::Error>>
-window 0x174f040..0x174f0c0  128 B raw_equal   89 relocs 10 callers 4  drop_in_place::<http::Response<hyper::body::Incoming>>
+PASS (REBUILD): 12 window bodies rebuilt byte-identical to bodies.bin with identical relocations
+window 0x174d300..0x174d3c9  201 B raw_equal  179 relocs 6 callers 1  drop_in_place::<Result<http::Response<hyper::Body>, hyper::Error>>
+window 0x174f040..0x174f0c0  128 B raw_equal   89 relocs 10 callers 4  drop_in_place::<http::Response<hyper::Body>>
+window 0x174e090..0x174e346  694 B raw_equal  608 relocs 23 callers 2  drop_in_place::<hyper::Body>
+window 0x174fe20..0x174ff07  231 B raw_equal  207 relocs 6 callers 2  drop_in_place::<Option<Box<hyper::body::body::Extra>>>
 window 0x174f360..0x174f41b  187 B raw_equal  172 relocs 4 callers 1  drop_in_place::<futures_channel::oneshot::Receiver<http::HeaderMap>>
 window 0x174d520..0x174d57a   90 B raw_equal   70 relocs 5 callers 1  drop_in_place::<futures_channel::mpsc::Receiver<Result<Bytes, hyper::Error>>>
 window 0x174e620..0x174e66b   75 B raw_equal   59 relocs 4 callers 2  drop_in_place::<http::Extensions>
 window 0x174e5d0..0x174e61b   75 B raw_equal   59 relocs 4 callers 1  drop_in_place::<http::Extensions> (second identical copy)
 window 0x174e670..0x174e7ae  318 B raw_equal  279 relocs 10 callers 3  drop_in_place::<http::HeaderMap>
 window 0x174def0..0x174df5c  108 B raw_equal   80 relocs 8 callers 2  drop_in_place::<h2::share::RecvStream>
-caller chain: 4/4 direct call/jmp anchors from the forwarder cluster
-PASS (SELF-TEST): 8/8 windows relocation-qualified, 1182 B, raw_equal 987, relocation bytes 204; per-window flipped-byte and unmasked negative controls rejected
+window 0x174eff0..0x174f032   66 B raw_equal   46 relocs 5 callers 1  drop_in_place::<http::Request<hyper::Body>>
+window 0x174de10..0x174dec4  180 B raw_equal  142 relocs 11 callers 3  drop_in_place::<http::request::Parts>
+caller chain: 2/2 direct call/jmp anchors from the forwarder cluster
+PASS (SELF-TEST): 12/12 windows relocation-qualified, 2353 B, raw_equal 1990, relocation bytes 384; per-window flipped-byte and unmasked negative controls rejected
 $ python3 research/work-items/RE-011-i3922-forwarder-response-drops/variants.py
-variant final               0x174d300:201B=ok 0x174f040:128B=ok 0x174f360:187B=ok 0x174d520:90B=ok 0x174e620:75B=ok 0x174e5d0:75B=ok 0x174e670:318B=ok 0x174def0:108B=ok
-variant bytes_1_12_2        0x174d300:201B=ok 0x174f040:128B=ok 0x174f360:187B=ok 0x174d520:90B=ok 0x174e620:75B=ok 0x174e5d0:75B=ok 0x174e670:315B!=318B 0x174def0:108B=ok
-variant default_cgus        0x174d300:165B!=201B 0x174f040:147B!=128B 0x174f360:187B=ok 0x174d520:1586B!=90B 0x174e620:389B!=75B 0x174e5d0:389B!=75B 0x174e670:89B!=318B 0x174def0:108B=ok
-variant no_headermap_users  0x174d300:201B=ok 0x174f040:396B!=128B 0x174f360:187B=ok 0x174d520:90B=ok 0x174e620:75B=ok 0x174e5d0:75B=ok 0x174e670:318B=ok 0x174def0:108B=ok
-variant no_extra_users      0x174d300:556B!=201B 0x174f040:missing 0x174f360:187B=ok 0x174d520:90B=ok 0x174e620:75B=ok 0x174e5d0:75B=ok 0x174e670:318B=ok 0x174def0:108B=ok
-(variants.py output is filtered of rustc warnings: no_extra_users leaves two unused pointer locals)
+variant final               0x174d300:201B=ok 0x174f040:128B=ok 0x174e090:694B=ok 0x174fe20:231B=ok 0x174f360:187B=ok 0x174d520:90B=ok 0x174e620:75B=ok 0x174e5d0:75B=ok 0x174e670:318B=ok 0x174def0:108B=ok 0x174eff0:66B=ok 0x174de10:180B=ok
+variant futures_0_3_34      0x174d300:201B=ok 0x174f040:128B=ok 0x174e090:694B!=694B 0x174fe20:231B=ok 0x174f360:187B=ok 0x174d520:90B=ok 0x174e620:75B=ok 0x174e5d0:75B=ok 0x174e670:318B=ok 0x174def0:108B=ok 0x174eff0:66B=ok 0x174de10:180B=ok
+variant hyper_0_14_32       0x174d300:230B!=201B 0x174f040:128B=ok 0x174e090:694B=ok 0x174fe20:231B=ok 0x174f360:187B=ok 0x174d520:90B=ok 0x174e620:75B=ok 0x174e5d0:75B=ok 0x174e670:318B=ok 0x174def0:108B=ok 0x174eff0:66B=ok 0x174de10:180B=ok
+variant bytes_1_12_2        0x174d300:201B=ok 0x174f040:128B=ok 0x174e090:694B!=694B 0x174fe20:231B=ok 0x174f360:187B=ok 0x174d520:90B=ok 0x174e620:75B=ok 0x174e5d0:75B=ok 0x174e670:315B!=318B 0x174def0:108B=ok 0x174eff0:66B=ok 0x174de10:180B=ok
+variant default_cgus        0x174d300:165B!=201B 0x174f040:147B!=128B 0x174e090:433B!=694B 0x174fe20:231B=ok 0x174f360:187B=ok 0x174d520:1586B!=90B 0x174e620:389B!=75B 0x174e5d0:389B!=75B 0x174e670:89B!=318B 0x174def0:108B=ok 0x174eff0:66B=ok 0x174de10:176B!=180B
+variant no_headermap_users  0x174d300:201B=ok 0x174f040:396B!=128B 0x174e090:694B=ok 0x174fe20:231B=ok 0x174f360:187B=ok 0x174d520:90B=ok 0x174e620:75B=ok 0x174e5d0:75B=ok 0x174e670:318B=ok 0x174def0:108B=ok 0x174eff0:66B=ok 0x174de10:180B=ok
+variant no_extra_users      0x174d300:556B!=201B 0x174f040:missing 0x174e090:694B=ok 0x174fe20:231B=ok 0x174f360:187B=ok 0x174d520:90B=ok 0x174e620:75B=ok 0x174e5d0:75B=ok 0x174e670:318B=ok 0x174def0:108B=ok 0x174eff0:66B=ok 0x174de10:180B=ok
+(variants.py output is filtered of rustc warnings: no_extra_users leaves two unused pointer locals. "694B!=694B" means same size, not relocation-qualified.)

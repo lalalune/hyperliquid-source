@@ -16,6 +16,18 @@ EXPECTED = {
     "wallet-result": [(0x1588750, 0x1588946, 454)],
     "registration-retry": [(0x1501360, 0x15016F0, 808), (0x1560AB0, 0x1560E2F, 707),
                            (0x1564620, 0x1564865, 541)],
+    "curl": [(0x15354F0, 0x1535927, 939), (0x4E4BDB0, 0x4E4C1E7, 939),
+             (0x1535930, 0x1535D4D, 913), (0x4E4C1F0, 0x4E4C60D, 913),
+             (0x15393C0, 0x153943C, 108), (0x4E51A20, 0x4E51A9C, 108)],
+    "curl-wait": [(0x1535D50, 0x1535E50, 208)],
+    "curl-output": [(0x1535E50, 0x1535F10, 152), (0x1561BB0, 0x1561F02, 758),
+                    (0x15380C0, 0x1538154, 128)],
+    "sleep-retry": [(0x1561970, 0x1561BA2, 486)],
+    "lazy-scope": [(0x154C2C0, 0x154C4D9, 434), (0x154C4E0, 0x154C6F9, 434)],
+    "lazy-count": [(0x154C0C0, 0x154C2B5, 410)],
+    "critical-operation": [(0x1544990, 0x1544AF2, 322)],
+    "supervision": [(0x15D60B0, 0x15D622A, 318), (0x15D63C0, 0x15D6729, 742)],
+    "production": [(0x1534ED0, 0x1534FEB, 223)],
 }
 
 
@@ -77,11 +89,24 @@ class FoundationMigration(unittest.TestCase):
 
     def test_build_uses_the_verified_profile(self):
         for name, file in (("stream-period", "build.sh"), ("wallet-result", "Cargo.toml"),
-                           ("registration-retry", "build.sh"), ("registration-retry", "Cargo.toml")):
+                           ("registration-retry", "build.sh"), ("registration-retry", "Cargo.toml"),
+                           ("curl", "build.sh"), ("curl-wait", "build.sh"),
+                           ("curl-output", "build.sh"), ("sleep-retry", "build.sh"),
+                           ("lazy-admission", "build.sh"), ("lazy-scope", "build.sh"),
+                           ("lazy-count", "build.sh"), ("critical-operation", "build.sh"),
+                           ("supervision", "build.sh"), ("production", "build.sh")):
             text = (ROOT / (ITEMS + name) / file).read_text()
             self.assertIn("2021", text)
+            self.assertNotIn("libnode115_base-*", text)
             for forbidden in ("2024", "passes=", "llvm-args"):
                 self.assertNotIn(forbidden, text)
+
+    def test_tracked_lock_records_stay_trivially_copyable(self):
+        # A derive on a generic record turns the memcpy in 0x15d3400 into a loop.
+        source = (ROOT / "src/node115-base/src/lock_id.rs").read_text()
+        tracked = source.split("pub mod diagnostic {")[0]
+        for name in ("LockLocation", "LockOrderingViolation"):
+            self.assertIn("#[derive(Clone, Copy", tracked.split(f"pub struct {name} {{")[0][-70:])
 
 
 if __name__ == "__main__":

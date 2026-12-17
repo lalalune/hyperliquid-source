@@ -1178,6 +1178,96 @@
    "address": "0x58e0064",
    "text": "call rip->0x64df508 size=6",
    "label": "kind-3 record copy"
+  },
+  {
+   "fde": "0x58df360",
+   "address": "0x58df463",
+   "text": "mov eax, dword ptr [r15 + 0x108]",
+   "label": "element user bytes 16..20"
+  },
+  {
+   "fde": "0x58df360",
+   "address": "0x58df46a",
+   "text": "mov dword ptr [rsp + 0x88], eax",
+   "label": "record +0x48 = user bytes 16..20"
+  },
+  {
+   "fde": "0x58df360",
+   "address": "0x58df471",
+   "text": "movups xmm0, xmmword ptr [r15 + 0xf8]",
+   "label": "element user bytes 0..16"
+  },
+  {
+   "fde": "0x58df360",
+   "address": "0x58df479",
+   "text": "movups xmmword ptr [rsp + 0x78], xmm0",
+   "label": "record +0x38 = user bytes 0..16"
+  },
+  {
+   "fde": "0x58df360",
+   "address": "0x58df47e",
+   "text": "mov rax, qword ptr [r15 + 0xf0]",
+   "label": "element oid"
+  },
+  {
+   "fde": "0x58df360",
+   "address": "0x58df485",
+   "text": "movzx edx, byte ptr [r15 + 0xd2]",
+   "label": "element side byte"
+  },
+  {
+   "fde": "0x58df360",
+   "address": "0x58df48d",
+   "text": "mov rsi, qword ptr [r15 + 0xb0]",
+   "label": "element px"
+  },
+  {
+   "fde": "0x58df360",
+   "address": "0x58df499",
+   "text": "mov qword ptr [rsp + 0x48], r8",
+   "label": "record +0x8 = insert-before flag"
+  },
+  {
+   "fde": "0x58df360",
+   "address": "0x58df49e",
+   "text": "mov qword ptr [rsp + 0x50], rcx",
+   "label": "record +0x10 = insert-before oid"
+  },
+  {
+   "fde": "0x58df360",
+   "address": "0x58df4a3",
+   "text": "mov qword ptr [rsp + 0x58], rdi",
+   "label": "record +0x18 = size"
+  },
+  {
+   "fde": "0x58df360",
+   "address": "0x58df4a8",
+   "text": "mov qword ptr [rsp + 0x60], rsi",
+   "label": "record +0x20 = px"
+  },
+  {
+   "fde": "0x58df360",
+   "address": "0x58df4b7",
+   "text": "mov qword ptr [rsp + 0x70], rax",
+   "label": "record +0x30 = oid"
+  },
+  {
+   "fde": "0x58df360",
+   "address": "0x58df4bc",
+   "text": "mov byte ptr [rsp + 0x8c], dl",
+   "label": "record +0x4c = side"
+  },
+  {
+   "fde": "0x58df360",
+   "address": "0x58df6e5",
+   "text": "mov qword ptr [rsp + 0x40], rax",
+   "label": "slab.rs:78 panic path: message argument over record +0x0"
+  },
+  {
+   "fde": "0x58df360",
+   "address": "0x58df6f1",
+   "text": "mov qword ptr [rsp + 0x48], rax",
+   "label": "slab.rs:78 panic path: message argument over record +0x8"
   }
  ],
  "census": [
@@ -1620,6 +1710,38 @@
    "rsp_writes": [
     "0x2fac6ea",
     "0x2fac72b"
+   ]
+  },
+  {
+   "label": "shared insert 0x2b8 record frame [rsp+0x40, rsp+0x2f8)",
+   "fde": "0x58df360",
+   "lo": "0x40",
+   "hi": "0x2f8",
+   "writes": [
+    "0x58df46a",
+    "0x58df479",
+    "0x58df499",
+    "0x58df49e",
+    "0x58df4a3",
+    "0x58df4a8",
+    "0x58df4b2",
+    "0x58df4b7",
+    "0x58df4bc",
+    "0x58df4c3",
+    "0x58df6e5",
+    "0x58df6f1"
+   ],
+   "low_pointers": [
+    "0x58df4ea:rsp+0x40",
+    "0x58df567:rsp+0x40",
+    "0x58df57f:rsp+0x60",
+    "0x58df6e0:rsp+0x38",
+    "0x58df704:rsp+0x40",
+    "0x58df761:rsp+0x40"
+   ],
+   "rsp_writes": [
+    "0x58df36a",
+    "0x58df6c6"
    ]
   }
  ],
@@ -3775,6 +3897,36 @@
      "4889842498000000"
     ]
    ]
+  },
+  {
+   "label": "ring append != 1 arm: SSE store to the [book+0x110] slot after the sub (0x59119b9 movups [rsp+0x20], xmm0; nop)",
+   "expect": "paths",
+   "patches": [
+    [
+     "0x59119b9",
+     "0f1144242090"
+    ]
+   ]
+  },
+  {
+   "label": "shared insert: SSE store over record +0x20..+0x30 before the copy (0x58df4b7 movups [rsp+0x60], xmm0)",
+   "expect": "reaching",
+   "patches": [
+    [
+     "0x58df4b7",
+     "0f11442460"
+    ]
+   ]
+  },
+  {
+   "label": "shared insert: an extra record store before the copy (0x58df45e mov [rsp+0x50], rax)",
+   "expect": "frame_slots",
+   "patches": [
+    [
+     "0x58df45e",
+     "4889442450"
+    ]
+   ]
   }
  ],
  "literals": [
@@ -3983,6 +4135,18 @@
    "fde": "0x58dff20",
    "from": "0x58e026a",
    "to": "0x58e0064"
+  },
+  {
+   "label": "shared insert panic-path store 0x58df6e5 cannot reach the record copy",
+   "fde": "0x58df360",
+   "from": "0x58df6e5",
+   "to": "0x58df4fb"
+  },
+  {
+   "label": "shared insert panic-path store 0x58df6f1 cannot reach the record copy",
+   "fde": "0x58df360",
+   "from": "0x58df6f1",
+   "to": "0x58df4fb"
   }
  ]
 }

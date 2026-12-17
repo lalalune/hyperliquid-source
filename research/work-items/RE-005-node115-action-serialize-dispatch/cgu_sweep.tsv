@@ -1,0 +1,171 @@
+codegen_units	start_va	function	target_bytes	compiled	matched
+1	0x36b1600	Action::serialize	10621	-	no
+1	0x36ab7f0	ValidatorL1StreamAction::serialize	284	-	no
+1	0x471c040	TaggedSerializer::serialize_unit_struct	283	384@cgu.0	no
+1	0x41b1ac0	SerializeMap::serialize_entry::<str, str>	219	200@cgu.0	no
+1	0x41c6110	rmp::encode::write_str (serializer)	1270	384@cgu.0,789@cgu.0	no
+1	0x41c6610	rmp::encode::write_str (Vec<u8> buffer)	532	384@cgu.0,789@cgu.0	no
+1	0x3d4f6d0	rmp::encode::write_map_len	713	538@cgu.0	no
+1	0x41aba50	MaybeUnknownLengthCompound::end	438	366@cgu.0	no
+1	0x43bd910	RawVec::do_reserve_and_handle	142	111@cgu.0	no
+1	0x46d72c0	ReassessFeesAction::serialize	201	-	no
+2	0x36b1600	Action::serialize	10621	-	no
+2	0x36ab7f0	ValidatorL1StreamAction::serialize	284	-	no
+2	0x471c040	TaggedSerializer::serialize_unit_struct	283	372@cgu.1	no
+2	0x41b1ac0	SerializeMap::serialize_entry::<str, str>	219	198@cgu.1	no
+2	0x41c6110	rmp::encode::write_str (serializer)	1270	384@cgu.1,783@cgu.1	no
+2	0x41c6610	rmp::encode::write_str (Vec<u8> buffer)	532	384@cgu.1,783@cgu.1	no
+2	0x3d4f6d0	rmp::encode::write_map_len	713	538@cgu.1	no
+2	0x41aba50	MaybeUnknownLengthCompound::end	438	366@cgu.1	no
+2	0x43bd910	RawVec::do_reserve_and_handle	142	111@cgu.1	no
+2	0x46d72c0	ReassessFeesAction::serialize	201	80@cgu.0	no
+3	0x36b1600	Action::serialize	10621	10565@cgu.1	no
+3	0x36ab7f0	ValidatorL1StreamAction::serialize	284	271@cgu.1	no
+3	0x471c040	TaggedSerializer::serialize_unit_struct	283	415@cgu.1	no
+3	0x41b1ac0	SerializeMap::serialize_entry::<str, str>	219	188@cgu.2	no
+3	0x41c6110	rmp::encode::write_str (serializer)	1270	562@cgu.2,1146@cgu.2	no
+3	0x41c6610	rmp::encode::write_str (Vec<u8> buffer)	532	562@cgu.2,1146@cgu.2	no
+3	0x3d4f6d0	rmp::encode::write_map_len	713	702@cgu.2	no
+3	0x41aba50	MaybeUnknownLengthCompound::end	438	427@cgu.2	no
+3	0x43bd910	RawVec::do_reserve_and_handle	142	123@cgu.1	no
+3	0x46d72c0	ReassessFeesAction::serialize	201	177@cgu.0	no
+4	0x36b1600	Action::serialize	10621	10621@cgu.1	yes
+4	0x36ab7f0	ValidatorL1StreamAction::serialize	284	575@cgu.1	no
+4	0x471c040	TaggedSerializer::serialize_unit_struct	283	283@cgu.3	yes
+4	0x41b1ac0	SerializeMap::serialize_entry::<str, str>	219	222@cgu.3	no
+4	0x41c6110	rmp::encode::write_str (serializer)	1270	650@cgu.1,1184@cgu.1	no
+4	0x41c6610	rmp::encode::write_str (Vec<u8> buffer)	532	650@cgu.1,1184@cgu.1	no
+4	0x3d4f6d0	rmp::encode::write_map_len	713	713@cgu.1	yes
+4	0x41aba50	MaybeUnknownLengthCompound::end	438	457@cgu.3	no
+4	0x43bd910	RawVec::do_reserve_and_handle	142	142@cgu.2	yes
+4	0x46d72c0	ReassessFeesAction::serialize	201	198@cgu.0	no
+5	0x36b1600	Action::serialize	10621	10621@cgu.1	yes
+5	0x36ab7f0	ValidatorL1StreamAction::serialize	284	575@cgu.1	no
+5	0x471c040	TaggedSerializer::serialize_unit_struct	283	241@cgu.2	no
+5	0x41b1ac0	SerializeMap::serialize_entry::<str, str>	219	219@cgu.2	yes
+5	0x41c6110	rmp::encode::write_str (serializer)	1270	536@cgu.2,1271@cgu.2	no
+5	0x41c6610	rmp::encode::write_str (Vec<u8> buffer)	532	536@cgu.2,1271@cgu.2	no
+5	0x3d4f6d0	rmp::encode::write_map_len	713	672@cgu.1	no
+5	0x41aba50	MaybeUnknownLengthCompound::end	438	457@cgu.2	no
+5	0x43bd910	RawVec::do_reserve_and_handle	142	142@cgu.1	yes
+5	0x46d72c0	ReassessFeesAction::serialize	201	198@cgu.0	no
+6	0x36b1600	Action::serialize	10621	10621@cgu.4	yes
+6	0x36ab7f0	ValidatorL1StreamAction::serialize	284	187@cgu.4	no
+6	0x471c040	TaggedSerializer::serialize_unit_struct	283	456@cgu.3	no
+6	0x41b1ac0	SerializeMap::serialize_entry::<str, str>	219	222@cgu.3	no
+6	0x41c6110	rmp::encode::write_str (serializer)	1270	532@cgu.5,1270@cgu.5	yes
+6	0x41c6610	rmp::encode::write_str (Vec<u8> buffer)	532	532@cgu.5,1270@cgu.5	yes
+6	0x3d4f6d0	rmp::encode::write_map_len	713	713@cgu.3	yes
+6	0x41aba50	MaybeUnknownLengthCompound::end	438	438@cgu.3	yes
+6	0x43bd910	RawVec::do_reserve_and_handle	142	142@cgu.4	yes
+6	0x46d72c0	ReassessFeesAction::serialize	201	80@cgu.0	no
+7	0x36b1600	Action::serialize	10621	10621@cgu.2	yes
+7	0x36ab7f0	ValidatorL1StreamAction::serialize	284	284@cgu.2	yes
+7	0x471c040	TaggedSerializer::serialize_unit_struct	283	456@cgu.6	no
+7	0x41b1ac0	SerializeMap::serialize_entry::<str, str>	219	222@cgu.5	no
+7	0x41c6110	rmp::encode::write_str (serializer)	1270	532@cgu.3,1271@cgu.3	no
+7	0x41c6610	rmp::encode::write_str (Vec<u8> buffer)	532	532@cgu.3,1271@cgu.3	yes
+7	0x3d4f6d0	rmp::encode::write_map_len	713	670@cgu.6	no
+7	0x41aba50	MaybeUnknownLengthCompound::end	438	438@cgu.5	yes
+7	0x43bd910	RawVec::do_reserve_and_handle	142	142@cgu.2	yes
+7	0x46d72c0	ReassessFeesAction::serialize	201	198@cgu.0	no
+8	0x36b1600	Action::serialize	10621	10565@cgu.7	no
+8	0x36ab7f0	ValidatorL1StreamAction::serialize	284	444@cgu.7	no
+8	0x471c040	TaggedSerializer::serialize_unit_struct	283	437@cgu.7	no
+8	0x41b1ac0	SerializeMap::serialize_entry::<str, str>	219	222@cgu.3	no
+8	0x41c6110	rmp::encode::write_str (serializer)	1270	532@cgu.5,1271@cgu.5	no
+8	0x41c6610	rmp::encode::write_str (Vec<u8> buffer)	532	532@cgu.5,1271@cgu.5	yes
+8	0x3d4f6d0	rmp::encode::write_map_len	713	670@cgu.6	no
+8	0x41aba50	MaybeUnknownLengthCompound::end	438	438@cgu.3	yes
+8	0x43bd910	RawVec::do_reserve_and_handle	142	142@cgu.4	yes
+8	0x46d72c0	ReassessFeesAction::serialize	201	198@cgu.0	no
+9	0x36b1600	Action::serialize	10621	10565@cgu.4	no
+9	0x36ab7f0	ValidatorL1StreamAction::serialize	284	284@cgu.4	yes
+9	0x471c040	TaggedSerializer::serialize_unit_struct	283	283@cgu.4	yes
+9	0x41b1ac0	SerializeMap::serialize_entry::<str, str>	219	222@cgu.8	no
+9	0x41c6110	rmp::encode::write_str (serializer)	1270	532@cgu.3,1270@cgu.3	yes
+9	0x41c6610	rmp::encode::write_str (Vec<u8> buffer)	532	532@cgu.3,1270@cgu.3	yes
+9	0x3d4f6d0	rmp::encode::write_map_len	713	713@cgu.6	yes
+9	0x41aba50	MaybeUnknownLengthCompound::end	438	438@cgu.8	yes
+9	0x43bd910	RawVec::do_reserve_and_handle	142	142@cgu.5	yes
+9	0x46d72c0	ReassessFeesAction::serialize	201	198@cgu.0	no
+10	0x36b1600	Action::serialize	10621	10621@cgu.08	yes
+10	0x36ab7f0	ValidatorL1StreamAction::serialize	284	284@cgu.08	yes
+10	0x471c040	TaggedSerializer::serialize_unit_struct	283	283@cgu.06	yes
+10	0x41b1ac0	SerializeMap::serialize_entry::<str, str>	219	222@cgu.07	no
+10	0x41c6110	rmp::encode::write_str (serializer)	1270	532@cgu.03,1270@cgu.03	yes
+10	0x41c6610	rmp::encode::write_str (Vec<u8> buffer)	532	532@cgu.03,1270@cgu.03	yes
+10	0x3d4f6d0	rmp::encode::write_map_len	713	713@cgu.05	yes
+10	0x41aba50	MaybeUnknownLengthCompound::end	438	438@cgu.07	yes
+10	0x43bd910	RawVec::do_reserve_and_handle	142	142@cgu.04	yes
+10	0x46d72c0	ReassessFeesAction::serialize	201	198@cgu.00	no
+11	0x36b1600	Action::serialize	10621	10621@cgu.07	yes
+11	0x36ab7f0	ValidatorL1StreamAction::serialize	284	284@cgu.07	yes
+11	0x471c040	TaggedSerializer::serialize_unit_struct	283	283@cgu.09	yes
+11	0x41b1ac0	SerializeMap::serialize_entry::<str, str>	219	222@cgu.06	no
+11	0x41c6110	rmp::encode::write_str (serializer)	1270	532@cgu.03,1270@cgu.03	yes
+11	0x41c6610	rmp::encode::write_str (Vec<u8> buffer)	532	532@cgu.03,1270@cgu.03	yes
+11	0x3d4f6d0	rmp::encode::write_map_len	713	713@cgu.05	yes
+11	0x41aba50	MaybeUnknownLengthCompound::end	438	438@cgu.06	yes
+11	0x43bd910	RawVec::do_reserve_and_handle	142	142@cgu.04	yes
+11	0x46d72c0	ReassessFeesAction::serialize	201	198@cgu.00	no
+12	0x36b1600	Action::serialize	10621	10621@cgu.07	yes
+12	0x36ab7f0	ValidatorL1StreamAction::serialize	284	284@cgu.07	yes
+12	0x471c040	TaggedSerializer::serialize_unit_struct	283	283@cgu.11	yes
+12	0x41b1ac0	SerializeMap::serialize_entry::<str, str>	219	222@cgu.06	no
+12	0x41c6110	rmp::encode::write_str (serializer)	1270	532@cgu.03,1270@cgu.03	yes
+12	0x41c6610	rmp::encode::write_str (Vec<u8> buffer)	532	532@cgu.03,1270@cgu.03	yes
+12	0x3d4f6d0	rmp::encode::write_map_len	713	713@cgu.05	yes
+12	0x41aba50	MaybeUnknownLengthCompound::end	438	438@cgu.06	yes
+12	0x43bd910	RawVec::do_reserve_and_handle	142	142@cgu.04	yes
+12	0x46d72c0	ReassessFeesAction::serialize	201	198@cgu.00	no
+13	0x36b1600	Action::serialize	10621	10621@cgu.07	yes
+13	0x36ab7f0	ValidatorL1StreamAction::serialize	284	284@cgu.07	yes
+13	0x471c040	TaggedSerializer::serialize_unit_struct	283	283@cgu.10	yes
+13	0x41b1ac0	SerializeMap::serialize_entry::<str, str>	219	222@cgu.06	no
+13	0x41c6110	rmp::encode::write_str (serializer)	1270	532@cgu.03,1270@cgu.03	yes
+13	0x41c6610	rmp::encode::write_str (Vec<u8> buffer)	532	532@cgu.03,1270@cgu.03	yes
+13	0x3d4f6d0	rmp::encode::write_map_len	713	713@cgu.05	yes
+13	0x41aba50	MaybeUnknownLengthCompound::end	438	438@cgu.06	yes
+13	0x43bd910	RawVec::do_reserve_and_handle	142	142@cgu.04	yes
+13	0x46d72c0	ReassessFeesAction::serialize	201	198@cgu.00	no
+14	0x36b1600	Action::serialize	10621	10621@cgu.07	yes
+14	0x36ab7f0	ValidatorL1StreamAction::serialize	284	284@cgu.07	yes
+14	0x471c040	TaggedSerializer::serialize_unit_struct	283	283@cgu.10	yes
+14	0x41b1ac0	SerializeMap::serialize_entry::<str, str>	219	222@cgu.06	no
+14	0x41c6110	rmp::encode::write_str (serializer)	1270	532@cgu.03,1270@cgu.03	yes
+14	0x41c6610	rmp::encode::write_str (Vec<u8> buffer)	532	532@cgu.03,1270@cgu.03	yes
+14	0x3d4f6d0	rmp::encode::write_map_len	713	713@cgu.05	yes
+14	0x41aba50	MaybeUnknownLengthCompound::end	438	438@cgu.06	yes
+14	0x43bd910	RawVec::do_reserve_and_handle	142	142@cgu.04	yes
+14	0x46d72c0	ReassessFeesAction::serialize	201	198@cgu.00	no
+15	0x36b1600	Action::serialize	10621	10621@cgu.07	yes
+15	0x36ab7f0	ValidatorL1StreamAction::serialize	284	284@cgu.07	yes
+15	0x471c040	TaggedSerializer::serialize_unit_struct	283	283@cgu.10	yes
+15	0x41b1ac0	SerializeMap::serialize_entry::<str, str>	219	222@cgu.06	no
+15	0x41c6110	rmp::encode::write_str (serializer)	1270	532@cgu.03,1270@cgu.03	yes
+15	0x41c6610	rmp::encode::write_str (Vec<u8> buffer)	532	532@cgu.03,1270@cgu.03	yes
+15	0x3d4f6d0	rmp::encode::write_map_len	713	713@cgu.05	yes
+15	0x41aba50	MaybeUnknownLengthCompound::end	438	438@cgu.06	yes
+15	0x43bd910	RawVec::do_reserve_and_handle	142	142@cgu.04	yes
+15	0x46d72c0	ReassessFeesAction::serialize	201	198@cgu.00	no
+16	0x36b1600	Action::serialize	10621	10621@cgu.07	yes
+16	0x36ab7f0	ValidatorL1StreamAction::serialize	284	284@cgu.07	yes
+16	0x471c040	TaggedSerializer::serialize_unit_struct	283	283@cgu.10	yes
+16	0x41b1ac0	SerializeMap::serialize_entry::<str, str>	219	222@cgu.06	no
+16	0x41c6110	rmp::encode::write_str (serializer)	1270	532@cgu.03,1270@cgu.03	yes
+16	0x41c6610	rmp::encode::write_str (Vec<u8> buffer)	532	532@cgu.03,1270@cgu.03	yes
+16	0x3d4f6d0	rmp::encode::write_map_len	713	713@cgu.05	yes
+16	0x41aba50	MaybeUnknownLengthCompound::end	438	438@cgu.06	yes
+16	0x43bd910	RawVec::do_reserve_and_handle	142	142@cgu.04	yes
+16	0x46d72c0	ReassessFeesAction::serialize	201	198@cgu.00	no
+32	0x36b1600	Action::serialize	10621	10621@cgu.07	yes
+32	0x36ab7f0	ValidatorL1StreamAction::serialize	284	284@cgu.07	yes
+32	0x471c040	TaggedSerializer::serialize_unit_struct	283	283@cgu.10	yes
+32	0x41b1ac0	SerializeMap::serialize_entry::<str, str>	219	222@cgu.06	no
+32	0x41c6110	rmp::encode::write_str (serializer)	1270	532@cgu.03,1270@cgu.03	yes
+32	0x41c6610	rmp::encode::write_str (Vec<u8> buffer)	532	532@cgu.03,1270@cgu.03	yes
+32	0x3d4f6d0	rmp::encode::write_map_len	713	713@cgu.05	yes
+32	0x41aba50	MaybeUnknownLengthCompound::end	438	438@cgu.06	yes
+32	0x43bd910	RawVec::do_reserve_and_handle	142	142@cgu.04	yes
+32	0x46d72c0	ReassessFeesAction::serialize	201	198@cgu.00	no

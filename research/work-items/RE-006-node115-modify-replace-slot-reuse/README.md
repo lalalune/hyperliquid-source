@@ -16,10 +16,12 @@
   call site on the code between them. Section (c) adds record field `+0x28` in both records:
   the book pointer from the book step to ring append, the hand-off of `[book+0x110]` into the
   kind-2 (insert) and kind-3 (removal) records, and the name of that field from `Book`'s serde
-  impls (`0x5913e10` serialize, `0x2fac6e0` sequence deserialize).
+  impls (`0x5913e10` serialize, `0x2fac6e0` sequence deserialize). It also adds a census of the
+  insert record's stores, and the resulting `LevelDiffEvent` correction in `src/node115-orderbook`.
 - Scope excluded: arm Y and the twin/CGU-A copies; callee internals other than those named; the
   meaning of the guarded counts; other writers of `Book.asset` (constructors, clones, map
-  deserializers); runtime behaviour; Rust changes. No progress gate changes.
+  deserializers); the `0x2c8` size-modify record of `0x25da200`; runtime behaviour. No progress
+  gate changes.
 
 ## Reproduce
 
@@ -37,14 +39,23 @@ its summary byte for byte (`--write` regenerates it). Nothing from the target is
 ## Evidence
 
 Coordinates are ELF virtual addresses. `records.json` holds 16 FDE identities, 26 direct calls,
-150 instruction facts, 5 caller censuses, 8 walks, 91 reaching-definition rows, 2 import rows, 9
+165 instruction facts, 5 caller censuses, 8 walks, 91 reaching-definition rows, 2 import rows, 10
 frame-slot censuses, 2 incoming-slot censuses, 2 dominator rows, 9 CFG regions with a whole-`.text`
-reachability summary, 4 guards, 10 string literals, 1 reciprocal, 2 relocated `&str` slots, 15
-unreachability rows and 32 corruption controls.
+reachability summary, 4 guards, 10 string literals, 1 reciprocal, 2 relocated `&str` slots, 17
+unreachability rows and 35 corruption controls.
 
 Reaching definitions resolve switch tables (`lea base; movsxd [base+idx*4]; jmp reg`) the same way
 the region and incoming-slot CFG does. insert_order needs this (table jump at `0x59025ae`); any
 other indirect jump is still rejected.
+
+Stack writes do not rely on Capstone's access flags alone. Capstone 5.0.7 marks the memory
+destination of `movups` as read only, for example `movups xmmword ptr [rsp + 0x78], xmm0` at
+`0x58df479`. The 16 bodies contain 178 such stores, and every other store form there (`mov`,
+`movaps`, `movdqa`, `movdqu`, `movsd`, `dec`) is flagged correctly. Walks, slot reaching rows,
+frame-slot censuses and the incoming census therefore also count a memory first operand of a
+multi-operand instruction as written, unless the instruction is `cmp`, `test` or `bt`. None of
+the 178 stores overlaps a slot that an earlier row relies on, so no earlier result changes. Before
+this change, an SSE store over record `+0x28` (control below) passed every family.
 
 ### (a) Placement journal
 
@@ -202,6 +213,21 @@ instruction.
   One is the copy's own source. Five unreachability rows show the record copy is not reachable from
   the other five: the append-path copy, the append-path pointer, two `slab.rs:78` panic-path
   pointers, and a landing pad that is also not reachable from the entry.
+- **Record contents.** A census of the whole record frame `[rsp+0x40, rsp+0x2f8)` in the shared
+  insert finds 12 writes and the same six low pointers. The ten writes before the copy are pinned:
+  - tag `2` at `+0x0` (`0x58df4c3`);
+  - the insert-before flag at `+0x8` and oid at `+0x10` (`0x58df499`, `0x58df49e`);
+  - the size at `+0x18` (`0x58df4a3`);
+  - px from element `+0xb0` at `+0x20` (`0x58df48d`, `0x58df4a8`);
+  - `asset` at `+0x28` (`0x58df4b2`);
+  - oid from element `+0xf0` at `+0x30` (`0x58df47e`, `0x58df4b7`);
+  - the 20-byte user from element `+0xf8` at `+0x38` and `+0x48` (`0x58df471`/`0x58df479`,
+    `0x58df463`/`0x58df46a`);
+  - the side byte from element `+0xd2` at `+0x4c` (`0x58df485`, `0x58df4bc`).
+
+  The other two writes (`0x58df6e5`, `0x58df6f1`) build the `slab.rs:78` panic message arguments.
+  Two unreachability rows show the record copy is not reachable from them. The record therefore
+  holds no other field, and no timestamp.
 
 **Hand-off into the removal record (observation).**
 
@@ -255,27 +281,33 @@ instruction.
   shown here.
 
 **Result.** The `0x2b8` insert record (kind 2) and removal record (kind 3) both carry the book's
-`asset` (u64) at `+0x28`. Neither carries a timestamp there.
+`asset` (u64) at `+0x28`. Neither record has a timestamp field, and the removal record has no size
+field.
 
 ## Implementation and comparison
 
-No Rust change in this packet. `src/node115-orderbook` models modify as cancel then insert and does
-not track slab indices, so slot reuse is not yet comparable.
+`src/node115-orderbook` models modify as cancel then insert and does not track slab indices, so
+slot reuse is not yet comparable.
 
-The crate's `LevelDiffEvent` disagrees with section (c):
+Section (c) corrects the crate's `LevelDiffEvent` (`src/priority_level.rs`):
 
-- `OrderRemoved` carries `sz`, but the kind-3 record has no size field
-  (`RE-006-node115-book-order-unlink`) and carries `asset` at `+0x28`.
-- `OrderInserted.timestamp` has no counterpart among the record's defined stores, where `+0x28` is
-  `asset`.
+- `OrderRemoved` carried `sz`. The kind-3 record has no size field
+  (`RE-006-node115-book-order-unlink`), and its `+0x28` is the book `asset`. `sz` is replaced by
+  `asset: u64`.
+- `OrderInserted` carried `timestamp`. The record census above finds no timestamp, and its `+0x28`
+  is the book `asset`. `timestamp` is replaced by `asset: u64`.
+- `PriorityLevelQueue::insert_resting` and `remove_order` take the book `asset`. `timestamp` still
+  feeds the priority ring entry.
+- `OrderSizeModified` (the `0x2c8` record of `0x25da200`) is not examined here and is unchanged.
 
-The decision is to replace `OrderRemoved.sz` with the book asset, and to treat
-`OrderInserted.timestamp` the same way. That is left for a Rust unit that also updates the crate's
-tests.
+The only users are the crate's own tests (`rg` over every Rust file).
+`tests/integration.rs`, `tests/priority_expiry.rs` and `tests/modify_price_guard.rs` pass the asset.
+The integration test now asserts the full `OrderInserted` and `OrderRemoved` events. Mutating
+either emitted `asset` (removal `asset ^ 1`, insert `0`) fails that test.
 
 ## Results and limitations
 
-`verification.json` records the result. All facts pass, and each of the 32 corruption controls is
+`verification.json` records the result. All facts pass, and each of the 35 corruption controls is
 rejected by its expected family:
 
 - stores to either incoming slot and a pointer to `rsp+0x700` are rejected by `incoming`;
@@ -302,7 +334,14 @@ rejected by its expected family:
   - the reciprocal constant + 1 is rejected by `reciprocals`;
   - the `asset` key lea moved by one byte is rejected by `literals`;
   - the `Expected` lea moved to the length word is rejected by `str_slots`;
-  - a reuse-path `jmp` looping back before the record copy is rejected by `unreachable`.
+  - a reuse-path `jmp` looping back before the record copy is rejected by `unreachable`;
+- SSE-store controls:
+  - `movups [rsp+0x20], xmm0` after ring append's `sub` (`0x59119b9`) is rejected by `paths`.
+    Before the change, `paths` missed it, and only the clobbered `mov rdi, r13` was caught;
+  - `movups [rsp+0x60], xmm0` over record `+0x20..+0x30` (`0x58df4b7`) is rejected by `reaching`.
+    Before the change, it passed every family;
+  - an extra record store `mov [rsp+0x50], rax` (`0x58df45e`) is rejected by `frame_slots`.
+    Before the census, it passed every family.
 
 **Review correction (finding 1).** The first version of this packet proved the journal only on the
 `!= 1` arm (call `0x59119d1`). Before this fix, the `0x5911a32` overlay and the `0x5911a33` clobber
@@ -342,5 +381,7 @@ Unresolved:
 
 No gate change is requested.
 
-Next question: change `LevelDiffEvent` in `src/node115-orderbook` (`OrderRemoved.sz` → the book
-asset; `OrderInserted.timestamp` → the book asset) and its tests, citing section (c).
+Next question: does any indirect call in the region callees' closure reach one of the 16
+address-taken ancestors? Ten are stored only in RELATIVE slots (nine in `.data.rel.ro`, `0x5a6e1e0`
+in `.got`), and six only by `lea`. Also: does the `0x2c8` record of `0x25da200`
+(`OrderSizeModified`) carry a timestamp or the asset?

@@ -93,13 +93,17 @@ static LZ4: LazyLock<Mutex<HashMap<Key, Counter>>> =
     LazyLock::new(|| Mutex::new(HashMap::new()));
 
 // 0x476f4a0 (rows) and 0x476f710 (aggregate): writer in RSI, payload by
-// pointer in RDX, 12-byte value returned through RDI and ignored.
+// pointer in RDX, 12-byte value returned through RDI and ignored. The rows
+// stand-in must own and mutate its payload like the real consumer: if LLVM
+// may infer it read-only, MemCpyOpt passes the caller's Vec slot instead of
+// the copy the target makes before the call.
 pub struct Lz4Rows(Vec<(Key, Sample)>);
 
 #[inline(never)]
-fn write_rows(w: &mut Writer, rows: Lz4Rows) -> [u32; 3] {
+fn write_rows(w: &mut Writer, mut rows: Lz4Rows) -> [u32; 3] {
     let stamp = boundary::now();
     boundary::emit(&mut w.state, &stamp, &rows.0);
+    std::hint::black_box(&mut rows);
     stamp
 }
 #[inline(never)]
@@ -133,7 +137,8 @@ pub fn lz4(mut writer: Writer) -> Box<dyn Future<Output = ()> + Send> {
                 write_rows(&mut writer, Lz4Rows(rows));
             }
             if raw > 0 {
-                write_total(&mut writer, (raw, blocks, encoded as f64 / raw as f64));
+                let ratio = encoded as f64 / raw as f64;
+                write_total(&mut writer, (raw, blocks, ratio));
             }
         }
     })
