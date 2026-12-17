@@ -1,0 +1,56 @@
+RE-010 #3914 l1-shared-03 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+capstone 5.0.7 pyelftools 0.32 rustc 1.95.0 (59807616e 2026-04-14)
+FDE 10c42e4 1ed1180..1ed3f0e f1d80633029d3dc18d1c152e79285f7a399f8248ab0d05648b0e36bc552f11fa
+FDE 10c6770 1f53530..1f541a5 787d9f8a1332f14cc72f4f2de16593078eb7bb7ac5007162efd2f65377c2b84f
+FDE 10c6b0c 1f5c340..1f5cc12 b1197fb4b52b6e829eab7b6f7a2fae7055a8dc1251205b9dba08cfb4e6fbc14f
+FDE ce8ff4 1d75560..1d75b4c d07b39647cdc7b8a9ac74e4528f0b8647e4146b6b2d47fccb16d35a653be0d5f
+FDE ce9128 1d76510..1d7675a cbdd09d2585d5f8b661b04fd907020c2daef1b795b19355a5ef1ef3686d6ddd5
+FDE fdf920 5c567c0..5c56919 703df80b18c27363567fc37774b90322bad3217d2bf1d8fb07b362feddefc860
+FDE fdfa34 5c56dd0..5c56f0b 97a5a3448e1c4ac74b37d40f1b1a935e6804b3b43d0e74224688598e51343d4f
+FDE fdfabc 5c571d0..5c572a5 b76ed4d44a428f5acb4717ba0461b762b61323ff914237e86209828873b9dba8
+1ed135e 0f871c020000 ja 0x1ed1580
+1ed15af 731f jae 0x1ed15d0
+1ed15d0 4883fe3a cmp rsi, 0x3a
+1ed15d4 0f8522190000 jne 0x1ed2efc
+1ed15e3 4989442428 mov qword ptr [r12 + 0x28], rax
+1ed15eb e8703feaff call 0x1d75560
+1ed15f0 4885c0 test rax, rax
+1ed15f3 0f84d7fcffff je 0x1ed12d0
+1f5379a e8c11de2ff call 0x1d75560
+1f537a2 4885c0 test rax, rax
+1f537a5 0f8480feffff je 0x1f5362b
+1f5c6fb e8608ee1ff call 0x1d75560
+1f5c700 4885c0 test rax, rax
+1f5c703 0f8432feffff je 0x1f5c53b
+1d75595 49bc0026000001000000 movabs r12, 0x100002600
+1d75670 40882c30 mov byte ptr [rax + rsi], bpl
+1d75954 420fb66c07ff movzx ebp, byte ptr [rdi + r8 - 1]
+1d75946 0f842e010000 je 0x1d75a7a
+1d75a7a 31c0 xor eax, eax
+1d75604 0f84e3010000 je 0x1d757ed
+1d75819 e8f20c0000 call 0x1d76510
+1d76534 3c30 cmp al, 0x30
+1d76545 7749 ja 0x1d76590
+1d765af 83f82e cmp eax, 0x2e
+1d7660d 4183f865 cmp r8d, 0x65
+5c56dde e8ddf9ffff call 0x5c567c0
+5c567fb 80f920 cmp cl, 0x20
+5c56e5b 83c0de add eax, -0x22
+5c56e5e 83f853 cmp eax, 0x53
+5c56e61 774a ja 0x5c56ead
+5c56e63 49630484 movsxd rax, dword ptr [r12 + rax*4]
+5c56e67 4c01e0 add rax, r12
+5c56e6a ffe0 jmp rax
+5c56e77 66833c2401 cmp word ptr [rsp], 1
+5c56e72 e859030000 call 0x5c571d0
+5c56e7c 7592 jne 0x5c56e10
+5c571e8 4883f903 cmp rcx, 3
+5c57236 66440b1441 or r10w, word ptr [rcx + rax*2]
+5c5723f c1e008 shl eax, 8
+5c57242 4409c8 or eax, r9d
+5c57245 09d0 or eax, edx
+5c57247 7827 js 0x5c57270
+string slot 0x64e1328 hex tables 0x9466d0 0x9464d0
+dispatch 0x5cf050 {'[': '0x1d75648', 'f': '0x1d7568e', 'n': '0x1d75780', 't': '0x1d7570f', '{': '0x1d75648'}
+escape + four hex lanes: 1280/1280, accepted per lane [9, 22, 22, 22, 22]
+corrupt #115 escape table q -> n: mismatch at [113]

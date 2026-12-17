@@ -1,0 +1,79 @@
+export CARGO_HOME=$PWD/work/storage-a/empty CARGO_TARGET_DIR=$PWD/work/storage-a/build
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+cargo +1.95.0 test --offline --locked --manifest-path src/node115-db/Cargo.toml -j4 -- --test-threads=1
+test root_dispatch::tests::create_once_reuse_and_stop_at_first_error ... ok
+test root_dispatch::tests::only_a_59_child_container_can_launch ... ok
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-009-i3910-a-root-dispatch/Cargo.toml -j4 -- --test-threads=1
+test root_dispatch::tests::create_once_reuse_and_stop_at_first_error ... ok
+test root_dispatch::tests::only_a_59_child_container_can_launch ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+python3 -B research/work-items/RE-009-i3910-a-root-dispatch/rebuild.py
+plain loop control 378 bytes
+RE-009-i3910-a-root-dispatch a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+{'start': 40769120, 'end': 40769514, 'source_symbol': '_ZN5rayon4iter8plumbing6Folder12consume_iter17hb3be6331c17e70b2E', 'source_va': 293088, 'target_body_sha256': '2709b5be8cb82da8684cd5c36d3a3da376ae59d39a40aa813311b9a655dd2683', 'source_body_sha256': '2709b5be8cb82da8684cd5c36d3a3da376ae59d39a40aa813311b9a655dd2683', 'relocations': [], 'raw_equal_bytes': 394}
+59 descriptors at 45 addresses
+python3 -B -m unittest discover -s tests -p 'test_storage_a_*115.py' -v
+test_all_descriptors (test_storage_a_root_dispatch_115.RootDispatch.test_all_descriptors) ... ok
+test_exact_fde_and_shard (test_storage_a_root_dispatch_115.RootDispatch.test_exact_fde_and_shard) ... ok
+test_wrong_count_pointer_or_slice_length (test_storage_a_root_dispatch_115.RootDispatch.test_wrong_count_pointer_or_slice_length) ... ok
+test_wrong_method_and_wrong_callee (test_storage_a_root_dispatch_115.RootDispatch.test_wrong_method_and_wrong_callee) ... ok
+test_both_extents_and_all_displacements (test_storage_a_root_release_115.RootRelease.test_both_extents_and_all_displacements) ... ok
+test_reject_wrong_helper_even_on_unwind_path (test_storage_a_root_release_115.RootRelease.test_reject_wrong_helper_even_on_unwind_path) ... ok
+test_update_layout_anchors (test_storage_a_root_release_115.RootRelease.test_update_layout_anchors) ... ok
+test_writer_references_including_diagnostics (test_storage_a_root_release_115.RootRelease.test_writer_references_including_diagnostics) ... ok
+test_census (test_storage_a_snapshot_vectors_115.SnapshotVectors.test_census) ... ok
+test_corrupt_each_byte_including_calls_and_got (test_storage_a_snapshot_vectors_115.SnapshotVectors.test_corrupt_each_byte_including_calls_and_got) ... ok
+test_wrong_got_pointee_and_lsda (test_storage_a_snapshot_vectors_115.SnapshotVectors.test_wrong_got_pointee_and_lsda) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 1.154s
+
+OK
+python3 tools/byte_window_overlaps.py
+exit 0

@@ -391,10 +391,12 @@ impl ChunkTimeout {
         seconds: 60.0,
     };
 
-    fn seconds(self) -> f64 {
+    // write_timed owns both words, even for the inactive selector.
+    // The inner writer only needs the optional override.
+    fn explicit(self) -> Option<f64> {
         match self.delay {
-            Delay::Default => 20.0,
-            Delay::Explicit => self.seconds,
+            Delay::Default => None,
+            Delay::Explicit => Some(self.seconds),
         }
     }
 }
@@ -430,19 +432,21 @@ impl<S: AsyncWrite + Unpin> Stream<S> {
         // 0x5ab6d0e..38 combines both port exclusions with the size
         // predicate before constructing the suspended write.
         let compress = (payload.len() > 1024) & (self.port != 3998) & (self.port != 3999);
-        self.write_body(payload, compress, wait).await
+        self.write_body(payload, compress, wait.explicit()).await
     }
 
     #[cfg(feature = "tcp-client")]
     pub(super) async fn write_raw(&mut self, payload: &[u8]) -> Result<()> {
-        self.write_body(payload, false, ChunkTimeout::DEFAULT).await
+        // 0x5ab3471 initializes the tag alone. The following stores
+        // start at +0x10, skipping the inactive f64 at +0x08.
+        self.write_body(payload, false, None).await
     }
 
     async fn write_body(
         &mut self,
         payload: &[u8],
         compress: bool,
-        wait: ChunkTimeout,
+        wait: Option<f64>,
     ) -> Result<()> {
         use std::borrow::Cow;
         // The conditional drop at 0x5a595c1 releases the compressed
@@ -476,7 +480,7 @@ impl<S: AsyncWrite + Unpin> Stream<S> {
                 debug_assert!(index < count);
                 self.write_chunk(chunk).await
             };
-            deadline::transfer(operation, wait.seconds(), "tcp_chunk").await?;
+            deadline::transfer(operation, wait.unwrap_or(20.0), "tcp_chunk").await?;
         }
         Ok(())
     }
@@ -489,6 +493,20 @@ pub(super) fn ignore_alert(_: std::fmt::Arguments<'_>) {}
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_explicit_chunk_seconds_override_the_default() {
+        let automatic = ChunkTimeout::DEFAULT;
+        assert_eq!(automatic.seconds, 60.0);
+        assert_eq!(automatic.explicit(), None);
+        for seconds in [0.0, 0.125, 20.0, 60.0] {
+            let wait = ChunkTimeout {
+                delay: Delay::Explicit,
+                seconds,
+            };
+            assert_eq!(wait.explicit(), Some(seconds));
+        }
+    }
 
     #[test]
     fn registry_hash_writes_direction_then_address_then_port() {

@@ -37,6 +37,7 @@ pub mod block_rules;
 pub mod certificate_decode;
 pub mod commit;
 pub mod heartbeat;
+pub mod heartbeat_refresh;
 pub mod liner;
 pub mod override_watch;
 pub mod proposer;

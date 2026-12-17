@@ -1,0 +1,75 @@
+RE-012 #3927 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 elftools 0.32
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+src/node115-base/src/l1_map.rs f6a1e0247a6cf68398d65987470d1199cce8be77116e4df62c8a7b35f5039a1e
+src/node-runtime/src/aux/steps.rs b858bbe24f1270791b9cfcc1a5d432f2436ed87a1cb7f1c9c726c27696df24c0
+src/node-runtime/Cargo.lock 6ff9060ff076e5194343f4081b7c462a28a6772dde448fe7ec0a22ffcc300100
+FDE 0x4dc46c0..0x4dc4c68 instructions=335 direct_branches=43
+FDE 0x5b9ed90..0x5b9f026 instructions=162 direct_branches=15
+FDE 0x57f6ed0..0x57f7015 instructions=98 direct_branches=14
+FDE 0x5b298d0..0x5b2a121 instructions=500 direct_branches=59
+FDE 0x5b2a130..0x5b2aa61 instructions=564 direct_branches=64
+0x5b29b82 488b28 mov rbp, qword ptr [rax]
+0x5b29b85 418b942440020000 mov edx, dword ptr [r12 + 0x240]
+0x5b29b93 e828ab29ff call 0x4dc46c0
+0x5b29b9b e810b527ff call 0x4da50b0
+0x5b29ba3 4d8bbc2400020000 mov r15, qword ptr [r12 + 0x200]
+0x5b29b0b 4c893c08 mov qword ptr [rax + rcx], r15
+0x5b29b0f 48896c0808 mov qword ptr [rax + rcx + 8], rbp
+0x5b2a3e2 0fb628 movzx ebp, byte ptr [rax]
+0x5b2a3e5 418b942440020000 mov edx, dword ptr [r12 + 0x240]
+0x5b2a3f3 e8288029ff call 0x4dc2420
+0x5b2a36f 40886c0808 mov byte ptr [rax + rcx + 8], bpl
+0x4dc4784 e807a6dd00 call 0x5b9ed90
+0x4dc46ed 4883f820 cmp rax, 0x20
+0x4dc46f1 0f92c2 setb dl
+0x4dc46f9 0f858f010000 jne 0x4dc488e
+0x4dc48a9 e82226a300 call 0x57f6ed0
+0x4dc48b1 0f849a000000 je 0x4dc4951
+0x4dc48b7 49837e183f cmp qword ptr [r14 + 0x18], 0x3f
+0x4dc48bc 0f868f000000 jbe 0x4dc4951
+0x4dc48fa e8e1093a00 call 0x51652e0
+RELATIVE 0x64df480 0x6355830
+RELATIVE 0x64df498 0x141e264
+RELATIVE 0x64df4a0 0x635de30
+RELATIVE 0x64df4c0 0x1680cab
+0x4dc46c0 _ZN7numeric6l1_map18L1Map$LT$K$C$V$GT$5entry17h0357968e315f266eE 1c0f89bd2436def4c13f563392201e7976e436ea48cbeb3084a2fcf03711b63d 20ec4c66e76c697d7538c7f521f91c06d7ae5f39c7f5905394ab15a51bdb8692
++00c5 type=4 SpecFromIter -> 0x5b9ed90
++0146 type=4 dying_next -> 0x51dcbd0
++0161 type=9 _rjem_sdallocx -> 0x64df4a0
++019e type=4 dying_next -> 0x51dcbd0
++01ea type=4 binary_search_by -> 0x57f6ed0
++023b type=4 BTreeMap -> 0x51652e0
++032e type=9 _rjem_sdallocx -> 0x64df4a0
++0379 type=9 _rjem_sdallocx -> 0x64df4a0
++03a6 type=4 dying_next -> 0x51dcbd0
++03c7 type=9 _rjem_sdallocx -> 0x64df4a0
++0401 type=4 dying_next -> 0x51dcbd0
++0551 type=9 _rjem_sdallocx -> 0x64df4a0
++057f type=4 _Unwind_Resume -> 0x63f0a50
++05a4 type=4 _Unwind_Resume -> 0x63f0a50
+raw_equal 1399 of 1448 unmasked_equal 1392 bound_equal 1448
+rejected 0x4dc48bb 3e
+rejected 0x4dc4785 27c1dc00
+0x5b9ed90 _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h769aa80d2510a92bE 3ac251d887f49b671fba87eba325e828648466b7fa5410f49d936731ada516db a20d39ec2e2b90a0d97df04e1a242a3ca93eb33e9830b0b23f58fb1b0580a909
++0041 type=9 handle_error -> 0x64df498
++0057 type=9 _rjem_malloc -> 0x64df480
++0127 type=4 dying_next -> 0x51dcbd0
++0188 type=4 dying_next -> 0x51dcbd0
++01a3 type=9 _rjem_sdallocx -> 0x64df4a0
++01df type=4 dying_next -> 0x51dcbd0
++0223 type=4 do_reserve_and_handle -> 0x5963a10
++0242 type=4 4drop17 -> 0x5252da0
++024a type=9 panic_in_cleanup -> 0x64df4c0
++025e type=4 4drop17 -> 0x5252da0
++0266 type=9 panic_in_cleanup -> 0x64df4c0
++0271 type=4 drop_in_place -> 0x5b128a0
++0279 type=4 _Unwind_Resume -> 0x63f0a50
++0284 type=4 4drop17 -> 0x5252da0
++028c type=4 _Unwind_Resume -> 0x63f0a50
++0292 type=9 panic_in_cleanup -> 0x64df4c0
+raw_equal 606 of 662 unmasked_equal 598 bound_equal 662
+0x57f6ed0 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17ha23503c5ee744570E 244affdf47eb524f88dadedbd81d63472c2764b309b50382d04164e96d3935fc 244affdf47eb524f88dadedbd81d63472c2764b309b50382d04164e96d3935fc
+raw_equal 325 of 325 unmasked_equal 325 bound_equal 325
+MISS 0x51652e0 built 385 target 386 unmasked differences over overlap 20
+MISS 0x51dcbd0 built 938 target 938 unmasked differences over overlap 769

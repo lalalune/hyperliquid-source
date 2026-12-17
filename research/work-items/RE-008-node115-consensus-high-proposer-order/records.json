@@ -1,0 +1,99 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "records": [
+    {
+      "start": 87940144,
+      "end": 87940584,
+      "target_va": 87940144,
+      "target_got": 105773904,
+      "caller_sites": [
+        93708729
+      ],
+      "source_va": 202896,
+      "source_got": 766152,
+      "source_symbol": "_ZN4core5slice4sort6shared9smallsort11insert_tail17h9457e55592e84bb6E.llvm.11198682996690705435",
+      "source_offset": 0,
+      "source_body_sha256": "dba4c7f797cd7dd4abffcb0e777f8525e16ede451649ba073ec264f7823d2445",
+      "relocations": [
+        {
+          "offset": 110,
+          "width": 4,
+          "kind": 9,
+          "symbol": "memcmp",
+          "addend": -4
+        },
+        {
+          "offset": 223,
+          "width": 4,
+          "kind": 9,
+          "symbol": "memcmp",
+          "addend": -4
+        }
+      ],
+      "target_hex": "554157415641554154534883ec284889fb49bf0000000000000080488b064889c14c09f94885c048f7d0480f49c1488b4ee04889ca4c09fa4885c948f7d1480f49ca4839c875370fb646e8807e0801753484c00f8450010000488d7e09488d46e9ba140000004989f64889c6ff15ae1e10014c89f685c07814e92b010000720de92401000084c00f841c0100004c8d66e00f10060f104e100f294c24100f290424410f100424410f104c24100f11060f114e104939dc0f84da0000004c8b2c244c89e84c09f84d85ed49f7d54c0f49e8f64424080174424c8d742409488b2d3d1e1001eb7c66662e0f1f8400000000000f83a0000000498d4424e00f10000f104810410f114c2410410f1104244989c44839d80f8480000000498b4424e04889c14c09f94885c048f7d0480f49c14939c575bd41807c24e80075bbeb590f1f007354498d4424e00f10000f104810410f114c2410410f1104244989c44839d87438498b4424e04889c14c09f94885c048f7d0480f49c14939c575c541807c24e8017513498d7424e9ba140000004c89f7ffd585c078ac4c89e00f2804240f284c24100f1148100f11004883c4285b415c415d415e415f5dc3",
+      "target_body_sha256": "44eb6c219d2a1bfdf41cfc63aa5e7ff3dba3c9c36bfa915b8daa40f7cdf891b8",
+      "comparison": {
+        "raw_difference_offsets": [
+          110,
+          111,
+          112,
+          113,
+          223,
+          224,
+          225,
+          226
+        ],
+        "equal_non_relocation_bytes": 432,
+        "raw_equal_bytes": 432
+      }
+    },
+    {
+      "start": 87994048,
+      "end": 87994429,
+      "target_va": 87994048,
+      "target_got": 105773904,
+      "caller_sites": [
+        93708082,
+        93708689
+      ],
+      "source_va": 204672,
+      "source_got": 766152,
+      "source_symbol": "_ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17h726394eb0ee8b3fdE",
+      "source_offset": 440,
+      "source_body_sha256": "8c78028c8541511b7182cd79131c66679dddd3d6fc68f4779552a382e56ce6ec",
+      "relocations": [
+        {
+          "offset": 171,
+          "width": 4,
+          "kind": 9,
+          "symbol": "memcmp",
+          "addend": -4
+        },
+        {
+          "offset": 304,
+          "width": 4,
+          "kind": 9,
+          "symbol": "memcmp",
+          "addend": -4
+        }
+      ],
+      "target_hex": "488d42ff4839f00f836e010000554157415641554154534883ec484889d34889f54839f2750f4883c4485b415c415d415e415f5dc34989fe48c1e5054801fd48c1e3054c8d241f4c8d7be04883c3c848892c24eb3a4d89f7488b5c2408488b2c240f284424200f284c2430410f114f10410f11074c8b7c24104c8b6424184983c4204983c7204883c3204939ec7497498b042449394424e07526498d7c24e8498d742408ba14000000ff15e14b0f0185c079cbeb0d66662e0f1f84000000000073bc4c897c24104c89e04983c4e00f10000f1048100f294c24300f29442420410f100424410f104c24100f110048894424180f1148104d89f74d39f40f845fffffff4c8b6c242048895c2408488b6c2410eb53666666662e0f1f840000000000498d3c1eba14000000488d742428ff155c4b0f0185c00f891cffffff4983c4e0498d042e4883c0e00f10000f104810410f114f10410f11074883c3e04883c5e00f84effeffff4d8d3c2e4d396c2ee074af72c94d89e7e9ddfeffff0f0b",
+      "target_body_sha256": "206b5e0c4e8cb2661bee30bd25e6f2e3b8d2f3de5afdf3bfa058e58053b7ea9b",
+      "comparison": {
+        "raw_difference_offsets": [
+          171,
+          172,
+          173,
+          174,
+          304,
+          305,
+          306,
+          307
+        ],
+        "equal_non_relocation_bytes": 373,
+        "raw_equal_bytes": 373
+      }
+    }
+  ]
+}

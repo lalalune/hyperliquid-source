@@ -1,0 +1,24 @@
+RE-002 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 fork paths 12 0x439163
+capstone 5.0.7 pyelftools 0.32
+rustc 1.95.0 (59807616e 2026-04-14)
+prior registry bytes 9403 builder 0x5c18c60 5181
+adapter LEA 0x5bee345 vtable 0x64c0020 unwrap GOT 0x64df830 -> 0x1680c10
+vtable.shim 0x5bee490 object section 3ca03a61d866c7150b701431df68155c3d8ee22fd4bbd04595fa0eb22843b5de initial differences 9
+  0x24 4 0x5c18c60 a8a70200
+  matching panic records 41 selected by 0x5bee2c6
+  0x66 2 0x64c00b0 b61b8d00
+  0x6c 9 0x64df830 30138f00
+ matched 112 a651f6948f951539084e34ae220f0df51d35a71ca0b47f54dee270a4cf5be4d4 CFG [(25, 'je'), (35, 'call'), (98, 'ret'), (106, 'call')]
+ rejected target bit flip at 0x5bee4aa
+ rejected target bit flip at 0x5bee4b4
+ rejected target bit flip at 0x5bee4fc
+call_once_force 0x5bee230 object section 3ca03a61d866c7150b701431df68155c3d8ee22fd4bbd04595fa0eb22843b5de initial differences 9
+  0x24 4 0x5c18c60 08aa0200
+  matching panic records 41 selected by 0x5bee2c6
+  0x66 2 0x64c00b0 161e8d00
+  0x6c 9 0x64df830 90158f00
+ matched 112 0c387568c865d0b5ab4b8b2eadb0cbb2877f15426311e47ec76dd6b917ac5a34 CFG [(25, 'je'), (35, 'call'), (98, 'ret'), (106, 'call')]
+ rejected target bit flip at 0x5bee24a
+ rejected target bit flip at 0x5bee254
+ rejected target bit flip at 0x5bee29c
+linked 224 f68fd6a56cbc7eae7ed28f66f9d5610dcfb1771e32bb56e28d6b8ddfad706965
