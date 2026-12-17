@@ -1,0 +1,222 @@
+$ git rev-parse HEAD (base before this change)
+4a74c909b0aae90aa18417c6bc1abb32187e5d7a
+
+$ python3 research/work-items/RE-005-node115-reuse-callee-audit/audit.py --write
+code-differs: 48 copies, 25981 B
+displacement-only: 1126 copies, 575570 B
+fde-size-differs: 419 copies, 404345 B
+no-calls: 269 copies, 10046 B
+same-address: 244 copies, 44606 B
+sites: {'same-address': 6133, 'fde-size-differs': 2530, 'code-differs': 119, 'displacement-only': 7658, 'identical-body': 85}
+
+$ python3 research/work-items/RE-005-node115-reuse-callee-audit/audit.py   (check mode)
+code-differs: 48 copies, 25981 B
+displacement-only: 1126 copies, 575570 B
+fde-size-differs: 419 copies, 404345 B
+no-calls: 269 copies, 10046 B
+same-address: 244 copies, 44606 B
+sites: {'same-address': 6133, 'fde-size-differs': 2530, 'code-differs': 119, 'displacement-only': 7658, 'identical-body': 85}
+
+$ cd research/work-items/RE-005-node115-reuse-callee-audit && python3 audit.py --withdraw   (first application, on the shard at the base commit)
+relabel 0x25c1440 'published-crate rebuild (reused for an additional target copy of the same compiled body)' -> 'published-crate rebuild'
+relabel 0x25c17f0 'published-crate rebuild (reused for an additional target copy of the same compiled body)' -> 'published-crate rebuild'
+withdraw 0x25e58e0 0x25e5ac0 node115-alt-action-serialize-25e58e0
+relabel 0x2914170 'first-party clean-room rebuild (reused for an additional target copy of the same compiled body)' -> 'first-party clean-room rebuild'
+withdraw 0x36a6b80 0x36a6d2b node115-alt-action-serialize-36a6b80
+withdraw 0x3c4b7f0 0x3c4bae2 node115-alt-action-serialize-3c4b7f0
+withdraw 0x3c4c3e0 0x3c4c58b node115-alt-action-serialize-3c4c3e0
+withdraw 0x421b750 0x421b973 node115-alt-action-serialize-421b750
+withdraw 0x421c090 0x421c3ba node115-alt-action-serialize-421c090
+withdraw 0x44b0670 0x44b0a34 node115-alt-action-serialize-44b0670
+withdraw 0x44b1520 0x44b19bb node115-alt-action-serialize-44b1520
+withdraw 0x44b4eb0 0x44b4fc9 node115-alt-action-serialize-44b4eb0
+withdraw 0x44b6670 0x44b6a73 node115-alt-action-serialize-44b6670
+withdraw 0x44b91b0 0x44b9340 node115-alt-action-serialize-44b91b0
+withdraw 0x44c4220 0x44c4352 node115-alt-action-serialize-44c4220
+withdraw 0x44c7fd0 0x44c83eb node115-alt-action-serialize-44c7fd0
+withdraw 0x44c8b50 0x44c8f6d node115-alt-action-serialize-44c8b50
+withdraw 0x44c9490 0x44c96ef node115-alt-action-serialize-44c9490
+withdraw 0x44cbe90 0x44cc244 node115-alt-action-serialize-44cbe90
+withdraw 0x44cc8a0 0x44cca3e node115-alt-action-serialize-44cc8a0
+withdraw 0x44cfc00 0x44cfd44 node115-alt-action-serialize-44cfc00
+withdraw 0x469d430 0x469d565 node115-alt-action-serialize-469d430
+withdraw 0x469d570 0x469d780 node115-alt-action-serialize-469d570
+withdraw 0x46ab490 0x46ab5a4 node115-alt-action-serialize-46ab490
+withdraw 0x46abec0 0x46ac018 node115-alt-action-serialize-46abec0
+withdraw 0x46ac8e0 0x46acb20 node115-alt-action-serialize-46ac8e0
+withdraw 0x46ae990 0x46aeaba node115-alt-action-serialize-46ae990
+withdraw 0x46b0d10 0x46b10ce node115-alt-action-serialize-46b0d10
+withdraw 0x46b2a40 0x46b2bd0 node115-alt-action-serialize-46b2a40
+withdraw 0x46b7cf0 0x46b7e6b node115-alt-action-serialize-46b7cf0
+withdraw 0x46b8c80 0x46b8d94 node115-alt-action-serialize-46b8c80
+withdraw 0x46c67d0 0x46c695d node115-alt-action-serialize-46c67d0
+withdraw 0x46c9b70 0x46c9d50 node115-alt-action-serialize-46c9b70
+withdraw 0x46cb440 0x46cb559 node115-alt-action-serialize-46cb440
+withdraw 0x46cd3a0 0x46cd4b9 node115-alt-action-serialize-46cd3a0
+withdraw 0x46d3830 0x46d3949 node115-alt-action-serialize-46d3830
+withdraw 0x46d9cd0 0x46d9fd0 node115-alt-action-serialize-46d9cd0
+withdraw 0x4d93a20 0x4d93a9f node115-alt-action-serialize-4d93a20
+withdraw 0x50d5ce0 0x50d6191 node115-alt-action-serialize-50d5ce0
+withdraw 0x519a100 0x519a2ab node115-alt-action-serialize-519a100
+withdraw 0x519f1d0 0x519f3f3 node115-alt-action-serialize-519f1d0
+withdraw 0x51a05b0 0x51a079e node115-alt-action-serialize-51a05b0
+withdraw 0x51a2560 0x51a2679 node115-alt-action-serialize-51a2560
+withdraw 0x51a44a0 0x51a45b4 node115-alt-action-serialize-51a44a0
+withdraw 0x51a51f0 0x51a53df node115-alt-action-serialize-51a51f0
+withdraw 0x51ab750 0x51aba42 node115-alt-action-serialize-51ab750
+withdraw 0x51ac140 0x51ac2eb node115-alt-action-serialize-51ac140
+withdraw 0x534c380 0x534c44c node115-alt-action-serialize-534c380
+withdraw 0x5360380 0x53604b5 node115-alt-action-serialize-5360380
+withdraw 0x53805b0 0x53806c4 node115-alt-action-serialize-53805b0
+withdraw 0x538cbd0 0x538cd28 node115-alt-action-serialize-538cbd0
+withdraw 0x53a45d0 0x53a4810 node115-alt-action-serialize-53a45d0
+withdraw 0x53a6bc0 0x53a6cea node115-alt-action-serialize-53a6bc0
+withdraw 0x53a80b0 0x53a846e node115-alt-action-serialize-53a80b0
+withdraw 0x53a9f50 0x53aa0e0 node115-alt-action-serialize-53a9f50
+withdraw 0x53af3d0 0x53af54b node115-alt-action-serialize-53af3d0
+withdraw 0x53af740 0x53af854 node115-alt-action-serialize-53af740
+withdraw 0x53c3030 0x53c31bd node115-alt-action-serialize-53c3030
+withdraw 0x53c3fd0 0x53c431a node115-alt-action-serialize-53c3fd0
+withdraw 0x53c4a00 0x53c4b19 node115-alt-action-serialize-53c4a00
+withdraw 0x53c7e50 0x53c80c6 node115-alt-action-serialize-53c7e50
+withdraw 0x53c81c0 0x53c82f2 node115-alt-action-serialize-53c81c0
+withdraw 0x53c8b40 0x53c8c59 node115-alt-action-serialize-53c8b40
+withdraw 0x53c9b70 0x53c9c89 node115-alt-action-serialize-53c9b70
+withdraw 0x53ca2e0 0x53ca53f node115-alt-action-serialize-53ca2e0
+withdraw 0x53ca9a0 0x53cab85 node115-alt-action-serialize-53ca9a0
+withdraw 0x53ccd50 0x53cce94 node115-alt-action-serialize-53ccd50
+withdraw 0x53cd6d0 0x53cd91f node115-alt-action-serialize-53cd6d0
+withdraw 0x53cf060 0x53cf26f node115-alt-action-serialize-53cf060
+withdraw 0x5923cf0 0x5923f8f node115-alt-action-serialize-5923cf0
+withdraw 0x592d530 0x592d6ce node115-alt-action-serialize-592d530
+withdraw 0x592f700 0x592f844 node115-alt-action-serialize-592f700
+withdraw 0x59343e0 0x5934640 node115-alt-action-serialize-59343e0
+withdraw 0x1c5f5f0 0x1c5f642 node115-alt-action-deserialize-1c5f5f0
+relabel 0x21d7a60 'first-party clean-room rebuild (reused for an additional target copy of the same compiled body)' -> 'first-party clean-room rebuild'
+withdraw 0x230d620 0x230d92b node115-alt-action-deserialize-230d620
+withdraw 0x23114c0 0x2311512 node115-alt-action-deserialize-23114c0
+withdraw 0x23c5e80 0x23c5f75 node115-alt-action-deserialize-23c5e80
+withdraw 0x2439e00 0x2439e52 node115-alt-action-deserialize-2439e00
+withdraw 0x24b5c60 0x24b5cb2 node115-alt-action-deserialize-24b5c60
+withdraw 0x26b4ca0 0x26b4cf2 node115-alt-action-deserialize-26b4ca0
+withdraw 0x2749650 0x2749796 node115-alt-action-deserialize-2749650
+withdraw 0x2749970 0x2749b5f node115-alt-action-deserialize-2749970
+withdraw 0x2749cc0 0x2749db5 node115-alt-action-deserialize-2749cc0
+withdraw 0x2783150 0x27831a2 node115-alt-action-deserialize-2783150
+withdraw 0x2861370 0x2861465 node115-alt-action-deserialize-2861370
+withdraw 0x28651b0 0x286539f node115-alt-action-deserialize-28651b0
+withdraw 0x2865570 0x28656b6 node115-alt-action-deserialize-2865570
+withdraw 0x286dc80 0x286ddc6 node115-alt-action-deserialize-286dc80
+withdraw 0x286ddd0 0x286dfbf node115-alt-action-deserialize-286ddd0
+withdraw 0x28785d0 0x2878853 node115-alt-action-deserialize-28785d0
+withdraw 0x29329b0 0x2932cbb node115-alt-action-deserialize-29329b0
+withdraw 0x2933720 0x2933772 node115-alt-action-deserialize-2933720
+withdraw 0x299e7e0 0x299e8d5 node115-alt-action-deserialize-299e7e0
+withdraw 0x2abdbc0 0x2abdc12 node115-alt-action-deserialize-2abdbc0
+withdraw 0x2b959b0 0x2b95af6 node115-alt-action-deserialize-2b959b0
+withdraw 0x2b95cd0 0x2b95ebf node115-alt-action-deserialize-2b95cd0
+withdraw 0x2b95ec0 0x2b960af node115-alt-action-deserialize-2b95ec0
+withdraw 0x2b960b0 0x2b961f6 node115-alt-action-deserialize-2b960b0
+withdraw 0x2c9de10 0x2c9e11b node115-alt-action-deserialize-2c9de10
+withdraw 0x2ca1930 0x2ca1982 node115-alt-action-deserialize-2ca1930
+withdraw 0x2dfd700 0x2dfda0b node115-alt-action-deserialize-2dfd700
+withdraw 0x2dff560 0x2dff5b2 node115-alt-action-deserialize-2dff560
+withdraw 0x302c170 0x302c47b node115-alt-action-deserialize-302c170
+withdraw 0x302e0d0 0x302e3e5 node115-alt-action-deserialize-302e0d0
+withdraw 0x34adb60 0x34adf95 node115-alt-action-deserialize-34adb60
+withdraw 0x34ae470 0x34ae4c2 node115-alt-action-deserialize-34ae470
+withdraw 0x36df470 0x36df8a5 node115-alt-action-deserialize-36df470
+withdraw 0x36dfda0 0x36dfdf2 node115-alt-action-deserialize-36dfda0
+withdraw 0x38fce20 0x38fce72 node115-alt-action-deserialize-38fce20
+relabel 0x3b62920 'first-party clean-room rebuild (reused for an additional target copy of the same compiled body)' -> 'first-party clean-room rebuild'
+withdraw 0x3b642a0 0x3b645b5 node115-alt-action-deserialize-3b642a0
+withdraw 0x3b64990 0x3b64a86 node115-alt-action-deserialize-3b64990
+withdraw 0x3bcd570 0x3bcd6b6 node115-alt-action-deserialize-3bcd570
+withdraw 0x3bcd6c0 0x3bcd8af node115-alt-action-deserialize-3bcd6c0
+withdraw 0x3d10790 0x3d10c35 node115-alt-action-deserialize-3d10790
+withdraw 0x3d111d0 0x3d11222 node115-alt-action-deserialize-3d111d0
+withdraw 0x3d5a950 0x3d5adf5 node115-alt-action-deserialize-3d5a950
+withdraw 0x3d5b190 0x3d5b1e2 node115-alt-action-deserialize-3d5b190
+withdraw 0x3f40e10 0x3f41125 node115-alt-action-deserialize-3f40e10
+withdraw 0x41ff5b0 0x41ff6f6 node115-alt-action-deserialize-41ff5b0
+withdraw 0x41ff700 0x41ff8ef node115-alt-action-deserialize-41ff700
+withdraw 0x41ff8f0 0x41ff9e5 node115-alt-action-deserialize-41ff8f0
+withdraw 0x4440530 0x4440625 node115-alt-action-deserialize-4440530
+withdraw 0x44494a0 0x444968f node115-alt-action-deserialize-44494a0
+withdraw 0x4449860 0x44499a6 node115-alt-action-deserialize-4449860
+withdraw 0x44499b0 0x4449af6 node115-alt-action-deserialize-44499b0
+withdraw 0x4449cd0 0x4449ebf node115-alt-action-deserialize-4449cd0
+withdraw 0x445c910 0x445ca05 node115-alt-action-deserialize-445c910
+withdraw 0x44e35c0 0x44e38d5 node115-alt-action-deserialize-44e35c0
+withdraw 0x4535cb0 0x4535d02 node115-alt-action-deserialize-4535cb0
+withdraw 0x4683c80 0x4683e6f node115-alt-action-deserialize-4683c80
+withdraw 0x4683e70 0x4683fb6 node115-alt-action-deserialize-4683e70
+withdraw 0x4684ce0 0x4686dec node115-alt-action-deserialize-4684ce0
+withdraw 0x4689590 0x468b55f node115-alt-action-deserialize-4689590
+withdraw 0x468d390 0x468d526 node115-alt-action-deserialize-468d390
+withdraw 0x468d530 0x468d7b3 node115-alt-action-deserialize-468d530
+withdraw 0x46925f0 0x46926e5 node115-alt-action-deserialize-46925f0
+withdraw 0x46edf20 0x46ee3c5 node115-alt-action-deserialize-46edf20
+withdraw 0x46ee610 0x46ee662 node115-alt-action-deserialize-46ee610
+withdraw 0x4879c60 0x4879f75 node115-alt-action-deserialize-4879c60
+withdraw 0x4c340e0 0x4c34515 node115-alt-action-deserialize-4c340e0
+withdraw 0x4c34ad0 0x4c34b22 node115-alt-action-deserialize-4c34ad0
+withdraw 0x4d6ca00 0x4d6cbef node115-alt-action-deserialize-4d6ca00
+withdraw 0x4dfa0f0 0x4dfa595 node115-alt-action-deserialize-4dfa0f0
+withdraw 0x4dfaa10 0x4dfaa62 node115-alt-action-deserialize-4dfaa10
+withdraw 0x50f10e0 0x50f13eb node115-alt-action-deserialize-50f10e0
+withdraw 0x50f1840 0x50f1ce5 node115-alt-action-deserialize-50f1840
+withdraw 0x50f1e70 0x50f1ec2 node115-alt-action-deserialize-50f1e70
+withdraw 0x51c6e80 0x51c6ed2 node115-alt-action-deserialize-51c6e80
+withdraw 0x534e720 0x534e90f node115-alt-action-deserialize-534e720
+withdraw 0x5355940 0x5355bc3 node115-alt-action-deserialize-5355940
+withdraw 0x53dbda0 0x53dc0ab node115-alt-action-deserialize-53dbda0
+withdraw 0x53dc6c0 0x53dcb65 node115-alt-action-deserialize-53dc6c0
+withdraw 0x53dccf0 0x53dcd42 node115-alt-action-deserialize-53dccf0
+withdraw 0x546d410 0x546d5ff node115-alt-action-deserialize-546d410
+withdraw 0x546d7d0 0x546d9bf node115-alt-action-deserialize-546d7d0
+withdraw 0x5639630 0x563993b node115-alt-action-deserialize-5639630
+withdraw 0x563cb50 0x563cba2 node115-alt-action-deserialize-563cb50
+withdraw 0x57aa690 0x57aa6f1 node115-alt-action-deserialize-57aa690
+withdraw 0x57aaa60 0x57aaa9e node115-alt-action-deserialize-57aaa60
+withdraw 0x57ac4d0 0x57ac7e5 node115-alt-action-deserialize-57ac4d0
+withdraw 0x57acbc0 0x57accb6 node115-alt-action-deserialize-57acbc0
+withdraw 0x57e4a50 0x57e4aa2 node115-alt-action-deserialize-57e4a50
+withdraw 0x5954700 0x5954a0b node115-alt-action-deserialize-5954700
+withdraw 0x5956750 0x5956b75 node115-alt-action-deserialize-5956750
+withdraw 0x5957250 0x59572a2 node115-alt-action-deserialize-5957250
+withdraw 0x59fc0b0 0x59fc29f node115-alt-action-deserialize-59fc0b0
+withdraw 0x5b256f0 0x5b25742 node115-alt-action-deserialize-5b256f0
+withdrawn: {'RE-010-alt-action-serializers': 70, 'RE-010-alt-action-serializers bytes': 35449, 'RE-010-alt-action-deserializers': 94, 'RE-010-alt-action-deserializers bytes': 57537}
+relabelled: {'RE-010-alt-action-serializers': 3, 'RE-010-alt-action-deserializers': 2}
+failing copies still registered from other sources: 220 309309 ['research/work-items/RE-005-i3912-multisig-rmp-serializers/rebuilt.bin', 'research/work-items/RE-007-alt-serde-visitor-links/placed.bin', 'research/work-items/RE-010-i3912-action-wire-relocations-wave1/placed.bin']
+
+$ cd research/work-items/RE-005-node115-reuse-callee-audit && python3 audit.py --withdraw   (second application: idempotent)
+withdrawn: {}
+relabelled: {}
+failing copies still registered from other sources: 220 309309 ['research/work-items/RE-005-i3912-multisig-rmp-serializers/rebuilt.bin', 'research/work-items/RE-007-alt-serde-visitor-links/placed.bin', 'research/work-items/RE-010-i3912-action-wire-relocations-wave1/placed.bin']
+
+$ python3 research/work-items/RE-005-node115-reuse-callee-audit/audit.py --census   (count, bytes, shard, source packet, source_kind)
+2  220  dep-rust-core-01.json  RE-002-node115-hashbrown-residual-containers-link  Rust container calls
+2  968  dep-rust-core-02.json  RE-002-node115-collections-peer-relocations  Rust 1.95.0 core and alloc references
+4  1936  dep-rust-core-02.json  RE-002-node115-hashbrown-wave20-enums-link  Rust 1.95.0 Wave 20 map and deque destructors
+5  550  dep-rust-core-02.json  RE-002-node115-wave20-enum-pair-link  Rust enum destructor pairs
+2  1830  dep-vendored-crates-01.json  RE-002-i3929-vendor-wave3-peer-relocations  published-crate rebuild
+1  332  dep-vendored-crates-01.json  RE-002-node115-thinlto-external-slots-link  Rust ThinLTO external bindings
+5  594  dep-vendored-crates-05.json  RE-002-i3929-vendor-peer-relocations  peer-relocation vendored-crate placement
+2  228  dep-vendored-crates-05.json  RE-002-node115-concrete-crates-wave17-census  published-crate rebuild
+2  968  fde-twins-foundation.json  RE-002-node115-sysroot-residual-census  sysroot-crate rebuild (reused for an FDE twin)
+18  3492  foundation-vec-drop-variants.json  RE-001-i3906-foundation-relocations-wave3  rustc 1.95.0 compiler object (layout-equivalent harness)
+2  778  fp-action-wire.json  RE-005-i3912-multisig-rmp-serializers  first-party clean-room rebuild
+2  296  fp-action-wire.json  RE-007-alt-serde-visitor-links  first-party clean-room rebuild
+2  10804  fp-action-wire.json  RE-010-i3912-action-wire-relocations-wave1  first-party clean-room rebuild
+214  297431  fp-action-wire.json  RE-010-i3912-action-wire-relocations-wave1  first-party clean-room rebuild (reused for an additional target copy of the same compiled body)
+4  1756  fp-assets.json  RE-004-i3908-assets-relocations-wave2  first-party clean-room rebuild
+2  680  fp-assets.json  RE-004-i3908-assets-rmp-serializers-wave3  first-party clean-room rebuild
+11  4159  fp-dex-registry.json  RE-001-i3920-dex-registry-serialize-relocations  first-party clean-room rebuild
+2  330  fp-orderbook.json  RE-006-i3915-orderbook-serialize-relocations  first-party clean-room rebuild
+2  1354  fp-orderbook.json  RE-007-alt-serde-visitor-links  first-party clean-room rebuild
+5  1706  fp-risk.json  RE-007-alt-serde-visitor-links  first-party clean-room rebuild
+1  140  fp-risk.json  RE-007-i3916-risk-serialize-relocations  first-party clean-room rebuild
+1  573  fp-staking.json  RE-008-alt-serializer-abi  first-party clean-room rebuild
+1  284  fp-staking.json  RE-008-alt-serializer-reserve  first-party clean-room rebuild

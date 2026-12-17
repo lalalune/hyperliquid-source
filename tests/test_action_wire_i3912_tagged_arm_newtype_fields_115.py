@@ -79,10 +79,7 @@ class TestActionWireI3912TaggedArmNewtypeFields115(unittest.TestCase):
                 w = by_start[r["start"]]
                 self.assertEqual((w["start"], w["end"]), (r["start"], r["end"]))
                 self.assertEqual(w["target_body_sha256"], r["target_body_sha256"])
-                if r["id"] not in by_id:
-                    self.assertEqual(r["start"], 0x44B91B0)
-                    self.assertTrue(w["evidence"].startswith("research/work-items/RE-010-alt-action-serializers/"))
-            self.assertEqual(len(present), 2)
+            self.assertEqual(len(present), 3)
             rec_rel = str((PACKET / "records.json").relative_to(ROOT))
             bin_rel = str((PACKET / "rebuilt.bin").relative_to(ROOT))
             self.assertEqual(

@@ -293,9 +293,10 @@ def reused(stored):
     """
     seen, out = set(), set()
     for r in sorted(stored, key=lambda r: r['start']):
-        if r['source_offset'] in seen:
+        key = r['source_offset'], r['symbol']
+        if key in seen:
             out.add(r['start'])
-        seen.add(r['source_offset'])
+        seen.add(key)
     return out
 
 
@@ -318,15 +319,28 @@ def window(index, record, image, called=frozenset(), reuse=frozenset()):
                 evidence=evidence, relocations=dict(path=evidence, pointer=['records', index, 'relocations']))
 
 
+def reuse_withdrawn():
+    """Copies whose callees differ from their canonical (rule h): never registered as reuse.
+
+    The table is research/work-items/RE-005-node115-reuse-callee-audit/table.json (audit 2026-12-17).
+    """
+    path = ROOT / 'research/work-items/RE-005-node115-reuse-callee-audit/table.json'
+    document = json.loads(path.read_text())
+    return set(int(r['start'], 16) for r in document['rows'] if r['verdict'] in document['fail'])
+
+
 def register(image, stored):
     shard = json.loads(SHARD.read_text())
     shard['windows'] = [w for w in shard['windows'] if not w['source']['path'].startswith(REL + '/')]
     taken = sorted((w['start'], w['end']) for w in load_registry(ROOT)['windows']
                    if w['target'] == 'node115' and not w['source']['path'].startswith(REL + '/'))
     import bisect
+    withdrawn = reuse_withdrawn()
     added, called, again = [], action_called(image, stored), reused(stored)
     for index, record in enumerate(stored):
         if record['symbol'].startswith(VENDORED):
+            continue
+        if record['start'] in withdrawn:
             continue
         at = bisect.bisect_left(taken, (record['end'],))
         if not any(end > record['start'] for _, end in taken[max(0, at - 4):at]):
