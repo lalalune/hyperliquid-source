@@ -10,13 +10,22 @@ use std::sync::mpsc::{Receiver, channel};
 use std::thread;
 use std::time::{Duration, Instant};
 
+use action_wire::eip712::ChainSelector;
+use action_wire::user::orders::{Cancel, OrderAction};
+use action_wire::user::{ContainerMode, SignedAction};
 use bincode_fork::{ByteVec, encode_to_vec, standard};
 use global_constants::ChainName;
-use hl_node::engine::{NodeBlock, NodeEngine};
-use hl_node::http_server::http_get;
+use hl_node::block_actions::{ActionResult, encode_payload};
+use hl_node::engine::{NodeBlock, NodeEngine, format_hex_20};
+use hl_node::http_server::{http_get, http_post};
 use net_utils::{
     AbciStreamGreeting, FramedTcpStream, GossipRpcRequest, GossipRpcResponse, GreetingHash,
 };
+use node115_assets::pdi::Side;
+use node115_assets::qtys::{NoopOverflowSink, Px, Sz};
+use node115_consensus::verification_primitives;
+use node115_orderbook::matching::{InsertOrderRequest, UnboundedRiskOracle};
+use node115_orderbook::tif_name_codec::Tif;
 
 /// Every test process and node gets its own address, so the fixed ports of
 /// concurrent runs do not collide.
@@ -83,7 +92,7 @@ impl Node {
             .current_dir(&dir.0)
             .env("HOME", &dir.0)
             .args(["--chain", "Testnet", "run-non-validator"])
-            .args(["--data-dir", "data", "--http-bind", "127.0.0.1:0"])
+            .args(["--data-dir", "data", "--http-bind", "127.0.0.1:0", "--serve-info"])
             .stdout(Stdio::piped());
         if let Some(node) = listen {
             command.args(["--loopback-listen", &ip(node).to_string()]);
@@ -277,4 +286,76 @@ fn hostile_replies_leave_the_state_unchanged() {
     drop(node);
     assert_eq!(dir.stored_heights(), [3]);
     assert_eq!(dir.fill(ChainName::Testnet, 3, 1), root);
+}
+
+#[test]
+fn a_signed_cancel_reaches_a_follower_and_survives_its_kill() {
+    const NOW: u64 = 1_735_689_600_000;
+    let (seed, node) = (Dir::new("cancel-seed"), Dir::new("cancel-node"));
+    let body = OrderAction::Cancel { cancels: vec![Cancel { asset: 7, oid: 1 }], f: false }
+        .encode(ContainerMode::Map)
+        .unwrap();
+    // Any well-formed signature recovers to an address. It gets the orders.
+    let mut signature = [1; 65];
+    signature[64] = 27;
+    let action = SignedAction {
+        signature,
+        vault_address: None,
+        action: &body,
+        is_frontend: false,
+        nonce: NOW,
+        expires_after: None,
+    };
+    let curve = verification_primitives().curve;
+    let user = action.recover_named_signer(ChainSelector::Testnet, &curve).unwrap();
+
+    // Both nodes begin with a checkpoint that has two orders.
+    let mut engine = NodeEngine::open_or_restore(ChainName::Testnet, &seed.0.join("data")).unwrap();
+    for oid in [1, 2] {
+        let request = InsertOrderRequest {
+            oid,
+            user,
+            side: Side::Bid,
+            limit_px: Px(100),
+            sz: Sz(5),
+            tif: Tif::Gtc,
+            reduce_only: false,
+            timestamp: 1,
+            cloid: None,
+        };
+        let mut risk = UnboundedRiskOracle::default();
+        engine.books_mut().insert_order(7, request, &mut risk, &mut NoopOverflowSink).unwrap();
+    }
+    engine.apply_block(block(1, 1)).unwrap();
+    let checkpoint = engine.persist_checkpoint().unwrap();
+    let copy = node.0.join("data/checkpoint").join(checkpoint.file_name().unwrap());
+    fs::create_dir_all(&copy).unwrap();
+    for file in fs::read_dir(&checkpoint).unwrap().map(Result::unwrap) {
+        fs::copy(file.path(), copy.join(file.file_name())).unwrap();
+    }
+    let start = engine.abci_state_root_hex();
+
+    let tx_payload = encode_payload(NOW, &[action]).unwrap();
+    engine.apply_block(NodeBlock { tx_payload, ..block(2, 1) }).unwrap();
+    assert_eq!(engine.last_action_results(), [ActionResult::Cancelled(vec![Ok(1)])]);
+    engine.persist_checkpoint().unwrap();
+    let root = engine.abci_state_root_hex();
+    drop(engine);
+
+    let orders = |node: &Node| {
+        let query = format!(r#"{{"type":"openOrders","user":"{}"}}"#, format_hex_20(&user));
+        let reply = http_post(node.http, "/info", &query).unwrap();
+        assert_eq!(reply.status_code, 200, "{}", reply.body);
+        [1, 2].map(|oid| reply.body.contains(&format!("\"oid\":{oid}")))
+    };
+    let follower = Node::start(&node, None, &[32]);
+    follower.reaches(1, &start);
+    assert_eq!(orders(&follower), [true, true]);
+    let _seed = Node::start(&seed, Some(32), &[]);
+    follower.reaches(2, &root);
+    assert_eq!(orders(&follower), [false, true]);
+    drop(follower);
+    let follower = Node::start(&node, None, &[]);
+    follower.reaches(2, &root);
+    assert_eq!(orders(&follower), [false, true]);
 }

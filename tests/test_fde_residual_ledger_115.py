@@ -1,4 +1,4 @@
-import copy, importlib.util, json, unittest
+import copy, hashlib, importlib.util, json, unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -12,7 +12,7 @@ class FdeResidualLedger115(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.summary = json.loads((PACKET / 'summary.json').read_text())
-        cls.blob, cls.registry = ledger.load_registry(cls.summary['registry']['commit'])
+        cls.registry = ledger.load_projection()
         cls.data = (ROOT / ledger.TARGET).read_bytes()
         cls.result, cls.tsv = ledger.classify(cls.data, cls.registry)
 
@@ -21,6 +21,18 @@ class FdeResidualLedger115(unittest.TestCase):
         saved.pop('registry')
         self.assertEqual(saved, json.loads(json.dumps(self.result)))
         self.assertEqual((PACKET / 'residual.tsv').read_bytes(), self.tsv)
+
+    def test_projection_matches_pinned_registry_when_history_is_present(self):
+        pinned = self.summary['registry']
+        if not ledger.commit_available(pinned['commit']):
+            self.skipTest('pinned registry commit not in this (shallow) clone')
+        blob, full = ledger.load_registry(pinned['commit'])
+        self.assertEqual(hashlib.sha256(blob).hexdigest(), pinned['sha256'])
+        self.assertEqual(ledger.project(full), ledger.PROJECTION.read_bytes())
+
+    def test_projection_round_trips(self):
+        self.assertEqual(ledger.project(self.registry), ledger.PROJECTION.read_bytes())
+        self.assertEqual(len(self.registry['windows']), self.summary['registry_node115_windows'])
 
     def test_every_text_extent_is_classified_once(self):
         classes = self.result['classes']

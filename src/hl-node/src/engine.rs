@@ -88,6 +88,7 @@ use node115_staking::stake_requirement::{
 };
 use node115_staking::withdrawal_queue::{QueuedWithdrawal, WithdrawalQueueError};
 
+use crate::block_actions::{self, ActionResult};
 use crate::checkpoint_dir;
 use crate::ledgers::Ledgers;
 
@@ -282,6 +283,7 @@ pub enum EngineError {
     DbHome(DbHomeError),
     Io(std::io::Error),
     Codec(String),
+    BlockActions(String),
     NonMonotonicHeight { expected: u64, got: u64 },
     AbciPrecondition(ApplyBlockPreconditionError),
     ChainMismatch { expected: u8, got: u8 },
@@ -297,6 +299,7 @@ impl fmt::Display for EngineError {
             Self::DbHome(e) => write!(f, "invalid db_home: {e:?}"),
             Self::Io(e) => write!(f, "io error: {e}"),
             Self::Codec(msg) => write!(f, "codec error: {msg}"),
+            Self::BlockActions(msg) => write!(f, "block refused: {msg}"),
             Self::NonMonotonicHeight { expected, got } => {
                 write!(f, "non-monotonic block height: expected {expected}, got {got}")
             }
@@ -527,6 +530,7 @@ pub struct NodeEngine {
     commit_store: TwoChainCommitStore,
     bucket_guard: BucketGuard,
     last_begin_block_phases: Vec<&'static str>,
+    last_action_results: Vec<ActionResult>,
     ledgers: Ledgers,
     abci_state_root: [u8; 32],
     restored_from_checkpoint: Option<u64>,
@@ -620,6 +624,7 @@ impl NodeEngine {
                     commit_store: TwoChainCommitStore::new(0, 0),
                     bucket_guard: BucketGuard::new(60_000),
                     last_begin_block_phases: Vec::new(),
+                    last_action_results: Vec::new(),
                     ledgers: Ledgers::new(chain),
                     abci_state_root: [0u8; 32],
                     restored_from_checkpoint: None,
@@ -730,6 +735,7 @@ impl NodeEngine {
             commit_store: TwoChainCommitStore::new(committed_round.unwrap_or(rec.round), rec.round),
             bucket_guard: BucketGuard::new(60_000),
             last_begin_block_phases: Vec::new(),
+            last_action_results: Vec::new(),
             ledgers,
             abci_state_root: [0u8; 32],
             restored_from_checkpoint: Some(rec.height),
@@ -922,6 +928,11 @@ impl NodeEngine {
 
     pub fn active_trigger_count(&self) -> usize {
         self.ledgers.triggers.len()
+    }
+
+    /// Results of the signed actions in the last applied block.
+    pub fn last_action_results(&self) -> &[ActionResult] {
+        &self.last_action_results
     }
 
     pub fn last_begin_block_phases(&self) -> &[&'static str] {
@@ -1680,11 +1691,17 @@ impl NodeEngine {
             });
         }
 
+        let plan = block_actions::plan(&block.tx_payload, self.chain, &self.ledgers)
+            .map_err(EngineError::BlockActions)?;
+
         // Execute node #115 `Exchange::begin_block` (`0x2bdf8f0`) 7 periodic phases in VA order.
         self.last_begin_block_phases = BeginBlockPhase::SCHEDULE_ORDER
             .iter()
             .map(|phase| phase.name())
             .collect();
+
+        self.last_action_results =
+            plan.map_or_else(Vec::new, |plan| plan.run(&mut self.ledgers));
 
         // Deterministic rolling block digest using node115-abci-blake3
         let mut pre = Vec::with_capacity(64 + block.tx_payload.len());
