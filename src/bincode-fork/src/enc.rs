@@ -878,3 +878,58 @@ impl Encode for node115_attachment_reader::Attachment {
         self.bytes.as_ref().encode(encoder)
     }
 }
+
+// #115 0x59681d0 dereferences the recovery byte after eight compact words.
+impl Encode for crate::de::BlockSignature {
+    fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        self.limbs.encode(encoder)?;
+        encoder.write_u8(self.recovery)
+    }
+}
+
+// Votes are already in traversal order in these wire projections. The
+// fixed digest and signer each take one checked step in the sizing pass.
+impl Encode for crate::de::QuorumWire {
+    fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        self.fields.encode(encoder)?;
+        encoder.write_bytes(&self.hash)?;
+        encoder.write_usize(self.votes.len())?;
+        for (signer, signature) in &self.votes {
+            encoder.write_bytes(signer)?;
+            signature.encode(encoder)?;
+        }
+        Ok(())
+    }
+}
+
+impl Encode for crate::de::TimeoutWire {
+    fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        encoder.write_u64(self.field)?;
+        self.quorum.encode(encoder)?;
+        encoder.write_usize(self.votes.len())?;
+        for (signer, value, signature) in &self.votes {
+            encoder.write_bytes(signer)?;
+            encoder.write_u64(*value)?;
+            signature.encode(encoder)?;
+        }
+        Ok(())
+    }
+}
+
+// #115 0x5967060 and 0x5967290 use a compact variant, then a raw
+// presence byte for the trailing quorum only on the timeout arm.
+impl Encode for crate::de::BlockParentWire {
+    fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        match self {
+            Self::Quorum(quorum) => {
+                encoder.write_u32(0)?;
+                quorum.encode(encoder)
+            }
+            Self::Timeout { certificate, extra } => {
+                encoder.write_u32(1)?;
+                certificate.encode(encoder)?;
+                extra.encode(encoder)
+            }
+        }
+    }
+}
