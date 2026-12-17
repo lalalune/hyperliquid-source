@@ -1,0 +1,174 @@
+RE-001 node #115 | a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 | source 0ab076917e40e223826376daaf79b4df8e6b8a5b
+
+2026-12-17T02:57:06Z
+Linux 7.0.0-44-generic x86_64
+PRETTY_NAME="Ubuntu 24.04.4 LTS"
+8
+0ab076917e40e223826376daaf79b4df8e6b8a5b
+## HEAD (no branch)
+16
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+dbb200cfbfc958f1f1d9a459e73a72f70689d2c8cfb8d228f23ac9a5c12a2b8b  research/components.json
+e0b5a89b6dcdcd59d409dc9a975a1358a57ad6a5474d90d8af2c60df0a0a57fe  research/progress.json
+5ad57f8e846af7db54ee0db8b06dd34db7955998ba3d21314ef7cd53b01095b8  research/catalogue/components.json
+5933ef005346bd0952ec4c36fe81e5fd76f06657b4d7c1af03b008617362a415  research/catalogue/seed-candidates.json
+-rw-r--r-- artifacts/node/115/hl-node
+-rw-r--r-- artifacts/visor/captured/hl-visor
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+Ubuntu clang version 18.1.3 (1ubuntu1)
+c++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+*** LZ4 command line interface 64-bits v1.9.4, by Yann Collet ***
+liblz4-1:amd64	1.9.4-1build1.1
+6322e77aaee1975c5517892a39f63e80b3e2fe65219bf693192a564b1b9fc7aa  $OUT/host/lz4_1.9.4-1build1.1_amd64.deb
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+CapInh:	0000000000000000
+CapPrm:	0000000000000000
+CapEff:	0000000000000000
+CapBnd:	0000000000000000
+CapAmb:	0000000000000000
+1000
+
+make doctor
+doctor passed
+make verify
+verify passed
+make catalogue-check
+catalogue-check passed
+## HEAD (no branch)
+
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 6896 evidence-packet manifests and 49113 entries (0 grandfathered rows reference no committed file).
+
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+
+cargo +1.95.0 fetch --locked --target x86_64-unknown-linux-gnu --manifest-path src/node115-db/rocksdb-checkpoint/Cargo.toml
+node115-db/rocksdb-checkpoint passed
+cargo +1.95.0 fetch --locked --target x86_64-unknown-linux-gnu --manifest-path src/node115-db/archive-block/Cargo.toml
+node115-db/archive-block passed
+cargo +1.95.0 fetch --locked --target x86_64-unknown-linux-gnu --manifest-path src/node115-db/checkpoint-hash/Cargo.toml
+node115-db/checkpoint-hash passed
+cargo +1.95.0 fetch --locked --target x86_64-unknown-linux-gnu --manifest-path src/action-dispatch/Cargo.toml
+action-dispatch passed
+cargo +1.95.0 fetch --locked --target x86_64-unknown-linux-gnu --manifest-path src/exchange/Cargo.toml
+exchange passed
+cargo +1.95.0 fetch --locked --target x86_64-unknown-linux-gnu --manifest-path src/net-utils/Cargo.toml
+net-utils passed
+cargo +1.95.0 fetch --locked --target x86_64-unknown-linux-gnu --manifest-path src/node115-transient-rollback-branches/physical/Cargo.toml
+node115-transient-rollback-branches/physical passed
+## HEAD (no branch)
+
+component	registered_paths	builds	adjacent_lock	parent_lock	missing_lock	rustc	zero_tests	rust_passed	gate_files	python_passed
+foundation	50	51	46	0	1	4	9	309	3	6
+serialization	28	34	30	0	3	1	6	169	3	7
+storage	8	13	12	0	0	1	0	166	1	2
+transport	19	19	18	0	0	1	2	162	1	2
+consensus	20	21	18	0	0	3	4	217	1	2
+node-runtime	15	18	16	0	0	2	0	296	2	6
+abci	8	9	9	0	0	0	0	195	1	2
+action-wire	12	14	13	1	0	0	0	134	1	2
+action-dispatch	11	11	11	0	0	0	0	304	1	2
+exchange	15	15	13	0	0	2	0	179	1	2
+orderbook	16	25	25	0	0	0	1	131	1	2
+risk	25	30	28	0	1	1	3	180	1	2
+assets	19	19	14	0	0	5	1	84	1	2
+fees	9	9	6	0	0	3	3	51	2	4
+vaults	7	8	8	0	0	0	0	65	1	2
+bridge	6	7	6	1	0	0	1	47	1	2
+evm	11	12	12	0	0	0	0	63	1	2
+staking	9	9	9	0	0	0	0	102	2	4
+dex-registry	3	3	3	0	0	0	0	12	1	2
+l1-shared	6	8	7	1	0	0	0	56	1	2
+info-api	4	4	4	0	0	0	0	24	1	2
+evm-rpc	8	8	8	0	0	0	0	68	1	2
+constants	4	4	4	0	0	0	0	36	4	17
+TOTAL	313	351	320	3	5	23	30	3050	33	78
+
+component	manifest_dir	effective_lock	strict_exit	strict_result	normal_tests
+bridge	src/node115-bridge-preimage/permutation-adapter	src/node115-bridge-preimage/Cargo.lock	0	pass	0
+foundation	src/node115-command-construction/cstring	-	101	missing_lock	0
+l1-shared	src/node115-event-context-id/permutation-adapter	src/node115-event-context-id/Cargo.lock	0	pass	1
+serialization	src/node115-fixed20-record-encoder/counter	-	101	missing_lock	1
+serialization	src/node115-gossip-rpc-request/reader	-	101	missing_lock	0
+serialization	src/node115-octet-record-encoder/scalar	-	101	missing_lock	0
+risk	src/node115-risk-spot-balance-guards/opaque	-	101	missing_lock	0
+action-wire	src/node115-twap-cancel-signing-input/permutation-adapter	src/node115-twap-cancel-signing-input/Cargo.lock	0	pass	1
+
+component	path	default_tests	all_features_tests	added_names	removed_names
+transport	src/net-utils	50	142	92	0
+storage	src/node115-db/archive-block	18	19	1	0
+l1-shared	src/node115-nonce-key-decode	4	16	12	0
+
+build-warning
+6152c6147fcc28f7895d441b52e7ec4f7f23f45aeaecaaa875b10f00465ab251  src/node115-consensus/vendor/secp256k1-sys-0.10.0/build.rs
+$OUT/target-release/release/build/secp256k1-sys-863ed2acddc6b837/out/d41651a13ca9c479-precomputed_ecmult_gen.o:        ELF 64-bit LSB relocatable, x86-64, version 1 (SYSV), not stripped
+$OUT/target-release/release/build/secp256k1-sys-863ed2acddc6b837/out/d41651a13ca9c479-precomputed_ecmult.o:            ELF 64-bit LSB relocatable, x86-64, version 1 (SYSV), not stripped
+$OUT/target-release/release/build/secp256k1-sys-863ed2acddc6b837/out/d41651a13ca9c479-secp256k1.o:                     ELF 64-bit LSB relocatable, x86-64, version 1 (SYSV), not stripped
+$OUT/target-release/release/build/secp256k1-sys-863ed2acddc6b837/out/30ff336a8428c4ce-lax_der_parsing.o:               ELF 64-bit LSB relocatable, x86-64, version 1 (SYSV), not stripped
+$OUT/target-release-repeat/release/build/secp256k1-sys-863ed2acddc6b837/out/d41651a13ca9c479-precomputed_ecmult_gen.o: ELF 64-bit LSB relocatable, x86-64, version 1 (SYSV), not stripped
+$OUT/target-release-repeat/release/build/secp256k1-sys-863ed2acddc6b837/out/d41651a13ca9c479-precomputed_ecmult.o:     ELF 64-bit LSB relocatable, x86-64, version 1 (SYSV), not stripped
+$OUT/target-release-repeat/release/build/secp256k1-sys-863ed2acddc6b837/out/d41651a13ca9c479-secp256k1.o:              ELF 64-bit LSB relocatable, x86-64, version 1 (SYSV), not stripped
+$OUT/target-release-repeat/release/build/secp256k1-sys-863ed2acddc6b837/out/30ff336a8428c4ce-lax_der_parsing.o:        ELF 64-bit LSB relocatable, x86-64, version 1 (SYSV), not stripped
+
+hl-node-repeat
+8f0ffbc7decfe63671f2d07d1e64774ff821994478b84a9fbcba09d329cb3578  src/hl-node/Cargo.toml
+9ea2bca7a48c1e80c9612a68cc8f98aa7d175a555f076e8c961292815a9b6c68  src/hl-node/Cargo.lock
++ cargo +1.95.0 build --release --offline --locked -j 6 --manifest-path src/hl-node/Cargo.toml
+    Finished `release` profile [optimized] target(s) in 20.74s
++ cargo +1.95.0 metadata --format-version 1 --offline --locked --manifest-path src/hl-node/Cargo.toml
+packages 274 external_sources 0
+1d8aaa8f7dd6a6826342f36a28b4e1b1c8cda787d069d57155f79cf39c1034e0  $OUT/target-release-repeat/release/hl-node
++ stat '--format=%s bytes' $OUT/target-release-repeat/release/hl-node
+1289568 bytes
++ file $OUT/target-release-repeat/release/hl-node
+$OUT/target-release-repeat/release/hl-node: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 3.2.0, BuildID[sha1]=563ac310fef8404ef9794a0a206b61fa6bf4b27d, not stripped
++ readelf -W -h -l -S -d $OUT/target-release-repeat/release/hl-node
+  [15] .text             PROGBITS        0000000000045f60 044f60 099653 00  AX  0   0 16
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [ld-linux-x86-64.so.2]
++ cmp $OUT/target-release-repeat/release/hl-node $OUT/target-release/release/hl-node
+## HEAD (no branch)
+
+hl-node
+8f0ffbc7decfe63671f2d07d1e64774ff821994478b84a9fbcba09d329cb3578  src/hl-node/Cargo.toml
+9ea2bca7a48c1e80c9612a68cc8f98aa7d175a555f076e8c961292815a9b6c68  src/hl-node/Cargo.lock
++ cargo +1.95.0 build --release --offline --locked -j 6 --manifest-path src/hl-node/Cargo.toml
+    Finished `release` profile [optimized] target(s) in 19.82s
++ cargo +1.95.0 metadata --format-version 1 --offline --locked --manifest-path src/hl-node/Cargo.toml
+packages 274 external_sources 0
+1d8aaa8f7dd6a6826342f36a28b4e1b1c8cda787d069d57155f79cf39c1034e0  $OUT/target-release/release/hl-node
++ stat '--format=%s bytes' $OUT/target-release/release/hl-node
+1289568 bytes
++ file $OUT/target-release/release/hl-node
+$OUT/target-release/release/hl-node: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 3.2.0, BuildID[sha1]=563ac310fef8404ef9794a0a206b61fa6bf4b27d, not stripped
++ readelf -W -h -l -S -d $OUT/target-release/release/hl-node
+  [15] .text             PROGBITS        0000000000045f60 044f60 099653 00  AX  0   0 16
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [ld-linux-x86-64.so.2]
+## HEAD (no branch)
+
+## HEAD (no branch)
+0ab076917e40e223826376daaf79b4df8e6b8a5b
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node

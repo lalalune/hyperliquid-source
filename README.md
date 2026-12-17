@@ -14,6 +14,57 @@ has demonstrated complete code and data identity with the captured node.
 
 ## Progress
 
+<!-- node115-hourly:start -->
+### Node #115 at 2026-12-17 03:05 UTC
+
+**9.80% overall** under the [evidence review](research/work-items/RE-001-node115-progress-review-2026-12-13/README.md) · **10 of 102** milestones · **0 of 23** complete components.
+[Snapshot at `32a7970cd`](research/work-items/RE-001-node115-integration-20261217/hourly/20261217-0305/snapshot.json) · [Module data](research/work-items/RE-001-node115-integration-20261217/hourly/20261217-0305/modules.tsv) · [Linux logs](research/work-items/RE-001-node115-integration-20261217/linux/results.log)
+
+The registry compares **30,220,811 / 83,719,936** code bytes (36.09751%).
+**29,757,141** match without masks (35.54367% of `.text`, +20,508 since [the initial snapshot](https://github.com/lalalune/hyperliquid-source/commit/5c03735e278e53d954361ab5686127631f058399)).
+First-party comparisons cover **1,863,751** bytes. The rest come from dependencies.
+
+<details>
+<summary>All 23 modules and their completion percentages</summary>
+
+| Component | Supported gates | Registered gates | Rust tests¹ | Raw-equal / selected first-party bytes | Exact bodies / selected |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `foundation` | 0% | 75% | 309 | 407,587 / 417,728 | 155 / 712 |
+| `serialization` | 0% | 75% | 169 | 13,034 / 14,164 | 5 / 61 |
+| `storage` | 0% | 75% | 166 | 21,981 / 24,575 | 3 / 69 |
+| `transport` | 0% | 75% | 162 | 19,367 / 21,869 | 2 / 74 |
+| `consensus` | 0% | 75% | 217 | 84,820 / 94,166 | 0 / 264 |
+| `node-runtime` | 0% | 75% | 296 | 20,247 / 23,255 | 2 / 111 |
+| `abci` | 25% | 75% | 195 | 31,863 / 36,486 | 0 / 139 |
+| `action-wire` | 25% | 75% | 134 | 215,316 / 225,532 | 1 / 668 |
+| `action-dispatch` | 25% | 75% | 304 | 160,572 / 169,107 | 0 / 173 |
+| `exchange` | 0% | 75% | 179 | 50,345 / 55,010 | 127 / 283 |
+| `orderbook` | 0% | 75% | 131 | 100,047 / 111,830 | 0 / 421 |
+| `risk` | 0% | 75% | 180 | 103,040 / 113,262 | 0 / 513 |
+| `assets` | 0% | 75% | 84 | 48,128 / 53,119 | 3 / 249 |
+| `fees` | 0% | 75% | 51 | 32,069 / 35,138 | 73 / 149 |
+| `vaults` | 25% | 75% | 65 | 27,063 / 27,806 | 109 / 129 |
+| `bridge` | 0% | 75% | 47 | 43,499 / 44,529 | 119 / 137 |
+| `evm` | 0% | 75% | 63 | 35,044 / 38,693 | 0 / 154 |
+| `staking` | 25% | 75% | 102 | 118,029 / 124,790 | 24 / 417 |
+| `dex-registry` | 25% | 75% | 12 | 120,618 / 129,284 | 0 / 292 |
+| `l1-shared` | 25% | 75% | 56 | 10,678 / 12,166 | 2 / 79 |
+| `info-api` | 0% | 75% | 24 | 44,825 / 45,593 | 41 / 168 |
+| `evm-rpc` | 25% | 75% | 68 | 11,770 / 12,804 | 0 / 22 |
+| `constants` | 50% | 75% | 36 | 32,264 / 32,845 | 24 / 53 |
+
+Each module has four gates for mapping, build, behavior and identity.
+The supported column counts only fully evidenced gates in the reviewed estimate.
+The registered column shows the decisions in [progress.json](research/progress.json).
+The reviewed estimate adds nine delivery requirements and whole-ELF identity to the 92 component gates.
+Byte and body counts apply only to compared ranges. Full module byte totals remain unknown.
+
+¹ [Linux build results](research/work-items/RE-001-node115-integration-20261217/linux/components.tsv) at `0ab076917` cover 351 builds and 3,050 Rust test invocations.
+Thirty builds have no tests. All 78 tests in the 33 cited Python files passed.
+
+</details>
+<!-- node115-hourly:end -->
+
 ### How we estimate progress
 
 The **December 13, 2026** estimate counts **10 of 102 milestones** with equal
@@ -49,7 +100,7 @@ show the current measurements and the registry’s recorded gate decisions.
 
 ![Node #115 progress](docs/assets/research-progress.svg)
 
-**312 active Rust implementation areas · 289 top-level Cargo manifests · 6753 #115 research work items.**
+**312 active Rust implementation areas · 289 top-level Cargo manifests · 6754 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -72,7 +123,7 @@ These inventory counts describe available work, not completed components.
 | Indexed unwind starts with a comparison window at the same address | 78,888/135,313 | 58.30039% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 312/312 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 6,636/6,753 | 98.27% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 6,637/6,754 | 98.27% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
