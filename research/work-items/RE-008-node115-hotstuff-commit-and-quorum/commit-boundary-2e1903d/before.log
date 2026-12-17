@@ -1,0 +1,17 @@
+failures:
+
+---- missing_ancestor_aborts_the_entire_staged_commit stdout ----
+
+thread 'missing_ancestor_aborts_the_entire_staged_commit' (147455) panicked at tests/commit_requests.rs:110:17:
+assertion `left == right` failed
+  left: Committed { new_committed_round: 11, committed_blocks: [CertifiedBlockNode { block_hash: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], parent_hash: [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], parent_cert_round: 10 }] }
+ right: NoCommit
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    missing_ancestor_aborts_the_entire_staged_commit
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test commit_requests`

@@ -74,7 +74,7 @@ pub enum TwoChainCommitOutcome {
     /// No commit triggered because certified block `B` is missing, has all-zero genesis parent
     /// (`0x2e15b9b..0x2e15bb7`), has missing parent `P`, fails consecutive-round equality
     /// `r_B == parent_cert_round(P).saturating_add(2)` (`0x2e15d3c..0x2e15d4f`), or `r_P <= committed_round`
-    /// (`0x2e15e49..0x2e15e58`).
+    /// (`0x2e15e49..0x2e15e58`), or the walk does not reach the exact committed round.
     NoCommit,
     /// Committed `P` and all uncommitted ancestors above the prior `committed_round` in ascending round order.
     Committed {
@@ -87,6 +87,8 @@ pub enum TwoChainCommitOutcome {
 #[derive(Debug, Clone, Default)]
 pub struct TwoChainCommitStore {
     pub committed_round: u64,
+    /// State+0x388, compared to committed_round at a zero ancestor.
+    pub zero_hash_round: u64,
     pub min_stored_round: u64,
     blocks: BTreeMap<[u8; 32], CertifiedBlockNode>,
 }
@@ -96,6 +98,7 @@ impl TwoChainCommitStore {
     pub fn new(committed_round: u64, min_stored_round: u64) -> Self {
         Self {
             committed_round,
+            zero_hash_round: 0,
             min_stored_round,
             blocks: BTreeMap::new(),
         }
@@ -129,7 +132,7 @@ impl TwoChainCommitStore {
     ///    (equivalently `B.round() == P.round() + 1` with `u64` saturation).
     /// 5. Monotonic commit guard (`0x2e15e38..0x2e15e58`):
     ///    `P.round() > self.committed_round`.
-    /// 6. Walk uncommitted ancestors from `P` down until `round <= self.committed_round` (or genesis/missing),
+    /// 6. Require a complete walk to the exact committed round (including zero_hash_round),
     ///    update `self.committed_round = P.round()`, and return committed blocks in ascending round order.
     pub fn try_two_chain_commit(&mut self, certified_hash: &[u8; 32]) -> TwoChainCommitOutcome {
         self.commit_with_lookup(certified_hash, |_, _| {})
@@ -178,17 +181,25 @@ impl TwoChainCommitStore {
         }
 
         let mut chain = Vec::new();
-        let mut cursor = Some(p);
-        while let Some(node) = cursor {
-            if node.round() <= self.committed_round {
-                break;
-            }
+        let mut node = p;
+        let boundary = loop {
             let parent_hash = node.parent_hash;
             chain.push(node);
-            if parent_hash == [0u8; 32] {
-                break;
+            if parent_hash == [0; 32] {
+                break self.zero_hash_round;
             }
-            cursor = self.blocks.get(&parent_hash).cloned();
+            let Some(parent) = self.blocks.get(&parent_hash) else {
+                request(parent_hash, 2);
+                return TwoChainCommitOutcome::NoCommit;
+            };
+            if parent.round() <= self.committed_round {
+                break parent.round();
+            }
+            node = parent.clone();
+        };
+        // Both terminal branches join at 0x2e1903d before publication.
+        if boundary != self.committed_round {
+            return TwoChainCommitOutcome::NoCommit;
         }
         chain.reverse();
         self.committed_round = r_p;
@@ -226,6 +237,7 @@ mod tests {
     #[test]
     fn two_chain_commit_and_register_guards_match_node115_rules() {
         let mut store = TwoChainCommitStore::new(10, 10);
+        store.zero_hash_round = 10;
 
         // Stale block (round 9 < min_stored_round 10) -> tag 3
         let stale = CertifiedBlockNode {
