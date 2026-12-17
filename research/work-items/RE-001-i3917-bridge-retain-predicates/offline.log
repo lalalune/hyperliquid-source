@@ -1,5 +1,5 @@
 $ python3 verify.py --build
-two clean builds agree, 11545 compiled bytes
+two clean builds agree, 15714 compiled bytes
 0x24c08f0 1516 bytes, 1448 equal outside 17 operands: VecDeque<([u8; 20], 88-byte row)>::retain_mut, !set.contains(k)
 0x24c10a0 1516 bytes, 1448 equal outside 17 operands: VecDeque<([u8; 20], 88-byte row)>::retain_mut, !set.contains(k)
 0x57f0a90 1516 bytes, 1448 equal outside 17 operands: VecDeque<([u8; 20], 88-byte row)>::retain_mut, !set.contains(k)
@@ -22,4 +22,12 @@ two clean builds agree, 11545 compiled bytes
 0x38781c0 587 bytes, 559 equal outside 7 operands: BTreeMap<[u8; 20], time> ExtractIf::next, drop at cutoff >= time
 0x454f870 1493 bytes, 1353 equal outside 35 operands: VecDeque<([u8; 20], time)>::retain_mut, drop at now >= time + 300 s
 0x3878630 917 bytes, 861 equal outside 14 operands: BTreeMap<[u8; 20], time> ExtractIf::next, drop at now >= time + 300 s
-22 functions, 19974 bytes; {'byte_flips_rejected': 19974, 'omitted_operands_rejected': 187}
+0x24c1690 484 bytes, 464 equal outside 5 operands: VecDeque<(u64, time)>::retain calling an out-of-line deadline closure
+0x24c3a60 484 bytes, 464 equal outside 5 operands: VecDeque<(u64, time)>::retain calling an out-of-line deadline closure
+0x57f14a0 484 bytes, 464 equal outside 5 operands: VecDeque<(u64, time)>::retain calling an out-of-line deadline closure
+0x57f1690 484 bytes, 464 equal outside 5 operands: VecDeque<(u64, time)>::retain calling an out-of-line deadline closure
+0x57f1880 1248 bytes, 1208 equal outside 10 operands: VecDeque<([u8; 20], sender handle, u64)>::retain_mut, !set.contains(k)
+0x5151e00 752 bytes, 744 equal outside 2 operands: BTreeMap<[u8; 20], (sender handle, u64)> ExtractIf::next, !set.contains(k)
+0x57f1d60 692 bytes, 652 equal outside 10 operands: VecDeque<(u64, row with an L1Map and a time)>::retain_mut calling an out-of-line expiry closure
+0x3877970 993 bytes, 933 equal outside 15 operands: BTreeMap<L1 vote action, tally> ExtractIf::next, drop done votes and votes 86400 s past their time
+30 functions, 25595 bytes; {'byte_flips_rejected': 25595, 'omitted_operands_rejected': 244}

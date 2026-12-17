@@ -151,3 +151,125 @@ pub fn expire_after_300s(m: &mut L1Map<Address, NaiveDateTime>, now: &NaiveDateT
         }
     });
 }
+
+/// A deadline check too large to inline; the deque body calls it once per row. Stand-in for the closures at
+/// 0x24a8510, 0x24a7ef0, 0x57d3eb0 and 0x57d44d0, whose bodies are not compared.
+#[unsafe(no_mangle)]
+pub fn expire_by_closure(m: &mut VecDeque<(u64, NaiveDateTime)>, a: &NaiveDateTime, b: &NaiveDateTime, s: &f64,
+                         n: &mut u64, max: &u64) {
+    m.retain(|(k, t)| {
+        if support::add_seconds(t, *s) >= *a && support::add_seconds(t, 60.0) >= *b {
+            args::touch();
+            if *n < *max {
+                *n += 1;
+                return false;
+            }
+            return *k == 0;
+        }
+        if support::add_seconds(t, 120.0) >= *b {
+            return true;
+        }
+        support::add_seconds(t, 30.0) < *a
+    });
+}
+
+/// 8-byte handle with drop glue, laid out like the channel sender of the #115 rows (stand-in).
+pub struct Chan {
+    pub senders: std::sync::atomic::AtomicUsize,
+    pub rest: [u64; 70],
+}
+pub struct Tx(pub std::sync::Arc<Chan>);
+impl Drop for Tx {
+    fn drop(&mut self) {
+        if self.0.senders.fetch_sub(1, std::sync::atomic::Ordering::AcqRel) == 1 {
+            unsafe { close(&self.0) }
+        }
+    }
+}
+unsafe extern "Rust" {
+    fn close(c: &Chan);
+}
+pub struct Subscriber {
+    pub tx: Tx,
+    pub id: u64,
+}
+
+#[unsafe(no_mangle)]
+pub fn drop_listed_subscribers(m: &mut L1Map<Address, Subscriber>, set: &BTreeSet<Address>) {
+    let keep = |user: Address| !set.contains(&user);
+    m.retain(|k, _| keep(*k));
+}
+
+pub struct Pending {
+    pub memo: L1Map<u64, String>,
+    pub at: NaiveDateTime,
+}
+
+#[unsafe(no_mangle)]
+pub fn expire_pending(m: &mut L1Map<u64, Pending>, a: &NaiveDateTime, b: &NaiveDateTime, n: &mut u64, max: &u64) {
+    m.retain(|k, p| {
+        if support::add_seconds(&p.at, 0.2) >= *a && support::add_seconds(&p.at, 60.0) >= *b {
+            args::touch();
+            if *n < *max {
+                *n += 1;
+                return false;
+            }
+            return *k == 0;
+        }
+        if support::add_seconds(&p.at, 120.0) >= *b {
+            return true;
+        }
+        support::add_seconds(&p.at, 30.0) < *a || matches!(p.memo, L1Map::Large(_))
+    });
+}
+
+/// Layout stand-ins for the vote rows: a 0xb0-byte action key and a 0x80-byte tally with the time at +0x70.
+#[derive(PartialEq, Eq, PartialOrd, Ord)]
+pub struct Op {
+    pub a: String,
+    pub b: Vec<String>,
+    pub c: Option<String>,
+    pub d: Vec<(String, u64)>,
+    pub e: String,
+    pub f: [u64; 7],
+}
+#[derive(PartialEq, Eq, PartialOrd, Ord)]
+pub enum Act {
+    D(String),
+    Q(Address, bool),
+    C(String, Address),
+    P(String, bool),
+    G(String, bool),
+    O(Op),
+    E { token: String, a: Address, b: Address, c: Address, d: Address },
+}
+pub struct VoteRow {
+    pub name: String,
+    pub n: u64,
+}
+pub struct Tally {
+    pub memo: String,
+    pub votes: L1Map<Address, VoteRow>,
+    pub x: [u64; 2],
+    pub seen: L1Map<u64, u64>,
+    pub y: u64,
+    pub at: NaiveDateTime,
+    pub done: bool,
+}
+const _: () = assert!(std::mem::size_of::<Act>() == 0xb0);
+const _: () = assert!(std::mem::size_of::<Tally>() == 0x80);
+const _: () = assert!(std::mem::offset_of!(Tally, at) == 0x70);
+
+#[unsafe(no_mangle)]
+pub fn expire_votes(m: &mut L1Map<Act, Tally>, now: &NaiveDateTime) {
+    m.retain(|_, v| {
+        if *now > v.at {
+            if v.done {
+                args::touch();
+                return false;
+            }
+            return *now < support::add_seconds(&v.at, 86400.0);
+        }
+        true
+    });
+}
