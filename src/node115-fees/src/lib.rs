@@ -13,6 +13,7 @@ pub mod lifecycle;
 pub mod schedule;
 pub mod selection;
 pub mod solvency;
+pub mod spot;
 pub mod tiers;
 pub mod vlm;
 
