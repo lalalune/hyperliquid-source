@@ -11,3 +11,18 @@ $ python3 research/work-items/RE-006-node115-priority-range/register.py
 register: 2 windows / 780 B under node115-re006-prange-* in research/byte-windows/fp-orderbook.json
 $ python3 -c <same overlap query after register.py>
 84450 registered windows; [('node115-re006-prange-57f2e20', 92220960, 92221350), ('node115-re006-prange-57f30a0', 92221600, 92221990)]
+
+$ python3 research/work-items/RE-006-node115-priority-range/probe.py   (static recheck after probe.py --build with the Iterator impl added, 2026-12-17)
+0x57f2e20 390 B VecDeque<(PriorityKey, usize)>::partition_point(|(k, _)| k <= key) | probe 390 B {'raw_equal': True, 'relocation_qualified': False, 'exact_normalized_diff_lines': 0, 'structural_diff_lines': 0} window ok
+0x57f30a0 390 B VecDeque<(PriorityKey, usize)>::partition_point(|(k, _)| k < key) | probe 390 B {'raw_equal': True, 'relocation_qualified': False, 'exact_normalized_diff_lines': 0, 'structural_diff_lines': 0} window ok
+0x4dce580 554 B L1Map<PriorityKey, usize>::range((Bound, Bound)) | probe 529 B {'raw_equal': False, 'relocation_qualified': False, 'exact_normalized_diff_lines': 126, 'structural_diff_lines': 72} no-window ok
+0x4e188f0 431 B <l1_map::Range<PriorityKey, usize> as Iterator>::next | probe 431 B {'raw_equal': False, 'relocation_qualified': True, 'exact_normalized_diff_lines': 0, 'structural_diff_lines': 0} window ok
+$ python3 -c <overlap query before register.py: windows meeting 0x4e188f0..0x4e18a9f, 0x4dce580..0x4dce7aa>
+84903 registered windows; []
+$ python3 research/work-items/RE-006-node115-priority-range/register.py
+register: 3 windows / 1211 B under node115-re006-prange-* in research/byte-windows/fp-orderbook.json
+$ python3 -c <same overlap query after register.py>
+84904 registered windows; [('node115-re006-prange-4e188f0', 81889520, 81889951)]
+$ python3 research/work-items/RE-006-node115-priority-range/probe.py --key-u32   (negative control rerun on the current crate)
+priority: u32 0x57f2e20 {'raw_equal': False, 'relocation_qualified': False, 'exact_normalized_diff_lines': 24, 'structural_diff_lines': 14}
+priority: u32 0x57f30a0 {'raw_equal': False, 'relocation_qualified': False, 'exact_normalized_diff_lines': 24, 'structural_diff_lines': 14}

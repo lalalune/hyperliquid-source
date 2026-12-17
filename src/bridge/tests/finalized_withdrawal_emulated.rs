@@ -185,13 +185,30 @@ fn comparable(row: &HashMap<&str, &str>) -> bool {
     !row["panic"].starts_with("alloc_error|")
 }
 
+/// Rows whose state-step image carries an error word together with a byte 2
+/// other than 1. The word test (`cmp ecx, 0x1a2` at `0x2c02e5c`, `jne
+/// 0x2c02fa9`) runs before the flag test (`cmp al, 1` at `0x2c02e68`), so
+/// the native code forwards all 112 bytes of these images.
+fn error_word_with_other_flag(row: &HashMap<&str, &str>) -> bool {
+    let image: [u8; 112] = unhex(row["image"]);
+    image[..2] != BRIDGE2_OK_DISCRIMINANT.to_le_bytes() && image[2] != 1
+}
+
 #[test]
 fn model_matches_all_three_interpreted_instantiations() {
     let rows = rows();
-    assert_eq!(rows.len(), 72);
+    assert_eq!(rows.len(), 84);
     for name in INSTANTIATIONS {
-        assert_eq!(rows.iter().filter(|row| row["fn"] == name).count(), 24);
+        assert_eq!(rows.iter().filter(|row| row["fn"] == name).count(), 28);
     }
+    let unordered: Vec<_> = rows
+        .iter()
+        .filter(|row| error_word_with_other_flag(row))
+        .collect();
+    assert_eq!(unordered.len(), 12);
+    assert!(unordered
+        .iter()
+        .all(|row| row["out"] == row["image"] && row["sink"] == "-"));
     let skipped: Vec<_> = rows.iter().filter(|row| !comparable(row)).collect();
     assert_eq!(skipped.len(), 3);
     assert!(skipped

@@ -203,7 +203,10 @@ def decode_varint32(buf, start=0, limit=None):
                 return 0, start
         else:
             value |= (b & 0x7F) << shift
-            return value, pos
+            # The 0x61bd4f0 result is stored as a dword: bits a
+            # fifth byte contributes above bit 31 wrap out, they
+            # do not widen the decoded length past 2**32 - 1.
+            return value & M32, pos
 
 
 def hex_encode(data, uppercase=True):

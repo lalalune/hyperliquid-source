@@ -450,9 +450,11 @@ def verify_and_build_records(repo_root: Path, bodies_blob: bytes) -> tuple[bytes
             f"FDE extent mismatch for {w['id']} at {hex(w['start'])}: got {fdes.get(w['start'])}, want {w['size']}",
         )
         for es, ee, eid in existing_spans:
+            if es == w["start"] and ee == w["end"]:
+                continue
             _require(
                 ee <= w["start"] or es >= w["end"],
-                f"Overlap detected between {w['id']} and existing {eid}",
+                f"Partial overlap detected between {w['id']} and existing {eid}",
             )
 
     # Phase 3: Apply zero-peeking relocation placement & compare against target .text
@@ -698,17 +700,22 @@ def stage_check(repo_root: Path, placed_blob: bytes, rec_bytes: bytes, delta: di
     components = json.loads((repo_root / "research/components.json").read_text(encoding="utf-8"))["components"]
 
     delta_by_id = {w["id"]: w for w in delta["windows"]}
+    delta_by_span = {(w["start"], w["end"]): w for w in delta["windows"]}
     nr_windows = [w for w in bw["windows"] if w.get("component") == "node-runtime"]
-    seen: set[str] = set()
+    seen_spans: set[tuple[int, int]] = set()
     merged: list[dict] = []
     for w in nr_windows:
+        span = (w["start"], w["end"])
         if w["id"] in delta_by_id:
             merged.append(delta_by_id[w["id"]])
-            seen.add(w["id"])
+            seen_spans.add(span)
+        elif span in delta_by_span:
+            merged.append(delta_by_span[span])
+            seen_spans.add(span)
         else:
             merged.append(w)
     for w in delta["windows"]:
-        if w["id"] not in seen:
+        if (w["start"], w["end"]) not in seen_spans:
             merged.append(w)
 
     needed_ev: set[str] = set()
