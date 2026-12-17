@@ -272,3 +272,20 @@ class WrappedKeyProbeTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+class WrappedKeyProbeShapeTests(unittest.TestCase):
+    def test_non_sequence_physical_and_bool_words_refused(self):
+        # Physical keys are a sequence of u64 words: operands that
+        # merely iterate as integers (bytes, dict keys) are not key
+        # sequences, bool is not a u64 word, and a missing operand
+        # must fail closed with the model's ValueError contract.
+        for model in (subject.instruction_relation, subject.rule_model):
+            for bad in (b'\x02\x04\x09', {2: 0, 4: 0, 9: 0}, None, 7):
+                with self.subTest(model=model.__name__, bad=bad), self.assertRaises(ValueError):
+                    model(bad, 0, 3, 4)
+            for args in (([True, 4, 9], 0, 3, True), ([2, 4, 9], 0, True, 2),
+                         ([2, 4, 9], True, 3, 2)):
+                with self.subTest(model=model.__name__, args=args), self.assertRaises(ValueError):
+                    model(*args)
+        self.assertEqual(subject.instruction_relation([2, 4, 9], 0, 3, 4), (0, 1))
+        self.assertEqual(subject.rule_model((2, 4, 9), 0, 3, 5), (1, 2))
