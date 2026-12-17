@@ -40,8 +40,7 @@ fn ten_slots_match_independent_reference_digests() {
         let key = freeze.map_or_else(|| "None".to_owned(), |v| v.to_string());
         let mut actual = Vec::new();
         let mut rows = compact_exchange_rows(&image(freeze), 41).unwrap();
-        assert_eq!(rows.len(), 13);
-        assert_eq!(rows.remove(7).index, 26);
+        assert_eq!(rows.len(), 12);
         assert_eq!(rows.remove(7).index, 27);
         assert_eq!(
             rows.remove(2),
@@ -168,48 +167,6 @@ fn pvs_hashes_only_the_two_words_and_preserves_empty_leaves() {
         for ((path, hash), (new_path, new_hash)) in base.iter().zip(&changed) {
             assert_eq!(path, new_path);
             assert_eq!(hash != new_hash, path == affected, "{pos:#x} at {path}");
-        }
-    }
-}
-
-#[path = "../../../research/work-items/RE-009-node115-compact-exchange-root-fragment/additional-row/row.rs"]
-mod standalone;
-
-#[test]
-fn hlp_start_of_day_account_value_matches_standalone_projection() {
-    // Same images as additional-row/replay.py, including noncanonical visitor inputs.
-    let mut b = [0; 0x42c8];
-    b[0x28..0x30].copy_from_slice(&41u64.to_le_bytes());
-    let check = |image: &[u8; 0x42c8]| {
-        let rows = compact_exchange_rows(image, 41).unwrap();
-        assert_eq!(
-            rows.iter().map(|row| row.index).collect::<Vec<_>>(),
-            [12, 13, 15, 17, 23, 24, 25, 26, 27, 38, 46, 50, 55]
-        );
-        assert_eq!(rows[7], standalone::account_value_row(image));
-    };
-    let mixed = 0x1020304050607080;
-    for (tag, amount) in [
-        (0u64, u64::MAX),
-        (1, 0),
-        (1, mixed),
-        (1, u64::MAX),
-        (2, mixed),
-        (0x100000001, mixed),
-    ] {
-        b[0x10f8..0x1100].copy_from_slice(&tag.to_le_bytes());
-        b[0x1100..0x1108].copy_from_slice(&amount.to_le_bytes());
-        check(&b);
-    }
-    for tag in [0u64, 1] {
-        b[0x10f8..0x1100].copy_from_slice(&tag.to_le_bytes());
-        b[0x1100..0x1108].copy_from_slice(&mixed.to_le_bytes());
-        for pos in 0x10f8..0x1110 {
-            for bit in 0..8 {
-                b[pos] ^= 1 << bit;
-                check(&b);
-                b[pos] ^= 1 << bit;
-            }
         }
     }
 }

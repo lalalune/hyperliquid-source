@@ -1,0 +1,34 @@
+RE-010 #3919 exchange, base
+79a6501406449b031802dce510ed07f4c5cbb501
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+f581571c081ede43af1742ca6216b116858e339afd58b3d3e4524f5555baabce  perp_match_entry.rs
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+Base plus test and Sz import
+error[E0599]: no method named `perp_remainder_entry` found for reference `&orchestrator::Exchange` in the current scope
+   --> src/perp_match_entry.rs:228:16
+    |
+228 |             ex.perp_remainder_entry(entry, Sz(left), filled, &context)
+    |                ^^^^^^^^^^^^^^^^^^^^ method not found in `&orchestrator::Exchange`
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `exchange` (lib test) due to 1 previous error
+Mutation: size
+thread 'perp_match_entry::tests::remainder_after_last_level_uses_fill_presence_and_original_limit' (372607) panicked at src/perp_match_entry.rs:268:9:
+assertion `left == right` failed
+  left: Ok(None)
+ right: Err(Market { external: 0, reason: 9223372036854775816 })
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+Mutation: price
+thread 'perp_match_entry::tests::remainder_after_last_level_uses_fill_presence_and_original_limit' (373044) panicked at src/perp_match_entry.rs:304:9:
+assertion `left == right` failed
+  left: Ok(Some(PerpMatchEntry { pending: PerpBookOrder { oid: 777, order: PerpRiskOrder { asset: PerpAsset(0), user: [7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7], lots: 4, price: 125, side: Bid, immediate: false, crosses: false, risk_flag: false, reduce_only: true, tif: Gtc, timestamp: 0, client_id: None, bid: 0 } }, price: Px(100), requested_lots: 15 }))
+ right: Ok(Some(PerpMatchEntry { pending: PerpBookOrder { oid: 777, order: PerpRiskOrder { asset: PerpAsset(0), user: [7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7], lots: 4, price: 125, side: Bid, immediate: false, crosses: false, risk_flag: false, reduce_only: true, tif: Gtc, timestamp: 0, client_id: None, bid: 0 } }, price: Px(125), requested_lots: 15 }))
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+Mutation: order
+thread 'perp_match_entry::tests::remainder_after_last_level_uses_fill_presence_and_original_limit' (373275) panicked at src/perp_match_entry.rs:275:9:
+assertion `left == right` failed
+  left: Err(InvalidLayout)
+ right: Err(Market { external: 0, reason: 9223372036854775832 })
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s

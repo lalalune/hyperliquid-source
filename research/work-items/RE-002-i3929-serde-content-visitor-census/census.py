@@ -46,7 +46,7 @@ FIRST_PARTY_PREFIXES = (
 )
 
 sys.path.insert(0, str(ROOT / "tools"))
-from byte_progress import RELAXATIONS, TLS_RELAXATIONS, compare, relaxation_bytes  # noqa: E402
+from byte_progress import RELAXATIONS, TLS_RELAXATIONS, compare, load_registry, relaxation_bytes  # noqa: E402
 from census_evidence import is_target_disassembly, own_placements  # noqa: E402
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
@@ -162,10 +162,36 @@ def check_location_proof(data: bytes, text: dict, loc_by_va: dict, start: int, r
     return sorted(set(locs))
 
 
+def peer_placements(registry):
+    # Wave 20 also published placements independently of registration.
+    # Recognize only exact derivatives of our own registered unlinked bytes.
+    peer = HERE.parent / "RE-002-i3929-wave20-serde-peer-relocations"
+    path = peer / "comparison.json"
+    data = path.read_bytes()
+    if hashlib.sha256(data).hexdigest() != "58bf87eec56a0c02f00e64bff2c747badb4933f5b4bf1ac26806f5db371e7b3b":
+        raise ValueError("wave 20 comparison digest")
+    doc = json.loads(data)
+    placed = (peer / "placed.bin").read_bytes()
+    if doc["target_sha256"] != TARGET_SHA256 or hashlib.sha256(placed).hexdigest() != doc["placed_sha256"]:
+        raise ValueError("wave 20 target or placement digest")
+    own = {w["id"]: w for w in registry["windows"] if w["id"].startswith(WINDOW_PREFIX)
+           and w["evidence"] == PACKET_REL + "/census.json" and w["target"] == "node115"}
+    for row in doc["records"]:
+        window = own.get(row["id"])
+        if not window or window["source"]["body_sha256"] != row["unlinked_sha256"]:
+            continue
+        if any(window[k] != row[k] for k in ("start", "end", "target_body_sha256")):
+            continue
+        off, size = row["source_offset"], row["end"] - row["start"]
+        if hashlib.sha256(placed[off:off+size]).hexdigest() == row["source_body_sha256"]:
+            yield path, row["id"], row["start"], row["end"], row["source_body_sha256"]
+
+
 def load_occupied_intervals():
     intervals = []
-    bw = json.loads((ROOT / "research/byte-windows.json").read_text())
+    bw = load_registry(ROOT)
     placements = own_placements(ROOT, bw, WINDOW_PREFIX)
+    placements.update(peer_placements(bw))
     for w in bw["windows"]:
         if w.get("target") != "node115" or w.get("id", "").startswith(WINDOW_PREFIX):
             continue

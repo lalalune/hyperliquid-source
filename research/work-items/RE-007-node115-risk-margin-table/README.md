@@ -56,7 +56,7 @@ dependency table, not in the first-party risk denominator.
 
 ```sh
 python3 research/work-items/RE-007-node115-risk-margin-table/verify.py            # committed bodies
-python3 research/work-items/RE-007-node115-risk-margin-table/verify.py --rebuild  # needs rustc 1.95.0 + cached crates
+python3 research/work-items/RE-007-node115-risk-margin-table/verify.py --rebuild  # needs rustc 1.95.0
 python3 research/work-items/RE-007-node115-risk-margin-table/attribution.py
 python3 -m unittest tests/test_risk_margin_table_115.py
 ```
@@ -65,3 +65,10 @@ The build uses ThinLTO, the default codegen units, tikv-jemallocator as the
 global allocator, `-C save-temps` (to read the post-ThinLTO codegen-unit
 objects) and `-C symbol-mangling-version=v0` (so the two instantiations are
 told apart by their closure paths). Nothing here runs the captured node.
+
+## Offline dependencies (#3929 RR-03)
+
+The crate's `[patch.crates-io]` table points all 15 locked packages at trees
+already vendored under `src/`. No version changed; `Cargo.lock` went from 15
+registry sources to 0. With an empty `CARGO_HOME`, `verify.py --rebuild` still
+reproduces `bodies.bin` byte for byte (last entry of `offline.log`).
