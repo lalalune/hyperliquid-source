@@ -108,7 +108,9 @@ is not required for this packet. No build is performed.
 `checks.json` is actual replay output: 7 selected windows / 642 bytes, 133 decoded
 instructions, 59 checked facts, 58 changed instruction operands rejected with
 the target/window digest guards intentionally bypassed, and 22 LSDA witnesses
-with half-open boundary and changed-pad controls. Full target digest, FDE/LSDA
+with half-open boundary and changed-pad controls. All 22 witnesses are also
+checked as actual call instructions decoded from their owning FDE starts, with
+exact bytes and call operands retained. Full target digest, FDE/LSDA
 identity, instruction boundaries and raw bytes are checked separately. The
 checker reuses parsers; mutation rejection proves sensitivity of these checks,
 not an independent runtime oracle. There is no normalization mask or new Rust

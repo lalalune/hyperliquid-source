@@ -48,6 +48,13 @@ def main():
         require({k:hex(v) for k,v in f.items()}==owner['fde'],'FDE/LSDA provenance')
         record,entries=_decode_lsda(lambda a,n:(image.off(a,n),image.get(a,n)),f['lsda'],start)
         require(record==owner['lsda'],'LSDA raw bytes and decoded rows')
+        decoded={i.address:i for i in dec.disasm(image.get(f['start'],f['end']-f['start']),f['start'])}
+        actual=[]
+        for a,_ in owner['witnesses']:
+            i=decoded.get(int(a,16))
+            require(i is not None and i.mnemonic=='call','witness must be a decoded FDE call')
+            actual.append([a,i.bytes.hex(),i.mnemonic+' '+i.op_str])
+        require(actual==owner['witness_calls'],'call bytes and targets')
         for witness in owner['witnesses']:
             site,pad=map(lambda x:int(x,16),witness)
             require(covered(entries,site)==pad,'call-to-pad witness')
