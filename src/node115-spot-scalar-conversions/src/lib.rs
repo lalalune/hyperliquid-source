@@ -374,3 +374,42 @@ impl SideTwoStore {
         }
     }
 }
+
+/// Active bytes passed at 0x2d31455 or 0x2d31517, before callee effects.
+#[derive(Debug, PartialEq, Eq)]
+pub enum SideTwoAction {
+    Signal(u64),
+    Queue([u8; 40]),
+}
+
+/// On a second lookup hit, supply the already resolved 12-byte time.
+/// Unlike the display interval, the limit uses whole minutes truncated
+/// directly from binary64 seconds, rejecting non-normal quotients.
+pub fn advance_side_two(
+    value: &mut [u8; 104],
+    key: u64,
+    time: [u8; 12],
+    account: [u8; 20],
+) -> SideTwoAction {
+    value[72..84].copy_from_slice(&time);
+    let word = |offset: usize| u64::from_le_bytes(value[offset..offset + 8].try_into().unwrap());
+    let count = word(64).saturating_add(1);
+    let reached = word(48) >= word(8);
+    let minutes = f64::from_bits(word(16)) / 60.0;
+    let whole = if minutes.is_normal() {
+        minutes as u64
+    } else {
+        0
+    };
+    let limit = whole.saturating_mul(2).saturating_add(1);
+    value[64..72].copy_from_slice(&count.to_le_bytes());
+    if reached || count > limit {
+        SideTwoAction::Signal((1 << 63) + 2)
+    } else {
+        let mut entry = [0; 40];
+        entry[..8].copy_from_slice(&key.to_le_bytes());
+        entry[8..20].copy_from_slice(&time);
+        entry[20..].copy_from_slice(&account);
+        SideTwoAction::Queue(entry)
+    }
+}
