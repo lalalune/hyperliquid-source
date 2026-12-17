@@ -631,3 +631,35 @@ impl IndexedAmounts<'_> {
         }))
     }
 }
+
+/// Value prefix of the 0x70-byte entries returned by #115 0x47171f0.
+/// The availability caller reads only the final word at +0x48.
+#[repr(C)]
+#[derive(Default)]
+pub struct ReserveValue {
+    pub opaque: [u64; 9],
+    pub withheld: u64,
+}
+
+/// Owner+0xa8. Unlike the held index, a miss needs no lazy default.
+pub struct ReserveIndex<'a> {
+    pub index: AddressIndex<'a, ReserveValue>,
+    pub seeds: [u64; 2],
+}
+
+impl ReserveIndex<'_> {
+    pub fn lookup(&self, key: &[u8; 20]) -> Option<u64> {
+        self.index
+            .find(key, |k| address_hash(self.seeds, k))
+            .map(|row| row.withheld)
+    }
+}
+
+#[test]
+fn reserve_entry_layout() {
+    use std::mem::{offset_of, size_of};
+    type Row = AddressRow<ReserveValue>;
+    assert_eq!(size_of::<Row>(), 0x70);
+    assert_eq!(offset_of!(Row, key), 0x58);
+    assert_eq!(offset_of!(Row, value.withheld), 0x48);
+}
