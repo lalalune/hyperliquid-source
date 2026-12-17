@@ -260,3 +260,49 @@ fn availability_precedes_time_on_the_same_header_only() {
     state.local_tx_sizes.insert([11; 32], 1);
     assert_eq!(vote(&mut state), TryVoteOutcome::NonIncreasingTimestamp);
 }
+
+#[test]
+fn fallback_supplies_ancestor_and_current_batch() {
+    let mut state = chain();
+    state.local_tx_sizes.clear();
+    state.fallback_tx_sizes.insert(BATCH, MAX_BLOCK_TX_BYTES);
+    let ancestor = [3; 32];
+    state
+        .pending_blocks
+        .get_mut(&ancestor)
+        .unwrap()
+        .tx_hashes
+        .push(ancestor);
+    assert_eq!(vote(&mut state), TryVoteOutcome::MissingTxBatch(ancestor));
+    state.fallback_tx_sizes.insert(ancestor, u64::MAX);
+    let outcome = vote(&mut state);
+    assert_eq!(state.last_voted_round, 4, "{outcome:?}");
+}
+
+#[test]
+fn primary_shadows_fallback_even_for_zero_and_over_budget_sizes() {
+    for primary in [None, Some(0), Some(MAX_BLOCK_TX_BYTES), Some(u64::MAX)] {
+        for fallback in [None, Some(0), Some(MAX_BLOCK_TX_BYTES + 1), Some(u64::MAX)] {
+            let mut state = chain();
+            state.local_tx_sizes.clear();
+            if let Some(size) = primary {
+                state.local_tx_sizes.insert(BATCH, size);
+            }
+            if let Some(size) = fallback {
+                state.fallback_tx_sizes.insert(BATCH, size);
+            }
+            let result = vote(&mut state);
+            match primary.or(fallback) {
+                None => assert_eq!(result, TryVoteOutcome::MissingTxBatch(BATCH)),
+                Some(total_bytes) if total_bytes > MAX_BLOCK_TX_BYTES => {
+                    assert_eq!(result, TryVoteOutcome::BlockPayloadTooLarge { total_bytes });
+                }
+                Some(_) => {
+                    assert_eq!(state.last_voted_round, 4, "{result:?}");
+                    continue;
+                }
+            }
+            assert_eq!((state.last_voted_round, state.min_vote_time_nanos), (2, 3));
+        }
+    }
+}

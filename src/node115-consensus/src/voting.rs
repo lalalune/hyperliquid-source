@@ -289,6 +289,8 @@ pub struct HotStuffVoteState {
     /// Logical keys of the state collection at +0xd8, supplied by the caller.
     pub excluded_batches: BTreeSet<[u8; 32]>,
     pub local_tx_sizes: BTreeMap<[u8; 32], u64>,
+    /// Second collection at state+0x2a0, consulted only on a +0x280 miss.
+    pub fallback_tx_sizes: BTreeMap<[u8; 32], u64>,
 }
 
 /// The vote queries the stake map before checking the timeout flag.
@@ -588,6 +590,13 @@ impl HotStuffVoteState {
         }
     }
 
+    // Both availability (0x2e07db3) and charging (0x2e08156) use 0x2e1f740.
+    fn batch_size(&self, hash: &[u8; 32]) -> Option<&u64> {
+        self.local_tx_sizes
+            .get(hash)
+            .or_else(|| self.fallback_tx_sizes.get(hash))
+    }
+
     /// Reconstructs `0x2e07a00` (`try_vote`) in exact native predicate order.
     pub fn try_vote<P: BlockProposerProvider>(
         &mut self,
@@ -619,7 +628,7 @@ impl HotStuffVoteState {
         while child.block_round > self.committed_round {
             // The lookup loop at 0x2e07d80 runs before each parent lookup.
             for tx_hash in &child.tx_hashes {
-                if !self.local_tx_sizes.contains_key(tx_hash) {
+                if self.batch_size(tx_hash).is_none() {
                     return TryVoteOutcome::MissingTxBatch(*tx_hash);
                 }
             }
@@ -662,7 +671,9 @@ impl HotStuffVoteState {
             if self.excluded_batches.contains(tx_hash) {
                 return TryVoteOutcome::BatchExcludedByState(*tx_hash);
             }
-            let sz = self.local_tx_sizes.get(tx_hash).copied().unwrap_or(0);
+            let Some(&sz) = self.batch_size(tx_hash) else {
+                return TryVoteOutcome::MissingTxBatch(*tx_hash);
+            };
             total_bytes = total_bytes.saturating_add(sz);
         }
         if total_bytes > MAX_BLOCK_TX_BYTES {
