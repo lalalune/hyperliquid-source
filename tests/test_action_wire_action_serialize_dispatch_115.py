@@ -49,6 +49,19 @@ class ActionSerializeDispatch115Tests(unittest.TestCase):
         self.assertIn('48 corrupted preimages rejected', out)
         self.assertFalse((PACKET / '__pycache__').exists())
 
+    def test_arm_table_agrees_with_every_action_tag_table_on_main(self):
+        env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1')
+        proc = subprocess.run([sys.executable, str(PACKET / 'crosscheck.py')], cwd=ROOT, env=env,
+                              capture_output=True, text=True, check=False)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        out = proc.stdout
+        self.assertIn('index rule (13 dispatchers): 13 agree, 0 contradict', out)
+        self.assertIn('11 serializer copies (RE-010 tool): 92 agree, 0 contradict', out)
+        self.assertIn('RE-010 tool decode of 0x36b1600: 227 agree, 0 contradict', out)
+        self.assertIn('serde VARIANTS slices (ELF): 94 agree, 0 contradict', out)
+        self.assertIn('PASS: no contradictions; negative controls rejected: 91 adjacent name swaps, '
+                      '10 arm-kind changes, 13 default-index changes', out)
+
 
 if __name__ == '__main__':
     unittest.main()
