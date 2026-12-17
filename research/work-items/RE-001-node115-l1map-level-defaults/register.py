@@ -35,4 +35,4 @@ assert str(shard) in reg['shards']
 assert not any(ours(w) for w in reg['windows'])
 assert [w for w in json.loads(shard.read_bytes())['windows'] if ours(w)] == delta['windows']
 assert delta['evidence_sha256'].items() <= reg['evidence_sha256'].items()
-print('Three L1Map FDEs and both evidence hashes verified in foundation registry')
+print('Four L1Map FDEs and both evidence hashes verified in foundation registry')
