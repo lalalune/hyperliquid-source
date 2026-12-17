@@ -137,3 +137,7 @@ their caller. They compare 19 enum orders with the target. [offline.log](offline
 Change types: non-ui
 
 Proof of change: the registered functions had no window before. No acceptance gate changes.
+
+**Ownership correction (#3906):** the windows compiled from `L1Map<K, V>`'s own serde code are now registered under
+`foundation`, because `L1Map` is a `base` type. Counts above that call them action-wire predate this. The byte
+comparisons did not change.

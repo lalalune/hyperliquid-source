@@ -27,3 +27,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-010-i3912-direct-action
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests.test_action_wire_i3912_direct_decoders_115 -v
 (cd research/work-items/RE-010-i3912-direct-action-decoders && sha256sum -c MANIFEST.sha256)
 ```
+
+**Ownership correction (#3906):** the windows compiled from `L1Map<K, V>`'s own serde code are now registered under
+`foundation`, because `L1Map` is a `base` type. Counts above that call them action-wire predate this. The byte
+comparisons did not change.
