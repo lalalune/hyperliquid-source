@@ -1,0 +1,18 @@
+[package]
+name = "audit-cstr"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+
+[[bin]]
+name = "audit-cstr"
+path = "main.rs"
