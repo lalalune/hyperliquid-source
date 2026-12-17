@@ -18,15 +18,16 @@ old inventory, and the current work list for this component.
 
 | Class | Functions | Bytes | Meaning |
 | --- | ---: | ---: | --- |
-| reviewed, first-party, orderbook | 629 | 282,546 | registered windows, all complete FDEs |
+| reviewed, first-party, orderbook | 691 | 319,737 | registered windows, all complete FDEs |
 | core file | 20 | 177,045 | not compared; names a file in `l1/src/book/` |
+| calls core | 29 | 110,758 | not compared; calls a core-file function directly, so a lead for orderbook |
 | other file | 39 | 304,039 | not compared; names an `l1/src/exchange/impl_*` file, so a lead for exchange |
-| accessor file | 183 | 630,431 | not compared; names only files whose code is inlined everywhere |
-| no file | 373 | 378,993 | not compared; names no first-party file |
-| reviewed, other owner or library | 29 | 11,205 | in a source list, but not orderbook code |
+| accessor file | 168 | 552,027 | not compared; names only files whose code is inlined everywhere |
+| no file | 304 | 310,024 | not compared; names no first-party file |
+| reviewed, other owner or library | 36 | 14,484 | in a source list, but not orderbook code |
 
-The accessor-file and no-file rows are open: 556 functions, 1,009,424 bytes. Until each has an owner, a total would be a guess.
-649 functions (459,591 bytes) are the part that can be named today.
+The accessor-file and no-file rows are open: 472 functions, 862,051 bytes. Until each has an owner, a total would be a guess.
+The first two rows, 711 functions (496,782 bytes), can be named today.
 
 ## Why these rules and no others
 
@@ -37,12 +38,14 @@ The accessor-file and no-file rows are open: 556 functions, 1,009,424 bytes. Unt
   `impl_vault.rs`, which issue #3915 lists under vaults.
 - **`books.rs`, `clearinghouses.rs`, `spot_meta.rs`, `perp_dex.rs` and `qtys/*` name no owner.** `books.rs` appears in 47
   reviewed orderbook functions and in 18 others. `records.json` has the counts for every file.
-- **Callers do not help.** Of 311 reviewed functions that only orderbook functions call, 74 are orderbook, 48 belong
-  to other components and 189 are library code. Caller counts are recorded but decide nothing.
+- **Callees help, on a small sample.** All 13 reviewed functions that call a core-file function directly, and name no
+  core file themselves, are orderbook. These rows are still leads: order modification may belong to exchange.
+- **Callers do not help.** Of 339 reviewed functions that only orderbook functions call, 84 are orderbook, 48 belong
+  to other components and 207 are library code. Caller counts are recorded but decide nothing.
 
 ## The old inventory is out of date
 
-Of its 749 functions, 14 are now reviewed as library code, and 108 registered orderbook windows are missing from it.
+Of its 749 functions, 17 are now reviewed as library code or another component, and 156 registered orderbook windows are missing from it.
 It also took 189 functions because their neighbours were orderbook code, a rule later found right in
 [43 of 184 cases](../RE-001-node115-neighbour-attribution-test/README.md). Use this table instead for any denominator.
 
