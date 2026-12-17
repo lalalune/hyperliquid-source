@@ -1,0 +1,32 @@
+{
+ "patches": [
+  [
+   "RMPS",
+   "src/node-runtime/vendor/rmp-serde-1.3.0",
+   "src/encode.rs",
+   "    fn serialize_f64("
+  ]
+ ],
+ "windows": [
+  {
+   "id": "node115-fp-dexreg-rmp-key-tracker-fallible-4208480",
+   "start": "0x4208480",
+   "end": "0x42087cd",
+   "probe": "probe",
+   "symbol": "..PerpDexKeyTracker"
+  },
+  {
+   "id": "node115-fp-dexreg-rmp-key-tracker-owned-4207ed0",
+   "start": "0x4207ed0",
+   "end": "0x420847d",
+   "probe": "probe",
+   "symbol": "..PerpDexKeyTracker"
+  }
+ ],
+ "negatives": [
+  [
+   "probe",
+   "no inline control"
+  ]
+ ]
+}
