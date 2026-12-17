@@ -35,12 +35,22 @@ pub mod book {
         #[serde(rename = "so")]
         pub settled: BTreeSet<(u64, u64)>,
     }
+
+    #[derive(Serialize, Default)]
+    pub struct TaggedName {
+        #[serde(rename = "t")]
+        pub tag: std::cell::Cell<u64>,
+        #[serde(rename = "n")]
+        pub name: String,
+    }
 }
-use book::{Question, QuestionSpec};
+use book::{TaggedName, Question, QuestionSpec};
 
 fn main() {
     let _ = black_box(rmp_serde::to_vec(black_box(&Question::default())));
     let _ = black_box(rmp_serde::to_vec_named(black_box(&Question::default())));
     let _ = black_box(rmp_serde::to_vec(black_box(&QuestionSpec::default())));
     let _ = black_box(rmp_serde::to_vec_named(black_box(&QuestionSpec::default())));
+    let _ = black_box(rmp_serde::to_vec(black_box(&TaggedName::default())));
+    let _ = black_box(rmp_serde::to_vec_named(black_box(&TaggedName::default())));
 }

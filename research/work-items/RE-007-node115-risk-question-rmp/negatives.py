@@ -5,6 +5,7 @@
   b) Question serialized only through a fn pointer to its serialize instance, no rmp_serde::to_vec
   c) Question key s instead of so (the length immediate becomes 1)
   d) QuestionSpec.u as a plain u64 (compares QuestionSpec 0x3c03730)
+  e) TaggedName.t as a plain u64 (compares 0x3c057a0)
 Each variant is built in a temporary copy of the crate and compared with the target FDE.
 """
 import re
@@ -80,6 +81,9 @@ def main():
                 edit("pub fallback: std::cell::Cell<u64>,\n        " + chr(35) + "[serde(rename = \"o\")]\n        pub outcomes: BTreeSet<(u64, u64)>,",
                      "pub fallback: u64,\n        " + chr(35) + "[serde(rename = \"o\")]\n        pub outcomes: BTreeSet<(u64, u64)>,"), same, temps,
                 func="..QuestionSpec$GT$9serialize", start=0x3C03730),
+        variant("e) TaggedName.t plain u64",
+                edit("pub tag: std::cell::Cell<u64>,", "pub tag: u64,"), same, temps,
+                func="..TaggedName$GT$9serialize", start=0x3C057A0),
     ]
     if any(results):
         raise SystemExit("a negative variant unexpectedly qualifies")

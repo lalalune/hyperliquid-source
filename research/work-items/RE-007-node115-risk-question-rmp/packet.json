@@ -4,6 +4,13 @@
  "crate": "src/node115-risk-question-rmp",
  "windows": [
   {
+   "id": "node115-risk-question-rmp-3c057a0",
+   "function": "..TaggedName$GT$9serialize",
+   "start": "0x3c057a0",
+   "role": "serde-derived rmp-serde Serialize of a 0x20-byte 2-field struct (rebuilt as TaggedName): array or map length 2, then key t with the +0x18 u64-like field (write_uint 0x3d517e0, read after the key write) and key n with the String at +0x0 (write_str 0x41c6110)",
+   "attribution": "Placement inside the risk question-book serializer cluster (0x3c03730..0x3c0c1db) and the same late +0x18 load pattern as the question serializers. Its only caller 0x41a2f00 serializes two consecutive 0x20-byte values inside an rmp-serde serialize_newtype_struct. The type name is unknown."
+  },
+  {
    "id": "node115-risk-question-rmp-3c03730",
    "function": "..QuestionSpec$GT$9serialize",
    "start": "0x3c03730",

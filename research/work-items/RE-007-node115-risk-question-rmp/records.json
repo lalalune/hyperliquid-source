@@ -36,16 +36,107 @@
  },
  "boundary": "complete .eh_frame FDE extent at each start address",
  "summary": {
-  "windows": 2,
-  "target_bytes": 956,
+  "windows": 3,
+  "target_bytes": 1228,
   "raw_equal_windows": 0,
-  "relocation_qualified_windows": 2,
+  "relocation_qualified_windows": 3,
   "unmatched_windows": 0,
-  "raw_equal_bytes": 854,
-  "relocation_bytes": 124,
+  "raw_equal_bytes": 1100,
+  "relocation_bytes": 156,
   "non_relocation_difference_bytes": 0
  },
  "records": [
+  {
+   "id": "node115-risk-question-rmp-3c057a0",
+   "function": "..TaggedName$GT$9serialize",
+   "component": "risk",
+   "role": "serde-derived rmp-serde Serialize of a 0x20-byte 2-field struct (rebuilt as TaggedName): array or map length 2, then key t with the +0x18 u64-like field (write_uint 0x3d517e0, read after the key write) and key n with the String at +0x0 (write_str 0x41c6110)",
+   "attribution": "Placement inside the risk question-book serializer cluster (0x3c03730..0x3c0c1db) and the same late +0x18 load pattern as the question serializers. Its only caller 0x41a2f00 serializes two consecutive 0x20-byte values inside an rmp-serde serialize_newtype_struct. The type name is unknown.",
+   "start": 62936992,
+   "end": 62937264,
+   "start_hex": "0x3c057a0",
+   "end_hex": "0x3c058b0",
+   "target_fde_bytes": 272,
+   "built_bytes": 272,
+   "source_offset": 0,
+   "source_body_sha256": "6e713b8fb91a67d471d1eb2baf5c7a9faa85158e631e7005ea5313e6fb66e4e8",
+   "target_body_sha256": "170e69cd8266c9b68423313c6dfb880d434e57cea16c0fd2b175d3517c658b2e",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 50,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3rmp6encode13write_map_len17h2578ea046955427bE",
+     "resolved": "0x3d4f6d0"
+    },
+    {
+     "offset": 97,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3rmp6encode15write_array_len17h39819d25334bfd05E",
+     "resolved": "0x3d50270"
+    },
+    {
+     "offset": 121,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon.3e13b20f571fc78aafc2b6191fa52743.7.llvm.2007993535140264713",
+     "resolved": "0x7b9b60"
+    },
+    {
+     "offset": 134,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3rmp6encode3str9write_str17h1f4d724b80cba2c3E",
+     "resolved": "0x41c6110"
+    },
+    {
+     "offset": 155,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3rmp6encode4uint10write_uint17heabe91774d9e16ccE",
+     "resolved": "0x3d517e0"
+    },
+    {
+     "offset": 187,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon.3e13b20f571fc78aafc2b6191fa52743.8.llvm.2007993535140264713",
+     "resolved": "0x7b9b11"
+    },
+    {
+     "offset": 200,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3rmp6encode3str9write_str17h1f4d724b80cba2c3E",
+     "resolved": "0x41c6110"
+    },
+    {
+     "offset": 220,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3rmp6encode3str9write_str17h1f4d724b80cba2c3E",
+     "resolved": "0x41c6110"
+    }
+   ],
+   "bytes": 272,
+   "raw_equal_bytes": 246,
+   "relocation_bytes": 32,
+   "non_relocation_bytes": 240,
+   "equal_non_relocation_bytes": 240,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  },
   {
    "id": "node115-risk-question-rmp-3c03730",
    "function": "..QuestionSpec$GT$9serialize",
@@ -58,7 +149,7 @@
    "end_hex": "0x3c038f1",
    "target_fde_bytes": 449,
    "built_bytes": 449,
-   "source_offset": 0,
+   "source_offset": 272,
    "source_body_sha256": "78068b85b18b6d18b7b28ca65465fdc985b8ab1fd06f153b411eb9e4f33b538a",
    "target_body_sha256": "af3136988737241d3fe3a8c8848389ab1c08b91f26b5eefa44f0d3043738d2ed",
    "status": "relocation-qualified",
@@ -84,7 +175,7 @@
      "width": 4,
      "kind": 2,
      "addend": -4,
-     "symbol": ".rodata..Lanon.1612b056c2d879737811909cc563a88b.1",
+     "symbol": ".rodata..Lanon.3e13b20f571fc78aafc2b6191fa52743.1",
      "resolved": "0x7bb1cc"
     },
     {
@@ -108,7 +199,7 @@
      "width": 4,
      "kind": 2,
      "addend": -4,
-     "symbol": ".rodata..Lanon.1612b056c2d879737811909cc563a88b.2",
+     "symbol": ".rodata..Lanon.3e13b20f571fc78aafc2b6191fa52743.2",
      "resolved": "0x7bad69"
     },
     {
@@ -132,7 +223,7 @@
      "width": 4,
      "kind": 2,
      "addend": -4,
-     "symbol": ".rodata..Lanon.1612b056c2d879737811909cc563a88b.3",
+     "symbol": ".rodata..Lanon.3e13b20f571fc78aafc2b6191fa52743.3",
      "resolved": "0x7ba759"
     },
     {
@@ -156,7 +247,7 @@
      "width": 4,
      "kind": 2,
      "addend": -4,
-     "symbol": ".rodata..Lanon.1612b056c2d879737811909cc563a88b.4",
+     "symbol": ".rodata..Lanon.3e13b20f571fc78aafc2b6191fa52743.4",
      "resolved": "0x7b9b9a"
     },
     {
@@ -197,7 +288,7 @@
    "end_hex": "0x3c0c1db",
    "target_fde_bytes": 507,
    "built_bytes": 507,
-   "source_offset": 449,
+   "source_offset": 721,
    "source_body_sha256": "fdee2e68cc4d9bfe97693d50a34074aae50f1665d3404d96fe879f8b9fdf5782",
    "target_body_sha256": "29f8f88d8f1ac3edee5668b5ceb21dd6dcf1b54f6edffeccd4fe43f64676db7c",
    "status": "relocation-qualified",
@@ -223,7 +314,7 @@
      "width": 4,
      "kind": 2,
      "addend": -4,
-     "symbol": ".rodata..Lanon.1612b056c2d879737811909cc563a88b.1",
+     "symbol": ".rodata..Lanon.3e13b20f571fc78aafc2b6191fa52743.1",
      "resolved": "0x7bb1cc"
     },
     {
@@ -247,7 +338,7 @@
      "width": 4,
      "kind": 2,
      "addend": -4,
-     "symbol": ".rodata..Lanon.1612b056c2d879737811909cc563a88b.2",
+     "symbol": ".rodata..Lanon.3e13b20f571fc78aafc2b6191fa52743.2",
      "resolved": "0x7bad69"
     },
     {
@@ -271,7 +362,7 @@
      "width": 4,
      "kind": 2,
      "addend": -4,
-     "symbol": ".rodata..Lanon.1612b056c2d879737811909cc563a88b.3",
+     "symbol": ".rodata..Lanon.3e13b20f571fc78aafc2b6191fa52743.3",
      "resolved": "0x7ba759"
     },
     {
@@ -295,7 +386,7 @@
      "width": 4,
      "kind": 2,
      "addend": -4,
-     "symbol": ".rodata..Lanon.1612b056c2d879737811909cc563a88b.4",
+     "symbol": ".rodata..Lanon.3e13b20f571fc78aafc2b6191fa52743.4",
      "resolved": "0x7b9b9a"
     },
     {
@@ -319,7 +410,7 @@
      "width": 4,
      "kind": 2,
      "addend": -4,
-     "symbol": ".rodata..Lanon.1612b056c2d879737811909cc563a88b.5",
+     "symbol": ".rodata..Lanon.3e13b20f571fc78aafc2b6191fa52743.5",
      "resolved": "0x7ba255"
     },
     {
