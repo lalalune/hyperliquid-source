@@ -187,7 +187,15 @@ def claim(table, cpu, seed_state, create):
         # lock cmpxchg(entry+0x10, expect=entry, new=0) succeeded.
         entry.claim = None
         if entry.obj is None:
-            entry.obj = create()
+            try:
+                entry.obj = create()
+            except BaseException:
+                # The factory failed before any object existed:
+                # hand the slot back unclaimed, or it stays
+                # claimed-but-empty forever and every later
+                # claimer is forced onto a private DCtx.
+                entry.claim = entry
+                raise
             entry.marker = MARKER_OWNED
         out_obj, out_index = entry.obj, index
     else:
