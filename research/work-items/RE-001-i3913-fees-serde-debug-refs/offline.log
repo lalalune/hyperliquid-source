@@ -77,3 +77,21 @@ $ python3 research/work-items/RE-001-i3913-fees-serde-debug-refs/rebuild.py --ve
   }
 }
 [exit 0]
+
+== RE-001 #3913 node #115 replay at e77f837ba677aac0ee213d07c05634f313f5557b ==
+The 12 alternate exchange book rows and 7 alternate top state rows own their relocation records outside this batch. The 73 archived inputs match the current rows exactly. The original table ambiguity remains rejected.
+ValueError: Expected unique 193-entry jump table for 0x1a0b760, got ['0x51acd4', '0x51b0a0']
+$ python3 -B research/work-items/RE-001-i3913-fees-serde-debug-refs/rebuild.py --verify
+    "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "candidate_windows_inspected": 73,
+    "windows_upgraded": 73,
+    "relocations_placed": 269,
+    "relocations_remaining": 534,
+    "raw_equal_bytes_gain": 1064,
+    "flip_controls_rejected": 73,
+    "shift_controls_rejected": 269,
+    "total_negative_controls_rejected": 342
+$ python3 -B -m unittest -v tests/test_fees_i3913_serde_debug_refs_115.py
+Ran 2 tests in 8.007s
+
+OK

@@ -47,6 +47,8 @@ LATER_PACKET_PREFIXES = (
     "research/work-items/RE-004-node115-",
     "research/work-items/RE-004-i3913-",
     "research/work-items/RE-001-i3913-fees-relocations-wave2/",
+    "research/work-items/RE-008-alt-exchange-book-records/",
+    "research/work-items/RE-008-alt-top-state-trackers/",
 )
 
 EXPECTED_BINARY_SHA256 = (

@@ -18,8 +18,15 @@ def load(packet):
 
 
 class Packet:
+    # The repository's pytest wildcard also finds this mixin. Only
+    # concrete suites have a packet path and a census to verify.
+    __test__ = False
     packet = None
     unsafe_crates = set()      # harness crates that do not forbid unsafe code
+
+    def __init_subclass__(cls):
+        super().__init_subclass__()
+        cls.__test__ = True
 
     @classmethod
     def setUpClass(cls):
@@ -130,6 +137,14 @@ class ExchangeBookMulti(Packet, unittest.TestCase):
 
     def test_first_party_rows_name_their_record(self):
         self.assertTrue(all(w["dependency"] or w["component"] == "foundation" for w in self.doc["windows"]))
+
+
+class TopStateTrackers(Packet, unittest.TestCase):
+    packet = ROOT / 'research/work-items/RE-008-alt-top-state-trackers'
+
+
+class VaultOracleMeta(Packet, unittest.TestCase):
+    packet = ROOT / 'research/work-items/RE-008-alt-vault-oracle-meta'
 
 
 if __name__ == '__main__':
