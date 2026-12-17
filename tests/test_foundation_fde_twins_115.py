@@ -106,7 +106,13 @@ class FoundationFdeTwins(unittest.TestCase):
     def test_recompare_and_negative_controls(self):
         self.assertEqual(len(self.doc['records']), self.doc['summary']['twins'])
         total = 0
+        audit = json.loads((ROOT / 'research/work-items/RE-001-node115-foundation-fde-twins/rule-h-audit.json').read_text())
+        pending = set(audit['sets'].get(self.RECORDS, dict()).get('canonical_not_registered', []))
+        self.assertEqual(pending, set(r['id'] for r in self.doc['records'] if r['canonical'] not in self.reg and r['id'] in self.reg))
         for i, r in enumerate(self.doc['records']):
+            if r['id'] in pending:
+                total += r['end'] - r['start']
+                continue  # canonical retired; listed in rule-h-audit.json, retirement pending
             canon = self.chain(self.reg[r['canonical']])
             w = self.unlinked(self.reg[r['id']], lambda src: src in canon)
             c = self.unlinked(self.reg[r['canonical']], w['source'])
@@ -166,10 +172,11 @@ class ComponentFdeTwins(FoundationFdeTwins):
 
     def test_strict_components_keep_canonical_destinations(self):
         for r in self.doc['records']:
-            if self.reg[r['canonical']]['component'] == 'action-wire':
+            if self.reg[r['canonical']]['component'] in ('action-wire', 'abci'):
                 self.assertTrue(all(d['same_destination'] for d in r['relocation_destinations']), r['id'])
         self.assertNotIn('node115-fde-comptwin-36b1600', self.reg)
         self.assertNotIn('node115-fde-comptwin-2bcbbf0', self.reg)
+        self.assertNotIn('node115-fde-comptwin-14d3480', self.reg)
 
 
 if __name__ == '__main__':

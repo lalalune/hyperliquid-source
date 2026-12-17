@@ -1,7 +1,7 @@
-# RE-008 node 115: eight L1Map::entry instances and three callees from one layout sweep
+# RE-008 node 115: ten L1Map::entry instances and three callees from layout sweeps
 
-Status: **eleven functions matched, relocation-qualified.** One rustc 1.95.0 build of `candidate.rs` (with the upstream
-rlib `bridge.rs`) reproduces eight complete `L1Map<K, V>::entry` FDEs (six layouts) and three complete std callees
+Status: **fourteen functions matched, relocation-qualified.** One rustc 1.95.0 build of `candidate.rs` (with the upstream
+rlib `bridge.rs`) reproduces ten complete `L1Map<K, V>::entry` FDEs (eight layouts) and four complete std callees
 of the String-key instance, outside
 their relocation fields, with byte-equal LSDAs where the target has one. The `L1Map` source is
 [`src/node115-base/src/l1_map.rs`](../../../src/node115-base/src/l1_map.rs) **verbatim**. verify.py asserts that
@@ -22,11 +22,14 @@ entries lie in the staking-cluster address range `0x3cc..0x3cd`. This packet doe
 | `0x3ccabb0..0x3ccaf89` | 985 | `L1Map<u64, [u64; 3]>::entry` | 8 | 36 B equal |
 | `0x3cd7aa0..0x3cd7e79` | 985 | `L1Map<u64, [u64; 6]>::entry` | 8 | 36 B equal |
 | `0x2db2090..0x2db23e4` | 852 | `L1Map<[u8; 32], (String, String, String)>::entry` | 11 | 40 B equal |
+| `0x3ccb770..0x3ccbba4` | 1076 | `L1Map<[u8; 20], M80>::entry`, `M80 = (L1Map<u64, [u64; 11]>, [u64; 6])` | 11 | 40 B equal |
+| `0x3cccb60..0x3ccce54` | 756 | `L1Map<u64, (BTreeSet<u64>, [u64; 8])>::entry` (88-byte value with drop) | 10 | 40 B equal |
 | `0x3dd33c0..0x3dd3672` | 690 | `Vec<(String, [u8; 20])>::from_iter` called by `0x3cc9c90` | 16 | 76 B equal |
 | `0x4556ea0..0x4557162` | 706 | `VecDeque<(String, [u8; 20])>::binary_search_by` called by `0x3cc9c90` | 5 | none in target or source |
 | `0x38825b0..0x3882740` | 400 | `BTreeMap<String, [u8; 20]>::from_iter(VecDeque)` called by `0x3cc9c90` | 9 | 28 B equal |
+| `0x392fcf0..0x392fdbb` | 203 | `<BTreeMap<u64, (BTreeSet<u64>, [u64; 8])> as Drop>::drop` called by `0x3cccb60` | 6 | 40 B equal |
 
-* Total 10,604 bytes, 0 differences outside relocation fields in every row. None of the eleven starts had a
+* Total 12,639 bytes, 0 differences outside relocation fields in every row. None of the fourteen starts had a
   registered window before this packet (verify.py asserts that no other evidence registers them).
 * Every relocation resolves consistently within its body. Rust callees go to FDE starts. Imports go to the
   `_Unwind_Resume` PLT stub and to GOT slots: `memcmp` (GLOB_DAT), and `_rjem_sdallocx`, `_rjem_malloc`, `handle_error`
@@ -41,8 +44,30 @@ entries lie in the staking-cluster address range `0x3cc..0x3cd`. This packet doe
   here. `0x38825b0` itself calls `0x3dc7ab0`, which is not registered.
 * All entry symbols are local (`t`) in the build. The three callees are global (`T`).
 
+## Sweep driver and the 0x3cccb60 addition (review follow-up, issue #3906)
+
+The earlier sweeps were described in prose only. [sweep.py](sweep.py) is now a committed driver and
+[sweep.log](sweep.log) its raw output: a positive control (the six earlier layouts hit their eight targets),
+an 8 x 23 key/value grid (184 layouts, no new hit), and a near miss: `L1Map<u64, (String, String, String)>::entry`
+differs from `0x3cccb60` in 8 bytes, all in the row stride (`shl 4; lea [rax+rax*4]` = 80 against
+`shl 5; lea [rax+rax*2]` = 96) and in leaf offsets (`len` at +0x37a against +0x42a). Both give an 88-byte value
+with a u64 key. The 88-byte grid then hits `0x3cccb60` with three value shapes that need drop
+(`(String, String, String, [u64; 2])`, `(BTreeSet<u64>, [u64; 8])`, `(String, String, [u64; 5])`), all one
+compiled body; the node's value type is unknown. verify.py now asserts this layout too (756 bytes, LSDA equal).
+The entry body is the same for all three value shapes; the callee `BTreeMap<u64, V>::drop` at `0x392fcf0` (203 B)
+matches only when V's drop is out of line, as with `(BTreeSet<u64>, [u64; 8])` (also with `BTreeSet<[u8; 32]>`), so the
+layout is built with that value. The three other callees (`0x3dcaa40` 768 B, `0x388a2d0` 431 B, `0x4590ef0` 262 B)
+did not match in scratch builds with this and six other 88-byte values (not recorded), so the node value type
+is not this stand-in. Its callers are `0x3bf93fd`, `0x3bfbf81` and `0x3bfc3a6`. The sweep log was recorded before `0x3ccb770` (the
+M80 layout, added in parallel by the staking lane) was registered. The registry rows of this packet are
+`component: foundation`; earlier commit titles that said `staking:` named the address cluster or lane, not the component.
+
 ## Inferences
 
+* `0x3ccb770` (row stride 104 = 20 + 4 + 80, leaf `len` at 0x456, keys after the values at 0x378; read from the target
+  disassembly, prose only) frees its value rows without a per-row drop call, but a plain 80-byte value (`[u64; 10]`)
+  compiles to a different, 1103-byte body (scratch build, not recorded); `M80`, an 80-byte value that starts with a nested map of
+  plain rows, reproduces it.
 * Each layout is a stand-in chosen by a layout sweep (prose-only exploration, scratch builds not recorded). Other
   key/value types with the same size, alignment, ordering and drop behaviour would compile identically. Pairs that
   differ only in value type gave the same code, for example `u64` and `Option<u32>` for `0x2db7040`. For `0x2db2090`,

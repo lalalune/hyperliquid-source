@@ -1,4 +1,4 @@
-RE-007 #3916 node115 risk SettledOutcomeHistory pair-list and queue serialize_entry instances, run on 2026-12-17
+RE-007 #3916 node115 risk question-book pair-list, queue and struct serializers, run on 2026-12-17
 $ rustc +1.95.0 -vV
 rustc 1.95.0 (59807616e 2026-04-14)
 binary: rustc
@@ -14,16 +14,16 @@ a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node
 exit 0
 
 $ python3 research/work-items/RE-007-node115-risk-question-entry/verify.py --write
-RE-007-node115-risk-question-entry: 7/7 complete FDEs relocation-qualified (0 raw-equal), 10817 target bytes, 10100 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 21 negative controls rejected
+RE-007-node115-risk-question-entry: 9/9 complete FDEs relocation-qualified (0 raw-equal), 13230 target bytes, 12355 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 27 negative controls rejected
 exit 0
 
 $ python3 research/work-items/RE-007-node115-risk-question-entry/verify.py --rebuild --report
 node115-risk-question-entry-4649b80 0x4649b80..0x464a259 status=relocation-qualified built=1753 target=1753
-  reloc +0x0015 kind=4  addend=-4  built=00000000 target=07a00c00 -> 0x4713ba0 _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key17hcd99cfc69816f0b7E.llvm.15988856601613233696
+  reloc +0x0015 kind=4  addend=-4  built=00000000 target=07a00c00 -> 0x4713ba0 _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key17hcd99cfc69816f0b7E.llvm.18410684979700847768
   reloc +0x00b8 kind=9  addend=-4  built=00000000 target=cc58e901 -> 0x64df508 memcpy
   reloc +0x0147 kind=4  addend=-4  built=00000000 target=453cd7ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
   reloc +0x0205 kind=4  addend=-4  built=00000000 target=873bd7ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
-  reloc +0x0256 kind=4  addend=-4  built=00000000 target=f6cb6cff -> 0x3d169d0 _ZN4itoa55_$LT$impl$u20$itoa..private..Sealed$u20$for$u20$u64$GT$5write17h910adbf217216512E.llvm.830509499685879427
+  reloc +0x0256 kind=4  addend=-4  built=00000000 target=f6cb6cff -> 0x3d169d0 _ZN4itoa55_$LT$impl$u20$itoa..private..Sealed$u20$for$u20$u64$GT$5write17h910adbf217216512E.llvm.14124152318853776524
   reloc +0x02ea kind=4  addend=-4  built=00000000 target=a23ad7ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
   reloc +0x033d kind=4  addend=-4  built=00000000 target=4f9d5bff -> 0x3c03c10 _ZN19risk_question_entry1_90_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$risk_question_entry..QuestionSpec$GT$9serialize17h384004b60c2a59a1E
   reloc +0x03a8 kind=4  addend=-4  built=00000000 target=e439d7ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
@@ -37,23 +37,23 @@ node115-risk-question-entry-4649b80 0x4649b80..0x464a259 status=relocation-quali
   reloc +0x0535 kind=4  addend=-4  built=00000000 target=5738d7ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
   reloc +0x05dd kind=4  addend=-4  built=00000000 target=af37d7ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
   reloc +0x0636 kind=4  addend=-4  built=00000000 target=5637d7ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
-  reloc +0x0643 kind=2  addend=-4  built=00000000 target=1f1719fc -> 0x7db8e6 anon.8353250be88838877fa7ddedd5c707df.7.llvm.15988856601613233696
-  reloc +0x064a kind=2  addend=-4  built=00000000 target=0299e401 -> 0x6493ad0 anon.8353250be88838877fa7ddedd5c707df.19.llvm.15988856601613233696
+  reloc +0x0643 kind=2  addend=-4  built=00000000 target=1f1719fc -> 0x7db8e6 anon.c6101603949e34bff78568447c0eebee.7.llvm.18410684979700847768
+  reloc +0x064a kind=2  addend=-4  built=00000000 target=0299e401 -> 0x6493ad0 anon.c6101603949e34bff78568447c0eebee.19.llvm.18410684979700847768
   reloc +0x0655 kind=9  addend=-4  built=00000000 target=5755e901 -> 0x64df730 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic
   reloc +0x066d kind=4  addend=-4  built=00000000 target=1f37d7ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
   reloc +0x068e kind=4  addend=-4  built=00000000 target=fe36d7ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
   reloc +0x06b2 kind=4  addend=-4  built=00000000 target=da36d7ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
-  reloc +0x06c2 kind=2  addend=-4  built=00000000 target=4a96e401 -> 0x6493890 .data.rel.ro..Lanon.8353250be88838877fa7ddedd5c707df.16
+  reloc +0x06c2 kind=2  addend=-4  built=00000000 target=4a96e401 -> 0x6493890 .data.rel.ro..Lanon.c6101603949e34bff78568447c0eebee.16
   reloc +0x06c8 kind=9  addend=-4  built=00000000 target=fc55e901 -> 0x64df848 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow
-  reloc +0x06cf kind=2  addend=-4  built=00000000 target=0d96e401 -> 0x6493860 .data.rel.ro..Lanon.8353250be88838877fa7ddedd5c707df.11
+  reloc +0x06cf kind=2  addend=-4  built=00000000 target=0d96e401 -> 0x6493860 .data.rel.ro..Lanon.c6101603949e34bff78568447c0eebee.11
   reloc +0x06d5 kind=9  addend=-4  built=00000000 target=c752e901 -> 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
   bytes=1753 raw_equal=1642 relocation_field=112 non_relocation_differences=[]
 node115-risk-question-entry-466e1a0 0x466e1a0..0x466e879 status=relocation-qualified built=1753 target=1753
-  reloc +0x0015 kind=4  addend=-4  built=00000000 target=e7590a00 -> 0x4713ba0 _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key17hcd99cfc69816f0b7E.llvm.15988856601613233696
+  reloc +0x0015 kind=4  addend=-4  built=00000000 target=e7590a00 -> 0x4713ba0 _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key17hcd99cfc69816f0b7E.llvm.18410684979700847768
   reloc +0x00b4 kind=9  addend=-4  built=00000000 target=b012e701 -> 0x64df508 memcpy
   reloc +0x0147 kind=4  addend=-4  built=00000000 target=25f6d4ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
   reloc +0x0205 kind=4  addend=-4  built=00000000 target=67f5d4ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
-  reloc +0x0256 kind=4  addend=-4  built=00000000 target=d6856aff -> 0x3d169d0 _ZN4itoa55_$LT$impl$u20$itoa..private..Sealed$u20$for$u20$u64$GT$5write17h910adbf217216512E.llvm.830509499685879427
+  reloc +0x0256 kind=4  addend=-4  built=00000000 target=d6856aff -> 0x3d169d0 _ZN4itoa55_$LT$impl$u20$itoa..private..Sealed$u20$for$u20$u64$GT$5write17h910adbf217216512E.llvm.14124152318853776524
   reloc +0x02ea kind=4  addend=-4  built=00000000 target=82f4d4ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
   reloc +0x033d kind=4  addend=-4  built=00000000 target=ffdc59ff -> 0x3c0c1e0 _ZN19risk_question_entry1_86_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$risk_question_entry..Question$GT$9serialize17h371d4e5a6892084cE
   reloc +0x03a8 kind=4  addend=-4  built=00000000 target=c4f3d4ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
@@ -67,23 +67,23 @@ node115-risk-question-entry-466e1a0 0x466e1a0..0x466e879 status=relocation-quali
   reloc +0x0535 kind=4  addend=-4  built=00000000 target=37f2d4ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
   reloc +0x05dd kind=4  addend=-4  built=00000000 target=8ff1d4ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
   reloc +0x0636 kind=4  addend=-4  built=00000000 target=36f1d4ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
-  reloc +0x0643 kind=2  addend=-4  built=00000000 target=ffd016fc -> 0x7db8e6 anon.8353250be88838877fa7ddedd5c707df.7.llvm.15988856601613233696
-  reloc +0x064a kind=2  addend=-4  built=00000000 target=e252e201 -> 0x6493ad0 anon.8353250be88838877fa7ddedd5c707df.19.llvm.15988856601613233696
+  reloc +0x0643 kind=2  addend=-4  built=00000000 target=ffd016fc -> 0x7db8e6 anon.c6101603949e34bff78568447c0eebee.7.llvm.18410684979700847768
+  reloc +0x064a kind=2  addend=-4  built=00000000 target=e252e201 -> 0x6493ad0 anon.c6101603949e34bff78568447c0eebee.19.llvm.18410684979700847768
   reloc +0x0655 kind=9  addend=-4  built=00000000 target=370fe701 -> 0x64df730 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic
   reloc +0x066d kind=4  addend=-4  built=00000000 target=fff0d4ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
   reloc +0x068e kind=4  addend=-4  built=00000000 target=def0d4ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
   reloc +0x06b2 kind=4  addend=-4  built=00000000 target=baf0d4ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
-  reloc +0x06c2 kind=2  addend=-4  built=00000000 target=2a50e201 -> 0x6493890 .data.rel.ro..Lanon.8353250be88838877fa7ddedd5c707df.16
+  reloc +0x06c2 kind=2  addend=-4  built=00000000 target=2a50e201 -> 0x6493890 .data.rel.ro..Lanon.c6101603949e34bff78568447c0eebee.16
   reloc +0x06c8 kind=9  addend=-4  built=00000000 target=dc0fe701 -> 0x64df848 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow
-  reloc +0x06cf kind=2  addend=-4  built=00000000 target=ed4fe201 -> 0x6493860 .data.rel.ro..Lanon.8353250be88838877fa7ddedd5c707df.11
+  reloc +0x06cf kind=2  addend=-4  built=00000000 target=ed4fe201 -> 0x6493860 .data.rel.ro..Lanon.c6101603949e34bff78568447c0eebee.11
   reloc +0x06d5 kind=9  addend=-4  built=00000000 target=a70ce701 -> 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
   bytes=1753 raw_equal=1642 relocation_field=112 non_relocation_differences=[]
 node115-risk-question-entry-464fb00 0x464fb00..0x46501d9 status=relocation-qualified built=1753 target=1753
-  reloc +0x0015 kind=4  addend=-4  built=00000000 target=87400c00 -> 0x4713ba0 _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key17hcd99cfc69816f0b7E.llvm.15988856601613233696
+  reloc +0x0015 kind=4  addend=-4  built=00000000 target=87400c00 -> 0x4713ba0 _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key17hcd99cfc69816f0b7E.llvm.18410684979700847768
   reloc +0x00b8 kind=9  addend=-4  built=00000000 target=4cf9e801 -> 0x64df508 memcpy
   reloc +0x0147 kind=4  addend=-4  built=00000000 target=c5dcd6ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
   reloc +0x0207 kind=4  addend=-4  built=00000000 target=05dcd6ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
-  reloc +0x0259 kind=4  addend=-4  built=00000000 target=736c6cff -> 0x3d169d0 _ZN4itoa55_$LT$impl$u20$itoa..private..Sealed$u20$for$u20$u64$GT$5write17h910adbf217216512E.llvm.830509499685879427
+  reloc +0x0259 kind=4  addend=-4  built=00000000 target=736c6cff -> 0x3d169d0 _ZN4itoa55_$LT$impl$u20$itoa..private..Sealed$u20$for$u20$u64$GT$5write17h910adbf217216512E.llvm.14124152318853776524
   reloc +0x02ed kind=4  addend=-4  built=00000000 target=1fdbd6ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
   reloc +0x033d kind=4  addend=-4  built=00000000 target=6f525bff -> 0x3c050b0 _ZN19risk_question_entry1_89_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$risk_question_entry..OutcomeSpec$GT$9serialize17h694bb3dc23ec54e5E
   reloc +0x03a8 kind=4  addend=-4  built=00000000 target=64dad6ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
@@ -97,23 +97,23 @@ node115-risk-question-entry-464fb00 0x464fb00..0x46501d9 status=relocation-quali
   reloc +0x0535 kind=4  addend=-4  built=00000000 target=d7d8d6ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
   reloc +0x05dd kind=4  addend=-4  built=00000000 target=2fd8d6ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
   reloc +0x0636 kind=4  addend=-4  built=00000000 target=d6d7d6ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
-  reloc +0x0643 kind=2  addend=-4  built=00000000 target=9fb718fc -> 0x7db8e6 anon.8353250be88838877fa7ddedd5c707df.7.llvm.15988856601613233696
-  reloc +0x064a kind=2  addend=-4  built=00000000 target=8239e401 -> 0x6493ad0 anon.8353250be88838877fa7ddedd5c707df.19.llvm.15988856601613233696
+  reloc +0x0643 kind=2  addend=-4  built=00000000 target=9fb718fc -> 0x7db8e6 anon.c6101603949e34bff78568447c0eebee.7.llvm.18410684979700847768
+  reloc +0x064a kind=2  addend=-4  built=00000000 target=8239e401 -> 0x6493ad0 anon.c6101603949e34bff78568447c0eebee.19.llvm.18410684979700847768
   reloc +0x0655 kind=9  addend=-4  built=00000000 target=d7f5e801 -> 0x64df730 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic
   reloc +0x066d kind=4  addend=-4  built=00000000 target=9fd7d6ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
   reloc +0x068e kind=4  addend=-4  built=00000000 target=7ed7d6ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
   reloc +0x06b2 kind=4  addend=-4  built=00000000 target=5ad7d6ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
-  reloc +0x06c2 kind=2  addend=-4  built=00000000 target=ca36e401 -> 0x6493890 .data.rel.ro..Lanon.8353250be88838877fa7ddedd5c707df.16
+  reloc +0x06c2 kind=2  addend=-4  built=00000000 target=ca36e401 -> 0x6493890 .data.rel.ro..Lanon.c6101603949e34bff78568447c0eebee.16
   reloc +0x06c8 kind=9  addend=-4  built=00000000 target=7cf6e801 -> 0x64df848 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow
-  reloc +0x06cf kind=2  addend=-4  built=00000000 target=8d36e401 -> 0x6493860 .data.rel.ro..Lanon.8353250be88838877fa7ddedd5c707df.11
+  reloc +0x06cf kind=2  addend=-4  built=00000000 target=8d36e401 -> 0x6493860 .data.rel.ro..Lanon.c6101603949e34bff78568447c0eebee.11
   reloc +0x06d5 kind=9  addend=-4  built=00000000 target=47f3e801 -> 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
   bytes=1753 raw_equal=1642 relocation_field=112 non_relocation_differences=[]
 node115-risk-question-entry-465cac0 0x465cac0..0x465d199 status=relocation-qualified built=1753 target=1753
-  reloc +0x0015 kind=4  addend=-4  built=00000000 target=c7700b00 -> 0x4713ba0 _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key17hcd99cfc69816f0b7E.llvm.15988856601613233696
+  reloc +0x0015 kind=4  addend=-4  built=00000000 target=c7700b00 -> 0x4713ba0 _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key17hcd99cfc69816f0b7E.llvm.18410684979700847768
   reloc +0x00b8 kind=9  addend=-4  built=00000000 target=8c29e801 -> 0x64df508 memcpy
   reloc +0x0147 kind=4  addend=-4  built=00000000 target=050dd6ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
   reloc +0x0207 kind=4  addend=-4  built=00000000 target=450cd6ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
-  reloc +0x0259 kind=4  addend=-4  built=00000000 target=b39c6bff -> 0x3d169d0 _ZN4itoa55_$LT$impl$u20$itoa..private..Sealed$u20$for$u20$u64$GT$5write17h910adbf217216512E.llvm.830509499685879427
+  reloc +0x0259 kind=4  addend=-4  built=00000000 target=b39c6bff -> 0x3d169d0 _ZN4itoa55_$LT$impl$u20$itoa..private..Sealed$u20$for$u20$u64$GT$5write17h910adbf217216512E.llvm.14124152318853776524
   reloc +0x02ed kind=4  addend=-4  built=00000000 target=5f0bd6ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
   reloc +0x033d kind=4  addend=-4  built=00000000 target=ef655aff -> 0x3c033f0 _ZN19risk_question_entry1_90_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$risk_question_entry..OutcomeEntry$GT$9serialize17h9609e459e9b2ed66E
   reloc +0x03a8 kind=4  addend=-4  built=00000000 target=a40ad6ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
@@ -127,25 +127,25 @@ node115-risk-question-entry-465cac0 0x465cac0..0x465d199 status=relocation-quali
   reloc +0x0535 kind=4  addend=-4  built=00000000 target=1709d6ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
   reloc +0x05dd kind=4  addend=-4  built=00000000 target=6f08d6ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
   reloc +0x0636 kind=4  addend=-4  built=00000000 target=1608d6ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
-  reloc +0x0643 kind=2  addend=-4  built=00000000 target=dfe717fc -> 0x7db8e6 anon.8353250be88838877fa7ddedd5c707df.7.llvm.15988856601613233696
-  reloc +0x064a kind=2  addend=-4  built=00000000 target=c269e301 -> 0x6493ad0 anon.8353250be88838877fa7ddedd5c707df.19.llvm.15988856601613233696
+  reloc +0x0643 kind=2  addend=-4  built=00000000 target=dfe717fc -> 0x7db8e6 anon.c6101603949e34bff78568447c0eebee.7.llvm.18410684979700847768
+  reloc +0x064a kind=2  addend=-4  built=00000000 target=c269e301 -> 0x6493ad0 anon.c6101603949e34bff78568447c0eebee.19.llvm.18410684979700847768
   reloc +0x0655 kind=9  addend=-4  built=00000000 target=1726e801 -> 0x64df730 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic
   reloc +0x066d kind=4  addend=-4  built=00000000 target=df07d6ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
   reloc +0x068e kind=4  addend=-4  built=00000000 target=be07d6ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
   reloc +0x06b2 kind=4  addend=-4  built=00000000 target=9a07d6ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
-  reloc +0x06c2 kind=2  addend=-4  built=00000000 target=0a67e301 -> 0x6493890 .data.rel.ro..Lanon.8353250be88838877fa7ddedd5c707df.16
+  reloc +0x06c2 kind=2  addend=-4  built=00000000 target=0a67e301 -> 0x6493890 .data.rel.ro..Lanon.c6101603949e34bff78568447c0eebee.16
   reloc +0x06c8 kind=9  addend=-4  built=00000000 target=bc26e801 -> 0x64df848 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow
-  reloc +0x06cf kind=2  addend=-4  built=00000000 target=cd66e301 -> 0x6493860 .data.rel.ro..Lanon.8353250be88838877fa7ddedd5c707df.11
+  reloc +0x06cf kind=2  addend=-4  built=00000000 target=cd66e301 -> 0x6493860 .data.rel.ro..Lanon.c6101603949e34bff78568447c0eebee.11
   reloc +0x06d5 kind=9  addend=-4  built=00000000 target=8723e801 -> 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
   bytes=1753 raw_equal=1642 relocation_field=112 non_relocation_differences=[]
 node115-risk-question-entry-465e1c0 0x465e1c0..0x465e927 status=relocation-qualified built=1895 target=1895
-  reloc +0x0015 kind=4  addend=-4  built=00000000 target=c7590b00 -> 0x4713ba0 _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key17hcd99cfc69816f0b7E.llvm.15988856601613233696
+  reloc +0x0015 kind=4  addend=-4  built=00000000 target=c7590b00 -> 0x4713ba0 _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key17hcd99cfc69816f0b7E.llvm.18410684979700847768
   reloc +0x00bc kind=9  addend=-4  built=00000000 target=8812e801 -> 0x64df508 memcpy
   reloc +0x015d kind=4  addend=-4  built=00000000 target=eff5d5ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
   reloc +0x022a kind=4  addend=-4  built=00000000 target=22f5d5ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
-  reloc +0x0287 kind=4  addend=-4  built=00000000 target=85856bff -> 0x3d169d0 _ZN4itoa55_$LT$impl$u20$itoa..private..Sealed$u20$for$u20$u64$GT$5write17h910adbf217216512E.llvm.830509499685879427
+  reloc +0x0287 kind=4  addend=-4  built=00000000 target=85856bff -> 0x3d169d0 _ZN4itoa55_$LT$impl$u20$itoa..private..Sealed$u20$for$u20$u64$GT$5write17h910adbf217216512E.llvm.14124152318853776524
   reloc +0x0318 kind=4  addend=-4  built=00000000 target=34f4d5ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
-  reloc +0x0367 kind=4  addend=-4  built=00000000 target=a5846bff -> 0x3d169d0 _ZN4itoa55_$LT$impl$u20$itoa..private..Sealed$u20$for$u20$u64$GT$5write17h910adbf217216512E.llvm.830509499685879427
+  reloc +0x0367 kind=4  addend=-4  built=00000000 target=a5846bff -> 0x3d169d0 _ZN4itoa55_$LT$impl$u20$itoa..private..Sealed$u20$for$u20$u64$GT$5write17h910adbf217216512E.llvm.14124152318853776524
   reloc +0x03fa kind=4  addend=-4  built=00000000 target=52f3d5ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
   reloc +0x0494 kind=4  addend=-4  built=00000000 target=b8f2d5ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
   reloc +0x04b9 kind=4  addend=-4  built=00000000 target=93f2d5ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
@@ -158,104 +158,153 @@ node115-risk-question-entry-465e1c0 0x465e1c0..0x465e927 status=relocation-quali
   reloc +0x05bf kind=4  addend=-4  built=00000000 target=8df1d5ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
   reloc +0x065e kind=4  addend=-4  built=00000000 target=eef0d5ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
   reloc +0x06c4 kind=4  addend=-4  built=00000000 target=88f0d5ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
-  reloc +0x06d1 kind=2  addend=-4  built=00000000 target=51d017fc -> 0x7db8e6 anon.8353250be88838877fa7ddedd5c707df.7.llvm.15988856601613233696
-  reloc +0x06d8 kind=2  addend=-4  built=00000000 target=3452e301 -> 0x6493ad0 anon.8353250be88838877fa7ddedd5c707df.19.llvm.15988856601613233696
+  reloc +0x06d1 kind=2  addend=-4  built=00000000 target=51d017fc -> 0x7db8e6 anon.c6101603949e34bff78568447c0eebee.7.llvm.18410684979700847768
+  reloc +0x06d8 kind=2  addend=-4  built=00000000 target=3452e301 -> 0x6493ad0 anon.c6101603949e34bff78568447c0eebee.19.llvm.18410684979700847768
   reloc +0x06e3 kind=9  addend=-4  built=00000000 target=890ee801 -> 0x64df730 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic
   reloc +0x06fb kind=4  addend=-4  built=00000000 target=51f0d5ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
   reloc +0x071c kind=4  addend=-4  built=00000000 target=30f0d5ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
   reloc +0x0740 kind=4  addend=-4  built=00000000 target=0cf0d5ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
-  reloc +0x0750 kind=2  addend=-4  built=00000000 target=7c4fe301 -> 0x6493890 .data.rel.ro..Lanon.8353250be88838877fa7ddedd5c707df.16
+  reloc +0x0750 kind=2  addend=-4  built=00000000 target=7c4fe301 -> 0x6493890 .data.rel.ro..Lanon.c6101603949e34bff78568447c0eebee.16
   reloc +0x0756 kind=9  addend=-4  built=00000000 target=2e0fe801 -> 0x64df848 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow
-  reloc +0x075d kind=2  addend=-4  built=00000000 target=3f4fe301 -> 0x6493860 .data.rel.ro..Lanon.8353250be88838877fa7ddedd5c707df.11
+  reloc +0x075d kind=2  addend=-4  built=00000000 target=3f4fe301 -> 0x6493860 .data.rel.ro..Lanon.c6101603949e34bff78568447c0eebee.11
   reloc +0x0763 kind=9  addend=-4  built=00000000 target=f90be801 -> 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
   bytes=1895 raw_equal=1780 relocation_field=116 non_relocation_differences=[]
 node115-risk-question-entry-4658ca0 0x4658ca0..0x465905b status=relocation-qualified built=955 target=955
-  reloc +0x0015 kind=4  addend=-4  built=00000000 target=e7ae0b00 -> 0x4713ba0 _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key17hcd99cfc69816f0b7E.llvm.15988856601613233696
+  reloc +0x0015 kind=4  addend=-4  built=00000000 target=e7ae0b00 -> 0x4713ba0 _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key17hcd99cfc69816f0b7E.llvm.18410684979700847768
   reloc +0x014d kind=4  addend=-4  built=00000000 target=4fab6fff -> 0x3d53940 _ZN4core3ops8function5impls79_$LT$impl$u20$core..ops..function..FnMut$LT$A$GT$$u20$for$u20$$RF$mut$u20$F$GT$8call_mut17he4ef938cfa418ca9E
   reloc +0x0190 kind=4  addend=-4  built=00000000 target=0cab6fff -> 0x3d53940 _ZN4core3ops8function5impls79_$LT$impl$u20$core..ops..function..FnMut$LT$A$GT$$u20$for$u20$$RF$mut$u20$F$GT$8call_mut17he4ef938cfa418ca9E
   reloc +0x021e kind=9  addend=-4  built=00000000 target=4666e801 -> 0x64df508 memcpy
   reloc +0x026e kind=4  addend=-4  built=00000000 target=fe49d6ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
   reloc +0x02cc kind=4  addend=-4  built=00000000 target=a049d6ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
-  reloc +0x02d9 kind=2  addend=-4  built=00000000 target=692918fc -> 0x7db8e6 anon.8353250be88838877fa7ddedd5c707df.7.llvm.15988856601613233696
-  reloc +0x02e0 kind=2  addend=-4  built=00000000 target=4cabe301 -> 0x6493ad0 anon.8353250be88838877fa7ddedd5c707df.19.llvm.15988856601613233696
+  reloc +0x02d9 kind=2  addend=-4  built=00000000 target=692918fc -> 0x7db8e6 anon.c6101603949e34bff78568447c0eebee.7.llvm.18410684979700847768
+  reloc +0x02e0 kind=2  addend=-4  built=00000000 target=4cabe301 -> 0x6493ad0 anon.c6101603949e34bff78568447c0eebee.19.llvm.18410684979700847768
   reloc +0x02eb kind=9  addend=-4  built=00000000 target=a167e801 -> 0x64df730 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic
   reloc +0x0303 kind=4  addend=-4  built=00000000 target=6949d6ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
   reloc +0x0329 kind=4  addend=-4  built=00000000 target=4349d6ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
   reloc +0x034f kind=4  addend=-4  built=00000000 target=1d49d6ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
-  reloc +0x0367 kind=2  addend=-4  built=00000000 target=db2818fc -> 0x7db8e6 anon.8353250be88838877fa7ddedd5c707df.7.llvm.15988856601613233696
-  reloc +0x036e kind=2  addend=-4  built=00000000 target=06abe301 -> 0x6493b18 .data.rel.ro..Lanon.8353250be88838877fa7ddedd5c707df.20
+  reloc +0x0367 kind=2  addend=-4  built=00000000 target=db2818fc -> 0x7db8e6 anon.c6101603949e34bff78568447c0eebee.7.llvm.18410684979700847768
+  reloc +0x036e kind=2  addend=-4  built=00000000 target=06abe301 -> 0x6493b18 .data.rel.ro..Lanon.c6101603949e34bff78568447c0eebee.20
   reloc +0x0379 kind=9  addend=-4  built=00000000 target=1367e801 -> 0x64df730 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic
   reloc +0x0394 kind=4  addend=-4  built=00000000 target=d848d6ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
-  reloc +0x03a4 kind=2  addend=-4  built=00000000 target=18a8e301 -> 0x6493860 .data.rel.ro..Lanon.8353250be88838877fa7ddedd5c707df.11
+  reloc +0x03a4 kind=2  addend=-4  built=00000000 target=18a8e301 -> 0x6493860 .data.rel.ro..Lanon.c6101603949e34bff78568447c0eebee.11
   reloc +0x03aa kind=9  addend=-4  built=00000000 target=d264e801 -> 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
-  reloc +0x03b1 kind=2  addend=-4  built=00000000 target=3ba8e301 -> 0x6493890 .data.rel.ro..Lanon.8353250be88838877fa7ddedd5c707df.16
+  reloc +0x03b1 kind=2  addend=-4  built=00000000 target=3ba8e301 -> 0x6493890 .data.rel.ro..Lanon.c6101603949e34bff78568447c0eebee.16
   reloc +0x03b7 kind=9  addend=-4  built=00000000 target=ed67e801 -> 0x64df848 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow
   bytes=955 raw_equal=876 relocation_field=80 non_relocation_differences=[]
 node115-risk-question-entry-465a9e0 0x465a9e0..0x465ad9b status=relocation-qualified built=955 target=955
-  reloc +0x0015 kind=4  addend=-4  built=00000000 target=a7910b00 -> 0x4713ba0 _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key17hcd99cfc69816f0b7E.llvm.15988856601613233696
-  reloc +0x014d kind=4  addend=-4  built=00000000 target=0f8e6fff -> 0x3d53940 _ZN4core3ops8function5impls79_$LT$impl$u20$core..ops..function..FnMut$LT$A$GT$$u20$for$u20$$RF$mut$u20$F$GT$8call_mut17he4ef938cfa418ca9E
-  reloc +0x0190 kind=4  addend=-4  built=00000000 target=cc8d6fff -> 0x3d53940 _ZN4core3ops8function5impls79_$LT$impl$u20$core..ops..function..FnMut$LT$A$GT$$u20$for$u20$$RF$mut$u20$F$GT$8call_mut17he4ef938cfa418ca9E
+  reloc +0x0015 kind=4  addend=-4  built=00000000 target=a7910b00 -> 0x4713ba0 _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key17hcd99cfc69816f0b7E.llvm.18410684979700847768
+  reloc +0x014d kind=4  addend=-4  built=00000000 target=0f8e6fff -> 0x3d53940 _ZN4core3ops8function5impls79_$LT$impl$u20$core..ops..function..FnMut$LT$A$GT$$u20$for$u20$$RF$mut$u20$F$GT$8call_mut17h6702448af778470eE
+  reloc +0x0190 kind=4  addend=-4  built=00000000 target=cc8d6fff -> 0x3d53940 _ZN4core3ops8function5impls79_$LT$impl$u20$core..ops..function..FnMut$LT$A$GT$$u20$for$u20$$RF$mut$u20$F$GT$8call_mut17h6702448af778470eE
   reloc +0x021e kind=9  addend=-4  built=00000000 target=0649e801 -> 0x64df508 memcpy
   reloc +0x026e kind=4  addend=-4  built=00000000 target=be2cd6ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
   reloc +0x02cc kind=4  addend=-4  built=00000000 target=602cd6ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
-  reloc +0x02d9 kind=2  addend=-4  built=00000000 target=290c18fc -> 0x7db8e6 anon.8353250be88838877fa7ddedd5c707df.7.llvm.15988856601613233696
-  reloc +0x02e0 kind=2  addend=-4  built=00000000 target=0c8ee301 -> 0x6493ad0 anon.8353250be88838877fa7ddedd5c707df.19.llvm.15988856601613233696
+  reloc +0x02d9 kind=2  addend=-4  built=00000000 target=290c18fc -> 0x7db8e6 anon.c6101603949e34bff78568447c0eebee.7.llvm.18410684979700847768
+  reloc +0x02e0 kind=2  addend=-4  built=00000000 target=0c8ee301 -> 0x6493ad0 anon.c6101603949e34bff78568447c0eebee.19.llvm.18410684979700847768
   reloc +0x02eb kind=9  addend=-4  built=00000000 target=614ae801 -> 0x64df730 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic
   reloc +0x0303 kind=4  addend=-4  built=00000000 target=292cd6ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
   reloc +0x0329 kind=4  addend=-4  built=00000000 target=032cd6ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
   reloc +0x034f kind=4  addend=-4  built=00000000 target=dd2bd6ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
-  reloc +0x0367 kind=2  addend=-4  built=00000000 target=9b0b18fc -> 0x7db8e6 anon.8353250be88838877fa7ddedd5c707df.7.llvm.15988856601613233696
-  reloc +0x036e kind=2  addend=-4  built=00000000 target=c68de301 -> 0x6493b18 .data.rel.ro..Lanon.8353250be88838877fa7ddedd5c707df.20
+  reloc +0x0367 kind=2  addend=-4  built=00000000 target=9b0b18fc -> 0x7db8e6 anon.c6101603949e34bff78568447c0eebee.7.llvm.18410684979700847768
+  reloc +0x036e kind=2  addend=-4  built=00000000 target=c68de301 -> 0x6493b18 .data.rel.ro..Lanon.c6101603949e34bff78568447c0eebee.20
   reloc +0x0379 kind=9  addend=-4  built=00000000 target=d349e801 -> 0x64df730 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic
   reloc +0x0394 kind=4  addend=-4  built=00000000 target=982bd6ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
-  reloc +0x03a4 kind=2  addend=-4  built=00000000 target=d88ae301 -> 0x6493860 .data.rel.ro..Lanon.8353250be88838877fa7ddedd5c707df.11
+  reloc +0x03a4 kind=2  addend=-4  built=00000000 target=d88ae301 -> 0x6493860 .data.rel.ro..Lanon.c6101603949e34bff78568447c0eebee.11
   reloc +0x03aa kind=9  addend=-4  built=00000000 target=9247e801 -> 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
-  reloc +0x03b1 kind=2  addend=-4  built=00000000 target=fb8ae301 -> 0x6493890 .data.rel.ro..Lanon.8353250be88838877fa7ddedd5c707df.16
+  reloc +0x03b1 kind=2  addend=-4  built=00000000 target=fb8ae301 -> 0x6493890 .data.rel.ro..Lanon.c6101603949e34bff78568447c0eebee.16
   reloc +0x03b7 kind=9  addend=-4  built=00000000 target=ad4ae801 -> 0x64df848 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow
   bytes=955 raw_equal=876 relocation_field=80 non_relocation_differences=[]
-RE-007-node115-risk-question-entry: 7/7 complete FDEs relocation-qualified (0 raw-equal), 10817 target bytes, 10100 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 21 negative controls rejected, rebuild identical
+node115-risk-question-entry-4648350 0x4648350..0x4648ab7 status=relocation-qualified built=1895 target=1895
+  reloc +0x0015 kind=4  addend=-4  built=00000000 target=37b80c00 -> 0x4713ba0 _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key17hcd99cfc69816f0b7E.llvm.18410684979700847768
+  reloc +0x00bc kind=9  addend=-4  built=00000000 target=f870e901 -> 0x64df508 memcpy
+  reloc +0x015d kind=4  addend=-4  built=00000000 target=5f54d7ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
+  reloc +0x022a kind=4  addend=-4  built=00000000 target=9253d7ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
+  reloc +0x0287 kind=4  addend=-4  built=00000000 target=7593cbff -> 0x4301950 _ZN4itoa55_$LT$impl$u20$itoa..private..Sealed$u20$for$u20$u64$GT$5write17h910adbf217216512E.llvm.14811452526492322397
+  reloc +0x0318 kind=4  addend=-4  built=00000000 target=a452d7ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
+  reloc +0x0367 kind=4  addend=-4  built=00000000 target=15e36cff -> 0x3d169d0 _ZN4itoa55_$LT$impl$u20$itoa..private..Sealed$u20$for$u20$u64$GT$5write17h910adbf217216512E.llvm.14124152318853776524
+  reloc +0x03fa kind=4  addend=-4  built=00000000 target=c251d7ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
+  reloc +0x0494 kind=4  addend=-4  built=00000000 target=2851d7ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
+  reloc +0x04b9 kind=4  addend=-4  built=00000000 target=0351d7ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
+  reloc +0x04df kind=4  addend=-4  built=00000000 target=dd50d7ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
+  reloc +0x0506 kind=4  addend=-4  built=00000000 target=b650d7ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
+  reloc +0x052b kind=4  addend=-4  built=00000000 target=9150d7ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
+  reloc +0x0552 kind=4  addend=-4  built=00000000 target=6a50d7ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
+  reloc +0x0576 kind=4  addend=-4  built=00000000 target=4650d7ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
+  reloc +0x059a kind=4  addend=-4  built=00000000 target=2250d7ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
+  reloc +0x05bf kind=4  addend=-4  built=00000000 target=fd4fd7ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
+  reloc +0x065e kind=4  addend=-4  built=00000000 target=5e4fd7ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
+  reloc +0x06c4 kind=4  addend=-4  built=00000000 target=f84ed7ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
+  reloc +0x06d1 kind=2  addend=-4  built=00000000 target=c12e19fc -> 0x7db8e6 anon.c6101603949e34bff78568447c0eebee.7.llvm.18410684979700847768
+  reloc +0x06d8 kind=2  addend=-4  built=00000000 target=a4b0e401 -> 0x6493ad0 anon.c6101603949e34bff78568447c0eebee.19.llvm.18410684979700847768
+  reloc +0x06e3 kind=9  addend=-4  built=00000000 target=f96ce901 -> 0x64df730 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic
+  reloc +0x06fb kind=4  addend=-4  built=00000000 target=c14ed7ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
+  reloc +0x071c kind=4  addend=-4  built=00000000 target=a04ed7ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
+  reloc +0x0740 kind=4  addend=-4  built=00000000 target=7c4ed7ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
+  reloc +0x0750 kind=2  addend=-4  built=00000000 target=ecade401 -> 0x6493890 .data.rel.ro..Lanon.c6101603949e34bff78568447c0eebee.16
+  reloc +0x0756 kind=9  addend=-4  built=00000000 target=9e6de901 -> 0x64df848 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow
+  reloc +0x075d kind=2  addend=-4  built=00000000 target=afade401 -> 0x6493860 .data.rel.ro..Lanon.c6101603949e34bff78568447c0eebee.11
+  reloc +0x0763 kind=9  addend=-4  built=00000000 target=696ae901 -> 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+  bytes=1895 raw_equal=1780 relocation_field=116 non_relocation_differences=[]
+node115-risk-question-entry-4491020 0x4491020..0x4491226 status=relocation-qualified built=518 target=518
+  reloc +0x0057 kind=2  addend=-4  built=00000000 target=421634fc -> 0x7d26bd .rodata..Lanon.4a6d43d2ef6614ca25984846189412dd.0
+  reloc +0x0067 kind=4  addend=-4  built=00000000 target=25e21c00 -> 0x465f2b0 _ZN10serde_core3ser12SerializeMap15serialize_entry17h618497c82f87402fE
+  reloc +0x00f1 kind=9  addend=-4  built=00000000 target=f3e30402 -> 0x64df508 memcpy
+  reloc +0x013d kind=4  addend=-4  built=00000000 target=afc7f2ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
+  reloc +0x0194 kind=4  addend=-4  built=00000000 target=58c7f2ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
+  reloc +0x01b8 kind=4  addend=-4  built=00000000 target=34c7f2ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
+  reloc +0x01df kind=4  addend=-4  built=00000000 target=0dc7f2ff -> 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h72f8c0f8f9a9cd9dE
+  reloc +0x01ef kind=2  addend=-4  built=00000000 target=e5bdff01 -> 0x648cff8 anon.4a6d43d2ef6614ca25984846189412dd.25.llvm.14124152318853776524
+  reloc +0x01f5 kind=9  addend=-4  built=00000000 target=07e30402 -> 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+  reloc +0x01fc kind=2  addend=-4  built=00000000 target=c0bdff01 -> 0x648cfe0 anon.4a6d43d2ef6614ca25984846189412dd.20.llvm.14124152318853776524
+  reloc +0x0202 kind=9  addend=-4  built=00000000 target=22e60402 -> 0x64df848 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow
+  bytes=518 raw_equal=475 relocation_field=44 non_relocation_differences=[]
+RE-007-node115-risk-question-entry: 9/9 complete FDEs relocation-qualified (0 raw-equal), 13230 target bytes, 12355 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 27 negative controls rejected, rebuild identical
 exit 0
 
 $ python3 research/work-items/RE-007-node115-risk-question-entry/negatives.py
-a-no-collect-device: window 0x4649b80: 0 instance(s) of 1753 B, 0 qualified; large instance sizes [1228, 1608, 2102, 2227, 2528]
-a-no-collect-device: window 0x466e1a0: 0 instance(s) of 1753 B, 0 qualified; large instance sizes [1228, 1608, 2102, 2227, 2528]
-a-no-collect-device: window 0x464fb00: 0 instance(s) of 1753 B, 0 qualified; large instance sizes [1228, 1608, 2102, 2227, 2528]
-a-no-collect-device: window 0x465cac0: 0 instance(s) of 1753 B, 0 qualified; large instance sizes [1228, 1608, 2102, 2227, 2528]
-a-no-collect-device: window 0x465e1c0: 0 instance(s) of 1895 B, 0 qualified; large instance sizes [1228, 1608, 2102, 2227, 2528]
-a-no-collect-device: window 0x4658ca0: 0 instance(s) of 955 B, 0 qualified; large instance sizes [1228, 1608, 2102, 2227, 2528]
-a-no-collect-device: window 0x465a9e0: 0 instance(s) of 955 B, 0 qualified; large instance sizes [1228, 1608, 2102, 2227, 2528]
-b-no-compact-u64-device: window 0x4649b80: 0 instance(s) of 1753 B, 0 qualified; large instance sizes [1312, 1703, 1719, 2209]
-b-no-compact-u64-device: window 0x466e1a0: 0 instance(s) of 1753 B, 0 qualified; large instance sizes [1312, 1703, 1719, 2209]
-b-no-compact-u64-device: window 0x464fb00: 0 instance(s) of 1753 B, 0 qualified; large instance sizes [1312, 1703, 1719, 2209]
-b-no-compact-u64-device: window 0x465cac0: 0 instance(s) of 1753 B, 0 qualified; large instance sizes [1312, 1703, 1719, 2209]
-b-no-compact-u64-device: window 0x465e1c0: 0 instance(s) of 1895 B, 0 qualified; large instance sizes [1312, 1703, 1719, 2209]
-c-plain-u64-key: window 0x4649b80: 0 instance(s) of 1753 B, 0 qualified; large instance sizes [1312, 1727, 1843, 2209]
-c-plain-u64-key: window 0x466e1a0: 0 instance(s) of 1753 B, 0 qualified; large instance sizes [1312, 1727, 1843, 2209]
-c-plain-u64-key: window 0x464fb00: 0 instance(s) of 1753 B, 0 qualified; large instance sizes [1312, 1727, 1843, 2209]
-c-plain-u64-key: window 0x465cac0: 0 instance(s) of 1753 B, 0 qualified; large instance sizes [1312, 1727, 1843, 2209]
-c-plain-u64-key: window 0x465e1c0: 0 instance(s) of 1895 B, 0 qualified; large instance sizes [1312, 1727, 1843, 2209]
+a-no-collect-device: window 0x4649b80: 0 instance(s) of 1753 B, 0 qualified; large instance sizes [1228, 1266, 1608, 2102, 2227, 2528]
+a-no-collect-device: window 0x466e1a0: 0 instance(s) of 1753 B, 0 qualified; large instance sizes [1228, 1266, 1608, 2102, 2227, 2528]
+a-no-collect-device: window 0x464fb00: 0 instance(s) of 1753 B, 0 qualified; large instance sizes [1228, 1266, 1608, 2102, 2227, 2528]
+a-no-collect-device: window 0x465cac0: 0 instance(s) of 1753 B, 0 qualified; large instance sizes [1228, 1266, 1608, 2102, 2227, 2528]
+a-no-collect-device: window 0x465e1c0: 0 instance(s) of 1895 B, 0 qualified; large instance sizes [1228, 1266, 1608, 2102, 2227, 2528]
+a-no-collect-device: window 0x4658ca0: 0 instance(s) of 955 B, 0 qualified; large instance sizes [1228, 1266, 1608, 2102, 2227, 2528]
+a-no-collect-device: window 0x465a9e0: 0 instance(s) of 955 B, 0 qualified; large instance sizes [1228, 1266, 1608, 2102, 2227, 2528]
+a-no-collect-device: window 0x4648350: 0 instance(s) of 1895 B, 0 qualified; large instance sizes [1228, 1266, 1608, 2102, 2227, 2528]
+b-no-compact-u64-device: window 0x4649b80: 0 instance(s) of 1753 B, 0 qualified; large instance sizes [1312, 1703, 1719, 1769, 2209]
+b-no-compact-u64-device: window 0x466e1a0: 0 instance(s) of 1753 B, 0 qualified; large instance sizes [1312, 1703, 1719, 1769, 2209]
+b-no-compact-u64-device: window 0x464fb00: 0 instance(s) of 1753 B, 0 qualified; large instance sizes [1312, 1703, 1719, 1769, 2209]
+b-no-compact-u64-device: window 0x465cac0: 0 instance(s) of 1753 B, 0 qualified; large instance sizes [1312, 1703, 1719, 1769, 2209]
+b-no-compact-u64-device: window 0x465e1c0: 0 instance(s) of 1895 B, 0 qualified; large instance sizes [1312, 1703, 1719, 1769, 2209]
+b-no-compact-u64-device: window 0x4648350: 0 instance(s) of 1895 B, 0 qualified; large instance sizes [1312, 1703, 1719, 1769, 2209]
+c-plain-u64-key: window 0x4649b80: 0 instance(s) of 1753 B, 0 qualified; large instance sizes [1312, 1727, 1843, 1895, 2209]
+c-plain-u64-key: window 0x466e1a0: 0 instance(s) of 1753 B, 0 qualified; large instance sizes [1312, 1727, 1843, 1895, 2209]
+c-plain-u64-key: window 0x464fb00: 0 instance(s) of 1753 B, 0 qualified; large instance sizes [1312, 1727, 1843, 1895, 2209]
+c-plain-u64-key: window 0x465cac0: 0 instance(s) of 1753 B, 0 qualified; large instance sizes [1312, 1727, 1843, 1895, 2209]
 d-value-before-key: window 0x4649b80: 4 instance(s) of 1753 B, 0 qualified; large instance sizes [1312, 1753, 1895, 2209]
 d-value-before-key: window 0x466e1a0: 4 instance(s) of 1753 B, 0 qualified; large instance sizes [1312, 1753, 1895, 2209]
 d-value-before-key: window 0x464fb00: 4 instance(s) of 1753 B, 0 qualified; large instance sizes [1312, 1753, 1895, 2209]
 d-value-before-key: window 0x465cac0: 4 instance(s) of 1753 B, 0 qualified; large instance sizes [1312, 1753, 1895, 2209]
-d-value-before-key: window 0x465e1c0: 1 instance(s) of 1895 B, 0 qualified; large instance sizes [1312, 1753, 1895, 2209]
+d-value-before-key: window 0x465e1c0: 2 instance(s) of 1895 B, 0 qualified; large instance sizes [1312, 1753, 1895, 2209]
+d-value-before-key: window 0x4648350: 2 instance(s) of 1895 B, 0 qualified; large instance sizes [1312, 1753, 1895, 2209]
 f-no-hash-word: window 0x4649b80: 4 instance(s) of 1753 B, 0 qualified; large instance sizes [1312, 1753, 1879, 2209]
 f-no-hash-word: window 0x466e1a0: 4 instance(s) of 1753 B, 0 qualified; large instance sizes [1312, 1753, 1879, 2209]
 f-no-hash-word: window 0x464fb00: 4 instance(s) of 1753 B, 0 qualified; large instance sizes [1312, 1753, 1879, 2209]
 f-no-hash-word: window 0x465cac0: 4 instance(s) of 1753 B, 0 qualified; large instance sizes [1312, 1753, 1879, 2209]
 f-no-hash-word: window 0x465e1c0: 0 instance(s) of 1895 B, 0 qualified; large instance sizes [1312, 1753, 1879, 2209]
+f-no-hash-word: window 0x4648350: 0 instance(s) of 1895 B, 0 qualified; large instance sizes [1312, 1753, 1879, 2209]
+h-key-nt: window 0x4491020: 1 instance(s) of 518 B, 0 qualified; large instance sizes [1312, 1753, 1895, 2209]
 g-plain-u64-sotq-value: window 0x465e1c0: 0 instance(s) of 1895 B, 0 qualified; large instance sizes [1312, 1753, 1815, 2209]
 e-itoa-1.0.19: window 0x4649b80: 2 instance(s) of 1753 B, 0 qualified; large instance sizes [1460, 1753, 1769, 1911, 2405]
 e-itoa-1.0.19: window 0x466e1a0: 2 instance(s) of 1753 B, 0 qualified; large instance sizes [1460, 1753, 1769, 1911, 2405]
 e-itoa-1.0.19: window 0x464fb00: 2 instance(s) of 1753 B, 0 qualified; large instance sizes [1460, 1753, 1769, 1911, 2405]
 e-itoa-1.0.19: window 0x465cac0: 2 instance(s) of 1753 B, 0 qualified; large instance sizes [1460, 1753, 1769, 1911, 2405]
 e-itoa-1.0.19: window 0x465e1c0: 0 instance(s) of 1895 B, 0 qualified; large instance sizes [1460, 1753, 1769, 1911, 2405]
+e-itoa-1.0.19: window 0x4648350: 0 instance(s) of 1895 B, 0 qualified; large instance sizes [1460, 1753, 1769, 1911, 2405]
 negative controls: all rejected
 exit 0
 
 $ bash research/work-items/RE-007-node115-risk-question-entry/cfi.sh > work/RE-007-node115-risk-question-entry-cfi.txt && cat work/RE-007-node115-risk-question-entry-cfi.txt
 built FDE rows (pc ranges are section-relative)
-00000018 000000000000004c 0000001c FDE cie=00000000 pc=0000000000000000..00000000000006d9
+00000054 000000000000004c 00000058 FDE cie=00000000 pc=0000000000000000..00000000000006d9
    LOC           CFA      rbx   rbp   r12   r13   r14   r15   ra    
 0000000000000000 rsp+8    u     u     u     u     u     u     c-8   
 0000000000000001 rsp+16   u     u     u     u     u     u     c-8   
@@ -274,64 +323,7 @@ built FDE rows (pc ranges are section-relative)
 0000000000000615 rsp+8    c-56  c-16  c-48  c-40  c-32  c-24  c-8   
 0000000000000616 rsp+128  c-56  c-16  c-48  c-40  c-32  c-24  c-8   
 
-000000a4 0000000000000048 000000a8 FDE cie=00000000 pc=0000000000000000..00000000000003bb
-   LOC           CFA      rbx   rbp   r12   r13   r14   r15   ra    
-0000000000000000 rsp+8    u     u     u     u     u     u     c-8   
-0000000000000001 rsp+16   u     u     u     u     u     u     c-8   
-0000000000000003 rsp+24   u     u     u     u     u     u     c-8   
-0000000000000005 rsp+32   u     u     u     u     u     u     c-8   
-0000000000000007 rsp+40   u     u     u     u     u     u     c-8   
-0000000000000009 rsp+48   u     u     u     u     u     u     c-8   
-000000000000000a rsp+56   u     u     u     u     u     u     c-8   
-000000000000000e rsp+112  c-56  c-16  c-48  c-40  c-32  c-24  c-8   
-00000000000002a1 rsp+56   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
-00000000000002a2 rsp+48   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
-00000000000002a4 rsp+40   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
-00000000000002a6 rsp+32   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
-00000000000002a8 rsp+24   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
-00000000000002aa rsp+16   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
-00000000000002ab rsp+8    c-56  c-16  c-48  c-40  c-32  c-24  c-8   
-00000000000002ac rsp+112  c-56  c-16  c-48  c-40  c-32  c-24  c-8   
-
-000000f0 000000000000004c 000000f4 FDE cie=00000000 pc=0000000000000000..00000000000006d9
-   LOC           CFA      rbx   rbp   r12   r13   r14   r15   ra    
-0000000000000000 rsp+8    u     u     u     u     u     u     c-8   
-0000000000000001 rsp+16   u     u     u     u     u     u     c-8   
-0000000000000003 rsp+24   u     u     u     u     u     u     c-8   
-0000000000000005 rsp+32   u     u     u     u     u     u     c-8   
-0000000000000007 rsp+40   u     u     u     u     u     u     c-8   
-0000000000000009 rsp+48   u     u     u     u     u     u     c-8   
-000000000000000a rsp+56   u     u     u     u     u     u     c-8   
-000000000000000e rsp+128  c-56  c-16  c-48  c-40  c-32  c-24  c-8   
-000000000000060b rsp+56   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
-000000000000060c rsp+48   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
-000000000000060e rsp+40   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
-0000000000000610 rsp+32   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
-0000000000000612 rsp+24   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
-0000000000000614 rsp+16   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
-0000000000000615 rsp+8    c-56  c-16  c-48  c-40  c-32  c-24  c-8   
-0000000000000616 rsp+128  c-56  c-16  c-48  c-40  c-32  c-24  c-8   
-
-00000140 0000000000000048 00000144 FDE cie=00000000 pc=0000000000000000..00000000000003bb
-   LOC           CFA      rbx   rbp   r12   r13   r14   r15   ra    
-0000000000000000 rsp+8    u     u     u     u     u     u     c-8   
-0000000000000001 rsp+16   u     u     u     u     u     u     c-8   
-0000000000000003 rsp+24   u     u     u     u     u     u     c-8   
-0000000000000005 rsp+32   u     u     u     u     u     u     c-8   
-0000000000000007 rsp+40   u     u     u     u     u     u     c-8   
-0000000000000009 rsp+48   u     u     u     u     u     u     c-8   
-000000000000000a rsp+56   u     u     u     u     u     u     c-8   
-000000000000000e rsp+112  c-56  c-16  c-48  c-40  c-32  c-24  c-8   
-00000000000002a1 rsp+56   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
-00000000000002a2 rsp+48   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
-00000000000002a4 rsp+40   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
-00000000000002a6 rsp+32   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
-00000000000002a8 rsp+24   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
-00000000000002aa rsp+16   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
-00000000000002ab rsp+8    c-56  c-16  c-48  c-40  c-32  c-24  c-8   
-00000000000002ac rsp+112  c-56  c-16  c-48  c-40  c-32  c-24  c-8   
-
-0000018c 000000000000004c 00000190 FDE cie=00000000 pc=0000000000000000..0000000000000767
+000000a4 000000000000004c 000000a8 FDE cie=00000000 pc=0000000000000000..0000000000000767
    LOC           CFA      rbx   rbp   r12   r13   r14   r15   ra    
 0000000000000000 rsp+8    u     u     u     u     u     u     c-8   
 0000000000000001 rsp+16   u     u     u     u     u     u     c-8   
@@ -350,7 +342,26 @@ built FDE rows (pc ranges are section-relative)
 00000000000006a2 rsp+8    c-56  c-16  c-48  c-40  c-32  c-24  c-8   
 00000000000006a3 rsp+128  c-56  c-16  c-48  c-40  c-32  c-24  c-8   
 
-00000340 000000000000004c 00000344 FDE cie=00000000 pc=0000000000000000..00000000000006d9
+000000f4 0000000000000048 000000f8 FDE cie=00000000 pc=0000000000000000..00000000000003bb
+   LOC           CFA      rbx   rbp   r12   r13   r14   r15   ra    
+0000000000000000 rsp+8    u     u     u     u     u     u     c-8   
+0000000000000001 rsp+16   u     u     u     u     u     u     c-8   
+0000000000000003 rsp+24   u     u     u     u     u     u     c-8   
+0000000000000005 rsp+32   u     u     u     u     u     u     c-8   
+0000000000000007 rsp+40   u     u     u     u     u     u     c-8   
+0000000000000009 rsp+48   u     u     u     u     u     u     c-8   
+000000000000000a rsp+56   u     u     u     u     u     u     c-8   
+000000000000000e rsp+112  c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+00000000000002a1 rsp+56   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+00000000000002a2 rsp+48   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+00000000000002a4 rsp+40   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+00000000000002a6 rsp+32   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+00000000000002a8 rsp+24   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+00000000000002aa rsp+16   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+00000000000002ab rsp+8    c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+00000000000002ac rsp+112  c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+
+00000140 000000000000004c 00000144 FDE cie=00000000 pc=0000000000000000..00000000000006d9
    LOC           CFA      rbx   rbp   r12   r13   r14   r15   ra    
 0000000000000000 rsp+8    u     u     u     u     u     u     c-8   
 0000000000000001 rsp+16   u     u     u     u     u     u     c-8   
@@ -369,7 +380,7 @@ built FDE rows (pc ranges are section-relative)
 0000000000000615 rsp+8    c-56  c-16  c-48  c-40  c-32  c-24  c-8   
 0000000000000616 rsp+128  c-56  c-16  c-48  c-40  c-32  c-24  c-8   
 
-00000390 000000000000004c 00000394 FDE cie=00000000 pc=0000000000000000..00000000000006d9
+00000190 000000000000004c 00000194 FDE cie=00000000 pc=0000000000000000..00000000000006d9
    LOC           CFA      rbx   rbp   r12   r13   r14   r15   ra    
 0000000000000000 rsp+8    u     u     u     u     u     u     c-8   
 0000000000000001 rsp+16   u     u     u     u     u     u     c-8   
@@ -387,8 +398,122 @@ built FDE rows (pc ranges are section-relative)
 0000000000000614 rsp+16   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
 0000000000000615 rsp+8    c-56  c-16  c-48  c-40  c-32  c-24  c-8   
 0000000000000616 rsp+128  c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+
+000001e0 0000000000000048 000001e4 FDE cie=00000000 pc=0000000000000000..00000000000003bb
+   LOC           CFA      rbx   rbp   r12   r13   r14   r15   ra    
+0000000000000000 rsp+8    u     u     u     u     u     u     c-8   
+0000000000000001 rsp+16   u     u     u     u     u     u     c-8   
+0000000000000003 rsp+24   u     u     u     u     u     u     c-8   
+0000000000000005 rsp+32   u     u     u     u     u     u     c-8   
+0000000000000007 rsp+40   u     u     u     u     u     u     c-8   
+0000000000000009 rsp+48   u     u     u     u     u     u     c-8   
+000000000000000a rsp+56   u     u     u     u     u     u     c-8   
+000000000000000e rsp+112  c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+00000000000002a1 rsp+56   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+00000000000002a2 rsp+48   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+00000000000002a4 rsp+40   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+00000000000002a6 rsp+32   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+00000000000002a8 rsp+24   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+00000000000002aa rsp+16   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+00000000000002ab rsp+8    c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+00000000000002ac rsp+112  c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+
+00000278 000000000000004c 0000027c FDE cie=00000000 pc=0000000000000000..0000000000000767
+   LOC           CFA      rbx   rbp   r12   r13   r14   r15   ra    
+0000000000000000 rsp+8    u     u     u     u     u     u     c-8   
+0000000000000001 rsp+16   u     u     u     u     u     u     c-8   
+0000000000000003 rsp+24   u     u     u     u     u     u     c-8   
+0000000000000005 rsp+32   u     u     u     u     u     u     c-8   
+0000000000000007 rsp+40   u     u     u     u     u     u     c-8   
+0000000000000009 rsp+48   u     u     u     u     u     u     c-8   
+000000000000000a rsp+56   u     u     u     u     u     u     c-8   
+000000000000000e rsp+128  c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000000000698 rsp+56   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000000000699 rsp+48   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+000000000000069b rsp+40   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+000000000000069d rsp+32   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+000000000000069f rsp+24   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+00000000000006a1 rsp+16   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+00000000000006a2 rsp+8    c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+00000000000006a3 rsp+128  c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+
+000003f0 000000000000004c 000003f4 FDE cie=00000000 pc=0000000000000000..00000000000006d9
+   LOC           CFA      rbx   rbp   r12   r13   r14   r15   ra    
+0000000000000000 rsp+8    u     u     u     u     u     u     c-8   
+0000000000000001 rsp+16   u     u     u     u     u     u     c-8   
+0000000000000003 rsp+24   u     u     u     u     u     u     c-8   
+0000000000000005 rsp+32   u     u     u     u     u     u     c-8   
+0000000000000007 rsp+40   u     u     u     u     u     u     c-8   
+0000000000000009 rsp+48   u     u     u     u     u     u     c-8   
+000000000000000a rsp+56   u     u     u     u     u     u     c-8   
+000000000000000e rsp+128  c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+000000000000060b rsp+56   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+000000000000060c rsp+48   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+000000000000060e rsp+40   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000000000610 rsp+32   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000000000612 rsp+24   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000000000614 rsp+16   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000000000615 rsp+8    c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000000000616 rsp+128  c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+
+0000009c 0000000000000048 000000a0 FDE cie=00000000 pc=0000000000000000..0000000000000206
+   LOC           CFA      rbx   rbp   r12   r13   r14   r15   ra    
+0000000000000000 rsp+8    u     u     u     u     u     u     c-8   
+0000000000000001 rsp+16   u     u     u     u     u     u     c-8   
+0000000000000003 rsp+24   u     u     u     u     u     u     c-8   
+0000000000000005 rsp+32   u     u     u     u     u     u     c-8   
+0000000000000007 rsp+40   u     u     u     u     u     u     c-8   
+0000000000000009 rsp+48   u     u     u     u     u     u     c-8   
+000000000000000a rsp+56   u     u     u     u     u     u     c-8   
+000000000000000e rsp+80   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000000000169 rsp+56   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+000000000000016a rsp+48   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+000000000000016c rsp+40   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+000000000000016e rsp+32   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000000000170 rsp+24   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000000000172 rsp+16   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000000000173 rsp+8    c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000000000174 rsp+80   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
 
 target FDE rows
+00216830 0000000000000048 00216834 FDE cie=00000000 pc=0000000004491020..0000000004491226
+   LOC           CFA      rbx   rbp   r12   r13   r14   r15   ra    
+0000000004491020 rsp+8    u     u     u     u     u     u     c-8   
+0000000004491021 rsp+16   u     u     u     u     u     u     c-8   
+0000000004491023 rsp+24   u     u     u     u     u     u     c-8   
+0000000004491025 rsp+32   u     u     u     u     u     u     c-8   
+0000000004491027 rsp+40   u     u     u     u     u     u     c-8   
+0000000004491029 rsp+48   u     u     u     u     u     u     c-8   
+000000000449102a rsp+56   u     u     u     u     u     u     c-8   
+000000000449102e rsp+80   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000004491189 rsp+56   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+000000000449118a rsp+48   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+000000000449118c rsp+40   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+000000000449118e rsp+32   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000004491190 rsp+24   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000004491192 rsp+16   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000004491193 rsp+8    c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000004491194 rsp+80   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+
+00246680 000000000000004c 00246684 FDE cie=00000000 pc=0000000004648350..0000000004648ab7
+   LOC           CFA      rbx   rbp   r12   r13   r14   r15   ra    
+0000000004648350 rsp+8    u     u     u     u     u     u     c-8   
+0000000004648351 rsp+16   u     u     u     u     u     u     c-8   
+0000000004648353 rsp+24   u     u     u     u     u     u     c-8   
+0000000004648355 rsp+32   u     u     u     u     u     u     c-8   
+0000000004648357 rsp+40   u     u     u     u     u     u     c-8   
+0000000004648359 rsp+48   u     u     u     u     u     u     c-8   
+000000000464835a rsp+56   u     u     u     u     u     u     c-8   
+000000000464835e rsp+128  c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+00000000046489e8 rsp+56   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+00000000046489e9 rsp+48   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+00000000046489eb rsp+40   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+00000000046489ed rsp+32   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+00000000046489ef rsp+24   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+00000000046489f1 rsp+16   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+00000000046489f2 rsp+8    c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+00000000046489f3 rsp+128  c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+
 00246978 000000000000004c 0024697c FDE cie=00000000 pc=0000000004649b80..000000000464a259
    LOC           CFA      rbx   rbp   r12   r13   r14   r15   ra    
 0000000004649b80 rsp+8    u     u     u     u     u     u     c-8   
@@ -525,12 +650,13 @@ target FDE rows
 exit 0
 
 $ python3 research/work-items/RE-007-node115-risk-question-entry/cfi_compare.py < work/RE-007-node115-risk-question-entry-cfi.txt
+FDE size 0x206: 1 FDE(s), 16 rows, equal to target: True
 FDE size 0x3bb: 2 FDE(s), 16 rows, equal to target: True
 FDE size 0x6d9: 4 FDE(s), 16 rows, equal to target: True
-FDE size 0x767: 1 FDE(s), 16 rows, equal to target: True
+FDE size 0x767: 2 FDE(s), 16 rows, equal to target: True
 exit 0
 
-$ python3 research/work-items/RE-007-node115-risk-question-entry/callers.py 0x4649b80 0x466e1a0 0x464fb00 0x465cac0 0x465e1c0 0x4658ca0 0x465a9e0
+$ python3 research/work-items/RE-007-node115-risk-question-entry/callers.py 0x4649b80 0x466e1a0 0x464fb00 0x465cac0 0x465e1c0 0x4658ca0 0x465a9e0 0x4648350 0x4491020
 0x4649b80 call/jmp rel32 sites 1 [('0x3c03ea6', '0x3c03df0', 365)]
 0x4649b80 R_X86_64_RELATIVE pointers 0 []
 0x466e1a0 call/jmp rel32 sites 1 [('0x3d2bad4', '0x3d2bac0', 55)]
@@ -545,4 +671,8 @@ $ python3 research/work-items/RE-007-node115-risk-question-entry/callers.py 0x46
 0x4658ca0 R_X86_64_RELATIVE pointers 0 []
 0x465a9e0 call/jmp rel32 sites 1 [('0x3d2dc84', '0x3d2dc70', 55)]
 0x465a9e0 R_X86_64_RELATIVE pointers 0 []
+0x4648350 call/jmp rel32 sites 1 [('0x3d2bb14', '0x3d2bb00', 55)]
+0x4648350 R_X86_64_RELATIVE pointers 0 []
+0x4491020 call/jmp rel32 sites 1 [('0x3d2d13a', '0x3d2d0e0', 201)]
+0x4491020 R_X86_64_RELATIVE pointers 0 []
 exit 0

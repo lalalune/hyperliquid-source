@@ -253,7 +253,7 @@ def load_occupied_intervals(checked=None):
         intervals.append((w["start"], w["end"]))
     wi_root = ROOT / "research/work-items"
     for p in sorted(wi_root.glob("*/*.json")):
-        if p.parent.name == HERE.name or p.name == "licenses.json":
+        if p.parent.name == HERE.name or p.name in ("licenses.json", "linked-comparison.json"):
             continue
         try:
             d = json.loads(p.read_text())

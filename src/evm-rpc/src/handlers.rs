@@ -814,7 +814,7 @@ impl EvmRpcServer {
     fn handle_fee_history(&self, params: &[JsonVal]) -> Result<String, RpcError> {
         let block_count = params
             .first()
-            .and_then(JsonVal::as_u64_strict)
+            .and_then(fee_history_count)
             .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
         let Some(newest_str) = params.get(1).and_then(JsonVal::as_str) else {
             return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
@@ -1156,6 +1156,33 @@ fn error_envelope(id_json: &str, code: i32, message: &str) -> String {
         r#"{{"jsonrpc":"2.0","id":{id_json},"error":{{"code":{code},"message":{}}}}}"#,
         json_quote(message)
     )
+}
+
+// #115 positional count visitor 0x29ffb40 uses 0x29fe020 for strings.
+// An empty magnitude is zero. Only the decoded value is capped to five.
+fn fee_history_count(value: &JsonVal) -> Option<u64> {
+    let text = match value {
+        JsonVal::Number(n) => return n.parse().ok(),
+        JsonVal::Str(s) => s.as_bytes(),
+        _ => return None,
+    };
+    let (digits, radix) = match text {
+        [b'0', b'x' | b'X', rest @ ..] => (rest, 16),
+        [b'0', b'o' | b'O', rest @ ..] => (rest, 8),
+        [b'0', b'b' | b'B', rest @ ..] => (rest, 2),
+        _ => (text, 10),
+    };
+    let mut count = 0u64;
+    for &byte in digits {
+        if byte == b'_' {
+            continue;
+        }
+        let digit = char::from(byte).to_digit(radix)?;
+        count = count
+            .checked_mul(u64::from(radix))?
+            .checked_add(u64::from(digit))?;
+    }
+    Some(count)
 }
 
 /// JSON-RPC error of a fee-history rule. #115 maps tags 0x17 and 9 to code -32602 with these

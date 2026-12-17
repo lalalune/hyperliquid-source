@@ -1,0 +1,49 @@
+[package]
+name = "deps_tasks"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+jem_abi = { path = "jem" }
+tokio = { version = "=1.53.1", features = ["fs", "io-util", "io-std", "net", "parking_lot", "rt-multi-thread", "sync", "time"] }
+
+[features]
+# Async blocks instead of hand-written futures.
+blocks = []
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "tasks"
+path = "src/main.rs"
+test = false
+
+[[bin]]
+name = "direct"
+path = "src/direct.rs"
+test = false
+
+[workspace]
+members = ["jem"]
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[patch.crates-io]
+bytes = { path = "../../../src/net-utils/vendor/bytes-1.12.2" }
+cfg-if = { path = "../../../src/net-utils/vendor/cfg-if-1.0.5" }
+libc = { path = "../../../src/net-utils/vendor/libc-0.2.191" }
+lock_api = { path = "../../../src/net-utils/vendor/lock_api-0.4.14" }
+mio = { path = "../../../src/net-utils/vendor/mio-1.2.5" }
+parking_lot = { path = "../../../src/net-utils/vendor/parking_lot-0.12.3" }
+parking_lot_core = { path = "../../../src/net-utils/vendor/parking_lot_core-0.9.12" }
+pin-project-lite = { path = "../../../src/net-utils/vendor/pin-project-lite-0.2.19" }
+scopeguard = { path = "../../../src/net-utils/vendor/scopeguard-1.2.0" }
+smallvec = { path = "../../../src/net-utils/vendor/smallvec-1.16.6" }
+socket2 = { path = "../../../src/net-utils/vendor/socket2-0.6.5" }
+tokio = { path = "../../../src/net-utils/vendor/tokio-1.53.1" }

@@ -297,16 +297,31 @@ impl JailingState {
         }
     }
 
-    /// Reconstructs `0x3c35fe0` (`jailing.rs:199`): prunes jail votes for
-    /// inactive targets/voters and removes expired `jailed_until` entries.
+    /// Drop expired vote targets before pruning jail and cooldown times (0x3c35fe0).
     pub fn expire_and_prune(&mut self, now: JailingTime) {
-        self.jail_votes
-            .retain(|target, _| self.active_validators.contains_key(target));
-        for votes in self.jail_votes.values_mut() {
-            votes.retain(|voter, _| self.active_validators.contains_key(voter));
-        }
-        self.jailed_until.retain(|_, until| *until > now);
+        prune_jail_votes(now, &mut self.jail_votes);
+        prune_jail_times(now, &mut self.jailed_until, &mut self.last_manual_unjail);
     }
+}
+
+// 0x3c361f5 (+0x1a8) and 0x3c36429 (+0x1c8). Only the latter stores
+// the start of an interval. Neither pass changes jail membership.
+pub(crate) fn prune_jail_times(
+    now: JailingTime,
+    deadlines: &mut BTreeMap<Address, JailingTime>,
+    history: &mut BTreeMap<Address, JailingTime>,
+) {
+    deadlines.retain(|_, until| *until > now);
+    history.retain(|_, last| last.add_seconds(MANUAL_UNJAIL_INTERVAL_SECS) > now);
+}
+
+// 0x4230410 and 0x3d3bb60 scan timestamps. A single future proposal
+// preserves the entire target, including votes whose deadlines have passed.
+pub(crate) fn prune_jail_votes(
+    now: JailingTime,
+    pending: &mut BTreeMap<Address, BTreeMap<Address, JailingTime>>,
+) {
+    pending.retain(|_, votes| votes.values().any(|&until| until > now));
 }
 
 pub(crate) fn record_jail(

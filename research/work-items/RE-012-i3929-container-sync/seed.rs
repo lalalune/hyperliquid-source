@@ -44,8 +44,11 @@ fn main() {
     let user = action.recover_named_signer(ChainSelector::Testnet, &curve).unwrap();
 
     let mut engine = NodeEngine::open_or_restore(ChainName::Testnet, &seed).unwrap();
+    // Only an account may sign.
+    engine.credit_spot_user_balance(user, 0, 0).unwrap();
     for oid in [1, 2] {
         let request = InsertOrderRequest {
+            builder: None,
             oid,
             user,
             side: Side::Bid,

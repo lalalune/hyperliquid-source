@@ -480,3 +480,39 @@ pub fn ka32_vs3_b(m: &mut L1Map<[u8; 32], (String, String, String)>, k: &[u8; 32
 pub fn ka32_vs3_c(m: &mut L1Map<[u8; 32], (String, String, String)>, k: &[u8; 32], v: &(String, String, String)) -> (String, String, String) {
     m.entry(k.clone()).or_insert(v.clone()).clone()
 }
+
+/// 80-byte value stand-in for 0x3ccb770: a nested L1Map of plain 96-byte rows followed by 48 bytes of plain data.
+#[derive(Clone)]
+pub struct M80(pub L1Map<u64, [u64; 11]>, pub [u64; 6]);
+
+#[unsafe(no_mangle)]
+pub fn ka20_m80_a(m: &mut L1Map<[u8; 20], M80>, k: &[u8; 20], v: &M80) {
+    *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+}
+
+#[unsafe(no_mangle)]
+pub fn ka20_m80_b(m: &mut L1Map<[u8; 20], M80>, k: &[u8; 20], v: &M80) -> usize {
+    let _ = m.entry(k.clone()).or_insert(v.clone());
+    m.len()
+}
+
+#[unsafe(no_mangle)]
+pub fn ka20_m80_c(m: &mut L1Map<[u8; 20], M80>, k: &[u8; 20], v: &M80) -> M80 {
+    m.entry(k.clone()).or_insert(v.clone()).clone()
+}
+
+#[unsafe(no_mangle)]
+pub fn k64_vs3q2_a(m: &mut L1Map<u64, (std::collections::BTreeSet<u64>, [u64; 8])>, k: &u64, v: &(std::collections::BTreeSet<u64>, [u64; 8])) {
+    *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+}
+
+#[unsafe(no_mangle)]
+pub fn k64_vs3q2_b(m: &mut L1Map<u64, (std::collections::BTreeSet<u64>, [u64; 8])>, k: &u64, v: &(std::collections::BTreeSet<u64>, [u64; 8])) -> usize {
+    let _ = m.entry(k.clone()).or_insert(v.clone());
+    m.len()
+}
+
+#[unsafe(no_mangle)]
+pub fn k64_vs3q2_c(m: &mut L1Map<u64, (std::collections::BTreeSet<u64>, [u64; 8])>, k: &u64, v: &(std::collections::BTreeSet<u64>, [u64; 8])) -> (std::collections::BTreeSet<u64>, [u64; 8]) {
+    m.entry(k.clone()).or_insert(v.clone()).clone()
+}

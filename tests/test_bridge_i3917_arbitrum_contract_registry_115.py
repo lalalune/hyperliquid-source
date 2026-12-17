@@ -16,7 +16,11 @@ FUNCS = dict(
     contract_addresses=(0x154d390, 0x154e96a, 90, "node115-i3917-bridge-arbitrum-contract-registry-154d390"),
     outer_fold=(0x155c8d0, 0x155ca52, 6, "node115-i3917-bridge-cid-registry-chain-fold-155c8d0"),
     inner_fold=(0x155cd10, 0x155cec7, 12, "node115-i3917-bridge-cid-registry-row-fold-155cd10"),
+    evm_chain_display=(0x1603620, 0x160371d, 23, "node115-i3917-bridge-evm-chain-display-1603620"),
+    from_iter=(0x1533a00, 0x1533d31, 17, "node115-i3917-bridge-cid-registry-row-collect-1533a00"),
+    outer_collect=(0x1533700, 0x15339f8, 20, "node115-i3917-bridge-cid-registry-chain-collect-1533700"),
 )
+BUILD = dict(from_iter="lto", outer_collect="lto")
 
 
 def target_body(start, end):
@@ -41,7 +45,7 @@ class TestBridgeI3917ArbitrumContractRegistry115(unittest.TestCase):
     def test_objects_equal_outside_relocations(self):
         for name, (start, end, nrel, _wid) in FUNCS.items():
             body = (PACKET / (name + ".o.bin")).read_bytes()
-            rows = self.records["probe"][name]["relocations"]
+            rows = self.records[BUILD.get(name, "probe")][name]["relocations"]
             self.assertEqual(len(rows), nrel, name)
             result = compare(body, target_body(start, end), rows)
             self.assertTrue(result["relocation_qualified"], name)
@@ -57,10 +61,32 @@ class TestBridgeI3917ArbitrumContractRegistry115(unittest.TestCase):
         self.assertEqual(inner["ext::short_key"], "0x64dff40")
         self.assertEqual(inner["ext::parse_h160"], "0x64e0b88")
 
+    def test_display_jump_table_and_names(self):
+        rows = self.records["probe"]["evm_chain_display"]["relocations"]
+        kinds = [r["check"].split(":")[0] for r in rows]
+        self.assertEqual(kinds.count("jump-table-equal"), 1)
+        self.assertEqual(kinds.count("rodata-literal-equal"), 11)
+        self.assertEqual([r["destination"] for r in rows if r["type"] == 9], ["0x64df720"] * 11)
+
     def test_negative_control_differs(self):
         control = self.records["control"]["contract_addresses"]
         self.assertGreater(control["non_relocation_differences"], 0)
         self.assertNotEqual(control["bytes"], 0x154e96a - 0x154d390)
+        self.assertGreater(self.records["control"]["from_iter"]["non_relocation_differences"], 0)
+        self.assertGreater(self.records["control"]["outer_collect"]["non_relocation_differences"], 0)
+
+    def test_lto_sort_call_through_got(self):
+        rows = self.records["lto"]["from_iter"]["relocations"]
+        sort = [r for r in rows if "driftsort_main" in r["symbol"]]
+        self.assertEqual([(r["type"], r["destination"], r["check"]) for r in sort],
+                         [(9, "0x64e0e78", "got-relative-fde:0x152d9b0")])
+        calls = dict((r["destination"], r["check"]) for r in rows if r["type"] == 4)
+        self.assertIn("0x155cd10", calls)
+        rows = self.records["lto"]["outer_collect"]["relocations"]
+        sort = [r for r in rows if "driftsort_main" in r["symbol"]]
+        self.assertEqual([(r["type"], r["destination"], r["check"]) for r in sort],
+                         [(9, "0x64e0e90", "got-relative-fde:0x152dd30")])
+        self.assertIn("0x155c8d0", [r["destination"] for r in rows if r["type"] == 4])
 
     def test_registry_windows(self):
         windows = load_registry(ROOT)["windows"]
@@ -68,6 +94,7 @@ class TestBridgeI3917ArbitrumContractRegistry115(unittest.TestCase):
             hits = [w for w in windows if w["start"] < end and start < w["end"]]
             self.assertEqual([w["id"] for w in hits], [wid])
             self.assertEqual(hits[0]["component"], "bridge")
+            self.assertEqual(hits[0].get("dependency"), "rust-alloc" if name in BUILD else None, name)
 
 
 if __name__ == "__main__":

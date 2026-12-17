@@ -123,3 +123,20 @@ dd1c987caa1391292a3d615a21299f8563b582b2cbc79ebe735da8b8c37a2a8c  $REPO/work/tar
 verified 1195 windows 1393490 bytes 1310033 raw-equal
 + echo verify_rc=0
 verify_rc=0
+
+== 2026-12-17 rename EpochVote->ActionTracker, Standing->L1VoteStakes (review finding) ==
+$ python3 (search target for struct names)
+struct ActionTracker with 4 elements ['0x5caa57', '0x5d40d3', '0x795323']
+struct L1VoteStakes with 2 elements ['0x5ca8d5', '0x5d3f48', '0x795198']
+struct EpochVote []
+struct Standing []
+b'ivtrqrestastruct ActionTracker with 4 elements'
+b'vasqsfstruct L1VoteStakes with 2 elements'
+$ CARGO_TARGET_DIR=work/target-alt-votes RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0" cargo +1.95.0 build --release --locked (in harness)
+    Finished `release` profile [optimized] target(s) in 44.01s
+$ census.py --packet $p --write work/target-alt-votes/release/deps
+('abci', '') 10 80326 / ('foundation', '') 224 427333 / ('foundation', 'rust-alloc') 168 104439 / ('foundation', 'rust-core') 528 163610 / ('foundation', 'vendored-crates') 244 423415 / ('staking', '') 21 194367
+windows 1195 bytes 1393490 {'already registered': 33447, 'operand or attribution check': 204}
+$ cmp bodies.bin (before rename) bodies.bin (after): identical; census windows differing only in symbol: 11
+$ census.py --packet $p --verify --rebuild work/target-alt-votes/release/deps
+verified 1195 windows 1393490 bytes 1310033 raw-equal

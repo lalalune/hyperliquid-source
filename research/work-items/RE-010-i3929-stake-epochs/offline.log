@@ -1,0 +1,157 @@
+$ python3 research/work-items/RE-010-i3929-stake-epochs/check.py
+30 anchors match, and each rejects a changed byte
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib --test staking_actions --test validator_actions --test epochs
+running 63 tests
+test agents::tests::named_agents_are_listed_in_the_order_of_their_approval ... ok
+test agents::tests::the_stored_form_does_not_depend_on_the_order_of_owners ... ok
+test block_actions::tests::a_deposit_leaves_what_is_on_hold ... ok
+test agents::tests::a_replaced_key_waits_for_its_removal_across_a_restart ... ok
+test block_actions::tests::a_lock_stops_both_ways_until_its_time ... ok
+test block_actions::tests::a_replaced_agent_acts_for_six_more_seconds ... ok
+test block_actions::tests::a_display_name_belongs_to_one_user ... ok
+test block_actions::tests::a_batch_weighs_as_much_as_its_rows ... ok
+test block_actions::tests::an_expired_action_of_an_agent_is_charged_to_the_owner ... ok
+test block_actions::tests::an_agent_acts_for_its_owner_from_the_next_block ... ok
+test block_actions::tests::big_blocks_are_switched_for_one_user_and_back ... ok
+test delegation::tests::a_local_chain_has_no_list_of_addresses ... ok
+test block_actions::tests::the_dusting_switch_refuses_to_stay_where_it_is ... ok
+test block_actions::tests::agents_expire_when_the_hour_changes ... ok
+test epochs::tests::a_state_without_a_period_stays_as_it_is ... ok
+test delegation::tests::a_validator_keeps_its_own_stake_for_a_year ... ok
+test epochs::tests::a_row_is_due_after_each_period ... ok
+test block_actions::tests::approvals_are_refused_with_the_tags_of_node_115 ... ok
+test epochs::tests::the_epoch_is_200_rounds_behind_after_2000 ... ok
+test delegation::tests::validators_can_be_unknown_or_closed ... ok
+test epochs::tests::a_retired_signer_is_forgotten_in_a_later_epoch ... ok
+test delegation::tests::stake_moves_to_a_validator_and_back_after_the_lock ... ok
+test http_server::fee_history::tests::positive_count_checks_percentiles_then_range ... ok
+test http_server::fee_history::tests::required_inputs_precede_empty_success_and_optional_checks ... ok
+test http_server::rpc_params::tests::malformed_transactions_stop_before_chain_selection ... ok
+test epochs::tests::rows_are_stored_in_order ... ok
+test l4_snapshot::tests::decimals_keep_one_zero_and_lose_the_sign_of_zero ... ok
+test leverage::tests::a_stored_leverage_is_not_zero ... ok
+test http_server::tests::gas_price_without_an_evm_header_uses_the_rpc_floor ... ok
+test http_server::rpc_params::tests::admitted_transactions_end_in_the_chain_specific_forward_failure ... ok
+test http_server::fee_history_rpc_tests::fee_history_requests_reach_empty_invalid_and_historical_branches ... ok
+test leverage::tests::an_account_without_a_perpetual_balance_gets_a_row ... ok
+test leverage::tests::requests_are_refused_with_the_tags_of_node_115 ... ok
+test modify::tests::the_old_order_returns_its_margin_before_the_new_one_takes_any ... ok
+test http_server::spot_meta_tests::spot_meta_without_imported_market_data_returns_the_wire_object ... ok
+test leverage::tests::the_leverage_sets_the_margin_of_later_orders ... ok
+test leverage::tests::resting_orders_hold_the_margin_of_the_new_leverage ... ok
+test modify::tests::a_client_id_names_the_old_order_and_can_be_used_again ... ok
+test leverage::tests::an_isolated_order_ignores_the_leverage_of_a_cross_market ... ok
+test modify::tests::an_order_that_cannot_be_replaced_stays ... ok
+test modify::tests::links_and_builder_fees_refuse_the_block ... ok
+test perp_ledger::tests::cancelled_orders_return_their_margin ... ok
+test usd::tests::each_send_is_later_than_the_last ... ok
+test modify::tests::with_a_the_new_order_needs_no_old_one ... ok
+test usd::tests::only_new_accounts_have_a_fee ... ok
+test modify::tests::a_new_order_that_fails_still_costs_the_old_one ... ok
+test validators::tests::a_local_chain_has_no_lists ... ok
+test validators::tests::a_changed_profile_reaches_the_delegations_and_retires_the_signer ... ok
+test http_server::rpc_params::tests::each_log_filter_position_has_its_own_thousand_item_limit ... ok
+test spot_send::tests::the_checks_come_in_the_order_of_node_115 ... ok
+test ledgers::tests::every_ledger_field_survives_a_round_trip ... ok
+test spot_send::tests::a_token_is_named_with_its_identifier ... ok
+test usd::tests::the_checks_come_in_the_order_of_node_115 ... ok
+test validators::tests::a_registration_stands_when_its_stake_is_refused ... ok
+test validators::tests::a_registration_makes_a_validator_with_stake_of_its_own ... ok
+test validators::tests::only_addresses_of_the_chain_may_have_a_private_ip ... ok
+test validators::tests::one_address_of_the_chain_waits_for_the_jail_of_another ... ok
+test validators::tests::registrations_are_refused_with_the_tags_of_node_115 ... ok
+test spot_send::tests::a_send_leaves_what_is_on_hold ... ok
+test perp_ledger::tests::the_margin_of_resting_orders_cannot_leave ... ok
+test peer_loopback::tests::loopback_batches_cover_the_inclusive_limit_without_repeating_a_height ... ok
+test modify::tests::rows_run_in_order_after_a_check_of_all ... ok
+test ledgers::tests::only_the_canonical_bytes_decode ... ok
+test result: ok. 63 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.98s
+running 1 test
+test epochs_go_on_after_a_restart ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+running 8 tests
+test a_state_without_the_begin_block_period_takes_no_withdrawal ... ok
+test a_deposit_can_be_withdrawn_and_paid_out ... ok
+test payouts_come_before_the_actions_of_the_block ... ok
+test a_withdrawal_reaches_the_spot_balance_after_the_delay ... ok
+test a_withdrawal_counts_delegated_stake_before_the_rows ... ok
+test delegated_stake_survives_a_restart ... ok
+test a_deposit_moves_the_native_token_into_staking ... ok
+test withdrawals_are_refused_with_the_tags_of_node_115 ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+running 1 test
+test a_registered_validator_takes_stake_after_a_restart ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+Deliberate faults. Each line names a replaced text, and the tests that fail with it.
+FAULT: epochs.rs if self.is_set() { self.current_round = round; } -> self.current_round = round;
+test epochs::tests::a_state_without_a_period_stays_as_it_is ... FAILED
+FAULT: epochs.rs self.current_round = round; -> (removed)
+test epochs::tests::a_retired_signer_is_forgotten_in_a_later_epoch ... FAILED
+test epochs::tests::the_epoch_is_200_rounds_behind_after_2000 ... FAILED
+test epochs::tests::a_row_is_due_after_each_period ... FAILED
+test epochs_go_on_after_a_restart ... FAILED
+test delegated_stake_survives_a_restart ... FAILED
+FAULT: epochs.rs let policy = HistoryPolicy { interval: self.period, -> let policy = HistoryPolicy { interval: self.period + 1,
+test epochs::tests::the_epoch_is_200_rounds_behind_after_2000 ... FAILED
+test epochs::tests::a_retired_signer_is_forgotten_in_a_later_epoch ... FAILED
+test epochs::tests::a_row_is_due_after_each_period ... FAILED
+test epochs_go_on_after_a_restart ... FAILED
+FAULT: epochs.rs capacity: self.n_keep } -> capacity: self.n_keep + 1 }
+test epochs::tests::a_row_is_due_after_each_period ... FAILED
+test epochs_go_on_after_a_restart ... FAILED
+FAULT: epochs.rs round, round, self.limit, live -> round, round, None, live
+test epochs::tests::a_row_is_due_after_each_period ... FAILED
+FAULT: epochs.rs round, round, self.limit, live -> round, 0, self.limit, live
+test epochs::tests::a_retired_signer_is_forgotten_in_a_later_epoch ... FAILED
+FAULT: epochs.rs put(&mut out, (self.history.anchor, self.limit)); -> put(&mut out, (0u64, self.limit));
+test delegated_stake_survives_a_restart ... FAILED
+test a_registered_validator_takes_stake_after_a_restart ... FAILED
+FAULT: epochs.rs (round, (row.limit, stakes.collect())) -> (round, (self.limit, stakes.collect()))
+test epochs::tests::rows_are_stored_in_order ... FAILED
+FAULT: epochs.rs (s.epoch_min_stake, s.current_stake) -> (s.current_stake, s.epoch_min_stake)
+test epochs::tests::rows_are_stored_in_order ... FAILED
+test ledgers::tests::every_ledger_field_survives_a_round_trip ... FAILED
+test epochs_go_on_after_a_restart ... FAILED
+test delegated_stake_survives_a_restart ... FAILED
+test a_registered_validator_takes_stake_after_a_restart ... FAILED
+FAULT: epochs.rs put(&mut out, (self.period, (self.n_keep, self.current_round))); -> put(&mut out, (self.period, (self.n_keep, 0u64)));
+test epochs_go_on_after_a_restart ... FAILED
+FAULT: ledgers.rs self.epochs.encode(), -> (removed)
+test ledgers::tests::only_the_canonical_bytes_decode ... FAILED
+test ledgers::tests::every_ledger_field_survives_a_round_trip ... FAILED
+test epochs_go_on_after_a_restart ... FAILED
+test delegated_stake_survives_a_restart ... FAILED
+test a_registered_validator_takes_stake_after_a_restart ... FAILED
+FAULT: engine.rs self.ledgers.epochs.begin_block(round); -> (removed)
+test epochs_go_on_after_a_restart ... FAILED
+FAULT: engine.rs self.ledgers.epochs.begin_block(block.round); -> (removed)
+test epochs_go_on_after_a_restart ... FAILED
+test delegated_stake_survives_a_restart ... FAILED
+FAULT: engine.rs epochs.end_block(validators, delegations); -> let _ = (epochs, validators, delegations);
+test epochs_go_on_after_a_restart ... FAILED
+test delegated_stake_survives_a_restart ... FAILED
+test a_registered_validator_takes_stake_after_a_restart ... FAILED
+FAULT: engine.rs self.ledgers = before; -> let epochs = std::mem::take(&mut self.ledgers.epochs); self.ledgers = before; self.ledgers.epochs = epochs;
+test epochs_go_on_after_a_restart ... FAILED
+FAULT: block_actions.rs ("tokenDelegate", _) if ledgers.epochs.is_set() -> ("tokenDelegate", _) if true
+test delegated_stake_survives_a_restart ... FAILED
+FAULT: block_actions.rs ("CValidatorAction", _) if ledgers.epochs.is_set() -> ("CValidatorAction", _) if true
+test a_registered_validator_takes_stake_after_a_restart ... FAILED
+FAULT: delegation.rs let history = Some((&epochs.history, epochs.current_round)); -> let history = Some((&epochs.history, 0));
+test epochs_go_on_after_a_restart ... FAILED
+FAULT: delegation.rs is_undelegate.into(), history) -> is_undelegate.into(), None)
+test delegation::tests::a_local_chain_has_no_list_of_addresses ... FAILED
+test delegation::tests::validators_can_be_unknown_or_closed ... FAILED
+test delegation::tests::stake_moves_to_a_validator_and_back_after_the_lock ... FAILED
+test delegation::tests::a_validator_keeps_its_own_stake_for_a_year ... FAILED
+test epochs_go_on_after_a_restart ... FAILED
+test delegated_stake_survives_a_restart ... FAILED
+test a_registered_validator_takes_stake_after_a_restart ... FAILED
+FAULT: validators.rs let history = Some((&epochs.history, epochs.current_round)); -> let history = None;
+test validators::tests::a_registration_makes_a_validator_with_stake_of_its_own ... FAILED
+test a_registered_validator_takes_stake_after_a_restart ... FAILED
+FAULT: validators.rs skip_jail, &epochs.history) -> skip_jail, &EpochTracker::default().history)
+test validators::tests::a_changed_profile_reaches_the_delegations_and_retires_the_signer ... FAILED
+21 of 21 faults fail a test

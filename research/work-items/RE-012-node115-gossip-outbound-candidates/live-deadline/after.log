@@ -1,0 +1,14 @@
+690da77c3aa046c06628dbb7d4bdd1320c3243dd
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+6ff9060ff076e5194343f4081b7c462a28a6772dde448fe7ec0a22ffcc300100  src/node-runtime/Cargo.lock
+e6e5958f4c47a189495458742976d1a397cc1f1abc2183b74c9c3b13f555644b  src/node-runtime/src/peer_sync/candidates.rs
+00ae503913433912a9caca4ff5b12d22b8988e3facd0a4ad90d0673739fb3f62  src/node-runtime/tests/gossip_candidates.rs
+61bee694ca5ad0c7db1d5f499d49be899d9ac3f059563ff2848c55719b3df3e8  src/net-utils/src/tcp.rs
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+cargo +stable test --locked --offline --manifest-path src/node-runtime/Cargo.toml --target-dir work/w7/build --test gossip_candidates --quiet -- --format pretty --exact live_greeting_stalled_body_exhausts_connector_budget
+
+running 1 test
+test live_greeting_stalled_body_exhausts_connector_budget ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 5.39s

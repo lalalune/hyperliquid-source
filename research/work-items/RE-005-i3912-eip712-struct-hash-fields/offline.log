@@ -30,3 +30,12 @@ control agent-name-plain-string: type_hash 40/40, struct_hash 36/40 relocation-q
 control enum-display-pad: type_hash 40/40, struct_hash 34/40 relocation-qualified
 $ overlaps.py (node115 window overlap scan; empty output = none)
 (end of overlap scan)
+
+== overlap check with the committed scanner (action-wire audit follow-up, 2026-12-17) ==
+The overlaps.py cited above was a box-local copy of the scanner and was never committed. The committed scanner is
+tools/byte_window_overlaps.py (reads research/byte-windows.json and every shard; empty output = no overlap).
+Windows of this packet in the registry now: 8. Lines below are filtered to them with grep -F -e <id> per id.
+$ python3 tools/byte_window_overlaps.py 0349047fc9   (commit that added this packet) | grep -F <packet window ids>
+(no overlapping line for this packet)
+$ python3 tools/byte_window_overlaps.py   (registry at 83751fdaf3) | grep -F <packet window ids>
+(no overlapping line for this packet)

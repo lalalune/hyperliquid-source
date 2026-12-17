@@ -99,7 +99,7 @@ def destinations(va, relocs):
         S = P + val - r['addend']; out.append((r.get('kind', r.get('type')), section(S), S))
     return out
 
-STRICT_COMPONENTS = {'action-wire'}  # AGENTS rule (h): twin callees, jump tables and .rodata literals must equal the canonical's
+STRICT_COMPONENTS = {'action-wire', 'abci'}  # AGENTS rule (h): twin callees, jump tables and .rodata literals must equal the canonical's
 def STRICT(w):
     return COMP and w.get('component') in STRICT_COMPONENTS
 

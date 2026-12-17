@@ -64,6 +64,13 @@ impl PeerRejectReason {
     }
 }
 
+// Node #115 0x5aabaf0 reads the tag and tail-calls Formatter::pad.
+impl fmt::Display for PeerRejectReason {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.pad(self.as_str())
+    }
+}
+
 /// Exact diagnostic reasons emitted by `node/src/connections.rs` (`0x6055b4..0x605781`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ConnectionRejectReason {

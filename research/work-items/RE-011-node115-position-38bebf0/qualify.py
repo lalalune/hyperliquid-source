@@ -8,6 +8,7 @@ Writes object.json (body hex + relocations + mapping) when --write is given; oth
 """
 import argparse
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -18,8 +19,9 @@ import tempfile
 from pathlib import Path
 
 PACKET = Path(__file__).resolve().parent
-sys.path.insert(0, str(PACKET))
-import verify  # noqa: E402
+_spec = importlib.util.spec_from_file_location("evm_position_38bebf0_verify", PACKET / "verify.py")
+verify = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(verify)
 
 CRATE = "evm_position_38bebf0"
 OUT = PACKET / "object.json"

@@ -96,6 +96,14 @@ python3 -B -m pytest -q --tb=short tests/test_calendar_hour_formatter_115.py tes
 retained negative. [The independent tests](../../../tests/test_calendar_hour_formatter_115.py)
 relink both bodies, check caller and vtable edges and redirect every masked field.
 
+Replaying the same locked build at `/node` and `/node-alt` changed the
+Chrono crate hash and the local `driver::time::calendar_hour` symbol suffix
+from the archived `f6282fbd6ff3c35f` to `835ff26d704b0994` and
+`50e215bcdd16f22e`, respectively. The previous text comparison stopped at
+`changed records.json` in both checkouts. Only this 16-digit Rust hash may
+vary. The verifier reports both symbols and compares the remaining record
+text exactly, including all body hashes, helper names and relocation fields.
+
 Wave 17 verification on a81792ff1e stopped at the existing
 `0x1468ef0..0x14691ad` placement before it could validate the archived
 HTTP candidate. Its ownership scan read only inline registry rows after

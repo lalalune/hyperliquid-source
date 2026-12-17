@@ -1,0 +1,28 @@
+690da77c3aa046c06628dbb7d4bdd1320c3243dd
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+6ff9060ff076e5194343f4081b7c462a28a6772dde448fe7ec0a22ffcc300100  src/node-runtime/Cargo.lock
+49173b1d7b777bf81a2e582c4b2ef169a4bcccfb799c06c7d5eb7d13ebbb6b60  src/node-runtime/src/peer_sync/candidates.rs
+00ae503913433912a9caca4ff5b12d22b8988e3facd0a4ad90d0673739fb3f62  src/node-runtime/tests/gossip_candidates.rs
+228e75a94672ff451200d9a6818eca5098f5f45b9cd1290145db832654e1a590  src/net-utils/src/tcp.rs
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+cargo +stable test --locked --offline --manifest-path src/node-runtime/Cargo.toml --target-dir work/w7/build --test gossip_candidates --quiet -- --format pretty --exact live_greeting_stalled_body_exhausts_connector_budget
+
+running 1 test
+test live_greeting_stalled_body_exhausts_connector_budget ... FAILED
+
+failures:
+
+---- live_greeting_stalled_body_exhausts_connector_budget stdout ----
+
+thread 'live_greeting_stalled_body_exhausts_connector_budget' (108062) panicked at tests/gossip_candidates.rs:341:5:
+assertion `left == right` failed
+  left: Gossip("TcpClient read Resource temporarily unavailable (os error 11)")
+ right: PeerTimeout
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    live_greeting_stalled_body_exhausts_connector_budget
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 8.09s

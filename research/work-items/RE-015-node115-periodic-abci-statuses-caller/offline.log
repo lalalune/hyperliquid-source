@@ -1,0 +1,182 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x38d8240 --stop-address=0x38d8416 artifacts/node/115/hl-node | tail -n +7
+00000000038d8240 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x24701f0>:
+ 38d8240:	push   r15
+ 38d8242:	push   r14
+ 38d8244:	push   r12
+ 38d8246:	push   rbx
+ 38d8247:	sub    rsp,0x88
+ 38d824e:	mov    r15,rsi
+ 38d8251:	mov    rbx,rdi
+ 38d8254:	mov    QWORD PTR [rsp+0x50],rsi
+ 38d8259:	lea    r12,[rsp+0x20]
+ 38d825e:	mov    rdi,r12
+ 38d8261:	call   QWORD PTR [rip+0x2c08729]        # 64e0990 <__register_atfork@plt+0xeee00>
+ 38d8267:	lea    r14,[rsp+0x8]
+ 38d826c:	mov    rdi,r14
+ 38d826f:	mov    rsi,r12
+ 38d8272:	xor    edx,edx
+ 38d8274:	call   QWORD PTR [rip+0x2c0883e]        # 64e0ab8 <__register_atfork@plt+0xeef28>
+ 38d827a:	mov    edx,DWORD PTR [rsp+0x8]
+ 38d827e:	test   edx,edx
+ 38d8280:	je     38d838e <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x24700a2>
+ 38d8286:	mov    DWORD PTR [rsp+0x4],edx
+ 38d828a:	lea    rdi,[rsp+0x58]
+ 38d828f:	mov    rsi,r15
+ 38d8292:	call   QWORD PTR [rip+0x2c112d0]        # 64e9568 <__register_atfork@plt+0xf79d8>
+ 38d8298:	mov    r15,QWORD PTR [rip+0x2c08679]        # 64e0918 <__register_atfork@plt+0xeed88>
+ 38d829f:	mov    eax,DWORD PTR [r15+0x50]
+ 38d82a3:	test   eax,eax
+ 38d82a5:	jne    38d83a7 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2470089>
+ 38d82ab:	add    r15,0x18
+ 38d82af:	mov    QWORD PTR [rsp+0x20],r15
+ 38d82b4:	lea    r15,[rip+0xffffffffffee6435]        # 37be6f0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2589d40>
+ 38d82bb:	mov    QWORD PTR [rsp+0x28],r15
+ 38d82c0:	lea    rax,[rip+0x2b96739]        # 646ea00 <__register_atfork@plt+0x7ce70>
+ 38d82c7:	mov    QWORD PTR [rsp+0x30],rax
+ 38d82cc:	lea    rax,[rip+0xe0551d]        # 46dd7f0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x166ac40>
+ 38d82d3:	mov    QWORD PTR [rsp+0x38],rax
+ 38d82d8:	lea    rsi,[rip+0xfffffffffcb70898]        # 448b77 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58ff8b9>
+ 38d82df:	lea    r14,[rsp+0x8]
+ 38d82e4:	lea    rdx,[rsp+0x20]
+ 38d82e9:	mov    rdi,r14
+ 38d82ec:	call   QWORD PTR [rip+0x2c073f6]        # 64df6e8 <__register_atfork@plt+0xedb58>
+ 38d82f2:	mov    QWORD PTR [rsp+0x20],r14
+ 38d82f7:	mov    QWORD PTR [rsp+0x28],r15
+ 38d82fc:	lea    rax,[rsp+0x4]
+ 38d8301:	mov    QWORD PTR [rsp+0x30],rax
+ 38d8306:	mov    rax,QWORD PTR [rip+0x2c0885b]        # 64e0b68 <__register_atfork@plt+0xeefd8>
+ 38d830d:	mov    QWORD PTR [rsp+0x38],rax
+ 38d8312:	lea    rax,[rsp+0x50]
+ 38d8317:	mov    QWORD PTR [rsp+0x40],rax
+ 38d831c:	mov    rax,QWORD PTR [rip+0x2c08775]        # 64e0a98 <__register_atfork@plt+0xeef08>
+ 38d8323:	mov    QWORD PTR [rsp+0x48],rax
+ 38d8328:	lea    rsi,[rip+0xfffffffffcb68b18]        # 440e47 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x59075e9>
+ 38d832f:	lea    rdi,[rsp+0x70]
+ 38d8334:	lea    rdx,[rsp+0x20]
+ 38d8339:	call   QWORD PTR [rip+0x2c073a9]        # 64df6e8 <__register_atfork@plt+0xedb58>
+ 38d833f:	mov    rsi,QWORD PTR [rsp+0x8]
+ 38d8344:	test   rsi,rsi
+ 38d8347:	je     38d8356 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x24700da>
+ 38d8349:	mov    rdi,QWORD PTR [rsp+0x10]
+ 38d834e:	xor    edx,edx
+ 38d8350:	call   QWORD PTR [rip+0x2c0714a]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 38d8356:	mov    rax,QWORD PTR [rsp+0x68]
+ 38d835b:	mov    QWORD PTR [rbx+0x10],rax
+ 38d835f:	movups xmm0,XMMWORD PTR [rsp+0x58]
+ 38d8364:	movups XMMWORD PTR [rbx],xmm0
+ 38d8367:	movups xmm0,XMMWORD PTR [rsp+0x70]
+ 38d836c:	movups XMMWORD PTR [rbx+0x18],xmm0
+ 38d8370:	mov    rax,QWORD PTR [rsp+0x80]
+ 38d8378:	mov    QWORD PTR [rbx+0x28],rax
+ 38d837c:	mov    rax,rbx
+ 38d837f:	add    rsp,0x88
+ 38d8386:	pop    rbx
+ 38d8387:	pop    r12
+ 38d8389:	pop    r14
+ 38d838b:	pop    r15
+ 38d838d:	ret
+ 38d838e:	lea    rdi,[rip+0xfffffffffcb8d722]        # 465ab7 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58e2979>
+ 38d8395:	lea    rdx,[rip+0x2b23dc4]        # 63fc160 <__register_atfork@plt+0xa5d0>
+ 38d839c:	mov    esi,0x2b
+ 38d83a1:	call   QWORD PTR [rip+0x2c073c9]        # 64df770 <__register_atfork@plt+0xedbe0>
+ 38d83a7:	mov    QWORD PTR [rsp+0x8],r15
+ 38d83ac:	mov    QWORD PTR [rsp+0x20],r14
+ 38d83b1:	lea    rdi,[r15+0x50]
+ 38d83b5:	lea    rcx,[rip+0x2b96694]        # 646ea50 <__register_atfork@plt+0x7cec0>
+ 38d83bc:	lea    r8,[rip+0x2b96675]        # 646ea38 <__register_atfork@plt+0x7cea8>
+ 38d83c3:	lea    rdx,[rsp+0x20]
+ 38d83c8:	mov    esi,0x1
+ 38d83cd:	call   QWORD PTR [rip+0x2c0761d]        # 64df9f0 <__register_atfork@plt+0xede60>
+ 38d83d3:	jmp    38d82ab <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2470185>
+ 38d83d8:	mov    rbx,rax
+ 38d83db:	mov    rsi,QWORD PTR [rsp+0x8]
+ 38d83e0:	test   rsi,rsi
+ 38d83e3:	je     38d83f7 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2470039>
+ 38d83e5:	mov    rdi,QWORD PTR [rsp+0x10]
+ 38d83ea:	xor    edx,edx
+ 38d83ec:	call   QWORD PTR [rip+0x2c070ae]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 38d83f2:	jmp    38d83f7 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2470039>
+ 38d83f4:	mov    rbx,rax
+ 38d83f7:	mov    rsi,QWORD PTR [rsp+0x58]
+ 38d83fc:	test   rsi,rsi
+ 38d83ff:	je     38d840e <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2470022>
+ 38d8401:	mov    rdi,QWORD PTR [rsp+0x60]
+ 38d8406:	xor    edx,edx
+ 38d8408:	call   QWORD PTR [rip+0x2c07092]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 38d840e:	mov    rdi,rbx
+ 38d8411:	call   63f0a50 <_Unwind_Resume@plt>
+$ readelf -r artifacts/node/115/hl-node | grep -E "^0000064(6ea00|e0990|e0ab8|e9568|e0b68|e0a98) "
+00000646ea00  000000000008 R_X86_64_RELATIVE                    7a1586
+0000064e0990  000000000008 R_X86_64_RELATIVE                    1629690
+0000064e0a98  000000000008 R_X86_64_RELATIVE                    1689420
+0000064e0ab8  000000000008 R_X86_64_RELATIVE                    1629fb0
+0000064e0b68  000000000008 R_X86_64_RELATIVE                    150ce90
+0000064e9568  000000000008 R_X86_64_RELATIVE                    38d8100
+$ python3 research/work-items/RE-015-node115-periodic-abci-statuses-caller/verify.py --build 2>&1 | grep -v -i -E 'warn|check-cfg|^ *[|=]|^$'
+   --> /home/user/hl/src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+build: fn _ZN8statuses25periodic_abci_state_paths17h489f1bb504693c1aE 470 B sha256 478c449632dc15fbf6c99b46b72d3f6f50af0a91fca83a17a14029a60ff6467d relocations 23
+fn 0x38d8240..0x38d8416 470 B relocation_fields=23 raw_equal_bytes=379 relocation_qualified=True internal_branches=3
+  +35 call .got -> 0x1629690: registered window node115-thinlto-1629690 (foundation)
+  +54 call .got -> 0x1629fb0: registered window node115-ovf-vendor-1629fb0 (foundation)
+  +84 call .got -> 0x38d8100: registered window node115-abci-periodic-abci-state-path-38d8100 (abci)
+  +91 mov .got -> 0x64f06c0: STATIC_CONFIG LazyLock cell
+  +119 lea .text -> 0x37be6f0: fmt::Argument function: String Display; registered window node115-abci-state-diagnostic-string-37be6f0 (abci)
+  +131 lea .data.rel.ro -> 0x646ea00: promoted &str static equal to the harness: periodic_abci_state_statuses
+  +143 lea .text -> 0x46dd7f0: fmt::Argument function: &str Display; registered window node115-action-wire-entry-46dd7f0 (action-wire)
+  +155 lea .rodata -> 0x448b77: rodata 10 B equal to the harness: c0062f646174612fc000
+  +174 call .got -> 0x141e3a0: registered window node115-thinlto-141e3a0 (foundation)
+  +201 mov .got -> 0x150ce90: registered window node115-fp-foundation-daily-liner-150ce90 (foundation)
+  +223 mov .got -> 0x1689420: registered window node115-std-1689420 (foundation)
+  +235 lea .rodata -> 0x440e47: rodata 8 B equal to the harness: c0012fc0012fc000
+  +251 call .got -> 0x141e3a0: registered window node115-thinlto-141e3a0 (foundation)
+  +274 call .got -> 0x635de30: registered window node115-native-w3-tls-0320 (foundation)
+  +337 lea .rodata -> 0x465ab7: rodata 43 B equal to the harness: 4c6f63616c2074696d65206f7574206f662072616e676520666f7220604e616976654461746554696d6560
+  +344 lea .data.rel.ro -> 0x63fc160: chrono Location /home/ubuntu/hl/code_Mainnet/z_vendor/chrono/src/datetime/mod.rs:579:14
+  +355 call .got -> 0x1680bd0: registered window node115-std-1680bd0 (foundation)
+  +376 lea .data.rel.ro -> 0x646ea50: STATIC_CONFIG force vtable/Location listed in RE-015 static-config-force-instances
+  +383 lea .data.rel.ro -> 0x646ea38: STATIC_CONFIG force vtable/Location listed in RE-015 static-config-force-instances
+  +399 call .got -> 0x5c87d50: registered window node115-std-5c87d50 (foundation)
+  +430 call .got -> 0x635de30: registered window node115-native-w3-tls-0320 (foundation)
+  +458 call .got -> 0x635de30: registered window node115-native-w3-tls-0320 (foundation)
+  +466 call .plt -> 0x63f0a50: PLT stub
+masked-equal twins: []
+location 0x63fc160 /home/ubuntu/hl/code_Mainnet/z_vendor/chrono/src/datetime/mod.rs:579:14
+location 0x646ea38 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20
+$ python3 research/work-items/RE-015-node115-periodic-abci-statuses-caller/verify.py --check
+check: records.json reproduces
+fn 0x38d8240..0x38d8416 470 B relocation_fields=23 raw_equal_bytes=379 relocation_qualified=True internal_branches=3
+  +35 call .got -> 0x1629690: registered window node115-thinlto-1629690 (foundation)
+  +54 call .got -> 0x1629fb0: registered window node115-ovf-vendor-1629fb0 (foundation)
+  +84 call .got -> 0x38d8100: registered window node115-abci-periodic-abci-state-path-38d8100 (abci)
+  +91 mov .got -> 0x64f06c0: STATIC_CONFIG LazyLock cell
+  +119 lea .text -> 0x37be6f0: fmt::Argument function: String Display; registered window node115-abci-state-diagnostic-string-37be6f0 (abci)
+  +131 lea .data.rel.ro -> 0x646ea00: promoted &str static equal to the harness: periodic_abci_state_statuses
+  +143 lea .text -> 0x46dd7f0: fmt::Argument function: &str Display; registered window node115-action-wire-entry-46dd7f0 (action-wire)
+  +155 lea .rodata -> 0x448b77: rodata 10 B equal to the harness: c0062f646174612fc000
+  +174 call .got -> 0x141e3a0: registered window node115-thinlto-141e3a0 (foundation)
+  +201 mov .got -> 0x150ce90: registered window node115-fp-foundation-daily-liner-150ce90 (foundation)
+  +223 mov .got -> 0x1689420: registered window node115-std-1689420 (foundation)
+  +235 lea .rodata -> 0x440e47: rodata 8 B equal to the harness: c0012fc0012fc000
+  +251 call .got -> 0x141e3a0: registered window node115-thinlto-141e3a0 (foundation)
+  +274 call .got -> 0x635de30: registered window node115-native-w3-tls-0320 (foundation)
+  +337 lea .rodata -> 0x465ab7: rodata 43 B equal to the harness: 4c6f63616c2074696d65206f7574206f662072616e676520666f7220604e616976654461746554696d6560
+  +344 lea .data.rel.ro -> 0x63fc160: chrono Location /home/ubuntu/hl/code_Mainnet/z_vendor/chrono/src/datetime/mod.rs:579:14
+  +355 call .got -> 0x1680bd0: registered window node115-std-1680bd0 (foundation)
+  +376 lea .data.rel.ro -> 0x646ea50: STATIC_CONFIG force vtable/Location listed in RE-015 static-config-force-instances
+  +383 lea .data.rel.ro -> 0x646ea38: STATIC_CONFIG force vtable/Location listed in RE-015 static-config-force-instances
+  +399 call .got -> 0x5c87d50: registered window node115-std-5c87d50 (foundation)
+  +430 call .got -> 0x635de30: registered window node115-native-w3-tls-0320 (foundation)
+  +458 call .got -> 0x635de30: registered window node115-native-w3-tls-0320 (foundation)
+  +466 call .plt -> 0x63f0a50: PLT stub
+masked-equal twins: []
+location 0x63fc160 /home/ubuntu/hl/code_Mainnet/z_vendor/chrono/src/datetime/mod.rs:579:14
+location 0x646ea38 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20
+$ python3 research/work-items/RE-015-node115-periodic-abci-statuses-caller/variants.py 2>&1 | grep size
+committed                          size 470/470 instructions-matched 105/105
+trait-associated-const-helper      size 470/470 instructions-matched 105/105
+name-parameter-helper              size 495/470 instructions-matched 99/105
+nested-format-no-helper            size 504/470 instructions-matched 68/105
+$ python3 tools/byte_window_overlaps.py

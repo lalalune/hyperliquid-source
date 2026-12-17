@@ -7,6 +7,7 @@ come from the field itself. Never executes the node.
 """
 import argparse
 import hashlib
+import os
 import json
 import re
 import struct
@@ -25,7 +26,12 @@ SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 FUNCS = dict(
     contract_addresses=(0x154d390, 0x154e96a, 90, None),
     outer_fold=(0x155c8d0, 0x155ca52, 6, ("Map<alloc::collections::btree::map::IntoIter<ext::EvmChain", ">::fold")),
+    evm_chain_display=(0x1603620, 0x160371d, 23, ("^<ext::EvmChain as core::fmt::Display>::fmt",)),
     inner_fold=(0x155cd10, 0x155cec7, 12, ("Map<alloc::collections::btree::map::IntoIter<&str, &str>", ">::fold")),
+)
+LTO_FUNCS = dict(
+    outer_collect=(0x1533700, 0x15339f8, 20, ("^<alloc::collections::btree::map::BTreeMap<ext::EvmChain, ", " as core::iter::traits::collect::FromIterator", ">::from_iter")),
+    from_iter=(0x1533a00, 0x1533d31, 17, ("^<alloc::collections::btree::map::BTreeMap<arb_probe::Cid, arb_probe::H160> as core::iter::traits::collect::FromIterator", ">::from_iter")),
 )
 START, END, NREL = FUNCS["contract_addresses"][:3]
 FUNC = ".text.contract_addresses"
@@ -60,11 +66,26 @@ def build(crate, out):
            "-C", "symbol-mangling-version=v0"]
     subprocess.run(cmd, check=True, cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     objs = []
-    for obj in sorted((out / "release/deps").glob("arb_probe.arb_probe.*.rcgu.o")):
-        if obj.name.endswith(".o.rcgu.o"):
+    found = sorted((out / "release/deps").glob("arb_probe.arb_probe.*.rcgu.o"))
+    found += sorted((out / "release/deps").glob("arb_probe.ext-*.ext.*.rcgu.o.rcgu.o"))
+    for obj in found:
+        if obj.name.startswith("arb_probe.arb_probe.") and obj.name.endswith(".o.rcgu.o"):
             continue
         o = load(obj.read_bytes())
         o["name"] = obj.name.split(".", 2)[2]
+        objs.append(o)
+    return objs
+
+
+def build_lto(crate, out):
+    env = dict(os.environ, RUSTFLAGS="-C symbol-mangling-version=v0")
+    cmd = ["cargo", "+1.95.0", "rustc", "--release", "--offline", "--locked", "--manifest-path",
+           str(crate / "Cargo.toml"), "--target-dir", str(out), "--bin", "arbmain", "--", "-C", "save-temps"]
+    subprocess.run(cmd, check=True, cwd=ROOT, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    objs = []
+    for obj in sorted((out / "release/deps").glob("arbmain-*.arb_probe-*.arb_probe.*.rcgu.o.rcgu.o")):
+        o = load(obj.read_bytes())
+        o["name"] = "lto." + obj.name.split(".", 3)[3]
         objs.append(o)
     return objs
 
@@ -78,7 +99,7 @@ def find_function(objs, pattern):
             continue
         for n, plain in zip(texts, demangle([n[6:] for n in texts])):
             plain = stable(plain)
-            if all(p in plain for p in pattern):
+            if all(plain.startswith(p[1:]) if p.startswith("^") else p in plain for p in pattern):
                 hits.append((o, n))
     if len(hits) != 1:
         raise SystemExit("function %r not unique: %d" % (pattern, len(hits)))
@@ -93,7 +114,7 @@ def find_function(objs, pattern):
                 for r in rows:
                     if r["symbol"] == sym:
                         r.update(section=s, value=value, home=other)
-    return dict(object=o["name"], body=o["tables"][sec], rows=rows, tables=o["tables"], rela=o["rela"])
+    return dict(object=o["name"], body=o["tables"][sec], rows=rows, tables=o["tables"], rela=o["rela"], section=sec)
 
 
 def load(data):
@@ -199,8 +220,14 @@ def check_data(view, out, r, dest):
     if sec.startswith(".text"):
         assert dest in view["fdes"] and base == 0, r
         return "fde-start-fnptr"
+    if sec.startswith(".rodata") and out is r.get("home", out) and base == 0 and out["rela"](sec) and all(
+            e["section"] == out["section"] for e in out["rela"](sec)):
+        return check_jump_table(view, out, sec, r, dest)
     if sec.startswith(".rodata"):
         lit = out["tables"][sec][base:]
+        cst = re.fullmatch(r"\.rodata\.cst(\d+)", sec)
+        if cst:
+            lit = lit[:int(cst.group(1))]
         if ".str" in sec:
             lit = lit[:lit.index(0) + 1]
         assert lit and view["va_bytes"](dest, len(lit)) == lit, ("literal differs", r)
@@ -224,6 +251,20 @@ def check_data(view, out, r, dest):
     raise SystemExit("unclassified relocation %r" % (r,))
 
 
+def check_jump_table(view, out, sec, r, dest):
+    # Each probe entry is a PC32 relocation (label - entry) into the function own text, so the
+    # label offset is addend - 4k. The target entry k holds label - table as a signed 32-bit value.
+    entries = sorted(out["rela"](sec), key=lambda e: e["offset"])
+    assert [e["offset"] for e in entries] == [4 * k for k in range(len(entries))], r
+    assert len(out["tables"][sec]) == 4 * len(entries), r
+    tgt = view["va_bytes"](dest, 4 * len(entries))
+    for k, e in enumerate(entries):
+        assert e["type"] == 2, e
+        label = e["value"] + e["addend"] - 4 * k
+        assert dest + struct.unpack_from("<i", tgt, 4 * k)[0] - r["fn_start"] == label, ("jump table entry", k)
+    return "jump-table-equal:%d" % len(entries)
+
+
 def check_field(view, out, r, dest):
     if r["type"] == 4:
         return check_call(view, r, dest)
@@ -242,7 +283,7 @@ def compare(view, image, key, out, start, end, nrel):
         mask.update(range(r["offset"], r["offset"] + 4))
     n = max(len(body), len(target))
     diff = [i for i in range(n) if i >= len(body) or i >= len(target) or (i not in mask and body[i] != target[i])]
-    rec = dict(start=hex(start), end=hex(end), object=re.sub(r"^[0-9a-f]{16}-", "", out["object"]), bytes=len(body),
+    rec = dict(start=hex(start), end=hex(end), object=re.sub(r"[0-9a-f]{1,16}-(?=cgu\.)", "", out["object"]), bytes=len(body),
                relocation_fields=len(rows), relocation_bytes=len(mask), non_relocation_differences=len(diff),
                first_difference=hex(start + diff[0]) if diff else None, unlinked_sha256=sha(body))
     if key == "control":
@@ -253,6 +294,7 @@ def compare(view, image, key, out, start, end, nrel):
     for r in rows:
         assert r["addend"] in (-4, 20), r
         dest = start + r["offset"] + struct.unpack_from("<i", target, r["offset"])[0] - r["addend"]
+        r["fn_start"] = start
         r["check"] = check_field(view, out, r, dest)
         ident = json.dumps(r["plain"] if r["type"] in (4, 9) else [r["symbol"], r["addend"]])
         if not r["check"].startswith("location-equal:"):
@@ -273,7 +315,7 @@ def main():
     image = (ROOT / "artifacts/node/115/hl-node").read_bytes()
     assert sha(image) == SHA, "wrong target"
     view = target_view(image)
-    for name, (start, end, _n, _p) in FUNCS.items():
+    for name, (start, end, _n, _p) in list(FUNCS.items()) + list(LTO_FUNCS.items()):
         assert view["fdes"][start] == end, ("FDE extent", name)
     report = dict(sha256=SHA, rustc=subprocess.check_output(["rustc", "+1.95.0", "--version"], text=True).strip(),
                   probe=dict(), control=dict())
@@ -289,19 +331,30 @@ def main():
                 report[key][name] = compare(view, image, key, out, start, end, nrel)
                 if key == "probe":
                     files[name + ".o.bin"] = out["body"]
+            if key == "probe":
+                for name, (start, end, nrel, pattern) in LTO_FUNCS.items():
+                    out = find_function(objs, pattern)
+                    report["control"][name] = compare(view, image, "control", out, start, end, nrel)
+    report["lto"] = dict()
+    with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
+        objs = build_lto(HERE / "lto", Path(tmp))
+        for name, (start, end, nrel, pattern) in LTO_FUNCS.items():
+            out = find_function(objs, pattern)
+            report["lto"][name] = compare(view, image, "lto", out, start, end, nrel)
+            files[name + ".o.bin"] = out["body"]
     files["records.json"] = (json.dumps(report, indent=1) + "\n").encode()
     for name, value in files.items():
         if args.write:
             (HERE / name).write_bytes(value)
         assert (HERE / name).read_bytes() == value, name + " drift"
-    for name, p in report["probe"].items():
-        print("probe %s %s..%s: %d B, %d RELA fields (%d B), %d non-relocation differences, %d distinct call targets"
+    for key, name, p in [("probe", n, x) for n, x in report["probe"].items()] + [("lto", n, x) for n, x in report["lto"].items()]:
+        print(key + " %s %s..%s: %d B, %d RELA fields (%d B), %d non-relocation differences, %d distinct call targets"
               % (name, p["start"], p["end"], p["bytes"], p["relocation_fields"], p["relocation_bytes"],
                  p["non_relocation_differences"], p["distinct_call_targets"]))
-    c = report["control"]["contract_addresses"]
-    print("control contract_addresses: %d B, %d RELA fields, %d non-relocation differences, first at %s"
-          % (c["bytes"], c["relocation_fields"], c["non_relocation_differences"], c["first_difference"]))
-    for name, p in report["probe"].items():
+    for name, c in report["control"].items():
+        print("control %s: %d B, %d RELA fields, %d non-relocation differences, first at %s"
+              % (name, c["bytes"], c["relocation_fields"], c["non_relocation_differences"], c["first_difference"]))
+    for name, p in list(report["probe"].items()) + list(report["lto"].items()):
         for r in p["relocations"]:
             print("  %s +0x%04x t%d %s -> %s  %s" % (name, r["offset"], r["type"], r["destination"], r["check"], r["symbol"][:100]))
 

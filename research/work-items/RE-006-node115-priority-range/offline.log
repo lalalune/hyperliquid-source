@@ -105,3 +105,7 @@ $ python3 research/work-items/RE-006-node115-priority-range/probe.py --diff 0x4d
  pop R
 $ python3 research/work-items/RE-006-node115-priority-range/register.py
 register: 3 windows / 1211 B under node115-re006-prange-* in research/byte-windows/fp-orderbook.json
+
+REVIEW FIX (2026-12-17): the overlap query above was logged as a placeholder; it is now committed as overlap_query.py. Rerun on current main (only this packet own windows meet the extents, so no other registered window overlaps them):
+$ python3 research/work-items/RE-006-node115-priority-range/overlap_query.py 0x57f2e20..0x57f2fa6 0x57f30a0..0x57f3226 0x4dce580..0x4dce7aa 0x4e188f0..0x4e18a9f
+98314 registered windows; [('node115-re006-prange-4e188f0', 81889520, 81889951), ('node115-re006-prange-57f2e20', 92220960, 92221350), ('node115-re006-prange-57f30a0', 92221600, 92221990)]

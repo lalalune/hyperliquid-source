@@ -50,6 +50,15 @@ run lockup_without_date_maximum 'entry.locked_until = now.cooldown_deadline(lock
 run new_row_lockup_without_date_maximum '                    now.cooldown_deadline(lockup_secs, 0)
                 };' '                    add_secs_saturating(now, lockup_secs)
                 };'
+# Review finding on 9ed837692f: every existing row started from `old`, before `now`, so a lockup that stacks on an
+# unexpired lock or never shortens one passed. existing_lock_unexpired (now + 43200 s) and
+# existing_lock_past_lockup (now + 604800 s) both give now + 86400 s; existing_no_lockup_unexpired keeps its time.
+run lockup_stacks_from_unexpired 'entry.locked_until = now.cooldown_deadline(lockup_secs, 0);' \
+  'entry.locked_until = now.max(entry.locked_until).cooldown_deadline(lockup_secs, 0);'
+run lockup_never_shortens 'entry.locked_until = now.cooldown_deadline(lockup_secs, 0);' \
+  'entry.locked_until = entry.locked_until.max(now.cooldown_deadline(lockup_secs, 0));'
+run no_lockup_releases_lock 'entry.locked_until = now.cooldown_deadline(lockup_secs, 0);' \
+  'entry.locked_until = now.cooldown_deadline(lockup_secs, 0); } else { entry.locked_until = entry.locked_until.min(now);'
 run absent_user_row_refused 'let user_map = self.user_delegations.entry(user).or_default();' \
   'let Some(user_map) = self.user_delegations.get_mut(&user) else { return Err(DelegationError::InsufficientBalanceToDelegate) };'
 run absent_total_starts_at_amount 'let total = self.validator_total_delegated.entry(validator).or_insert(0);' \

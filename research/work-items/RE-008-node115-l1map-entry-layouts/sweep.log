@@ -1,0 +1,392 @@
+Raw log of the layout sweep (review follow-up, issue #3906). Commands prefixed with +, Linux x86-64.
+sweep.py builds each grid as verify.py builds candidate.rs and compares every layout's L1Map::entry body,
+outside relocation fields, with each complete #115 FDE of equal length that has no registered window
+(--all: with every FDE of equal length). Runs below were made after 0x3cccb60 was registered, so the
+free-FDE runs (kv, near, v88) no longer list it as a candidate; the v88 --all run and verify.py show the hit.
+Positive control: the six earlier layouts hit their eight known targets (control --all).
+The first section at the end is the pre-registration v88 run (same grid; that sweep.py version printed the column
+as same-len-free); it reports hits [0x3cccb60] for the three 88-byte drop values with a u64 key.
+
++ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ P=research/work-items/RE-008-node115-l1map-entry-layouts
++ python3 -B research/work-items/RE-008-node115-l1map-entry-layouts/sweep.py control --all
+sw_k64_v64 u64 | u64 len 985 same-len-candidates 38 best (0, '0x2db7040') hits ['0x2db7040', '0x2db7420'] 
+sw_ka20_v64 [u8; 20] | u64 len 1103 same-len-candidates 29 best (0, '0x2dbab40') hits ['0x2dbab40', '0x3cd0030'] 
+sw_ks_va20 String | [u8; 20] len 1810 same-len-candidates 6 best (0, '0x3cc9c90') hits ['0x3cc9c90'] 
+sw_k64_vq3 u64 | [u64; 3] len 985 same-len-candidates 38 best (0, '0x3ccabb0') hits ['0x3ccabb0'] 
+sw_k64_vq6 u64 | [u64; 6] len 985 same-len-candidates 38 best (0, '0x3cd7aa0') hits ['0x3cd7aa0'] 
+sw_ka32_vs3 [u8; 32] | (String, String, String) len 852 same-len-candidates 19 best (0, '0x2db2090') hits ['0x2db2090'] 
++ python3 -B research/work-items/RE-008-node115-l1map-entry-layouts/sweep.py kv
+sw_k8_v8 u8 | u8 len 939 same-len-candidates 59 best (820, '0x43037c0') hits [] 
+sw_k8_vb u8 | bool len 939 same-len-candidates 59 best (820, '0x43037c0') hits [] same-body-as sw_k8_v8
+sw_k8_v32 u8 | u32 len 955 same-len-candidates 26 best (852, '0x5999f60') hits [] 
+sw_k8_v64 u8 | u64 len 955 same-len-candidates 26 best (852, '0x5999f60') hits [] 
+sw_k8_v128 u8 | u128 len 974 same-len-candidates 30 best (862, '0x1807ff0') hits [] 
+sw_k8_vo32 u8 | Option<u32> len 955 same-len-candidates 26 best (849, '0x5999f60') hits [] 
+sw_k8_vo64 u8 | Option<u64> len 974 same-len-candidates 30 best (860, '0x47df5c0') hits [] 
+sw_k8_va20 u8 | [u8; 20] len 974 same-len-candidates 30 best (860, '0x47df5c0') hits [] 
+sw_k8_va32 u8 | [u8; 32] len 974 same-len-candidates 30 best (863, '0x47df5c0') hits [] 
+sw_k8_vq2 u8 | [u64; 2] len 974 same-len-candidates 30 best (860, '0x47df5c0') hits [] same-body-as sw_k8_vo64
+sw_k8_vq3 u8 | [u64; 3] len 974 same-len-candidates 30 best (864, '0x1807ff0') hits [] 
+sw_k8_vq4 u8 | [u64; 4] len 974 same-len-candidates 30 best (861, '0x47df5c0') hits [] 
+sw_k8_vq5 u8 | [u64; 5] len 974 same-len-candidates 30 best (861, '0x47df5c0') hits [] 
+sw_k8_vq6 u8 | [u64; 6] len 974 same-len-candidates 30 best (864, '0x1807ff0') hits [] 
+sw_k8_vq8 u8 | [u64; 8] len 974 same-len-candidates 30 best (861, '0x47df5c0') hits [] 
+sw_k8_vs u8 | String len 1444 same-len-candidates 2 best (1283, '0x5b37b70') hits [] 
+sw_k8_vs2 u8 | (String, String) len 737 same-len-candidates 16 best (637, '0x5998880') hits [] 
+sw_k8_vs3 u8 | (String, String, String) len 741 same-len-candidates 11 best (657, '0x55e8d30') hits [] 
+sw_k8_vv u8 | Vec<u64> len 1448 same-len-candidates 5 best (564, '0x4dc2420') hits [] 
+sw_k8_vsq u8 | (String, u64) len 1428 same-len-candidates 1 best (1303, '0x38d96c0') hits [] 
+sw_k8_vbs u8 | std::collections::BTreeSet<u64> len 737 same-len-candidates 16 best (637, '0x5998880') hits [] 
+sw_k8_vbm u8 | std::collections::BTreeMap<u64, u64> len 951 same-len-candidates 53 best (852, '0x373a460') hits [] 
+sw_k8_vbq6 u8 | (std::collections::BTreeSet<u64>, [u64; 6]) len 741 same-len-candidates 11 best (657, '0x55e8d30') hits [] same-body-as sw_k8_vs3
+sw_k8_vs3q2 u8 | (String, String, String, [u64; 2]) len 741 same-len-candidates 11 best (657, '0x55e8d30') hits [] 
+sw_k8_vbq8 u8 | (std::collections::BTreeSet<u64>, [u64; 8]) len 741 same-len-candidates 11 best (657, '0x55e8d30') hits [] same-body-as sw_k8_vs3q2
+sw_k8_vsq8 u8 | (String, [u64; 8]) len 1428 same-len-candidates 1 best (1296, '0x38d96c0') hits [] 
+sw_k8_vvq8 u8 | (Vec<u64>, [u64; 8]) len 1448 same-len-candidates 5 best (1020, '0x4dc2420') hits [] 
+sw_k8_vs2q5 u8 | (String, String, [u64; 5]) len 741 same-len-candidates 11 best (657, '0x55e8d30') hits [] same-body-as sw_k8_vs3q2
+sw_k32_v8 u32 | u8 len 953 same-len-candidates 5 best (845, '0x4dc31d0') hits [] 
+sw_k32_vb u32 | bool len 953 same-len-candidates 5 best (845, '0x4dc31d0') hits [] same-body-as sw_k32_v8
+sw_k32_v32 u32 | u32 len 953 same-len-candidates 5 best (846, '0x4dc31d0') hits [] 
+sw_k32_v64 u32 | u64 len 956 same-len-candidates 9 best (848, '0x595ac30') hits [] 
+sw_k32_v128 u32 | u128 len 956 same-len-candidates 9 best (851, '0x595ac30') hits [] 
+sw_k32_vo32 u32 | Option<u32> len 972 same-len-candidates 5 best (886, '0x2502780') hits [] 
+sw_k32_vo64 u32 | Option<u64> len 972 same-len-candidates 5 best (886, '0x2502780') hits [] 
+sw_k32_va20 u32 | [u8; 20] len 972 same-len-candidates 5 best (886, '0x2502780') hits [] 
+sw_k32_va32 u32 | [u8; 32] len 972 same-len-candidates 5 best (886, '0x2502780') hits [] 
+sw_k32_vq2 u32 | [u64; 2] len 972 same-len-candidates 5 best (886, '0x2502780') hits [] same-body-as sw_k32_vo64
+sw_k32_vq3 u32 | [u64; 3] len 956 same-len-candidates 9 best (851, '0x595ac30') hits [] 
+sw_k32_vq4 u32 | [u64; 4] len 972 same-len-candidates 5 best (886, '0x2502780') hits [] 
+sw_k32_vq5 u32 | [u64; 5] len 972 same-len-candidates 5 best (886, '0x2502780') hits [] 
+sw_k32_vq6 u32 | [u64; 6] len 956 same-len-candidates 9 best (851, '0x595ac30') hits [] 
+sw_k32_vq8 u32 | [u64; 8] len 972 same-len-candidates 5 best (886, '0x2502780') hits [] 
+sw_k32_vs u32 | String len 1428 same-len-candidates 1 best (1300, '0x38d96c0') hits [] 
+sw_k32_vs2 u32 | (String, String) len 735 same-len-candidates 30 best (649, '0x184c6d0') hits [] 
+sw_k32_vs3 u32 | (String, String, String) len 739 same-len-candidates 13 best (657, '0x531cfc0') hits [] 
+sw_k32_vv u32 | Vec<u64> len 1432 same-len-candidates 2 best (1292, '0x25055d0') hits [] 
+sw_k32_vsq u32 | (String, u64) len 1428 same-len-candidates 1 best (1289, '0x38d96c0') hits [] 
+sw_k32_vbs u32 | std::collections::BTreeSet<u64> len 735 same-len-candidates 30 best (649, '0x184c6d0') hits [] 
+sw_k32_vbm u32 | std::collections::BTreeMap<u64, u64> len 949 same-len-candidates 12 best (848, '0x22efec0') hits [] 
+sw_k32_vbq6 u32 | (std::collections::BTreeSet<u64>, [u64; 6]) len 739 same-len-candidates 13 best (657, '0x531cfc0') hits [] same-body-as sw_k32_vs3
+sw_k32_vs3q2 u32 | (String, String, String, [u64; 2]) len 739 same-len-candidates 13 best (656, '0x531cfc0') hits [] 
+sw_k32_vbq8 u32 | (std::collections::BTreeSet<u64>, [u64; 8]) len 739 same-len-candidates 13 best (656, '0x531cfc0') hits [] same-body-as sw_k32_vs3q2
+sw_k32_vsq8 u32 | (String, [u64; 8]) len 1428 same-len-candidates 1 best (1288, '0x38d96c0') hits [] 
+sw_k32_vvq8 u32 | (Vec<u64>, [u64; 8]) len 1448 same-len-candidates 5 best (705, '0x4dc2420') hits [] 
+sw_k32_vs2q5 u32 | (String, String, [u64; 5]) len 739 same-len-candidates 13 best (656, '0x531cfc0') hits [] same-body-as sw_k32_vs3q2
+sw_k64_v8 u64 | u8 len 982 same-len-candidates 15 best (877, '0x3967b70') hits [] 
+sw_k64_vb u64 | bool len 982 same-len-candidates 15 best (877, '0x3967b70') hits [] same-body-as sw_k64_v8
+sw_k64_v32 u64 | u32 len 985 same-len-candidates 5 best (872, '0x2e3c2e0') hits [] 
+sw_k64_v64 u64 | u64 len 985 same-len-candidates 5 best (872, '0x2e3c2e0') hits [] 
+sw_k64_v128 u64 | u128 len 985 same-len-candidates 5 best (875, '0x2e3c2e0') hits [] 
+sw_k64_vo32 u64 | Option<u32> len 985 same-len-candidates 5 best (872, '0x2e3c2e0') hits [] same-body-as sw_k64_v64
+sw_k64_vo64 u64 | Option<u64> len 985 same-len-candidates 5 best (880, '0x2e3c2e0') hits [] 
+sw_k64_va20 u64 | [u8; 20] len 985 same-len-candidates 5 best (873, '0x2e3c2e0') hits [] 
+sw_k64_va32 u64 | [u8; 32] len 985 same-len-candidates 5 best (880, '0x2e3c2e0') hits [] 
+sw_k64_vq2 u64 | [u64; 2] len 985 same-len-candidates 5 best (880, '0x2e3c2e0') hits [] same-body-as sw_k64_vo64
+sw_k64_vq3 u64 | [u64; 3] len 985 same-len-candidates 5 best (873, '0x2e3c2e0') hits [] 
+sw_k64_vq4 u64 | [u64; 4] len 985 same-len-candidates 5 best (880, '0x2e3c2e0') hits [] same-body-as sw_k64_va32
+sw_k64_vq5 u64 | [u64; 5] len 985 same-len-candidates 5 best (878, '0x2e3c2e0') hits [] 
+sw_k64_vq6 u64 | [u64; 6] len 985 same-len-candidates 5 best (875, '0x2e3c2e0') hits [] 
+sw_k64_vq8 u64 | [u64; 8] len 985 same-len-candidates 5 best (880, '0x2e3c2e0') hits [] 
+sw_k64_vs u64 | String len 1450 same-len-candidates 5 best (1291, '0x38dfb50') hits [] 
+sw_k64_vs2 u64 | (String, String) len 752 same-len-candidates 24 best (657, '0x5a71aa0') hits [] 
+sw_k64_vs3 u64 | (String, String, String) len 756 same-len-candidates 27 best (670, '0x59c9c20') hits [] 
+sw_k64_vv u64 | Vec<u64> len 1454 same-len-candidates 3 best (1316, '0x56751e0') hits [] 
+sw_k64_vsq u64 | (String, u64) len 1450 same-len-candidates 5 best (1297, '0x38dfb50') hits [] 
+sw_k64_vbs u64 | std::collections::BTreeSet<u64> len 752 same-len-candidates 24 best (653, '0x5a71aa0') hits [] 
+sw_k64_vbm u64 | std::collections::BTreeMap<u64, u64> len 931 same-len-candidates 17 best (831, '0x1e400d0') hits [] 
+sw_k64_vbq6 u64 | (std::collections::BTreeSet<u64>, [u64; 6]) len 756 same-len-candidates 27 best (670, '0x59c9c20') hits [] same-body-as sw_k64_vs3
+sw_k64_vs3q2 u64 | (String, String, String, [u64; 2]) len 756 same-len-candidates 27 best (670, '0x59c9c20') hits [] 
+sw_k64_vbq8 u64 | (std::collections::BTreeSet<u64>, [u64; 8]) len 756 same-len-candidates 27 best (670, '0x59c9c20') hits [] same-body-as sw_k64_vs3q2
+sw_k64_vsq8 u64 | (String, [u64; 8]) len 1450 same-len-candidates 5 best (1285, '0x38dfb50') hits [] 
+sw_k64_vvq8 u64 | (Vec<u64>, [u64; 8]) len 1470 same-len-candidates 6 best (1326, '0x5305ca0') hits [] 
+sw_k64_vs2q5 u64 | (String, String, [u64; 5]) len 756 same-len-candidates 27 best (670, '0x59c9c20') hits [] same-body-as sw_k64_vs3q2
+sw_k128_v8 u128 | u8 len 1090 same-len-candidates 3 best (983, '0x46fa0c0') hits [] 
+sw_k128_vb u128 | bool len 1090 same-len-candidates 3 best (983, '0x46fa0c0') hits [] same-body-as sw_k128_v8
+sw_k128_v32 u128 | u32 len 1090 same-len-candidates 3 best (983, '0x46fa0c0') hits [] 
+sw_k128_v64 u128 | u64 len 1090 same-len-candidates 3 best (984, '0x46fa0c0') hits [] 
+sw_k128_v128 u128 | u128 len 1090 same-len-candidates 3 best (984, '0x46fa0c0') hits [] 
+sw_k128_vo32 u128 | Option<u32> len 1090 same-len-candidates 3 best (984, '0x46fa0c0') hits [] same-body-as sw_k128_v64
+sw_k128_vo64 u128 | Option<u64> len 1090 same-len-candidates 3 best (984, '0x46fa0c0') hits [] same-body-as sw_k128_v128
+sw_k128_va20 u128 | [u8; 20] len 1090 same-len-candidates 3 best (985, '0x46fa0c0') hits [] 
+sw_k128_va32 u128 | [u8; 32] len 1106 same-len-candidates 7 best (1006, '0x143fc50') hits [] 
+sw_k128_vq2 u128 | [u64; 2] len 1090 same-len-candidates 3 best (984, '0x46fa0c0') hits [] same-body-as sw_k128_v128
+sw_k128_vq3 u128 | [u64; 3] len 1090 same-len-candidates 3 best (985, '0x46fa0c0') hits [] 
+sw_k128_vq4 u128 | [u64; 4] len 1106 same-len-candidates 7 best (1006, '0x143fc50') hits [] same-body-as sw_k128_va32
+sw_k128_vq5 u128 | [u64; 5] len 1090 same-len-candidates 3 best (984, '0x46fa0c0') hits [] 
+sw_k128_vq6 u128 | [u64; 6] len 1090 same-len-candidates 3 best (984, '0x46fa0c0') hits [] 
+sw_k128_vq8 u128 | [u64; 8] len 1106 same-len-candidates 7 best (1007, '0x143fc50') hits [] 
+sw_k128_vs u128 | String len 1571 same-len-candidates 7 best (1418, '0x25f1b40') hits [] 
+sw_k128_vs2 u128 | (String, String) len 793 same-len-candidates 21 best (696, '0x29fa060') hits [] 
+sw_k128_vs3 u128 | (String, String, String) len 813 same-len-candidates 16 best (718, '0x27c26b0') hits [] 
+sw_k128_vv u128 | Vec<u64> len 1575 same-len-candidates 7 best (1426, '0x55806e0') hits [] 
+sw_k128_vsq u128 | (String, u64) len 1555 same-len-candidates 0 best None hits [] 
+sw_k128_vbs u128 | std::collections::BTreeSet<u64> len 813 same-len-candidates 16 best (718, '0x27c26b0') hits [] 
+sw_k128_vbm u128 | std::collections::BTreeMap<u64, u64> len 1002 same-len-candidates 17 best (888, '0x5b81cc0') hits [] 
+sw_k128_vbq6 u128 | (std::collections::BTreeSet<u64>, [u64; 6]) len 813 same-len-candidates 16 best (718, '0x27c26b0') hits [] same-body-as sw_k128_vs3
+sw_k128_vs3q2 u128 | (String, String, String, [u64; 2]) len 793 same-len-candidates 21 best (696, '0x29fa060') hits [] 
+sw_k128_vbq8 u128 | (std::collections::BTreeSet<u64>, [u64; 8]) len 793 same-len-candidates 21 best (696, '0x29fa060') hits [] same-body-as sw_k128_vs3q2
+sw_k128_vsq8 u128 | (String, [u64; 8]) len 1539 same-len-candidates 2 best (1409, '0x5688e50') hits [] 
+sw_k128_vvq8 u128 | (Vec<u64>, [u64; 8]) len 1559 same-len-candidates 1 best (1430, '0x4784130') hits [] 
+sw_k128_vs2q5 u128 | (String, String, [u64; 5]) len 793 same-len-candidates 21 best (696, '0x29fa060') hits [] same-body-as sw_k128_vs3q2
+sw_ka20_v8 [u8; 20] | u8 len 1119 same-len-candidates 19 best (996, '0x4197630') hits [] 
+sw_ka20_vb [u8; 20] | bool len 1119 same-len-candidates 19 best (996, '0x4197630') hits [] same-body-as sw_ka20_v8
+sw_ka20_v32 [u8; 20] | u32 len 1119 same-len-candidates 19 best (996, '0x4197630') hits [] 
+sw_ka20_v64 [u8; 20] | u64 len 1103 same-len-candidates 9 best (987, '0x4ed6a60') hits [] 
+sw_ka20_v128 [u8; 20] | u128 len 1119 same-len-candidates 19 best (996, '0x4197630') hits [] 
+sw_ka20_vo32 [u8; 20] | Option<u32> len 1119 same-len-candidates 19 best (994, '0x4197630') hits [] 
+sw_ka20_vo64 [u8; 20] | Option<u64> len 1119 same-len-candidates 19 best (996, '0x4197630') hits [] 
+sw_ka20_va20 [u8; 20] | [u8; 20] len 1119 same-len-candidates 19 best (996, '0x4197630') hits [] 
+sw_ka20_va32 [u8; 20] | [u8; 32] len 1103 same-len-candidates 9 best (989, '0x4ed6a60') hits [] 
+sw_ka20_vq2 [u8; 20] | [u64; 2] len 1119 same-len-candidates 19 best (996, '0x4197630') hits [] same-body-as sw_ka20_vo64
+sw_ka20_vq3 [u8; 20] | [u64; 3] len 1119 same-len-candidates 19 best (996, '0x4197630') hits [] 
+sw_ka20_vq4 [u8; 20] | [u64; 4] len 1103 same-len-candidates 9 best (989, '0x4ed6a60') hits [] 
+sw_ka20_vq5 [u8; 20] | [u64; 5] len 1103 same-len-candidates 9 best (989, '0x4ed6a60') hits [] 
+sw_ka20_vq6 [u8; 20] | [u64; 6] len 1119 same-len-candidates 19 best (995, '0x4197630') hits [] 
+sw_ka20_vq8 [u8; 20] | [u64; 8] len 1103 same-len-candidates 9 best (989, '0x4ed6a60') hits [] 
+sw_ka20_vs [u8; 20] | String len 1529 same-len-candidates 5 best (1404, '0x3dcd440') hits [] 
+sw_ka20_vs2 [u8; 20] | (String, String) len 889 same-len-candidates 21 best (788, '0x448e890') hits [] 
+sw_ka20_vs3 [u8; 20] | (String, String, String) len 889 same-len-candidates 21 best (788, '0x448e890') hits [] 
+sw_ka20_vv [u8; 20] | Vec<u64> len 1533 same-len-candidates 7 best (1403, '0x1fb6f30') hits [] 
+sw_ka20_vsq [u8; 20] | (String, u64) len 1513 same-len-candidates 0 best None hits [] 
+sw_ka20_vbs [u8; 20] | std::collections::BTreeSet<u64> len 889 same-len-candidates 21 best (788, '0x448e890') hits [] 
+sw_ka20_vbm [u8; 20] | std::collections::BTreeMap<u64, u64> len 1096 same-len-candidates 17 best (996, '0x562fbb0') hits [] 
+sw_ka20_vbq6 [u8; 20] | (std::collections::BTreeSet<u64>, [u64; 6]) len 889 same-len-candidates 21 best (788, '0x448e890') hits [] same-body-as sw_ka20_vs3
+sw_ka20_vs3q2 [u8; 20] | (String, String, String, [u64; 2]) len 885 same-len-candidates 4 best (787, '0x4ee3030') hits [] 
+sw_ka20_vbq8 [u8; 20] | (std::collections::BTreeSet<u64>, [u64; 8]) len 885 same-len-candidates 4 best (787, '0x4ee3030') hits [] same-body-as sw_ka20_vs3q2
+sw_ka20_vsq8 [u8; 20] | (String, [u64; 8]) len 1513 same-len-candidates 0 best None hits [] 
+sw_ka20_vvq8 [u8; 20] | (Vec<u64>, [u64; 8]) len 1517 same-len-candidates 0 best None hits [] 
+sw_ka20_vs2q5 [u8; 20] | (String, String, [u64; 5]) len 885 same-len-candidates 4 best (787, '0x4ee3030') hits [] same-body-as sw_ka20_vs3q2
+sw_ka32_v8 [u8; 32] | u8 len 1013 same-len-candidates 14 best (905, '0x4faffd0') hits [] 
+sw_ka32_vb [u8; 32] | bool len 1013 same-len-candidates 14 best (905, '0x4faffd0') hits [] same-body-as sw_ka32_v8
+sw_ka32_v32 [u8; 32] | u32 len 997 same-len-candidates 15 best (891, '0x2b5a6c0') hits [] 
+sw_ka32_v64 [u8; 32] | u64 len 997 same-len-candidates 15 best (891, '0x2b5a6c0') hits [] 
+sw_ka32_v128 [u8; 32] | u128 len 997 same-len-candidates 15 best (891, '0x2b5a6c0') hits [] 
+sw_ka32_vo32 [u8; 32] | Option<u32> len 997 same-len-candidates 15 best (891, '0x2b5a6c0') hits [] 
+sw_ka32_vo64 [u8; 32] | Option<u64> len 997 same-len-candidates 15 best (891, '0x2b5a6c0') hits [] 
+sw_ka32_va20 [u8; 32] | [u8; 20] len 997 same-len-candidates 15 best (886, '0x2b5a6c0') hits [] 
+sw_ka32_va32 [u8; 32] | [u8; 32] len 997 same-len-candidates 15 best (887, '0x2b5a6c0') hits [] 
+sw_ka32_vq2 [u8; 32] | [u64; 2] len 997 same-len-candidates 15 best (891, '0x2b5a6c0') hits [] same-body-as sw_ka32_vo64
+sw_ka32_vq3 [u8; 32] | [u64; 3] len 997 same-len-candidates 15 best (887, '0x2b5a6c0') hits [] 
+sw_ka32_vq4 [u8; 32] | [u64; 4] len 997 same-len-candidates 15 best (887, '0x2b5a6c0') hits [] 
+sw_ka32_vq5 [u8; 32] | [u64; 5] len 997 same-len-candidates 15 best (891, '0x2b5a6c0') hits [] 
+sw_ka32_vq6 [u8; 32] | [u64; 6] len 997 same-len-candidates 15 best (891, '0x2b5a6c0') hits [] 
+sw_ka32_vq8 [u8; 32] | [u64; 8] len 997 same-len-candidates 15 best (890, '0x2b5a6c0') hits [] 
+sw_ka32_vs [u8; 32] | String len 1498 same-len-candidates 7 best (1348, '0x470f750') hits [] 
+sw_ka32_vs2 [u8; 32] | (String, String) len 856 same-len-candidates 19 best (758, '0x2702800') hits [] 
+sw_ka32_vs3 [u8; 32] | (String, String, String) len 852 same-len-candidates 8 best (757, '0x4337320') hits [] 
+sw_ka32_vv [u8; 32] | Vec<u64> len 1518 same-len-candidates 5 best (1359, '0x2ee5e70') hits [] 
+sw_ka32_vsq [u8; 32] | (String, u64) len 1482 same-len-candidates 4 best (1332, '0x3cdbf10') hits [] 
+sw_ka32_vbs [u8; 32] | std::collections::BTreeSet<u64> len 852 same-len-candidates 8 best (757, '0x4337320') hits [] 
+sw_ka32_vbm [u8; 32] | std::collections::BTreeMap<u64, u64> len 1030 same-len-candidates 13 best (901, '0x4de2150') hits [] 
+sw_ka32_vbq6 [u8; 32] | (std::collections::BTreeSet<u64>, [u64; 6]) len 852 same-len-candidates 8 best (757, '0x4337320') hits [] same-body-as sw_ka32_vs3
+sw_ka32_vs3q2 [u8; 32] | (String, String, String, [u64; 2]) len 852 same-len-candidates 8 best (757, '0x4337320') hits [] 
+sw_ka32_vbq8 [u8; 32] | (std::collections::BTreeSet<u64>, [u64; 8]) len 852 same-len-candidates 8 best (757, '0x4337320') hits [] same-body-as sw_ka32_vs3q2
+sw_ka32_vsq8 [u8; 32] | (String, [u64; 8]) len 1466 same-len-candidates 3 best (1320, '0x4701c90') hits [] 
+sw_ka32_vvq8 [u8; 32] | (Vec<u64>, [u64; 8]) len 1518 same-len-candidates 5 best (1367, '0x2ee5e70') hits [] 
+sw_ka32_vs2q5 [u8; 32] | (String, String, [u64; 5]) len 852 same-len-candidates 8 best (757, '0x4337320') hits [] same-body-as sw_ka32_vs3q2
+sw_ks_v8 String | u8 len 1794 same-len-candidates 4 best (1623, '0x54a45a0') hits [] 
+sw_ks_vb String | bool len 1794 same-len-candidates 4 best (1623, '0x54a45a0') hits [] same-body-as sw_ks_v8
+sw_ks_v32 String | u32 len 1794 same-len-candidates 4 best (1623, '0x54a45a0') hits [] 
+sw_ks_v64 String | u64 len 1794 same-len-candidates 4 best (1623, '0x54a45a0') hits [] 
+sw_ks_v128 String | u128 len 1810 same-len-candidates 4 best (1642, '0x3fce690') hits [] 
+sw_ks_vo32 String | Option<u32> len 1794 same-len-candidates 4 best (1623, '0x54a45a0') hits [] same-body-as sw_ks_v64
+sw_ks_vo64 String | Option<u64> len 1810 same-len-candidates 4 best (1642, '0x3fce690') hits [] 
+sw_ks_va20 String | [u8; 20] len 1810 same-len-candidates 4 best (1653, '0x3fce690') hits [] 
+sw_ks_va32 String | [u8; 32] len 1794 same-len-candidates 4 best (1619, '0x54a45a0') hits [] 
+sw_ks_vq2 String | [u64; 2] len 1810 same-len-candidates 4 best (1642, '0x3fce690') hits [] same-body-as sw_ks_vo64
+sw_ks_vq3 String | [u64; 3] len 1810 same-len-candidates 4 best (1653, '0x3fce690') hits [] 
+sw_ks_vq4 String | [u64; 4] len 1794 same-len-candidates 4 best (1619, '0x54a45a0') hits [] same-body-as sw_ks_va32
+sw_ks_vq5 String | [u64; 5] len 1794 same-len-candidates 4 best (1623, '0x54a45a0') hits [] 
+sw_ks_vq6 String | [u64; 6] len 1810 same-len-candidates 4 best (1642, '0x3fce690') hits [] 
+sw_ks_vq8 String | [u64; 8] len 1794 same-len-candidates 4 best (1619, '0x54a45a0') hits [] 
+sw_ks_vs String | String len 1046 same-len-candidates 8 best (928, '0x42038e0') hits [] 
+sw_ks_vs2 String | (String, String) len 1284 same-len-candidates 12 best (1132, '0x2257290') hits [] 
+sw_ks_vs3 String | (String, String, String) len 1445 same-len-candidates 7 best (1276, '0x5228440') hits [] 
+sw_ks_vv String | Vec<u64> len 1046 same-len-candidates 8 best (928, '0x42038e0') hits [] same-body-as sw_ks_vs
+sw_ks_vsq String | (String, u64) len 1042 same-len-candidates 13 best (933, '0x45a1910') hits [] 
+sw_ks_vbs String | std::collections::BTreeSet<u64> len 1284 same-len-candidates 12 best (1132, '0x2257290') hits [] 
+sw_ks_vbm String | std::collections::BTreeMap<u64, u64> len 1209 same-len-candidates 2 best (1081, '0x2f98810') hits [] 
+sw_ks_vbq6 String | (std::collections::BTreeSet<u64>, [u64; 6]) len 1284 same-len-candidates 12 best (1133, '0x2257290') hits [] 
+sw_ks_vs3q2 String | (String, String, String, [u64; 2]) len 1425 same-len-candidates 3 best (1284, '0x38da9e0') hits [] 
+sw_ks_vbq8 String | (std::collections::BTreeSet<u64>, [u64; 8]) len 1264 same-len-candidates 10 best (1129, '0x22055b0') hits [] 
+sw_ks_vsq8 String | (String, [u64; 8]) len 1042 same-len-candidates 13 best (932, '0x45a1910') hits [] 
+sw_ks_vvq8 String | (Vec<u64>, [u64; 8]) len 1042 same-len-candidates 13 best (932, '0x45a1910') hits [] same-body-as sw_ks_vsq8
+sw_ks_vs2q5 String | (String, String, [u64; 5]) len 1264 same-len-candidates 10 best (1129, '0x22055b0') hits [] same-body-as sw_ks_vbq8
+sw_kp_v8 (u64, u64) | u8 len 1114 same-len-candidates 23 best (1001, '0x2668a20') hits [] 
+sw_kp_vb (u64, u64) | bool len 1114 same-len-candidates 23 best (1001, '0x2668a20') hits [] same-body-as sw_kp_v8
+sw_kp_v32 (u64, u64) | u32 len 1114 same-len-candidates 23 best (1001, '0x2668a20') hits [] 
+sw_kp_v64 (u64, u64) | u64 len 1114 same-len-candidates 23 best (1001, '0x2668a20') hits [] 
+sw_kp_v128 (u64, u64) | u128 len 1114 same-len-candidates 23 best (997, '0x59869c0') hits [] 
+sw_kp_vo32 (u64, u64) | Option<u32> len 1114 same-len-candidates 23 best (1001, '0x2668a20') hits [] same-body-as sw_kp_v64
+sw_kp_vo64 (u64, u64) | Option<u64> len 1114 same-len-candidates 23 best (997, '0x59869c0') hits [] 
+sw_kp_va20 (u64, u64) | [u8; 20] len 1114 same-len-candidates 23 best (1001, '0x2668a20') hits [] 
+sw_kp_va32 (u64, u64) | [u8; 32] len 1114 same-len-candidates 23 best (999, '0x2668a20') hits [] 
+sw_kp_vq2 (u64, u64) | [u64; 2] len 1114 same-len-candidates 23 best (997, '0x59869c0') hits [] same-body-as sw_kp_vo64
+sw_kp_vq3 (u64, u64) | [u64; 3] len 1114 same-len-candidates 23 best (1001, '0x2668a20') hits [] 
+sw_kp_vq4 (u64, u64) | [u64; 4] len 1114 same-len-candidates 23 best (999, '0x2668a20') hits [] same-body-as sw_kp_va32
+sw_kp_vq5 (u64, u64) | [u64; 5] len 1114 same-len-candidates 23 best (997, '0x59869c0') hits [] 
+sw_kp_vq6 (u64, u64) | [u64; 6] len 1114 same-len-candidates 23 best (997, '0x59869c0') hits [] 
+sw_kp_vq8 (u64, u64) | [u64; 8] len 1114 same-len-candidates 23 best (999, '0x2668a20') hits [] 
+sw_kp_vs (u64, u64) | String len 1604 same-len-candidates 9 best (1450, '0x2c83b40') hits [] 
+sw_kp_vs2 (u64, u64) | (String, String) len 832 same-len-candidates 21 best (731, '0x27ce080') hits [] 
+sw_kp_vs3 (u64, u64) | (String, String, String) len 832 same-len-candidates 21 best (731, '0x27ce080') hits [] 
+sw_kp_vv (u64, u64) | Vec<u64> len 1640 same-len-candidates 0 best None hits [] 
+sw_kp_vsq (u64, u64) | (String, u64) len 1588 same-len-candidates 1 best (1437, '0x5b95910') hits [] 
+sw_kp_vbs (u64, u64) | std::collections::BTreeSet<u64> len 852 same-len-candidates 8 best (753, '0x3653a80') hits [] 
+sw_kp_vbm (u64, u64) | std::collections::BTreeMap<u64, u64> len 1056 same-len-candidates 30 best (951, '0x27fdf10') hits [] 
+sw_kp_vbq6 (u64, u64) | (std::collections::BTreeSet<u64>, [u64; 6]) len 832 same-len-candidates 21 best (731, '0x27ce080') hits [] same-body-as sw_kp_vs3
+sw_kp_vs3q2 (u64, u64) | (String, String, String, [u64; 2]) len 832 same-len-candidates 21 best (731, '0x27ce080') hits [] 
+sw_kp_vbq8 (u64, u64) | (std::collections::BTreeSet<u64>, [u64; 8]) len 832 same-len-candidates 21 best (731, '0x27ce080') hits [] same-body-as sw_kp_vs3q2
+sw_kp_vsq8 (u64, u64) | (String, [u64; 8]) len 1588 same-len-candidates 1 best (1419, '0x5b95910') hits [] 
+sw_kp_vvq8 (u64, u64) | (Vec<u64>, [u64; 8]) len 1608 same-len-candidates 3 best (1444, '0x2d31e50') hits [] 
+sw_kp_vs2q5 (u64, u64) | (String, String, [u64; 5]) len 832 same-len-candidates 21 best (731, '0x27ce080') hits [] same-body-as sw_kp_vs3q2
++ python3 -B research/work-items/RE-008-node115-l1map-entry-layouts/sweep.py near --detail=sw_k64_vs3@0x3cccb60
+  diff 0x191 8b3c2448c1e004488d348031 8b3c2448c1e005488d344031
+  diff 0x195 c1e004488d348031d2ff1500 c1e005488d344031d2ff15a2
+  diff 0x1cc 8b47100fb7be7a0300004189 8b47100fb7be2a0400004189
+  diff 0x1cd 47100fb7be7a0300004189f8 47100fb7be2a0400004189f8
+  diff 0x21d 7279488bb4ce80030000eba6 7279488bb4ce30040000eba6
+  diff 0x21e 79488bb4ce80030000eba641 79488bb4ce30040000eba641
+  diff 0x2a9 8b3c2448c1e004488d348031 8b3c2448c1e005488d344031
+  diff 0x2ad c1e004488d348031d2ff1500 c1e005488d344031d2ff158a
+sw_k64_vs3 u64 | (String, String, String) len 756 same-len-candidates 27 best (670, '0x59c9c20') hits [] 
++ python3 -B research/work-items/RE-008-node115-l1map-entry-layouts/sweep.py v88
+sw_k8_vs3q2 u8 | (String, String, String, [u64; 2]) len 741 same-len-candidates 11 best (657, '0x55e8d30') hits [] 
+sw_k8_vbq8 u8 | (std::collections::BTreeSet<u64>, [u64; 8]) len 741 same-len-candidates 11 best (657, '0x55e8d30') hits [] same-body-as sw_k8_vs3q2
+sw_k8_vsq8 u8 | (String, [u64; 8]) len 1428 same-len-candidates 1 best (1296, '0x38d96c0') hits [] 
+sw_k8_vvq8 u8 | (Vec<u64>, [u64; 8]) len 1448 same-len-candidates 5 best (1020, '0x4dc2420') hits [] 
+sw_k8_vs2q5 u8 | (String, String, [u64; 5]) len 741 same-len-candidates 11 best (657, '0x55e8d30') hits [] same-body-as sw_k8_vs3q2
+sw_k32_vs3q2 u32 | (String, String, String, [u64; 2]) len 739 same-len-candidates 13 best (656, '0x531cfc0') hits [] 
+sw_k32_vbq8 u32 | (std::collections::BTreeSet<u64>, [u64; 8]) len 739 same-len-candidates 13 best (656, '0x531cfc0') hits [] same-body-as sw_k32_vs3q2
+sw_k32_vsq8 u32 | (String, [u64; 8]) len 1428 same-len-candidates 1 best (1288, '0x38d96c0') hits [] 
+sw_k32_vvq8 u32 | (Vec<u64>, [u64; 8]) len 1448 same-len-candidates 5 best (705, '0x4dc2420') hits [] 
+sw_k32_vs2q5 u32 | (String, String, [u64; 5]) len 739 same-len-candidates 13 best (656, '0x531cfc0') hits [] same-body-as sw_k32_vs3q2
+sw_k64_vs3q2 u64 | (String, String, String, [u64; 2]) len 756 same-len-candidates 27 best (670, '0x59c9c20') hits [] 
+sw_k64_vbq8 u64 | (std::collections::BTreeSet<u64>, [u64; 8]) len 756 same-len-candidates 27 best (670, '0x59c9c20') hits [] same-body-as sw_k64_vs3q2
+sw_k64_vsq8 u64 | (String, [u64; 8]) len 1450 same-len-candidates 5 best (1285, '0x38dfb50') hits [] 
+sw_k64_vvq8 u64 | (Vec<u64>, [u64; 8]) len 1470 same-len-candidates 6 best (1326, '0x5305ca0') hits [] 
+sw_k64_vs2q5 u64 | (String, String, [u64; 5]) len 756 same-len-candidates 27 best (670, '0x59c9c20') hits [] same-body-as sw_k64_vs3q2
+sw_k128_vs3q2 u128 | (String, String, String, [u64; 2]) len 793 same-len-candidates 21 best (696, '0x29fa060') hits [] 
+sw_k128_vbq8 u128 | (std::collections::BTreeSet<u64>, [u64; 8]) len 793 same-len-candidates 21 best (696, '0x29fa060') hits [] same-body-as sw_k128_vs3q2
+sw_k128_vsq8 u128 | (String, [u64; 8]) len 1539 same-len-candidates 2 best (1409, '0x5688e50') hits [] 
+sw_k128_vvq8 u128 | (Vec<u64>, [u64; 8]) len 1559 same-len-candidates 1 best (1430, '0x4784130') hits [] 
+sw_k128_vs2q5 u128 | (String, String, [u64; 5]) len 793 same-len-candidates 21 best (696, '0x29fa060') hits [] same-body-as sw_k128_vs3q2
+sw_ka20_vs3q2 [u8; 20] | (String, String, String, [u64; 2]) len 885 same-len-candidates 4 best (787, '0x4ee3030') hits [] 
+sw_ka20_vbq8 [u8; 20] | (std::collections::BTreeSet<u64>, [u64; 8]) len 885 same-len-candidates 4 best (787, '0x4ee3030') hits [] same-body-as sw_ka20_vs3q2
+sw_ka20_vsq8 [u8; 20] | (String, [u64; 8]) len 1513 same-len-candidates 0 best None hits [] 
+sw_ka20_vvq8 [u8; 20] | (Vec<u64>, [u64; 8]) len 1517 same-len-candidates 0 best None hits [] 
+sw_ka20_vs2q5 [u8; 20] | (String, String, [u64; 5]) len 885 same-len-candidates 4 best (787, '0x4ee3030') hits [] same-body-as sw_ka20_vs3q2
+sw_ka32_vs3q2 [u8; 32] | (String, String, String, [u64; 2]) len 852 same-len-candidates 8 best (757, '0x4337320') hits [] 
+sw_ka32_vbq8 [u8; 32] | (std::collections::BTreeSet<u64>, [u64; 8]) len 852 same-len-candidates 8 best (757, '0x4337320') hits [] same-body-as sw_ka32_vs3q2
+sw_ka32_vsq8 [u8; 32] | (String, [u64; 8]) len 1466 same-len-candidates 3 best (1320, '0x4701c90') hits [] 
+sw_ka32_vvq8 [u8; 32] | (Vec<u64>, [u64; 8]) len 1518 same-len-candidates 5 best (1367, '0x2ee5e70') hits [] 
+sw_ka32_vs2q5 [u8; 32] | (String, String, [u64; 5]) len 852 same-len-candidates 8 best (757, '0x4337320') hits [] same-body-as sw_ka32_vs3q2
+sw_ks_vs3q2 String | (String, String, String, [u64; 2]) len 1425 same-len-candidates 3 best (1284, '0x38da9e0') hits [] 
+sw_ks_vbq8 String | (std::collections::BTreeSet<u64>, [u64; 8]) len 1264 same-len-candidates 10 best (1129, '0x22055b0') hits [] 
+sw_ks_vsq8 String | (String, [u64; 8]) len 1042 same-len-candidates 13 best (932, '0x45a1910') hits [] 
+sw_ks_vvq8 String | (Vec<u64>, [u64; 8]) len 1042 same-len-candidates 13 best (932, '0x45a1910') hits [] same-body-as sw_ks_vsq8
+sw_ks_vs2q5 String | (String, String, [u64; 5]) len 1264 same-len-candidates 10 best (1129, '0x22055b0') hits [] same-body-as sw_ks_vbq8
+sw_kp_vs3q2 (u64, u64) | (String, String, String, [u64; 2]) len 832 same-len-candidates 21 best (731, '0x27ce080') hits [] 
+sw_kp_vbq8 (u64, u64) | (std::collections::BTreeSet<u64>, [u64; 8]) len 832 same-len-candidates 21 best (731, '0x27ce080') hits [] same-body-as sw_kp_vs3q2
+sw_kp_vsq8 (u64, u64) | (String, [u64; 8]) len 1588 same-len-candidates 1 best (1419, '0x5b95910') hits [] 
+sw_kp_vvq8 (u64, u64) | (Vec<u64>, [u64; 8]) len 1608 same-len-candidates 3 best (1444, '0x2d31e50') hits [] 
+sw_kp_vs2q5 (u64, u64) | (String, String, [u64; 5]) len 832 same-len-candidates 21 best (731, '0x27ce080') hits [] same-body-as sw_kp_vs3q2
++ python3 -B research/work-items/RE-008-node115-l1map-entry-layouts/verify.py
++ echo verify_rc=0
+verify_rc=0
++ python3 -B research/work-items/RE-008-node115-l1map-entry-layouts/verify.py
++ cmp /tmp/vo1.json /tmp/vo2.json
++ echo verify-output identical on rerun
+verify-output identical on rerun
++ python3 -B research/work-items/RE-008-node115-l1map-entry-layouts/sweep.py v88 --all
+sw_k8_vs3q2 u8 | (String, String, String, [u64; 2]) len 741 same-len-candidates 20 best (638, '0x2804710') hits [] 
+sw_k8_vbq8 u8 | (std::collections::BTreeSet<u64>, [u64; 8]) len 741 same-len-candidates 20 best (638, '0x2804710') hits [] same-body-as sw_k8_vs3q2
+sw_k8_vsq8 u8 | (String, [u64; 8]) len 1428 same-len-candidates 3 best (1283, '0x3cd8e70') hits [] 
+sw_k8_vvq8 u8 | (Vec<u64>, [u64; 8]) len 1448 same-len-candidates 7 best (1020, '0x4dc2420') hits [] 
+sw_k8_vs2q5 u8 | (String, String, [u64; 5]) len 741 same-len-candidates 20 best (638, '0x2804710') hits [] same-body-as sw_k8_vs3q2
+sw_k32_vs3q2 u32 | (String, String, String, [u64; 2]) len 739 same-len-candidates 23 best (656, '0x531cfc0') hits [] 
+sw_k32_vbq8 u32 | (std::collections::BTreeSet<u64>, [u64; 8]) len 739 same-len-candidates 23 best (656, '0x531cfc0') hits [] same-body-as sw_k32_vs3q2
+sw_k32_vsq8 u32 | (String, [u64; 8]) len 1428 same-len-candidates 3 best (1284, '0x3cd8e70') hits [] 
+sw_k32_vvq8 u32 | (Vec<u64>, [u64; 8]) len 1448 same-len-candidates 7 best (705, '0x4dc2420') hits [] 
+sw_k32_vs2q5 u32 | (String, String, [u64; 5]) len 739 same-len-candidates 23 best (656, '0x531cfc0') hits [] same-body-as sw_k32_vs3q2
+sw_k64_vs3q2 u64 | (String, String, String, [u64; 2]) len 756 same-len-candidates 43 best (0, '0x3cccb60') hits ['0x3cccb60'] 
+sw_k64_vbq8 u64 | (std::collections::BTreeSet<u64>, [u64; 8]) len 756 same-len-candidates 43 best (0, '0x3cccb60') hits ['0x3cccb60'] same-body-as sw_k64_vs3q2
+sw_k64_vsq8 u64 | (String, [u64; 8]) len 1450 same-len-candidates 6 best (1285, '0x38dfb50') hits [] 
+sw_k64_vvq8 u64 | (Vec<u64>, [u64; 8]) len 1470 same-len-candidates 11 best (664, '0x2db61f0') hits [] 
+sw_k64_vs2q5 u64 | (String, String, [u64; 5]) len 756 same-len-candidates 43 best (0, '0x3cccb60') hits ['0x3cccb60'] same-body-as sw_k64_vs3q2
+sw_k128_vs3q2 u128 | (String, String, String, [u64; 2]) len 793 same-len-candidates 32 best (696, '0x29fa060') hits [] 
+sw_k128_vbq8 u128 | (std::collections::BTreeSet<u64>, [u64; 8]) len 793 same-len-candidates 32 best (696, '0x29fa060') hits [] same-body-as sw_k128_vs3q2
+sw_k128_vsq8 u128 | (String, [u64; 8]) len 1539 same-len-candidates 10 best (1409, '0x1d4c230') hits [] 
+sw_k128_vvq8 u128 | (Vec<u64>, [u64; 8]) len 1559 same-len-candidates 2 best (1430, '0x4784130') hits [] 
+sw_k128_vs2q5 u128 | (String, String, [u64; 5]) len 793 same-len-candidates 32 best (696, '0x29fa060') hits [] same-body-as sw_k128_vs3q2
+sw_ka20_vs3q2 [u8; 20] | (String, String, String, [u64; 2]) len 885 same-len-candidates 29 best (160, '0x2db8ce0') hits [] 
+sw_ka20_vbq8 [u8; 20] | (std::collections::BTreeSet<u64>, [u64; 8]) len 885 same-len-candidates 29 best (160, '0x2db8ce0') hits [] same-body-as sw_ka20_vs3q2
+sw_ka20_vsq8 [u8; 20] | (String, [u64; 8]) len 1513 same-len-candidates 0 best None hits [] 
+sw_ka20_vvq8 [u8; 20] | (Vec<u64>, [u64; 8]) len 1517 same-len-candidates 2 best (1374, '0x600ecd0') hits [] 
+sw_ka20_vs2q5 [u8; 20] | (String, String, [u64; 5]) len 885 same-len-candidates 29 best (160, '0x2db8ce0') hits [] same-body-as sw_ka20_vs3q2
+sw_ka32_vs3q2 [u8; 32] | (String, String, String, [u64; 2]) len 852 same-len-candidates 19 best (6, '0x2db2090') hits [] 
+sw_ka32_vbq8 [u8; 32] | (std::collections::BTreeSet<u64>, [u64; 8]) len 852 same-len-candidates 19 best (6, '0x2db2090') hits [] same-body-as sw_ka32_vs3q2
+sw_ka32_vsq8 [u8; 32] | (String, [u64; 8]) len 1466 same-len-candidates 24 best (1320, '0x4701c90') hits [] 
+sw_ka32_vvq8 [u8; 32] | (Vec<u64>, [u64; 8]) len 1518 same-len-candidates 12 best (1367, '0x2ee5e70') hits [] 
+sw_ka32_vs2q5 [u8; 32] | (String, String, [u64; 5]) len 852 same-len-candidates 19 best (6, '0x2db2090') hits [] same-body-as sw_ka32_vs3q2
+sw_ks_vs3q2 String | (String, String, String, [u64; 2]) len 1425 same-len-candidates 4 best (1284, '0x38da9e0') hits [] 
+sw_ks_vbq8 String | (std::collections::BTreeSet<u64>, [u64; 8]) len 1264 same-len-candidates 13 best (1129, '0x22055b0') hits [] 
+sw_ks_vsq8 String | (String, [u64; 8]) len 1042 same-len-candidates 26 best (927, '0x1cc3d00') hits [] 
+sw_ks_vvq8 String | (Vec<u64>, [u64; 8]) len 1042 same-len-candidates 26 best (927, '0x1cc3d00') hits [] same-body-as sw_ks_vsq8
+sw_ks_vs2q5 String | (String, String, [u64; 5]) len 1264 same-len-candidates 13 best (1129, '0x22055b0') hits [] same-body-as sw_ks_vbq8
+sw_kp_vs3q2 (u64, u64) | (String, String, String, [u64; 2]) len 832 same-len-candidates 24 best (731, '0x27ce080') hits [] 
+sw_kp_vbq8 (u64, u64) | (std::collections::BTreeSet<u64>, [u64; 8]) len 832 same-len-candidates 24 best (731, '0x27ce080') hits [] same-body-as sw_kp_vs3q2
+sw_kp_vsq8 (u64, u64) | (String, [u64; 8]) len 1588 same-len-candidates 7 best (1419, '0x5b95910') hits [] 
+sw_kp_vvq8 (u64, u64) | (Vec<u64>, [u64; 8]) len 1608 same-len-candidates 34 best (1444, '0x2d31e50') hits [] 
+sw_kp_vs2q5 (u64, u64) | (String, String, [u64; 5]) len 832 same-len-candidates 24 best (731, '0x27ce080') hits [] same-body-as sw_kp_vs3q2
+
+== pre-registration run (before 0x3cccb60 was registered) ==
++ python3 -B sweep.py v88
+sw_k8_vs3q2 u8 | (String, String, String, [u64; 2]) len 741 same-len-free 11 best (657, '0x55e8d30') hits [] 
+sw_k8_vbq8 u8 | (std::collections::BTreeSet<u64>, [u64; 8]) len 741 same-len-free 11 best (657, '0x55e8d30') hits [] same-body-as sw_k8_vs3q2
+sw_k8_vsq8 u8 | (String, [u64; 8]) len 1428 same-len-free 1 best (1296, '0x38d96c0') hits [] 
+sw_k8_vvq8 u8 | (Vec<u64>, [u64; 8]) len 1448 same-len-free 5 best (1020, '0x4dc2420') hits [] 
+sw_k8_vs2q5 u8 | (String, String, [u64; 5]) len 741 same-len-free 11 best (657, '0x55e8d30') hits [] same-body-as sw_k8_vs3q2
+sw_k32_vs3q2 u32 | (String, String, String, [u64; 2]) len 739 same-len-free 13 best (656, '0x531cfc0') hits [] 
+sw_k32_vbq8 u32 | (std::collections::BTreeSet<u64>, [u64; 8]) len 739 same-len-free 13 best (656, '0x531cfc0') hits [] same-body-as sw_k32_vs3q2
+sw_k32_vsq8 u32 | (String, [u64; 8]) len 1428 same-len-free 1 best (1288, '0x38d96c0') hits [] 
+sw_k32_vvq8 u32 | (Vec<u64>, [u64; 8]) len 1448 same-len-free 5 best (705, '0x4dc2420') hits [] 
+sw_k32_vs2q5 u32 | (String, String, [u64; 5]) len 739 same-len-free 13 best (656, '0x531cfc0') hits [] same-body-as sw_k32_vs3q2
+sw_k64_vs3q2 u64 | (String, String, String, [u64; 2]) len 756 same-len-free 28 best (0, '0x3cccb60') hits ['0x3cccb60'] 
+sw_k64_vbq8 u64 | (std::collections::BTreeSet<u64>, [u64; 8]) len 756 same-len-free 28 best (0, '0x3cccb60') hits ['0x3cccb60'] same-body-as sw_k64_vs3q2
+sw_k64_vsq8 u64 | (String, [u64; 8]) len 1450 same-len-free 5 best (1285, '0x38dfb50') hits [] 
+sw_k64_vvq8 u64 | (Vec<u64>, [u64; 8]) len 1470 same-len-free 6 best (1326, '0x5305ca0') hits [] 
+sw_k64_vs2q5 u64 | (String, String, [u64; 5]) len 756 same-len-free 28 best (0, '0x3cccb60') hits ['0x3cccb60'] same-body-as sw_k64_vs3q2
+sw_k128_vs3q2 u128 | (String, String, String, [u64; 2]) len 793 same-len-free 21 best (696, '0x29fa060') hits [] 
+sw_k128_vbq8 u128 | (std::collections::BTreeSet<u64>, [u64; 8]) len 793 same-len-free 21 best (696, '0x29fa060') hits [] same-body-as sw_k128_vs3q2
+sw_k128_vsq8 u128 | (String, [u64; 8]) len 1539 same-len-free 2 best (1409, '0x5688e50') hits [] 
+sw_k128_vvq8 u128 | (Vec<u64>, [u64; 8]) len 1559 same-len-free 1 best (1430, '0x4784130') hits [] 
+sw_k128_vs2q5 u128 | (String, String, [u64; 5]) len 793 same-len-free 21 best (696, '0x29fa060') hits [] same-body-as sw_k128_vs3q2
+sw_ka20_vs3q2 [u8; 20] | (String, String, String, [u64; 2]) len 885 same-len-free 4 best (787, '0x4ee3030') hits [] 
+sw_ka20_vbq8 [u8; 20] | (std::collections::BTreeSet<u64>, [u64; 8]) len 885 same-len-free 4 best (787, '0x4ee3030') hits [] same-body-as sw_ka20_vs3q2
+sw_ka20_vsq8 [u8; 20] | (String, [u64; 8]) len 1513 same-len-free 0 best None hits [] 
+sw_ka20_vvq8 [u8; 20] | (Vec<u64>, [u64; 8]) len 1517 same-len-free 0 best None hits [] 
+sw_ka20_vs2q5 [u8; 20] | (String, String, [u64; 5]) len 885 same-len-free 4 best (787, '0x4ee3030') hits [] same-body-as sw_ka20_vs3q2
+sw_ka32_vs3q2 [u8; 32] | (String, String, String, [u64; 2]) len 852 same-len-free 8 best (757, '0x4337320') hits [] 
+sw_ka32_vbq8 [u8; 32] | (std::collections::BTreeSet<u64>, [u64; 8]) len 852 same-len-free 8 best (757, '0x4337320') hits [] same-body-as sw_ka32_vs3q2
+sw_ka32_vsq8 [u8; 32] | (String, [u64; 8]) len 1466 same-len-free 3 best (1320, '0x4701c90') hits [] 
+sw_ka32_vvq8 [u8; 32] | (Vec<u64>, [u64; 8]) len 1518 same-len-free 5 best (1367, '0x2ee5e70') hits [] 
+sw_ka32_vs2q5 [u8; 32] | (String, String, [u64; 5]) len 852 same-len-free 8 best (757, '0x4337320') hits [] same-body-as sw_ka32_vs3q2
+sw_ks_vs3q2 String | (String, String, String, [u64; 2]) len 1425 same-len-free 3 best (1284, '0x38da9e0') hits [] 
+sw_ks_vbq8 String | (std::collections::BTreeSet<u64>, [u64; 8]) len 1264 same-len-free 10 best (1129, '0x22055b0') hits [] 
+sw_ks_vsq8 String | (String, [u64; 8]) len 1042 same-len-free 13 best (932, '0x45a1910') hits [] 
+sw_ks_vvq8 String | (Vec<u64>, [u64; 8]) len 1042 same-len-free 13 best (932, '0x45a1910') hits [] same-body-as sw_ks_vsq8
+sw_ks_vs2q5 String | (String, String, [u64; 5]) len 1264 same-len-free 10 best (1129, '0x22055b0') hits [] same-body-as sw_ks_vbq8
+sw_kp_vs3q2 (u64, u64) | (String, String, String, [u64; 2]) len 832 same-len-free 21 best (731, '0x27ce080') hits [] 
+sw_kp_vbq8 (u64, u64) | (std::collections::BTreeSet<u64>, [u64; 8]) len 832 same-len-free 21 best (731, '0x27ce080') hits [] same-body-as sw_kp_vs3q2
+sw_kp_vsq8 (u64, u64) | (String, [u64; 8]) len 1588 same-len-free 1 best (1419, '0x5b95910') hits [] 
+sw_kp_vvq8 (u64, u64) | (Vec<u64>, [u64; 8]) len 1608 same-len-free 3 best (1444, '0x2d31e50') hits [] 
+sw_kp_vs2q5 (u64, u64) | (String, String, [u64; 5]) len 832 same-len-free 21 best (731, '0x27ce080') hits [] same-body-as sw_kp_vs3q2

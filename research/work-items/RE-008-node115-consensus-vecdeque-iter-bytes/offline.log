@@ -1,0 +1,102 @@
+RE-008 consensus VecDeque<T>::iter (0x198-byte T) compiled-byte packet, raw log
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 -B research/work-items/RE-008-node115-consensus-vecdeque-iter-bytes/rebuild.py --build
+   Compiling vecdeque-iter v0.1.0 (/home/user/hl/research/work-items/RE-008-node115-consensus-vecdeque-iter-bytes)
+    Finished `release` profile [optimized] target(s) in 1.98s
+   Compiling vecdeque-iter v0.1.0 (/home/user/hl/research/work-items/RE-008-node115-consensus-vecdeque-iter-bytes)
+    Finished `release` profile [optimized] target(s) in 1.72s
+   Compiling vecdeque-iter v0.1.0 (/home/user/hl/research/work-items/RE-008-node115-consensus-vecdeque-iter-bytes)
+    Finished `release` profile [optimized] target(s) in 1.83s
+{"bytes": 111, "equal_non_relocation_bytes": 111, "non_relocation_bytes": 111, "raw_equal_bytes": 111, "relocation_bytes": 0, "relocation_qualified": true}
+$ python3 -B research/work-items/RE-008-node115-consensus-vecdeque-iter-bytes/rebuild.py
+{"bytes": 111, "equal_non_relocation_bytes": 111, "non_relocation_bytes": 111, "raw_equal_bytes": 111, "relocation_bytes": 0, "relocation_qualified": true}
+$ python3 -B research/work-items/RE-008-node115-consensus-vecdeque-iter-bytes/print_records.py
+0x24cdad0 0x24cdb3f _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$4iter17he8fff28e9a2d0818E
+ fde [{"start": 38591184, "end": 38591295, "lsda": null, "section": ".text"}]
+ callers ['0x2e0ec44', '0x2e150ee', '0x2e182a3', '0x2e1f344']
+ relocations []
+ control codegen-units=1 present True length 108 qualified None
+ control codegen-units=4 present True length 111 qualified True
+$ python3 -B research/work-items/RE-008-node115-consensus-vecdeque-iter-bytes/rebuild.py --attribution
+caller 0x2e0ec44 fde 0x2e098e0 0x2e11140 ['consensus/mempool.rs:358', 'consensus/mempool.rs:909', 'consensus/signature_tracker.rs:58', 'consensus/state.rs:550', 'consensus/state.rs:669', 'consensus/state.rs:682', 'consensus/timer.rs:23']
+caller 0x2e150ee fde 0x2e13ea0 0x2e153c9 []
+caller 0x2e182a3 fde 0x2e157c0 0x2e197f5 ['consensus/mempool.rs:516', 'consensus/mempool.rs:517']
+caller 0x2e1f344 fde 0x2e1da10 0x2e1f73c ['consensus/mempool.rs:809']
+$ objdump -d -M intel --start-address=0x24cdad0 --stop-address=0x24cdb3f artifacts/node/115/hl-node   (target)
+00000000024cdad0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x387a960>:
+ 24cdad0:	48 89 f8             	mov    rax,rdi
+ 24cdad3:	4c 8b 46 18          	mov    r8,QWORD PTR [rsi+0x18]
+ 24cdad7:	4d 85 c0             	test   r8,r8
+ 24cdada:	74 2b                	je     24cdb07 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x387a929>
+ 24cdadc:	48 8b 16             	mov    rdx,QWORD PTR [rsi]
+ 24cdadf:	48 8b 4e 10          	mov    rcx,QWORD PTR [rsi+0x10]
+ 24cdae3:	31 ff                	xor    edi,edi
+ 24cdae5:	48 39 d1             	cmp    rcx,rdx
+ 24cdae8:	48 0f 43 fa          	cmovae rdi,rdx
+ 24cdaec:	48 29 f9             	sub    rcx,rdi
+ 24cdaef:	49 89 d1             	mov    r9,rdx
+ 24cdaf2:	49 29 c9             	sub    r9,rcx
+ 24cdaf5:	4c 89 c7             	mov    rdi,r8
+ 24cdaf8:	4c 29 cf             	sub    rdi,r9
+ 24cdafb:	77 10                	ja     24cdb0d <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x387a923>
+ 24cdafd:	49 01 c8             	add    r8,rcx
+ 24cdb00:	31 ff                	xor    edi,edi
+ 24cdb02:	4c 89 c2             	mov    rdx,r8
+ 24cdb05:	eb 06                	jmp    24cdb0d <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x387a923>
+ 24cdb07:	31 c9                	xor    ecx,ecx
+ 24cdb09:	31 d2                	xor    edx,edx
+ 24cdb0b:	31 ff                	xor    edi,edi
+ 24cdb0d:	48 8b 76 08          	mov    rsi,QWORD PTR [rsi+0x8]
+ 24cdb11:	48 69 c9 98 01 00 00 	imul   rcx,rcx,0x198
+ 24cdb18:	48 01 f1             	add    rcx,rsi
+ 24cdb1b:	48 69 d2 98 01 00 00 	imul   rdx,rdx,0x198
+ 24cdb22:	48 01 f2             	add    rdx,rsi
+ 24cdb25:	48 69 ff 98 01 00 00 	imul   rdi,rdi,0x198
+ 24cdb2c:	48 01 f7             	add    rdi,rsi
+ 24cdb2f:	48 89 08             	mov    QWORD PTR [rax],rcx
+ 24cdb32:	48 89 50 08          	mov    QWORD PTR [rax+0x8],rdx
+ 24cdb36:	48 89 70 10          	mov    QWORD PTR [rax+0x10],rsi
+ 24cdb3a:	48 89 78 18          	mov    QWORD PTR [rax+0x18],rdi
+ 24cdb3e:	c3                   	ret
+$ objdump -d -M intel (codegen-units=1 control symbol, work/re008-vecdeque-iter/cgu1/release/vecdeque-iter)
+0000000000062680 <_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$4iter17h2a1b7e67e24c30f3E>:
+   62680:	4c 8b 46 18          	mov    r8,QWORD PTR [rsi+0x18]
+   62684:	4d 85 c0             	test   r8,r8
+   62687:	74 2b                	je     626b4 <_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$4iter17h2a1b7e67e24c30f3E+0x34>
+   62689:	48 8b 0e             	mov    rcx,QWORD PTR [rsi]
+   6268c:	48 8b 46 10          	mov    rax,QWORD PTR [rsi+0x10]
+   62690:	31 d2                	xor    edx,edx
+   62692:	48 39 c8             	cmp    rax,rcx
+   62695:	48 0f 43 d1          	cmovae rdx,rcx
+   62699:	48 29 d0             	sub    rax,rdx
+   6269c:	49 89 c9             	mov    r9,rcx
+   6269f:	49 29 c1             	sub    r9,rax
+   626a2:	4c 89 c2             	mov    rdx,r8
+   626a5:	4c 29 ca             	sub    rdx,r9
+   626a8:	77 10                	ja     626ba <_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$4iter17h2a1b7e67e24c30f3E+0x3a>
+   626aa:	49 01 c0             	add    r8,rax
+   626ad:	31 d2                	xor    edx,edx
+   626af:	4c 89 c1             	mov    rcx,r8
+   626b2:	eb 06                	jmp    626ba <_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$4iter17h2a1b7e67e24c30f3E+0x3a>
+   626b4:	31 c0                	xor    eax,eax
+   626b6:	31 c9                	xor    ecx,ecx
+   626b8:	31 d2                	xor    edx,edx
+   626ba:	48 8b 76 08          	mov    rsi,QWORD PTR [rsi+0x8]
+   626be:	48 69 c0 98 01 00 00 	imul   rax,rax,0x198
+   626c5:	48 01 f0             	add    rax,rsi
+   626c8:	48 69 c9 98 01 00 00 	imul   rcx,rcx,0x198
+   626cf:	48 01 f1             	add    rcx,rsi
+   626d2:	48 69 d2 98 01 00 00 	imul   rdx,rdx,0x198
+   626d9:	48 01 f2             	add    rdx,rsi
+   626dc:	48 89 07             	mov    QWORD PTR [rdi],rax
+   626df:	48 89 4f 08          	mov    QWORD PTR [rdi+0x8],rcx
+   626e3:	48 89 77 10          	mov    QWORD PTR [rdi+0x10],rsi
+   626e7:	48 89 57 18          	mov    QWORD PTR [rdi+0x18],rdx
+   626eb:	c3                   	ret
+$ overlaps.py   (registry overlap check over research/byte-windows.json and shards; prints nothing when clean)
+$ python3 -m pytest -q tests/test_node115_consensus_vecdeque_iter_bytes.py
+...                                                                      [100%]
+3 passed in 1.46s

@@ -170,3 +170,30 @@ appended to [validation.txt](validation.txt). Recorded symbol names drop the leg
 (`stable()` in verify_properties.py). records.json was regenerated once for that and
 passes check mode from a second clone path. Bytes, relocations and all 28 comparison
 results are unchanged.
+
+## Check-mode rerun after 439de00070 (2026-12-17)
+
+After 439de00070 (the removal retry formats its last error before the caller
+discards it) check.sh exited 1 on main. The four-unit build now inlines both
+rocksdb calls into creation, so nothing was found at the fixed operand offsets
+29 and 172. The twelve-unit build no longer reproduced four bodies of the
+property chain: 0x169b4a0 (411 rebuilt bytes against 233), 0x169b010 (356
+against 1,094), 0x16973b0 (501 against 1,266) and 0x1699690 (432 against
+1,138). Worktree reruns place the change at 439de00070: its parent 79921836b6
+passes and 439de00070 fails the same way. A sweep over the codegen-unit count
+at 7e74bd62a5 found the default sixteen reproducing every property, collection
+and cleanup body, but its create_checkpoint outlines to_cpath (384 bytes
+against 608, as in the initial comparison). Twelve units outline both calls of
+creation with the CString conversion inside, and both bodies match. Counts 2,
+3, 5, 6 and 9 differ on the property chain; 1, 7, 8, 10, 11, 13 and 14 lose the
+property root or the creation symbol.
+
+check.sh now builds creation with twelve units and the remaining paths with
+the default sixteen. The verifier binds the two calls of creation by the
+symbol of their PLT32 relocations rather than by operand offset. All 28
+comparisons stay relocation-qualified, raw agreement stays 18,496 bytes, and
+rebuilt.hex, the inventory and the 22 windows are unchanged. records.json
+changes only in codegen_units and in one displayed label at 0x1696e00 offset
+150 (`.Lanon` to `anon`, same destination 0x432965 and literal). The build
+configuration remains an empirical choice; a later source change can move
+these partitions again. See [validation.txt](validation.txt).

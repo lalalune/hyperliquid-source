@@ -116,3 +116,35 @@ def test_native_width_exactness():
             pass
         else:
             raise AssertionError("bool/list native field not refused")
+
+
+def test_heap_result_capacity_is_usable():
+    from tools.rvalue_string_concat_5ab60_115 import capacity
+    result, path, _lhs_after, _rhs_after = concat(
+        make_string(b"0123456789abcdef"), make_string(b"XYZ"))
+    assert path == "append" and not result["sso"]
+    assert result["capacity"] == len(result["bytes"])
+    assert capacity(result) == len(result["bytes"])
+    again, _path, _l, _r = concat(result, make_string(b"!"))
+    assert again["bytes"] == b"0123456789abcdefXYZ!"
+    # Insert path move-constructs rhs, so its capacity survives.
+    inserted, path, _l, _r = concat(
+        make_string(b"a" * 20, capacity=20, sso=False),
+        make_string(b"b" * 10, capacity=64, sso=False))
+    assert path == "insert" and inserted["capacity"] == 64
+    # Append into a roomy heap lhs keeps that buffer's capacity.
+    appended, path, _l, _r = concat(
+        make_string(b"a" * 20, capacity=64, sso=False),
+        make_string(b"b" * 10, capacity=10, sso=False))
+    assert path == "append" and appended["capacity"] == 64
+
+
+def test_grown_capacity_doubles_like_libstdcxx():
+    # (lhs length, lhs heap capacity or None for SSO, rhs length, result capacity)
+    for size, cap, extra, expected in (
+            (20, 20, 10, 40), (20, 20, 20, 40), (20, 20, 21, 41),
+            (10, None, 6, 30), (15, None, 15, 30), (15, None, 16, 31)):
+        lhs = make_string(b"a" * size, capacity=cap, sso=cap is None)
+        rhs = make_string(b"b" * extra, capacity=extra, sso=extra <= 15)
+        result, path, _l, _r = concat(lhs, rhs)
+        assert path == "append" and result["capacity"] == expected

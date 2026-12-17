@@ -67,10 +67,9 @@ one the first worker calls, and only that one is registered.
 
 ## Limits
 
-Item types, names and the filler functions are stand-ins. The receive polls `0x2cddeb0` and
-`0x2ce0f40` have the right size and differ only in two thread-local operands that
-the linker rewrites; they are not claimed. The third worker, `0x5a71040`, is still
-open. Unwind tables are not compared. No gate changes.
+Item types, names and the filler functions are stand-ins. The receive polls and the third
+worker, `0x5a71040`, are in
+[channel-forwarder-inlined](../RE-012-node115-channel-forwarder-inlined/). Unwind tables are not compared. No gate changes.
 
 ## Reproduce
 
