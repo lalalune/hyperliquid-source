@@ -1,0 +1,31 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+work/motionbuild10a
+separate 335 93281cc223010a30d363b183f8f29d55c10ee01f21b89731359bf111db82ffe1 ['store ptr %_30, ptr %_0, align 8', 'store i64 %_25, ptr %_0, align 8', '%.sink = phi i8 [ %9, %bb12 ], [ 2, %bb11 ]', 'store ptr %_7.sroa.4.0.copyload, ptr %_0, align 8']
+motion 332 4d38e0d83669ec3c2916d780539a2dd30b538640e96537072b1f51c175a27272 ['%14 = inttoptr i64 %_25 to ptr', '%_30.sink = phi ptr [ %14, %bb12 ], [ %_30, %bb11 ]', '%.sink = phi i8 [ %9, %bb12 ], [ 2, %bb11 ]', 'store ptr %_30.sink, ptr %_0, align 8', 'store ptr %_7.sroa.4.0.copyload, ptr %_0, align 8']
+ThinLTO 1dbc2315b86f4d95120cd7041a0359e38840f05d263abd0bd85cbcefb4a50994 {'bytes': 332, 'raw_equal_bytes': 241, 'relocation_bytes': 20, 'non_relocation_bytes': 312, 'equal_non_relocation_bytes': 240, 'raw_equal': False, 'relocation_qualified': False, 'raw_difference_offsets': [23, 24, 25, 26, 30, 31, 32, 33, 51, 52, 53, 54, 117, 118, 119, 120, 206, 207, 208, 210, 211, 212, 213, 215, 217, 218, 220, 221, 222, 223, 224, 225, 226, 227, 228, 230, 231, 233, 234, 235, 236, 237, 238, 239, 240, 241, 243, 244, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 279, 280, 281, 282, 283, 284, 285, 286, 320, 321, 322], 'non_relocation_difference_offsets': [206, 207, 208, 210, 211, 212, 213, 215, 217, 218, 220, 221, 222, 223, 224, 225, 226, 227, 228, 230, 231, 233, 234, 235, 236, 237, 238, 239, 240, 241, 243, 244, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 279, 280, 281, 282, 283, 284, 285, 286]}
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'checked_operands': 2, 'recorded_operands': 3, 'by_literals': 1, 'functions': 1, 'bytes': 332, 'raw_equal': 313}
+0x3c4b540 312 fixed
+0x39d5fd0 target 5416 compiled 6087
+0x46f3570 target 228 compiled 258
+0x3c4b540 target 332 compiled 328
+0x3c4b540 target 332 compiled 335
+CFI rows 16 six corruptions and swapped aliases rejected
+object replay equal
+work/motionbuild10b
+separate 335 93281cc223010a30d363b183f8f29d55c10ee01f21b89731359bf111db82ffe1 ['store ptr %_30, ptr %_0, align 8', 'store i64 %_25, ptr %_0, align 8', '%.sink = phi i8 [ %9, %bb12 ], [ 2, %bb11 ]', 'store ptr %_7.sroa.4.0.copyload, ptr %_0, align 8']
+motion 332 4d38e0d83669ec3c2916d780539a2dd30b538640e96537072b1f51c175a27272 ['%14 = inttoptr i64 %_25 to ptr', '%_30.sink = phi ptr [ %14, %bb12 ], [ %_30, %bb11 ]', '%.sink = phi i8 [ %9, %bb12 ], [ 2, %bb11 ]', 'store ptr %_30.sink, ptr %_0, align 8', 'store ptr %_7.sroa.4.0.copyload, ptr %_0, align 8']
+ThinLTO 1dbc2315b86f4d95120cd7041a0359e38840f05d263abd0bd85cbcefb4a50994 {'bytes': 332, 'raw_equal_bytes': 241, 'relocation_bytes': 20, 'non_relocation_bytes': 312, 'equal_non_relocation_bytes': 240, 'raw_equal': False, 'relocation_qualified': False, 'raw_difference_offsets': [23, 24, 25, 26, 30, 31, 32, 33, 51, 52, 53, 54, 117, 118, 119, 120, 206, 207, 208, 210, 211, 212, 213, 215, 217, 218, 220, 221, 222, 223, 224, 225, 226, 227, 228, 230, 231, 233, 234, 235, 236, 237, 238, 239, 240, 241, 243, 244, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 279, 280, 281, 282, 283, 284, 285, 286, 320, 321, 322], 'non_relocation_difference_offsets': [206, 207, 208, 210, 211, 212, 213, 215, 217, 218, 220, 221, 222, 223, 224, 225, 226, 227, 228, 230, 231, 233, 234, 235, 236, 237, 238, 239, 240, 241, 243, 244, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 279, 280, 281, 282, 283, 284, 285, 286]}
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'checked_operands': 2, 'recorded_operands': 3, 'by_literals': 1, 'functions': 1, 'bytes': 332, 'raw_equal': 313}
+0x3c4b540 312 fixed
+0x39d5fd0 target 5416 compiled 6087
+0x46f3570 target 228 compiled 258
+0x3c4b540 target 332 compiled 328
+0x3c4b540 target 332 compiled 335
+CFI rows 16 six corruptions and swapped aliases rejected
+object replay equal
