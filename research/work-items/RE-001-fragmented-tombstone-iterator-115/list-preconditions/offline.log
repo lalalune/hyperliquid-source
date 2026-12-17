@@ -1,0 +1,10 @@
+264 tests passed
+gate spots checked: 0x5f2e903, 0x5f2ef38, 0x5f31848
+ALL CHECKS PASSED
+rejected if from_cache and _is_null_qword(frag_list): -> AssertionError FAIL: constructor needs a list to load both bounds
+rejected if not from_cache and _is_null_qword(frag_list): -> AttributeError 'NoneType' object has no attribute 'seqnums'
+rejected if (_is_null_qword(upper_bound) -> AssertionError FAIL: only cache normalizes empty bounds
+rejected or False -> AssertionError FAIL: only cache normalizes empty bounds
+rejected self.seq_idx = 0 -> AssertionError FAIL: constructor loads the expected end
+rejected self.frag_list is not None -> AssertionError FAIL: null-qword frag_list is invalid even at a live frag
+rejected if self.second_ptr is not None: -> AttributeError 'int' object has no attribute 'release'

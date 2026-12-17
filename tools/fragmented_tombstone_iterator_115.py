@@ -16,6 +16,18 @@ Bound to node #115, SHA-256
 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
 """
 
+_MASK64 = (1 << 64) - 1
+
+
+def _is_null_qword(value):
+    # Pointer qwords (fragment list +0x68, upper-bound slice,
+    # cache/second shared_ptr control blocks) read an exact-int
+    # spelling wrapping to 0 as the same null as None; opaque
+    # tokens stay live.
+    return value is None or (type(value) is int
+                             and value & _MASK64 == 0)
+
+
 # --- comparators -------------------------------------------------------
 
 def memcmp(a, b):
@@ -165,6 +177,14 @@ class FragmentedRangeTombstoneIterator:
 
     def __init__(self, frag_list, comparator, read_seq, upper_bound=None,
                  arg6=0, from_cache=False, cache_ptr=None, second_ptr=None):
+        # 0x5f31444 and 0x5f3167e read the bounds unconditionally.
+        # Reject an unmapped list here. Valid() has its own null check.
+        if _is_null_qword(frag_list):
+            raise ValueError("iterator construction requires a fragment list")
+        # Only the cache constructor clears a pointer to an empty slice
+        # before storing it at +0x80 (0x5f31670..0x5f31699).
+        if from_cache and (_is_null_qword(upper_bound) or len(upper_bound) == 0):
+            upper_bound = None
         self.frag_list = frag_list
         self.comparator = comparator
         self.read_seq = read_seq
@@ -255,7 +275,7 @@ class FragmentedRangeTombstoneIterator:
         slot-0xc8 implementation is the builtin ret-0 function: the
         binary short-circuits the search in that case (consumed = 0),
         so the clamp never fires."""
-        if self.upper_bound is None or len(self.upper_bound) == 0:
+        if _is_null_qword(self.upper_bound) or len(self.upper_bound) == 0:
             return
         if getattr(self.comparator, "timestamp_is_builtin", False):
             return
@@ -307,7 +327,7 @@ class FragmentedRangeTombstoneIterator:
     # -- the positioning methods -----------------------------------------
 
     def valid(self):
-        return (self.frag_list is not None
+        return (not _is_null_qword(self.frag_list)
                 and self.frag is not None)
 
     def seek_to_first(self):
@@ -519,9 +539,9 @@ class FragmentedRangeTombstoneIterator:
         trace = ["reset_vtable"]
         if self.key_cache_is_heap():
             trace.append("free_key_cache_heap")
-        if self.cache_ptr is not None:
+        if not _is_null_qword(self.cache_ptr):
             self.cache_ptr.release(trace)
-        if self.second_ptr is not None:
+        if not _is_null_qword(self.second_ptr):
             self.second_ptr.release(trace)
         trace.append("reset_base_vtable")
         trace.append("cleanable_do_cleanup")
