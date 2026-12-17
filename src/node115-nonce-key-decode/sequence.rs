@@ -119,16 +119,7 @@ pub enum ArrayError {
     Body(SequenceError),
 }
 
-/// Decode one outer array prefix (0x1e2e860), including leading whitespace
-/// and the closing bracket. Depth is measured before the opener. The return
-/// projects only records and successful consumption, not error cursor effects.
-/// DepthZero represents the native checked-subtraction failure.
-pub fn read_array(
-    input: &[u8],
-    mode: u8,
-    depth: u8,
-    scratch: &mut Vec<u8>,
-) -> Result<(Vec<Record>, usize), ArrayError> {
+fn open_array(input: &[u8], mode: u8, depth: u8) -> Result<(usize, u8), ArrayError> {
     use ArrayError::*;
     let mut pos = 0;
     skip(input, &mut pos);
@@ -143,9 +134,23 @@ pub fn read_array(
         (0, n) => n - 1,
         _ => depth,
     };
+    Ok((pos, inner))
+}
+
+/// Decode one outer array prefix (0x1e2e860), including leading whitespace
+/// and the closing bracket. Depth is measured before the opener. The return
+/// projects only records and successful consumption, not error cursor effects.
+/// DepthZero represents the native checked-subtraction failure.
+pub fn read_array(
+    input: &[u8],
+    mode: u8,
+    depth: u8,
+    scratch: &mut Vec<u8>,
+) -> Result<(Vec<Record>, usize), ArrayError> {
+    let (pos, inner) = open_array(input, mode, depth)?;
     // Body errors take precedence over any secondary close error.
     let (records, end) =
-        read_sequence_body(&input[pos..], mode, inner, true, scratch).map_err(Body)?;
+        read_sequence_body(&input[pos..], mode, inner, true, scratch).map_err(ArrayError::Body)?;
     // The only successful exit of the body leaves ']' under the cursor.
     debug_assert_eq!(input[pos + end], b']');
     Ok((records, pos + end + 1))
@@ -321,4 +326,99 @@ fn positional_nonce_boundaries() {
     assert_eq!(&input[n..], b" ,{}]");
     assert_eq!(records[0].key[19], 1);
     assert_eq!(records[0].values, [7, 8]);
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ParentError {
+    Open(ArrayError),
+    Separator(usize, SequenceError),
+    Missing(usize),
+    Sibling(usize),
+    Nonce(ArrayError),
+    Exhausted,
+    TrailingComma,
+    ExtraData,
+}
+
+/// Project the nonce collection from the array branch of 0x1ed1180.
+/// Supply the other field readers by zero-based slot (0, 1, 2, 4).
+/// Each receives the value prefix, mode and remaining depth, returning
+/// a positive consumed length on success or None on failure. Effects of
+/// sibling readers and error cursors are outside this projection.
+/// Success includes the parent close and leaves any suffix untouched.
+pub fn read_positional_parent(
+    input: &[u8],
+    mode: u8,
+    depth: u8,
+    scratch: &mut Vec<u8>,
+    mut sibling: impl FnMut(usize, &[u8], u8, u8) -> Option<usize>,
+) -> Result<(Vec<Record>, usize), ParentError> {
+    use ParentError::*;
+    let (mut pos, inner) = open_array(input, mode, depth).map_err(Open)?;
+    let mut read = |slot, pos: &mut usize| {
+        if !element(input, pos, slot == 0).map_err(|e| Separator(slot, e))? {
+            return match slot {
+                1 | 4 => Ok(()),
+                _ => Err(Missing(slot)),
+            };
+        }
+        let rest = &input[*pos..];
+        let n = sibling(slot, rest, mode, inner)
+            .filter(|&n| n != 0 && n <= rest.len())
+            .ok_or(Sibling(slot))?;
+        *pos += n;
+        Ok(())
+    };
+    for slot in 0..3 {
+        read(slot, &mut pos)?;
+    }
+    let (records, n) =
+        read_positional_nonce(&input[pos..], mode, inner, scratch).map_err(|e| match e {
+            PositionalError::Separator(e) => Separator(3, e),
+            PositionalError::Value(e) => Nonce(e),
+        })?;
+    pos += n;
+    read(4, &mut pos)?;
+
+    // 0x1d77cf0 checks for a trailing comma separately from extra data.
+    skip(input, &mut pos);
+    match input.get(pos) {
+        None => Err(Exhausted),
+        Some(b']') => Ok((records, pos + 1)),
+        Some(b',') => {
+            pos += 1;
+            skip(input, &mut pos);
+            if input.get(pos) == Some(&b']') {
+                Err(TrailingComma)
+            } else {
+                Err(ExtraData)
+            }
+        }
+        _ => Err(ExtraData),
+    }
+}
+
+#[test]
+fn positional_parent_paths() {
+    use ParentError::*;
+    let parse = |s: &[u8], depth| {
+        read_positional_parent(s, 0, depth, &mut Vec::new(), |slot, x, mode, left| {
+            assert_eq!((mode, left), (0, depth - 1));
+            (x[0] == b'0' + slot as u8).then_some(1)
+        })
+    };
+    assert_eq!(parse(b"[]", 2), Err(Missing(0)));
+    assert_eq!(parse(b"[0]", 2), Err(Missing(2)));
+    assert_eq!(parse(b"[0,1]", 2), Err(Missing(2)));
+    assert_eq!(parse(b"[0,1,2]", 2), Ok((Vec::new(), 7)));
+    assert_eq!(parse(b"[0,1,2,[]]", 2), Err(Nonce(ArrayError::DepthOne)));
+    assert_eq!(parse(b"[0,1,2,[],X,", 3), Err(Sibling(4)));
+    assert_eq!(parse(b"[0,1,2,[],4, ]", 3), Err(TrailingComma));
+    assert_eq!(parse(b"[0,1,2,[],4,", 3), Err(ExtraData));
+    assert_eq!(parse(b"[0,1,2,[],4", 3), Err(Exhausted));
+    assert_eq!(parse(b"[0,1,2,[],4,5]", 3), Err(ExtraData));
+    let input = br#" [0,1,2,[["0000000000000000000000000000000000000000",[1,9]]],4 ]tail"#;
+    let (records, n) = parse(input, 5).unwrap();
+    assert_eq!(records[0].values, [1, 9]);
+    assert_eq!(&input[n..], b"tail");
 }
