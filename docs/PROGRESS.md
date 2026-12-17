@@ -21,7 +21,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 121,391 | 438 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 117,071 | 527 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 57,516 | 263 |
-| [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 40,714 | 160 |
+| [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 41,532 | 161 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 27,806 | 129 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 50,224 | 144 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 58,507 | 189 |
@@ -44,7 +44,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
-| node115 | rust-alloc | 4,873,763/4,939,436 (98.67%) | 4,159/7,315 (56.86%) | 7,315/7,315 (100.00%) |
+| node115 | rust-alloc | 4,873,865/4,939,538 (98.67%) | 4,160/7,316 (56.86%) | 7,316/7,316 (100.00%) |
 | node115 | rust-core | 4,948,552/5,004,049 (98.89%) | 7,697/11,459 (67.17%) | 11,459/11,459 (100.00%) |
 | node115 | rust-std | 442,644/455,550 (97.17%) | 559/1,050 (53.24%) | 1,050/1,050 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
@@ -78,9 +78,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 31,479,679/83,719,936 bytes (37.60117%). Raw-equal positions: 30,937,485/83,719,936 (36.95355%). Whole ELF reproduced: no.
+Compared .text: 31,480,599/83,719,936 bytes (37.60227%). Raw-equal positions: 30,938,356/83,719,936 (36.95459%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 81,531 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 81,533 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -3192,6 +3192,8 @@ Of 135,313 node #115 unwind-index entries, 81,531 start at the address of a comp
 | [Claim rewards mutable token iterator](../research/work-items/RE-004-node115-reward-rows/records.json) | `0x4506370..0x45065c0` | Rust 1.95.0 first-party mutable fee ledger iterator | 576/592 (97.30%) |
 | [Active referral discount over two token ledger layouts](../research/work-items/RE-004-node115-referral-volume/matched.json) | `0x3c17390..0x3c17590` | Rust 1.95.0 first-party fee ledger traversal | 497/512 (97.07%) |
 | [Mutable per-token reward claim writer](../research/work-items/RE-004-node115-reward-writer/records.json) | `0x3c17fc0..0x3c18252` | Rust 1.95.0 first-party fee ledger traversal | 621/658 (94.38%) |
+| [Incremental staking discount between two addresses](../research/work-items/RE-004-node115-stake-delta/records.json) | `0x3c154d0..0x3c15802` | Rust 1.95.0 first-party fee ledger traversal | 769/818 (94.01%) |
+| [alloc (rustc-1.95.0-sysroot) VecDeque::iter over 56-byte fee ledger rows](../research/work-items/RE-004-node115-stake-delta/records.json) | `0x4561f70..0x4561fd6` | Rust 1.95.0 alloc monomorphization | 102/102 (100.00%) |
 | [base VecDeque bounded ring offset search (0x45514d0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x45514d0..0x4551523` | first-party clean-room rebuild | 83/83 (100.00%) |
 | [base VecDeque 80-byte two-span iterator (0x152e360)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x152e360..0x152e3d2` | first-party clean-room rebuild | 114/114 (100.00%) |
 | [base <&CodeLocation as Debug>::fmt (0x1500880)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x1500880..0x150095d` | first-party clean-room rebuild | 189/221 (85.52%) |
