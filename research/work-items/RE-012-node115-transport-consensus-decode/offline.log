@@ -1,0 +1,25 @@
+# Offline log. Linux x86-64, rustc 1.95.0 (59807616e 2026-04-14), Python 3.12.3. Base 8e920a4c8c07ad7fab69fa51013163a993d21a27. Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ rebuild.py --target-dir work/t3911/consensus-final-a
+RE-012-node115-transport-consensus-decode a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x27005e0 0x2700cb6
+object raw 1498 placed {'bytes': 1750, 'raw_equal_bytes': 1750, 'relocation_bytes': 0, 'non_relocation_bytes': 1750, 'equal_non_relocation_bytes': 1750, 'raw_equal': True, 'relocation_qualified': True, 'raw_difference_offsets': [], 'non_relocation_difference_offsets': []}
+0x26a97a0 66 equal 54 of 54 outside relocations
+$ rebuild.py --target-dir work/t3911/consensus-final-b
+RE-012-node115-transport-consensus-decode a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x27005e0 0x2700cb6
+object raw 1498 placed {'bytes': 1750, 'raw_equal_bytes': 1750, 'relocation_bytes': 0, 'non_relocation_bytes': 1750, 'equal_non_relocation_bytes': 1750, 'raw_equal': True, 'relocation_qualified': True, 'raw_difference_offsets': [], 'non_relocation_difference_offsets': []}
+0x26a97a0 66 equal 54 of 54 outside relocations
+$ cargo +1.95.0 test --offline --locked
+test tests::layout ... ok
+test tests::blocking_outside_a_runtime_matches ... ok
+test tests::direct_errors_match_the_fork ... ok
+test tests::blocking_on_a_worker_matches ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ python3 -B -m unittest -v tests.test_transport_consensus_decode_115
+test_destructor_corruption (tests.test_transport_consensus_decode_115.ConsensusDecode.test_destructor_corruption) ... ok
+test_every_operand_matters (tests.test_transport_consensus_decode_115.ConsensusDecode.test_every_operand_matters) ... ok
+test_replay_without_reading_the_wrapper (tests.test_transport_consensus_decode_115.ConsensusDecode.test_replay_without_reading_the_wrapper) ... ok
+test_wrapper_corruption (tests.test_transport_consensus_decode_115.ConsensusDecode.test_wrapper_corruption) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 4.040s
+
+OK
