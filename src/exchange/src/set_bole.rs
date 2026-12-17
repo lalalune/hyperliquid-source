@@ -7,9 +7,14 @@
 
 use std::collections::BTreeMap;
 
+use std::num::NonZeroU64;
+
 use action_dispatch::{
     account_preparation::borrow_lend::Settings as BorrowLendSettings, account_windows::Limits,
+    accounts::decimal_f64,
 };
+use action_wire::user::BorrowLendOperation;
+use l1_shared::decimal_scaler::{scale_decimal_to_u64, ScalerMode};
 use node115_element_builder::{Change, Reserve, CAP_LIMIT};
 
 use crate::bole_position::UserPositions;
@@ -17,7 +22,7 @@ use crate::bole_reserve::{
     shares_to_wei_ceil, shares_to_wei_floor, BoleMathError, BoleReserve, YearlyRateCurve,
     BOLE_SCALE,
 };
-use crate::reserve_vote::{fraction_text, ReserveVoteError, SpotView};
+use crate::reserve_vote::{fraction_text, number, ReserveVoteError, SpotView, MAX_NUMBER_LEN};
 
 /// Limits for one token, in the map at `+0x680`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -32,6 +37,8 @@ pub struct LiquidatorToken {
 
 #[derive(Clone, Debug)]
 pub struct BoleSettings {
+    /// `+0x670`, in seconds. See [`backstop_order_size`].
+    pub time_constant: Option<f64>,
     /// `+0x748..+0x768` and `+0x7ba..=+0x7bd`. No variant sets the byte at `+0x7bd`.
     pub borrow_lend: BorrowLendSettings,
     /// `+0x728..+0x748`. No variant sets the first period.
@@ -66,11 +73,13 @@ pub struct RateLimit {
     pub user_period_ms: Option<std::num::NonZeroU64>,
 }
 
-/// The comment on each variant is the first word of the vote.
+/// The comment on each variant is the first word of the vote. Word 10 is [`TestnetAction`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SetBole<'a> {
     /// 2
     Enabled(bool),
+    /// 4
+    TimeConstant(Option<&'a str>),
     /// 5
     BackstopLiquidatorTokenParams {
         token: u64,
@@ -132,6 +141,12 @@ pub enum ResetIndexError {
 pub enum SetBoleError {
     /// `0x154` with the value: it is not below [`CAP_LIMIT`].
     AmountOutOfRange(u64),
+    /// `0x154` without a value: the time constant is below zero.
+    NegativeTimeConstant,
+    /// `0x91`: [`TestnetAction`] is refused on mainnet.
+    Mainnet,
+    /// The result tag for an amount that cannot be scaled. It is `0x172` for zero.
+    Amount(u16),
     /// `0xf1` with subtype 0: the token has no reserve.
     NoReserve,
     /// `0xf1` with subtype 11, from [`write_off`].
@@ -152,6 +167,99 @@ fn amount(value: u64) -> Result<u64, SetBoleError> {
     } else {
         Err(SetBoleError::AmountOutOfRange(value))
     }
+}
+
+/// `0x22d9600`, then `0x421e630`.
+fn time_constant(text: &str) -> Result<f64, SetBoleError> {
+    if text.len() > MAX_NUMBER_LEN {
+        return Err(ReserveVoteError::TooLong.into());
+    }
+    let value = decimal_f64(text).map_err(|_| ReserveVoteError::NotANumber)?;
+    if value < 0.0 {
+        return Err(SetBoleError::NegativeTimeConstant);
+    }
+    Ok(value)
+}
+
+/// The chain byte of mainnet, at `0x28d662e`.
+pub const MAINNET: u8 = 3;
+
+/// Word 10 of the vote: a borrow-lend action made for a user, on any chain but mainnet.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct TestnetAction<'a> {
+    pub user: [u8; 20],
+    /// When absent, the operation chooses the amount.
+    pub amount: Option<&'a str>,
+    pub token: u64,
+    pub operation: BorrowLendOperation,
+}
+
+/// The arguments of `0x2c74e40`, which also serves the users' own borrow-lend actions.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct BorrowLendCall {
+    pub user: [u8; 20],
+    pub amount: Option<u64>,
+    pub token: u64,
+    pub operation: BorrowLendOperation,
+}
+
+impl TestnetAction<'_> {
+    /// The call that the vote makes. Its result is the result of the vote.
+    pub fn call(&self, chain: u8, spot: &SpotView<'_>) -> Result<BorrowLendCall, SetBoleError> {
+        if chain == MAINNET {
+            return Err(SetBoleError::Mainnet);
+        }
+        let row = usize::try_from(self.token).ok();
+        let row = row.and_then(|token| spot.meta.tokens.get(token));
+        let row = row.ok_or(ReserveVoteError::UnknownToken(self.token))?;
+        let scale = |text| {
+            let value = number(text)?;
+            if value.mantissa == 0 {
+                return Err(SetBoleError::Amount(0x172));
+            }
+            scale_decimal_to_u64(value, ScalerMode::Exact, row.wei_decimals)
+                .map(|scaled| scaled.value)
+                .map_err(SetBoleError::Amount)
+        };
+        Ok(BorrowLendCall {
+            user: self.user,
+            amount: self.amount.map(scale).transpose()?,
+            token: self.token,
+            operation: self.operation,
+        })
+    }
+}
+
+/// The largest value of a backstop order, at `0x276e8dc`.
+pub const MAX_BACKSTOP_VALUE: u64 = 50_000_000_000_000;
+
+/// The size of the order that `0x276e8c0` places for the system address, or `None` for no
+/// order. `size` is what the caller wants to trade and must be below `2^63`. `min_value` is
+/// the smallest order value of the pair, from `0x3d1a070`.
+///
+/// Each interval trades about `1 - exp(-interval_s / time_constant)` of the size, from the
+/// first three terms of the series. Without a time constant, or with one shorter than the
+/// interval, it trades all of it. An order is raised to 1.2 times the smallest value, even
+/// beyond `size` and the cap.
+pub fn backstop_order_size(
+    time_constant: Option<f64>,
+    interval_s: f64,
+    size: u64,
+    px: NonZeroU64,
+    min_value: u64,
+) -> Option<u64> {
+    let whole = |value: f64| (value as i64).max(0) as u64;
+    let part = match time_constant {
+        Some(constant) if constant >= interval_s => {
+            let x = -interval_s / constant;
+            // Zero over zero is not a number, and `min` makes it 1.
+            (1.0 - (x * x * 0.5 + (x + 1.0))).min(1.0)
+        }
+        _ => 1.0,
+    };
+    let capped = whole(part * size as f64).min(MAX_BACKSTOP_VALUE / px);
+    let least = whole(min_value as f64 * 1.2).div_ceil(px.get());
+    Some(capped.max(least)).filter(|size| *size != 0)
 }
 
 /// `0x3694bb0`. The bounds are checked before anything is stored, but a token seen for
@@ -375,6 +483,9 @@ impl SetBole<'_> {
     ) -> Result<(), SetBoleError> {
         match *self {
             Self::Enabled(value) => settings.borrow_lend.enabled = value,
+            Self::TimeConstant(text) => {
+                settings.time_constant = text.map(time_constant).transpose()?;
+            }
             Self::BlockBorrow(value) => settings.borrow_lend.block_borrow = value,
             Self::RequireSupplyLiquidity(value) => {
                 settings.borrow_lend.require_supply_liquidity = value;

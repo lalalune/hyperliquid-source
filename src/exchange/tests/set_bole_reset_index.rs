@@ -89,6 +89,7 @@ fn settings() -> BoleSettings {
         maxima: [0; 2],
     };
     BoleSettings {
+        time_constant: None,
         borrow_lend: Settings {
             limits,
             block_borrow: false,
