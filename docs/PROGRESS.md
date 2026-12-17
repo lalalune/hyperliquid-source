@@ -9,7 +9,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
 | [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 3,186,176 | 3,204 |
-| [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 41,699 | 146 |
+| [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 43,316 | 150 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 49,649 | 112 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 61,529 | 137 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 186,595 | 578 |
@@ -24,7 +24,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 64,509 | 194 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 65,479 | 181 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 107,597 | 232 |
-| [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 461,836 | 265 |
+| [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 462,299 | 266 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 610,687 | 521 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 212,214 | 404 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 37,909 | 129 |
@@ -44,11 +44,11 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
-| node115 | rust-alloc | 5,531,951/5,623,147 (98.38%) | 5,501/8,823 (62.35%) | 8,633/8,823 (97.85%) |
+| node115 | rust-alloc | 5,532,450/5,623,646 (98.38%) | 5,502/8,824 (62.35%) | 8,634/8,824 (97.85%) |
 | node115 | rust-core | 5,607,617/5,698,361 (98.41%) | 9,441/14,637 (64.50%) | 14,341/14,637 (97.98%) |
 | node115 | rust-std | 483,811/501,243 (96.52%) | 593/1,168 (50.77%) | 1,159/1,168 (99.23%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 17,802,656/18,563,164 (95.90%) | 36,501/51,801 (70.46%) | 51,293/51,801 (99.02%) |
+| node115 | vendored-crates | 17,802,989/18,563,516 (95.90%) | 36,501/51,802 (70.46%) | 51,294/51,802 (99.02%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -78,9 +78,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 45,599,770/83,719,936 bytes (54.46704%). Raw-equal positions: 44,151,969/83,719,936 (52.73770%). Whole ELF reproduced: no.
+Compared .text: 45,602,701/83,719,936 bytes (54.47054%). Raw-equal positions: 44,154,776/83,719,936 (52.74105%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 101,518 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 101,525 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -7491,6 +7491,7 @@ Of 135,313 node #115 unwind-index entries, 101,518 start at the address of a com
 | [evm L1ToEvmNative serde_json PrettyFormatter Serialize (wei, user) (0x22eab20)](../research/work-items/RE-011-node115-evm-json-pretty-22eab20/object.json) | `0x22eab20..0x22eace5` | first-party clean-room rebuild | 401/453 (88.52%) |
 | [evm Reth115 block wrapper serde_json PrettyFormatter Serialize (header, body) (0x22eb100)](../research/work-items/RE-011-node115-evm-reth115-json-22eb100/object.json) | `0x22eb100..0x22eb581` | first-party clean-room rebuild | 1,042/1,153 (90.37%) |
 | [HyperEVM read precompile 0x0801 spot balance (0x38e4880)](../research/work-items/RE-011-node115-evm-identity-batch-6/records.json) | `0x38e4880..0x38e506c` | first-party clean-room rebuild | 1,873/2,028 (92.36%) |
+| [evm node block to Reth115 wire block conversion (From<EvmBlock>, hash via once_cell, in-place tx collect) (0x176b890)](../research/work-items/RE-011-node115-evm-block-wire-176b890/object.json) | `0x176b890..0x176ba5f` | first-party clean-room rebuild | 433/463 (93.52%) |
 | [serde Visitor::expecting (struct EvmRpcConfig) (0x17577c0)](../research/work-items/RE-011-i3922-evm-rpc-expecting-and-visitors-raw-equal/comparison.json) | `0x17577c0..0x17577d9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct JsonRpcError) (0x174c710)](../research/work-items/RE-011-i3922-evm-rpc-expecting-and-visitors-raw-equal/comparison.json) | `0x174c710..0x174c729` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct JsonRpcResponse) (0x174c770)](../research/work-items/RE-011-i3922-evm-rpc-expecting-and-visitors-raw-equal/comparison.json) | `0x174c770..0x174c789` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -12920,6 +12921,10 @@ Of 135,313 node #115 unwind-index entries, 101,518 start at the address of a com
 | [serialization drop_in_place::<Struct2aa> (Vec<Elem40> with Arc, 0x2aa0ec0)](../research/work-items/RE-005-i3907-serialization-drops-and-decoders-wave2/records.json) | `0x2aa0ec0..0x2aa0fc0` | first-party clean-room rebuild | 256/256 (100.00%) |
 | [serialization <Box<[Struct2064; 3]> as bincode_fork::Decode>::decode (0x4e05c10)](../research/work-items/RE-005-i3907-serialization-drops-and-decoders-wave2/records.json) | `0x4e05c10..0x4e05dd8` | first-party clean-room rebuild | 456/456 (100.00%) |
 | [serialization <Vec<BlockAndArcs400> as bincode_fork::Encode>::encode::<SizeWriter> (0x5b57470)](../research/work-items/RE-005-i3907-serialization-drops-and-decoders-wave2/records.json) | `0x5b57470..0x5b5761d` | first-party clean-room rebuild | 426/429 (99.30%) |
+| [bincode-fork encode of an unidentified record {[u8; 32], two deque-or-BTreeMap fields}, VecWriter (0x2702610)](../research/work-items/RE-005-node115-serialization-block-record-writers/records.json) | `0x2702610..0x2702726` | first-party clean-room rebuild | 258/278 (92.81%) |
+| [bincode-fork encode of {Arc<{signature, Block, commit}>, Arc<Vec of 0x5b56e10>}, VecWriter (0x4fb65f0)](../research/work-items/RE-005-node115-serialization-block-record-writers/records.json) | `0x4fb65f0..0x4fb672d` | first-party clean-room rebuild | 304/317 (95.90%) |
+| [bincode-fork encode of a slice of 0x1b0-byte {[u8; 32], signature, Block, Vec of 0x5b56e10} records, VecWriter (0x4fb5fb0)](../research/work-items/RE-005-node115-serialization-block-record-writers/records.json) | `0x4fb5fb0..0x4fb6130` | first-party clean-room rebuild | 369/384 (96.09%) |
+| [bincode-fork encode of a Vec of 0x190-byte {signature, Block, Vec<Arc<Vec<u8>>>} records, VecWriter (0x5b571f0)](../research/work-items/RE-005-node115-serialization-block-record-writers/records.json) | `0x5b571f0..0x5b5746e` | first-party clean-room rebuild | 611/638 (95.77%) |
 | [l1/c_staking StakingLink (3-variant) RMP visit_str (0x25d1ea0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x25d1ea0..0x25d1f39` | first-party clean-room rebuild | 153/153 (100.00%) |
 | [l1/c_staking StakingLink (3-variant) RMP visit_str (0x468cd50)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x468cd50..0x468cde9` | first-party clean-room rebuild | 153/153 (100.00%) |
 | [l1/c_staking StakingLink (3-variant) RMP visit_str (0x5355580)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x5355580..0x5355619` | first-party clean-room rebuild | 153/153 (100.00%) |
@@ -34136,6 +34141,7 @@ Of 135,313 node #115 unwind-index entries, 101,518 start at the address of a com
 | [alloc (rustc-1.95.0-sysroot) drop for an L1Map row layout [stand-in types] (0x59d10d0)](../research/work-items/RE-001-node115-alt-l1map-nested/records.json) | `0x59d10d0..0x59d11c0` | sysroot-crate rebuild | 218/240 (90.83%) |
 | [alloc (rustc-1.95.0-sysroot) drop for an L1Map row layout [stand-in types] (0x59d4e50)](../research/work-items/RE-001-node115-alt-l1map-nested/records.json) | `0x59d4e50..0x59d4f0c` | sysroot-crate rebuild | 168/188 (89.36%) |
 | [alloc (rustc-1.95.0-sysroot) drop for an L1Map row layout [stand-in types] (0x5b4b4d0)](../research/work-items/RE-001-node115-alt-l1map-nested/records.json) | `0x5b4b4d0..0x5b4b574` | sysroot-crate rebuild | 147/164 (89.63%) |
+| [alloc (rustc-1.95.0-sysroot) Vec<(User, ValidatorState)>::dedup_by with the L1Map From<Vec<(K, V)>> last-wins closure (swap then remove); layout stand-in types, original names unknown](../research/work-items/RE-005-node115-serialization-l1map-validator-decode/records.json) | `0x5b2d7c0..0x5b2d9b3` | Rust 1.95.0 alloc generic instantiated from a clean-room harness | 499/499 (100.00%) |
 | [DebugStruct field](../research/work-items/RE-002-node115-std-float-link/linked-comparison.json) | `0x167d950..0x167dad6` | Rust core floating point and formatting | 390/390 (100.00%) |
 | [rustc 1.95.0 _RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter19pad_formatted_parts](../research/work-items/RE-002-node115-std-table-link/linked-comparison.json) | `0x167eed0..0x167f12a` | Rust standard library dispatch tables | 602/602 (100.00%) |
 | [rustc 1.95.0 _RINvNtNtCsgEmfK2I1SDS_4core3fmt5float29float_to_decimal_common_exactdEB6_](../research/work-items/RE-002-node115-std-float-link/linked-comparison.json) | `0x167bc20..0x167c039` | Rust core floating point and formatting | 1,049/1,049 (100.00%) |
@@ -91311,6 +91317,7 @@ Of 135,313 node #115 unwind-index entries, 101,518 start at the address of a com
 | [bincode-fork encode of a BTreeMap<[u8; 20], signature>, SizeWriter, byte order as argument (0x2455c00)](../research/work-items/RE-005-node115-serialization-tree-encoders/records.json) | `0x2455c00..0x2455f84` | independent model of vendored-crate code (bincode-fork encoder) | 875/900 (97.22%) |
 | [bincode-fork encode of a BTreeSet<[u8; 20]>, VecWriter (0x542d5a0)](../research/work-items/RE-005-node115-serialization-address-set-encoders/records.json) | `0x542d5a0..0x542d85a` | independent model of vendored-crate code (bincode-fork encoder) | 676/698 (96.85%) |
 | [bincode-fork encode of an unidentified record {integer, BTreeSet<[u8; 20]>}, VecWriter (0x542c880)](../research/work-items/RE-005-node115-serialization-address-set-encoders/records.json) | `0x542c880..0x542cb89` | independent model of vendored-crate code (bincode-fork encoder) | 752/777 (96.78%) |
+| [bincode-fork encode of a Vec of {[u8; 32], Arc<Vec<u8>>} records, VecWriter (0x5b56e10)](../research/work-items/RE-005-node115-serialization-block-record-writers/records.json) | `0x5b56e10..0x5b56f70` | independent model of vendored-crate code (bincode-fork encoder) | 333/352 (94.60%) |
 | [compiler-builtins unsigned128 to binary64](../research/work-items/RE-004-node115-u128-binary64/records.json) | `0x63f00d0..0x63f0154` | published-artifact | 132/132 (100.00%) |
 | [Rust 1.95.0 compiler-builtins __floattidf](../research/work-items/RE-002-node115-compiler-runtime-source-cohort/build-results.json) | `0x63f0160..0x63f0208` | licensed-source build | 168/168 (100.00%) |
 | [Rust 1.95.0 _RNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma12fma_fallback](../research/work-items/RE-002-node115-public-rust-dependency-recovery/fma/fallback.json) | `0x63f0230..0x63f0679` | placed Rust sysroot source build | 1,097/1,097 (100.00%) |
