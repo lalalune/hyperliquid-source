@@ -180,5 +180,51 @@ class GrowFamilyPanicStaticTests(unittest.TestCase):
                                  f'{path.name} did not regenerate')
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        m = grow
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        class AliasDict(dict): pass
+        class AliasList(list): pass
+        class AliasSet(set): pass
+        for make in (lambda: m._sections(LyingBytes(b'x')),
+                     lambda: m._reader(AliasDict({}), b'x'),
+                     lambda: m._reader({AliasStr('.text'): {}}, b'x'),
+                     lambda: m._reader({'.text': AliasDict({})}, b'x'),
+                     lambda: m._relocations({}, 'x'),
+                     lambda: m._dynsym_names(AliasDict({}), b'x'),
+                     lambda: m._slot_bytes(True, 0),
+                     lambda: m._slot_bytes(0, 1.0),
+                     lambda: m._direct_call(0, True),
+                     lambda: list(m._iter_pattern(LyingBytes(b'x'), 0, 0x78)),
+                     lambda: list(m._iter_pattern(b'x', True, 0x78)),
+                     lambda: list(m._iter_pattern(b'x', 0, True)),
+                     lambda: m._branch_scan(LyingBytes(b'x'), 0, set()),
+                     lambda: m._branch_scan(b'x', True, set()),
+                     lambda: m._branch_scan(b'x', 0, [1]),
+                     lambda: m._branch_scan(b'x', 0, {True}),
+                     lambda: m._uleb(LyingBytes(b'\x01'), 0),
+                     lambda: m._uleb(b'\x01', True),
+                     lambda: m._decode_lsda(lambda a, b: (0, b''), True, 0),
+                     lambda: m._covered(AliasList([]), 0),
+                     lambda: m._covered([], True),
+                     lambda: m._rip_refs(LyingBytes(b'x'), 0, set()),
+                     lambda: m._rip_refs(b'x', 0, AliasSet()),
+                     lambda: m._direct_calls(b'x', True, set()),
+                     lambda: m._direct_calls(b'x', 0, {1.0}),
+                     lambda: m.analyze(LyingBytes(b'x')),
+                     lambda: m.behavioral('x'),
+                     lambda: m._objdump(True, 1),
+                     lambda: m._classify(0, 1.0, b'x'),
+                     lambda: m.generate(1)):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(list(m._iter_pattern(b'axax', 0x1000, 0x78)),
+                         [0x1001, 0x1003])
+        self.assertEqual(m._uleb(b'\xe5\x8e\x26', 0), (624485, 3))
+        self.assertIsNone(m._covered([], 0))
+
+
 if __name__ == '__main__':
     unittest.main()
