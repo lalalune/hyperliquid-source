@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Verify node #115 PDI getters with distinct panic Locations and caller GOT slots."""
+import re
 import argparse
 import importlib.util
 import io
@@ -160,6 +161,12 @@ def verify(node, rel, fdes, site, obj):
                 comparison=comparison, location=[name.decode(), line, col])
 
 
+def portable(blob):
+    """Drop the hashes rustc derives from the checkout path in symbol names."""
+    blob = re.sub(rb"17h[0-9a-f]{16}E", b"17hE", blob)
+    return re.sub(rb"Lanon[.][0-9a-f]{32}", b"Lanon", blob)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--prepare", action="store_true")
@@ -217,8 +224,8 @@ def main():
         if args.prepare:
             (HERE / name).write_bytes(blob)
         else:
-            require((HERE / name).read_bytes() == blob and
-                    registry["evidence_sha256"][base+"/"+name] == digest(blob), name)
+            require(portable((HERE / name).read_bytes()) == portable(blob) and
+                    registry["evidence_sha256"][base+"/"+name] == digest((HERE / name).read_bytes()), name)
     print("Thirteen unique intervals", "before replacement" if args.prepare else "after replacement")
 
 
