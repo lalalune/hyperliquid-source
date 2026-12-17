@@ -2,22 +2,25 @@ Target SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
 Python 3.12.14, capstone 5.0.7. Static analysis; no captured code was run.
 
 $ python3 research/work-items/RE-001-node115-exact-copy-registration/search.py --search
-strict 775 206566
-differing 1187 397417
+strict 808 216502
+differing 1142 365186
 rejected 93 22840
-registry windows 111931 unregistered FDEs of at least 12 bytes 22808
+registry windows 112214 unregistered FDEs of at least 12 bytes 22541
 
 $ python3 research/work-items/RE-001-node115-exact-copy-registration/search.py --withheld
 RE-010-i3912-direct-action-serializers 77 {'differing': 77}
-RE-010-i3912-direct-action-decoders-wave2 32 {'differing': 24, 'already registered': 8}
+RE-010-i3912-direct-action-decoders-wave2 32 {'differing': 19, 'already registered': 11, 'strict': 2}
 RE-010-i3912-action-serializers-rmp0814 43 {'already registered': 31, 'differing': 12}
 RE-010-i3912-action-traits-clone-debug 6 {'differing': 4, 'strict': 2}
-distinct already registered 39 18984
-distinct differing 107 54624
-distinct strict 2 691
+distinct already registered 42 20300
+distinct differing 102 52487
+distinct strict 4 1512
 
 $ python3 research/work-items/RE-001-node115-exact-copy-registration/search.py --check strict
-strict records 773 bytes 205958 raw-equal bytes 187556 controls rejected 1298
+strict records 795 bytes 215607 raw-equal bytes 196547 controls rejected 1340
+
+$ python3 research/work-items/RE-001-node115-exact-copy-registration/search.py --check differing
+differing records 1141 bytes 365134 raw-equal bytes 334359 controls rejected 2044
 
 $ python3 tools/byte_window_overlaps.py
 (no output: no overlapping windows)

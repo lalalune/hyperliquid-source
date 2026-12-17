@@ -1,0 +1,156 @@
+python3 research/work-items/RE-007-i3916-risk-tier-by-leverage/verify.py
+RE-007-i3916-risk-tier-by-leverage a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+ pyelftools 0.33 python 3.12.3
+FDE 0x38b4f80 0x38b52ff
+FDE 0x447fe90 0x44810cf
+FDE 0x38b4e20 0x38b4f7a
+FDE 0x3c43150 0x3c432f4
+FDE 0x1680c10 0x1680c29
+0x447ff66 ff15546e06028bb424cc0100004889df4889742460ff157f9506024889c14885c07511488dbc24a8010000ff15619506024889c1
+clean build cargo +1.95.0 build --release --lib --offline --locked
+   Compiling risk-tier-by-leverage v0.1.0 (research/work-items/RE-007-i3916-risk-tier-by-leverage)
+    Finished `release` profile [optimized] target(s) in 0.13s
+clean build cargo +1.95.0 build --release --lib --offline --locked
+   Compiling risk-tier-by-leverage v0.1.0 (research/work-items/RE-007-i3916-risk-tier-by-leverage)
+    Finished `release` profile [optimized] target(s) in 0.12s
+rejected body+94 instruction mismatch
+rejected body+815 instruction mismatch
+rejected source_cfi+1 CFI
+rejected caller+23 caller operand
+rejected caller+33 null fallback
+rejected caller+45 caller operand
+rejected placed placed operand
+rejected truncated body length
+rejected missing RELA object RELAs and referents
+rejected swapped destination 868 wrong target displacement
+rejected swapped referent 868 object RELAs and referents
+rejected swapped destination 874 wrong target displacement
+rejected swapped referent 874 object RELAs and referents
+rejected swapped destination 883 wrong target displacement
+rejected swapped referent 883 object RELAs and referents
+rejected swapped destination 889 wrong target displacement
+rejected swapped referent 889 object RELAs and referents
+rejected wrong panic FDE RELATIVE destinations
+rejected wrong Location target Locations
+object 55415653488b4710488b104889d148f7d90f819c020000488b78084889f94885ff410f95c37404488b48184c8b501031c031d2eb2f66662e0f1f8400000000000fb79ac201000049c1e105430fb66c081841b3014989dabf0000000039ee0f86820200004883e9010f827e02000041f6c3010f84f80200004885d274234d85d20f841a0100004989d04d8d4aff4c89cb4885ff0f853d010000ebac0f1f4400004d85d274434d89d04889fa4983e007743f4531c96666662e0f1f8400000000000fb7bac2010000488b94fac801000049ffc14d39c875e94c89d74c29cf4983fa08731de9a20000004889fae99a0000004c89d74983fa080f828d0000000f1f00440fb782c20100004a8b94c2c8010000440fb782c20100004a8b94c2c8010000440fb782c20100004a8b94c2c8010000440fb782c20100004a8b94c2c8010000440fb782c20100004a8b94c2c8010000440fb782c20100004a8b94c2c8010000440fb782c20100004a8b94c2c8010000440fb782c20100004a8b94c2c80100004883c7f80f8576ffffff440fb792c201000031ff4d85d20f85e9feffff0f1f004c8b82600100004d85c00f84b101000048ffc7440fb792c00100004c89c24d85d274dd4c89c24d8d4aff4c89cb4885ff0f8471feffff4b8b94d0c00100004989fa49ffca0f8456feffff4d89d34983e307742831db66662e0f1f840000000000440fb7b2c20100004a8b94f2c801000048ffc34939db75e84929da4883c7fe4883ff070f8217feffff0f1f80000000000fb7bac2010000488b94fac80100000fb7bac2010000488b94fac80100000fb7bac2010000488b94fac80100000fb7bac2010000488b94fac80100000fb7bac2010000488b94fac80100000fb7bac2010000488b94fac80100000fb7bac2010000488b94fac80100000fb7bac2010000488b94fac80100004983c2f87582e98dfdffff488b78184885ff7435488b48104531c04839d14c0f43c24c29c14989d14929c94989f84d29c8771d4801cf4531c04889faeb124d01c84c89c05b415e5dc331c931d24531c0488b7808488d0489488d0cc7488d0492488d14c74b8d04804c8d04c731c0eb190f1f8400000000004d89c14d8d41d8450fb651f84439d676244c39c775ea4839d174b14989d14c89c24889cf4c89c14d8d41d8450fb651f84439d677dc4983c1e04c89c85b415e5dc3488d3d00000000ff15000000000f0b488d3d00000000ff15000000000f0b
+target 55415653488b4710488b104889d148f7d90f819c020000488b78084889f94885ff410f95c37404488b48184c8b501031c031d2eb2f66662e0f1f8400000000000fb79ac201000049c1e105430fb66c081841b3014989dabf0000000039ee0f86820200004883e9010f827e02000041f6c3010f84f80200004885d274234d85d20f841a0100004989d04d8d4aff4c89cb4885ff0f853d010000ebac0f1f4400004d85d274434d89d04889fa4983e007743f4531c96666662e0f1f8400000000000fb7bac2010000488b94fac801000049ffc14d39c875e94c89d74c29cf4983fa08731de9a20000004889fae99a0000004c89d74983fa080f828d0000000f1f00440fb782c20100004a8b94c2c8010000440fb782c20100004a8b94c2c8010000440fb782c20100004a8b94c2c8010000440fb782c20100004a8b94c2c8010000440fb782c20100004a8b94c2c8010000440fb782c20100004a8b94c2c8010000440fb782c20100004a8b94c2c8010000440fb782c20100004a8b94c2c80100004883c7f80f8576ffffff440fb792c201000031ff4d85d20f85e9feffff0f1f004c8b82600100004d85c00f84b101000048ffc7440fb792c00100004c89c24d85d274dd4c89c24d8d4aff4c89cb4885ff0f8471feffff4b8b94d0c00100004989fa49ffca0f8456feffff4d89d34983e307742831db66662e0f1f840000000000440fb7b2c20100004a8b94f2c801000048ffc34939db75e84929da4883c7fe4883ff070f8217feffff0f1f80000000000fb7bac2010000488b94fac80100000fb7bac2010000488b94fac80100000fb7bac2010000488b94fac80100000fb7bac2010000488b94fac80100000fb7bac2010000488b94fac80100000fb7bac2010000488b94fac80100000fb7bac2010000488b94fac80100000fb7bac2010000488b94fac80100004983c2f87582e98dfdffff488b78184885ff7435488b48104531c04839d14c0f43c24c29c14989d14929c94989f84d29c8771d4801cf4531c04889faeb124d01c84c89c05b415e5dc331c931d24531c0488b7808488d0489488d0cc7488d0492488d14c74b8d04804c8d04c731c0eb190f1f8400000000004d89c14d8d41d8450fb651f84439d676244c39c775ea4839d174b14989d14c89c24889cf4c89c14d8d41d8450fb651f84439d677dc4983c1e04c89c85b415e5dc3488d3d0899bb02ff1542a5c2020f0b488d3d798ebb02ff1533a5c2020f0b
+{
+  "component": "risk",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "start": 59461504,
+  "end": 59462399,
+  "target_body_sha256": "c2e0e2ff7f565e50565ea6e3f136a031311333b7af1c2c2f3d779e6aa145af20",
+  "source_sha256": "205e081621592893043cc42d7e157c53a45c22bb9e44bc1a0f823998554fae71",
+  "symbol": "_ZN21risk_tier_by_leverage64_$LT$impl$u20$risk_tier_by_leverage..margin_tiers..TierTable$GT$16tier_by_leverage17he9e63faa45a6d88eE",
+  "raw_equal": 879,
+  "non_relocation_equal": 879,
+  "differing_offsets": [
+    868,
+    869,
+    870,
+    871,
+    874,
+    875,
+    876,
+    877,
+    883,
+    884,
+    885,
+    886,
+    889,
+    890,
+    891,
+    892
+  ],
+  "relocations": [
+    {
+      "offset": 868,
+      "width": 4,
+      "kind": 2,
+      "addend": -4
+    },
+    {
+      "offset": 874,
+      "width": 4,
+      "kind": 9,
+      "addend": -4
+    },
+    {
+      "offset": 883,
+      "width": 4,
+      "kind": 2,
+      "addend": -4
+    },
+    {
+      "offset": 889,
+      "width": 4,
+      "kind": 9,
+      "addend": -4
+    }
+  ],
+  "bindings": [
+    {
+      "target": 105311216,
+      "object": [
+        "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+        546,
+        52
+      ]
+    },
+    {
+      "target": 105773104,
+      "object": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+    },
+    {
+      "target": 105308528,
+      "object": [
+        "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+        166,
+        35
+      ]
+    },
+    {
+      "target": 105773104,
+      "object": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+    }
+  ],
+  "relative": {
+    "0x646e170": "0x43a956",
+    "0x646ebf0": "0x43a956",
+    "0x64df830": "0x1680c10",
+    "0x64e6dc0": "0x3c43150",
+    "0x64e94f8": "0x38b4e20",
+    "0x64e9500": "0x38b4f80"
+  },
+  "cfi": "410e10420e18410e2083048e03860203e9020e18420e10410e08410e20026c0e18420e10410e08410e2000"
+}
+
+cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-007-i3916-risk-tier-by-leverage/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running unittests lookup.rs (research/work-items/RE-007-i3916-risk-tier-by-leverage/target/debug/deps/risk_tier_by_leverage-a64b426bac654864)
+
+running 7 tests
+test margin_tiers::tests::native_offsets ... ok
+test margin_tiers::tests::leftmost_value_in_leaf_and_internal_trees ... ok
+test margin_tiers::tests::wrapped_front_is_borrowed_in_place ... ok
+test tests::wrapped_deque_preserves_reverse_order_and_unsigned_width ... ok
+test tests::both_empty_representations_return_none ... ok
+test tests::tree_crosses_internal_edges_and_returns_the_stored_row ... ok
+test margin_tiers::tests::empty_variants_fail_at_lookup ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests risk_tier_by_leverage
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+GNU ar (GNU Binutils for Ubuntu) 2.42
+python3 tools/byte_window_overlaps.py before and after registration: exit 0
