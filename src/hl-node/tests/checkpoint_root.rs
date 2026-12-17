@@ -62,7 +62,7 @@ fn compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves() {
         let report = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
         assert_eq!(report.source(), RootInputSource::CompactExchange);
         assert_eq!(report.height(), 41);
-        assert_eq!(report.missing_slots().count(), 13);
+        assert_eq!(report.missing_slots().count(), 12);
         assert_eq!(
             report
                 .slots()
@@ -70,13 +70,13 @@ fn compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves() {
                 .map(|s| s.index)
                 .collect::<Vec<_>>(),
             [
-                4, 5, 7, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28,
+                4, 5, 6, 7, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28,
                 29, 30, 32, 33, 34, 35, 36, 37, 38, 40, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52,
                 54, 55, 56, 57
             ]
         );
         let text = report.to_string();
-        assert!(text.contains("missing 13/59 slots"));
+        assert!(text.contains("missing 12/59 slots"));
         assert!(!text.contains("[34] user_to_evm_state"));
         assert!(!text.contains("[35] multi_sig_tracker"));
         assert!(text.contains("[39] validator_l1_vote_tracker"));
@@ -700,7 +700,7 @@ fn empty_address_sets_are_count_only_but_missing_nodes_stay_unknown() {
     let report = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
     assert!(report.slots().nth(7).unwrap().capture.is_none());
     assert!(report.slots().nth(44).unwrap().capture.is_none());
-    assert_eq!(report.missing_slots().count(), 15);
+    assert_eq!(report.missing_slots().count(), 14);
 }
 
 #[test]
@@ -2194,4 +2194,87 @@ fn spot_twap_tracker_keeps_two_map_shapes_and_seven_common_children_distinct() {
             .capture
             .is_none()
     );
+}
+
+fn dense_header(image: &mut [u8], at: usize, id: u64, len: u64) {
+    set_descriptor(image, at, len, id, len);
+    image[at + 48..at + 56].copy_from_slice(&len.to_le_bytes());
+}
+
+#[test]
+fn compact_sub_accounts_hash_dense_members_and_each_separate_vector_length() {
+    let mut image = compact_image();
+    let base = 0x3c58;
+    let zero = branch([(2, reference_word(0))]);
+    assert_eq!(
+        captured(&with_buffers(&image, &[]), 6),
+        &branch([(0, zero.clone()), (1, zero)])
+    );
+    dense_header(&mut image, base, 1, 2);
+    dense_header(&mut image, base + 72, 2, 2);
+    let mut owners = [0xd5; 112];
+    set_descriptor(&mut owners, 0, 2, 3, 2);
+    owners[32..52].fill(2);
+    set_descriptor(&mut owners, 56, 0, 0, 0);
+    owners[88..108].fill(9);
+    let mut reverse = [0xf7; 96];
+    reverse[8..28].fill(8);
+    reverse[28..48].fill(3);
+    reverse[56..76].fill(7);
+    reverse[76..96].fill(10);
+    let mut entries = [0x81; 128];
+    set_descriptor(&mut entries, 0, 0, 0, 0);
+    entries[24..44].fill(17);
+    entries[44..64].fill(23);
+    set_descriptor(&mut entries, 64, 3, 4, 3);
+    entries[88..108].fill(18);
+    entries[108..128].fill(24);
+    let read = |image: &[u8], a: &[u8], b: &[u8], c: &[u8], d: &[u8]| {
+        with_buffers(image, &[(1, a), (2, b), (3, c), (4, d)])
+    };
+    let name = "山".as_bytes();
+    let report = read(&image, &owners, &reverse, &entries, name);
+    let details = branch([
+        (
+            0,
+            digest(&[0u64.to_le_bytes().as_slice(), &3u64.to_le_bytes(), name].concat()),
+        ),
+        (1, digest(&[[17; 20], [18; 20]].concat())),
+        (2, digest(&[[23; 20], [24; 20]].concat())),
+    ]);
+    let first = branch([
+        (0, digest(&[[2; 20], [9; 20]].concat())),
+        (1, branch([(0, details), (1, word_stream(&[2, 0]))])),
+        (2, word_stream(&[2])),
+    ]);
+    let second = branch([
+        (0, digest(&[[8; 20], [7; 20]].concat())),
+        (1, digest(&[[3; 20], [10; 20]].concat())),
+        (2, word_stream(&[2])),
+    ]);
+    assert_eq!(captured(&report, 6), &branch([(0, first), (1, second)]));
+    owners[24..32].fill(0x02);
+    reverse[48..56].fill(0x16);
+    assert_eq!(read(&image, &owners, &reverse, &entries, name), report);
+    for bad in [
+        read(&image, &owners[..111], &reverse, &entries, name),
+        read(&image, &owners, &reverse[..95], &entries, name),
+        read(&image, &owners, &reverse, &entries[..127], name),
+        read(&image, &owners, &reverse, &entries, &name[..2]),
+        read(&image, &owners, &reverse, &entries, &[0xff; 3]),
+    ] {
+        assert!(bad.slots().nth(6).unwrap().capture.is_none());
+    }
+    for offset in [base + 16, base + 48, base + 72 + 16, base + 72 + 48] {
+        let mut bad = image.clone();
+        bad[offset] = 1;
+        assert!(
+            read(&bad, &owners, &reverse, &entries, name)
+                .slots()
+                .nth(6)
+                .unwrap()
+                .capture
+                .is_none()
+        );
+    }
 }
