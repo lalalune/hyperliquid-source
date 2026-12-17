@@ -359,6 +359,58 @@ impl AgentSendAsset<'_> {
     }
 }
 
+/// Fallible calls below the borrowed field writer at #115 VA 0x282f570.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BroadcasterWrite<'a> {
+    Name(&'static str),
+    MapOne,
+    Evm(&'a [u8; 32]),
+    Address(&'a crate::Address),
+}
+
+impl BroadcasterWrite<'_> {
+    pub fn append(self, bytes: &mut Vec<u8>, data: DataMode) {
+        let mut out = Writer {
+            bytes: std::mem::take(bytes),
+            mode: ContainerMode::Map,
+        };
+        match self {
+            Self::Name(name) => out.string(name).expect("fixed broadcaster name"),
+            Self::MapOne => out.bytes.push(0x81),
+            Self::Evm(id) => out.value(Field::Bytes(id), data).unwrap(),
+            Self::Address(a) => out.value(Field::Address(*a), data).unwrap(),
+        }
+        *bytes = out.bytes;
+    }
+}
+
+impl rmp_signable::Broadcaster {
+    /// The envelope mode controls only the field name. Both variants
+    /// always write a one-entry map, including in an array envelope.
+    pub fn try_append_field<'a, E>(
+        &'a self,
+        out: &mut Vec<u8>,
+        mode: ContainerMode,
+        mut write: impl FnMut(&mut Vec<u8>, BroadcasterWrite<'a>) -> Result<(), E>,
+    ) -> Result<(), E> {
+        use BroadcasterWrite::*;
+        if mode == ContainerMode::Map {
+            write(out, Name("broadcaster"))?;
+        }
+        write(out, MapOne)?;
+        match self {
+            Self::Evm(id) => {
+                write(out, Name("Evm"))?;
+                write(out, Evm(id))
+            }
+            Self::Broadcaster(a) => {
+                write(out, Name("Broadcaster"))?;
+                write(out, Address(a))
+            }
+        }
+    }
+}
+
 /// Direct fallible calls from the inline #115 delayed serializer.
 /// The broadcaster helper includes the field key in named mode.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -376,7 +428,6 @@ impl DelayedWrite<'_> {
     /// Perform one call using an already framed action. All other fields
     /// have fixed or bounded sizes that fit MessagePack lengths.
     pub fn append(self, bytes: &mut Vec<u8>, mode: ContainerMode, data: DataMode) {
-        use rmp_signable::Broadcaster;
         let mut out = Writer {
             bytes: std::mem::take(bytes),
             mode,
@@ -388,20 +439,12 @@ impl DelayedWrite<'_> {
             Self::Unsigned(n) => out.uint(n),
             Self::Frontend(b) => out.value(Field::Bool(b), data).unwrap(),
             Self::Nil => out.bytes.push(0xc0),
-            Self::Broadcaster(value) => {
-                out.key("broadcaster").unwrap();
-                out.bytes.push(0x81);
-                match value {
-                    Broadcaster::Evm(id) => {
-                        out.string("Evm").unwrap();
-                        out.value(Field::Bytes(&id), data).unwrap();
-                    }
-                    Broadcaster::Broadcaster(a) => {
-                        out.string("Broadcaster").unwrap();
-                        out.value(Field::Address(a), data).unwrap();
-                    }
-                }
-            }
+            Self::Broadcaster(value) => value
+                .try_append_field(&mut out.bytes, mode, |buf, op| {
+                    op.append(buf, data);
+                    Ok::<_, std::convert::Infallible>(())
+                })
+                .unwrap(),
         }
         *bytes = out.bytes;
     }
