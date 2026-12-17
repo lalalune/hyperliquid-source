@@ -1,0 +1,33 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7 0.33
+70c60767c3505ada18ffd5a8f1f1f2c0564dd240b03e270bd351450682084e5a  research/work-items/RE-004-spot-scale-115/scale.rs
+0a041fb0cefbb64cf0e4c48692b77cfe80beea1e3de9abda7b71cfe0c2be6a21  research/work-items/RE-004-i3908-b19-wire-asset-and-scaled-product/harness/Cargo.lock
+
+running 6 tests
+test tests::layout ... ok
+test tests::other_tags_skip_invalid_index ... ok
+test tests::pair_at_length - should panic ... ok
+test tests::selected_pair_and_both_rows ... ok
+test tests::token_at_length_on_second_side - should panic ... ok
+test tests::unsigned_conversion_and_table_end ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x64df4a0 RELATIVE 0x635de30
+0x64df830 RELATIVE 0x1680c10
+0x64df620 RELATIVE 0x1680cbf
+0x64768d8 l1/src/spot_meta.rs 119 33
+0x6492f08 l1/src/spot_meta.rs 590 25
+caller 0x51fa7a0 0x51fa8de call 0x50ea210
+table 0x7cab68 256 products, decimal parsing differs at 195
+0x50ea210 FDE 0x131c220 raw 775 placed 855 CFI extra nops 4 LSDA 0x38d220 mutations rejected 855 including masked 84
+0x50eed70 FDE 0xf51f0c raw 87 placed 95 CFI extra nops 0 LSDA 0x0 mutations rejected 95 including masked 8
+bodies.bin d7e83f5f3e47b45697a2873e3fd967b58910671d5caae60e07d1214fe77499b1
+records.json 9bab3cf8c34acee0c8dc2e592ce9f99b80c0ab18ff680da61826c8a489ccfeb0

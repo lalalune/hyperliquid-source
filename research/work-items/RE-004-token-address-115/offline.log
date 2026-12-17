@@ -1,0 +1,50 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 0.33
+8000c6958205d89e3beecb6241fed3612308558a72a4595cf464e6cfacbc3318  research/work-items/RE-004-token-address-115/address.rs
+078e5d6b1a638c2642d48f4c360d5cdb114a634bb6e99f8783a0caa649743fdf  src/node115-base/src/l1_map.rs
+0a041fb0cefbb64cf0e4c48692b77cfe80beea1e3de9abda7b71cfe0c2be6a21  research/work-items/RE-004-i3908-b19-wire-asset-and-scaled-product/harness/Cargo.lock
+0x3dce6b0 566 566 non-relocation differences 103
+0x3d99140 357 357 non-relocation differences 0
+0x3891330 400 394 non-relocation differences unequal extents
+0x45688e0 362 362 non-relocation differences 0
+0x436f450 286 286 non-relocation differences 0
+0x36f9990 269 263 non-relocation differences unequal extents
+census.json 48e961aa3e925664ab48962659d0f4ccb902f02716892e448cb0370c49be5f4a
+bodies.bin 44b3e392d9504f2d6e6870ec74909a6a953ce93f1395bdb14222ab35a0199af1
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x3c4ae30 310 /338 raw, 338 placed
+CFI, LSDA, 3 GOT callers, unique FDE, 11 mutations PASS
+0x3c4ae30 337 vs 338 unequal extents
+0x3dce6b0 531 / 566 raw, 9 relocations
+0x3891330 393 vs 394 unequal extents
+0x36f9990 232 / 263 raw, 8 relocations
+ThinLTO diagnostics 16bef9e4c9370cd6c1feca7c9bfc7b401b086623085d707d4af7855ba205a61b
+0x3dce6b0 566 566 non-relocation differences 103
+0x3d99140 357 357 non-relocation differences 0
+0x3891330 400 394 non-relocation differences unequal extents
+0x45688e0 362 362 non-relocation differences 0
+0x436f450 286 286 non-relocation differences 0
+0x36f9990 269 263 non-relocation differences unequal extents
+census.json 48e961aa3e925664ab48962659d0f4ccb902f02716892e448cb0370c49be5f4a
+bodies.bin 44b3e392d9504f2d6e6870ec74909a6a953ce93f1395bdb14222ab35a0199af1
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x3c4ae30 310 /338 raw, 338 placed
+CFI, LSDA, 3 GOT callers, unique FDE, 11 mutations PASS
+0x3c4ae30 337 vs 338 unequal extents
+0x3dce6b0 531 / 566 raw, 9 relocations
+0x3891330 393 vs 394 unequal extents
+0x36f9990 232 / 263 raw, 8 relocations
+ThinLTO diagnostics 16bef9e4c9370cd6c1feca7c9bfc7b401b086623085d707d4af7855ba205a61b
+
+running 5 tests
+test map::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test map::tests::small_and_large_entry_operations_match ... ok
+test tests::absent_and_duplicate ... ok
+test tests::boundaries ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

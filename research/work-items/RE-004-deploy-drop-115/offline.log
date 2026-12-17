@@ -1,0 +1,32 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 0.33
+30f473016a0b6c61137b7ad60d3d82daa1ecdc9f1d8bc6b7140257225d2a73ec  research/work-items/RE-001-i3925-vaults-error-drop/Cargo.toml
+0f3c987c3f9b46980fffd571bf071b9cd358a1f684f52390c4702de9da5ed5f7  research/work-items/RE-001-i3925-vaults-error-drop/Cargo.lock
+8e27c59a36517172e889e0f8433f08076e0bb6b634806c03dc01d2d5d70a82c2  research/work-items/RE-001-i3925-vaults-error-drop/src/tags.rs
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+cargo +1.95.0 build --release --offline --locked
+cargo +1.95.0 clean --release --offline --locked -p node115_error_drop
+cargo +1.95.0 build --release --offline --locked
+cargo +1.95.0 test --release --offline --locked
+
+running 1 test
+test residual ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+cargo +1.95.0 build --release --offline --locked --features control
+0x55cd4ca drop [rsp+240] unless tag 418
+0x55cd85a drop [rsp+240] unless tag 418
+0x50f0280 755 raw 703 CFI padding delta 0 rejected 755 {'32': '0x91a410', '83': '0x91a680', '119': '0x64df4a0', '243': '0x64df4a0', '309': '0x50f0580', '348': '0x64df4a0', '367': '0x91a778', '390': '0x50f0580', '429': '0x91a6e8', '453': '0x50f0580', '498': '0x50f1f40', '574': '0x50f0ad0', '668': '0x64df4a0', '681': '0x50f1f40', '743': '0x64df4a0', '751': '0x63f0a50'}
+0x50f0580 206 raw 186 CFI padding delta 0 rejected 206 {'104': '0x64df4a0', '131': '0x64df4a0', '178': '0x64df4a0', '194': '0x64df4a0', '202': '0x63f0a50'}
+0x50f1f40 226 raw 210 CFI padding delta 4 rejected 226 {'101': '0x64df4a0', '169': '0x64df4a0', '214': '0x64df4a0', '222': '0x63f0a50'}
+0x50f0ad0 74 raw 66 CFI padding delta 0 rejected 74 {'29': '0x64df4a0', '68': '0x64df4a0'}
+225 labels matched, control 842 vs 755
+bodies.bin 42bff54e0cff87334543eb6be66b28855f15bdd131128d1aacbd17287963da34
+records.json e33c84e3bb31416863a523ff00dbc59268ce542e014692f49943810a201986df

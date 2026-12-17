@@ -1,0 +1,48 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 0.33
+b58f0c7510f57fa5dd7cbb9ac86f37e7f0185bf0c1035d508c8f7c07cace1721  research/work-items/RE-004-quote-enable-115/quote.rs
+620518efe1ed347989140a2da6591ea3b091b2b86a544a28138df7e611516b53  work/quote-enable.Nuif3haH/map.rs
+2e225f79014447fad4979f1ae21f03d4b9542dbfffce1e7201bb6f099191ae64  research/work-items/RE-004-node115-schedule-request/Cargo.lock
+0a041fb0cefbb64cf0e4c48692b77cfe80beea1e3de9abda7b71cfe0c2be6a21  research/work-items/RE-004-i3908-b19-wire-asset-and-scaled-product/harness/Cargo.lock
+5159acf859e43fc4dc4486abcbb908002eca57492a0ede82368ee92279d3d841  src/node115-base/src/time.rs
+078e5d6b1a638c2642d48f4c360d5cdb114a634bb6e99f8783a0caa649743fdf  src/node115-base/src/l1_map.rs
+warning: `chrono` (lib) generated 1 warning
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+census.json 8ea5b6370abf3bced3ba53085cb5e75333c418b396f2a606377699c50d09ec9f
+bodies.bin 713ceb70e7f8af8112f5f65f4337d0c64b23977fda2bf8e8afaccc31c4e9f8ff
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x3cd8900 1020/1068 raw, 1068 placed
+CFI, LSDA, unique match, 19 mutations PASS
+0x3c497c0 extent mismatch 1549/1582, 3 callers, prefix residuals [28, 126, 932, 933]
+support 0x3706800 227 / 251
+support 0x3daa110 586 / 641
+support 0x3dad670 587 / 641
+support 0x4551b00 284 / 284
+support 0x4556d70 289 / 289
+census.json 8ea5b6370abf3bced3ba53085cb5e75333c418b396f2a606377699c50d09ec9f
+bodies.bin 713ceb70e7f8af8112f5f65f4337d0c64b23977fda2bf8e8afaccc31c4e9f8ff
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x3cd8900 1020/1068 raw, 1068 placed
+CFI, LSDA, unique match, 19 mutations PASS
+0x3c497c0 extent mismatch 1549/1582, 3 callers, prefix residuals [28, 126, 932, 933]
+support 0x3706800 227 / 251
+support 0x3daa110 586 / 641
+support 0x3dad670 587 / 641
+support 0x4551b00 284 / 284
+support 0x4556d70 289 / 289
+running 9 tests
+test map::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test map::tests::small_and_large_entry_operations_match ... ok
+test tests::malformed_link - should panic ... ok
+test tests::missing_token - should panic ... ok
+test tests::offsets ... ok
+test tests::precedence ... ok
+test tests::promote_on_miss_demote_below_32 ... ok
+test tests::short_circuit_and_insert ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

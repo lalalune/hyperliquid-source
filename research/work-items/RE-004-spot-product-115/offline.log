@@ -1,0 +1,30 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7 0.33
+b8a8302179903285ed3d07617a5a877caf6348f8700c9321ddbdda63ed4b58f6  research/work-items/RE-004-spot-product-115/product.rs
+0a041fb0cefbb64cf0e4c48692b77cfe80beea1e3de9abda7b71cfe0c2be6a21  research/work-items/RE-004-i3908-b19-wire-asset-and-scaled-product/harness/Cargo.lock
+
+running 3 tests
+test tests::boundaries ... ok
+test tests::layout ... ok
+test tests::precedence ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x3d19df0 call 0x46decb0
+0x3d19e00 call 0x46e0fe0
+0x3d19e15 cmp rax, 2
+0x3d19fcf call 0x449bbc0
+0x3d19fdc cmp rbx, 2
+0x3d19fe2 mov byte ptr [r14 + 8], 0x11
+0x3d19fe7 mov qword ptr [r14], 3
+combine 0x46e0fe0 raw 298 placed 310 CFI equal, no LSDA, mutations rejected 310 offsets [186, 223, 244]
+checked 0x449bbc0 raw 365 placed 385 CFI equal, no LSDA, mutations rejected 385 offsets [115, 164, 212, 268, 294]
+bodies.bin 42d82f92305c5c3f553bf527f75295f07ed731bf508b294255ed13bb342d4ebc
+records.json a68d12c782dbc3cb5cf015934b7363bc079a057be59bdda0438f9a555ef33fad
