@@ -256,6 +256,15 @@ impl ValidatorLifecycleState {
             })
     }
 
+    // 0x3c35a10 with a zero deadline discriminator. After successful
+    // insertion the unique current signer resolves back to this owner.
+    fn jail_current_signer(&mut self, owner: Address) {
+        if self.permits_signer_change(&owner) {
+            self.jailed_signers
+                .insert(self.validators[&owner].profile.signer);
+        }
+    }
+
     fn retire_signer(&mut self, signer: Address, owner: Address) {
         self.jailed_signers.insert(signer);
         self.retired_signers.insert(signer);
@@ -370,6 +379,18 @@ impl ValidatorLifecycleState {
         validator: Address,
         patch: ValidatorProfilePatch,
     ) -> Result<(), ValidatorLifecycleError> {
+        self.patch_profile_with_jail_flag(now, validator, patch, true)
+    }
+
+    /// Native +0x4d suppresses the jail call when set. The convenience
+    /// methods without a flag preserve their previous skip behavior.
+    pub fn patch_profile_with_jail_flag(
+        &mut self,
+        now: JailingTime,
+        validator: Address,
+        patch: ValidatorProfilePatch,
+        skip_jail: bool,
+    ) -> Result<(), ValidatorLifecycleError> {
         if !self.permissionless && !self.allowlist.contains(&validator) {
             return Err(ValidatorLifecycleError::InvalidValidator);
         }
@@ -435,6 +456,10 @@ impl ValidatorLifecycleState {
             if check_clocks {
                 entry.last_signer_or_ip_change = now;
             }
+        }
+        // 0x3c3e9d2 checks presence even for a repeated address.
+        if patch.node_ip.is_some() && !skip_jail {
+            self.jail_current_signer(validator);
         }
         // 0x3c3ea31 skips retirement when all 20 signer bytes are unchanged.
         // Only a successful signer change reaches 0x3c36ba0 via 0x3c3ea49.
