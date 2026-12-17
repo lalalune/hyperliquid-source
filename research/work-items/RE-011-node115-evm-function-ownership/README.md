@@ -12,21 +12,22 @@ which evm functions did that list miss? The identity gate needs the answer for `
 
 ## Result
 
-[verdicts.tsv](verdicts.tsv) lists 264 uncompared functions: the 128 leads, the core functions and CoreWriter
-decoders named in the issue, and every function found by the census below.
+[verdicts.tsv](verdicts.tsv) lists 271 uncompared functions: the 128 leads, the core functions and CoreWriter
+decoders named in the issue, every function found by the census below, and the seven callers and copies added under
+"Second pass".
 
 | Owner | Claim | Functions | Bytes |
 | --- | --- | ---: | ---: |
 | evm | intrinsic | 159 | 540,616 |
-| evm | inferred | 33 | 50,949 |
+| evm | inferred | 44 | 88,441 |
 | dependency | intrinsic | 8 | 9,479 |
 | dependency | inferred | 13 | 27,563 |
 | other component | intrinsic | 21 | 31,720 |
 | other component | inferred | 6 | 8,884 |
-| open | | 24 | 29,165 |
+| open | | 20 | 16,452 |
 
-- With the 276 registered first-party evm windows (472,208 bytes), evm has at least 468 functions.
-  `total_function_windows` stays null: 24 functions are open, and a function without an anchor is not found.
+- With the 353 registered first-party evm windows (634,259 bytes on 2026-12-17), evm has at least 501 functions:
+  148 listed evm functions are not registered yet. `total_function_windows` stays null: 20 functions are open, and a function without an anchor is not found.
 - The largest part is decoders. The node has a first-party wire form for blocks and transactions
   (`SealedBlockWire`, `TxEip7702Wire` and eight more), each with up to eight reader functions.
 - Adjacency is a poor guide here: `Trigger`, `PerpDex`, `UniqueKeyState`, `PerpMeta` and staking-link functions
@@ -61,6 +62,14 @@ python3 -m unittest tests.test_evm_function_ownership_115
 Needs Capstone 5. Output is in [offline.log](offline.log). Controls: a dropped row is reported by the census, and a
 wrong type, a wrong table slot, a short extent, a wrong status and a shared callee are rejected.
 
+## Second pass
+
+- `0x547e630` runs revm with first-party strings (`transaction id overflow`, `utils::abi_decode`) and drops
+  `Vec<AlloyLog>`. Its only callers `0x5480200` and `0x5480650` are reached only from `0x55ffc90` and `0x5600b00`,
+  which the block builders and the global vote execution call. All five are evm, inferred.
+- `0x2a1dd50` handles action arm 8 (`evm_raw_tx`), with copies `0x4fb7b60` and `0x4fb8990`. Its callees `0x22def80`
+  (`unexpected tx type`, sole caller), the copy `0x5ae6250` and `0x4210fa0` are evm, inferred.
+
 ## Limits
 
 - A type name shows what a decoder builds, not which crate it was compiled in.
@@ -69,4 +78,4 @@ wrong type, a wrong table slot, a short extent, a wrong status and a shared call
 
 ## Next
 
-Place the 24 open functions, starting with `0x547e630` (5,034 bytes) and `0x22def80` (5,261 bytes).
+Place the 20 open functions.

@@ -1,0 +1,170 @@
+make_opcodes.py DIR
+opcodes.tsv matches the published sources, 154 opcodes
+
+tables.py --registry
+table=0x6441210 default=0x2999700 default_slots=102 undefined_slots_equal_source=True distinct_defined=154 complete_functions=155 distinct=155
+table=0x6441f00 default=0x2999700 default_slots=102 undefined_slots_equal_source=True distinct_defined=154 complete_functions=155 distinct=155
+table=0x6485ef8 default=0x4335b00 default_slots=102 undefined_slots_equal_source=True distinct_defined=154 complete_functions=155 distinct=155
+table=0x6486c60 default=0x4335b00 default_slots=102 undefined_slots_equal_source=True distinct_defined=154 complete_functions=155 distinct=155
+table=0x649eea0 default=0x4f06560 default_slots=102 undefined_slots_equal_source=True distinct_defined=154 complete_functions=155 distinct=155
+distinct handlers 483 bytes 130188
+compared 355 not compared 128 bytes 90120
+registered mangled labels: agree 328, differ []
+  0x00 STOP           control::stop                      0x2999600..0x2999603     3
+  0x00 STOP           control::stop                      0x4335a00..0x4335a03     3
+  0x00 STOP           control::stop                      0x4f06540..0x4f06543     3
+  0x08 ADDMOD         arithmetic::addmod                 0x546b020..0x546b1cd   429
+  0x09 MULMOD         arithmetic::mulmod                 0x432d730..0x432d7d8   168
+  0x0a EXP            arithmetic::exp                    0x298f6a0..0x298f7ed   333
+  0x0a EXP            arithmetic::exp                    0x432d1d0..0x432d31a   330
+  0x0a EXP            arithmetic::exp                    0x546a690..0x546aa1f   911
+  0x0b SIGNEXTEND     arithmetic::signextend             0x298f430..0x298f5a3   371
+  0x0b SIGNEXTEND     arithmetic::signextend             0x432cf70..0x432d0e0   368
+  0x0b SIGNEXTEND     arithmetic::signextend             0x546a430..0x546a5a0   368
+  0x12 SLT            bitwise::slt                       0x2998e00..0x2998ef0   240
+  0x12 SLT            bitwise::slt                       0x4335200..0x43352ed   237
+  0x12 SLT            bitwise::slt                       0x546ba50..0x546bb3d   237
+  0x13 SGT            bitwise::sgt                       0x2998a90..0x2998b80   240
+  0x13 SGT            bitwise::sgt                       0x4334ea0..0x4334f8d   237
+  0x13 SGT            bitwise::sgt                       0x546b6f0..0x546b7dd   237
+  0x1b SHL            bitwise::shl                       0x2998b80..0x2998cb8   312
+  0x1b SHL            bitwise::shl                       0x4334f90..0x43350c5   309
+  0x1b SHL            bitwise::shl                       0x546b7e0..0x546b915   309
+  0x1c SHR            bitwise::shr                       0x2998cc0..0x2998df1   305
+  0x1c SHR            bitwise::shr                       0x43350d0..0x43351fe   302
+  0x1c SHR            bitwise::shr                       0x546b920..0x546ba4e   302
+  0x1d SAR            bitwise::sar                       0x2998870..0x2998a87   535
+  0x1d SAR            bitwise::sar                       0x4334c80..0x4334e94   532
+  0x1d SAR            bitwise::sar                       0x546b4d0..0x546b6e4   532
+  0x20 KECCAK256      system::keccak256                  0x29982d0..0x2998622   850
+  0x20 KECCAK256      system::keccak256                  0x43346f0..0x4334a3a   842
+  0x20 KECCAK256      system::keccak256                  0x4f061f0..0x4f0653a   842
+  0x37 CALLDATACOPY   system::calldatacopy               0x29977e0..0x2997a47   615
+  0x37 CALLDATACOPY   system::calldatacopy               0x4333c10..0x4333e7b   619
+  0x37 CALLDATACOPY   system::calldatacopy               0x4f05710..0x4f0597b   619
+  0x39 CODECOPY       system::codecopy                   0x2997fb0..0x2998235   645
+  0x39 CODECOPY       system::codecopy                   0x43343e0..0x433465d   637
+  0x39 CODECOPY       system::codecopy                   0x4f05ee0..0x4f0615d   637
+  0x3c EXTCODECOPY    host::extcodecopy                  0x298fca0..0x2990193  1267
+  0x3c EXTCODECOPY    host::extcodecopy                  0x29901a0..0x2990693  1267
+  0x3c EXTCODECOPY    host::extcodecopy                  0x432db20..0x432e033  1299
+  0x3c EXTCODECOPY    host::extcodecopy                  0x432e040..0x432e553  1299
+  0x3c EXTCODECOPY    host::extcodecopy                  0x4f01dc0..0x4f022d3  1299
+  0x3e RETURNDATACOPY system::returndatacopy             0x2997bd0..0x2997e58   648
+  0x3e RETURNDATACOPY system::returndatacopy             0x4334000..0x4334285   645
+  0x3e RETURNDATACOPY system::returndatacopy             0x4f05b00..0x4f05d85   645
+  0x40 BLOCKHASH      host::blockhash                    0x2995350..0x29956b5   869
+  0x40 BLOCKHASH      host::blockhash                    0x43319a0..0x4331b02   354
+  0x40 BLOCKHASH      host::blockhash                    0x4f04fc0..0x4f05122   354
+  0x47 SELFBALANCE    host::selfbalance                  0x432ed00..0x432edc7   199
+  0x47 SELFBALANCE    host::selfbalance                  0x4f026b0..0x4f02777   199
+  0x51 MLOAD          memory::mload                      0x4333850..0x4333988   312
+  0x51 MLOAD          memory::mload                      0x4f05350..0x4f05488   312
+  0x52 MSTORE         memory::mstore                     0x29975b0..0x29976dc   300
+  0x52 MSTORE         memory::mstore                     0x43339f0..0x4333b1d   301
+  0x52 MSTORE         memory::mstore                     0x4f054f0..0x4f0561d   301
+  0x53 MSTORE8        memory::mstore8                    0x29976e0..0x29977d4   244
+  0x53 MSTORE8        memory::mstore8                    0x4333b20..0x4333c10   240
+  0x53 MSTORE8        memory::mstore8                    0x4f05620..0x4f05710   240
+  0x54 SLOAD          host::sload                        0x2993bd0..0x2993fe2  1042
+  0x54 SLOAD          host::sload                        0x2993ff0..0x2994402  1042
+  0x54 SLOAD          host::sload                        0x4330ea0..0x43310c8   552
+  0x54 SLOAD          host::sload                        0x4f04140..0x4f04368   552
+  0x55 SSTORE         host::sstore                       0x2994490..0x2994987  1271
+  0x55 SSTORE         host::sstore                       0x2994990..0x2994e87  1271
+  0x55 SSTORE         host::sstore                       0x4331150..0x433163f  1263
+  0x55 SSTORE         host::sstore                       0x4f04400..0x4f04dc9  2505
+  0x5b JUMPDEST       control::jumpdest                  0x2999710..0x2999713     3
+  0x5b JUMPDEST       control::jumpdest                  0x4335b10..0x4335b13     3
+  0x5b JUMPDEST       control::jumpdest                  0x4f06570..0x4f06573     3
+  0x5c TLOAD          host::tload                        0x43310d0..0x433114e   126
+  0x5c TLOAD          host::tload                        0x4f04370..0x4f043ff   143
+  0x5d TSTORE         host::tstore                       0x4331640..0x43316d6   150
+  0x5d TSTORE         host::tstore                       0x4f04dd0..0x4f04e5e   142
+  0x5e MCOPY          memory::mcopy                      0x29971e0..0x2997402   546
+  0x5e MCOPY          memory::mcopy                      0x4333630..0x433384f   543
+  0x5e MCOPY          memory::mcopy                      0x4f05130..0x4f0534f   543
+  0xa0 LOG0           host::log::<0, _>                  0x29926f0..0x29929c8   728
+  0xa0 LOG0           host::log::<0, _>                  0x4330700..0x43309d5   725
+  0xa0 LOG0           host::log::<0, _>                  0x4f02c40..0x4f02f15   725
+  0xa1 LOG1           host::log::<1, _>                  0x2993350..0x299371f   975
+  0xa1 LOG1           host::log::<1, _>                  0x432fdf0..0x43301bc   972
+  0xa1 LOG1           host::log::<1, _>                  0x4f03d70..0x4f0413c   972
+  0xa2 LOG2           host::log::<2, _>                  0x2992f00..0x2993345  1093
+  0xa2 LOG2           host::log::<2, _>                  0x432f9a0..0x432fde6  1094
+  0xa2 LOG2           host::log::<2, _>                  0x4f03460..0x4f038a6  1094
+  0xa3 LOG3           host::log::<3, _>                  0x2993720..0x2993bd0  1200
+  0xa3 LOG3           host::log::<3, _>                  0x43309e0..0x4330e9c  1212
+  0xa3 LOG3           host::log::<3, _>                  0x4f038b0..0x4f03d6c  1212
+  0xa4 LOG4           host::log::<4, _>                  0x29929d0..0x2992ef2  1314
+  0xa4 LOG4           host::log::<4, _>                  0x43301c0..0x43306f9  1337
+  0xa4 LOG4           host::log::<4, _>                  0x4f02f20..0x4f03459  1337
+  0xf0 CREATE         contract::create::<false, _, _>    0x299bea0..0x299c4ef  1615
+  0xf0 CREATE         contract::create::<false, _, _>    0x4338c10..0x4339269  1625
+  0xf0 CREATE         contract::create::<false, _, _>    0x4f07ae0..0x4f08082  1442
+  0xf1 CALL           contract::call::<CALL, _, _>       0x299a8f0..0x299ac93   931
+  0xf1 CALL           contract::call::<CALL, _, _>       0x299b050..0x299b3f3   931
+  0xf1 CALL           contract::call::<CALL, _, _>       0x43380e0..0x4338492   946
+  0xf1 CALL           contract::call::<CALL, _, _>       0x43384a0..0x4338852   946
+  0xf1 CALL           contract::call::<CALL, _, _>       0x4f06e80..0x4f0716d   749
+  0xf2 CALLCODE       contract::call::<CALLCODE, _, _>   0x299a1d0..0x299a579   937
+  0xf2 CALLCODE       contract::call::<CALLCODE, _, _>   0x299aca0..0x299b049   937
+  0xf2 CALLCODE       contract::call::<CALLCODE, _, _>   0x43379d0..0x4337d7a   938
+  0xf2 CALLCODE       contract::call::<CALLCODE, _, _>   0x4338860..0x4338c0a   938
+  0xf2 CALLCODE       contract::call::<CALLCODE, _, _>   0x4f07170..0x4f07460   752
+  0xf3 RETURN         control::ret                       0x2999560..0x2999571    17
+  0xf3 RETURN         control::ret                       0x4335960..0x4335971    17
+  0xf3 RETURN         control::ret                       0x546c1b0..0x546c1c1    17
+  0xf4 DELEGATECALL   contract::call::<DELEGATECALL, _, _> 0x2999b00..0x2999e6b   875
+  0xf4 DELEGATECALL   contract::call::<DELEGATECALL, _, _> 0x299a580..0x299a8eb   875
+  0xf4 DELEGATECALL   contract::call::<DELEGATECALL, _, _> 0x4337320..0x4337674   852
+  0xf4 DELEGATECALL   contract::call::<DELEGATECALL, _, _> 0x4337d80..0x43380d4   852
+  0xf4 DELEGATECALL   contract::call::<DELEGATECALL, _, _> 0x4f06950..0x4f06bf0   672
+  0xf5 CREATE2        contract::create::<true, _, _>     0x299b760..0x299be98  1848
+  0xf5 CREATE2        contract::create::<true, _, _>     0x4339270..0x43399b2  1858
+  0xf5 CREATE2        contract::create::<true, _, _>     0x4f07460..0x4f07ada  1658
+  0xfa STATICCALL     contract::call::<STATICCALL, _, _> 0x2999e70..0x299a1c1   849
+  0xfa STATICCALL     contract::call::<STATICCALL, _, _> 0x299b400..0x299b751   849
+  0xfa STATICCALL     contract::call::<STATICCALL, _, _> 0x4336fd0..0x4337314   836
+  0xfa STATICCALL     contract::call::<STATICCALL, _, _> 0x4337680..0x43379c4   836
+  0xfa STATICCALL     contract::call::<STATICCALL, _, _> 0x4f06bf0..0x4f06e80   656
+  0xfd REVERT         control::revert                    0x29996d0..0x29996ed    29
+  0xfd REVERT         control::revert                    0x4335ad0..0x4335aed    29
+  0xfd REVERT         control::revert                    0x546c310..0x546c32d    29
+  0xfe INVALID        control::invalid                   0x29996f0..0x29996f3     3
+  0xfe INVALID        control::invalid                   0x4335af0..0x4335af3     3
+  0xfe INVALID        control::invalid                   0x4f06550..0x4f06553     3
+  0xff SELFDESTRUCT   host::selfdestruct                 0x2991290..0x2991cbb  2603
+  0xff SELFDESTRUCT   host::selfdestruct                 0x2991cc0..0x29926eb  2603
+  0xff SELFDESTRUCT   host::selfdestruct                 0x432f0d0..0x432f9a0  2256
+  0xff SELFDESTRUCT   host::selfdestruct                 0x4f02a00..0x4f02c35   565
+
+shared_bodies.py
+shared bodies 254 with conflicting callees 4
+field +4712
+    0x1bf9dc0 0x1902940 8440 70d63d15]::node::SendToEvmData as serde_core::de::Deserialize>::deseri
+    0x311c3b0 0x3284240 8450 SendToEvmData as serde_core::de::Deserialize>::deserialize::__Visitor>
+    0x4a81810 0x492a500 8440 70d63d15]::node::SendToEvmData as serde_core::de::Deserialize>::deseri
+field +70
+    0x1d6e000 0x22a90a0 290 Deserialize$u20$for$u20$core..option..Option$LT$T$GT$$GT$11deserialize
+    0x3eed2e0 0x451a040 293 eserialize$u20$for$u20$core..option..Option$LT$T$GT$$GT$11deserialize)
+field +23
+    0x2843e90 0x2891910 188 _ZN19fp_debug_w2_harness4m_1411bytes_rmp32
+    0x43ebba0 0x445c250 182 _ZN19fp_debug_w2_harness4m_1811bytes_rmp32
+    0x4ff4dc0 0x50ba870 188 _ZN19fp_debug_w2_harness4m_1411bytes_rmp32
+field +88
+    0x432d530 0x4331b10 445 _ZN16revm_interpreter12instructions4i2568i256_div
+    0x432d5c0 0x4331cd0 354 _ZN16revm_interpreter12instructions4i2568i256_mod
+
+python3 -m unittest -v tests.test_opcode_tables_115
+test_controls_fail (tests.test_opcode_tables_115.OpcodeTables115.test_controls_fail) ... ok
+test_handler_totals (tests.test_opcode_tables_115.OpcodeTables115.test_handler_totals) ... ok
+test_old_label_is_caught (tests.test_opcode_tables_115.OpcodeTables115.test_old_label_is_caught) ... ok
+test_registered_labels_agree (tests.test_opcode_tables_115.OpcodeTables115.test_registered_labels_agree) ... ok
+test_smod_and_sdiv_callees (tests.test_opcode_tables_115.OpcodeTables115.test_smod_and_sdiv_callees) ... ok
+test_tables_match_the_source (tests.test_opcode_tables_115.OpcodeTables115.test_tables_match_the_source) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.028s
+
+OK
