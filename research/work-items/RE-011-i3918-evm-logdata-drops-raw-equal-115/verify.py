@@ -127,7 +127,7 @@ def verify_or_build(mode: str) -> None:
     sdallocx_got = recover_got_from_rela_dyn(elf, secs, by_id[SDALLOCX_WINDOW_ID])
 
     for va in TARGET_VAS:
-        ov = [w["id"] for w in bw["windows"] if not (w["end"] <= va or w["start"] >= va + TARGET_SIZE)]
+        ov = [w["id"] for w in bw["windows"] if not (w["start"] == va and w["end"] == va + TARGET_SIZE) and not (w["end"] <= va or w["start"] >= va + TARGET_SIZE)]
         check(len(ov) == 0, f"{hex(va)} overlaps existing windows: {ov}")
 
     double_build_verified = False
@@ -209,6 +209,8 @@ def verify_or_build(mode: str) -> None:
             "target_body_sha256": sha256_bytes(tbody),
             "unlinked_body_sha256": sha256_bytes(unlinked),
             "placed_body_sha256": sha256_bytes(bytes(placed)),
+            "source_offset": poff,
+            "source_body_sha256": sha256_bytes(bytes(placed)),
             "raw_equal_before": cmp_before["raw_equal_bytes"],
             "raw_equal_after": cmp_after["raw_equal_bytes"],
             "non_relocation_diffs": len(cmp_before["non_relocation_difference_offsets"]),

@@ -798,6 +798,11 @@ impl NodeEngine {
         self.abci_state.height()
     }
 
+    /// Latest time of a block with actions, in Unix milliseconds. Zero before the first.
+    pub fn exchange_time_ms(&self) -> u64 {
+        self.ledgers.replay.time_ms()
+    }
+
     pub fn latest_round(&self) -> u64 {
         self.abci_state.round()
     }

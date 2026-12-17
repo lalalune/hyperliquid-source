@@ -1,0 +1,178 @@
+{
+ "work_item": "RE-007-node115-risk-newtype-de",
+ "task": "RE-007",
+ "component": "risk",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "crate": "src/node115-risk-newtype-de",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": {
+  "command": [
+   "cargo",
+   "+1.95.0",
+   "rustc",
+   "--offline",
+   "--locked",
+   "--release",
+   "--bin",
+   "risk_newtype_de",
+   "-q",
+   "--",
+   "-C",
+   "save-temps"
+  ],
+  "profile": [
+   "opt-level=3",
+   "codegen-units=16",
+   "lto=thin",
+   "overflow-checks=true",
+   "serde 1.0.229 derive, rmp-serde 1.3.0 (vendored path patches)",
+   "relocation-model=pie (cargo default)",
+   "post-ThinLTO object from -C save-temps"
+  ]
+ },
+ "boundary": "complete .eh_frame FDE extent at each start address",
+ "summary": {
+  "windows": 3,
+  "target_bytes": 51,
+  "raw_equal_windows": 0,
+  "relocation_qualified_windows": 3,
+  "unmatched_windows": 0,
+  "raw_equal_bytes": 27,
+  "relocation_bytes": 24,
+  "non_relocation_difference_bytes": 0
+ },
+ "records": [
+  {
+   "id": "node115-risk-newtype-de-3c04a00",
+   "function": "..Outcome$GT$11deserialize",
+   "component": "risk",
+   "role": "serde-derived <Outcome as Deserialize>::deserialize for a rmp-serde Deserializer: tail call deserialize_newtype_struct(\"Outcome\", 7) of the registered rmp-serde monomorph 0x2f48380",
+   "attribution": "The newtype name literal \"Outcome\" (0x7bb1d0) passed to rmp-serde deserialize_newtype_struct; Outcome, SettledOutcome and Question are the risk question-book id types of the registered risk packets (question-template/settle/add). Placement among the risk book functions is the only other attribution.",
+   "start": 62933504,
+   "end": 62933521,
+   "start_hex": "0x3c04a00",
+   "end_hex": "0x3c04a11",
+   "target_fde_bytes": 17,
+   "built_bytes": 17,
+   "source_offset": 0,
+   "source_body_sha256": "c98e03372dd073faa674ec9a6c94cb97e1bea095004e9d028a57a77a5771a059",
+   "target_body_sha256": "110f4f38106ac40cc3e0450163e7c0c3a5e5ea67637ab31157829db48c6adfac",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 3,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.38ebb2f6b6489db773119fb8dc009c0d.0",
+     "resolved": "0x7bb1d0"
+    },
+    {
+     "offset": 13,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN105_$LT$$RF$mut$u20$rmp_serde..decode..Deserializer$LT$R$C$C$GT$$u20$as$u20$serde_core..de..Deserializer$GT$26deserialize_newtype_struct17h70062af997ee303fE",
+     "resolved": "0x2f48380"
+    }
+   ],
+   "bytes": 17,
+   "raw_equal_bytes": 9,
+   "relocation_bytes": 8,
+   "non_relocation_bytes": 9,
+   "equal_non_relocation_bytes": 9,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  },
+  {
+   "id": "node115-risk-newtype-de-3c05340",
+   "function": "..SettledOutcome$GT$11deserialize",
+   "component": "risk",
+   "role": "serde-derived <SettledOutcome as Deserialize>::deserialize for a rmp-serde Deserializer: tail call deserialize_newtype_struct(\"SettledOutcome\", 14) of the registered rmp-serde monomorph 0x2f48380",
+   "attribution": "The newtype name literal \"SettledOutcome\" (0x7bb1d7) passed to rmp-serde deserialize_newtype_struct; Outcome, SettledOutcome and Question are the risk question-book id types of the registered risk packets (question-template/settle/add). Placement among the risk book functions is the only other attribution.",
+   "start": 62935872,
+   "end": 62935889,
+   "start_hex": "0x3c05340",
+   "end_hex": "0x3c05351",
+   "target_fde_bytes": 17,
+   "built_bytes": 17,
+   "source_offset": 17,
+   "source_body_sha256": "d40f3f732e4f3b482835b59db55246588784a6c72a23ce531448549ac413681c",
+   "target_body_sha256": "06c664ac30efae08c16fb8833473811c6596becaacaaa11e7f8ec608d254a703",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 3,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.38ebb2f6b6489db773119fb8dc009c0d.2",
+     "resolved": "0x7bb1d7"
+    },
+    {
+     "offset": 13,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN105_$LT$$RF$mut$u20$rmp_serde..decode..Deserializer$LT$R$C$C$GT$$u20$as$u20$serde_core..de..Deserializer$GT$26deserialize_newtype_struct17hadc7fefb8ac0216cE",
+     "resolved": "0x2f48380"
+    }
+   ],
+   "bytes": 17,
+   "raw_equal_bytes": 9,
+   "relocation_bytes": 8,
+   "non_relocation_bytes": 9,
+   "equal_non_relocation_bytes": 9,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  },
+  {
+   "id": "node115-risk-newtype-de-3c0bf40",
+   "function": "..Question$GT$11deserialize",
+   "component": "risk",
+   "role": "serde-derived <Question as Deserialize>::deserialize for a rmp-serde Deserializer: tail call deserialize_newtype_struct(\"Question\", 8) of the registered rmp-serde monomorph 0x2f48380",
+   "attribution": "The newtype name literal \"Question\" (0x4596a8) passed to rmp-serde deserialize_newtype_struct; Outcome, SettledOutcome and Question are the risk question-book id types of the registered risk packets (question-template/settle/add). Placement among the risk book functions is the only other attribution.",
+   "start": 62963520,
+   "end": 62963537,
+   "start_hex": "0x3c0bf40",
+   "end_hex": "0x3c0bf51",
+   "target_fde_bytes": 17,
+   "built_bytes": 17,
+   "source_offset": 34,
+   "source_body_sha256": "3517422e3ba8ca4e9d9dce8a4b33337ce233e9eaac26e1738565cd706a67af60",
+   "target_body_sha256": "b6edad66abc418059afcd5e7d2bbf109bafa36992b519b3c4fb6ba7be25967fe",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 3,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".Lanon.38ebb2f6b6489db773119fb8dc009c0d.1",
+     "resolved": "0x4596a8"
+    },
+    {
+     "offset": 13,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN105_$LT$$RF$mut$u20$rmp_serde..decode..Deserializer$LT$R$C$C$GT$$u20$as$u20$serde_core..de..Deserializer$GT$26deserialize_newtype_struct17hbb5ddd7595077906E",
+     "resolved": "0x2f48380"
+    }
+   ],
+   "bytes": 17,
+   "raw_equal_bytes": 9,
+   "relocation_bytes": 8,
+   "non_relocation_bytes": 9,
+   "equal_non_relocation_bytes": 9,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  }
+ ]
+}

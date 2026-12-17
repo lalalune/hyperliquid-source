@@ -35,4 +35,20 @@ for rep in 1 2; do
         --out-dir "$build/$rep" "$d/action_serialize.rs"
     "$build/$rep/re005_action_serialize"
 done
-echo "Both offline builds and encoding checks passed under $build/{1,2}."
+
+# Entry-context build for serialize_entry::<str, str> (0x41b1ac0): the same source plus
+# entry_context.rs, which adds a second caller of that function and an outside caller of
+# rmp::encode::write_str::<Vec<u8>>, compiled with 5 codegen units (see README).
+rmp=("$deps"/librmp-*.rlib)
+test "${#rmp[@]}" = 1
+cat "$d/action_serialize.rs" "$d/entry_context.rs" > "$build/entry_context_crate.rs"
+for rep in ctx-1 ctx-2; do
+    rm -rf "$build/$rep"
+    mkdir -p "$build/$rep"
+    rustc +1.95.0 --edition=2021 -Copt-level=3 -Coverflow-checks=yes -Clto=thin -Ccodegen-units=5 \
+        -Csave-temps --target x86_64-unknown-linux-gnu --crate-type bin \
+        --crate-name re005_action_serialize "${args[@]}" --extern "rmp=${rmp[0]}" \
+        -L "dependency=$deps" --out-dir "$build/$rep" "$build/entry_context_crate.rs"
+    "$build/$rep/re005_action_serialize"
+done
+echo "All four offline builds and encoding checks passed under $build/{1,2,ctx-1,ctx-2}."

@@ -1,5 +1,7 @@
 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
 
+=== candidate rayon/
+
 == 0x3ebdd10..0x3ebdf64 bridge_producer_consumer6helper
 bridge_producer_consumer6helper instances [596, 706]
 text bytes 552/596 raw-equal; outside 11 relocation fields 552/552 equal
@@ -226,3 +228,42 @@ LSDA at 0x313b28: 8 call sites, header and call-site table bytes equal: True; ac
    108 rsp+16 c-40 c-32 c-24 c-16 c-8
    10a rsp+8 c-40 c-32 c-24 c-16 c-8
    10b rsp+48 c-40 c-32 c-24 c-16 c-8
+
+=== candidate rayon-cgu1/
+
+== 0x36da520..0x36da6e7 342drop_in_place$LT$rayon_core..job..JobResult$LT$$LP$rayon..iter..collect
+342drop_in_place$LT$rayon_core..job..JobResult$LT$$LP$rayon..iter..collect instances [455]
+text bytes 416/455 raw-equal; outside 12 relocation fields 407/407 equal
+  0x059 R_X86_64_PLT32    -> 0x36dae30  .text._ZN23node115_collector_rayon10drop_error17h21fd609b628c4649E   target FDE 842 bytes, candidate symbol 0 bytes
+  0x0a5 R_X86_64_GOTPCREL -> 0x64df4a0  _rjem_sdallocx  GOT slot -> 0x635de30 target FDE 165 bytes, candidate symbol 152 bytes (size differs; callee not claimed)
+  0x0e9 R_X86_64_PLT32    -> 0x36dae30  .text._ZN23node115_collector_rayon10drop_error17h21fd609b628c4649E   target FDE 842 bytes, candidate symbol 0 bytes
+  0x124 R_X86_64_GOTPCREL -> 0x64df4a0  _rjem_sdallocx  GOT slot -> 0x635de30 target FDE 165 bytes, candidate symbol 152 bytes (size differs; callee not claimed)
+  0x12c R_X86_64_PLT32    -> 0x63f0a50  _Unwind_Resume   target FDE None bytes, candidate symbol None bytes
+  0x165 R_X86_64_PLT32    -> 0x36dae30  .text._ZN23node115_collector_rayon10drop_error17h21fd609b628c4649E   target FDE 842 bytes, candidate symbol 0 bytes
+  0x16d R_X86_64_GOTPCREL -> 0x64df4c0  core[c1f1a4ba060b9bfa]::panicking::panic_in_cleanup  GOT slot -> 0x1680cab target FDE 20 bytes, candidate symbol 20 bytes
+  0x182 R_X86_64_PLT32    -> 0x36d1860  .text._ZN4core3ptr159drop_in_place$LT$rayon..iter..collect..consumer..CollectResult$LT$cor   target FDE 128 bytes, candidate symbol 0 bytes
+  0x18a R_X86_64_PLT32    -> 0x63f0a50  _Unwind_Resume   target FDE None bytes, candidate symbol None bytes
+  0x1b5 R_X86_64_PLT32    -> 0x36dae30  .text._ZN23node115_collector_rayon10drop_error17h21fd609b628c4649E   target FDE 842 bytes, candidate symbol 0 bytes
+  0x1bd R_X86_64_GOTPCREL -> 0x64df4c0  core[c1f1a4ba060b9bfa]::panicking::panic_in_cleanup  GOT slot -> 0x1680cab target FDE 20 bytes, candidate symbol 20 bytes
+  0x1c3 R_X86_64_GOTPCREL -> 0x64df4c0  core[c1f1a4ba060b9bfa]::panicking::panic_in_cleanup  GOT slot -> 0x1680cab target FDE 20 bytes, candidate symbol 20 bytes
+CFI rows target 18 candidate 18; equal after rebasing pc: True
+LSDA at 0x2bc2f0: 8 call sites, header and call-site table bytes equal: True; actions [0, 1]
+  ttype encoding 0x9b; whole LSDA 56 bytes raw-equal: True (ff9b31012c5508f102006f05fb0100e50108b00200ed01740000e10208eb0201810305c1030186032b0000b10308bb03017f000000000000)
+   0 rsp+8 u u u u c-8
+   2 rsp+16 u u u u c-8
+   4 rsp+24 u u u u c-8
+   6 rsp+32 u u u u c-8
+   7 rsp+40 u u u u c-8
+   8 rsp+48 c-40 c-32 c-24 c-16 c-8
+   9c rsp+40 c-40 c-32 c-24 c-16 c-8
+   9d rsp+32 c-40 c-32 c-24 c-16 c-8
+   9f rsp+24 c-40 c-32 c-24 c-16 c-8
+   a1 rsp+16 c-40 c-32 c-24 c-16 c-8
+   a3 rsp+8 c-40 c-32 c-24 c-16 c-8
+   a9 rsp+48 c-40 c-32 c-24 c-16 c-8
+   f3 rsp+40 c-40 c-32 c-24 c-16 c-8
+   f4 rsp+32 c-40 c-32 c-24 c-16 c-8
+   f6 rsp+24 c-40 c-32 c-24 c-16 c-8
+   f8 rsp+16 c-40 c-32 c-24 c-16 c-8
+   fa rsp+8 c-40 c-32 c-24 c-16 c-8
+   fb rsp+48 c-40 c-32 c-24 c-16 c-8

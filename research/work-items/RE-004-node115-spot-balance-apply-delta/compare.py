@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""RE-004 partial: compare the harness model of node 115 FDE 0x3bfa910..0x3bfac09 (761 B) with the target.
+"""RE-004: compare the harness model of node 115 FDE 0x3bfa910..0x3bfac09 (761 B) with the target.
 
 Usage: compare.py DEPS_DIR   (post-ThinLTO objects from: RUSTFLAGS='-C save-temps' cargo +1.95.0 build
        --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path <packet>/harness/Cargo.toml)
 Prints sizes, raw-equal bytes, the tools/byte_progress relocation-qualified verdict, and a unified diff of
-the two disassemblies with immediates/addresses masked (requires GNU objdump). Exit 0 always: this packet
-records a partial result, not a match.
+the two disassemblies with immediates/addresses masked (requires GNU objdump). Exit 0 always: this is a diagnostic;
+census.py --verify asserts the match.
 """
 import difflib, importlib.util, re, subprocess, sys, tempfile
 from pathlib import Path

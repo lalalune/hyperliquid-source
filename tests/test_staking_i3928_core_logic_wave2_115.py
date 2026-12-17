@@ -64,28 +64,37 @@ class StakingCoreLogicWave2Test(unittest.TestCase):
 
         bw = byte_progress.load_registry(ROOT)
         bw.pop("shards", None)
-        existing_ranges = [(w["start"], w["end"]) for w in bw["windows"] if w.get("target") == "node115"]
-        existing_ids = {w["id"] for w in bw["windows"]}
+        own_ids = {r["id"] for r in records}
+        own_spans = {(int(r["start"]), int(r["end"])) for r in records}
+        existing_ranges = []
+        for w in bw["windows"]:
+            if w.get("target") != "node115":
+                continue
+            if w.get("id") in own_ids or str(w.get("evidence", "")).startswith(PACKET_REL):
+                continue
+            ws = int(w["start"], 16) if isinstance(w["start"], str) else int(w["start"])
+            we = int(w["end"], 16) if isinstance(w["end"], str) else int(w["end"])
+            if (ws, we) in own_spans:
+                continue
+            existing_ranges.append((ws, we, w.get("id", "")))
         components = json.loads((ROOT / "research" / "components.json").read_text(encoding="utf-8"))["components"]
 
-        bw["evidence_sha256"][f"{PACKET_REL}/bodies.bin"] = _sha256(PACKET_DIR / "bodies.bin")
-        bw["evidence_sha256"][f"{PACKET_REL}/records.json"] = _sha256(PACKET_DIR / "records.json")
+        added_windows = []
         for idx, r in enumerate(records):
-            if r["id"] in existing_ids:
-                continue
-            for es, ee in existing_ranges:
+            rs, re = int(r["start"]), int(r["end"])
+            for es, ee, eid in existing_ranges:
                 self.assertFalse(
-                    r["start"] < ee and es < r["end"],
-                    "Wave 2 window %s (%#x..%#x) overlaps %#x..%#x" % (r["id"], r["start"], r["end"], es, ee),
+                    rs < ee and es < re,
+                    "Wave 2 window %s (%#x..%#x) overlaps %s (%#x..%#x)" % (r["id"], rs, re, eid, es, ee),
                 )
-            bw["windows"].append(
+            added_windows.append(
                 {
                     "id": r["id"],
                     "label": r["label"],
                     "component": "staking",
                     "target": "node115",
-                    "start": r["start"],
-                    "end": r["end"],
+                    "start": rs,
+                    "end": re,
                     "target_body_sha256": r["target_body_sha256"],
                     "source": {
                         "path": f"{PACKET_REL}/bodies.bin",
@@ -103,12 +112,21 @@ class StakingCoreLogicWave2Test(unittest.TestCase):
                 }
             )
 
+        staged = {
+            "schema_version": 1,
+            "targets": {"node115": bw["targets"]["node115"]},
+            "evidence_sha256": {
+                f"{PACKET_REL}/bodies.bin": _sha256(PACKET_DIR / "bodies.bin"),
+                f"{PACKET_REL}/records.json": _sha256(PACKET_DIR / "records.json"),
+            },
+            "windows": added_windows,
+        }
         work_dir = ROOT / "work"
         work_dir.mkdir(exist_ok=True)
         with tempfile.NamedTemporaryFile(
             mode="w", suffix=".json", dir=str(work_dir), delete=True, encoding="utf-8"
         ) as tmp:
-            json.dump(bw, tmp)
+            json.dump(staged, tmp)
             tmp.flush()
             rel_tmp = Path(tmp.name).resolve().relative_to(ROOT.resolve()).as_posix()
             cov = byte_progress.load_coverage(ROOT, rel_tmp, components)

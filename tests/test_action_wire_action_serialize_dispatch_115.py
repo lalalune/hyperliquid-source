@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""RE-005 / #3912: node #115 Action::serialize dispatcher packet (0x36b1600, 0x36ab7f0, 0x471c040)."""
+"""RE-005 / #3912: node #115 Action::serialize dispatcher packet (0x36b1600, 0x36ab7f0, 0x471c040, 0x41b1ac0)."""
 import hashlib
 import json
 import os
@@ -22,16 +22,28 @@ class ActionSerializeDispatch115Tests(unittest.TestCase):
         for want, rel in rows:
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), want, rel)
         self.assertIn('#![forbid(unsafe_code)]', (PACKET / 'action_serialize.rs').read_text(encoding='utf-8'))
+        self.assertNotIn('unsafe', (PACKET / 'entry_context.rs').read_text(encoding='utf-8'))
 
-    def test_records_bind_the_three_fdes(self):
+    def test_records_bind_the_four_fdes(self):
         doc = json.loads((PACKET / 'records.json').read_text(encoding='utf-8'))
         self.assertEqual(doc['target_sha256'], TARGET_SHA256)
-        self.assertEqual([(r['start_va'], r['end_va'], r.get('dependency')) for r in doc['records']],
-                         [('0x36b1600', '0x36b3f7d', None), ('0x36ab7f0', '0x36ab90c', None),
-                          ('0x471c040', '0x471c15b', 'vendored-crates')])
+        self.assertEqual([(r['start_va'], r['end_va'], r.get('dependency'), r.get('build')) for r in doc['records']],
+                         [('0x36b1600', '0x36b3f7d', None, None), ('0x36ab7f0', '0x36ab90c', None, None),
+                          ('0x471c040', '0x471c15b', 'vendored-crates', None),
+                          ('0x41b1ac0', '0x41b1b9b', 'vendored-crates', 'entry-context')])
+        self.assertIn('-Ccodegen-units=5', doc['entry_context']['flags'])
         self.assertEqual(doc['summary']['bindings'],
-                         {'jump-table': 1, 'rodata': 372, 'call': 99, 'got': 2, 'plt': 1})
-        self.assertEqual([u['start_va'] for u in doc['unmatched']], ['0x46d72c0', '0x41b1ac0'])
+                         {'jump-table': 1, 'rodata': 372, 'call': 103, 'got': 3, 'plt': 1, 'panic-location': 1})
+        # The 16-CGU rendering of 0x41b1ac0 (222 B) stays recorded as a negative result.
+        self.assertEqual([(u['start_va'], u['compiled_bytes']) for u in doc['unmatched']],
+                         [('0x46d72c0', 198), ('0x41b1ac0', 222)])
+        # The 198 B ReassessFees stand-in equals the index-64 serializers of two other Action copies.
+        self.assertEqual([(x['start_va'], [c['fde_start'] for c in x['caller_sites']])
+                          for x in doc['unmatched'][0]['same_shape_fdes']],
+                         [('0x2917f90', ['0x2bce570']), ('0x53cd190', ['0x4d84400'])])
+        windows = json.loads((PACKET / 'windows.json').read_text(encoding='utf-8'))
+        self.assertEqual([w['start'] for w in windows['windows']], [0x36B1600, 0x471C040, 0x41B1AC0])
+        self.assertEqual([w['start'] for w in windows['already_registered']], [0x36AB7F0])
 
     def test_verifier_rederives_the_packet_from_node115(self):
         env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1')
@@ -39,12 +51,15 @@ class ActionSerializeDispatch115Tests(unittest.TestCase):
                               capture_output=True, text=True, check=False)
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         out = proc.stdout
-        self.assertIn('PASS: 3/3 FDEs relocation-qualified (11188 B, 9288/9288 non-relocation B, '
-                      '475 relocations bound', out)
+        self.assertIn('PASS: 4/4 FDEs relocation-qualified (11407 B, 9483/9483 non-relocation B, '
+                      '481 relocations bound', out)
         self.assertIn("92 arms {'unit-struct': 3, 'call': 86, 'niche': 1, 'string-field': 1, "
                       "'zst-call': 1}; 92 callee bindings", out)
-        self.assertIn('1065 non-relocation byte flips, 475 +8 relocation shifts, 3 extent truncations, '
-                      '372 literal mutations, 91 jump-table swaps', out)
+        self.assertIn('1260 non-relocation byte flips, 481 +8 relocation shifts, 4 extent truncations, '
+                      '372 literal mutations, 1 Location mutation, 91 jump-table swaps', out)
+        self.assertIn('0x36ab7f0 already registered as node115-fp-i3912-tagged-arm-validator-l1-stream-36ab7f0', out)
+        self.assertIn('unmatched 0x46d72c0 (201 B): the 198 B rebuild equals 2 other FDE(s)', out)
+        self.assertIn('one flipped byte matches none', out)
         self.assertIn('encoding 81a474797065a46e6f6f70 match', out)
         self.assertIn('48 corrupted preimages rejected', out)
         self.assertFalse((PACKET / '__pycache__').exists())

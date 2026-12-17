@@ -195,7 +195,7 @@ def verify_or_build(mode: str) -> None:
         (wid, va, WR_SIZE) for wid, va, _, _, _, _, _ in WR_SPECS
     ]
     for wid, va, sz in all_spans:
-        ov = [w["id"] for w in bw["windows"] if not (w["end"] <= va or w["start"] >= va + sz)]
+        ov = [w["id"] for w in bw["windows"] if not (w["start"] == va and w["end"] == va + sz) and not (w["end"] <= va or w["start"] >= va + sz)]
         check(len(ov) == 0, f"{wid} ({hex(va)}) overlaps existing windows: {ov}")
 
     # Blind .rodata scans for "wei" and "user" key labels.
@@ -329,6 +329,8 @@ def verify_or_build(mode: str) -> None:
             "target_body_sha256": sha256_bytes(tbody),
             "unlinked_body_sha256": sha256_bytes(ubody),
             "placed_body_sha256": sha256_bytes(bytes(placed)),
+            "source_offset": poff,
+            "source_body_sha256": sha256_bytes(bytes(placed)),
             "raw_equal_before": cmp_before["raw_equal_bytes"],
             "raw_equal_after": cmp_after["raw_equal_bytes"],
             "non_relocation_diffs": len(cmp_before["non_relocation_difference_offsets"]),

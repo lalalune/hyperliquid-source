@@ -68,5 +68,9 @@ class StakingDecoders(Packet, unittest.TestCase):
     packet = ROOT / 'research/work-items/RE-008-alt-staking-decoders'
 
 
+class VoteTrackers(Packet, unittest.TestCase):
+    packet = ROOT / 'research/work-items/RE-008-alt-vote-trackers'
+
+
 if __name__ == '__main__':
     unittest.main()

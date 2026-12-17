@@ -121,11 +121,15 @@ three direct and four indirect call sites.
   each stored block, including the unguarded ratio and the blob fee and blob ratio. Rewards come
   from `block_reward_percentiles`. After the loop it pushes `next_block_fees` of the range's
   last block, using `InMemoryEvmRpcBackend::base_fee_params` (default
-  `BaseFeeParams::FALLBACK`). `RpcBlock` gains `blob_gas_used` and `excess_blob_gas`. Before
+  `BaseFeeParams::FALLBACK`; now resolved by
+  [base-fee params](../RE-011-node115-fee-history-base-fee-params/README.md)). `RpcBlock` gains `blob_gas_used` and `excess_blob_gas`. Before
   this change the handler zero-guarded the ratio and returned a constant reward fixture
   (`priority_fee_wei`). It also took the next base fee from `gas_price_quote` over the newest
   non-big block in the backend and pushed no blob entries.
-  `src/evm-rpc/tests/fee_history_handler.rs` (4 tests) drives `eth_feeHistory` end to end.
+  `src/evm-rpc/tests/fee_history_handler.rs` (the 4 tests below; later tests in the file
+  belong to other packets, such as
+  [base-fee params](../RE-011-node115-fee-history-base-fee-params/README.md)) drives
+  `eth_feeHistory` end to end.
   It checks body `zero-limit-used` (null ratio) and `blob-used-max`, tail `blob-over-target`
   (`0x64`, `0x60cb`), reward `rounding-29` (`[2, 3, 3]`, base fee 0), reward `ties-21`
   (base fee 7, 21 prefix-0 caps `0x14`, `[0xd, 0xd, 0xd, 0xd]`) and tail `increase-overflow`.
@@ -156,7 +160,9 @@ panic and import stubs replace target code. Inputs are synthetic, and HyperEVM b
 carry blob fields. The chain-spec lookup that supplies the base-fee parameters
 (`0x2a212d6..0x2a21414`: constant parameters at chain-spec `+0x700`, or the per-fork list
 searched in reverse by timestamp) is not interpreted. Which parameters the node uses is
-therefore unresolved. `BaseFeeParams::FALLBACK` (8, 2) is only the empty-list fallback. The
+therefore unresolved. `BaseFeeParams::FALLBACK` (8, 2) is only the empty-list fallback.
+(Resolved by [base-fee params](../RE-011-node115-fee-history-base-fee-params/README.md): all
+four chain specs use the constant kind (8, 2).) The
 in-memory transaction record has no transaction type or EIP-1559 caps. Native prefix values
 are not mapped to transaction variants
 ([reward source](../RE-011-node115-fee-history-reward-source/README.md)). Blocks missing from a
@@ -166,4 +172,5 @@ target. No byte comparison, build identity or progress gate is requested.
 Next question: interpret the chain-spec base-fee parameter lookup `0x2a212d6..0x2a21414` on a
 synthetic chain spec. That covers the constant kind at `+0x700..0x718` and the variable kind:
 the reverse fork search through `0x2692260` and the fallback to the first entry or (8, 2).
-Then set `base_fee_params` from the HyperEVM chain spec.
+Then set `base_fee_params` from the HyperEVM chain spec. (Done in
+[base-fee params](../RE-011-node115-fee-history-base-fee-params/README.md).)

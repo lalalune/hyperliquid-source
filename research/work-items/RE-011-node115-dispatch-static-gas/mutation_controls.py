@@ -61,7 +61,7 @@ MUTATIONS = [
      [("        if timer.expired {\n            return halt(i, OUT_OF_GAS);",
        "        if timer.expired {\n            return halt(i, 0x21);")]),
 ]
-TESTS = 18
+TESTS = 19
 
 
 def run_tests(cargo, crate, target):
