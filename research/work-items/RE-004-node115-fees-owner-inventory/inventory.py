@@ -61,7 +61,10 @@ class Image:
         base, blob = text["address"], self.data[text["offset"]:text["offset"] + text["size"]]
         self.uses, self.users = collections.defaultdict(set), collections.defaultdict(set)
         order, ends = self.order, self.ends
-        wanted = set(self.relative) | set(ends)
+        self.names = self.expecting()
+        # An Expected vtable without drop glue has no relocation at its base.
+        bases = {slot - 0x18 for slot, value in self.relative.items() if value in self.names}
+        wanted = set(self.relative) | set(ends) | bases
         for m in REFS.finditer(blob):
             at = m.start() + len(m[1])
             dest = base + at + 4 + int.from_bytes(blob[at:at + 4], "little", signed=True)
@@ -125,7 +128,7 @@ def direct_evidence(img):
         if FEE_FILES.match(text) or (m and m[1] in FEE_TYPES):
             for f in users:
                 ev[f].add(text)
-    names = img.expecting()
+    names = img.names
     for slot, value in img.relative.items():
         m = EXPECTED.match(names.get(value, ""))
         if m and m[1] in FEE_TYPES:
