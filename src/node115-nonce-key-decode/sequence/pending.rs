@@ -1,5 +1,5 @@
 //! Pending agent removals in AgentTracker. The three comparison words
-//! are the result of 0x26f99a0, whose text conversion is supplied by caller.
+//! are the result of 0x26f99a0. See read_tracker for clock conversion.
 use super::{element, open_array, skip, ArrayError, SequenceError};
 use crate::quoted::{read_key, FieldError};
 use alloc::{collections::BTreeSet, vec::Vec};
@@ -249,5 +249,44 @@ fn both_tracker_forms() {
             state.pending[0].1.first().unwrap().1,
             (NonZeroI32::MIN, 1, 2)
         );
+    }
+}
+
+/// The pending-removal visitor at 0x26f99a0 uses the same format item
+/// range and zero-offset constructor as checkpoint clocks. Keep the
+/// packed signed date and the leap-second fraction for set ordering.
+pub fn removal_time(decoded: &[u8]) -> Option<Words> {
+    let text = core::str::from_utf8(decoded).ok()?;
+    let stamp = node115_checkpoint_clock_text::parse_checkpoint_clock(text)?;
+    Some((
+        NonZeroI32::new(stamp.date.packed)?,
+        stamp.seconds_of_day,
+        stamp.nanoseconds,
+    ))
+}
+
+/// Read both tracker forms with concrete nonce and pending-removal values.
+/// The sibling reader has the same contract as in read_state.
+pub fn read_tracker(
+    input: &[u8],
+    mode: u8,
+    depth: u8,
+    scratch: &mut Vec<u8>,
+    sibling: impl FnMut(Option<Field>, &[u8], u8, u8) -> Option<usize>,
+) -> Result<(State, usize), StateError> {
+    read_state(input, mode, depth, scratch, sibling, removal_time)
+}
+
+#[test]
+fn pending_calendar_boundaries() {
+    let (_, seconds, nanos) = removal_time(b"2000-2-29T23:59:60.1234567899").unwrap();
+    assert_eq!((seconds, nanos), (86399, 1_123_456_789));
+    for bad in [
+        &b"1900-2-29T0:0:0"[..],
+        b"2000-2-29T0:0:0Z",
+        b"2000-2-29T0:0:0\xff",
+        b"2000-2-29T0:0:0.",
+    ] {
+        assert_eq!(removal_time(bad), None);
     }
 }
