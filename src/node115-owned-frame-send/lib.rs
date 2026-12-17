@@ -616,3 +616,65 @@ mod tests {
         assert!(sender.is_released());
     }
 }
+
+/// Single writer projection of one live driver registration. No read slot
+/// or linked waiters. The shared word is also used by the send CAS loops.
+#[derive(Default)]
+pub struct WriteDriver {
+    pub shared: AtomicU64,
+    slot: Mutex<Option<Waker>>,
+}
+
+impl WriteDriver {
+    pub fn poll(&self, current: &Waker) -> WriteReadiness {
+        WriteReadiness::poll(&self.shared, &self.slot, current)
+    }
+
+    /// Publish decoded readiness on a live registration (before teardown).
+    /// The producer advances 15 bits even though the consumer samples eight.
+    pub fn publish(&self, event: u8) {
+        assert!(event <= 0x3f);
+        let mut old = self.shared.load(Ordering::SeqCst);
+        loop {
+            let next = (old.wrapping_add(1 << 16) & 0x7fff0000) | (old & 63) | u64::from(event);
+            match self
+                .shared
+                .compare_exchange(old, next, Ordering::SeqCst, Ordering::SeqCst)
+            {
+                Ok(_) => break,
+                Err(actual) => old = actual,
+            }
+        }
+        self.notify(event);
+    }
+
+    pub fn shutdown(&self) {
+        self.shared.fetch_or(1 << 31, Ordering::SeqCst);
+        self.notify(0x3f);
+    }
+
+    fn notify(&self, event: u8) {
+        // Select by incoming bits alone. Release the lock before dispatch.
+        if event & 0xa != 0 {
+            let saved = self.slot.lock().unwrap_or_else(|e| e.into_inner()).take();
+            if let Some(task) = saved {
+                task.wake();
+            }
+        }
+    }
+
+    pub fn drive<F, T>(
+        &self,
+        sender: &mut TimedSender<F, T>,
+        send: &mut impl FnMut(&[u8]) -> io::Result<usize>,
+        budget: &Cell<Option<u8>>,
+        wake: &dyn Fn(),
+        current: &Waker,
+    ) -> io::Result<Poll>
+    where
+        F: FnMut(usize) -> T,
+        T: FnMut() -> Task<()>,
+    {
+        sender.poll_socket(send, &self.shared, budget, wake, || self.poll(current))
+    }
+}
