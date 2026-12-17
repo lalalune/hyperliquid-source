@@ -1787,3 +1787,29 @@ impl GossipResponse {
         }
     }
 }
+
+/// Request prefix at #115 0x5aac6a0. Only tag zero carries two scalars.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum GossipRpcRequest {
+    ClientBlocks { first: u64, second: u64 },
+    Peers,
+    Status,
+}
+
+impl Decode for GossipRpcRequest {
+    fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
+        match decoder.read_u32()? {
+            0 => Ok(Self::ClientBlocks {
+                first: decoder.read_u64()?,
+                second: decoder.read_u64()?,
+            }),
+            1 => Ok(Self::Peers),
+            2 => Ok(Self::Status),
+            found => Err(DecodeError::UnexpectedVariant {
+                type_name: "GossipRpcRequest",
+                allowed: &AllowedEnumVariants::Range { min: 0, max: 2 },
+                found,
+            }),
+        }
+    }
+}
