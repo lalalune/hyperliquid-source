@@ -2,7 +2,6 @@
 """Offline verifier for RE-012 evm built-gate scope closure (node #115)."""
 from __future__ import annotations
 
-import hashlib
 import json
 import pathlib
 import re
@@ -18,21 +17,6 @@ REQUIRED_EVM_MODULES = (
     "src/evm/src/executor.rs",
     "src/evm/src/system_contracts.rs",
 )
-
-SYSTEM_CONTRACT_DIGESTS = {
-    "src/evm/src/system_code/core_writer.bin": (
-        544,
-        "fd053fae53aa5ff797c8de9d38f5180d3c280228ae2d669ef9a83ab7834dac83",
-    ),
-    "src/evm/src/system_code/hype_system.bin": (
-        122,
-        "89c9f51d82a9ec4b4f386d157c477ac7e396bff125e461f691be57bc5d2f816a",
-    ),
-    "src/evm/src/system_code/whype.bin": (
-        2041,
-        "f7d3c155f5cbc8c04736f97f628e0547f2c7cd6d7bc38acfaf74d7e975f81d6b",
-    ),
-}
 
 OWNERSHIP_READMES = (
     "src/evm/README.md",
@@ -79,17 +63,11 @@ def verify(root: pathlib.Path, pkt: pathlib.Path) -> dict:
         src = p.read_text()
         if re.search(r"\b(todo|unimplemented)!\s*\(", src):
             raise ValueError(f"placeholder macro in {rel}")
+        if re.search(r"\binclude_(bytes|str)!\s*\(", src):
+            raise ValueError(f"forbidden production include_bytes!/include_str! in {rel}")
 
-    for rel, (expected_len, expected_sha) in SYSTEM_CONTRACT_DIGESTS.items():
-        p = root / rel
-        if not p.is_file():
-            raise ValueError(f"missing system contract bytecode {rel}")
-        data = p.read_bytes()
-        if len(data) != expected_len:
-            raise ValueError(f"unexpected length for {rel}: {len(data)} != {expected_len}")
-        digest = hashlib.sha256(data).hexdigest()
-        if digest != expected_sha:
-            raise ValueError(f"digest mismatch for {rel}: {digest} != {expected_sha}")
+    if (root / "src/evm/src/system_code").exists():
+        raise ValueError("extracted binary dir src/evm/src/system_code must not exist")
 
     for rel in OWNERSHIP_READMES:
         p = root / rel

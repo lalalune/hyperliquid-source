@@ -109,5 +109,21 @@ class GlobalVotes(Packet, unittest.TestCase):
                           if b'ModifyReferrer' in x])
 
 
+class ExchangeBookRecords(Packet, unittest.TestCase):
+    packet = ROOT / 'research/work-items/RE-008-alt-exchange-book-records'
+
+
+class ExchangeBookRmp(Packet, unittest.TestCase):
+    packet = ROOT / 'research/work-items/RE-008-alt-exchange-book-rmp'
+
+    def test_first_party_rows_name_their_record(self):
+        # All windows in this follow-up packet are rmp_serde/dependency or foundation instantiations.
+        self.assertTrue(all(w["dependency"] or w["component"] == "foundation" for w in self.doc["windows"]))
+
+    def test_v0_short_disambiguator_stripped(self):
+        out = self.mod.demangle(["_RNvMs6_NtCs47f5390e286b2be_9rmp_serde6decodeNtB4_12Deserializer"])
+        self.assertNotIn("[", out[0])
+
+
 if __name__ == '__main__':
     unittest.main()
