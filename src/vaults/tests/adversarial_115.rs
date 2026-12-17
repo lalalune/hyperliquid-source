@@ -194,3 +194,28 @@ fn sub_account_cap_case_insensitive_dedup_and_modify() {
     assert_eq!(modify_sub_account(&mut existing, addr(1), "Renamed"), Ok(TAG_SUCCESS));
     assert_eq!(existing[0].label, "Renamed");
 }
+
+#[test]
+fn aggregate_vault_equity_counts_each_child_once() {
+    // Parent 600, one child at 400 listed twice plus the parent itself:
+    // the distinct vaults hold 1,000, not 600 + 400 + 400 + 600.
+    let eq = |a: [u8; 20]| match a[0] {
+        1 => 600,
+        2 => 400,
+        _ => 0,
+    };
+    assert_eq!(
+        aggregate_vault_equity(addr(1), 2, &[addr(2), addr(2), addr(1)], eq),
+        (1_000, 0)
+    );
+    // A listing with no duplicates is unchanged, and a non-parent tag
+    // still ignores the child list entirely.
+    assert_eq!(
+        aggregate_vault_equity(addr(1), 2, &[addr(2)], eq),
+        (1_000, 0)
+    );
+    assert_eq!(
+        aggregate_vault_equity(addr(1), 1, &[addr(2), addr(2)], eq),
+        (600, 0)
+    );
+}
