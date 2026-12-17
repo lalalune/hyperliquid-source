@@ -139,3 +139,70 @@ impl RetainedRow<'_> {
         Ok(())
     }
 }
+
+/// Storage passed to the deallocator or the next tree destructor to visit.
+/// Tree offsets are relative to the retained allocation, at the root word.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Release {
+    AttachmentContents,
+    Storage { address: u64, size: usize },
+    CertificateTree { offset: usize },
+    TimeoutTree { offset: usize },
+}
+
+impl RetainedRow<'_> {
+    /// Use as the event sink for AttachmentList::validate or adapt. Supply
+    /// fully initialized snapshots of valid owners. Tree drains are separate
+    /// operations. Observers and destructors must return normally.
+    pub fn expand_release(&self, event: super::OwnerEvent, mut emit: impl FnMut(Release)) {
+        use super::OwnerEvent;
+        match event {
+            OwnerEvent::Storage { address, size } => emit(Release::Storage { address, size }),
+            OwnerEvent::AttachmentContents => emit(Release::AttachmentContents),
+            OwnerEvent::BlockContents => {
+                self.release_block(0x10, &mut emit);
+                if self.has_proof() {
+                    self.release_block(0x188, &mut emit);
+                    self.release_rows(0x300, false, &mut emit);
+                }
+            }
+        }
+    }
+
+    fn release_block(&self, base: usize, emit: &mut impl FnMut(Release)) {
+        self.release_buffer(base, 32, emit);
+        let parent = base + 24;
+        if word(self.owner, parent) == ABSENT {
+            self.release_rows(parent + 8, false, emit);
+        } else {
+            self.release_rows(parent, false, emit);
+            self.release_rows(parent + 0x68, true, emit);
+            if word(self.owner, parent + 0x90) != ABSENT {
+                self.release_rows(parent + 0x90, false, emit);
+            }
+        }
+    }
+
+    fn release_rows(&self, at: usize, timeout: bool, emit: &mut impl FnMut(Release)) {
+        if word(self.owner, at) == 1 << 63 {
+            let offset = at + 8;
+            emit(if timeout {
+                Release::TimeoutTree { offset }
+            } else {
+                Release::CertificateTree { offset }
+            });
+        } else {
+            self.release_buffer(at, if timeout { 104 } else { 96 }, emit);
+        }
+    }
+
+    fn release_buffer(&self, at: usize, stride: usize, emit: &mut impl FnMut(Release)) {
+        let capacity = word(self.owner, at) as usize;
+        if capacity != 0 {
+            emit(Release::Storage {
+                address: word(self.owner, at + 8),
+                size: capacity.wrapping_mul(stride),
+            });
+        }
+    }
+}

@@ -13,7 +13,7 @@ pub use owners::{AttachmentBytes, AttachmentList, OwnerEvent, OwnerSnapshot, ada
 mod packed_time;
 mod replay;
 mod retained;
-pub use retained::{Attachment, HeaderLengthMismatch, RetainedRow};
+pub use retained::{Attachment, HeaderLengthMismatch, Release, RetainedRow};
 pub use replay::replay_caller;
 mod size;
 pub use size::{count_timeout_bytes, variant_zero_size};
