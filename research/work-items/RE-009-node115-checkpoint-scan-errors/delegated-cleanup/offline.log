@@ -1,0 +1,33 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+RE-009 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3
+selector 0x59ffb7a e8b1e64cff
+selector 0x5a0016a e8c1e04cff
+selector 0x5a00313 e818df4cff
+msg, ctor, table, allocator 0x4ece230 0x4ece2a0 0x649e478 0x635de30
+0x4e4e1f0 _ZN4core3ptr111drop_in_place$LT$anyhow..error..ErrorImpl$LT$anyhow..wrapper..MessageError$LT$alloc..string..String$GT$$GT$$GT$ 415653504889fb837f08027509488d7b10e800000000488b73384885f67413488b7b4031d24883c4085b415eff25000000004883c4085b415ec34989c6488b73384885f6740c488b7b4031d2ff15000000004c89f7e800000000 415653504889fb837f08027509488d7b10e81acc9d00488b73384885f67413488b7b4031d24883c4085b415eff257e1269014883c4085b415ec34989c6488b73384885f6740c488b7b4031d2ff155e1269014c89f7e806285a01 [(18, '_ZN85_$LT$std..sync..lazy_lock..LazyLock$LT$T$C$F$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop'), (46, '_rjem_sdallocx'), (78, '_rjem_sdallocx'), (86, '_Unwind_Resume')]
+rejected 0x4e4e1f0 opcode
+rejected 0x4e4e202 edge
+rejected 0x4e4e21e edge
+rejected 0x4e4e23e edge
+rejected 0x4e4e246 edge
+0x4ecddc0 _ZN6anyhow5error11object_drop 415653504889fb837f08027509488d7b10e800000000488b73384885f6740c488b7b4031d2ff1500000000be500000004889df31d24883c4085b415eff25000000004989c6488b73384885f6740c488b7b4031d2ff1500000000be500000004889df31d2ff15000000004c89f7e800000000 415653504889fb837f08027509488d7b10e84ad09500488b73384885f6740c488b7b4031d2ff15b5166101be500000004889df31d24883c4085b415eff259e1661014989c6488b73384885f6740c488b7b4031d2ff1586166101be500000004889df31d2ff15761661014c89f7e81e2c5201 [(18, '_ZN85_$LT$std..sync..lazy_lock..LazyLock$LT$T$C$F$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop'), (39, '_rjem_sdallocx'), (62, '_rjem_sdallocx'), (86, '_rjem_sdallocx'), (102, '_rjem_sdallocx'), (110, '_Unwind_Resume')]
+rejected 0x4ecddc0 opcode
+rejected 0x4ecddd2 edge
+rejected 0x4ecdde7 edge
+rejected 0x4ecddfe edge
+rejected 0x4ecde16 edge
+rejected 0x4ecde26 edge
+rejected 0x4ecde2e edge
+0x4ece1a0 _ZN6anyhow5error17object_drop_front 415653504889fb837f08027509488d7b10e800000000be500000004889df31d24883c4085b415eff25000000004989c6be500000004889df31d2ff15000000004c89f7e800000000 415653504889fb837f08027509488d7b10e86acc9500be500000004889df31d24883c4085b415eff25d31261014989c6be500000004889df31d2ff15c01261014c89f7e868285201 [(18, '_ZN85_$LT$std..sync..lazy_lock..LazyLock$LT$T$C$F$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop'), (41, '_rjem_sdallocx'), (60, '_rjem_sdallocx'), (68, '_Unwind_Resume')]
+rejected 0x4ece1a0 opcode
+rejected 0x4ece1b2 edge
+rejected 0x4ece1c9 edge
+rejected 0x4ece1dc edge
+rejected 0x4ece1e4 edge
+[{"bytes": 90, "end": 82109002, "equal_non_relocation_bytes": 74, "non_relocation_bytes": 74, "non_relocation_difference_offsets": [], "raw_difference_offsets": [18, 19, 20, 46, 47, 48, 49, 78, 79, 80, 81, 86, 87, 88, 89], "raw_equal": false, "raw_equal_bytes": 75, "refs": [92450336, 105772192, 105772192, 104794704], "relocation_bytes": 16, "relocation_qualified": true, "relocations": [{"addend": -4, "kind": 4, "offset": 18, "width": 4}, {"addend": -4, "kind": 9, "offset": 46, "width": 4}, {"addend": -4, "kind": 9, "offset": 78, "width": 4}, {"addend": -4, "kind": 4, "offset": 86, "width": 4}], "source_sha256": "1ac2050120638f65cffecaf842ef97632c535fe3875dcdb7cda36d69019b4630", "start": 82108912, "target_sha256": "b8a09f55c6087845b3c6ba6617ec722ee61dc2174b2f4eff369e4b7187b03e0e"}, {"bytes": 114, "end": 82632242, "equal_non_relocation_bytes": 90, "non_relocation_bytes": 90, "non_relocation_difference_offsets": [], "raw_difference_offsets": [18, 19, 20, 39, 40, 41, 42, 62, 63, 64, 65, 86, 87, 88, 89, 102, 103, 104, 105, 110, 111, 112, 113], "raw_equal": false, "raw_equal_bytes": 91, "refs": [92450336, 105772192, 105772192, 105772192, 105772192, 104794704], "relocation_bytes": 24, "relocation_qualified": true, "relocations": [{"addend": -4, "kind": 4, "offset": 18, "width": 4}, {"addend": -4, "kind": 9, "offset": 39, "width": 4}, {"addend": -4, "kind": 9, "offset": 62, "width": 4}, {"addend": -4, "kind": 9, "offset": 86, "width": 4}, {"addend": -4, "kind": 9, "offset": 102, "width": 4}, {"addend": -4, "kind": 4, "offset": 110, "width": 4}], "source_sha256": "dd6bd8a502e6b666e2ec730f7a3b29d0246cc3c7a81303dca1f951c33fdd5920", "start": 82632128, "target_sha256": "ccab660e7c985f265d2224520eca7039f6bcea6e3702ba4be33409cbfa9ee71c"}, {"bytes": 72, "end": 82633192, "equal_non_relocation_bytes": 56, "non_relocation_bytes": 56, "non_relocation_difference_offsets": [], "raw_difference_offsets": [18, 19, 20, 41, 42, 43, 44, 60, 61, 62, 63, 68, 69, 70, 71], "raw_equal": false, "raw_equal_bytes": 57, "refs": [92450336, 105772192, 105772192, 104794704], "relocation_bytes": 16, "relocation_qualified": true, "relocations": [{"addend": -4, "kind": 4, "offset": 18, "width": 4}, {"addend": -4, "kind": 9, "offset": 41, "width": 4}, {"addend": -4, "kind": 9, "offset": 60, "width": 4}, {"addend": -4, "kind": 4, "offset": 68, "width": 4}], "source_sha256": "5833bab89455366b7fe1bf7789d80706355f25081ddd5a8ded63bf7dbc75b9bc", "start": 82633120, "target_sha256": "1348ebcc97070cca27367b9de8e022a966b892227a169cc726918b3adcda1878"}]
