@@ -1,5 +1,6 @@
 //! Encoder for the bounded node #115 signed-action body at VA 0x2406120.
 
+mod record;
 pub const TARGET_SHA256: &str = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301";
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
