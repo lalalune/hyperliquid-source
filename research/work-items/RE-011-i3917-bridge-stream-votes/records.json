@@ -1,0 +1,344 @@
+{
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "votes": {
+    "DepositVote": {
+      "start": "0x29205f0",
+      "end": "0x2920722",
+      "target_sha256": "f285b5217e27570e19b22a2ec7f1c34de2bdbfe7deeaafcb399f145362b720cf",
+      "object_sha256": "18991a06860e12a4f732685670aff628a5f7e517cbdc0ee4517bdc0145ca7691",
+      "raw_differences": [
+        48,
+        49,
+        50,
+        51,
+        95,
+        96,
+        97,
+        98,
+        119,
+        120,
+        121,
+        122,
+        132,
+        133,
+        134,
+        135,
+        185,
+        186,
+        187,
+        188,
+        196,
+        197,
+        198,
+        199,
+        219,
+        220,
+        221,
+        222,
+        232,
+        233,
+        234,
+        235,
+        252,
+        253,
+        254,
+        255
+      ],
+      "non_relocation_differences": 0,
+      "relocations": [
+        {
+          "offset": 48,
+          "width": 4,
+          "symbol": "write_map_len",
+          "addend": -4,
+          "entry": "0x25e7670",
+          "dependency": "vendored-crates",
+          "type": 4,
+          "destination": "0x25e7670"
+        },
+        {
+          "offset": 95,
+          "width": 4,
+          "symbol": "write_array_len",
+          "addend": -4,
+          "entry": "0x25e7940",
+          "dependency": "vendored-crates",
+          "type": 4,
+          "destination": "0x25e7940"
+        },
+        {
+          "offset": 119,
+          "width": 4,
+          "symbol": "user",
+          "addend": -4,
+          "type": 2,
+          "destination": "0x459fa4"
+        },
+        {
+          "offset": 132,
+          "width": 4,
+          "symbol": "write_str",
+          "addend": -4,
+          "entry": "0x25e8750",
+          "dependency": "vendored-crates",
+          "type": 4,
+          "destination": "0x25e8750"
+        },
+        {
+          "offset": 185,
+          "width": 4,
+          "symbol": "to_hex_raw",
+          "addend": -4,
+          "entry": "0x2eabb50",
+          "dependency": "vendored-crates",
+          "type": 9,
+          "destination": "0x64e4d08"
+        },
+        {
+          "offset": 196,
+          "width": 4,
+          "symbol": "write_str",
+          "addend": -4,
+          "entry": "0x25e8750",
+          "dependency": "vendored-crates",
+          "type": 4,
+          "destination": "0x25e8750"
+        },
+        {
+          "offset": 219,
+          "width": 4,
+          "symbol": "usd",
+          "addend": -4,
+          "type": 2,
+          "destination": "0x5fe6de"
+        },
+        {
+          "offset": 232,
+          "width": 4,
+          "symbol": "write_str",
+          "addend": -4,
+          "entry": "0x25e8750",
+          "dependency": "vendored-crates",
+          "type": 4,
+          "destination": "0x25e8750"
+        },
+        {
+          "offset": 252,
+          "width": 4,
+          "symbol": "write_uint",
+          "addend": -4,
+          "entry": "0x25e9c70",
+          "dependency": "vendored-crates",
+          "type": 4,
+          "destination": "0x25e9c70"
+        }
+      ],
+      "edges": [
+        [
+          "0x291e600",
+          "0x291e69e",
+          "call",
+          "0x28a9370"
+        ],
+        [
+          "0x28a9370",
+          "0x28a95b8",
+          "call",
+          "0x221e1c0"
+        ],
+        [
+          "0x221e1c0",
+          "0x221e542",
+          "call",
+          "0x28a2830"
+        ],
+        [
+          "0x28a2830",
+          "0x28a294f",
+          "call",
+          "0x29205f0"
+        ],
+        [
+          "0x2220fe0",
+          "0x22212e8",
+          "call",
+          "0x29205f0"
+        ]
+      ],
+      "rejected": 17
+    },
+    "WithdrawalVote": {
+      "start": "0x2922950",
+      "end": "0x2922a82",
+      "target_sha256": "e7f3c79123cc5f575e17c5c91af9b9ff9f8ee701d97bbbc3923e674a75aadf87",
+      "object_sha256": "5f430ef2f94584542eff31857a14905368ceabdcc9024f38865917c133f91b7b",
+      "raw_differences": [
+        48,
+        49,
+        50,
+        51,
+        95,
+        96,
+        97,
+        98,
+        119,
+        120,
+        121,
+        122,
+        132,
+        133,
+        134,
+        135,
+        185,
+        186,
+        187,
+        188,
+        196,
+        197,
+        198,
+        199,
+        219,
+        220,
+        221,
+        222,
+        232,
+        233,
+        234,
+        235,
+        252,
+        253,
+        254,
+        255
+      ],
+      "non_relocation_differences": 0,
+      "relocations": [
+        {
+          "offset": 48,
+          "width": 4,
+          "symbol": "write_map_len",
+          "addend": -4,
+          "entry": "0x25e7670",
+          "dependency": "vendored-crates",
+          "type": 4,
+          "destination": "0x25e7670"
+        },
+        {
+          "offset": 95,
+          "width": 4,
+          "symbol": "write_array_len",
+          "addend": -4,
+          "entry": "0x25e7940",
+          "dependency": "vendored-crates",
+          "type": 4,
+          "destination": "0x25e7940"
+        },
+        {
+          "offset": 119,
+          "width": 4,
+          "symbol": "destination",
+          "addend": -4,
+          "type": 2,
+          "destination": "0x5fe6d3"
+        },
+        {
+          "offset": 132,
+          "width": 4,
+          "symbol": "write_str",
+          "addend": -4,
+          "entry": "0x25e8750",
+          "dependency": "vendored-crates",
+          "type": 4,
+          "destination": "0x25e8750"
+        },
+        {
+          "offset": 185,
+          "width": 4,
+          "symbol": "to_hex_raw",
+          "addend": -4,
+          "entry": "0x2eabb50",
+          "dependency": "vendored-crates",
+          "type": 9,
+          "destination": "0x64e4d08"
+        },
+        {
+          "offset": 196,
+          "width": 4,
+          "symbol": "write_str",
+          "addend": -4,
+          "entry": "0x25e8750",
+          "dependency": "vendored-crates",
+          "type": 4,
+          "destination": "0x25e8750"
+        },
+        {
+          "offset": 219,
+          "width": 4,
+          "symbol": "usd",
+          "addend": -4,
+          "type": 2,
+          "destination": "0x5fe6de"
+        },
+        {
+          "offset": 232,
+          "width": 4,
+          "symbol": "write_str",
+          "addend": -4,
+          "entry": "0x25e8750",
+          "dependency": "vendored-crates",
+          "type": 4,
+          "destination": "0x25e8750"
+        },
+        {
+          "offset": 252,
+          "width": 4,
+          "symbol": "write_uint",
+          "addend": -4,
+          "entry": "0x25e9c70",
+          "dependency": "vendored-crates",
+          "type": 4,
+          "destination": "0x25e9c70"
+        }
+      ],
+      "edges": [
+        [
+          "0x291e600",
+          "0x291e8e5",
+          "call",
+          "0x293e660"
+        ],
+        [
+          "0x293e660",
+          "0x293e69c",
+          "jmp",
+          "0x28a8ea0"
+        ],
+        [
+          "0x28a8ea0",
+          "0x28a90b2",
+          "call",
+          "0x223d050"
+        ],
+        [
+          "0x223d050",
+          "0x223d3d2",
+          "call",
+          "0x28a1040"
+        ],
+        [
+          "0x28a1040",
+          "0x28a115f",
+          "call",
+          "0x2922950"
+        ],
+        [
+          "0x21f9c30",
+          "0x21f9f5c",
+          "call",
+          "0x2922950"
+        ]
+      ],
+      "rejected": 18
+    }
+  }
+}
