@@ -828,8 +828,9 @@ pub mod ordnew {
     pub fn ob_ordnew_t2415580(out: &mut Out, a: Args) {
         let Args { x, c, opt, f, order, ex, user } = a;
         let px = opt.unwrap_or(c);
+        let asset = order.asset;
         let g = order.g;
-        let book = &ex.spot_books[order.asset];
+        let book = &ex.spot_books[asset];
         let r = mk(book, S { o: O2::from(order), v: Vec::new(), w: None, meta: &ex.meta, px, k: ex.k, user });
         run(out, Env { g: &g, x: &x, ex, c: &c, px: &px, r: &r, f: &f, opt: &opt });
     }

@@ -428,3 +428,130 @@ NEGATIVE RESULTS, scratch, built size / non-relocation differing bytes / changed
   inner fn returning Option<u64> with and_then(NonZeroU64::new) or unwrap_or(0): 338 each
   empty-level force moved into the level-sum helper returning Option: 1290 B / 963 / 327 (kept)
   loop + let-else instead of for: 1327 B / 400; alert kind as bool: 327; budget <= sum: 446; ntl/filled declaration order: 327
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --diff 0x2415580 | head -1
+0x2415580 target 635 B, built _ZN6ob_jem6ordnew18ob_ordnew_t241558017h1d91e24162986a3aE 623 B, 63 changed lines
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/variants.py ordnew_variants.json
+variant=committed: built 623 B, 63 changed lines
+variant=g_then_indexed_asset_previous_revision: built 623 B, 65 changed lines
+variant=book_then_g: built 623 B, 73 changed lines
+variant=book_before_px: built 623 B, 79 changed lines
+variant=literal_v_w_last: built 623 B, 63 changed lines
+variant=literal_user_first: built 623 B, 63 changed lines
+variant=literal_k_o_user_meta_px_v_w: built 625 B, 80 changed lines
+variant=s_bound_to_local: built 662 B, 149 changed lines
+variant=o_bound_to_local: built 623 B, 63 changed lines
+variant=o_bound_before_px: built 604 B, 173 changed lines
+variant=v_w_bound_to_locals: built 624 B, 96 changed lines
+variant=s_repr_rust_same_order: built 650 B, 79 changed lines
+variant=s_repr_rust_k_o_user_meta_px_w_v: built 650 B, 69 changed lines
+variant=s_repr_c_k_o_user_meta_px_w_v: built 626 B, 127 changed lines
+$ rustc +1.95.0 --edition=2021 -O research/work-items/RE-006-node115-orderbook-fde-rebuild/layout_probe.rs -o /tmp/layout_probe && /tmp/layout_probe
+O2, &'a Vec<u8>, Vec<u64>            o=0x50 v=0x0 w=0x18 meta=0x98 px=0xa0 k=0xa8 user=0xb4 size=0xc8
+O3, &'a Vec<u8>, Vec<u64>            o=0x50 v=0x0 w=0x18 meta=0x98 px=0xa0 k=0xa8 user=0xb4 size=0xc8
+O2, *const Vec<u8>, Vec<u64>         o=0x50 v=0x0 w=0x18 meta=0x98 px=0xa0 k=0xa8 user=0xb4 size=0xc8
+O2, &'a Vec<u8>, Option<Vec<u64>>    o=0x50 v=0x38 w=0x0 meta=0x98 px=0xa0 k=0xa8 user=0xb4 size=0xc8
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/variants.py ordnew_variants.json s_repr_rust_k_o_user_meta_px_w_v | grep -v "^variant="
+0x2415580 target 635 B, built _ZN6ob_jem6ordnew18ob_ordnew_t241558017h1d91e24162986a3aE 650 B, 69 changed lines
+--- target
++++ built
+@@ -7,3 +7,3 @@
+ sub rsp, 0x1d8
+-mov r10, rdi
++mov r8, rdi
+ movups xmm0, xmmword ptr [rsi + 0x20]
+@@ -28,3 +28,4 @@
+ cmp rdi, rax
+-jae 0x24d
++jae 0x25c
++mov qword ptr [rsp + 0x18], r8
+ lea rax, [rdi + rdi*8]
+@@ -33,6 +34,3 @@
+ cmp r8b, 2
+-mov qword ptr [rsp + 0x18], r10
+-jne 0xad
+-mov r14, qword ptr [r9 + 0x10]
+-movzx r11d, byte ptr [r9 + 0x18]
++jne 0xa2
+ movzx r10d, word ptr [r9 + 0x1e]
+@@ -41,13 +39,12 @@
+ mov dword ptr [rsp + 0x10], r10d
+-jmp 0xb6
+-movzx r11d, byte ptr [r9 + 0x18]
++add rsi, 0x40
+ mov r14, qword ptr [r9 + 0x10]
+-add rsi, 0x40
+-mov r12, qword ptr [r9 + 0x20]
+-mov r13, qword ptr [r9]
+-mov rbx, qword ptr [r9 + 8]
+-movzx ebp, byte ptr [r9 + 0x31]
++movzx ebp, byte ptr [r9 + 0x18]
++mov r12, qword ptr [r9]
++mov r13, qword ptr [r9 + 8]
++mov r11, qword ptr [r9 + 0x20]
++movzx r10d, byte ptr [r9 + 0x31]
+ add rax, qword ptr [r15 + 0x3ae0]
+ cmp byte ptr [r9 + 0x32], 1
+-jne 0xea
++jne 0xdf
+ movups xmm0, xmmword ptr [r9 + 0x33]
+@@ -55,24 +52,24 @@
+ mov r9b, 1
+-jmp 0xed
++jmp 0xe2
+ xor r9d, r9d
+-mov r10d, dword ptr [r15 + 0x68]
+-mov dword ptr [rsp + 0xf8], r10d
+-mov r10, qword ptr [r15 + 0x60]
+-mov qword ptr [rsp + 0xf0], r10
+-mov qword ptr [rsp + 0x48], r13
+-mov qword ptr [rsp + 0x50], rbx
+-mov qword ptr [rsp + 0x58], r14
+-mov byte ptr [rsp + 0x60], r11b
+-mov byte ptr [rsp + 0x61], r8b
++mov ebx, dword ptr [r15 + 0x68]
++mov dword ptr [rsp + 0xf8], ebx
++mov rbx, qword ptr [r15 + 0x60]
++mov qword ptr [rsp + 0xf0], rbx
++mov qword ptr [rsp + 0x98], r12
++mov qword ptr [rsp + 0xa0], r13
++mov qword ptr [rsp + 0xa8], r14
++mov byte ptr [rsp + 0xb0], bpl
++mov byte ptr [rsp + 0xb1], r8b
+ mov r8d, dword ptr [rsp + 0x10]
+-mov dword ptr [rsp + 0x62], r8d
++mov dword ptr [rsp + 0xb2], r8d
+ movzx r8d, word ptr [rsp + 0x14]
+-mov word ptr [rsp + 0x66], r8w
+-mov qword ptr [rsp + 0x68], r12
+-mov qword ptr [rsp + 0x70], rdi
+-mov byte ptr [rsp + 0x78], dl
+-mov byte ptr [rsp + 0x79], bpl
+-mov byte ptr [rsp + 0x7a], r9b
++mov word ptr [rsp + 0xb6], r8w
++mov qword ptr [rsp + 0xb8], r11
++mov qword ptr [rsp + 0xc0], rdi
++mov byte ptr [rsp + 0xc8], dl
++mov byte ptr [rsp + 0xc9], r10b
++mov byte ptr [rsp + 0xca], r9b
+ movaps xmm0, xmmword ptr [rsp + 0x120]
+-movups xmmword ptr [rsp + 0x7b], xmm0
++movups xmmword ptr [rsp + 0xcb], xmm0
+ mov edx, dword ptr [rsi + 0x10]
+@@ -85,6 +82,6 @@
+ movabs rcx, 0x8000000000000000
+-mov qword ptr [rsp + 0xa8], rcx
+-mov qword ptr [rsp + 0x90], 0
+-mov qword ptr [rsp + 0x98], 8
+-mov qword ptr [rsp + 0xa0], 0
++mov qword ptr [rsp + 0x60], rcx
++mov qword ptr [rsp + 0x48], 0
++mov qword ptr [rsp + 0x50], 8
++mov qword ptr [rsp + 0x58], 0
+ lea r14, [rsp + 0x130]
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --generate
+GENERATED 20 windows / 11903 B (10886 raw-equal), 17 unique bodies, 4 unmatched attempts
+CONFIRM 0x5573bb0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x2c31ae0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x5573680 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
+PASS: 20/20 complete-FDE windows relocation-qualified, 11903 B (10886/11903 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True

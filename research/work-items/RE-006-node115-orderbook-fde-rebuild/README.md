@@ -254,7 +254,7 @@ by its `_t<address>` suffix.
 
 ## Results and limitations
 
-- 20 / 20 registered windows are relocation-qualified; 2 unmatched attempts are recorded in
+- 20 / 20 registered windows are relocation-qualified; 4 unmatched attempts are recorded in
   `windows.json` for this revision (below).
 - `0x2c2de60` devices: the `orderref` error enum is local to its module (same 0x70-byte
   layout and `Ok` niche 0x1a2 as `err::L1Err`, 60 payload variants) and a second user
@@ -274,14 +274,24 @@ by its `_t<address>` suffix.
   [u8; 20]}, px = opt.unwrap_or(c), bounds-checked `spot_books[order.asset]`, a 0xc8-byte entry
   record for callee `0x23da5f0`, an eight-reference record for `0x23171a0` and an
   unwinding drop of the 0xa8-byte result (`0x2437740`). The `ordnew` module builds 623 B
-  with 65 changed normalized lines (previous revision 627 B / 152) (`census.py --diff 0x2415580`). Observed: the order record
+  with 63 changed normalized lines (previous revisions 623 B / 65 and 627 B / 152)
+  (`census.py --diff 0x2415580`); binding `order.asset` before `order.g` puts the asset load
+  first as in the target (65 -> 63). Observed: the order record
   is copied per variant (payload copied only for tag 2, the Option<[u8; 16]> payload only for
   flag 1). Measured on this toolchain: a derived `clone` of a concrete enum is folded to a
   plain copy in MIR (`--emit=mir`), so the rebuild uses a conversion into a second type
   (full identity match on the kind, which forwards the tag byte as the target does). The target
   loads the first two order words as two scalars; two adjacent u64 fields are paired into one
   16-byte load, so field `b` is pointer-typed in the rebuild (a device). Still different: c/d
-  loads inside both arms in the target, entry store order, out-pointer spill and register choice. No window is claimed; tried spellings are in `offline.log`.
+  loads inside both arms in the target, entry store order, out-pointer spill and register choice.
+  Entry store order: the target writes the 0xc8-byte record in the order k, o, user, meta, px,
+  w, v at the offsets o 0, v 0x48, w 0x60, meta 0x98, px 0xa0, k 0xa8, user 0xb4. Measured:
+  struct-literal order does not change the store order, the declaration order does. A
+  repr(Rust) record declared k, o, user, meta, px, w, v gives the target store sequence, but
+  rustc 1.95 then places v and w first (`layout_probe.rs`: fields sorted by niche size, the Vec
+  capacity niche first), 69 lines. Inference, not tested further: the original `o` type carries
+  a niche at least as large as a Vec capacity, or the record is not built as one aggregate.
+  `variants.py ordnew_variants.json` reruns all 14 spellings. No window is claimed; tried spellings are in `offline.log`.
 - Unmatched, localized only: `0x469f430` (991 B, two direct callers `0x3c0933b`/`0x3c09355`
   and `0x3c4ab2c`/`0x3c4ab46` pass a four-reference record, flag 0/1 and the two halves of
   one element) reads the best bid and ask of a book: `assets.get(x.asset).unwrap()`, a
