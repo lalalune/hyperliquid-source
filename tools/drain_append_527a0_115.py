@@ -112,6 +112,26 @@ class Deque:
                 + (CHUNK_SLOTS - self.start[1]))
 
 
+def _validate_geometry(dq):
+    """Refuse iterator geometry no chunk can hold, before any store.
+
+    Slot offsets run 0..63 (module docstring); a negative finish
+    slot otherwise wraps through Python indexing and stores into
+    the chunk tail, and a slot past 63 or a finish before the
+    start crashes or corrupts the size arithmetic mid-drain.
+    """
+    for name, pair in (("start", dq.start), ("finish", dq.finish)):
+        node, slot = pair
+        if type(node) is not int or type(slot) is not int:
+            raise ValueError("%s iterator is not an exact pair" % name)
+        if node < 0:
+            raise ValueError("%s node is negative" % name)
+        if not 0 <= slot < CHUNK_SLOTS:
+            raise ValueError("%s slot outside its chunk: %r" % (name, slot))
+    if dq.finish < dq.start:
+        raise ValueError("finish iterator before start iterator")
+
+
 def _alloc_chunk(trace):
     trace.append(("alloc_chunk", PLT_NEW, CHUNK_BYTES))
     return [None] * CHUNK_SLOTS
@@ -221,6 +241,8 @@ def drain(owner_guard_target, dq, source):
         + len(source.heap) else None
     if values is None:
         raise ValueError("source count exceeds the modelled range")
+    if count:
+        _validate_geometry(dq)
     trace = [("guard", guard)]
     if count == 0:
         return trace
