@@ -1,0 +1,27 @@
+[package]
+name = "node115-risk-question-template"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[[bin]]
+name = "risk_question_template"
+path = "src/main.rs"
+
+[dependencies]
+indexmap = "=2.10.0"
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+codegen-units = 16
+lto = "thin"
+overflow-checks = true
+
+[workspace]
+
+[patch.crates-io]
+indexmap = { path = "../node115-risk-spot-hold-release/vendor/indexmap-2.10.0" }
+hashbrown = { path = "../node115-risk-spot-hold-release/vendor/hashbrown-0.15.4" }
+equivalent = { path = "../node115-risk-spot-hold-release/vendor/equivalent-1.0.2" }
