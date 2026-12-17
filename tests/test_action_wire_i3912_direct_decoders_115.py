@@ -1,0 +1,45 @@
+import hashlib
+import json
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PKT = ROOT / "research/work-items/RE-010-i3912-direct-action-decoders"
+
+
+class ActionWireDirectDecoders115Test(unittest.TestCase):
+    def test_manifest_sha256_and_zero_registry_deps(self) -> None:
+        mf = PKT / "MANIFEST.sha256"
+        self.assertTrue(mf.is_file())
+        checked = 0
+        for line in mf.read_text().splitlines():
+            if not line.strip():
+                continue
+            digest, rel = line.split(None, 1)
+            path = PKT / rel
+            self.assertTrue(path.is_file(), f"missing {rel}")
+            self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), digest, rel)
+            checked += 1
+        self.assertGreaterEqual(checked, 9)
+        lock = (PKT / "harness/Cargo.lock").read_text()
+        self.assertNotIn("registry+https://", lock)
+
+    def test_replay_rule_h_and_registration(self) -> None:
+        proc = subprocess.run(
+            [sys.executable, str(PKT / "rebuild.py")],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        self.assertIn("PASS: 82 Rule-H-strict #115 FDEs (54,702 B", proc.stdout)
+        shard = json.loads((ROOT / "research/byte-windows/fp-action-wire.json").read_text())
+        ours = [w for w in shard["windows"] if w["source"]["path"].startswith("research/work-items/RE-010-i3912-direct-action-decoders/")]
+        self.assertEqual(len(ours), 82)
+        self.assertEqual(sum(w["end"] - w["start"] for w in ours), 54702)
+
+
+if __name__ == "__main__":
+    unittest.main()
