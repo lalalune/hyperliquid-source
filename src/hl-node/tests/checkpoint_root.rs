@@ -62,7 +62,7 @@ fn compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves() {
         let report = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
         assert_eq!(report.source(), RootInputSource::CompactExchange);
         assert_eq!(report.height(), 41);
-        assert_eq!(report.missing_slots().count(), 17);
+        assert_eq!(report.missing_slots().count(), 16);
         assert_eq!(
             report
                 .slots()
@@ -71,11 +71,12 @@ fn compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves() {
                 .collect::<Vec<_>>(),
             [
                 4, 5, 7, 11, 12, 13, 14, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
-                30, 32, 33, 34, 37, 38, 40, 42, 43, 44, 45, 46, 47, 49, 50, 51, 52, 54, 55, 56, 57
+                30, 32, 33, 34, 36, 37, 38, 40, 42, 43, 44, 45, 46, 47, 49, 50, 51, 52, 54, 55, 56,
+                57
             ]
         );
         let text = report.to_string();
-        assert!(text.contains("missing 17/59 slots"));
+        assert!(text.contains("missing 16/59 slots"));
         assert!(!text.contains("[34] user_to_evm_state"));
         assert!(text.contains("[35] multi_sig_tracker"));
         assert!(!text.contains("[38] evm_enabled"));
@@ -698,7 +699,7 @@ fn empty_address_sets_are_count_only_but_missing_nodes_stay_unknown() {
     let report = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
     assert!(report.slots().nth(7).unwrap().capture.is_none());
     assert!(report.slots().nth(44).unwrap().capture.is_none());
-    assert_eq!(report.missing_slots().count(), 19);
+    assert_eq!(report.missing_slots().count(), 18);
 }
 
 #[test]
@@ -1823,4 +1824,78 @@ fn oh_keeps_row_counts_vector_lengths_triples_and_two_quantity_streams_separate(
     history[32..40].fill(0xff);
     let bad = with_buffers(&image, &[(7, &history)]);
     assert!(bad.slots().nth(52).unwrap().capture.is_none());
+}
+
+#[test]
+fn reserve_accumulators_reorder_all_eight_word_columns_and_handle_absent_clocks() {
+    let mut image = compact_image();
+    let base = 0x4038;
+    assert_eq!(
+        captured(&with_buffers(&image, &[]), 36),
+        &branch([(2, reference_word(0))])
+    );
+    map_descriptor(&mut image, base, 3, 5, 2, 3);
+    let mut ring = [0xae; 240];
+    let one = [7u64, 11, 12, 13, 14, 15, 16, 1 << 63];
+    let two = [6u64, 21, 22, 23, 24, 25, 26, 27];
+    let three = [5u64, 31, 32, 33, 34, 35, 36, 37];
+    for (i, row) in [(2, one), (0, two), (1, three)] {
+        let item = &mut ring[i * 80..(i + 1) * 80];
+        for (offset, word) in [0, 8, 16, 24, 32, 56, 64, 72].into_iter().zip(row) {
+            item[offset..offset + 8].copy_from_slice(&word.to_le_bytes());
+        }
+        item[40..44].fill(0);
+    }
+    let expected = |optional| {
+        let state = branch([
+            (0, word_stream(&[11, 21, 31])),
+            (1, word_stream(&[12, 22, 32])),
+            (2, word_stream(&[13, 23, 33])),
+            (3, optional),
+            (4, word_stream(&[14, 24, 34])),
+        ]);
+        let values = branch([
+            (0, word_stream(&[15, 25, 35])),
+            (1, quantity_stream(&[16, 26, 36])),
+            (2, word_stream(&[1 << 63, 27, 37])),
+            (3, state),
+        ]);
+        branch([
+            (0, word_stream(&[7, 6, 5])),
+            (1, values),
+            (2, word_stream(&[3])),
+        ])
+    };
+    let absent = branch([(1, word_stream(&[0, 0, 0]))]);
+    assert_eq!(
+        captured(&with_buffers(&image, &[(5, &ring)]), 36),
+        &expected(absent)
+    );
+    put_clock(&mut ring, 200, 1969, 365, 86_399, 103);
+    put_clock(&mut ring, 120, 1970, 1, 0, 608);
+    let present = branch([
+        (0, times(&[(-1, 103), (0, 608)])),
+        (1, word_stream(&[1, 0, 1])),
+    ]);
+    let complete = with_buffers(&image, &[(5, &ring)]);
+    assert_eq!(captured(&complete, 36), &expected(present));
+    ring[44..56].fill(0xd6);
+    assert_eq!(with_buffers(&image, &[(5, &ring)]), complete);
+    assert!(
+        with_buffers(&image, &[(5, &ring[..239])])
+            .slots()
+            .nth(36)
+            .unwrap()
+            .capture
+            .is_none()
+    );
+    ring.copy_within(0..8, 80);
+    assert!(
+        with_buffers(&image, &[(5, &ring)])
+            .slots()
+            .nth(36)
+            .unwrap()
+            .capture
+            .is_none()
+    );
 }

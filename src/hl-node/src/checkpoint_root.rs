@@ -14,6 +14,7 @@ mod hyperliquidity;
 mod initial_balance;
 mod oh;
 mod pmi;
+mod reserve_accumulators;
 mod ring_maps;
 mod risk_settings;
 mod signature_trackers;
@@ -185,6 +186,7 @@ impl Node115RootReport {
             .chain(vtg::rows(image, allocations))
             .chain(hyperliquidity::rows(image, allocations))
             .chain(oh::rows(image, allocations))
+            .chain(reserve_accumulators::rows(image, allocations))
         {
             // Indices are constants of the recovered visitors, never supplied
             // by the checkpoint. Do not compact the gaps between those indices.
