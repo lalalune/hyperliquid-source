@@ -48,6 +48,30 @@ class InfoApiMappedInventory115Test(unittest.TestCase):
         self.assertEqual(len(ba["jump_tables"]), 5)
         self.assertTrue(all(v["in_owned_set"] for v in rec["key_entrypoints_verified"].values()))
 
+    def test_progress_counters_and_gate_evidence_match_registry(self) -> None:
+        progress = json.loads((ROOT / "research/progress.json").read_text())
+        components = progress["components"] if "components" in progress else progress
+        row = components["info-api"]
+        coverage = json.loads(
+            (ROOT / "research/catalogue/byte-coverage.json").read_text()
+        )["components"]["info-api"]
+        self.assertEqual(row["raw_equal_bodies"], coverage["raw_equal_windows"])
+        self.assertEqual(
+            row["normalized_only_bodies"],
+            coverage["windows"] - coverage["raw_equal_windows"],
+        )
+        self.assertEqual(
+            row["raw_equal_bodies"] + row["normalized_only_bodies"],
+            coverage["windows"],
+        )
+        for packet in (
+            "RE-015-node115-info-api-mapped-inventory",
+            "RE-015-node115-info-api-behavior-emulation",
+        ):
+            evidence = f"research/work-items/{packet}/README.md"
+            self.assertIn(evidence, row["evidence"])
+            self.assertTrue((ROOT / evidence).is_file())
+
 
 if __name__ == "__main__":
     unittest.main()
