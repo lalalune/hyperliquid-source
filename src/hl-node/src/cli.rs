@@ -564,3 +564,49 @@ pub fn command_help_text(sub: Subcommand) -> String {
     }
     out
 }
+
+/// Non-validator state at the first listener poll (node #115, 0x2aebdfb).
+/// No socket has been opened. Keep the policy alive across that boundary.
+#[derive(Debug)]
+pub struct NonValidatorStartup {
+    chain: node_runtime::Chain,
+    artifacts: node_runtime::GossipArtifacts,
+}
+
+impl NonValidatorStartup {
+    pub fn artifacts(&self) -> &node_runtime::GossipArtifacts {
+        &self.artifacts
+    }
+
+    pub fn chain(&self) -> node_runtime::Chain {
+        self.chain
+    }
+
+    pub fn listen_address(&self) -> std::net::SocketAddr {
+        // 0x2aebddb initializes both the port selector and poll state to zero.
+        node_runtime::NodePort::Gossip.listen_address()
+    }
+}
+
+impl ParsedCommand {
+    /// Project tag 2 through the chain guard and artifact loader. The caller
+    /// supplies an authenticated policy when the selected chain requires it.
+    pub fn prepare_non_validator(
+        &self,
+        verified: impl FnOnce(
+            node_runtime::Chain,
+        ) -> Result<node_runtime::GossipArtifact, node_runtime::NodeError>,
+    ) -> Result<Option<NonValidatorStartup>, node_runtime::NodeError> {
+        use node_runtime::{Chain, GossipArtifacts, NodeError};
+
+        if self.subcommand != Subcommand::RunNonValidator {
+            return Ok(None);
+        }
+        let chain = Chain::from(self.chain);
+        if chain == Chain::Local {
+            return Err(NodeError::Config("unsupported chain".into()));
+        }
+        let artifacts = GossipArtifacts::load(chain, verified)?;
+        Ok(Some(NonValidatorStartup { chain, artifacts }))
+    }
+}

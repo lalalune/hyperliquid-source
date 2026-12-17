@@ -192,6 +192,27 @@ fn main() -> ExitCode {
                         );
                         return ExitCode::SUCCESS;
                     }
+                    // Ordinary launch only. Offline inspection and HTTP have
+                    // their own options and do not drive native startup.
+                    match cmd.prepare_non_validator(|_| {
+                        Err(node_runtime::NodeError::Config(
+                            "verified node artifact required (offline)".into(),
+                        ))
+                    }) {
+                        Err(err) => {
+                            eprintln!("error: non-validator startup failed: {err}");
+                            return ExitCode::from(4);
+                        }
+                        Ok(Some(startup)) => {
+                            eprintln!(
+                                "hl-node: {} gossip listener {} disabled (offline)",
+                                startup.chain().as_str(),
+                                startup.listen_address()
+                            );
+                            return ExitCode::from(3);
+                        }
+                        Ok(None) => {}
+                    }
                     eprintln!(
                         "hl-node: parsed {} for chain={} ({} linked subsystems); pass --dry-run or --http-bind <addr> for offline execution (live P2P/sync loop disabled)",
                         cmd.subcommand.as_str(),
