@@ -15,7 +15,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 115,876 | 309 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 27,935 | 126 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 279,746 | 1,029 |
-| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 681,744 | 1,445 |
+| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 682,812 | 1,447 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 194,677 | 216 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 58,069 | 291 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 123,917 | 453 |
@@ -48,7 +48,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 4,975,814/5,036,035 (98.80%) | 7,702/11,793 (65.31%) | 11,793/11,793 (100.00%) |
 | node115 | rust-std | 443,015/455,942 (97.16%) | 559/1,056 (52.94%) | 1,056/1,056 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 11,564,178/11,869,457 (97.43%) | 34,675/43,256 (80.16%) | 43,256/43,256 (100.00%) |
+| node115 | vendored-crates | 11,565,615/11,871,057 (97.43%) | 34,675/43,261 (80.15%) | 43,261/43,261 (100.00%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -76,9 +76,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 32,568,610/83,719,936 bytes (38.90186%). Raw-equal positions: 31,940,689/83,719,936 (38.15183%). Whole ELF reproduced: no.
+Compared .text: 32,571,278/83,719,936 bytes (38.90504%). Raw-equal positions: 31,943,124/83,719,936 (38.15474%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 83,769 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 83,776 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -83870,5 +83870,12 @@ Of 135,313 node #115 unwind-index entries, 83,769 start at the address of a comp
 | [Result<String, RiskError>: the part of a question name after the 9-byte prefix "template:" as a new String (Ok tag 0x1a2), else RiskError 0x191 "question is not from a template"; the eager ok_or error is dropped through drop_in_place<RiskError> 0x3d08df0 on success (0x3c0c7c0)](../research/work-items/RE-007-node115-risk-question-template/records.json) | `0x3c0c7c0..0x3c0c8ac` | first-party clean-room rebuild | 209/236 (88.56%) |
 | [action-wire account-abstraction unit enum MessagePack Serialize::serialize (0x3c29fe0)](../research/work-items/RE-005-i3912-tagged-arm-abstraction/records.json) | `0x3c29fe0..0x3c2a05f` | first-party clean-room rebuild | 100/127 (78.74%) |
 | [action-wire tagged Action::AgentSetAbstraction payload MessagePack Serialize::serialize (0x421c8a0)](../research/work-items/RE-005-i3912-tagged-arm-abstraction/records.json) | `0x421c8a0..0x421c9e4` | first-party clean-room rebuild | 296/324 (91.36%) |
+| [rayon <CollectResult<T> as Drop>::drop for the action recovery collect (0x37bd9c0)](../research/work-items/RE-005-node115-collector-bridge-helper/records.json) | `0x37bd9c0..0x37bda40` | vendored rayon 1.10.0 build (rustc 1.95.0, ThinLTO, opt-level 3, overflow checks) of the collector stand-in crate | 112/128 (87.50%) |
+| [rayon drop of JobResult<CollectResult<Item>> for the action recovery collect (0x36d45c0)](../research/work-items/RE-005-node115-collector-bridge-helper/records.json) | `0x36d45c0..0x36d46d1` | vendored rayon 1.10.0 build (rustc 1.95.0, ThinLTO, opt-level 3, overflow checks) of the collector stand-in crate | 249/273 (91.21%) |
+| [rayon drop of the join_context StackJob for the action recovery collect (0x3d14070)](../research/work-items/RE-005-node115-collector-bridge-helper/records.json) | `0x3d14070..0x3d14181` | vendored rayon 1.10.0 build (rustc 1.95.0, ThinLTO, opt-level 3, overflow checks) of the collector stand-in crate | 245/273 (89.74%) |
+| [rayon drop of the in_worker_cross StackJob for the action recovery collect (0x3cff390)](../research/work-items/RE-005-node115-collector-bridge-helper/records.json) | `0x3cff390..0x3cff557` | vendored rayon 1.10.0 build (rustc 1.95.0, ThinLTO, opt-level 3, overflow checks) of the collector stand-in crate | 408/455 (89.67%) |
+| [rayon drop of the in_worker_cold StackJob for the action recovery collect (0x3f30f00)](../research/work-items/RE-005-node115-collector-bridge-helper/records.json) | `0x3f30f00..0x3f310d7` | vendored rayon 1.10.0 build (rustc 1.95.0, ThinLTO, opt-level 3, overflow checks) of the collector stand-in crate | 423/471 (89.81%) |
+| [drop_in_place of the 418-variant signer recovery error (0x36dae30)](../research/work-items/RE-005-node115-error-drop-glue/records.json) | `0x36dae30..0x36db17a` | first-party layout model of the error enum (placeholder names), rustc 1.95.0 drop glue, ThinLTO, opt-level 3, tikv-jemallocator 0.6.0 | 788/842 (93.59%) |
+| [drop_in_place of the nested 38-variant error enum inside error tag 352 (0x36dfe60)](../research/work-items/RE-005-node115-error-drop-glue/records.json) | `0x36dfe60..0x36dff42` | first-party layout model of the error enum (placeholder names), rustc 1.95.0 drop glue, ThinLTO, opt-level 3, tikv-jemallocator 0.6.0 | 210/226 (92.92%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
