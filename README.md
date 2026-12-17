@@ -139,12 +139,12 @@ Byte figures include open-source dependency windows; see the generated tables be
 <!-- END SWARM TRACKER -->
 
 <!-- BEGIN SWARM HOURLY AUDIT -->
-### Hourly swarm progress audit (2026-12-17 10:13 UTC)
+### Hourly swarm progress audit (2026-12-17 11:12 UTC)
 
-- **Target:** Linux x86-64 node #115 (`a6e2897cd051213d…`) at [`b120053ef`](https://github.com/lalalune/hyperliquid-source/commit/b120053efb5c2d44684884e926d62db0dc5e0caa) · [Evidence packet](research/work-items/RE-001-node115-progress-review-2026-12-17/README.md) · [History](research/work-items/RE-001-node115-progress-review-2026-12-17/history.tsv)
+- **Target:** Linux x86-64 node #115 (`a6e2897cd051213d…`) at [`264471c3d`](https://github.com/lalalune/hyperliquid-source/commit/264471c3dda5f247485dc58cb4a26000b654004c) · [Evidence packet](research/work-items/RE-001-node115-progress-review-2026-12-17/README.md) · [History](research/work-items/RE-001-node115-progress-review-2026-12-17/history.tsv)
 - **Overall completion:** **17/102 (16.67%, ≈17%)** honest reviewed milestones (16 build + 1 mapping independently verified; 0/9 delivery, 0/1 whole-ELF) · **69/92 (75.00%)** gate registry (`identity` open on all 23/23 components; **0/23 complete**).
-- **Target `.text` coverage:** **39,825,937/83,719,936 B (47.57043%, +9,623,471 B)** compared · **38,820,978 B (46.37005%, +9,084,345 B)** raw-equal · **6,377,601 B (7.61778%, +4,519,992 B)** first-party (3,784/11,662 raw-equal windows; 16 extent mismatches) · **96,558/135,313 (71.35900%)** unwind starts.
-- **Velocity & fleet:** **251** commits on `main` in the last hour (3,532 since baseline `c3d6659cd`) · **23** open issues · **4** open PRs (6 merged in last hour) · **32/32** active CLI workers across 16×32GB Boat xlarge boxes.
+- **Target `.text` coverage:** **43,238,894/83,719,936 B (51.64707%, +13,036,428 B)** compared · **41,994,753 B (50.16100%, +12,258,120 B)** raw-equal · **7,607,874 B (9.08729%, +5,750,265 B)** first-party (3,947/12,616 raw-equal windows; 16 extent mismatches) · **99,463/135,313 (73.50587%)** unwind starts.
+- **Velocity & fleet:** **213** commits on `main` in the last hour (3,750 since baseline `c3d6659cd`) · **23** open issues · **0** open PRs (6 merged in last hour) · **32/32** active CLI workers across 16×32GB Boat xlarge boxes.
 <!-- END SWARM HOURLY AUDIT -->
 
 <!-- BEGIN GENERATED PROGRESS -->
@@ -166,13 +166,13 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 0/23 | 0.00% |
-| Target .text bytes compared | 43,237,989/83,719,936 | 51.64599% |
-| Target .text bytes raw-equal | 41,993,889/83,719,936 | 50.15996% |
-| Target .text bytes relocation-qualified | 42,966,759/83,719,936 | 51.32202% |
-| Whole-ELF bytes compared | 43,237,989/105,896,032 | 40.83060% |
-| Whole-ELF bytes raw-equal | 41,993,889/105,896,032 | 39.65577% |
-| First-party .text bytes compared | 7,606,969/83,719,936 | 9.08621% |
-| Indexed unwind starts with a comparison window at the same address | 99,462/135,313 | 73.50513% |
+| Target .text bytes compared | 43,238,894/83,719,936 | 51.64707% |
+| Target .text bytes raw-equal | 41,994,753/83,719,936 | 50.16100% |
+| Target .text bytes relocation-qualified | 42,967,664/83,719,936 | 51.32310% |
+| Whole-ELF bytes compared | 43,238,894/105,896,032 | 40.83146% |
+| Whole-ELF bytes raw-equal | 41,994,753/105,896,032 | 39.65659% |
+| First-party .text bytes compared | 7,607,874/83,719,936 | 9.08729% |
+| Indexed unwind starts with a comparison window at the same address | 99,463/135,313 | 73.50587% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 352/352 | 100.00% |
 | Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 7,912/8,026 | 98.58% |
@@ -194,7 +194,7 @@ Each fragment keeps its own #115 contract; an integrated node executable remains
 
 | Component | Target | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](docs/COMPONENTS.md#foundation) | Node #115 | 3/4 | 75% | 3,156,169 | 3,167 |
+| [Foundation utilities](docs/COMPONENTS.md#foundation) | Node #115 | 3/4 | 75% | 3,157,074 | 3,168 |
 | [Serialization fork](docs/COMPONENTS.md#serialization) | Node #115 | 3/4 | 75% | 41,873 | 149 |
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | Node #115 | 3/4 | 75% | 51,847 | 141 |
 | [Network transport](docs/COMPONENTS.md#transport) | Node #115 | 3/4 | 75% | 62,629 | 140 |
@@ -231,7 +231,7 @@ Their equality does not establish first-party or whole-node completion.
 
 | Comparison | % of #115 `.text` | Raw matching bytes / compared | Raw-equal windows | Raw + relocation-qualified windows |
 | --- | ---: | ---: | ---: | ---: |
-| **Node #115 total** | 51.64599% | 41,993,889/43,237,989 (97.12%) | 68,249/99,475 (68.61%) | 98,471/99,475 (98.99%) |
+| **Node #115 total** | 51.64707% | 41,994,753/43,238,894 (97.12%) | 68,249/99,476 (68.61%) | 98,472/99,476 (98.99%) |
 | compiler-builtins | 0.00347% | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | native-libraries | 8.51966% | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
 | rust-alloc | 6.63228% | 5,465,716/5,552,538 (98.44%) | 5,500/8,677 (63.39%) | 8,487/8,677 (97.81%) |
@@ -241,7 +241,7 @@ Their equality does not establish first-party or whole-node completion.
 | vendored-crates | 20.06508% | 16,174,596/16,798,473 (96.29%) | 36,402/50,003 (72.80%) | 49,496/50,003 (98.99%) |
 | zstandard | 0.00289% | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
-Compared code: **43,237,989/83,719,936 .text bytes (51.64599%)**.
+Compared code: **43,238,894/83,719,936 .text bytes (51.64707%)**.
 
 All active findings bind to node #115. See [detailed progress](docs/PROGRESS.md)
 and [source-built node acceptance](docs/SCOPE.md#source-built-network-node).
