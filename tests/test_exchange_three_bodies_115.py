@@ -31,6 +31,9 @@ class ExchangeThreeBodies(unittest.TestCase):
     def test_deployer_row(self):
         self.check("RE-010-node115-exchange-outcome-deployer-row", [0x420de90], 699)
 
+    def test_begin_block_drops_wave2(self):
+        self.check("RE-010-i3919-exchange-begin-block-drops-wave2", [0x24fee80, 0x2c87230, 0x2c8b060, 0x2c8c860, 0x2ca2d10], 418)
+
     def check(self, name, starts, size):
         packet = ITEMS / name
         image = load_image(expected="a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")

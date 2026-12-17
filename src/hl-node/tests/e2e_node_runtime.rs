@@ -169,9 +169,7 @@ fn e2e_localhost_http_info_and_evm_rpc_across_restart() {
         let info_ok =
             http_post(addr, "/info", r#"{"type":"exchangeStatus"}"#).expect("POST /info");
         assert_eq!(info_ok.status_code, 200);
-        assert!(info_ok.body.contains("\"type\":\"exchangeStatus\""));
-        assert!(info_ok.body.contains("\"height\":3"));
-        assert!(info_ok.body.contains(&root_hex));
+        assert_eq!(info_ok.body, r#"{"specialStatuses":null,"time":0}"#);
 
         let snap_ok = http_post(addr, "/info", FILE_SNAPSHOT).expect("fileSnapshot");
         assert_eq!(snap_ok.status_code, 200);
@@ -262,7 +260,7 @@ fn e2e_localhost_http_info_and_evm_rpc_across_restart() {
         let addr = server.local_addr();
 
         let info_after =
-            http_post(addr, "/info", r#"{"type":"exchangeStatus"}"#).expect("info after restart");
+            http_post(addr, "/info", FILE_SNAPSHOT).expect("info after restart");
         assert_eq!(info_after.status_code, 200);
         assert!(info_after.body.contains("\"height\":3"));
         assert!(info_after.body.contains(&expected_root_hex));
@@ -613,7 +611,7 @@ fn e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints() {
     let addr = server.local_addr();
 
     for (info_type, expected_substr) in [
-        (r#"{"type":"exchangeStatus"}"#, "\"ltHashes\""),
+        (r#"{"type":"exchangeStatus"}"#, "\"specialStatuses\""),
         (FILE_SNAPSHOT, "\"storageHashChecksum\""),
     ] {
         let resp = http_post(addr, "/info", info_type).expect("POST /info");

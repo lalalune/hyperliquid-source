@@ -1,35 +1,7 @@
 $ bash research/work-items/RE-005-node115-action-serialize-dispatch/build.sh work/re005-action-serialize/build
 rustc 1.95.0 (59807616e 2026-04-14)
 cargo 1.95.0 (f2d3ce0bd 2026-03-21)
-   Compiling proc-macro2 v1.0.107
-   Compiling unicode-ident v1.0.27
-   Compiling quote v1.0.47
-   Compiling autocfg v1.5.1
-   Compiling serde_core v1.0.229
-   Compiling find-msvc-tools v0.1.16
-   Compiling paste v1.0.15
-   Compiling num-traits v0.2.19
-   Compiling shlex v2.0.1
-   Compiling cc v1.12.0
-   Compiling serde v1.0.229
-   Compiling libc v0.2.191
-   Compiling syn v3.0.10
-   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
-   Compiling byteorder v1.5.0
-   Compiling rmp v0.8.14
-   Compiling zmij v1.0.23
-   Compiling serde_json v1.0.154
-   Compiling memchr v2.8.3
-   Compiling serde_derive v1.0.229
-   Compiling itoa v1.0.19
-   Compiling rmp-serde v1.3.0
-   Compiling hl_w20_rsa_lib v0.0.0 (research/work-items/RE-005-node115-wave20-rmp-serde-a-census/harness/lib_a)
-   Compiling tikv-jemallocator v0.6.0
-   Compiling hl_w20_rsa_bin v0.0.0 (research/work-items/RE-005-node115-wave20-rmp-serde-a-census/harness/bin_a)
-   Compiling hl_w20_rsa_ps2bin v0.0.0 (research/work-items/RE-005-node115-wave20-rmp-serde-a-census/harness/bin_ps2)
-   Compiling hl_w20_rsa_psbin v0.0.0 (research/work-items/RE-005-node115-wave20-rmp-serde-a-census/harness/bin_ps)
-   Compiling hl_w20_rsa_vecbin v0.0.0 (research/work-items/RE-005-node115-wave20-rmp-serde-a-census/harness/bin_vec)
-    Finished `release` profile [optimized] target(s) in 1m 38s
+    Finished `release` profile [optimized] target(s) in 0.09s
 noop	81a474797065a46e6f6f70
 claimRewards	81a474797065ac636c61696d52657761726473
 agentEnableDexAbstraction	81a474797065b96167656e74456e61626c654465784162737472616374696f6e
@@ -40,23 +12,37 @@ claimRewards	81a474797065ac636c61696d52657761726473
 agentEnableDexAbstraction	81a474797065b96167656e74456e61626c654465784162737472616374696f6e
 reassessFees	81a474797065ac726561737365737346656573
 validatorL1Stream	82a474797065b176616c696461746f724c3153747265616dac7269736b4672656552617465a4302e3034
-Both offline builds and encoding checks passed under work/re005-action-serialize/build/{1,2}.
-
-$ python3 research/work-items/RE-005-node115-action-serialize-dispatch/verify.py --generate --build-dir work/re005-action-serialize/build
-generated records.json and rebuilt.bin (11188 B) from work/re005-action-serialize/build
-PASS: 3/3 FDEs relocation-qualified (11188 B, 9288/9288 non-relocation B, 475 relocations bound: 372 rodata, 99 call, 2 GOT, 1 PLT, 1 jump table)
-arm table re-derived from node #115: 92 arms {'unit-struct': 3, 'call': 86, 'niche': 1, 'string-field': 1, 'zst-call': 1}; 92 callee bindings; src/action-wire variants.rs agrees on 92 names
-negative controls rejected: 1065 non-relocation byte flips, 475 +8 relocation shifts, 3 extent truncations, 372 literal mutations, 91 jump-table swaps, 1 arm-table swap; both rebuilds reproduced
-noop vectors: 16 preimages from the rebuilt arm-0 encoding 81a474797065a46e6f6f70 match RE-005-node115-action-signing/noop.tsv connection ids and EIP-712 digests; 48 corrupted preimages rejected
+noop	81a474797065a46e6f6f70
+claimRewards	81a474797065ac636c61696d52657761726473
+agentEnableDexAbstraction	81a474797065b96167656e74456e61626c654465784162737472616374696f6e
+reassessFees	81a474797065ac726561737365737346656573
+validatorL1Stream	82a474797065b176616c696461746f724c3153747265616dac7269736b4672656552617465a4302e3034
+noop	81a474797065a46e6f6f70
+claimRewards	81a474797065ac636c61696d52657761726473
+agentEnableDexAbstraction	81a474797065b96167656e74456e61626c654465784162737472616374696f6e
+reassessFees	81a474797065ac726561737365737346656573
+validatorL1Stream	82a474797065b176616c696461746f724c3153747265616dac7269736b4672656552617465a4302e3034
+All four offline builds and encoding checks passed under work/re005-action-serialize/build/{1,2,ctx-1,ctx-2}.
+[exit 0]
 
 $ python3 research/work-items/RE-005-node115-action-serialize-dispatch/verify.py --build-dir work/re005-action-serialize/build
-PASS: 3/3 FDEs relocation-qualified (11188 B, 9288/9288 non-relocation B, 475 relocations bound: 372 rodata, 99 call, 2 GOT, 1 PLT, 1 jump table)
+PASS: 4/4 FDEs relocation-qualified (11407 B, 9483/9483 non-relocation B, 481 relocations bound: 372 rodata, 103 call, 3 GOT, 1 PLT, 1 panic Location, 1 jump table)
 arm table re-derived from node #115: 92 arms {'unit-struct': 3, 'call': 86, 'niche': 1, 'string-field': 1, 'zst-call': 1}; 92 callee bindings; src/action-wire variants.rs agrees on 92 names
-negative controls rejected: 1065 non-relocation byte flips, 475 +8 relocation shifts, 3 extent truncations, 372 literal mutations, 91 jump-table swaps, 1 arm-table swap; both rebuilds reproduced
+negative controls rejected: 1260 non-relocation byte flips, 481 +8 relocation shifts, 4 extent truncations, 372 literal mutations, 1 Location mutation, 91 jump-table swaps, 1 arm-table swap; all four rebuilds reproduced
+registry: 0x36ab7f0 already registered as node115-fp-i3912-tagged-arm-validator-l1-stream-36ab7f0 (same extent and digest)
+windows.json: 3 pending rows
+main build placement: serialize_entry cgu.07; write_str cgu.03,cgu.03; do_reserve_and_handle cgu.04
+entry-context build placement: serialize_entry cgu.2; write_str cgu.2,cgu.2; do_reserve_and_handle cgu.1
+unmatched 0x46d72c0 (201 B): the 198 B rebuild equals 2 other FDE(s) outside its call fields: 0x2917f90 (called from 0x2bcf696 in 0x2bce570), 0x53cd190 (called from 0x4d85526 in 0x4d84400); one flipped byte matches none
 noop vectors: 16 preimages from the rebuilt arm-0 encoding 81a474797065a46e6f6f70 match RE-005-node115-action-signing/noop.tsv connection ids and EIP-712 digests; 48 corrupted preimages rejected
+[exit 0]
 
 $ python3 research/work-items/RE-005-node115-action-serialize-dispatch/verify.py
-PASS: 3/3 FDEs relocation-qualified (11188 B, 9288/9288 non-relocation B, 475 relocations bound: 372 rodata, 99 call, 2 GOT, 1 PLT, 1 jump table)
+PASS: 4/4 FDEs relocation-qualified (11407 B, 9483/9483 non-relocation B, 481 relocations bound: 372 rodata, 103 call, 3 GOT, 1 PLT, 1 panic Location, 1 jump table)
 arm table re-derived from node #115: 92 arms {'unit-struct': 3, 'call': 86, 'niche': 1, 'string-field': 1, 'zst-call': 1}; 92 callee bindings; src/action-wire variants.rs agrees on 92 names
-negative controls rejected: 1065 non-relocation byte flips, 475 +8 relocation shifts, 3 extent truncations, 372 literal mutations, 91 jump-table swaps, 1 arm-table swap
+negative controls rejected: 1260 non-relocation byte flips, 481 +8 relocation shifts, 4 extent truncations, 372 literal mutations, 1 Location mutation, 91 jump-table swaps, 1 arm-table swap
+registry: 0x36ab7f0 already registered as node115-fp-i3912-tagged-arm-validator-l1-stream-36ab7f0 (same extent and digest)
+windows.json: 3 pending rows
+unmatched 0x46d72c0 (201 B): the 198 B rebuild equals 2 other FDE(s) outside its call fields: 0x2917f90 (called from 0x2bcf696 in 0x2bce570), 0x53cd190 (called from 0x4d85526 in 0x4d84400); one flipped byte matches none
 noop vectors: 16 preimages from the rebuilt arm-0 encoding 81a474797065a46e6f6f70 match RE-005-node115-action-signing/noop.tsv connection ids and EIP-712 digests; 48 corrupted preimages rejected
+[exit 0]

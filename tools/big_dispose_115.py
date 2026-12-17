@@ -569,7 +569,10 @@ def _clear_embedded(mem, state, fns, trace):
             mem.write_qword(begin + i * PAIR_SIZE + 0x08, fn)
         trace["pairs_sorted"] = list(pairs)
         trace["pairs_kept"] = list(kept)
-        for arg, fn in kept:
+        # 0x5f063e0..0x5f063ed reads each slot after the prior call.
+        for slot in range(begin, begin + len(kept) * PAIR_SIZE, PAIR_SIZE):
+            arg = mem.read_qword(slot)
+            fn = mem.read_qword(slot + 0x08)
             fns[fn](arg)
             trace["disposer_calls"].append((arg, fn))
     # Reset: the array end is set back to begin.

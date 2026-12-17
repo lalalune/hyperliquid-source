@@ -33,3 +33,13 @@ $ python3 -B -m unittest tests.test_constants_json_default_order_115 tests.test_
 Ran 25 tests in 11.022s
 
 OK
+
+$ python3 -B research/work-items/RE-015-node115-constants-json-default-order/verify.py   (2026-12-17 rerun after switching to the shard-aware byte_progress.load_registry)
+(cargo build progress lines omitted)
+1.0.149 37 FDEs 18450 bytes 436 shift controls
+1.0.152 40 FDEs 23050 bytes 466 shift controls
+exit=0
+$ python3 -B -m unittest tests.test_constants_json_default_order_115 tests.test_constants_thinlto_byte_matches_115
+Ran 7 tests in 2.587s
+
+OK

@@ -356,6 +356,15 @@ def test_big_dispose_flag_set():
     disposed = []
 
     def disposer(arg):
+        # Observe the compacted front and sorted tail before the buffer is freed.
+        if not disposed:
+            in_memory = [(mem.read_qword(pair_buf + i * 0x10),
+                          mem.read_qword(pair_buf + i * 0x10 + 0x08))
+                         for i in range(len(pairs))]
+            check(pair_buf in mem.live and
+                  in_memory == [(1, 0xC0000), (2, 0xC0000), (3, 0xC0000),
+                                (5, 0xC0000), (5, 0xC0000), (5, 0xC0000)],
+                  "first disposer sees the compacted array and sorted tail")
         disposed.append(arg)
 
     calls = []
@@ -379,15 +388,6 @@ def test_big_dispose_flag_set():
     pair_buf = mem.read_qword(state + m.STATE_PAIRS_BEGIN)
     control = _build_control(mem, state)
     trace = m.big_dispose(mem, control, fns)
-    # Sort/unique are in place: the array in memory holds the
-    # kept pairs compacted to the front, with the sorted tail
-    # beyond the new end left as the unique left it.
-    in_memory = [(mem.read_qword(pair_buf + i * 0x10),
-                  mem.read_qword(pair_buf + i * 0x10 + 0x08))
-                 for i in range(len(pairs))]
-    check(in_memory == [(1, 0xC0000), (2, 0xC0000), (3, 0xC0000),
-                        (5, 0xC0000), (5, 0xC0000), (5, 0xC0000)],
-          "flag set sort/unique applied to pair array in memory")
     check(trace["pairs_sorted"] == [(1, 0xC0000), (1, 0xC0000),
                                     (2, 0xC0000), (3, 0xC0000),
                                     (5, 0xC0000), (5, 0xC0000)],
@@ -412,6 +412,23 @@ def test_big_dispose_flag_set():
           "flag set later drain is a no-op")
     check(mem.read_byte(state + m.STATE_FLAG) == 0,
           "flag set clears the flag")
+
+
+def test_big_dispose_reloads_next_pair():
+    mem = m.Memory()
+    state = _build_state(mem, flag=1, pairs=[(2, 0xB0002), (1, 0xB0001)])
+    begin = mem.read_qword(state + m.STATE_PAIRS_BEGIN)
+    called = []
+
+    def first(arg):
+        # Synthetic observer of the loads at 0x5f063e0 and 0x5f063e3.
+        mem.write_qword(begin + 0x10, 3)
+        mem.write_qword(begin + 0x18, 0xB0003)
+
+    fns = {0xB0001: first, 0xB0002: lambda arg: called.append(("old", arg)),
+           0xB0003: lambda arg: called.append(("new", arg))}
+    m.big_dispose(mem, _build_control(mem, state), fns)
+    check(called == [("new", 3)], "each disposer reloads both words of its pair")
 
 
 def test_big_dispose_flag_set_null_head():
@@ -553,6 +570,7 @@ def main():
     test_big_dispose_null_state()
     test_big_dispose_flag_clear()
     test_big_dispose_flag_set()
+    test_big_dispose_reloads_next_pair()
     test_big_dispose_flag_set_null_head()
     test_big_dispose_flag_set_empty_pairs()
     test_big_dispose_lists_and_vectors()

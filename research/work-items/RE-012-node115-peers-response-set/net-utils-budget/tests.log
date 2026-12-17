@@ -1,0 +1,97 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+
+eab23dbdccdd17dfd56e6c80447c571cf26aa565 plus test only
+running 5 tests
+test complete_reply_at_selected_limit ... FAILED
+test individual_row_reads_raw_octets_without_a_second_charge ... FAILED
+test multiplication_overflow_leaves_only_tag_and_count_charged ... FAILED
+test reserve_before_invalid_boolean_and_refund_one_row_at_a_time ... FAILED
+test reserved_marker_distinguishes_count_and_scalar ... FAILED
+
+failures:
+
+---- complete_reply_at_selected_limit stdout ----
+
+thread 'complete_reply_at_selected_limit' panicked at tests/peers_response_budget.rs:24:5:
+assertion `left == right` failed
+  left: (Ok(417), 2923, 7101)
+ right: (Err(LimitExceeded), 4, 10020)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- individual_row_reads_raw_octets_without_a_second_charge stdout ----
+
+thread 'individual_row_reads_raw_octets_without_a_second_charge' panicked at tests/peers_response_budget.rs:73:48:
+called `Result::unwrap()` on an `Err` value: LimitExceeded
+
+---- multiplication_overflow_leaves_only_tag_and_count_charged stdout ----
+
+thread 'multiplication_overflow_leaves_only_tag_and_count_charged' panicked at tests/peers_response_budget.rs:47:5:
+assertion `left == right` failed
+  left: (Err(LimitExceeded), 10, 12297829382473034428)
+ right: (Err(LimitExceeded), 10, 12)
+
+---- reserve_before_invalid_boolean_and_refund_one_row_at_a_time stdout ----
+
+thread 'reserve_before_invalid_boolean_and_refund_one_row_at_a_time' panicked at tests/peers_response_budget.rs:35:5:
+assertion `left == right` failed
+  left: (Err(InvalidBooleanValue(2)), 8, 37)
+ right: (Err(LimitExceeded), 2, 60)
+
+---- reserved_marker_distinguishes_count_and_scalar stdout ----
+
+thread 'reserved_marker_distinguishes_count_and_scalar' panicked at tests/peers_response_budget.rs:66:9:
+assertion `left == right` failed
+  left: (Err(InvalidIntegerType { expected: U32, found: Reserved }), 8, 29)
+ right: (Err(InvalidIntegerType { expected: Usize, found: Reserved }), 8, 25)
+
+
+failures:
+    complete_reply_at_selected_limit
+    individual_row_reads_raw_octets_without_a_second_charge
+    multiplication_overflow_leaves_only_tag_and_count_charged
+    reserve_before_invalid_boolean_and_refund_one_row_at_a_time
+    reserved_marker_distinguishes_count_and_scalar
+
+test result: FAILED. 0 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test peers_response_budget`
+exit 101
+
+After
+running 5 tests
+test complete_reply_at_selected_limit ... ok
+test individual_row_reads_raw_octets_without_a_second_charge ... ok
+test multiplication_overflow_leaves_only_tag_and_count_charged ... ok
+test reserve_before_invalid_boolean_and_refund_one_row_at_a_time ... ok
+test reserved_marker_distinguishes_count_and_scalar ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit 0
+
+After, release
+running 5 tests
+test complete_reply_at_selected_limit ... ok
+test individual_row_reads_raw_octets_without_a_second_charge ... ok
+test multiplication_overflow_leaves_only_tag_and_count_charged ... ok
+test reserve_before_invalid_boolean_and_refund_one_row_at_a_time ... ok
+test reserved_marker_distinguishes_count_and_scalar ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit 0
+
+Existing exact wire test
+running 1 test
+test gossip_rpc_response_exact_node115_wire_bytes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+exit 0

@@ -264,3 +264,26 @@ $ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --v
 PASS: 17/17 complete-FDE windows relocation-qualified, 9829 B (8943/9829 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
 $ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --diff 0x2360700 (summary line)
 0x2360700 target 307 B, built _ZN6ob_jem8bookrefs21ob_book_refs_t236070017h8d54b6294cda6d57E 315 B, 45 changed lines
+
+$ add orderref module (0x2c2de60) to lib_pie.rs
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --generate
+GENERATED 18 windows / 10338 B (9425 raw-equal), 15 unique bodies, 1 unmatched attempts
+CONFIRM 0x5573bb0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x2c31ae0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x5573680 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
+PASS: 18/18 complete-FDE windows relocation-qualified, 10338 B (9425/10338 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --diff 0x2c2de60
+0x2c2de60 target 509 B, built _ZN6ob_pie8orderref21ob_order_ref_t2c2de6017hbbac105e5a1992b2E 509 B, 0 changed lines
+
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/register.py
+register: 18 windows / 10338 B under node115-re006-obfde-* in research/byte-windows/fp-orderbook.json
+$ candidates without any registered window (byte-windows.json index + all shards; any overlap counts) after register
+180 122 723719
+NEGATIVE RESULTS (scratch, census --diff, target 0x2c2de60 509 B; built size / changed normalized lines):
+  first spelling (bool flag, crate err::L1Err, .ok(), get(&oid)): 712 B / 213 (error drop glue inlined as jump table)
+  local 60-variant error, .ok(): 526 B / 155; u8 flag 155, u32 flag 154; heavier variant payloads: 739 B / 212
+  by-value inline(never) drop_err(e): 420 B / 110; .ok() with second glue user: 433 B / 129
+  match Err(e) => drop(e): 528 B / 116; Err(_e) => None: 116; Some(r.ok()?): 129; let-else: 125
+  scoped key temporary (block or get_by(oid) helper): 513 B / 25; match Some(&si): 118
+  + *key == x.key: 23; + u8 flag: 23; + u32 flag: 0

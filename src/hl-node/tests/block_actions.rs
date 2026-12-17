@@ -4,6 +4,7 @@
 
 use std::fs;
 use std::path::PathBuf;
+use std::sync::{Arc, RwLock};
 
 use action_wire::Address;
 use action_wire::eip712::ChainSelector;
@@ -14,6 +15,7 @@ use action_wire::user::{ContainerMode, SignedAction};
 use global_constants::ChainName;
 use hl_node::block_actions::{ActionResult, encode_payload};
 use hl_node::engine::{EngineError, NodeBlock, NodeEngine};
+use hl_node::http_server::{HttpServerConfig, LocalHttpServer, http_post};
 use node115_assets::pdi::Side;
 use node115_assets::qtys::{NoopOverflowSink, Px, Sz};
 use node115_consensus::verification_primitives;
@@ -282,4 +284,40 @@ fn blocks_that_cannot_be_executed_in_full_change_nothing() {
     assert_eq!((engine.latest_height(), engine.abci_state_root()), (0, root));
 
     assert_eq!(apply(&mut engine, valid).unwrap(), [ActionResult::Cancelled(vec![Ok(1)])]);
+}
+
+#[test]
+fn exchange_status_has_the_clock_of_the_blocks() {
+    let dir = Dir::new("status");
+    let status = || {
+        let config = HttpServerConfig {
+            bind_addr: ([127, 0, 0, 1], 0).into(),
+            serve_info: true,
+            serve_evm_rpc: false,
+        };
+        // A restored engine each time, so the clock is also in the checkpoint.
+        let server = LocalHttpServer::start(Arc::new(RwLock::new(dir.open())), config).unwrap();
+        let reply = http_post(server.local_addr(), "/info", r#"{"type":"exchangeStatus"}"#).unwrap();
+        server.stop();
+        assert_eq!(reply.status_code, 200);
+        reply.body
+    };
+    let at = |time: u64| format!(r#"{{"specialStatuses":null,"time":{time}}}"#);
+    let block = |payload: Vec<u8>| {
+        let mut engine = dir.open();
+        let result = apply(&mut engine, payload);
+        engine.persist_checkpoint().unwrap();
+        result.is_ok()
+    };
+    let timed = |time| encode_payload(time, &[signed(NOOP, time)]).unwrap();
+    assert_eq!(status(), at(0));
+    assert!(block(timed(NOW + 123)));
+    assert_eq!(status(), at(NOW + 123));
+    // Neither an earlier block, nor one without a time, nor a refused one moves it.
+    assert!(block(timed(NOW)));
+    assert!(block(b"opaque".to_vec()));
+    assert!(!block(timed(NOW + DAY)[..20].to_vec()));
+    assert_eq!(status(), at(NOW + 123));
+    assert!(block(timed(NOW + DAY)));
+    assert_eq!(status(), at(NOW + DAY));
 }
