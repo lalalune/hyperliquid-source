@@ -1,0 +1,55 @@
+RE-012-i3911-b-rpc-alert
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+bash research/work-items/RE-012-i3911-b-rpc-alert/rebuild.sh
+    Finished `release` profile [optimized] target(s) in 22.31s
+    Finished `release` profile [optimized] target(s) in 4.54s
+without tcp-reports 0x48d70 5876 ddd016b1db74f1b5bf0d3cdfebf06bbbc0c64e62e2f81b92d64a609787e2699b
+b28bf3132bf3202754aed5b18698857980cb86c6b850c7c27354b044f7e59c85  work/rpc-alert.XXXXXX/build/release/heap-poll
+b28bf3132bf3202754aed5b18698857980cb86c6b850c7c27354b044f7e59c85  work/rpc-alert.XXXXXX/reporting-poll
+cmp reporting builds: exit 0
+d7a60cf753e7258c2dd239bdb52b0da208c944844383be56e8a12d1a879a97d2  research/work-items/RE-012-i3911-b-rpc-alert/records.json
+463caf7aab3e544a718ac7f1ecba851eef7a9c860313351304938a3cdfc95a2c  research/work-items/RE-012-i3911-b-rpc-alert/rebuilt.hex
+021c4d446fafabb556f15566f95d75edae442732f57114ccd9852710f9fbce1e  research/work-items/RE-012-i3911-b-rpc-alert/edges.tsv
+cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --all-features
+test tcp::client::tests::rpc_alert_distinguishes_wire_rejection_from_codec_failure ... ok
+250 passed, 0 failed, 0 ignored
+cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --all-features --release
+test tcp::client::tests::rpc_alert_distinguishes_wire_rejection_from_codec_failure ... ok
+250 passed, 0 failed, 0 ignored
+python3 -B -m unittest -v tests/test_transport_b_*_115.py
+test_cutoff_width_and_branch_controls (tests.test_transport_b_lz4_dictionary_115.Dictionary.test_cutoff_width_and_branch_controls) ... ok
+test_each_call_and_resolved_slot (tests.test_transport_b_lz4_dictionary_115.Dictionary.test_each_call_and_resolved_slot) ... ok
+test_writer (tests.test_transport_b_lz4_dictionary_115.Dictionary.test_writer) ... ok
+test_records (tests.test_transport_b_raw_timeout_115.RawTimeout.test_records) ... ok
+test_reject_inactive_store_and_wrong_calls (tests.test_transport_b_raw_timeout_115.RawTimeout.test_reject_inactive_store_and_wrong_calls) ... ok
+test_reject_inactive_value_as_default (tests.test_transport_b_raw_timeout_115.RawTimeout.test_reject_inactive_value_as_default) ... ok
+test_records (tests.test_transport_b_rpc_alert_115.RpcAlert.test_records) ... ok
+test_reject_altered_templates_and_site (tests.test_transport_b_rpc_alert_115.RpcAlert.test_reject_altered_templates_and_site) ... ok
+test_reject_different_branches_inputs_and_observer (tests.test_transport_b_rpc_alert_115.RpcAlert.test_reject_different_branches_inputs_and_observer) ... ok
+test_reject_wrong_resume (tests.test_transport_b_rpc_alert_115.RpcAlert.test_reject_wrong_resume) ... ok
+test_complete_comparisons_and_redirect_controls (tests.test_transport_b_write_sampling_115.WriteSampling.test_complete_comparisons_and_redirect_controls) ... ok
+test_factory_rejects_each_wrong_slot (tests.test_transport_b_write_sampling_115.WriteSampling.test_factory_rejects_each_wrong_slot) ... ok
+test_registry_excludes_preexisting_drop (tests.test_transport_b_write_sampling_115.WriteSampling.test_registry_excludes_preexisting_drop) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 2.044s
+
+OK
+bash research/work-items/RE-012-i3911-b-raw-timeout/rebuild.sh
+test compare_blocks ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+python3 tools/byte_window_overlaps.py
+exit 0, empty stdout
+make catalogue-check
+Catalogue and progress tables match pinned inputs.
+make reproduce
+Reproduced hl-node-115 inventory.
