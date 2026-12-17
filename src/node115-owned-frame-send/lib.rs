@@ -5,6 +5,7 @@ use node115_write_progress::{BOUNDS_FAILURE, CONTINUE, TRANSFORM, advance, charg
 use std::borrow::Cow;
 use std::cell::Cell;
 use std::io::{self, Write};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::task::Poll as Task;
 use std::time::Duration;
 
@@ -41,6 +42,70 @@ fn poll_progress<R>(
         std::mem::forget(refund);
     }
     result
+}
+
+/// Logical outcomes of the lower writable-interest poll (0x5cfd010).
+pub enum WriteReadiness {
+    Ready { bits: u64, generation: u8 },
+    Shutdown,
+    Pending,
+}
+
+struct SocketWrite<'a, S, R> {
+    send: S,
+    ready: R,
+    shared: &'a AtomicU64,
+    budget: &'a Cell<Option<u8>>,
+    wake: &'a dyn Fn(),
+}
+
+impl<S, R> Write for SocketWrite<'_, S, R>
+where
+    S: FnMut(&[u8]) -> io::Result<usize>,
+    R: FnMut() -> WriteReadiness,
+{
+    fn write(&mut self, data: &[u8]) -> io::Result<usize> {
+        loop {
+            // Only a usable event commits a unit, including when send later fails.
+            let mut shutdown = false;
+            let event = poll_progress(self.budget, self.wake, || match (self.ready)() {
+                WriteReadiness::Ready { bits, generation } => Task::Ready((bits, generation)),
+                WriteReadiness::Pending => Task::Pending,
+                WriteReadiness::Shutdown => {
+                    shutdown = true;
+                    Task::Pending
+                }
+            });
+            let Task::Ready((bits, generation)) = event else {
+                return Err(if shutdown {
+                    io::Error::other("write driver shut down")
+                } else {
+                    io::ErrorKind::WouldBlock.into()
+                });
+            };
+            let result = (self.send)(data);
+            match &result {
+                Ok(n) if *n > 0 && *n < data.len() => {}
+                Err(e) if e.kind() == io::ErrorKind::WouldBlock => {}
+                _ => return result,
+            }
+            // Both CAS loops recheck the generation on every failed exchange.
+            // The 32-bit AND clears high bits even when the event mask is zero.
+            let mask = 0xff003f ^ (bits & 0x33);
+            let _ = self
+                .shared
+                .fetch_update(Ordering::SeqCst, Ordering::SeqCst, |word| {
+                    ((word >> 16) as u8 == generation).then_some(word & mask)
+                });
+            if result.is_ok() {
+                return result;
+            }
+            // WouldBlock re-enters readiness, including its budget check.
+        }
+    }
+    fn flush(&mut self) -> io::Result<()> {
+        Ok(())
+    }
 }
 
 /// Build a chunk timer for a driver with a known monotonic epoch.
@@ -170,6 +235,29 @@ where
             &mut self.timer,
             &mut self.arm,
             |timer| timer(),
+        )
+    }
+    /// Poll a valid socket with stable shared readiness storage. Supply a
+    /// single nonblocking send attempt and a lower writable-interest poll.
+    /// A send WouldBlock retries readiness before considering the timer.
+    pub fn poll_socket(
+        &mut self,
+        send: &mut impl FnMut(&[u8]) -> io::Result<usize>,
+        shared: &AtomicU64,
+        budget: &Cell<Option<u8>>,
+        wake: &dyn Fn(),
+        ready: impl FnMut() -> WriteReadiness,
+    ) -> io::Result<Poll> {
+        self.poll_cooperative(
+            &mut SocketWrite {
+                send,
+                shared,
+                budget,
+                wake,
+                ready,
+            },
+            budget,
+            wake,
         )
     }
 }

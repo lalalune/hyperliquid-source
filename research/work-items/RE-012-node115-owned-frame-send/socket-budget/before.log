@@ -1,0 +1,11 @@
+   Compiling node115-owned-frame-send v0.1.0 (<repo>/src/node115-owned-frame-send)
+error[E0432]: unresolved import `node115_owned_frame_send::WriteReadiness`
+ --> tests/socket.rs:1:51
+  |
+1 | use node115_owned_frame_send::{Poll, TimedSender, WriteReadiness, lazy_timer};
+  |                                                   ^^^^^^^^^^^^^^ no `WriteReadiness` in the root
+
+error[E0599]: no method named `poll_socket` found for struct `TimedSender<F, T>` in the current scope
+  --> tests/socket.rs:39:42
+   |
+39 |                 let route = match sender.poll_socket(
