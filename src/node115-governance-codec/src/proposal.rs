@@ -326,11 +326,11 @@ fn tree_matches_target_across_internal_keys() {
     assert_eq!(cases, 12);
 }
 
-/// Proposal end time at +88. Only four-digit years and valid clock
+/// Proposal end time at +88. The packed year is signed. Only valid clock
 /// fields are supported. The date word's low three bits are ignored.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct ProposalEnd {
-    year: u32,
+    year: i32,
     month: usize,
     day: u32,
     seconds: u32,
@@ -342,9 +342,9 @@ impl ProposalEnd {
     /// Bit 3 selects the common-year table. This does not check whether
     /// the supplied year flags agree with the Gregorian calendar.
     pub fn from_words(date: u32, seconds: u32, nanos: u32) -> Option<Self> {
-        let year = date >> 13;
+        let year = (date as i32) >> 13;
         let mut day = (date >> 4) & 511;
-        if year > 9999 || day == 0 || seconds >= 86400 || nanos >= 2_000_000_000 {
+        if day == 0 || seconds >= 86400 || nanos >= 2_000_000_000 {
             return None;
         }
         if nanos >= 1_000_000_000 && seconds % 60 != 59 {
@@ -372,15 +372,21 @@ impl ProposalEnd {
     /// Append one MessagePack value for the end callback in Proposal::append.
     pub fn append(self, out: &mut Vec<u8>) {
         use std::fmt::Write;
-        let mut value = format!(
-            "{:04}-{:02}-{:02}T{:02}:{:02}:{:02}",
-            self.year,
+        let mut value = if (0..10000).contains(&self.year) {
+            format!("{:04}", self.year)
+        } else {
+            format!("{:+05}", self.year)
+        };
+        write!(
+            value,
+            "-{:02}-{:02}T{:02}:{:02}:{:02}",
             self.month,
             self.day,
             self.seconds / 3600,
             self.seconds / 60 % 60,
             self.seconds % 60 + self.nanos / 1_000_000_000
-        );
+        )
+        .unwrap();
         let fraction = self.nanos % 1_000_000_000;
         if fraction != 0 {
             let (digits, divisor) = if fraction % 1_000_000 == 0 {
@@ -409,7 +415,10 @@ fn end_matches_calendar_and_proposal_wires() {
         category: ProposalCategory::Accelerated,
     };
     let mut counts = [0; 3];
-    for line in log.lines() {
+    let years = include_str!(
+        "../../../research/work-items/RE-005-node115-action-named-wire/proposal-years/target.log"
+    );
+    for line in log.lines().chain(years.lines()) {
         let f: Vec<_> = line.split_whitespace().collect();
         let mut out = Vec::new();
         match f[0] {
@@ -448,7 +457,7 @@ fn end_matches_calendar_and_proposal_wires() {
             _ => {}
         }
     }
-    assert_eq!(counts, [731, 60, 60]);
+    assert_eq!(counts, [731, 138, 138]);
     for (date, seconds, nanos) in [
         (0, 0, 0),
         (366 * 16 + 8, 0, 0),
