@@ -5,12 +5,13 @@ perp	normalTpsl	one child, parent filled	0	ok	1	parent,ok:3	-
 perp	normalTpsl	one child, parent rests	1	ok	1	parent,ok:2	link(777)
 perp	normalTpsl	second child fails, parent rests	1	ok,err:77	2	parent,ok:2,err:77	link(777)
 perp	normalTpsl	first child fails, parent filled	0	err:77,ok	2	parent,err:77,ok:3	-
+perp	normalTpsl	first child fails, parent rests	1	err:77,ok	2	parent,err:77,ok:2	link(777)
 perp	normalTpsl	rows end at a tag-2 row	1	ok	1	parent,ok:2	link(777)
 perp	normalTpsl	rests byte 2	2	ok,ok	2	parent,ok:1,ok:1	pair(101,102) link(777)
 perp	positionTpsl	two orders	-	ok,ok	2	ok:3,ok:3	pair(101,102)
 perp	positionTpsl	three orders	-	ok,ok,ok	3	ok:3,ok:3,ok:3	-
-perp	positionTpsl	second order fails	-	ok,err:77	2	err:77	cancel(101)
-perp	positionTpsl	first order fails	-	err:77	1	err:77	-
+perp	positionTpsl	second order fails	-	ok,err:77,ok	2	err:77	cancel(101)
+perp	positionTpsl	first order fails	-	err:77,ok	1	err:77	-
 perp	positionTpsl	rows end at a tag-2 row	-	ok	1	ok:3	-
 spot	normalTpsl	two children, parent filled	0	ok,ok	2	parent,ok:3,ok:3	pair(101,102)
 spot	normalTpsl	two children, parent rests	1	ok,ok	2	parent,ok:2,ok:2	pair(101,102) link(777)
@@ -18,10 +19,11 @@ spot	normalTpsl	one child, parent filled	0	ok	1	parent,ok:3	-
 spot	normalTpsl	one child, parent rests	1	ok	1	parent,ok:2	link(777)
 spot	normalTpsl	second child fails, parent rests	1	ok,err:77	2	parent,ok:2,err:77	link(777)
 spot	normalTpsl	first child fails, parent filled	0	err:77,ok	2	parent,err:77,ok:3	-
+spot	normalTpsl	first child fails, parent rests	1	err:77,ok	2	parent,err:77,ok:2	link(777)
 spot	normalTpsl	rows end at a tag-2 row	1	ok	1	parent,ok:2	link(777)
 spot	normalTpsl	rests byte 2	2	ok,ok	2	parent,ok:1,ok:1	pair(101,102) link(777)
 spot	positionTpsl	two orders	-	ok,ok	2	ok:3,ok:3	pair(101,102)
 spot	positionTpsl	three orders	-	ok,ok,ok	3	ok:3,ok:3,ok:3	-
-spot	positionTpsl	second order fails	-	ok,err:77	2	err:77	cancel(101)
-spot	positionTpsl	first order fails	-	err:77	1	err:77	-
+spot	positionTpsl	second order fails	-	ok,err:77,ok	2	err:77	cancel(101)
+spot	positionTpsl	first order fails	-	err:77,ok	1	err:77	-
 spot	positionTpsl	rows end at a tag-2 row	-	ok	1	ok:3	-

@@ -11,7 +11,7 @@ consumer 0x55650b0:
   arms by grouping 0..3: {'perp': ['0x5565816', '0x5565a4d', '0x5565b41', '0x5565816'], 'spot': ['0x5565714', '0x5565f08', '0x5565fef', '0x5565714']}
   direct tag-3 stores: ['0x5565c40', '0x556610f']
   xor al, 3 (source byte, slot): ['0x5567152 [rsp+0x1a0] -> [rsp+0x290]', '0x55675ff [rsp+0x38] -> [rsp+0x1a0]']
-vectors: 26 rows (13 cases x perp, spot)
+vectors: 28 rows (14 cases x perp, spot)
 control perp xor al, 2 at 0x2c2b42f                             rejected: parent,ok:2,ok:2
 control spot xor al, 2 at 0x2c2b7fb                             rejected: parent,ok:3,ok:3
 control perp parent byte +0x50 at 0x2c2a66b                     rejected: parent,ok:89,ok:89
