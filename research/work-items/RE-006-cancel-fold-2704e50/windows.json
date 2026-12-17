@@ -1,0 +1,81 @@
+{
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "windows": [
+    {
+      "id": "node115-re006-cancel-fold-2704e50",
+      "label": "Orderbook cancel batch IntoIter::fold (0x2704e50)",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 40914512,
+      "end": 40915043,
+      "target_body_sha256": "9760c8aa9913b2ec4a286a9971ef435f4bd65f8345d087f92da53ce5299d68f4",
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .text FDE, caller, CFI and LSDA checked. Rust 1.95.0 ThinLTO with four placed RELA fields.",
+      "source": {
+        "path": "research/work-items/RE-006-cancel-fold-2704e50/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "9760c8aa9913b2ec4a286a9971ef435f4bd65f8345d087f92da53ce5299d68f4"
+      },
+      "evidence": "research/work-items/RE-006-cancel-fold-2704e50/windows.json",
+      "relocations": null
+    }
+  ],
+  "symbol": "_ZN103_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4fold17ha42052c680fa55edE",
+  "unlinked": "554157415641554154534881ec38010000488b5f0848893c24488b471848894424284839c348897424100f8470010000488b461848894424204c8b6620488b462848894424184c8b7e304c8dac24c2000000488b6e08488b4610486bcd704c8d34014983c602eb6e0f1f84000000000066418946fe0f284424300f284c24400f285424500f285c2460410f1106410f114e10410f115620410f115e300f28442470410f1146400f28842480000000410f1146500f1084248e000000410f11465e48ffc54983c6704883c320483b5c24280f84ce0000008b038944240c488b431848898424b00000000f1043080f298424a0000000410fb64c2401410fb61424488b4424184889442430488d44240c4889442438488d8424a000000048894424404c897c2448488dbc24c0000000488b7424204c8d442430e8000000000fb78424c00000003da20100000f8421ffffff410f10455e0f1184248e000000410f1045500f29842480000000410f1045400f29442470410f104500410f104d10410f105520410f105d300f295c24600f295424500f294c24400f29442430e9d0feffff488b6e08488b442410488b00488928488b0424488b70104885f6740f488b3848c1e60531d2ff15000000004881c4380100005b415c415d415e415f5dc34989c7488b442410488b00488928488b0424488b70104885f67413488b0424488b3848c1e60531d2ff15000000004c89ffe800000000",
+  "unlinked_sha256": "84e816cf51a8074971ad7d8d428e34fa82fd5a684f952184f58312869f93b542",
+  "unlinked_differences": [
+    312,
+    313,
+    314,
+    455,
+    456,
+    457,
+    458,
+    519,
+    520,
+    521,
+    522,
+    527,
+    528,
+    529,
+    530
+  ],
+  "relocations_offset_type_addend_symbol_destination": [
+    [
+      312,
+      4,
+      -4,
+      "_ZN5batch4book8cancel_c24ob_cancel_order_t2c6ad7017h73d1e6377b7d2165E",
+      "0x2c6ad70"
+    ],
+    [
+      455,
+      9,
+      -4,
+      "_rjem_sdallocx",
+      "0x64df4a0"
+    ],
+    [
+      519,
+      9,
+      -4,
+      "_rjem_sdallocx",
+      "0x64df4a0"
+    ],
+    [
+      527,
+      4,
+      -4,
+      "_Unwind_Resume",
+      "0x63f0a50"
+    ]
+  ],
+  "rust_inputs": {
+    "research/work-items/RE-006-cancel-fold-2704e50/batch.rs": "1be682fca98881c09e022343f2b49a3c39039bba60744638f5d43a1a91303534",
+    "research/work-items/RE-006-node115-orderbook-cancel-by-id-match/lib_jem.rs": "599d4abfec91c997aea3589c8755224703fc484bfed6530bf23019795bfb8282"
+  }
+}
