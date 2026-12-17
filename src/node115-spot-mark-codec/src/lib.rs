@@ -7,7 +7,7 @@
 
 extern crate alloc;
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd)]
 pub enum SpotMarkKind {
     Spot,
     Mark,
@@ -70,11 +70,12 @@ impl SpotMarkKind {
 /// Successful MessagePack writes at the three callers in RE-015-spot-mark-callers-115.
 /// The outer byte selects the payload interpretation of the following byte.
 /// The integer at offset eight is read only for the pair arm.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+/// Declaration order encodes #115 tree order. Pair ties compare kind after number.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd)]
 pub enum PriceKey {
-    Pair(u64, SpotMarkKind),
-    NativePx,
     UsdtUsdcPx,
+    NativePx,
+    Pair(u64, SpotMarkKind),
 }
 
 impl PriceKey {
@@ -205,6 +206,38 @@ impl DurationField {
         if len > slots.len() || head >= slots.len().max(1) {
             return Err(DurationError::InvalidRing);
         }
+        let (prefix, tail) = slots.split_at(head);
+        self.append_entries(
+            output,
+            len,
+            tail.iter().chain(prefix).take(len).copied(),
+            named,
+        )
+    }
+
+    /// Serialize the alternate tree backing in ascending key order.
+    /// As with append_ring, an empty pxdg contributes no field.
+    pub fn append_tree(
+        self,
+        output: &mut alloc::vec::Vec<u8>,
+        tree: &alloc::collections::BTreeMap<PriceKey, PriceErrorDuration<'_>>,
+        named: bool,
+    ) -> Result<bool, DurationError> {
+        self.append_entries(
+            output,
+            tree.len(),
+            tree.iter().map(|(&k, &v)| (k, v)),
+            named,
+        )
+    }
+
+    fn append_entries<'a>(
+        self,
+        output: &mut alloc::vec::Vec<u8>,
+        len: usize,
+        entries: impl Iterator<Item = (PriceKey, PriceErrorDuration<'a>)>,
+        named: bool,
+    ) -> Result<bool, DurationError> {
         if len == 0 && self == Self::Pxdg {
             return Ok(false);
         }
@@ -227,8 +260,7 @@ impl DurationField {
                 output.extend_from_slice(&count.to_be_bytes());
             }
         }
-        let (prefix, tail) = slots.split_at(head);
-        for &(key, value) in tail.iter().chain(prefix).take(len) {
+        for (key, value) in entries {
             if value.append_entry(output, key, named).is_err() {
                 output.truncate(start);
                 return Err(DurationError::LengthOverflow);
