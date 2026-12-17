@@ -66,7 +66,7 @@ masking linked addresses. Another 17.6 MB is not yet assigned to a module or a m
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 50 of 50 | 37 KB |
 | [Serialization fork](docs/COMPONENTS.md#serialization) | **90%** | 223 of 230 | 78 KB |
 | [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **76%** | 577 of 644 | 915 KB |
-| [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **76%** | 549 of 636 | 636 KB |
+| [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **76%** | 551 of 638 | 639 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **75%** | 606 of 691 | 808 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **73%** | 301 of 337 | 312 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **73%** | 347 of 427 | 853 KB |
@@ -78,13 +78,13 @@ masking linked addresses. Another 17.6 MB is not yet assigned to a module or a m
 | [Network transport](docs/COMPONENTS.md#transport) | **65%** | 204 of 233 | 143 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **65%** | 526 of 650 | 822 KB |
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | **64%** | 176 of 222 | 146 KB |
-| [Order books and matching](docs/COMPONENTS.md#orderbook) | **58%** | 833 of 1,020 | 1,493 KB |
+| [Order books and matching](docs/COMPONENTS.md#orderbook) | **58%** | 835 of 1,022 | 1,494 KB |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **58%** | 752 of 885 | 549 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **54%** | 378 of 440 | 410 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **44%** | 76 of 100 | 191 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **39%** | 630 of 757 | 556 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **36%** | 430 of 580 | 488 KB |
-| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **29%** | 547 of 895 | 1,920 KB |
+| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **29%** | 562 of 910 | 1,929 KB |
 | [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **19%** | 636 of 941 | 1,210 KB |
 
 These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.
