@@ -17,10 +17,27 @@ fn keep<K, V>() {
     black_box(<IntoIter<K, V> as Iterator>::next as *const ());
 }
 
+// Droppable carriers with the layout of RE-002-node115-l1map-nested-drops Key/Value; never created.
+#[repr(C)]
+struct Table<T> { reserved: [u64; 4], release: fn(&mut T, u64, u64) }
+#[repr(C)]
+struct Key { table: &'static Table<[u64; 2]>, a: u64, b: u64, tail: [u64; 2] }
+impl Drop for Key { #[inline] fn drop(&mut self) { (self.table.release)(&mut self.tail, self.a, self.b) } }
+#[repr(C)]
+struct Value<const N: usize> { tag: u64, reserved: u64, table: &'static Table<u64>, a: u64, b: u64, tail: u64, pad: [u64; N] }
+impl<const N: usize> Drop for Value<N> { #[inline] fn drop(&mut self) { if self.tag == 0 { (self.table.release)(&mut self.tail, self.a, self.b) } } }
+fn keep_drop<K, V>() {
+    black_box(drop_in_place::<L1Map<K, V>> as *const ());
+    black_box(drop_in_place::<[(K, V)]> as *const ());
+    black_box(drop_in_place::<IntoIter<K, V>> as *const ());
+}
+
 fn main() {
     keep::<u64, [u64; 11]>();
     keep::<u64, [u64; 2]>();
     keep::<u64, [u64; 3]>();
     keep::<[u8; 20], [u64; 2]>();
     keep::<[u8; 20], [u64; 3]>();
+    keep_drop::<Key, Value<0>>();
+    keep_drop::<Key, Value<2>>();
 }
