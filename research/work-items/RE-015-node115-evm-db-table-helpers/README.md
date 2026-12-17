@@ -36,7 +36,7 @@ the 7-entry jump tables and `_Unwind_Resume`.
 - The deserialize call in each decoder: U256 2066 against 2065 B, Account 5937 against 5848 B, Bytecode 834 against 1428 B.
   So this packet establishes the decoder bodies only. The `Account` struct (balance, nonce, code_hash) and the use of
   `revm_bytecode::Bytecode` are stand-ins and are not established by these comparisons.
-- The error drop call `0x3d57fc0` (209 B) lands on a 173-byte `drop_in_place<std::io::Error>` in the harness.
+- `drop_in_place<std::io::Error>`: `0x3d57fc0` in the node (209 B, registered under that name) against 173 B in the harness, i.e. another build of the same drop glue.
 
 ## Identification
 
