@@ -9,7 +9,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
 | [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 1,968,486 | 2,249 |
-| [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 38,392 | 138 |
+| [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 39,371 | 142 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 50,538 | 136 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 55,496 | 130 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 184,866 | 611 |
@@ -17,7 +17,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 619,630 | 1,749 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 1,229,435 | 2,481 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 205,453 | 249 |
-| [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 110,097 | 396 |
+| [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 112,569 | 399 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 138,029 | 464 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 150,703 | 586 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 119,043 | 373 |
@@ -74,9 +74,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 39,580,557/83,719,936 bytes (47.27734%). Raw-equal positions: 38,602,997/83,719,936 (46.10968%). Whole ELF reproduced: no.
+Compared .text: 39,584,008/83,719,936 bytes (47.28146%). Raw-equal positions: 38,606,234/83,719,936 (46.11355%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 95,764 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 95,771 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -6470,6 +6470,9 @@ Of 135,313 node #115 unwind-index entries, 95,764 start at the address of a comp
 | [derived visit_seq of a 3-field struct (T1, [u8; 20], TwapId) over rmp-serde bin-as-seq SeqDeserializer (0x1829e00)](../research/work-items/RE-010-i3919-exchange-bin-seq-visit/bindings.json) | `0x1829e00..0x1829ffc` | first-party clean-room rebuild | 458/508 (90.16%) |
 | [derived visit_seq of a 3-field struct (T1, [u8; 20], TwapId) over rmp-serde bin-as-seq SeqDeserializer (0x2fafbd0)](../research/work-items/RE-010-i3919-exchange-bin-seq-visit/bindings.json) | `0x2fafbd0..0x2fafdcc` | first-party clean-room rebuild | 458/508 (90.16%) |
 | [derived visit_seq of a 3-field struct (T1, [u8; 20], TwapId) over rmp-serde bin-as-seq SeqDeserializer (0x48032e0)](../research/work-items/RE-010-i3919-exchange-bin-seq-visit/bindings.json) | `0x48032e0..0x48034dc` | first-party clean-room rebuild | 458/508 (90.16%) |
+| [serde_json PrettyFormatter collect_seq over Vec of 0x510-byte elements (0x2563e90)](../research/work-items/RE-010-i3919-exchange-collect-seq-510/bindings.json) | `0x2563e90..0x25641c8` | first-party clean-room rebuild | 769/824 (93.33%) |
+| [serde_json PrettyFormatter collect_seq over Vec of 0x510-byte elements (0x4615470)](../research/work-items/RE-010-i3919-exchange-collect-seq-510/bindings.json) | `0x4615470..0x46157a8` | first-party clean-room rebuild | 768/824 (93.20%) |
+| [serde_json PrettyFormatter collect_seq over Vec of 0x510-byte elements (0x503b160)](../research/work-items/RE-010-i3919-exchange-collect-seq-510/bindings.json) | `0x503b160..0x503b498` | first-party clean-room rebuild | 776/824 (94.17%) |
 | [l1/fees binary64 descending window scan (0x36e1b10)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x36e1b10..0x36e1b81` | Rust 1.95.0 first-party fees rebuild with placed references | 113/113 (100.00%) |
 | [l1/fees BaseFeeRates fields (4f) RMP visit_str (0x23c4af0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x23c4af0..0x23c4bd2` | first-party clean-room rebuild | 202/226 (89.38%) |
 | [l1/fees BaseFeeRates fields (4f) RMP visit_str (0x36695a0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x36695a0..0x3669682` | first-party clean-room rebuild | 202/226 (89.38%) |
@@ -10348,6 +10351,10 @@ Of 135,313 node #115 unwind-index entries, 95,764 start at the address of a comp
 | [serialization Decode of an unidentified repr(C) struct {20-byte address newtype (two layers), signature {r, s, v}} (0x29357b0, calls -> 0x2cd7d20, 0x2cd7830)](../research/work-items/RE-005-node115-serialization-addr20-signature-decode/records.json) | `0x29357b0..0x293595c` | first-party clean-room rebuild | 428/428 (100.00%) |
 | [serialization Decode of an unidentified repr(C) struct {20-byte address newtype (two layers), u64, signature {r, s, v}} (0x2935960, calls -> 0x2cd7d20, 0x2cd7ac0, 0x2cd7830)](../research/work-items/RE-005-node115-serialization-addr20-signature-decode/records.json) | `0x2935960..0x2935ad7` | first-party clean-room rebuild | 375/375 (100.00%) |
 | [serialization bincode_fork decode_from_slice::<AbciStreamGreeting, Configuration> (0x5821aa0)](../research/work-items/RE-005-node115-serialization-abci-greeting-decode-from-slice/records.json) | `0x5821aa0..0x5821f27` | first-party clean-room rebuild | 1,080/1,159 (93.18%) |
+| [serialization Vec of an unidentified 64-byte row {u64, small/large map, 24-byte field} encode (VecWriter, 0x5b56bf0)](../research/work-items/RE-005-node115-serialization-composite-vec-encoders/records.json) | `0x5b56bf0..0x5b56d11` | first-party clean-room rebuild | 269/289 (93.08%) |
+| [serialization encode of an unidentified record {small/large map, small/large map, 32 bytes}, 32 bytes first (VecWriter, 0x5ab7ba0)](../research/work-items/RE-005-node115-serialization-composite-vec-encoders/records.json) | `0x5ab7ba0..0x5ab7c5c` | first-party clean-room rebuild | 168/188 (89.36%) |
+| [serialization encode of an unidentified record {24-byte field, 24-byte field, u64, u8} (VecWriter, 0x582bf00)](../research/work-items/RE-005-node115-serialization-composite-vec-encoders/records.json) | `0x582bf00..0x582bfb6` | first-party clean-room rebuild | 167/182 (91.76%) |
+| [serialization decode of an unidentified record {usize, usize, newtype over [u8; 2048]} (SliceReader, 0x5968840)](../research/work-items/RE-005-node115-serialization-u8x2048-usize-pair-decode/records.json) | `0x5968840..0x5968980` | first-party clean-room rebuild | 320/320 (100.00%) |
 | [l1/c_staking StakingLink (3-variant) RMP visit_str (0x25d1ea0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x25d1ea0..0x25d1f39` | first-party clean-room rebuild | 153/153 (100.00%) |
 | [l1/c_staking StakingLink (3-variant) RMP visit_str (0x468cd50)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x468cd50..0x468cde9` | first-party clean-room rebuild | 153/153 (100.00%) |
 | [l1/c_staking StakingLink (3-variant) RMP visit_str (0x5355580)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x5355580..0x5355619` | first-party clean-room rebuild | 153/153 (100.00%) |
