@@ -1,4 +1,4 @@
-//! Normal registration on owned snapshot allocations with spare deque slots.
+//! Normal registration on owned snapshot allocations including full allocated deques.
 use super::{
     code, referrer, registration_reply,
     vacant::{rows, Copies},
@@ -44,7 +44,7 @@ impl<const N: usize> Slot<N> {
         if count > capacity || position > count || (capacity > 0 && head >= capacity) {
             return Err(InvalidLayout);
         }
-        if count == capacity || count >= 64 {
+        if capacity == 0 || count >= 64 {
             return Ok(None);
         }
         let size = capacity.checked_mul(N).ok_or(InvalidLayout)?;
@@ -60,14 +60,30 @@ impl<const N: usize> Slot<N> {
         }))
     }
 
-    fn write(self, h: &mut [u8], data: &mut [u8], row: [u8; N]) {
+    fn write(self, h: &mut [u8], data: &mut Vec<u8>, row: [u8; N]) {
         let Self {
-            capacity,
+            mut capacity,
             mut head,
             count,
             position,
             ..
         } = self;
+        if count == capacity {
+            // 0x455f3e0 / 0x455f6f0. Allocation IDs survive resizing.
+            capacity = (count * 2).max(4);
+            if data.len() < capacity * N {
+                data.resize(capacity * N, 0);
+            }
+            let first = count - head;
+            if first <= head {
+                let new_head = capacity - first;
+                data.copy_within(head * N..count * N, new_head * N);
+                head = new_head;
+            } else if head != 0 {
+                data.copy_within(..head * N, count * N);
+            }
+            h[..8].copy_from_slice(&(capacity as u64).to_le_bytes());
+        }
         let offset = |start: usize, i: usize| (start + i) % capacity * N;
         if position <= count - position {
             let old = head;
