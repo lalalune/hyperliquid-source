@@ -1,0 +1,54 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+
+running 4 tests
+test map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test map::tests::small_and_large_entry_operations_match ... ok
+test tests::rejects_index_at_len - should panic ... ok
+test tests::route_and_clear ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+callee 0x106 _ZN4caps3map18L1Map$LT$K$C$V$GT$6remove17hb3b545ccba8f2f34E 750 528ea618160147e631ca7c3939358e22f561f39b4e671a3d5b64ddae4c3468ee
+0x2dcd2b0 fields [155, 197, 333, 509, 647, 746] {'bytes': 750, 'raw_equal_bytes': 726, 'relocation_bytes': 24, 'non_relocation_bytes': 726, 'equal_non_relocation_bytes': 726, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [155, 156, 157, 158, 197, 198, 199, 200, 333, 334, 335, 336, 509, 510, 511, 512, 647, 648, 649, 650, 746, 747, 748, 749], 'non_relocation_difference_offsets': []}
+0x4ddda90 extent mismatch 613
+callee 0x176 _ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h0e0510cda95c274aE 516 da616bd1783f57b65b9d9f5c0b7b3085632b9e51bdce4f544c344798b76f8149
+0x2391270 extent mismatch 548
+0x513c740 extent mismatch 548
+callee 0x1c2 .text._ZN4core3ptr37drop_in_place$LT$support..L1Error$GT$17h3bef6597ca7a52a8E 356 48ccd6e3b564ea81f172a8693fcf10acb8bb6b7f7845865efcb5ad1219ae19f6
+0x44e0810 extent mismatch 842
+callee 0x202 _ZN4caps3map18L1Map$LT$K$C$V$GT$6insert17h0aa89e58691bbe70E 1084 98124629c0d456f4d495819ce10e271f9481fa8082902d704b76b1f402ca8e79
+0x2dc3ef0 extent mismatch 1085
+0x4dd5560 extent mismatch 1085
+callee 0x2c7 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h184465dc01bf63a0E 958 d027f4821ff0c7d4b2848a268235cdf05e1fd450818feb960db3a01cc2ecf611
+0x2447830 extent mismatch 938
+0x51da3a0 extent mismatch 938
+callee 0x330 .text._ZN4core3ptr82drop_in_place$LT$caps..map..L1Map$LT$u64$C$core..option..Option$LT$u64$GT$$GT$$GT$17h910e3e295e9dd492E 171 476920ffa0bec2df1f34bc49a27393cf27b4d3aad5e3a2b02fe777cddaa6a742
+0x2c8f590 fields [98, 151] {'bytes': 171, 'raw_equal_bytes': 163, 'relocation_bytes': 8, 'non_relocation_bytes': 163, 'equal_non_relocation_bytes': 163, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [98, 99, 100, 101, 151, 152, 153, 154], 'non_relocation_difference_offsets': []}
+0x562a860 fields [98, 151] {'bytes': 171, 'raw_equal_bytes': 164, 'relocation_bytes': 8, 'non_relocation_bytes': 163, 'equal_non_relocation_bytes': 163, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [98, 99, 100, 151, 152, 153, 154], 'non_relocation_difference_offsets': []}
+0x2c47660 0x2c4912b e8d0b7ffff -> 0x2c44900
+0x2c44900 placed FDE 5000000064ec14009486ab0142030000044f2d0eff410e10420e18420e20420e28420e30410e38470ea00283078c068d058e048f03860203c9020e38410e30420e28420e20420e18420e10410e08410ea0020000 CIE 1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000
+0x2c44900 _ZN4caps5apply17hda482736b6a68bf2E {'bytes': 834, 'raw_equal_bytes': 777, 'relocation_bytes': 60, 'non_relocation_bytes': 774, 'equal_non_relocation_bytes': 774, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [262, 263, 264, 374, 375, 376, 377, 450, 451, 452, 453, 514, 515, 516, 663, 664, 665, 666, 711, 712, 713, 714, 751, 752, 753, 754, 758, 759, 760, 761, 765, 766, 767, 768, 781, 782, 783, 784, 796, 797, 798, 799, 804, 805, 806, 807, 816, 817, 818, 824, 825, 826, 827, 830, 831, 832, 833], 'non_relocation_difference_offsets': []} placed c07fd3b1d6359d3efb04a2260e68ae30165ffda52c7a997c99f71276e0011ad7
+0x55aca20 0x55ae4eb e8a08affff -> 0x55a6f90
+0x55b2720 0x55b41eb e8a02dffff -> 0x55a6f90
+0x55a6f90 placed FDE 500000001ce831006cb124044203000004077b05ff410e10420e18420e20420e28420e30410e38470ea00283078c068d058e048f03860203c9020e38410e30420e28420e20420e18420e10410e08410ea0020000 CIE 1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000
+0x55a6f90 _ZN4caps5apply17hda482736b6a68bf2E {'bytes': 834, 'raw_equal_bytes': 782, 'relocation_bytes': 60, 'non_relocation_bytes': 774, 'equal_non_relocation_bytes': 774, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [262, 263, 264, 265, 374, 375, 376, 377, 450, 451, 452, 453, 514, 515, 516, 517, 663, 664, 665, 711, 712, 713, 714, 751, 752, 753, 754, 758, 759, 760, 765, 766, 767, 781, 782, 783, 796, 797, 798, 799, 804, 805, 806, 816, 817, 818, 824, 825, 826, 830, 831, 832], 'non_relocation_difference_offsets': []} placed d89c86201570837d5a4906bdea9b85a48dbc878f4e38cdbf48ea71b1119be56a
+
+running 4 tests
+test map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test map::tests::small_and_large_entry_operations_match ... ok
+test tests::rejects_index_at_len - should panic ... ok
+test tests::route_and_clear ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+0x2c47660 0x2c4912b e8d0b7ffff -> 0x2c44900
+0x2c44900 placed FDE 5000000064ec14009486ab0142030000044f2d0eff410e10420e18420e20420e28420e30410e38470ea00283078c068d058e048f03860203c9020e38410e30420e28420e20420e18420e10410e08410ea0020000 CIE 1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000
+0x2c44900 _ZN4caps5apply17hda482736b6a68bf2E {'bytes': 834, 'raw_equal_bytes': 777, 'relocation_bytes': 60, 'non_relocation_bytes': 774, 'equal_non_relocation_bytes': 774, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [262, 263, 264, 374, 375, 376, 377, 450, 451, 452, 453, 514, 515, 516, 663, 664, 665, 666, 711, 712, 713, 714, 751, 752, 753, 754, 758, 759, 760, 761, 765, 766, 767, 768, 781, 782, 783, 784, 796, 797, 798, 799, 804, 805, 806, 807, 816, 817, 818, 824, 825, 826, 827, 830, 831, 832, 833], 'non_relocation_difference_offsets': []} placed c07fd3b1d6359d3efb04a2260e68ae30165ffda52c7a997c99f71276e0011ad7
+0x55aca20 0x55ae4eb e8a08affff -> 0x55a6f90
+0x55b2720 0x55b41eb e8a02dffff -> 0x55a6f90
+0x55a6f90 placed FDE 500000001ce831006cb124044203000004077b05ff410e10420e18420e20420e28420e30410e38470ea00283078c068d058e048f03860203c9020e38410e30420e28420e20420e18420e10410e08410ea0020000 CIE 1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000
+0x55a6f90 _ZN4caps5apply17hda482736b6a68bf2E {'bytes': 834, 'raw_equal_bytes': 782, 'relocation_bytes': 60, 'non_relocation_bytes': 774, 'equal_non_relocation_bytes': 774, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [262, 263, 264, 265, 374, 375, 376, 377, 450, 451, 452, 453, 514, 515, 516, 517, 663, 664, 665, 711, 712, 713, 714, 751, 752, 753, 754, 758, 759, 760, 765, 766, 767, 781, 782, 783, 796, 797, 798, 799, 804, 805, 806, 816, 817, 818, 824, 825, 826, 830, 831, 832], 'non_relocation_difference_offsets': []} placed d89c86201570837d5a4906bdea9b85a48dbc878f4e38cdbf48ea71b1119be56a
+direct iterator negative 850 68c98d8d8503da1a74bf971e0c1bad1d01e97f91bc94467d97aeeed7bc26d12f
+census.json 4b0ec4db79a0cfbd17a8a3bf40776ef846839df8d82700fa1fdc97cf41ad3b56
+bodies.bin f447aaba28cd9c5e5c46c8b197d30f44d66071dfc3361603f681730283894eb3
+PASS both FDEs, 30 redirects, bounds, missing RELAs, negative build

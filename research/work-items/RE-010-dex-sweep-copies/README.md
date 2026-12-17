@@ -2,13 +2,18 @@
 
 Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
-Base ca525dd2bd. Can the existing Rust probes cover two distinct, previously
-unregistered St caller extents, including the cleanup paths? The prior
+Base ca525dd2bd. Can the existing Rust probes cover two distinct, separately
+registered St caller extents, including the cleanup paths? The prior
 [pool](../RE-007-node115-dex-registry-pdi-sweep-pool/README.md) and
 [item](../RE-007-node115-dex-registry-pdi-sweep/README.md) packets observed
 both copies and deliberately left them unregistered. Issue #3920 asks for
 recompilation and identification of the differing callees. This comparison
-adds caller edges, callee extents, object unwind evidence and registration.
+adds caller edges, callee extents, object unwind evidence and destination checks.
+At base bbb4b1cf3f the exact-copies-differing-callees shard already
+registers node115-dcopy-54db480 and node115-dcopy-54dcd30. Their source
+hashes agree with these builds. The first submission duplicated those
+windows and failed catalogue generation. This packet now takes zero
+additional credit and leaves both existing rows untouched.
 
 ## Evidence
 
@@ -26,7 +31,7 @@ by 10000. Field and helper names remain inferences.
 | 0x54dcd30..0x54dcfdc | 0x2bf9660 | 627/684 | 612/612 | 64 |
 
 [Verifier output](offline.log) and [census](census.json) retain both
-full hashes and every raw difference offset. Two new relocation-qualified
+full hashes and every raw difference offset. Two existing relocation-qualified
 windows, zero raw-equal, zero unmatched for these two callers only.
 The earlier St copies and the St2 variants get no additional credit.
 The comparison masks only 37 four-byte ELF RELA fields with addend -4
@@ -58,7 +63,7 @@ extents, personality implementation or runtime unwind.
 
 As a separate check the verifier places each text RELA using the symbol
 bindings in census.py and the three ordered data references (diagnostic,
-vtable and Location). Under these assignments all 1,328 new text bytes
+vtable and Location). Under these assignments all 1,328 upper text bytes
 match, and the two original St comparisons also reproduce exactly. Using
 the old helper addresses at either new VA fails. These are conditional
 link results. Neither repeated first-copy bytes nor the additional
