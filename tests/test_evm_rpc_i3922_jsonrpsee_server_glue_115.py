@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research" / "work-items" / "RE-011-i3922-jsonrpsee-server-glue"
-DEPENDENCY_STARTS = {0x2D0E8B0, 0x2D0F2E0, 0x2D0F5A0}
+DEPENDENCY_STARTS = {0x2D0E8B0, 0x2D0E980, 0x2D0EA50, 0x2D0F2E0, 0x2D0F5A0}
 
 
 class TestJsonrpseeServerGlue115(unittest.TestCase):
@@ -23,8 +23,8 @@ class TestJsonrpseeServerGlue115(unittest.TestCase):
         res = subprocess.run([sys.executable, "-B", str(PACKET / "verify.py"), "--self-test"],
                              capture_output=True, text=True, check=False)
         self.assertEqual(res.returncode, 0, res.stderr + res.stdout)
-        self.assertIn("PASS: 16/16 windows relocation-qualified, 17887 B, 16535 B raw-equal", res.stdout)
-        self.assertIn("82 symbols to 82 destinations one-to-one", res.stdout)
+        self.assertIn("PASS: 19/19 windows relocation-qualified, 18772 B, 17281 B raw-equal", res.stdout)
+        self.assertIn("86 symbols to 86 destinations one-to-one", res.stdout)
         self.assertIn("5/5 negative controls rejected", res.stdout)
 
     def test_registry_entries(self):
@@ -32,7 +32,7 @@ class TestJsonrpseeServerGlue115(unittest.TestCase):
         shard = json.loads((ROOT / "research/byte-windows/fp-evm-rpc.json").read_text())
         by_start = {w["start"]: w for w in shard["windows"]
                     if w["source"]["path"].startswith("research/work-items/" + PACKET.name)}
-        self.assertEqual(len(by_start), 16)
+        self.assertEqual(len(by_start), 19)
         for i, rec in enumerate(records):
             w = by_start[rec["start"]]
             self.assertEqual((w["end"], w["source"]["offset"], w["source"]["length"]),
