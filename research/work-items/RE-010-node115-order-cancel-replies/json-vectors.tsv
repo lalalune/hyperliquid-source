@@ -18,3 +18,8 @@ token	{"status":"ok","response":{"type":"token","data":18446744073709551615}}
 spot	{"status":"ok","response":{"type":"spot","data":9223372036854775808}}
 validator_vote	{"status":"ok","response":{"type":"validatorVote","data":true}}
 validator_vote_false	{"status":"ok","response":{"type":"validatorVote","data":false}}
+create_vault	{"status":"ok","response":{"type":"createVault","data":"0x00112233445566778899aabbccddeeff0a0b0c0d"}}
+create_sub_account	{"status":"ok","response":{"type":"createSubAccount","data":"0x0000000000000000000000000000000000000001"}}
+governance_proposal	{"status":"ok","response":{"type":"governanceProposal","data":"0xe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff"}}
+twap_cancel	{"status":"ok","response":{"type":"twapCancel","data":{"status":"success"}}}
+twap_cancel_error	{"status":"ok","response":{"type":"twapCancel","data":{"status":{"error":"Invalid input length"}}}}

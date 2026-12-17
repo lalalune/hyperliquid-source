@@ -9,8 +9,10 @@
 - Source commit / reference commit: investigation base
   `43e703fb2f955a3a2d314979f91aef8a6e66050b`; the filled, resting, quantity
   and growth additions use base `e4c86e43c865d6e347115b7055c6d019213b6a78`,
-  and the token, spot and validatorVote additions use base
-  `515a6085c99c65e6067b523045eed25229aef62b`. No reference source was used.
+  the token, spot and validatorVote additions use base
+  `515a6085c99c65e6067b523045eed25229aef62b`, and the createVault,
+  createSubAccount, governanceProposal and twapCancel additions use base
+  `7e0f0b34f89f9c2dbe76fa86128f849c679396e5`. No reference source was used.
 - Claim status: `verify.py` re-reads the observations: FDE bodies, jump
   tables, serde variant records and literals. It also re-derives the bytes
   the target's own JSON writer produces when `tools/x86_115.py` interprets it
@@ -26,14 +28,16 @@
     `0x44a61d0` and the writer's buffer growth;
   - the token, spot and validatorVote data writers `0x5079ee0` and
     `0x5079cc0`;
-  - 19 emulated JSON vectors and 80 emulated quantity texts;
+  - the createVault, createSubAccount, governanceProposal and twapCancel
+    data writers `0x506d150`, `0x5073b20` and `0x5098c90`;
+  - 24 emulated JSON vectors and 80 emulated quantity texts;
   - a comparison of `response_json` and `node115-replica-response-json`
     with the emulated writer.
 - Scope excluded:
   - quantities from 1e78 up (see Results);
   - the MessagePack writer, covered by
     [RE-017-abci-res-variants-115](../RE-017-abci-res-variants-115/README.md);
-  - the data writers of tags 2 to 7 and 11 to 13;
+  - the data writers of tags 3, 4, 6, 12 and 13;
   - the handlers that build the 0x70-byte item results;
   - the transport that sends the bytes.
 
@@ -73,8 +77,8 @@ CARGO_TARGET_DIR=work/target/action-dispatch cargo +1.95.0 test --offline --lock
 
 `verify.py --write` regenerates `wire.tsv`, `json-vectors.tsv` and
 `quantity-vectors.tsv`. The default mode requires the three files to equal
-the derived tables. It then requires all 34 corruption controls to fail.
-Twenty-two controls are static. The other twelve patch code or data bytes
+the derived tables. It then requires all 40 corruption controls to fail.
+Twenty-five controls are static. The other fifteen patch code or data bytes
 and re-run the emulation of the cases they affect.
 
 ## Evidence
@@ -249,6 +253,30 @@ tests bit 0 (`test bpl, 1` at `0x5079d6c`). It writes `true`
 otherwise. These steps match the shapes `copy_8_at_8` and `copy_1_at_1` of
 the success converter in RE-010-node115-action-error-replies.
 
+### createVault, createSubAccount, governanceProposal and twapCancel
+
+The same pattern holds for four more arms. `verify.py` checks each step and
+call:
+
+| Tag | Label | Record | Step | Data writer | Converter shape |
+| ---: | --- | --- | --- | --- | --- |
+| 2 | `createVault` | `0x649c548` | `inc rbx` (`0x4d8e401`) | `0x506d150` | `copy_20_at_1` |
+| 5 | `twapCancel` | `0x649c5c0` | `add rbx, 8` (`0x4d8e5f7`) | `0x5098c90` | `nested_result_unit` |
+| 7 | `createSubAccount` | `0x649c610` | `inc rbx` (`0x4d8e4fc`) | `0x506d150` | `copy_20_at_1` |
+| 11 | `governanceProposal` | `0x649c6b0` | `inc rbx` (`0x4d8e20a`) | `0x5073b20` | `copy_32_at_1` |
+
+- `0x506d150` runs `mov esi, 0x2a; mov ecx, 0x14; mov rdx, rbx` and calls
+  `0x4e1c250`, the hex writer of the cloid field: 20 bytes into a 42-byte
+  buffer. `0x5073b20` does the same with `0x42` and `0x20`: 32 bytes into
+  66.
+- `0x5098c90` writes the key and tail-calls `0x5184170` with the data
+  pointer. `0x5184170` writes the key `status` (literal `0x91f283`, 6 bytes).
+- In the success converter, a nested word 0x1a2 (`0x36aedf1`) sets `r15`
+  to `0x8000000000000000` (`0x36aedfd`). `0x36aef0f` stores `r15` at +8 of
+  the reply and 16 more bytes at +0x10. Inference: these are the capacity
+  word (with the success niche), pointer and length of the error String; the
+  emulated error case uses that layout.
+
 ### Emulated vectors
 
 `tools/x86_115.py` interprets `0x59227c0` with `rdi` set to a constructed
@@ -260,8 +288,8 @@ reply. `rsi` points to one word, a pointer to the `Vec<u8>`.
 - Item bytes that the converter does not write keep the marker `0xa5`. An
   absent client order ID keeps 16 bytes of `0x5a`.
 
-The run executed 46 functions, listed in `verify.log`.
-`json-vectors.tsv` holds the 19 outputs.
+The run executed 51 functions, listed in `verify.log`.
+`json-vectors.tsv` holds the 24 outputs.
 
 | Case | Content |
 | --- | --- |
@@ -274,6 +302,10 @@ The run executed 46 functions, listed in `verify.log`.
 | `error_empty` | an empty error text |
 | `token`, `spot` | `u64::MAX` and 2^63 at +8 |
 | `validator_vote`, `validator_vote_false` | the bytes 1 and 0 at +1 |
+| `create_vault` | 20 bytes `00 11 22 .. ff 0a 0b 0c 0d` at +1, the rest `0xa5` |
+| `create_sub_account` | 19 zero bytes and `01` at +1 |
+| `governance_proposal` | the 32 bytes `e0` to `ff` at +1 |
+| `twap_cancel`, `twap_cancel_error` | capacity `0x8000000000000000` at +8, and the String `Invalid input length` |
 
 `quantity-vectors.tsv` lists the 80 bit patterns of `order_quantities` with
 their emulated text.
@@ -299,11 +331,17 @@ The vectors show:
   lowercase hex digits. `/`, DEL and the UTF-8 sequences stay raw.
 - Token and spot data are unsigned decimal numbers, and validatorVote data
   is a JSON bool.
+- createVault and createSubAccount data are `0x` and 40 lowercase hex
+  digits, governanceProposal data `0x` and 64, all in memory order with
+  leading zero bytes kept.
+- twapCancel data is `{"status":"success"}` or
+  `{"status":{"error":text}}`, the cancel item forms inside a `status`
+  object.
 - Empty arrays keep the `data.statuses` wrapper.
 - A failed order item is `{"error": text}` and a successful cancel item is
   `"success"`.
 
-The twelve emulated controls fail:
+The fifteen emulated controls fail:
 
 - Changing the envelope immediate from 15 to 14 sends the first error reply
   down the `ok` path, and the emulation stops on a read outside every
@@ -320,11 +358,17 @@ The twelve emulated controls fail:
   write to address 1.
 - Reading the token from +0x10 changes `token`.
 - Testing bit 1 in `0x5079cc0` changes `validator_vote`.
+- A hex length of 19 in `0x506d150` changes `create_vault`.
+- A hex length of 31 in `0x5073b20` changes `governance_proposal`.
+- Reading the twapCancel data from +0x10 changes both twapCancel vectors.
 
 The static controls added with the filled and resting items change the
 `avgPx` offset, the presence byte offset, the template precision, the stop
 rule constant and the realloc slot of `finish_grow`. One more static control
-changes the token step to 0x10.
+changes the token step to 0x10. The data arm additions add three: the
+createSubAccount step `inc rbx` becomes `dec rbx`, the governanceProposal
+hex length becomes 31, and the twapCancel tail call is retargeted to
+`0x51837d0`.
 
 ## Implementation and comparison
 
@@ -349,13 +393,15 @@ changes the token step to 0x10.
   go through `quantity_text` and their client order IDs through a
   prefixed lowercase hex writer, with `skip_serializing_if` for an absent
   ID. `DigestVote` (tag 10) is written as `validatorVote` with a JSON bool.
-  It returns None for the data writers it does not model: tags 2, 5, 7 and
-  11.
+  `VaultCreated` (tag 2), `SubAccountCreated` (tag 7) and `ProposalCreated`
+  (tag 11) are written as prefixed lowercase hex, and `TwapCancel` (tag 5)
+  as a `status` object holding a cancel item. Every `SuccessReply` variant
+  now has a JSON model.
 
 `tests/replies.rs` adds the following checks:
 
 - The names must equal `wire.tsv`.
-- The 17 model replies must be byte-equal to `json-vectors.tsv`. The
+- The 22 model replies must be byte-equal to `json-vectors.tsv`. The
   `order_quantities` reply is built from the bit patterns of
   `quantity-vectors.tsv`. Tags 8 and 9 have no reply model here, so the
   `token` and `spot` vectors are left to the test below.
@@ -367,6 +413,10 @@ changes the token step to 0x10.
 - The SetReferrer trace now also checks the JSON of all nine receipts.
 - `OrderRejected(0x158)` with flag 1 must give one error item that forces
   `StaticConfig`.
+- `VaultCreated`, `SubAccountCreated`, `ProposalCreated` and
+  `TwapCancelRejected(0x158)` handler results must give the emulated JSON
+  through `from_result`. A reversed address, a zero address, a changed last
+  proposal byte and the swapped twapCancel outcomes must not.
 
 Update: [RE-010-node115-order-status-writers](../RE-010-node115-order-status-writers/README.md)
 extended `reply.rs` with `OrderStatus` and the `HandlerResult::Orders` arm of
@@ -403,19 +453,27 @@ its fixture equals case `order_re017`.
 
 Change types: non-ui
 
-Test results: on base `515a6085c`, `verify.py` passed with 19 emulated
-cases in both buffer modes, 46 executed functions and 34 of 34 controls
-rejected (`verify.log`). The full `action-dispatch` debug suite passed 269
-tests in 31 binaries, 8 of them in `replies`. The `node115-replica-response-json`
-suite passed 8 tests, one of them in `emulated`. Clippy `--all-targets`
-reported nothing in the changed Rust files, and rustfmt passed on all three.
+Test results: on base `7e0f0b34f`, `verify.py` passed with 24 emulated
+cases in both buffer modes, 51 executed functions and 40 of 40 controls
+rejected (`verify.log`). The full `action-dispatch` debug suite passed 288
+tests, 8 of them in `replies`. The `node115-replica-response-json` emulated
+test still passes. Clippy `--all-targets -D warnings` and rustfmt passed.
+
+Before the data arm additions, on base `515a6085c`, `verify.py` passed with
+19 emulated cases, 46 executed functions and 34 of 34 controls rejected. The
+full `action-dispatch` debug suite passed 269 tests in 31 binaries, 8 of them
+in `replies`. The `node115-replica-response-json` suite passed 8 tests, one
+of them in `emulated`. Clippy `--all-targets` reported nothing in the changed
+Rust files, and rustfmt passed on all three.
 
 Earlier versions of this packet passed with 9 cases, 15 functions and 19
 controls (base `43e703fb2`) and with 13 cases, 43 functions and 31 controls
-(base `e4c86e43c`). Their vectors are unchanged.
+(base `e4c86e43c`). Their vectors are unchanged, and the 19 vectors of base
+`515a6085c` are unchanged too.
 
 Proof of change: before this packet, `OrderRejected` had no reply model and
-replies had no JSON form. The static controls fail validation, and the
+replies had no JSON form. Before the data arm additions, `response_json`
+returned None for tags 2, 5, 7 and 11. The static controls fail validation, and the
 emulated controls show that the vectors depend on the patched target bytes.
 
 Runtime logs: `verify.log` is the complete offline output. The node and
@@ -423,10 +481,10 @@ visor were not executed. `tools/x86_115.py` interprets selected functions
 from the ELF bytes. No network, keys or chain actions were used.
 
 - Counts: 2 envelope variants, 15 success labels, 5 order item tags, 2
-  cancel item forms, 19 emulated vectors and 80 emulated quantity texts.
+  cancel item forms, 24 emulated vectors and 80 emulated quantity texts.
   Of the 15 success arms, 8 have a reply model. `response_json` models tags
-  0, 1, 10 and 14, and the replica crate tags 8, 9, 10 and 14. All five
-  order item tags have a JSON model.
+  0, 1, 2, 5, 7, 10, 11 and 14, and the replica crate tags 8, 9, 10 and 14.
+  All five order item tags have a JSON model.
 - Limit: `1e78`, `1e80`, `1e100`, `1e200`, `1e300` and `f64::MAX` stop at
   `movss xmm1, xmm3` (`0x167df48`). That instruction is in the SSE shift loop
   of `0x167de30`, the bignum `mul_pow2` behind the exact formatter, and
@@ -437,9 +495,10 @@ from the ELF bytes. No network, keys or chain actions were used.
   decodes the loop's three register forms locally. The loop first runs at
   2^259 + 1 ulp, and its 315 texts up to `f64::MAX` equal `quantity_text`.
 - Unknown:
-  - which handlers produce filled and resting items;
+  - which handlers produce filled and resting items (since answered by
+    [RE-010-node115-order-status-writers](../RE-010-node115-order-status-writers/README.md));
   - which MessagePack mode and which transport the exchange API uses;
-  - the data writers of tags 2 to 7 and 11 to 13;
+  - the data writers of tags 3, 4, 6, 12 and 13;
   - error texts with arguments, which have no reply model.
 - No progress gate is requested.
 
