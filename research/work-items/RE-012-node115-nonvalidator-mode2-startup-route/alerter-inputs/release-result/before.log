@@ -1,0 +1,20 @@
+error[E0599]: no method named `check_and_publish_active` found for struct `TimeLockInput` in the current scope
+  --> tests/time_lock_result.rs:45:19
+   |
+45 |             state.check_and_publish_active(
+   |             ------^^^^^^^^^^^^^^^^^^^^^^^^ method not found in `TimeLockInput`
+
+error[E0599]: no method named `check_and_publish_active` found for struct `TimeLockInput` in the current scope
+  --> tests/time_lock_result.rs:70:15
+   |
+70 |         state.check_and_publish_active("home/", &HASH, deadline, &mut records, |bytes, path| {
+   |         ------^^^^^^^^^^^^^^^^^^^^^^^^ method not found in `TimeLockInput`
+
+error[E0599]: no method named `check_and_publish_active` found for struct `TimeLockInput` in the current scope
+  --> tests/time_lock_result.rs:99:15
+   |
+99 |         state.check_and_publish_active("home", &HASH, now, records, |_, _| {
+   |         ------^^^^^^^^^^^^^^^^^^^^^^^^ method not found in `TimeLockInput`
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `node-runtime` (test "time_lock_result") due to 3 previous errors

@@ -237,6 +237,68 @@ impl RecentOiBucketGuard {
     }
 }
 
+/// `Hip3ApprovedUserState`: the name and the field table `r`, `b` are paired in
+/// the JSON reader `0x22aa770`. `0x2bc5410` writes only the flags that are set,
+/// and counts only those in the header.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Hip3ApprovedUserState {
+    pub r: bool,
+    pub b: bool,
+}
+
+impl Hip3ApprovedUserState {
+    pub fn encode_msgpack(&self, mode: WireMode, out: &mut Vec<u8>) {
+        let map = mode.is_map();
+        out.push(if map { 0x80 } else { 0x90 } | (self.r as u8 + self.b as u8));
+        for (set, key) in [(self.r, b"r"), (self.b, b"b")] {
+            if set {
+                if map {
+                    msgpack::write_str(out, key);
+                }
+                out.push(0xc3); // msgpack true
+            }
+        }
+    }
+}
+
+/// `Hip3StarState`, written by `0x2bc33c0` and `0x2bc37a0`. An empty field is
+/// omitted and not counted in the header.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Hip3StarState {
+    /// Wire name `as`: address to an optional record, nil when absent.
+    pub approved: BTreeMap<Address, Option<Hip3ApprovedUserState>>,
+    /// Wire name `mes`: pairs of unsigned integers (pair writer `0x2289350`).
+    pub mes: BTreeMap<u64, u64>,
+}
+
+impl Hip3StarState {
+    pub fn encode_msgpack(&self, mode: WireMode, out: &mut Vec<u8>) {
+        let map = mode.is_map();
+        let fields = !self.approved.is_empty() as u8 + !self.mes.is_empty() as u8;
+        out.push(if map { 0x80 } else { 0x90 } | fields);
+        if !self.approved.is_empty() {
+            if map {
+                msgpack::write_str(out, b"as");
+            }
+            msgpack::write_array_len(out, self.approved.len());
+            for (user, state) in &self.approved {
+                msgpack::write_array_len(out, 2);
+                msgpack::write_str(out, format_address_hex(user).as_bytes());
+                match state {
+                    Some(s) => s.encode_msgpack(mode, out),
+                    None => out.push(0xc0), // msgpack nil
+                }
+            }
+        }
+        if !self.mes.is_empty() {
+            if map {
+                msgpack::write_str(out, b"mes");
+            }
+            encode_uint_pairs(self.mes.iter().map(|(&k, &v)| (k, v)), out);
+        }
+    }
+}
+
 fn encode_opt_address(addr: Option<Address>, out: &mut Vec<u8>) {
     match addr {
         Some(a) => msgpack::write_str(out, format_address_hex(&a).as_bytes()),

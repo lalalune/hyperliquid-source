@@ -334,7 +334,32 @@
       "call_sites": [
         {
           "site": "0x2c7e576",
-          "caller_location": null
+          "caller_location": null,
+          "wrapper": {
+            "wrapper": "0x2c7e4d0",
+            "callers": [
+              {
+                "site": "0x2aec55f",
+                "caller_location": {
+                  "register": "rdx",
+                  "location": "0x6447b60",
+                  "file": "node/src/node.rs",
+                  "line": 303,
+                  "column": 96
+                }
+              },
+              {
+                "site": "0x2cb7b7f",
+                "caller_location": {
+                  "register": "rdx",
+                  "location": "0x644df90",
+                  "file": "node/src/node.rs",
+                  "line": 303,
+                  "column": 96
+                }
+              }
+            ]
+          }
         }
       ]
     },
@@ -667,11 +692,26 @@
           "destination": "0x63f0a50"
         }
       ],
-      "claimed_for_abci": false,
+      "claimed_for_abci": true,
       "call_sites": [
         {
           "site": "0x2c7d8af",
-          "caller_location": null
+          "caller_location": null,
+          "wrapper": {
+            "wrapper": "0x2c7d760",
+            "callers": [
+              {
+                "site": "0x2d26530",
+                "caller_location": {
+                  "register": "rdx",
+                  "location": "0x6451100",
+                  "file": "l1/src/abci/engine.rs",
+                  "line": 316,
+                  "column": 46
+                }
+              }
+            ]
+          }
         }
       ]
     },
@@ -1705,7 +1745,22 @@
       "call_sites": [
         {
           "site": "0x57d1e58",
-          "caller_location": null
+          "caller_location": null,
+          "wrapper": {
+            "wrapper": "0x57d1dc0",
+            "callers": [
+              {
+                "site": "0x5a72115",
+                "caller_location": {
+                  "register": "rdx",
+                  "location": "0x64b8d08",
+                  "file": "node/src/consensus/heartbeat_tracker.rs",
+                  "line": 59,
+                  "column": 39
+                }
+              }
+            ]
+          }
         }
       ]
     },
@@ -2384,7 +2439,52 @@
       "call_sites": [
         {
           "site": "0x5942b6f",
-          "caller_location": null
+          "caller_location": null,
+          "wrapper": {
+            "wrapper": "0x5942b40",
+            "callers": [
+              {
+                "site": "0x5443a82",
+                "caller_location": {
+                  "register": "rdx",
+                  "location": "0x64aaf80",
+                  "file": "node/src/node.rs",
+                  "line": 659,
+                  "column": 50
+                }
+              },
+              {
+                "site": "0x59ec380",
+                "caller_location": {
+                  "register": "rdx",
+                  "location": "0x64b8a50",
+                  "file": "node/src/node.rs",
+                  "line": 659,
+                  "column": 50
+                }
+              },
+              {
+                "site": "0x5a08250",
+                "caller_location": {
+                  "register": "rdx",
+                  "location": "0x64b7f80",
+                  "file": "l1/src/abci/engine.rs",
+                  "line": 316,
+                  "column": 46
+                }
+              },
+              {
+                "site": "0x5a08ab0",
+                "caller_location": {
+                  "register": "rdx",
+                  "location": "0x64b7f80",
+                  "file": "l1/src/abci/engine.rs",
+                  "line": 316,
+                  "column": 46
+                }
+              }
+            ]
+          }
         },
         {
           "site": "0x5a396ef",
@@ -3410,7 +3510,22 @@
       "call_sites": [
         {
           "site": "0x57d22d1",
-          "caller_location": null
+          "caller_location": null,
+          "wrapper": {
+            "wrapper": "0x57d2200",
+            "callers": [
+              {
+                "site": "0x5644e73",
+                "caller_location": {
+                  "register": "rcx",
+                  "location": "0x64aaef8",
+                  "file": "node/src/gossip_config.rs",
+                  "line": 113,
+                  "column": 93
+                }
+              }
+            ]
+          }
         }
       ]
     },
@@ -3654,7 +3769,7 @@
         "0x26a4e10",
         "0x26a55a0"
       ],
-      "claimed_for_abci": false,
+      "claimed_for_abci": true,
       "call_sites": [
         {
           "site": "0x26a3124"
@@ -3871,7 +3986,7 @@
         "0x26a4e10",
         "0x26a55a0"
       ],
-      "claimed_for_abci": false,
+      "claimed_for_abci": true,
       "call_sites": [
         {
           "site": "0x26a3195"

@@ -1,0 +1,396 @@
+{
+  "work_item": "RE-007-node115-dex-registry-time-gate",
+  "issue": 3920,
+  "component": "dex-registry",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "target_binary": {
+    "path": "artifacts/node/115/hl-node",
+    "size": 105896032,
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "bodies_sha256": "b811012c9379af2692fab781bed2cdc47441e6056a663900310f54eef170faa3",
+  "bodies_bytes": 1782,
+  "records": [
+    {
+      "id": "node115-fp-dexreg-time-gate-st-2bf2c70",
+      "label": "l1/dex_registry generic time gate: pdi lookup, kind 1/2 ? 300 s : 3600 s, last + delta (saturating at NaiveDateTime::MAX) > now -> Err(0x7d), else follow-up call (state +0x7c0) (0x2bf2c70)",
+      "component": "dex-registry",
+      "target": "node115",
+      "start": 46083184,
+      "end": 46083778,
+      "start_hex": "0x2bf2c70",
+      "end_hex": "0x2bf2ec2",
+      "bytes": 594,
+      "unit": "main",
+      "instance": "St",
+      "compiled_symbol": "_ZN16dexreg_time_gate12dexreg_tgate",
+      "source_offset": 0,
+      "source_body_sha256": "74707621ca2e0a2c063328df23bfbb6ae00a3a601f467210a1b713581ad03826",
+      "target_body_sha256": "088938b2baa5f4ac8e16c9980005b7f7b0a90a3888f206479e210598df681372",
+      "raw_equal": false,
+      "raw_equal_bytes": 531,
+      "relocation_bytes": 64,
+      "non_relocation_bytes": 530,
+      "equal_non_relocation_bytes": 530,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 86,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 129,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 165,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 258,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 364,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 421,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 428,
+          "width": 4,
+          "type": 2,
+          "addend": 4
+        },
+        {
+          "offset": 435,
+          "width": 4,
+          "type": 2,
+          "addend": 0
+        },
+        {
+          "offset": 492,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 531,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 538,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 545,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 561,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 576,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 584,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 590,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 cargo release (opt-level=3, overflow-checks, 16 CGUs, ThinLTO) first-party rebuild with vendored chrono 0.4.38 (generic monomorph)"
+    },
+    {
+      "id": "node115-fp-dexreg-time-gate-st-54cf5d0",
+      "label": "l1/dex_registry generic time gate: pdi lookup, kind 1/2 ? 300 s : 3600 s, last + delta (saturating at NaiveDateTime::MAX) > now -> Err(0x7d), else follow-up call (state +0x7c0, second CGU copy) (0x54cf5d0)",
+      "component": "dex-registry",
+      "target": "node115",
+      "start": 88929744,
+      "end": 88930338,
+      "start_hex": "0x54cf5d0",
+      "end_hex": "0x54cf822",
+      "bytes": 594,
+      "unit": "main",
+      "instance": "St",
+      "compiled_symbol": "_ZN16dexreg_time_gate12dexreg_tgate",
+      "source_offset": 594,
+      "source_body_sha256": "74707621ca2e0a2c063328df23bfbb6ae00a3a601f467210a1b713581ad03826",
+      "target_body_sha256": "a86b01def7abdf99c2d4d7f5c6711cf669ebcc68e256906a3a54955645c02312",
+      "raw_equal": false,
+      "raw_equal_bytes": 535,
+      "relocation_bytes": 64,
+      "non_relocation_bytes": 530,
+      "equal_non_relocation_bytes": 530,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 86,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 129,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 165,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 258,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 364,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 421,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 428,
+          "width": 4,
+          "type": 2,
+          "addend": 4
+        },
+        {
+          "offset": 435,
+          "width": 4,
+          "type": 2,
+          "addend": 0
+        },
+        {
+          "offset": 492,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 531,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 538,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 545,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 561,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 576,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 584,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 590,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 cargo release (opt-level=3, overflow-checks, 16 CGUs, ThinLTO) first-party rebuild with vendored chrono 0.4.38 (generic monomorph)"
+    },
+    {
+      "id": "node115-fp-dexreg-time-gate-st2-54cf830",
+      "label": "l1/dex_registry generic time gate: pdi lookup, kind 1/2 ? 300 s : 3600 s, last + delta (saturating at NaiveDateTime::MAX) > now -> Err(0x7d), else follow-up call (state +0x1330) (0x54cf830)",
+      "component": "dex-registry",
+      "target": "node115",
+      "start": 88930352,
+      "end": 88930946,
+      "start_hex": "0x54cf830",
+      "end_hex": "0x54cfa82",
+      "bytes": 594,
+      "unit": "main",
+      "instance": "St2",
+      "compiled_symbol": "_ZN16dexreg_time_gate12dexreg_tgate",
+      "source_offset": 1188,
+      "source_body_sha256": "4d140f94ed2aefd8d5707f9ee9df4fd930c733f281201a9d8cd2f36db74035be",
+      "target_body_sha256": "6f936050b57e6274ad4224b050b6f07e3271e939318e769879dcb1cbb963fcbb",
+      "raw_equal": false,
+      "raw_equal_bytes": 536,
+      "relocation_bytes": 64,
+      "non_relocation_bytes": 530,
+      "equal_non_relocation_bytes": 530,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 86,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 129,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 165,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 258,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 364,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 421,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 428,
+          "width": 4,
+          "type": 2,
+          "addend": 4
+        },
+        {
+          "offset": 435,
+          "width": 4,
+          "type": 2,
+          "addend": 0
+        },
+        {
+          "offset": 492,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 531,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 538,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 545,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 561,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 576,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 584,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 590,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 cargo release (opt-level=3, overflow-checks, 16 CGUs, ThinLTO) first-party rebuild with vendored chrono 0.4.38 (generic monomorph)"
+    }
+  ],
+  "summary": {
+    "window_count": 3,
+    "first_party_windows": 3,
+    "first_party_bytes": 1782,
+    "dependency_windows": 0,
+    "dependency_bytes": 0,
+    "raw_equal_windows": 0,
+    "total_bytes": 1782,
+    "raw_equal_bytes": 1602,
+    "relocation_bytes": 192,
+    "non_relocation_bytes": 1590
+  }
+}

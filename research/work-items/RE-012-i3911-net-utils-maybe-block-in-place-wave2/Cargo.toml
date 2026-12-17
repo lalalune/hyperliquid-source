@@ -1,0 +1,18 @@
+[workspace]
+
+[package]
+name = "blocking"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[lib]
+path = "lib.rs"
+
+[dependencies]
+tokio = { version = "=1.53.1", features = ["rt-multi-thread", "sync", "time", "net", "io-util", "parking_lot"] }
+parking_lot = "=0.12.3"
+
+[profile.release]
+overflow-checks = true
+lto = "thin"

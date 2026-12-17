@@ -37,3 +37,33 @@ $ git clone --depth 1; python3 -B classes.py  [shallow clone]
 classes.py: OK 9816 twin classes, 37697 members, 19954337 redundant B
 $ python3 -B -m pytest -q tests/test_residual_twin_classes_115.py  [shallow clone]
 5 passed in 71.61s (0:01:11)
+
+== priorities.py at b926ab00ff, 2026-12-17T08:34:20Z ==
+$ python3 -B research/work-items/RE-001-node115-residual-twin-classes/priorities.py --write
+{"classes": 9816, "open_classes": 8222, "open_member_extents": 29122, "open_member_bytes": 25206733}
+2 60709 121418 0x1850600 vendored-path
+3 21668 65004 0x141ff10 vendored-path
+4 13934 55736 0x31f1170 vendored-path
+6 8783 52698 0x19c5200 vendored-path
+6 8731 52386 0x1b63470 vendored-path
+4 12641 50564 0x28ebdf0 no-location-path
+3 16670 50010 0x1b1c130 vendored-path
+2 23802 47604 0x1ac8460 vendored-path
+4 11776 47104 0x28f3eb0 no-location-path
+3 15394 46182 0x192cc40 vendored-path
+69 666 45954 0x211e860 no-location-path
+6 7653 45918 0x209e2f0 vendored-path
+6 7583 45498 0x194c500 vendored-path
+3 14543 43629 0x1a83670 vendored-path
+2 21490 42980 0x182ac30 vendored-path
+2 21355 42710 0x1beb080 vendored-path
+6 7037 42222 0x196e3a0 vendored-path
+2 20869 41738 0x1c14a50 vendored-path
+2 20480 40960 0x3171450 vendored-path
+15 2728 40920 0x17bd5f0 vendored-path
+written
+$ python3 -c top-100 bytes by first-member label (rmp-serde split out)
+3301891 [('rmp-serde', 2217190), ('vendored-path', 717579), ('no-location-path', 342970), ('first-party-path', 24152)]
+max members (69, '0x211e860', 666)
+$ python3 -B -m pytest -q tests/test_residual_twin_classes_115.py
+6 passed in 71.57s (0:01:11)

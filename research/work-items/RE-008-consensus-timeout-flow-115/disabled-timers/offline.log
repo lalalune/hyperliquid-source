@@ -1,0 +1,55 @@
+RE-008 #3926 Linux x86-64 node #115
+3cebe9877613afa23591527335e1597254e4691f
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+35e85ab6ca6b1b638f04e503dfe13746a04e408585bd4b7aaadd06bc8c21a62d  -
+cargo +stable test --offline --locked --manifest-path src/node115-consensus/Cargo.toml --target-dir work/re008-3926/target --lib timeout_flow::tests
+Base with regression tests
+running 4 tests
+test timeout_flow::tests::timer_selector_clears_enabled_sets_done_and_reports_pending_or_complete ... ok
+test timeout_flow::tests::disabled_first_timer_still_allows_ready_second_timer ... ok
+test timeout_flow::tests::disabled_timers_remain_pending_until_masked ... FAILED
+test timeout_flow::tests::saturating_timeout_counter_thresholds_and_u64_max ... ok
+
+failures:
+
+---- timeout_flow::tests::disabled_timers_remain_pending_until_masked stdout ----
+
+thread 'timeout_flow::tests::disabled_timers_remain_pending_until_masked' (59848) panicked at src/timeout_flow.rs:113:13:
+assertion `left == right` failed: (TimerState { enabled: false, done: false }, TimerState { enabled: true, done: true })
+  left: AllComplete
+ right: Pending
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    timeout_flow::tests::disabled_timers_remain_pending_until_masked
+
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 33 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`
+Fixed
+running 4 tests
+test timeout_flow::tests::disabled_first_timer_still_allows_ready_second_timer ... ok
+test timeout_flow::tests::disabled_timers_remain_pending_until_masked ... ok
+test timeout_flow::tests::saturating_timeout_counter_thresholds_and_u64_max ... ok
+test timeout_flow::tests::timer_selector_clears_enabled_sets_done_and_reports_pending_or_complete ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 0.00s
+cargo +stable test --offline --locked --manifest-path src/node115-consensus/Cargo.toml --target-dir work/re008-3926/target
+warning: `secp256k1-sys` (lib) generated 101 warnings
+warning: `secp256k1` (lib) generated 7 warnings
+test commit::tests::two_chain_commit_and_register_guards_match_node115_rules ... ok
+test round_progression::tests::timeout_amplification_then_quorum_advances_round_and_enables_leader_timer ... ok
+test advance_round_matches_emulated_target ... ok
+test try_vote_matches_emulated_target ... ok
+129 passed 0 failed 0 ignored
+base 133 cases 24 deviations
+[(0, 'off', 'off', '0x800000000000000a', '0x800000000000000b'), (0, 'off', 'masked', '0x800000000000000a', '0x800000000000000b'), (0, 'masked', 'off', '0x800000000000000a', '0x800000000000000b')]
+fixed 133 cases 0 deviations
+[]
+Full crate retest after fast-forward (consensus sources unchanged)
+344fa9ea57a7901b0be66e59d8e0d007afdda8fa
+129 passed 0 failed 0 ignored

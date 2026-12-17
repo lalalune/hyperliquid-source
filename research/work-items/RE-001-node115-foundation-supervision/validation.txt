@@ -1,0 +1,57 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+build a
+
+running 10 tests
+test scheduled::tests::both_zeros_bypass_timer_but_positive_subnanosecond_waits ... ok
+test scheduled::tests::failed_initializer_drops_the_user_task_and_poisons_the_guard ... ok
+test scheduled::tests::first_handoff_installs_both_timers_in_order ... ok
+test scheduled::tests::observer_rearms_only_after_completion ... ok
+test scheduled::tests::unnamed_tasks_detach_without_initialization ... ok
+test supervision::tests::both_channel_outcomes_warn_before_waiting_and_exiting ... ok
+test supervision::tests::completed_thread_joins_immediately_and_formats_panic_payload ... ok
+test supervision::tests::only_named_parents_prefix_the_worker_name ... ok
+test supervision::tests::reporter_owns_the_name_and_requires_a_live_receiver ... ok
+test supervision::tests::running_thread_gets_one_second_waits ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+Rejected 30 body changes, 229 redirects, 43 slot changes, 37 site changes and 37 data changes.
+Foundation {'bytes': 1251, 'raw_equal_bytes': 1074, 'relocation_bytes': 191, 'non_relocation_bytes': 1060, 'equal_non_relocation_bytes': 1060, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2}
+Dependencies {'bytes': 4251, 'raw_equal_bytes': 3720, 'relocation_bytes': 552, 'non_relocation_bytes': 3699, 'equal_non_relocation_bytes': 3699, 'windows': 20, 'raw_equal_windows': 0, 'relocation_qualified_windows': 20}
+Rechecked 8
+Unmatched 0x15ec360 889 890
+Unmatched 0x15ebfa0 750 946
+Unmatched 0x1561f10 528 528
+Unmatched 0x15c2d00 171 176
+Unmatched 0x15ca570 522 537
+build b
+
+running 10 tests
+test scheduled::tests::both_zeros_bypass_timer_but_positive_subnanosecond_waits ... ok
+test scheduled::tests::failed_initializer_drops_the_user_task_and_poisons_the_guard ... ok
+test scheduled::tests::first_handoff_installs_both_timers_in_order ... ok
+test scheduled::tests::observer_rearms_only_after_completion ... ok
+test scheduled::tests::unnamed_tasks_detach_without_initialization ... ok
+test supervision::tests::both_channel_outcomes_warn_before_waiting_and_exiting ... ok
+test supervision::tests::completed_thread_joins_immediately_and_formats_panic_payload ... ok
+test supervision::tests::only_named_parents_prefix_the_worker_name ... ok
+test supervision::tests::reporter_owns_the_name_and_requires_a_live_receiver ... ok
+test supervision::tests::running_thread_gets_one_second_waits ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+Rejected 30 body changes, 229 redirects, 43 slot changes, 37 site changes and 37 data changes.
+Foundation {'bytes': 1251, 'raw_equal_bytes': 1074, 'relocation_bytes': 191, 'non_relocation_bytes': 1060, 'equal_non_relocation_bytes': 1060, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2}
+Dependencies {'bytes': 4251, 'raw_equal_bytes': 3720, 'relocation_bytes': 552, 'non_relocation_bytes': 3699, 'equal_non_relocation_bytes': 3699, 'windows': 20, 'raw_equal_windows': 0, 'relocation_qualified_windows': 20}
+Rechecked 8
+Unmatched 0x15ec360 889 890
+Unmatched 0x15ebfa0 750 946
+Unmatched 0x1561f10 528 528
+Unmatched 0x15c2d00 171 176
+Unmatched 0x15ca570 522 537

@@ -1,5 +1,6 @@
 """Recognize a second experiment on an existing #115 census body."""
 
+import json
 import sys
 from pathlib import Path
 
@@ -9,6 +10,7 @@ if _TOOLS not in sys.path:
 import byte_progress
 
 NODE115 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+OVERLAP = "research/work-items/RE-006-node115-btree-registry-overlap/overlap.json"
 
 
 def owned_bodies(root, prefix, registry=None):
@@ -20,6 +22,27 @@ def owned_bodies(root, prefix, registry=None):
     return {(w["start"], w["end"]): w for w in registry["windows"]
             if w["target"] == "node115" and w["id"].startswith(prefix)
             and w.get("comparison_mode") != "extent-mismatch"}
+
+
+def corroborated_rows(root, owned):
+    """Peer rows that the RE-006 overlap accounting lists as one owned window.
+
+    RE-006-node115-btree-registry-overlap names, for each BTreeMap byte-match
+    row, the registered windows with the identical extent; those packets keep
+    their own records unchanged. A listing counts only while the named window
+    is still owned with that extent. Keys are (work item, start, end).
+    """
+    path = Path(root) / OVERLAP
+    if not owned or not path.is_file():
+        return {}
+    accepted = {}
+    for packet in json.loads(path.read_text())["packets"]:
+        for row in packet["rows"]:
+            key = int(row["start"], 16), int(row["end"], 16)
+            owner = owned.get(key)
+            if owner and owner["id"] in row["registered_exact"]:
+                accepted[(packet["work_item"],) + key] = owner
+    return accepted
 
 
 def same_source(owner, digest):

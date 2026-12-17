@@ -47,16 +47,11 @@ def run(name):
         found = verify.build(h)
     out = []
     for start, end, key, typ, callers, note in verify.WINDOWS:
-        hits = found.get(key, [])
-        local = [(c, r) for a, c, r in hits if a]
-        distinct = {(bytes(c), str(r)) for a, c, r in hits}
-        if len(local) == 1:
-            code, rels = local[0]
-        elif not local and len(distinct) == 1:
-            code, rels = hits[0][1], hits[0][2]
-        else:
-            out.append("%s:%s" % (hex(start), "missing" if not hits else "ambiguous"))
+        got = verify.pick(found, key)
+        if isinstance(got, str):
+            out.append("%s:%s" % (hex(start), got))
             continue
+        code, rels = got
         tgt = verify.va_bytes(data, secs, start, end - start)
         rd = [dict(offset=r[0], type=r[1], addend=r[2], width=4) for r in rels]
         ok = len(code) == len(tgt) and compare(code, tgt, rd)["relocation_qualified"]

@@ -1,0 +1,27 @@
+RE-006 #3915
+1f7beab5301eaa5a825b8b93bb3ae68945436837
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+eb90785983a7b89de236a80859f58adae0242818bad0c9bf7f04211ad4d905b3  src/node115-orderbook/src/priority_level.rs
+f4ec084382fde00afe6be92a5746752f41f3608e59edd45dc0fc1632677caf42  src/node115-orderbook/tests/priority_expiry.rs
+c5ba0295f606149e26f07803580450ee49c04d04f7c2ceb356ca09bc21abab2a  src/node115-orderbook/Cargo.lock
+a136476c9f9b9161d37366da48dd3bec9548de0a09566c37b71c4f5807a070d6  src/node115-mid-market-order-builder/src/lib.rs
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+Control: now_ms = order.timestamp, exit 101
+test insertion_expires_before_splicing_and_keeps_both_samples ... FAILED
+  left: (2, 1350)
+ right: (2, 1399)
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+Restored: full orderbook
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test insertion_expires_before_splicing_and_keeps_both_samples ... ok
+test rejected_price_does_not_expire_the_level ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

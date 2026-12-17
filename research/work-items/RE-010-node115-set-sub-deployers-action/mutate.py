@@ -20,6 +20,7 @@ LOOKUP = '        let pdi = self.pdi_by_name(dex).ok_or(E::UnknownDex)?;\n'
 ITEMS = ('        if changes.len() > SET_SUB_DEPLOYERS_MAX_LEN {\n'
          '            return Err(E::TooManyItems(changes.len()));\n'
          '        }\n')
+APPLY = '        slot.metadata.set_sub_deployers(changes).map_err(E::Apply)\n'
 DISABLED = ('                if state.disabled_state != DisabledState::Na {\n'
             '                    return Err(E::DexDisabled(state.disabled_state));\n'
             '                }\n')
@@ -34,6 +35,7 @@ MUTATIONS = [
     ('items before the name bound', [(ITEMS, ''), (NAME, ITEMS + NAME)]),
     ('name bound after the lookup', [(NAME + LOOKUP, LOOKUP + NAME)]),
     ('name bound after authorization', [(NAME, ''), (ITEMS, NAME + ITEMS)]),
+    ('items after the apply step', [(ITEMS + APPLY, APPLY.replace(')\n', ')?;\n') + ITEMS + '        Ok(())\n')]),
     ('sub-deployers authorized', [(OWNER, OWNER.replace(
         '*caller {', '*caller\n                    && !schema.sub_deployers.permissions.values()'
                      '.any(|users| users.contains(caller))\n                {'))]),

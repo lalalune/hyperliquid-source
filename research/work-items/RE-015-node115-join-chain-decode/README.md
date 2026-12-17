@@ -152,8 +152,8 @@ dropped row must each be rejected.
 
 ## Controls
 
-Six patched copies of the image must fail the check they target: `verify.py` runs only that stage
-and requires its message.
+Nine patched copies of the image must fail the check they target: `verify.py` runs only that stage
+and requires its message. Every code patch replaces whole instructions (checked).
 
 | Control | Patch | Check that must fail |
 | --- | --- | --- |
@@ -163,8 +163,14 @@ and requires its message.
 | M4 | field-table entry 5 → entry 6's arm | table check |
 | M5 | closure success tag → 0x45 | closure rows |
 | M6 | end-of-map `chn` check compares with 5 | "without a chn decode" |
+| K1 | `0x49b1142` `mov eax, [rsp+0xf8]` → `mov byte ptr [rsp+0x280a], al` (a later store overwrites the byte) | positional taint |
+| K2 | same 7 bytes → `xor byte ptr [rsp+0x280a], al` (a non-move rewrites it) | positional taint |
+| K3 | `0x49b06eb..0x49b06fa` → `lea rdi, [rsp+0x7f]; call 0x487d520; jmp 0x49adaac` (a callee given a frame pointer below the byte) | named taint |
 
-All six are caught.
+All nine are caught. K1–K3 test the kill side of the must-taint. `engine_mutants` in `records.json`
+switches each kill rule of the engine off in turn and reruns K1–K3. With the store kill off, K1
+escapes; with the other-write kill off, K2 escapes; with the callee clobber off, K3 and K1 escape.
+So each rule is exercised by a control.
 
 ## Unknowns and limitations
 
@@ -180,3 +186,10 @@ All six are caught.
 - **Shared builder.** `0x3c13610` also runs from `0x3c13520` (after a `0x422e410` read), `0x2adce40`
   and `0x2cc1120`. Whether those file-based paths feed another chain check is not examined.
 - **Path cap.** The 48-state cap can only lose taint; it cannot invent taint.
+- **No-alias assumption.** Two kinds of site are assumed not to write the analysed frame: stores
+  through a base register whose value is unknown, and callees given argument registers whose value
+  is unknown. Only frame pointers that the constant sets resolve are clobbered (0x27a8 bytes each).
+  `records.json` (`no_alias_assumption_sites`) counts the sites the taint passes while it is live:
+  for the named and positional Locus arms 84 and 33 calls; for the Exchange seq and map arms 137
+  calls with 4 stores, and 3 calls; for AbciStateDe 20 calls. The engine does not prove that none
+  of these writes the frame. The sibling RE-012 packet makes the same assumption.

@@ -105,7 +105,8 @@
         {
           "offset": 470,
           "role": "insertion_sort",
-          "address": "0x26d2df0"
+          "address": "0x26d2df0",
+          "callee_window": "node115-exchange-begin-block-keyset-sort-26d2df0"
         },
         {
           "offset": 488,
@@ -238,6 +239,34 @@
       "direct_callers": [
         "0x22c06fa",
         "0x22c07c6"
+      ]
+    },
+    {
+      "name": "insertion_sort",
+      "start": 40709616,
+      "end": 40709730,
+      "source_offset": 869,
+      "source_body_sha256": "86466d636bf9d6d84a6988893a4ada2ab9dc6dedcf18c515377c2a97ab328a40",
+      "target_body_sha256": "86466d636bf9d6d84a6988893a4ada2ab9dc6dedcf18c515377c2a97ab328a40",
+      "target_hex": "488d42ff4839f073674839f27501c3488d04f7488d0cd748c1e203eb160f1f004989f84989304883c1084883c2084839c174db4c8b49f8488b314c8b064d3b0173e44989d066662e0f1f8400000000004e890c074983f80874c64e8b4c07f04c8b164983c0f84d3b1172e54901f8ebb30f0b",
+      "relocations": [],
+      "bindings": [],
+      "comparison": {
+        "bytes": 114,
+        "raw_equal_bytes": 114,
+        "relocation_bytes": 0,
+        "non_relocation_bytes": 114,
+        "equal_non_relocation_bytes": 114,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "corruptions_rejected": {
+        "instruction mismatch": 114
+      },
+      "direct_callers": [
+        "0x22c0885"
       ]
     }
   ],

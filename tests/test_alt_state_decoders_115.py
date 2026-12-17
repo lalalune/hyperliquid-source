@@ -19,6 +19,7 @@ def load(packet):
 
 class Packet:
     packet = None
+    unsafe_crates = set()      # harness crates that do not forbid unsafe code
 
     @classmethod
     def setUpClass(cls):
@@ -29,8 +30,10 @@ class Packet:
         for line in (self.packet / 'MANIFEST.sha256').read_text().splitlines():
             digest, rel = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((self.packet / rel).read_bytes()).hexdigest(), digest, rel)
-        for src in self.packet.glob('harness/*/src/*.rs'):
-            self.assertIn('#![forbid(unsafe_code)]', src.read_text())
+        roots = [p for n in ('lib.rs', 'main.rs') for p in self.packet.glob(f'harness/*/src/{n}')]
+        self.assertTrue(roots)
+        lax = {p.parent.parent.name for p in roots if '#![forbid(unsafe_code)]' not in p.read_text()}
+        self.assertEqual(lax, self.unsafe_crates)
 
     def test_first_party_rows_name_their_record(self):
         plan = json.loads((self.packet / 'plan.json').read_text())
@@ -70,6 +73,15 @@ class StakingDecoders(Packet, unittest.TestCase):
 
 class VoteTrackers(Packet, unittest.TestCase):
     packet = ROOT / 'research/work-items/RE-008-alt-vote-trackers'
+
+
+class EvmDecoders(Packet, unittest.TestCase):
+    packet = ROOT / 'research/work-items/RE-011-alt-evm-decoders'
+    unsafe_crates = {'p'}
+
+
+class EpochRecords(Packet, unittest.TestCase):
+    packet = ROOT / 'research/work-items/RE-008-alt-epoch-records'
 
 
 if __name__ == '__main__':

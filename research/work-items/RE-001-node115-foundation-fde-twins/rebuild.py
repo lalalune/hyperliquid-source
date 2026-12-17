@@ -43,6 +43,7 @@ def rd(va, n):
 
 reg = json.loads(Path('research/byte-windows.json').read_text())  # index: shards plus inline windows
 node = [w for w in load_registry('.')['windows'] if w['target'] == 'node115' and not w['id'].startswith(PREFIX)]
+canon_by_id = {w['id']: w for w in node}
 iv = sorted((w['start'], w['end']) for w in node)
 ivs = [s for s, e in iv]; ive = [e for s, e in iv]
 def overlaps(s, e):
@@ -70,6 +71,20 @@ def source_of(w):
     if w['source'].get('encoding') == 'hex': s = bytes.fromhex(s.decode('ascii'))
     b = w['source'].get('offset', 0)
     return s[b:b + w['source'].get('length', w['end'] - w['start'])]
+def versions(w):
+    """w and every earlier record of the same window (prior_candidate chain). A later link placement may
+    promote a canonical row to linked bytes; twins reuse the archived compiler bytes of an earlier version."""
+    out = [w]
+    while 'prior_candidate' in w:
+        prior = w['prior_candidate']
+        if 'path' in prior:
+            old = json.loads(evidence(prior['path']))
+            for key in prior['pointer']: old = old[key]
+        else:
+            old = {k: v for k, v in w.items() if k != 'prior_candidate'} | prior
+        if any(old.get(key) != w[key] for key in ('id', 'start', 'end', 'target_body_sha256')): break
+        w = old; out.append(w)
+    return out
 def relocs_of(w):
     r = w.get('relocations')
     if not r: return []
@@ -106,7 +121,7 @@ if "--reregister" not in sys.argv:
         cands = [s for s in by_len[n] if shape(s, n) == key]
         for s in cands:
             target = rd(s, n); chosen = None
-            for w in canon:
+            for w in [v for c0 in canon for v in versions(c0)]:
                 relocs = relocs_of(w)
                 if any(r.get('kind', r.get('type')) in (19, 22, 23) or 'relaxation' in r for r in relocs):
                     rejected['tls-or-relaxed relocation'] += 1; continue
@@ -122,7 +137,7 @@ if "--reregister" not in sys.argv:
                 chosen = (w, res, mine, ref); break
             if not chosen: continue
             w, res, mine, ref = chosen
-            records.append({'id': PREFIX + '%x' % s, 'start': s, 'end': s + n, 'canonical': w['id'],
+            records.append({'id': PREFIX + '%x' % s, 'start': s, 'end': s + n, 'canonical': w['id'], 'canonical_version': next(k for k, v in enumerate(versions(canon_by_id[w['id']])) if v['source'] == w['source']),
                             'canonical_start': w['start'],
                             'target_body_sha256': hashlib.sha256(target).hexdigest(),
                             'comparison': {k: res[k] for k in ('bytes', 'raw_equal_bytes', 'relocation_bytes',
@@ -136,13 +151,14 @@ if "--reregister" not in sys.argv:
 else:
     old = json.loads(RECORDS.read_text())
     live = {w["id"]: w for w in node}
-    records = [r for r in old["records"] if not overlaps(r["start"], r["end"]) and r["canonical"] in live
-               and live[r["canonical"]]["start"] == r["canonical_start"]
-               and live[r["canonical"]]["source"]["body_sha256"] == r["source_body_sha256"]]
+    records = []
+    for r in old["records"]:
+        if overlaps(r["start"], r["end"]) or r["canonical"] not in live or live[r["canonical"]]["start"] != r["canonical_start"]: continue
+        k = [i for i, v in enumerate(versions(live[r["canonical"]])) if v["source"]["body_sha256"] == r["source_body_sha256"]]
+        if k: r["canonical_version"] = k[0]; records.append(r)
     rejected = collections.Counter(old["summary"]["rejected_candidate_trials"])
     rejected["dropped on reregister: overlap or changed canonical window"] += len(old["records"]) - len(records)
 records.sort(key=lambda r: r['start'])
-canon_by_id = {w['id']: w for w in node}
 summary = {'twins': len(records), 'bytes': sum(r['end'] - r['start'] for r in records),
            'raw_equal_bytes': sum(r['comparison']['raw_equal_bytes'] for r in records),
            'raw_equal_windows': sum(r['comparison']['raw_equal'] for r in records),
@@ -159,7 +175,7 @@ if '--register' in sys.argv or '--reregister' in sys.argv:
     reg['windows'] = [x for x in reg['windows'] if not x['id'].startswith(PREFIX)]
     keep = []
     for i, r in enumerate(records):
-        c = canon_by_id[r['canonical']]
+        c = versions(canon_by_id[r['canonical']])[r.get('canonical_version', 0)]
         w = {'id': r['id'], 'label': c['label'] + ' [FDE twin of %#x; relocation destinations unverified]' % c['start'],
              'component': c['component']}
         if 'dependency' in c: w['dependency'] = c['dependency']

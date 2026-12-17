@@ -1,0 +1,13 @@
+[package]
+name = "evm_head_check_38bee80"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[workspace]
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"

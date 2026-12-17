@@ -1,0 +1,103 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+0x1501360	0x15016f0	912	.text	0x104af3c	0x103d604	0x175b88	1769
+0x15020f0	0x15021c2	210	.text	0xcb139c	0xca6ed8		1774
+0x15024a0	0x15026d1	561	.text	0x104b114	0x103d604	0x175c80	1779
+0x1502da0	0x1502f82	482	.text	0x104b230	0x103d604	0x175d10	1785
+0x1502f90	0x1503323	915	.text	0x104b274	0x103d604	0x175d28	1786
+0x1535fd0	0x153661e	1614	.text	0x104e31c	0x103d604	0x178828	2340
+0x422f320	0x422f662	834	.text	0x1298338	0x103d604	0x33338c	76009
+0x44681e0	0x4468b62	2434	.text	0x12a4c34	0x103d604	0x33a608	81291
+000000000648b880  0000000000000008 R_X86_64_RELATIVE                         7d2284
+00000000064df6e8  0000000000000008 R_X86_64_RELATIVE                         141e3a0
+00000000064e0028  0000000000000008 R_X86_64_RELATIVE                         15020f0
+00000000064e0978  0000000000000008 R_X86_64_RELATIVE                         1501360
+00000000064e09e8  0000000000000008 R_X86_64_RELATIVE                         15024a0
+00000000064e09f0  0000000000000008 R_X86_64_RELATIVE                         1502f90
+00000000064e0a00  0000000000000008 R_X86_64_RELATIVE                         1502da0
+00000000064e0a20  0000000000000008 R_X86_64_RELATIVE                         1535fd0
+ 7d2284 63705f63 6865636b 706f696e 745f6865  cp_checkpoint_he
+ 7d2294 69676874                             ight
+ 446bb2 0d73 68656c6c 5f72735f 6f75742f c000 .shell_rs_out/..
+ 44e478 0128c012 29203e20 2f646576 2f6e756c  .(..) > /dev/nul
+ 44e488 6c20323e 263100                      l 2>&1.
+ 446873d:	48 8d 05 3c 31 02 02 	lea    rax,[rip+0x202313c]        # 648b880
+ 446878f:	e8 8c 6b dc ff       	call   422f320
+ 4468794:	48 85 c0             	test   rax,rax
+ 4468797:	74 08                	je     44687a1
+ 446879f:	ff 11                	call   QWORD PTR [rcx]
+ 422f510:	ff 15 12 0b 2b 02    	call   QWORD PTR [rip+0x22b0b12]        # 64e0028
+ 422f532:	ff 15 b0 14 2b 02    	call   QWORD PTR [rip+0x22b14b0]        # 64e09e8
+ 15024cf:	ff 15 a3 e4 fd 04    	call   QWORD PTR [rip+0x4fde4a3]        # 64e0978
+ 150252e:	ff 15 bc e4 fd 04    	call   QWORD PTR [rip+0x4fde4bc]        # 64e09f0
+ 150264b:	ff 15 af e3 fd 04    	call   QWORD PTR [rip+0x4fde3af]        # 64e0a00
+ 1502e49:	e8 02 d6 0a 00       	call   15b0450
+ 1502e81:	c6 84 24 f8 00 00 00 00 	mov    BYTE PTR [rsp+0xf8],0x0
+ 1502e89:	48 8d bc 24 e0 00 00 00 	lea    rdi,[rsp+0xe0]
+ 1502e91:	ff 15 89 db fd 04    	call   QWORD PTR [rip+0x4fddb89]        # 64e0a20
+ 1535fd0:	55                   	push   rbp
+ 1535fd1:	41 57                	push   r15
+ 1535fd3:	41 56                	push   r14
+ 1535fd5:	41 55                	push   r13
+ 1535fd7:	41 54                	push   r12
+ 1535fd9:	53                   	push   rbx
+ 1535fda:	48 81 ec 68 01 00 00 	sub    rsp,0x168
+ 1535fe1:	49 89 fc             	mov    r12,rdi
+ 1535fe4:	48 89 7c 24 40       	mov    QWORD PTR [rsp+0x40],rdi
+ 1535fe9:	0f b6 6f 18          	movzx  ebp,BYTE PTR [rdi+0x18]
+ 1535fed:	48 8d 9c 24 88 00 00 00 	lea    rbx,[rsp+0x88]
+ 1535ff5:	48 89 df             	mov    rdi,rbx
+ 1535ff8:	ff 15 7a a9 fa 04    	call   QWORD PTR [rip+0x4faa97a]        # 64e0978
+ 1535ffe:	48 89 5c 24 20       	mov    QWORD PTR [rsp+0x20],rbx
+ 1536003:	48 8d 1d 06 be ff ff 	lea    rbx,[rip+0xffffffffffffbe06]        # 1531e10
+ 153600a:	48 89 5c 24 28       	mov    QWORD PTR [rsp+0x28],rbx
+ 153600f:	48 8d 35 9c 0b f1 fe 	lea    rsi,[rip+0xfffffffffef10b9c]        # 446bb2
+ 1536016:	48 8d bc 24 a0 00 00 00 	lea    rdi,[rsp+0xa0]
+ 153601e:	48 8d 54 24 20       	lea    rdx,[rsp+0x20]
+ 1536023:	ff 15 bf 96 fa 04    	call   QWORD PTR [rip+0x4fa96bf]        # 64df6e8
+ 1536029:	4c 8b b4 24 a0 00 00 00 	mov    r14,QWORD PTR [rsp+0xa0]
+ 1536031:	4c 8b ac 24 a8 00 00 00 	mov    r13,QWORD PTR [rsp+0xa8]
+ 1536039:	48 8b 94 24 b0 00 00 00 	mov    rdx,QWORD PTR [rsp+0xb0]
+ 1536041:	4c 8d 7c 24 70       	lea    r15,[rsp+0x70]
+ 1536046:	4c 89 ff             	mov    rdi,r15
+ 1536049:	4c 89 ee             	mov    rsi,r13
+ 153604c:	ff 15 9e a9 fa 04    	call   QWORD PTR [rip+0x4faa99e]        # 64e09f0
+ 1536052:	4d 85 f6             	test   r14,r14
+ 1536055:	74 0e                	je     1536065
+ 1536057:	4c 89 ef             	mov    rdi,r13
+ 153605a:	4c 89 f6             	mov    rsi,r14
+ 153605d:	31 d2                	xor    edx,edx
+ 153605f:	ff 15 3b 94 fa 04    	call   QWORD PTR [rip+0x4fa943b]        # 64df4a0
+ 1536065:	48 8b 7c 24 78       	mov    rdi,QWORD PTR [rsp+0x78]
+ 153606a:	48 8b b4 24 80 00 00 00 	mov    rsi,QWORD PTR [rsp+0x80]
+ 1536072:	ff 15 b0 9f fa 04    	call   QWORD PTR [rip+0x4fa9fb0]        # 64e0028
+ 1536078:	49 89 c6             	mov    r14,rax
+ 153607b:	48 85 c0             	test   rax,rax
+ 153607e:	74 49                	je     15360c9
+ 1536080:	48 8b 74 24 70       	mov    rsi,QWORD PTR [rsp+0x70]
+ 1536085:	48 85 f6             	test   rsi,rsi
+ 1536088:	74 0d                	je     1536097
+ 153608a:	48 8b 7c 24 78       	mov    rdi,QWORD PTR [rsp+0x78]
+ 153608f:	31 d2                	xor    edx,edx
+ 1536091:	ff 15 09 94 fa 04    	call   QWORD PTR [rip+0x4fa9409]        # 64df4a0
+ 1536097:	48 8b b4 24 88 00 00 00 	mov    rsi,QWORD PTR [rsp+0x88]
+ 153609f:	48 85 f6             	test   rsi,rsi
+ 15360a2:	74 10                	je     15360b4
+ 15360a4:	48 8b bc 24 90 00 00 00 	mov    rdi,QWORD PTR [rsp+0x90]
+ 15360ac:	31 d2                	xor    edx,edx
+ 15360ae:	ff 15 ec 93 fa 04    	call   QWORD PTR [rip+0x4fa93ec]        # 64df4a0
+ 15360b4:	4c 89 f0             	mov    rax,r14
+ 15360b7:	48 81 c4 68 01 00 00 	add    rsp,0x168
+ 15360be:	5b                   	pop    rbx
+ 15360bf:	41 5c                	pop    r12
+ 15360c1:	41 5d                	pop    r13
+ 15360c3:	41 5e                	pop    r14
+ 15360c5:	41 5f                	pop    r15
+ 15360c7:	5d                   	pop    rbp
+ 15360c8:	c3                   	ret
+ 15360c9:	4d 8b 74 24 08       	mov    r14,QWORD PTR [r12+0x8]
+ 15360ce:	4d 8b 64 24 10       	mov    r12,QWORD PTR [r12+0x10]
+ 153611b:	40 84 ed             	test   bpl,bpl
+ 153611e:	74 5f                	je     153617f
+ 1536190:	48 8d 35 e1 82 f1 fe 	lea    rsi,[rip+0xfffffffffef182e1]        # 44e478
+ 1536292:	e8 a9 e7 74 04       	call   5c84a40

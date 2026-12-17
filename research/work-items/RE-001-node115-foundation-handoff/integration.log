@@ -1,0 +1,53 @@
+RE-001 #3906 | Linux x86-64 node #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+PR #11214 at 64288702945e38804f9d7634d05cbbb657964a04 on main 9e7c1d35aaa2625d810055d365f79b1e3e655c1b
+rustc 1.95.0 (59807616e 2026-04-14) and Python 3.14.10
+Initial replay after the supervision merge
+ValueError: changed records.json
+4eb07dd4ab46637585f2a055e5e0b43de4d8c7264f18cbd39e7d51e6a365bfe6  earlier records.json in 6428870294
+f8e326af243116b278ec64bfe0289050fd16a08575c7cb337feacad46a7d7832  both new records.json
+Only difference, excluded 130 versus 99 byte destructor
+- .llvm.7236758377680098417
++ .llvm.6232722870536069752
+export PYTHONPATH=.:tools
+p=research/work-items/RE-001-node115-foundation-handoff
+w=work/3906-11149-review/active-worker/after107
+s=work/3906-11149-review/source-replay
+d=work/3906-map-demote/run-a/deps/release/deps
+for k in handoff handoff-second; do
+    bash "$p/build.sh" "$w/$k" "$d" "$s/tokio/release/deps" "$s/wake/release/deps" "$s/log/release/deps"
+    python3 -B "$p/verify.py" "$w/$k"
+done
+Rejected 5 body mutations, 79 redirected fields, 28 slot changes and 43 data changes.
+Foundation {'bytes': 1733, 'raw_equal_bytes': 1504, 'relocation_bytes': 252, 'non_relocation_bytes': 1481, 'equal_non_relocation_bytes': 1481, 'windows': 1, 'raw_equal_windows': 0, 'relocation_qualified_windows': 1}
+Dependencies {'bytes': 307, 'raw_equal_bytes': 265, 'relocation_bytes': 48, 'non_relocation_bytes': 259, 'equal_non_relocation_bytes': 259, 'windows': 3, 'raw_equal_windows': 0, 'relocation_qualified_windows': 3}
+Rechecked 1
+Unmatched 0x15c94a0 679 511
+Unmatched 0x15ca2d0 673 663
+Unmatched 0x15db990 130 99
+Unmatched 0x15dacd0 130 99
+Unmatched 0x15e0740 197 196
+Unmatched 0x15eddf0 113 130
+Unmatched 0x15dff30 218 236
+Unmatched 0x15dfc00 135 155
+Rejected 5 body mutations, 79 redirected fields, 28 slot changes and 43 data changes.
+Foundation {'bytes': 1733, 'raw_equal_bytes': 1504, 'relocation_bytes': 252, 'non_relocation_bytes': 1481, 'equal_non_relocation_bytes': 1481, 'windows': 1, 'raw_equal_windows': 0, 'relocation_qualified_windows': 1}
+Dependencies {'bytes': 307, 'raw_equal_bytes': 265, 'relocation_bytes': 48, 'non_relocation_bytes': 259, 'equal_non_relocation_bytes': 259, 'windows': 3, 'raw_equal_windows': 0, 'relocation_qualified_windows': 3}
+Rechecked 1
+Unmatched 0x15c94a0 679 511
+Unmatched 0x15ca2d0 673 663
+Unmatched 0x15db990 130 99
+Unmatched 0x15dacd0 130 99
+Unmatched 0x15e0740 197 196
+Unmatched 0x15eddf0 113 130
+Unmatched 0x15dff30 218 236
+Unmatched 0x15dfc00 135 155
+python3 -B -m unittest -v tests/test_foundation_worker_paths_115.py
+test_local_panic_counter_cleanup (tests.test_foundation_worker_paths_115.WorkerPaths.test_local_panic_counter_cleanup) ... ok
+test_plain_and_instrumented_poll_paths (tests.test_foundation_worker_paths_115.WorkerPaths.test_plain_and_instrumented_poll_paths) ... ok
+test_six_owned_bodies_and_all_operands (tests.test_foundation_worker_paths_115.WorkerPaths.test_six_owned_bodies_and_all_operands) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.384s
+
+OK

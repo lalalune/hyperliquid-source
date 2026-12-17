@@ -302,8 +302,32 @@ Section (c) corrects the crate's `LevelDiffEvent` (`src/priority_level.rs`):
 
 The only users are the crate's own tests (`rg` over every Rust file).
 `tests/integration.rs`, `tests/priority_expiry.rs` and `tests/modify_price_guard.rs` pass the asset.
-The integration test now asserts the full `OrderInserted` and `OrderRemoved` events. Mutating
-either emitted `asset` (removal `asset ^ 1`, insert `0`) fails that test.
+`priority_level_queue_splicing_modify_sz_diff_and_layout_match_node115` in `tests/integration.rs`
+asserts the full event at each of the three emission sites:
+
+- the `OrderInserted` of the `!= 1` arm (`None`, call `0x59119d1`), steps 1 and 2;
+- the `OrderInserted` of the `== 1` arm (`Some(priority)`, call `0x5911a3f`), steps 3 to 5. Their
+  `insert_before_oid` values are `Some(100)`, `Some(102)` and `Some(102)`: the oid of the range hit
+  or of `level.cursor` (`0x591197d..0x5911a03`), which the shared insert loads from the slot
+  (`0x58df400`) and stores at record `+0x10` (`0x58df49e`);
+- the `OrderRemoved` of step 7.
+
+**Review correction (round 3).** The previous version of this paragraph said that mutating either
+emitted `asset` fails the integration test. Only the `!= 1` arm insert and the removal were
+asserted, so the `== 1` arm insert, which models the arm of review finding 1, was unguarded.
+Single-line mutants of `src/priority_level.rs` (SHA-256 `5e9e995d…221a`), each run with
+`cargo +1.95.0 test --offline` (36 tests) and then restored:
+
+| Mutant | Line | Before the fix | After the fix |
+| --- | --- | --- | --- |
+| `!= 1` arm insert `asset: asset ^ 1` | 236 | fails `integration.rs:528` | fails `integration.rs:528` |
+| `== 1` arm insert `asset: asset ^ 1` | 274 | all 36 pass | fails `integration.rs:585` |
+| `== 1` arm insert `asset: 0` | 274 | all 36 pass | fails `integration.rs:585` |
+| `== 1` arm insert `asset: timestamp` | 274 | all 36 pass | fails `integration.rs:585` |
+| `== 1` arm `insert_before_oid: None` | 273 | all 36 pass | fails `integration.rs:585` |
+| removal `asset: asset ^ 1` | 341 | fails `integration.rs:601` | fails `integration.rs:626` |
+
+The fix adds one assertion of all five `OrderInserted` events after step 5; no model code changes.
 
 ## Results and limitations
 

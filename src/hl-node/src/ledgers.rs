@@ -36,6 +36,7 @@ use node115_staking::withdrawal_queue::{
 use crate::block_actions::ReplayLedger;
 use crate::bridge_ledger;
 use crate::perp_ledger::PerpLedger;
+use crate::spot_send::TokenIds;
 
 type Address = [u8; 20];
 type Time = (i32, (u32, u32));
@@ -56,6 +57,14 @@ type BookRow = (u32, BookSettings, Vec<OrderRow>);
 /// Identity, progress, then due time, duration bits and price tick.
 type TwapRow = ((Address, (u64, u8)), (u64, (u64, u64)), (Time, (u64, u64)));
 
+/// What users set with signed actions, and what changes no balance.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub(crate) struct AccountSettings {
+    /// Whose EVM transactions go to the big blocks (`evmUserModify`).
+    pub big_block_users: BTreeSet<Address>,
+    pub names: BTreeMap<Address, String>,
+}
+
 pub(crate) struct Ledgers {
     pub withdrawals: WithdrawalQueueState,
     pub spot: SpotClearinghouse,
@@ -63,6 +72,7 @@ pub(crate) struct Ledgers {
     pub builder_approvals: builder_approval::Users,
     pub collected_builder_fees: BTreeMap<Address, u64>,
     pub nonces: L1Map<Address, u64>,
+    /// The lane of the local block, not the choice of a user.
     pub using_big_blocks: bool,
     pub triggers: TriggerBook,
     pub books: Books<u32>,
@@ -79,6 +89,8 @@ pub(crate) struct Ledgers {
     pub begin_block: BucketGuard,
     /// Time of the last `usdSend` of each user, in units of 0.001 ms.
     pub usd_sends: BTreeMap<Address, u64>,
+    pub token_ids: TokenIds,
+    pub settings: AccountSettings,
 }
 
 pub(crate) fn put<T: Encode>(out: &mut Vec<u8>, value: T) {
@@ -325,6 +337,8 @@ impl Ledgers {
             perps: PerpLedger::default(),
             begin_block: BucketGuard::new(0),
             usd_sends: BTreeMap::new(),
+            token_ids: TokenIds::new(),
+            settings: AccountSettings::default(),
         }
     }
 
@@ -410,6 +424,11 @@ impl Ledgers {
         put(&mut guard, (self.begin_block.bucket_millis, self.begin_block.last_bucket));
         let mut usd_sends = Vec::new();
         put(&mut usd_sends, rows(&self.usd_sends));
+        let mut token_ids = Vec::new();
+        put(&mut token_ids, rows(&self.token_ids));
+        let mut settings = Vec::new();
+        put(&mut settings, self.settings.big_block_users.iter().copied().collect::<Vec<_>>());
+        put(&mut settings, self.settings.names.iter().map(|(u, n)| (*u, n.clone())).collect::<Vec<_>>());
         let mut sections = vec![
             out,
             markets,
@@ -419,6 +438,8 @@ impl Ledgers {
             self.perps.encode(),
             guard,
             usd_sends,
+            token_ids,
+            settings,
         ];
         while sections.last().is_some_and(|bytes| bytes.iter().all(|&byte| byte == 0)) {
             sections.pop();
@@ -518,6 +539,13 @@ impl Ledgers {
         }
         if !input.is_empty() {
             out.usd_sends = take::<Amounts>(input)?.into_iter().collect();
+        }
+        if !input.is_empty() {
+            out.token_ids = take::<Vec<([u8; 16], usize)>>(input)?.into_iter().collect();
+        }
+        if !input.is_empty() {
+            out.settings.big_block_users = take::<Vec<Address>>(input)?.into_iter().collect();
+            out.settings.names = take::<Vec<(Address, String)>>(input)?.into_iter().collect();
         }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {
@@ -647,6 +675,9 @@ mod tests {
         l.perps = PerpLedger::sample();
         l.begin_block = BucketGuard { bucket_millis: 77, last_bucket: 78 };
         l.usd_sends = [([79; 20], 80), ([81; 20], 82)].into();
+        l.token_ids = [([83; 16], 1), ([84; 16], 0)].into();
+        l.settings.big_block_users = [[85; 20], [86; 20]].into();
+        l.settings.names = [([87; 20], "name".into())].into();
         l
     }
 
@@ -686,9 +717,19 @@ mod tests {
         b
     }
 
+    /// The state before the settings of accounts were stored.
+    fn without_settings() -> Ledgers {
+        Ledgers { settings: AccountSettings::default(), ..full() }
+    }
+
+    /// The state before the identifiers of tokens were stored.
+    fn without_token_ids() -> Ledgers {
+        Ledgers { token_ids: TokenIds::new(), ..without_settings() }
+    }
+
     /// The state before the times of `usdSend` were stored.
     fn without_usd_sends() -> Ledgers {
-        Ledgers { usd_sends: BTreeMap::new(), ..full() }
+        Ledgers { usd_sends: BTreeMap::new(), ..without_token_ids() }
     }
 
     /// The state before the begin-block guard was stored.
@@ -756,6 +797,8 @@ mod tests {
         assert_eq!(after.perps, before.perps);
         assert_eq!(after.begin_block, before.begin_block);
         assert_eq!(after.usd_sends, before.usd_sends);
+        assert_eq!(after.token_ids, before.token_ids);
+        assert_eq!(after.settings, before.settings);
         assert_eq!(after.evm.account_count(), 5);
         assert_eq!((after.evm.contract_count(), after.evm.storage_count()), (3, 1));
         // Every field holds something, or the comparison above would prove less.
@@ -781,6 +824,8 @@ mod tests {
             without_perps(),
             without_guard(),
             without_usd_sends(),
+            without_token_ids(),
+            without_settings(),
         ]
         .map(|ledgers| ledgers.encode());
         assert!(earlier.iter().chain([&bytes]).is_sorted_by(|a, b| a.len() < b.len()));
