@@ -178,11 +178,11 @@ fn hyperliquidity_tick_ladder_cost_and_seed_validation() {
         seeded_levels: 5,
         funding_cap: 1_000_000_000,
         already_exists: false,
-        held_balance: 1,
+        held_balance: 150_000,
         has_token_hold: false,
         quote_is_usdc: true,
         has_max_supply: true,
-        available_token_balance: Some(100 * 15),
+        base_wei_per_sz: 100,
         decimals_diff: 6,
         is_special_token: false,
         token_name: "HYPE",
@@ -190,6 +190,13 @@ fn hyperliquidity_tick_ladder_cost_and_seed_validation() {
     let ok = validate_hyperliquidity_seed(&input, |_| Some(0)).unwrap();
     assert_eq!(ok.levels.len(), 20);
     assert!(ok.cost > 0);
+
+    // #115 0x38bc5b4 compares the converted 15 * 100 * 10^2 to the held word.
+    input.held_balance -= 1;
+    assert_eq!(
+        validate_hyperliquidity_seed(&input, |_| Some(0)),
+        Err("Hyperliquidity has incorrect balance")
+    );
 
     input.levels = 4_001;
     assert_eq!(
