@@ -1,0 +1,245 @@
+Disassembly of section .text._ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h21de60d97a0e6981E:
+
+Disassembly of section .text._ZN10spot_value11other_sum_a17hc34af159c976af42E:
+
+Disassembly of section .text._ZN10spot_value11other_sum_b17he8c733b0cdbcf19eE:
+
+Disassembly of section .text._ZN10spot_value11other_sum_c17hcd4523647a0c74e6E:
+
+Disassembly of section .text._ZN10spot_value13clearinghouse47_$LT$impl$u20$spot_value..SpotClearinghouse$GT$10spot_value17h40513c7b729dcb33E:
+
+0000000000000000 <_ZN10spot_value13clearinghouse47_$LT$impl$u20$spot_value..SpotClearinghouse$GT$10spot_value17h40513c7b729dcb33E>:
+   0:	push   rbp
+   1:	push   r15
+   3:	push   r14
+   5:	push   r13
+   7:	push   r12
+   9:	push   rbx
+   a:	sub    rsp,0x68
+   e:	mov    rbx,rdx
+  11:	mov    r14,rdi
+  14:	add    rdi,0x370
+  1b:	call   20 <_ZN10spot_value13clearinghouse47_$LT$impl$u20$spot_value..SpotClearinghouse$GT$10spot_value17h40513c7b729dcb33E+0x20>
+			1c: R_X86_64_PLT32	.text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$3get17h3b4dcc041c097ee1E-0x4
+  20:	mov    ecx,DWORD PTR [rip+0x0]        # 26 <_ZN10spot_value13clearinghouse47_$LT$impl$u20$spot_value..SpotClearinghouse$GT$10spot_value17h40513c7b729dcb33E+0x26>
+			22: R_X86_64_PC32	.data._ZN10spot_value11EMPTY_STATE17hd198d958f7bc89daE+0x4c
+  26:	test   ecx,ecx
+  28:	jne    2a1 <_ZN10spot_value13clearinghouse47_$LT$impl$u20$spot_value..SpotClearinghouse$GT$10spot_value17h40513c7b729dcb33E+0x2a1>
+  2e:	test   rax,rax
+  31:	lea    rsi,[rip+0x0]        # 38 <_ZN10spot_value13clearinghouse47_$LT$impl$u20$spot_value..SpotClearinghouse$GT$10spot_value17h40513c7b729dcb33E+0x38>
+			34: R_X86_64_PC32	.data._ZN10spot_value11EMPTY_STATE17hd198d958f7bc89daE-0x4
+  38:	cmovne rsi,rax
+  3c:	mov    rax,QWORD PTR [rsi]
+  3f:	mov    rcx,rax
+  42:	neg    rcx
+  45:	jno    66 <_ZN10spot_value13clearinghouse47_$LT$impl$u20$spot_value..SpotClearinghouse$GT$10spot_value17h40513c7b729dcb33E+0x66>
+  47:	mov    rax,QWORD PTR [rsi+0x8]
+  4b:	test   rax,rax
+  4e:	je     97 <_ZN10spot_value13clearinghouse47_$LT$impl$u20$spot_value..SpotClearinghouse$GT$10spot_value17h40513c7b729dcb33E+0x97>
+  50:	movups xmm0,XMMWORD PTR [rsi+0x10]
+  54:	mov    rdi,QWORD PTR [rsi+0x10]
+  58:	mov    edx,0x1
+  5d:	xor    ecx,ecx
+  5f:	mov    esi,0x1
+  64:	jmp    c8 <_ZN10spot_value13clearinghouse47_$LT$impl$u20$spot_value..SpotClearinghouse$GT$10spot_value17h40513c7b729dcb33E+0xc8>
+  66:	mov    rdi,QWORD PTR [rsi+0x18]
+  6a:	test   rdi,rdi
+  6d:	je     a4 <_ZN10spot_value13clearinghouse47_$LT$impl$u20$spot_value..SpotClearinghouse$GT$10spot_value17h40513c7b729dcb33E+0xa4>
+  6f:	mov    rcx,QWORD PTR [rsi+0x10]
+  73:	xor    edx,edx
+  75:	cmp    rcx,rax
+  78:	cmovae rdx,rax
+  7c:	sub    rcx,rdx
+  7f:	mov    r8,rax
+  82:	sub    r8,rcx
+  85:	mov    rdx,rdi
+  88:	sub    rdx,r8
+  8b:	ja     aa <_ZN10spot_value13clearinghouse47_$LT$impl$u20$spot_value..SpotClearinghouse$GT$10spot_value17h40513c7b729dcb33E+0xaa>
+  8d:	add    rdi,rcx
+  90:	xor    edx,edx
+  92:	mov    rax,rdi
+  95:	jmp    aa <_ZN10spot_value13clearinghouse47_$LT$impl$u20$spot_value..SpotClearinghouse$GT$10spot_value17h40513c7b729dcb33E+0xaa>
+  97:	xorps  xmm0,xmm0
+  9a:	xor    edx,edx
+  9c:	xor    eax,eax
+  9e:	xor    ecx,ecx
+  a0:	xor    esi,esi
+  a2:	jmp    c8 <_ZN10spot_value13clearinghouse47_$LT$impl$u20$spot_value..SpotClearinghouse$GT$10spot_value17h40513c7b729dcb33E+0xc8>
+  a4:	xor    ecx,ecx
+  a6:	xor    eax,eax
+  a8:	xor    edx,edx
+  aa:	mov    rdi,QWORD PTR [rsi+0x8]
+  ae:	shl    rcx,0x5
+  b2:	add    rcx,rdi
+  b5:	shl    rax,0x5
+  b9:	add    rax,rdi
+  bc:	shl    rdx,0x5
+  c0:	add    rdx,rdi
+  c3:	mov    esi,0x2
+  c8:	mov    QWORD PTR [rsp+0x18],rsi
+  cd:	lea    r15,[rsp+0x20]
+  d2:	mov    QWORD PTR [rsp+0x20],rcx
+  d7:	mov    QWORD PTR [rsp+0x28],rax
+  dc:	mov    QWORD PTR [rsp+0x30],rdi
+  e1:	mov    QWORD PTR [rsp+0x38],rdx
+  e6:	mov    QWORD PTR [rsp+0x40],0x0
+  ef:	mov    QWORD PTR [rsp+0x48],rax
+  f4:	movups XMMWORD PTR [rsp+0x50],xmm0
+  f9:	mov    rax,QWORD PTR [r14+0x30]
+  fd:	mov    QWORD PTR [rsp+0x10],rax
+ 102:	mov    rax,QWORD PTR [r14+0x38]
+ 106:	mov    QWORD PTR [rsp+0x8],rax
+ 10b:	xor    ebp,ebp
+ 10d:	jmp    118 <_ZN10spot_value13clearinghouse47_$LT$impl$u20$spot_value..SpotClearinghouse$GT$10spot_value17h40513c7b729dcb33E+0x118>
+ 10f:	nop
+ 110:	mov    rsi,QWORD PTR [rsp+0x18]
+ 115:	mov    rbp,rax
+ 118:	cmp    rsi,0x2
+ 11c:	jne    27c <_ZN10spot_value13clearinghouse47_$LT$impl$u20$spot_value..SpotClearinghouse$GT$10spot_value17h40513c7b729dcb33E+0x27c>
+ 122:	mov    rax,QWORD PTR [rsp+0x20]
+ 127:	mov    rcx,QWORD PTR [rsp+0x28]
+ 12c:	cmp    rax,rcx
+ 12f:	jne    154 <_ZN10spot_value13clearinghouse47_$LT$impl$u20$spot_value..SpotClearinghouse$GT$10spot_value17h40513c7b729dcb33E+0x154>
+ 131:	movups xmm0,XMMWORD PTR [r15+0x10]
+ 136:	movups XMMWORD PTR [r15],xmm0
+ 13a:	mov    QWORD PTR [rsp+0x30],rax
+ 13f:	mov    QWORD PTR [rsp+0x38],rcx
+ 144:	mov    rax,QWORD PTR [rsp+0x20]
+ 149:	cmp    rax,QWORD PTR [rsp+0x28]
+ 14e:	je     26b <_ZN10spot_value13clearinghouse47_$LT$impl$u20$spot_value..SpotClearinghouse$GT$10spot_value17h40513c7b729dcb33E+0x26b>
+ 154:	lea    rcx,[rax+0x20]
+ 158:	mov    QWORD PTR [rsp+0x20],rcx
+ 15d:	lea    rdx,[rax+0x8]
+ 161:	test   rax,rax
+ 164:	je     28f <_ZN10spot_value13clearinghouse47_$LT$impl$u20$spot_value..SpotClearinghouse$GT$10spot_value17h40513c7b729dcb33E+0x28f>
+ 16a:	mov    r12,QWORD PTR [rax]
+ 16d:	mov    r13,QWORD PTR [rdx]
+ 170:	test   r12,r12
+ 173:	je     210 <_ZN10spot_value13clearinghouse47_$LT$impl$u20$spot_value..SpotClearinghouse$GT$10spot_value17h40513c7b729dcb33E+0x210>
+ 179:	mov    rdi,r14
+ 17c:	mov    rsi,r12
+ 17f:	mov    rdx,rbx
+ 182:	call   QWORD PTR [rip+0x0]        # 188 <_ZN10spot_value13clearinghouse47_$LT$impl$u20$spot_value..SpotClearinghouse$GT$10spot_value17h40513c7b729dcb33E+0x188>
+			184: R_X86_64_GOTPCREL	_ZN3ext8token_px17h6001e8bca6c71935E-0x4
+ 188:	test   rax,rax
+ 18b:	je     250 <_ZN10spot_value13clearinghouse47_$LT$impl$u20$spot_value..SpotClearinghouse$GT$10spot_value17h40513c7b729dcb33E+0x250>
+ 191:	mov    rdi,r13
+ 194:	mov    rsi,r12
+ 197:	mov    rdx,rax
+ 19a:	xor    ecx,ecx
+ 19c:	lea    r8,[r14+0x10]
+ 1a0:	call   QWORD PTR [rip+0x0]        # 1a6 <_ZN10spot_value13clearinghouse47_$LT$impl$u20$spot_value..SpotClearinghouse$GT$10spot_value17h40513c7b729dcb33E+0x1a6>
+			1a2: R_X86_64_GOTPCREL	_ZN3ext11token_value17h807d9504eb011600E-0x4
+ 1a6:	mov    r13,rdx
+ 1a9:	test   al,0x1
+ 1ab:	jne    1b0 <_ZN10spot_value13clearinghouse47_$LT$impl$u20$spot_value..SpotClearinghouse$GT$10spot_value17h40513c7b729dcb33E+0x1b0>
+ 1ad:	xor    r13d,r13d
+ 1b0:	cmp    r12,0x1
+ 1b4:	je     200 <_ZN10spot_value13clearinghouse47_$LT$impl$u20$spot_value..SpotClearinghouse$GT$10spot_value17h40513c7b729dcb33E+0x200>
+ 1b6:	cmp    r12,QWORD PTR [rsp+0x8]
+ 1bb:	jae    2e7 <_ZN10spot_value13clearinghouse47_$LT$impl$u20$spot_value..SpotClearinghouse$GT$10spot_value17h40513c7b729dcb33E+0x2e7>
+ 1c1:	imul   rax,r12,0x158
+ 1c8:	mov    rcx,QWORD PTR [rsp+0x10]
+ 1cd:	cmp    QWORD PTR [rcx+rax*1+0x40],0x4
+ 1d3:	jne    1e6 <_ZN10spot_value13clearinghouse47_$LT$impl$u20$spot_value..SpotClearinghouse$GT$10spot_value17h40513c7b729dcb33E+0x1e6>
+ 1d5:	add    rax,QWORD PTR [rsp+0x10]
+ 1da:	mov    rax,QWORD PTR [rax+0x38]
+ 1de:	cmp    DWORD PTR [rax],0x45505948
+ 1e4:	je     200 <_ZN10spot_value13clearinghouse47_$LT$impl$u20$spot_value..SpotClearinghouse$GT$10spot_value17h40513c7b729dcb33E+0x200>
+ 1e6:	movabs rax,0x2386f26fc10000
+ 1f0:	cmp    r13,rax
+ 1f3:	jb     200 <_ZN10spot_value13clearinghouse47_$LT$impl$u20$spot_value..SpotClearinghouse$GT$10spot_value17h40513c7b729dcb33E+0x200>
+ 1f5:	movabs r13,0x2386f26fc10000
+ 1ff:	nop
+ 200:	mov    rax,rbp
+ 203:	add    rax,r13
+ 206:	jae    253 <_ZN10spot_value13clearinghouse47_$LT$impl$u20$spot_value..SpotClearinghouse$GT$10spot_value17h40513c7b729dcb33E+0x253>
+ 208:	jmp    233 <_ZN10spot_value13clearinghouse47_$LT$impl$u20$spot_value..SpotClearinghouse$GT$10spot_value17h40513c7b729dcb33E+0x233>
+ 20a:	nop    WORD PTR [rax+rax*1+0x0]
+ 210:	shr    r13,0x2
+ 214:	mov    rax,r13
+ 217:	movabs rcx,0x28f5c28f5c28f5c3
+ 221:	mul    rcx
+ 224:	mov    r13,rdx
+ 227:	shr    r13,0x2
+ 22b:	mov    rax,rbp
+ 22e:	add    rax,r13
+ 231:	jae    253 <_ZN10spot_value13clearinghouse47_$LT$impl$u20$spot_value..SpotClearinghouse$GT$10spot_value17h40513c7b729dcb33E+0x253>
+ 233:	xor    edi,edi
+ 235:	lea    rsi,[rip+0x0]        # 23c <_ZN10spot_value13clearinghouse47_$LT$impl$u20$spot_value..SpotClearinghouse$GT$10spot_value17h40513c7b729dcb33E+0x23c>
+			238: R_X86_64_PC32	.data.rel.ro..Lanon.ba51d22c3dca95f10d942dbdd74b71a3.5-0x4
+ 23c:	call   QWORD PTR [rip+0x0]        # 242 <_ZN10spot_value13clearinghouse47_$LT$impl$u20$spot_value..SpotClearinghouse$GT$10spot_value17h40513c7b729dcb33E+0x242>
+			23e: R_X86_64_GOTPCREL	_ZN3ext6report17h97d3f0985a02282cE-0x4
+ 242:	jmp    253 <_ZN10spot_value13clearinghouse47_$LT$impl$u20$spot_value..SpotClearinghouse$GT$10spot_value17h40513c7b729dcb33E+0x253>
+ 244:	data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+ 250:	xor    r13d,r13d
+ 253:	mov    rax,0xffffffffffffffff
+ 25a:	add    rbp,r13
+ 25d:	jb     110 <_ZN10spot_value13clearinghouse47_$LT$impl$u20$spot_value..SpotClearinghouse$GT$10spot_value17h40513c7b729dcb33E+0x110>
+ 263:	mov    rax,rbp
+ 266:	jmp    110 <_ZN10spot_value13clearinghouse47_$LT$impl$u20$spot_value..SpotClearinghouse$GT$10spot_value17h40513c7b729dcb33E+0x110>
+ 26b:	xor    eax,eax
+ 26d:	lea    rdx,[rax+0x8]
+ 271:	test   rax,rax
+ 274:	jne    16a <_ZN10spot_value13clearinghouse47_$LT$impl$u20$spot_value..SpotClearinghouse$GT$10spot_value17h40513c7b729dcb33E+0x16a>
+ 27a:	jmp    28f <_ZN10spot_value13clearinghouse47_$LT$impl$u20$spot_value..SpotClearinghouse$GT$10spot_value17h40513c7b729dcb33E+0x28f>
+ 27c:	lea    rdi,[rsp+0x18]
+ 281:	call   286 <_ZN10spot_value13clearinghouse47_$LT$impl$u20$spot_value..SpotClearinghouse$GT$10spot_value17h40513c7b729dcb33E+0x286>
+			282: R_X86_64_PLT32	.text._ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h21de60d97a0e6981E-0x4
+ 286:	test   rax,rax
+ 289:	jne    16a <_ZN10spot_value13clearinghouse47_$LT$impl$u20$spot_value..SpotClearinghouse$GT$10spot_value17h40513c7b729dcb33E+0x16a>
+ 28f:	mov    rax,rbp
+ 292:	add    rsp,0x68
+ 296:	pop    rbx
+ 297:	pop    r12
+ 299:	pop    r13
+ 29b:	pop    r14
+ 29d:	pop    r15
+ 29f:	pop    rbp
+ 2a0:	ret
+ 2a1:	lea    rcx,[rip+0x0]        # 2a8 <_ZN10spot_value13clearinghouse47_$LT$impl$u20$spot_value..SpotClearinghouse$GT$10spot_value17h40513c7b729dcb33E+0x2a8>
+			2a4: R_X86_64_PC32	.data._ZN10spot_value11EMPTY_STATE17hd198d958f7bc89daE-0x4
+ 2a8:	mov    QWORD PTR [rsp+0x60],rcx
+ 2ad:	lea    rcx,[rsp+0x60]
+ 2b2:	mov    QWORD PTR [rsp+0x18],rcx
+ 2b7:	lea    rdi,[rip+0x0]        # 2be <_ZN10spot_value13clearinghouse47_$LT$impl$u20$spot_value..SpotClearinghouse$GT$10spot_value17h40513c7b729dcb33E+0x2be>
+			2ba: R_X86_64_PC32	.data._ZN10spot_value11EMPTY_STATE17hd198d958f7bc89daE+0x4c
+ 2be:	lea    rcx,[rip+0x0]        # 2c5 <_ZN10spot_value13clearinghouse47_$LT$impl$u20$spot_value..SpotClearinghouse$GT$10spot_value17h40513c7b729dcb33E+0x2c5>
+			2c1: R_X86_64_PC32	.data.rel.ro..Lanon.ba51d22c3dca95f10d942dbdd74b71a3.7-0x4
+ 2c5:	lea    r8,[rip+0x0]        # 2cc <_ZN10spot_value13clearinghouse47_$LT$impl$u20$spot_value..SpotClearinghouse$GT$10spot_value17h40513c7b729dcb33E+0x2cc>
+			2c8: R_X86_64_PC32	.data.rel.ro..Lanon.ba51d22c3dca95f10d942dbdd74b71a3.9-0x4
+ 2cc:	lea    rdx,[rsp+0x18]
+ 2d1:	mov    esi,0x1
+ 2d6:	mov    r15,rax
+ 2d9:	call   QWORD PTR [rip+0x0]        # 2df <_ZN10spot_value13clearinghouse47_$LT$impl$u20$spot_value..SpotClearinghouse$GT$10spot_value17h40513c7b729dcb33E+0x2df>
+			2db: R_X86_64_GOTPCREL	_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call-0x4
+ 2df:	mov    rax,r15
+ 2e2:	jmp    2e <_ZN10spot_value13clearinghouse47_$LT$impl$u20$spot_value..SpotClearinghouse$GT$10spot_value17h40513c7b729dcb33E+0x2e>
+ 2e7:	lea    rdx,[rip+0x0]        # 2ee <_ZN10spot_value13clearinghouse47_$LT$impl$u20$spot_value..SpotClearinghouse$GT$10spot_value17h40513c7b729dcb33E+0x2ee>
+			2ea: R_X86_64_PC32	.data.rel.ro..Lanon.ba51d22c3dca95f10d942dbdd74b71a3.3-0x4
+ 2ee:	mov    rdi,r12
+ 2f1:	mov    rsi,QWORD PTR [rsp+0x8]
+ 2f6:	call   QWORD PTR [rip+0x0]        # 2fc <.LCPI15_1+0x2ec>
+			2f8: R_X86_64_GOTPCREL	_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check-0x4
+
+Disassembly of section .text._ZN10spot_value4main17hc8797f7240d4c5efE:
+
+Disassembly of section .text._ZN10spot_value9other_get17h648fdf43bcdf548eE:
+
+Disassembly of section .text._ZN3std2rt10lang_start17h1063bef513ba64f7E:
+
+Disassembly of section .text._ZN3std2rt10lang_start28_$u7b$$u7b$closure$u7d$$u7d$17hf84bc1eddbe04a94E:
+
+Disassembly of section .text._ZN3std3sys9backtrace28__rust_begin_short_backtrace17h9487eb32883f01bfE:
+
+Disassembly of section .text._ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$17ha439f074c545a2a1E:
+
+Disassembly of section .text._ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17h74372ca7dc6e51fcE:
+
+Disassembly of section .text._ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17h88ef534fb1c8d016E:
+
+Disassembly of section .text._ZN68_$LT$spot_value..SpotUserState$u20$as$u20$core..default..Default$GT$7default17h080100ea2d5d1589E:
+
+Disassembly of section .text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$3get17h3b4dcc041c097ee1E:
+
+Disassembly of section .text.main:

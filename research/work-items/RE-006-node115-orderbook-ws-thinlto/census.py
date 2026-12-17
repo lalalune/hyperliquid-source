@@ -253,15 +253,18 @@ def register():
     text = path.read_text(encoding='utf-8')
     reg = json.loads(text)
 
-    def dump(d):
-        return json.dumps(d, separators=(',', ':'), ensure_ascii=False) + ('\n' if text.endswith('\n') else '')
-    if dump(reg) != text:
+    def dump(d, ascii_only):
+        tail = '\n' if text.endswith('\n') else ''
+        return json.dumps(d, separators=(',', ':'), ensure_ascii=ascii_only) + tail
+    # Writers differ in non-ASCII escaping; keep the committed form.
+    ascii_only = next((a for a in (False, True) if dump(reg, a) == text), None)
+    if ascii_only is None:
         raise SystemExit('registry round trip differs; refusing to rewrite')
     doc = json.loads((HERE / 'windows.json').read_text())
     reg['windows'] = [w for w in reg['windows'] if not w['id'].startswith(PREFIX)] + doc['windows']
     for name in PINNED:
         reg['evidence_sha256'][f'{REL}/{name}'] = sha((HERE / name).read_bytes())
-    path.write_text(dump(reg), encoding='utf-8')
+    path.write_text(dump(reg, ascii_only), encoding='utf-8')
     print(f'registered {len(doc["windows"])} windows under {PREFIX}*')
 
 

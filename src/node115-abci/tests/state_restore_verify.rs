@@ -1161,3 +1161,36 @@ fn container_keys_fail_before_children_and_keep_the_depth_charge() {
         }
     }
 }
+
+#[test]
+fn signed_keys_reject_zero_and_preserve_negative_values() {
+    for (key, value) in [
+        (&[0xd0, 0][..], 0),
+        (&[0xe0][..], -32),
+        (&[0xd1, 0xff, 0x7f][..], -129),
+        (&[0xd3, 128, 0, 0, 0, 0, 0, 0, 0][..], i64::MIN),
+    ] {
+        let bytes = [&[0x81][..], key, &[0xc1]].concat();
+        CheckpointFormat::Rmp
+            .decode_loaded(Ok::<_, ()>(bytes), |mut input| {
+                let err = input.seek_exchange(|message| {
+                    assert_eq!(
+                        message,
+                        format!("invalid type: integer `{value}`, expected field identifier")
+                    );
+                    42
+                });
+                assert!(matches!(err, Err(DecoderError::Rmp([6, _, 42, _]))));
+                assert!(matches!(
+                    input,
+                    DecoderInput::Rmp {
+                        span_10: [0xc1],
+                        word_22: 31,
+                        ..
+                    }
+                ));
+                Ok(())
+            })
+            .unwrap();
+    }
+}

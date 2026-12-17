@@ -49,7 +49,7 @@ pub fn dispatch(
     });
 }
 
-fn try_dispatch<E>(
+pub(crate) fn try_dispatch<E>(
     state: &mut State,
     wanted: u64,
     mut emit: impl FnMut(&mut State, &Address, u64) -> Result<(), E>,
@@ -192,9 +192,9 @@ pub enum Venue {
 
 /// Only the established bytes of a dispatch event. The inactive reason
 /// body (+136..152) and everything at +192 onward are omitted.
-pub struct Event {
+pub struct Event<S = [u8; 120]> {
     pub tag: u64,
-    pub status: [u8; 120],
+    pub status: S,
     pub reason: u64,
     pub key: u64,
     pub moment: [u8; 12],

@@ -52,3 +52,75 @@ const _: [(); 0x2c8] = [(); std::mem::size_of::<Event2c8>()];
 pub fn push_event2c8(v: &mut Vec<Event2c8>, x: Event2c8) {
     v.push(x);
 }
+
+// ---------------------------------------------------------------------------
+// Book order records shared with other crates
+// ---------------------------------------------------------------------------
+
+/// Heap-owning payload with many variants, so its drop glue stays out of line.
+pub enum Owned {
+    S0(String),
+    L1(Vec<String>),
+    D2(Box<dyn std::any::Any + Send>),
+    S3(String, Box<Owned>),
+    L4(Vec<Owned>),
+    D5(Box<dyn std::any::Any + Send>, String),
+    S6(Vec<Vec<u64>>),
+    L7(Vec<(u64, String)>),
+    D8(Box<[String; 4]>),
+    S9(std::collections::BTreeMap<u64, String>),
+    L10(Vec<Box<dyn std::any::Any + Send>>),
+    N11,
+}
+
+/// What happened to the order; `Modify` / `Remove` are niche values 2 / 3 of `before`.
+pub enum DiffKind {
+    New { before: Option<u64>, sz: u64 },
+    Modify { old_sz: u64, new_sz: u64 },
+    Remove,
+}
+
+#[repr(C)]
+pub struct OrderDiff {
+    pub kind: DiffKind,
+    pub limit_px: i64,
+    pub asset: usize,
+    pub oid: u64,
+    pub user: [u8; 20],
+    pub side: u8,
+}
+
+macro_rules! book_event {
+    ($t:ident, $size:expr, $push:ident) => {
+        #[repr(C, u64)]
+        pub enum $t {
+            A(UnwindDrop) = 0,
+            B(UnwindDrop) = 1,
+            Order(OrderDiff) = 2,
+            Big([u64; $size / 8 - 1 - std::mem::size_of::<Owned>() / 8], Owned) = 3,
+            Many(Vec<Owned>) = 4,
+            Pair(Owned, Owned) = 5,
+        }
+        const _: [(); $size] = [(); std::mem::size_of::<$t>()];
+        impl From<OrderDiff> for $t {
+            #[inline]
+            fn from(d: OrderDiff) -> Self {
+                $t::Order(d)
+            }
+        }
+        #[inline(never)]
+        pub fn $push(v: &mut Vec<$t>, x: $t) {
+            v.push(x);
+        }
+    };
+}
+book_event!(BookEvent2b8, 0x2b8, push_book_event2b8);
+book_event!(BookEvent2c8, 0x2c8, push_book_event2c8);
+
+/// Alert sink called with an explicit location.
+#[inline(never)]
+pub fn bug_log(kind: u32, loc: &'static std::panic::Location<'static>) {
+    if black_box(kind) != 0 {
+        panic!("{}", loc);
+    }
+}
