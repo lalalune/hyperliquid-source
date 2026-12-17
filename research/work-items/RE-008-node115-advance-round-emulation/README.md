@@ -41,10 +41,11 @@ gives byte-identical vectors to a trial run with the two forms added to the shar
 
 The pre-state has pending timeouts at `+0x818` (`4, 0xdead000, 2, 7`), a stored TC of
 `0x5a` bytes at `+0x838`, counter 6 at `+0x8c8`, flags `0x0101` at `+0x8d0` and both timer
-bytes clear. The 25 vectors in `advance.tsv` vary the current round (`+0xae0`), the last
-voted round (`+0xae8`), the certificate round, TC presence, the proposer answers, the pacing
-byte (`+0xbd4`), the time of day (`+0xba0`) and the shared cell. Every changed byte of a
-0x1000-byte state window falls in a named field, or the run fails.
+bytes clear (A26..A30 set both). The 30 vectors in `advance.tsv` vary the current round
+(`+0xae0`), the last voted round (`+0xae8`), the certificate round, TC presence, the
+proposer answers, the pacing byte (`+0xbd4`), the time of day (`+0xba0`), the shared cell
+and the timer bytes. Every changed byte of a 0x1000-byte state window falls in a named
+field, or the run fails.
 
 1. AL is `cert >= state+0xae0` unsigned (`setae` at `0x2e19fe0`). A stale certificate
    (A01..A03) changes no state byte. A present TC is released through `0x2df8f70`, and
@@ -76,24 +77,28 @@ byte (`+0xbd4`), the time of day (`+0xba0`) and the shared cell. Every changed b
    `+0xa88/+0xa90`, and `+0xaa0` becomes 1. The proposer of the new round is then queried.
    Tag `0x2e` with the address at `+0xbc0` resets `[state+0xab8]` by `+0xaa8/+0xab0` and
    sets `+0xac0` (A11, A15, A23). An error result is released and changes nothing else
-   (A12).
+   (A12). The stores at `0x2e19e63` and `0x2e19f45` (`mov byte [r15+0xaa0/0xac0], 1`) are
+   the only writes to these bytes in the body: a byte that is already set stays set when
+   another node leads the new round (A26) or the lookup fails (A27), and A28 re-arms it.
 
 `controls.tsv`: twelve single-instruction mutations (stale bound, saturation `cmov`,
 skipped kind, counter constant, cell tag and bound, pacing guard and flag, flag clear,
-proposer tag, return predicate) each change 1 to 20 vector outcomes.
+proposer tag, return predicate) each change 1 to 26 vector outcomes.
 
 ## Implementation and comparison
 
-`src/node115-consensus/tests/advance_round_vectors.rs` replays all 25 vectors through
+`src/node115-consensus/tests/advance_round_vectors.rs` replays all 30 vectors through
 `advance_round`. It checks the returned flag, an unchanged state for stale certificates,
-the new round, the reset collection, the stored TC, the counter and flags, both timer flags,
-`metric_code` against the native counter code, `transition_kind` against the event kind,
-and the exact sequence of proposer queries. A second test retains the native condition for
-the minimum vote time. Result: 2 passed. `rust_controls.py` applies five corruptions to
+the new round, the reset collection, the stored TC, the counter and flags, both timer
+flags against the emulated bytes (an unchanged byte keeps its `timers_in` pre-state), both
+timer resets, `metric_code` against the native counter code, `transition_kind` against the
+event kind, and the exact sequence of proposer queries. A second test retains the native condition for
+the minimum vote time. Result: 2 passed. `rust_controls.py` applies seven corruptions to
 `round_progression.rs`, and each fails the test (`rust-controls.log`): treating an equal
 round as stale, swapping metric codes, querying the old round's leader, keeping the
-timeout counter, and testing the last voted round before the skipped round (M5, failed
-by A24).
+timeout counter, testing the last voted round before the skipped round (M5, failed by
+A24), clearing the leader flag when another node leads (M6, failed by A26) and toggling the
+primary flag (M7, failed by A26).
 
 ## Review corrections
 
@@ -102,11 +107,16 @@ by A24).
   still passed. A24 (`cur=10, voted=10, cert=12`, TC) and A25 (the same, leader of round
   13) fix that case. The emulated kind is 2 (`event:1:2`), the model already returned
   `SkippedRound`, and M5 now fails. The original 23 vectors are unchanged.
+- Round-1 review finding 2: every vector started with `+0xaa0` and `+0xac0` clear, so a
+  model that cleared the leader flag when this node does not lead (M6) still passed.
+  A26..A30 start with both bytes set: the target keeps them set on every path (the only
+  stores write 1), the model keeps them too, and M6 and M7 now fail. The new `timers_in`
+  column feeds the Rust pre-state.
 
 ## Results and limitations
 
-- 25/25 vectors agree with the model on every field it represents. All 12 target
-  mutations and 5 model mutations are detected.
+- 30/30 vectors agree with the model on every field it represents. All 12 target
+  mutations and 7 model mutations are detected.
 - The model omits three native effects that these vectors fix exactly: the minimum vote
   time write (item 7), the shared certified-round cell (item 6) and the round event
   (item 4).

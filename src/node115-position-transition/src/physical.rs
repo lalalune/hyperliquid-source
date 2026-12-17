@@ -79,22 +79,47 @@ fn decode(bytes: &[u8; 64]) -> Position {
     }
 }
 
-fn collect_ring(
-    image: &[u8],
-    length: usize,
-    mut release: impl FnMut(usize, usize),
-) -> Result<PositionRing, UpdateError> {
-    let mut slots = Vec::with_capacity(length);
-    tree::consume_order(image, |visit| match visit {
-        tree::Visit::Release { node, size } => release(node, size),
-        tree::Visit::Row { key, bytes, .. } => {
-            slots.push(crate::ring::Entry {
-                key,
-                row: decode(&bytes),
-            });
+impl PositionRing {
+    /// Collect a complete tree iterator as at 0x3db0ea0. The first tag 2
+    /// stops writes, but the iterator still drains and releases all nodes.
+    /// Requires a structurally valid disjoint image. The spare slots in
+    /// this offline representation have no observable target contents.
+    pub fn collect_tree(
+        image: &[u8],
+        mut release: impl FnMut(usize, usize),
+    ) -> Result<Self, UpdateError> {
+        let length = u64::from_le_bytes(
+            image
+                .get(24..32)
+                .ok_or(UpdateError::InvalidImage)?
+                .try_into()
+                .unwrap(),
+        ) as usize;
+        if length > image.len() / 72 {
+            return Err(UpdateError::InvalidImage);
         }
-    })?;
-    PositionRing::from_slots(slots, 0, length).ok_or(UpdateError::InvalidImage)
+        let mut slots = Vec::with_capacity(length);
+        let mut live = None;
+        tree::consume_order(image, |visit| match visit {
+            tree::Visit::Release { node, size } => release(node, size),
+            tree::Visit::Row { key, bytes, .. } if live.is_none() => {
+                let entry = crate::ring::Entry {
+                    key,
+                    row: decode(&bytes),
+                };
+                if bytes[..4] == 2u32.to_le_bytes() {
+                    live = Some(slots.len());
+                    // The model stores initialized slots up to capacity.
+                    slots.resize(length, entry);
+                } else {
+                    slots.push(entry);
+                }
+            }
+            tree::Visit::Row { .. } => {}
+        })?;
+        let live = live.unwrap_or(length);
+        Self::from_slots(slots, 0, live).ok_or(UpdateError::InvalidImage)
+    }
 }
 
 /// Offset namespace of a retired node in a physical merge.
@@ -107,10 +132,9 @@ pub enum TreeOwner {
 
 fn demote(
     image: &[u8],
-    length: usize,
     release: &mut impl FnMut(TreeOwner, usize, usize),
 ) -> Result<PositionRing, UpdateError> {
-    collect_ring(image, length, |node, size| {
+    PositionRing::collect_tree(image, |node, size| {
         release(TreeOwner::Destination, node, size)
     })
 }
@@ -227,7 +251,7 @@ impl Storage {
             if length < 32 {
                 let rows = match &mut ring {
                     Some(rows) => rows,
-                    None => ring.insert(demote(&image, length as usize, release)?),
+                    None => ring.insert(demote(&image, release)?),
                 };
                 *rows.occupied(key).ok_or(UpdateError::InvalidImage)? = row;
             } else {
@@ -261,7 +285,7 @@ impl Storage {
         // A nonempty valid tree yields its leftmost row before any release.
         // An empty tree can still own a root, drained below without writing.
         if length < 32 && ring.is_none() && !source.is_empty() {
-            ring = Some(demote(&image, length as usize, &mut release)?);
+            ring = Some(demote(&image, &mut release)?);
         }
         let residuals = source.residuals(|node, size| release(TreeOwner::Source, node, size));
         if let Some(rows) = ring {
@@ -367,7 +391,8 @@ impl MergeSource {
                 let len = rows.len();
                 if len < 32 {
                     *self = Self::Ring(
-                        collect_ring(rows.image(), len, release).expect("validated source tree"),
+                        PositionRing::collect_tree(rows.image(), release)
+                            .expect("validated source tree"),
                     );
                 }
                 result

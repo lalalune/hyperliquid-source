@@ -63,8 +63,9 @@ Arguments `(self, user, token, wei)`, returns `bool` in `al`.
 
 `candidate/` is the best candidate. `replay.sh` builds it with rustc 1.95.0
 (`opt-level=3`, `codegen-units=1`, `overflow-checks`) and compares the unlinked
-symbol with `compare.py`. Two builds in different target directories give
-identical output (`results.txt`).
+symbol with `compare.py`. Two builds in different target directories
+(`work/shr-a`, `work/shr-b`) give byte-identical compare output; both runs
+are archived verbatim in `offline.log`, and `results.txt` equals each of them.
 
 ```
 CARGO_HOME=/usr/local/cargo bash research/work-items/RE-007-node115-risk-spot-hold-raise/replay.sh work/a
@@ -121,3 +122,14 @@ biased select survives when `fits` is produced by a separately optimized
 (non-inlined at MIR level) `&mut self` callee whose own `if fits` branch is
 absent, or compare `0x3bf4b00` with other callers of `0x3f16820` that use the
 same tail.
+
+## Correction (review follow-up)
+
+The commit that added this packet (165afcf47) said the prefix `[0, 0xc6)`
+matches modulo 7 relocation fields. That count is wrong: only 4 relocation
+fields lie in the prefix (`+0x49`, `+0x92`, `+0xba`, `+0xc2`). The other 3
+(`+0xf1`, `+0x10b`, `+0x114`) lie in the unmatched tail; their computed
+target dest values (`-0x35893e7`, `-0x3bbbf3c0`, `0x194c94fb`) are
+meaningless because the built and target tails do not line up, so the target
+bytes read at those offsets are not relocation fields. The two-build claim is
+now backed by `offline.log`.

@@ -1,0 +1,142 @@
+Linux x86-64, disposable source trees, separate CARGO_HOME and CARGO_TARGET_DIR, CARGO_INCREMENTAL=0, CARGO_BUILD_JOBS=3, RUST_TEST_THREADS=2
+CARGO_NET_OFFLINE=true, original UID in isolated user+net namespaces, loopback only, capabilities dropped
+Static target verification and direct in-process independent Rust tests. No captured code, sockets or live peers.
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+Earlier 490427d3a archive missing one required fixture
+error: couldn't read `tests/../../../research/work-items/RE-012-node115-vault-summaries-cache-read/records.json`: No such file or directory (os error 2)
+error: could not compile `info-api` (test "vault_summaries") due to 1 previous error
+490427d3a original
+owners=21 entries=100 valid=24 invalid=5 mismatches [valid integrated, model, invalid integrated, model]=[24, 24, 5, 5]
+approval_probe => 101
+route_probe => 0
+release hl-node sha256 bdcbfc6d0ceed86ad6d494ae09a9b01e177e611ab628814ccb747897e205d9a5
+approvals.tsv c1a6bdba22cff7aa087982511f0ff13918db1c114ec36588bb38132f804cb7d2
+bodies.tsv ed9e586b2f0f8c94eeb57184cea041a5a7ffe492637ee28fb21abda6490b362d
+490427d3a revised
+owners=21 entries=100 valid=24 invalid=5 mismatches [valid integrated, model, invalid integrated, model]=[0, 0, 0, 0]
+approval_probe => 0
+route_probe => 0
+release hl-node sha256 f9b92a0920405960658b9dfeacff3d01d4723cdfbb132d284f4bebc663712e18
+approvals.tsv 3e072dd31aa465c8650ac0757aa0cbb0904218545743ff2087aeb43e141a5064
+bodies.tsv 28820bb462b23a07b0a94dd0c291b76903efbdbc49aed09a43bbf6ef711ea63f
+5869894ee revised
+owners=21 entries=100 valid=24 invalid=5 mismatches [valid integrated, model, invalid integrated, model]=[0, 0, 0, 0]
+approval_probe => 0
+route_probe => 0
+release hl-node sha256 1deb8da0b3e64cfa6be5c39eb0dff6cf962f3657f035c0ef15cf76cc2a7f9449
+approvals.tsv 3e072dd31aa465c8650ac0757aa0cbb0904218545743ff2087aeb43e141a5064
+bodies.tsv 28820bb462b23a07b0a94dd0c291b76903efbdbc49aed09a43bbf6ef711ea63f
+
+=== paired-pre ===
+src/hl-node/Cargo.lock 290176f6f7d4556e8de83bc936d0f4781178faadca5aad4b3b56466edb169a9b
+src/info-api/Cargo.lock 2bbd37025312a75fcd5729dd1cf600c4fb1af91fa8cef1a68b62bf461c500bf9
+metadata paths normalized 332 packages 332 nodes 508 edges 2f55db938f7e1a1c99d9353e52b0576c6e70c6f0bf1fb2d1956706f3dffccc5a
+rustc 1.95.0 (59807616e 2026-04-14)
+host: x86_64-unknown-linux-gnu
+LLVM version: 22.1.2
++ cargo -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
++ cargo metadata --format-version 1 --manifest-path src/hl-node/Cargo.toml --locked --offline
++ cargo test --release --manifest-path src/info-api/Cargo.toml --locked --offline
+    Finished `release` profile [optimized] target(s) in 2.06s
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
++ cargo rustc --release --manifest-path src/hl-node/Cargo.toml --bin hl-node --locked --offline -- -Clink-arg=-Wl,-Map=$OUT/hl-node.map
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+warning: secp256k1-sys@0.10.0: /usr/include/x86_64-linux-gnu/bits/stdio2.h:85:1: error: expected identifier or '(' before '{' token
+warning: `secp256k1-sys` (lib) generated 101 warnings
+warning: `chrono` (lib) generated 1 warning
+warning: `secp256k1` (lib) generated 7 warnings
+warning: `node115-outcome-payload` (lib) generated 4 warnings
+    Finished `release` profile [optimized] target(s) in 39.71s
+BUILD-PASS
+release hl-node sha256 cd26c7c73039a1d50bd7e9fd3a51b91498b618878dd81e2be103e3bff22c49c9
+000000000008bfe0 000000000000484c t hl_node::http_server::handle_info_request
++ cargo test --release --manifest-path src/hl-node/Cargo.toml --locked --offline --test approval_probe -- --exact approved_builders_probe --nocapture
+owners=21 entries=100 valid=24 invalid=5 mismatches [valid integrated, model, invalid integrated, model]=[24, 24, 5, 5]
+thread 'approved_builders_probe' (235492) panicked at tests/approval_probe/main.rs:1272:5:
+assertion `left == right` failed
+  left: [24, 24, 5, 5]
+ right: [0, 0, 0, 0]
+test approved_builders_probe ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+approval_probe => 101
++ cargo test --release --manifest-path src/hl-node/Cargo.toml --locked --offline --test route_probe -- --exact query_link_probe --nocapture
+test query_link_probe ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+route_probe => 0
+cases.tsv 0f58b804384c07c7b9c7c93f315c8eb525fba9c686312f86ec5806ba878b1146
+approvals.tsv c1a6bdba22cff7aa087982511f0ff13918db1c114ec36588bb38132f804cb7d2
+bodies.tsv e99769227ff65218a293535d2d5cacdcf944ed28a1ebafa2523afb0107f12993
+Intervening main changed variants [(37, b'userDexAbstraction'), (42, b'userAbstraction')]
+
+=== paired-post ===
+src/hl-node/Cargo.lock 290176f6f7d4556e8de83bc936d0f4781178faadca5aad4b3b56466edb169a9b
+src/info-api/Cargo.lock 2bbd37025312a75fcd5729dd1cf600c4fb1af91fa8cef1a68b62bf461c500bf9
+metadata paths normalized 332 packages 332 nodes 508 edges 2f55db938f7e1a1c99d9353e52b0576c6e70c6f0bf1fb2d1956706f3dffccc5a
+rustc 1.95.0 (59807616e 2026-04-14)
+host: x86_64-unknown-linux-gnu
+LLVM version: 22.1.2
++ cargo -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
++ cargo metadata --format-version 1 --manifest-path src/hl-node/Cargo.toml --locked --offline
++ cargo test --release --manifest-path src/info-api/Cargo.toml --locked --offline
+    Finished `release` profile [optimized] target(s) in 2.07s
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test approved_builders_reads_only_the_requested_owner_in_key_order ... ok
+test approved_builders_requires_a_top_level_address_before_lookup ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
++ cargo rustc --release --manifest-path src/hl-node/Cargo.toml --bin hl-node --locked --offline -- -Clink-arg=-Wl,-Map=$OUT/hl-node.map
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+warning: secp256k1-sys@0.10.0: /usr/include/x86_64-linux-gnu/bits/stdio2.h:85:1: error: expected identifier or '(' before '{' token
+warning: `secp256k1-sys` (lib) generated 101 warnings
+warning: `chrono` (lib) generated 1 warning
+warning: `secp256k1` (lib) generated 7 warnings
+warning: `node115-outcome-payload` (lib) generated 4 warnings
+    Finished `release` profile [optimized] target(s) in 39.90s
+BUILD-PASS
+release hl-node sha256 9413d8edb73d6cd0c03adc63c7d9aee58a36c4ff326f88564500a4ef57b6e6ba
+000000000008c7a0 0000000000004231 t hl_node::http_server::handle_info_request
+00000000000b6af0 0000000000000569 t info_api::handler::approved_builders_response
+8dd71:	e8 7a 8d 02 00       	call   b6af0 <info_api::handler::approved_builders_response>
++ cargo test --release --manifest-path src/hl-node/Cargo.toml --locked --offline --test approval_probe -- --exact approved_builders_probe --nocapture
+owners=21 entries=100 valid=24 invalid=5 mismatches [valid integrated, model, invalid integrated, model]=[0, 0, 0, 0]
+test approved_builders_probe ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+approval_probe => 0
++ cargo test --release --manifest-path src/hl-node/Cargo.toml --locked --offline --test route_probe -- --exact query_link_probe --nocapture
+test query_link_probe ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+route_probe => 0
+cases.tsv 0f58b804384c07c7b9c7c93f315c8eb525fba9c686312f86ec5806ba878b1146
+approvals.tsv 3e072dd31aa465c8650ac0757aa0cbb0904218545743ff2087aeb43e141a5064
+bodies.tsv 28f3c558a9deb216b6aead6d74a36019699182cd9913bce1d6b5aa6ba9d11446
+55x2 paired initial-state response bodies. Differences by row and column [(50, 2, b'{"builders":[],"height":0,"type":"approvedBuilders","user":"0x1111111111111111111111111111111111111111"}', b'[]')]
++ python -B ../controls.py
+leak exit 101
+  left: "[\"0x0707070707070707070707070707070707070707\"]"
+ right: "[]"
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+reverse exit 101
+  left: "[\"0xffffffffffffffffffffffffffffffffffffffff\",\"0x00000000000000000000000000000000000000ab\",\"0x0000000000000000000000000000000000000000\"]"
+ right: "[\"0x0000000000000000000000000000000000000000\",\"0x00000000000000000000000000000000000000ab\",\"0xffffffffffffffffffffffffffffffffffffffff\"]"
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+upper exit 101
+  left: "[\"0x0000000000000000000000000000000000000000\",\"0x00000000000000000000000000000000000000AB\",\"0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF\"]"
+ right: "[\"0x0000000000000000000000000000000000000000\",\"0x00000000000000000000000000000000000000ab\",\"0xffffffffffffffffffffffffffffffffffffffff\"]"
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+drop_max exit 101
+  left: "[\"0x0000000000000000000000000000000000000000\",\"0x00000000000000000000000000000000000000ab\"]"
+ right: "[\"0x0000000000000000000000000000000000000000\",\"0x00000000000000000000000000000000000000ab\",\"0xffffffffffffffffffffffffffffffffffffffff\"]"
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+restored exit 0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s

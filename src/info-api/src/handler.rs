@@ -177,6 +177,7 @@ pub struct InfoStateSnapshot {
     pub user_roles: BTreeMap<[u8; 20], String>,
     pub perp_dexs: Vec<String>,
     pub perps_at_oi_cap: Vec<String>,
+    /// Aggregate snapshot index. Per-user responses use the owner-keyed fee map.
     pub approved_builders: Vec<[u8; 20]>,
 }
 
@@ -525,20 +526,12 @@ impl InfoApiServer {
                     body: arr,
                 }
             }
-            InfoRequestKind::ApprovedBuilders => {
-                let mut arr = String::from("[");
-                for (i, addr) in self.snapshot.approved_builders.iter().enumerate() {
-                    if i != 0 {
-                        arr.push(',');
-                    }
-                    arr.push_str(&json_quote(&encode_0x_addr(addr)));
-                }
-                arr.push(']');
-                InfoHttpResponse {
-                    status: HTTP_STATUS_OK,
-                    body: arr,
-                }
-            }
+            InfoRequestKind::ApprovedBuilders => approved_builders_response(body, |user| {
+                self.snapshot
+                    .max_builder_fees
+                    .range((user, [0; 20])..=(user, [u8::MAX; 20]))
+                    .map(|(&(_, builder), _)| builder)
+            }),
             InfoRequestKind::WebData2 | InfoRequestKind::WebData3 => {
                 let user = match extract_required_user_address(body) {
                     Ok(u) => u,
@@ -645,6 +638,36 @@ fn format_parse_error(body: &[u8], err: &RequestParseError) -> String {
                 "invalid JSON syntax at line {l} column {c} (scanner_code={scanner_code:?})"
             )
         }
+    }
+}
+
+/// Node #115 approvedBuilders. Resolve only the requested owner's entries
+/// (0x2ef4050), retaining map order. The writer at 0x2eb1d90 takes 20-byte
+/// keys and emits quoted, full-width lowercase addresses without fee values.
+pub fn approved_builders_response<I>(
+    body: &[u8],
+    lookup: impl FnOnce([u8; 20]) -> I,
+) -> InfoHttpResponse
+where
+    I: IntoIterator<Item = [u8; 20]>,
+{
+    let user = match extract_required_user_address(body) {
+        Ok(user) => user,
+        Err(response) => return response,
+    };
+    let mut body = String::from("[");
+    for (index, builder) in lookup(user).into_iter().enumerate() {
+        if index != 0 {
+            body.push(',');
+        }
+        body.push('"');
+        body.push_str(&encode_0x_addr(&builder));
+        body.push('"');
+    }
+    body.push(']');
+    InfoHttpResponse {
+        status: HTTP_STATUS_OK,
+        body,
     }
 }
 

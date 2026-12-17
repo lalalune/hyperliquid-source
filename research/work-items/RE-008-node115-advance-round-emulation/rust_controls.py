@@ -32,6 +32,13 @@ CONTROLS = [
      "            AdvanceTransitionKind::SameRoundVoted\n"
      "        } else if cert_round != cur_round {\n"
      "            AdvanceTransitionKind::SkippedRound\n"),
+    # Review finding 2 (mutation R1): clear the leader timer byte when this node does not lead.
+    ("M6 clear the leader timer flag for another leader",
+     "    if is_next_proposer {\n        state.leader_timer_enabled = true;\n    }\n",
+     "    state.leader_timer_enabled = is_next_proposer;\n"),
+    ("M7 toggle the primary timer flag",
+     "    state.primary_timer_enabled = true;\n",
+     "    state.primary_timer_enabled = !state.primary_timer_enabled;\n"),
 ]
 
 

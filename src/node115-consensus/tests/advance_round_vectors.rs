@@ -60,10 +60,16 @@ fn tc(round: u64) -> BuiltTimeoutCertificate {
     }
 }
 
-/// The emulated pre-state: pending timeouts, a stored TC, counter 6 and both flag bytes set.
-fn before(cur: u64, voted: u64) -> RoundState {
+/// The emulated pre-state: pending timeouts, a stored TC, counter 6, both flag bytes set and
+/// the timer bytes at +0xaa0/+0xac0 from the `timers_in` column.
+fn before(cur: u64, voted: u64, timers: &str) -> RoundState {
     let mut state = RoundState::new(SELF, cur);
     state.last_voted_round = voted;
+    (state.primary_timer_enabled, state.leader_timer_enabled) = match timers {
+        "0:0" => (false, false),
+        "1:1" => (true, true),
+        other => panic!("timers_in {other}"),
+    };
     state.timeouts.push(TimeoutEntry {
         signer: OTHER,
         timeout_round: cur,
@@ -82,7 +88,7 @@ fn before(cur: u64, voted: u64) -> RoundState {
 #[test]
 fn advance_round_matches_emulated_target() {
     let vectors = table(ADVANCE);
-    assert_eq!(vectors.len(), 25);
+    assert_eq!(vectors.len(), 30);
     for v in vectors {
         let id = v["id"];
         let cur: u64 = v["cur_round"].parse().unwrap();
@@ -94,7 +100,7 @@ fn advance_round_matches_emulated_target() {
             asked: RefCell::new(vec![]),
         };
         let opt_tc = (v["tc"] == "some").then(|| tc(cert));
-        let mut state = before(cur, voted);
+        let mut state = before(cur, voted, v["timers_in"]);
         let untouched = state.clone();
         let report = advance_round(&mut state, cert, opt_tc.clone(), &schedule);
         let effects: Vec<&str> = v["effects"].split(';').collect();
@@ -113,10 +119,14 @@ fn advance_round_matches_emulated_target() {
         assert_eq!((state.timeout_counter, v["counter"]), (0, "0000000000000000"), "{id}");
         assert_eq!(v["flags"], "0000", "{id}");
         assert!(!state.timed_out_this_round && !state.secondary_timeout_flag, "{id}");
-        assert!(state.primary_timer_enabled && v["primary"] == "01", "{id}");
-        let leader = v["leader"] == "01";
-        assert_eq!((state.leader_timer_enabled, report.leader_timer_reset), (leader, leader), "{id}");
-        assert_eq!(effects.contains(&"timer:leader:5001.350000000"), leader, "{id}");
+        // A timer byte the target leaves unchanged ("=") keeps its pre-state value.
+        let flag = |column: &str, preset: bool| if v[column] == "=" { preset } else { v[column] == "01" };
+        assert_eq!(state.primary_timer_enabled, flag("primary", untouched.primary_timer_enabled), "{id}");
+        assert!(state.primary_timer_enabled && report.primary_timer_reset, "{id}: primary timer");
+        assert!(effects.contains(&"timer:primary:5004.150000000"), "{id}: primary timer reset");
+        assert_eq!(state.leader_timer_enabled, flag("leader", untouched.leader_timer_enabled), "{id}");
+        let leader_reset = effects.contains(&"timer:leader:5001.350000000");
+        assert_eq!(report.leader_timer_reset, leader_reset, "{id}: leader timer reset");
 
         let counter = effects.iter().find_map(|e| e.strip_prefix("counter:")).unwrap();
         assert_eq!(format!("{}:1", report.metric_code.unwrap() as u32), counter, "{id}: counter code");
