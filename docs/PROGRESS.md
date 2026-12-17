@@ -14,7 +14,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 77,037 | 176 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 287,783 | 718 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 141,686 | 477 |
-| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 647,172 | 1,787 |
+| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 650,411 | 1,806 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 2,338,363 | 3,120 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 539,062 | 546 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 383,549 | 431 |
@@ -74,9 +74,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 55,214,789/83,719,936 bytes (65.95178%). Raw-equal positions: 53,188,746/83,719,936 (63.53176%). Whole ELF reproduced: no.
+Compared .text: 55,218,028/83,719,936 bytes (65.95565%). Raw-equal positions: 53,191,461/83,719,936 (63.53500%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 111,737 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 111,756 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -91033,6 +91033,25 @@ Of 135,313 node #115 unwind-index entries, 111,737 start at the address of a com
 | [abci Compound::serialize_field::<RefDyn> (dynamic key, copy 2) (0x3d35370)](../research/work-items/RE-009-i3923-abci-rmp-serde-wave12/README.md) | `0x3d35370..0x3d353c6` | clean-room rust reconstruction | 80/86 (93.02%) |
 | [abci Compound::serialize_field::<VecDyn> (dynamic key, copy 1) (0x3d35e90)](../research/work-items/RE-009-i3923-abci-rmp-serde-wave12/README.md) | `0x3d35e90..0x3d35ee6` | clean-room rust reconstruction | 80/86 (93.02%) |
 | [abci Compound::serialize_field::<VecDyn> (dynamic key, copy 2) (0x3d375a0)](../research/work-items/RE-009-i3923-abci-rmp-serde-wave12/README.md) | `0x3d375a0..0x3d375f6` | clean-room rust reconstruction | 80/86 (93.02%) |
+| [ABCI state root 1-byte leaf writer (0x1419620)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x1419620..0x14196cb` | clean-room rust reconstruction | 147/171 (85.96%) |
+| [ABCI state root 1-byte leaf writer (0x1419d40)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x1419d40..0x1419deb` | clean-room rust reconstruction | 144/171 (84.21%) |
+| [ABCI state root 1-byte leaf writer (0x141b650)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x141b650..0x141b6fb` | clean-room rust reconstruction | 141/171 (82.46%) |
+| [ABCI state root 1-byte leaf writer (0x141b700)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x141b700..0x141b7ab` | clean-room rust reconstruction | 140/171 (81.87%) |
+| [ABCI state root 4-byte leaf writer (0x1419c90)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x1419c90..0x1419d36` | clean-room rust reconstruction | 139/166 (83.73%) |
+| [ABCI state root 4-byte leaf writer (0x141b470)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x141b470..0x141b516` | clean-room rust reconstruction | 138/166 (83.13%) |
+| [ABCI state root 4-byte leaf writer (0x141bd00)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x141bd00..0x141bda6` | clean-room rust reconstruction | 136/166 (81.93%) |
+| [ABCI state root 8-byte leaf writer (0x14199b0)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x14199b0..0x1419a59` | clean-room rust reconstruction | 142/169 (84.02%) |
+| [ABCI state root 8-byte leaf writer (0x141b3c0)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x141b3c0..0x141b469` | clean-room rust reconstruction | 138/169 (81.66%) |
+| [ABCI state root 16-byte leaf writer (0x141ba80)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x141ba80..0x141bb34` | clean-room rust reconstruction | 149/180 (82.78%) |
+| [ABCI state root 20-byte leaf writer (0x141b9b0)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x141b9b0..0x141ba72` | clean-room rust reconstruction | 163/194 (84.02%) |
+| [ABCI state root 32-byte leaf writer (0x141b530)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x141b530..0x141b5f6` | clean-room rust reconstruction | 167/198 (84.34%) |
+| [ABCI state root 32-byte leaf writer (0x141b7c0)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x141b7c0..0x141b886` | clean-room rust reconstruction | 167/198 (84.34%) |
+| [ABCI state root 32-byte leaf writer (0x141bb50)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x141bb50..0x141bc16` | clean-room rust reconstruction | 169/198 (85.35%) |
+| [ABCI state root 32-byte leaf writer (0x141bc20)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x141bc20..0x141bce6` | clean-room rust reconstruction | 167/198 (84.34%) |
+| [ABCI state root f64 bit writer (0x1419900)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x1419900..0x14199ac` | clean-room rust reconstruction | 145/172 (84.30%) |
+| [ABCI state root LE64 length and payload writer (0x141a8c0)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x141a8c0..0x141a9f7` | clean-room rust reconstruction | 257/311 (82.64%) |
+| [ABCI state root length-prefixed byte visitor (0x141b610)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x141b610..0x141b633` | clean-room rust reconstruction | 33/35 (94.29%) |
+| [ABCI state root length-prefixed byte visitor (0x141bed0)](../research/work-items/RE-009-node115-abci-low-root-writers/records.json) | `0x141bed0..0x141bef3` | clean-room rust reconstruction | 33/35 (94.29%) |
 | [l1/action Action (92-variant) RMP visit_str (0x2ba1af0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x2ba1af0..0x2ba2bde` | first-party clean-room rebuild | 4,306/4,334 (99.35%) |
 | [l1/action Action (92-variant) RMP visit_str (0x3662730)](../research/work-items/RE-010-i3924-action-dispatch-peer-relocations/comparison.json) | `0x3662730..0x366381e` | first-party clean-room rebuild | 4,318/4,334 (99.63%) |
 | [l1/action Action (92-variant) RMP visit_str (0x4d67530)](../research/work-items/RE-010-i3924-action-dispatch-peer-relocations/comparison.json) | `0x4d67530..0x4d6861e` | first-party clean-room rebuild | 4,318/4,334 (99.63%) |
