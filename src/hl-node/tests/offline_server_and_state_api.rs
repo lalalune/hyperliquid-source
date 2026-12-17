@@ -294,7 +294,7 @@ fn compiled_hl_node_live_http_server_clean_shutdown_and_offline_inspection() {
 
     let info = http_post(addr, "/info", r#"{"type":"exchangeStatus"}"#).expect("POST /info");
     assert_eq!(info.status_code, 200);
-    assert!(info.body.contains(&expected_root));
+    assert_eq!(info.body, r#"{"specialStatuses":null,"time":0}"#);
 
     let evm = http_post(
         addr,

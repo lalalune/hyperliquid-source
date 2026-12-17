@@ -106,6 +106,31 @@ ins_size = [int(l.split()[1], 16) for l in syms[ins].splitlines() if "6insert" i
 print("AdaptiveMap::insert defined in post-ThinLTO unit", cgu(ins), "size", ins_size,
       "bytes; target 0x3cded00 FDE is 1177 bytes (not compared, not matched)")
 
+
+
+def insns(args):
+    out = []
+    for line in run("objdump", "-d", "--no-show-raw-insn", "-M", "intel", *args).splitlines():
+        m = re.match(r"\s*[0-9a-f]+:\s+(\S+)\s*(.*)", line)
+        if m:
+            out.append((m.group(1), re.sub(r"\s+", " ", m.group(2)).split(" <")[0].replace("QWORD PTR ", "").replace("DWORD PTR ", "").replace("BYTE PTR ", "")))
+    return out
+
+
+import difflib
+tgt_i = insns(["--start-address=0x3cded00", "--stop-address=0x3cdf199", "artifacts/node/115/hl-node"])
+src_i = insns(["--disassemble=" + ins_sym, str(ins)])
+sm = difflib.SequenceMatcher(None, [i[0] for i in tgt_i], [i[0] for i in src_i], autojunk=False)
+same_mn = sum(b.size for b in sm.get_matching_blocks())
+direct = lambda i: i[0].startswith("j") or i[0] == "call"
+same_ops = sum(1 for tag, a0, a1, b0, b1 in sm.get_opcodes() if tag == "equal"
+               for x, y in zip(tgt_i[a0:a1], src_i[b0:b1]) if x == y or (direct(x) and direct(y)))
+print("insert 0x3cded00 lead: target", len(tgt_i), "instructions, source", len(src_i), "instructions;",
+      same_mn, "aligned with equal mnemonic,", same_ops, "of those with equal operands (direct branch and call targets ignored)")
+for tag, a0, a1, b0, b1 in sm.get_opcodes():
+    if tag != "equal":
+        print("  ", tag, [" ".join(i) for i in tgt_i[a0:a1]], "->", [" ".join(i) for i in src_i[b0:b1]])
+
 bodies = b""
 records = []
 for t in TARGETS:

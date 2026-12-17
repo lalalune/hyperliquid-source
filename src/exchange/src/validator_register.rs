@@ -199,11 +199,14 @@ pub fn register_validator<S: RegisterStaking + ?Sized>(
 
 /// The staking calls served by the `node115-staking` models.
 ///
-/// Registration goes to [`ValidatorLifecycleState`], whose merged front-end
-/// checks repeat the owner's with the same inputs; the balance and the ledger
-/// mutation go to [`DelegationState`]. The two structs do not share the
-/// registration rows `0x3c34fd0` reads (`[state+0x10]`, `+0xd0`, `+0x288`), so
-/// this adapter neither creates nor copies them.
+/// Registration goes to [`ValidatorLifecycleState::register_validator_live`],
+/// whose merged front-end checks repeat the owner's with the same inputs and
+/// which, like the register arm of `0x3c3d480`, creates the rows `0x3c34fd0`
+/// reads in [`DelegationState`]: the `[state+0x10]` active row `{0, 0}`
+/// (`0x4225b80`) and the `+0x288` runtime row with its flag clear, next to the
+/// `+0xd0` profile's disable flag (see
+/// `research/work-items/RE-010-node115-validator-registration-rows`). The
+/// balance and the ledger mutation go to [`DelegationState`].
 pub struct StakingModels<'a> {
     pub lifecycle: &'a mut ValidatorLifecycleState,
     pub delegation: &'a mut DelegationState,
@@ -217,15 +220,14 @@ impl RegisterStaking for StakingModels<'_> {
     }
 
     fn register(&mut self, request: &RegisterRequest) -> Result<(), u16> {
-        let available = self.delegation.available_to_delegate(&request.user);
         self.lifecycle
-            .register_validator_with_jail_flag(
+            .register_validator_live(
+                self.delegation,
                 request.chain,
                 request.now,
                 request.user,
                 self.profile.clone(),
                 request.initial_wei,
-                available,
                 self.skip_jail,
             )
             .map_err(|error| error.native_tag())

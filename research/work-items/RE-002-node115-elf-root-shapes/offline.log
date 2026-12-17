@@ -1,0 +1,34 @@
+++ for d in work/shapes-{a,b}
+++ bash research/work-items/RE-002-node115-elf-root-shapes/build.sh work/shapes-a
+++ for d in work/shapes-{a,b}
+++ bash research/work-items/RE-002-node115-elf-root-shapes/build.sh work/shapes-b
+++ work/shapes-a/shapes-test
+
+running 3 tests
+test tests::fields_have_one_child_each ... ok
+test tests::arrays_add_their_length ... ok
+test tests::options_add_a_presence_word ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+++ python3 -B research/work-items/RE-002-node115-elf-root-shapes/replay.py work/shapes-a work/shapes-b
+RE-002-node115-elf-root-shapes a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+visitors 878 trials 159 compiled 60 used 60 matches 140
+bytes 21342 relocation 2688 raw equal 18730 ambiguous 0
+Array large matches 11
+One large matches 20
+Option large matches 66
+Option small matches 25
+Pair large matches 1
+Pair small matches 15
+Swap small matches 2
+++ python3 -B -m unittest -v tests/test_elf_root_shapes_115.py
+test_option_constants_follow_the_tag (tests.test_elf_root_shapes_115.ShapeTests.test_option_constants_follow_the_tag) ... ok
+test_population (tests.test_elf_root_shapes_115.ShapeTests.test_population) ... ok
+test_reject_body_and_edge_changes (tests.test_elf_root_shapes_115.ShapeTests.test_reject_body_and_edge_changes) ... ok
+test_reject_wrong_leaf_layouts_and_constants (tests.test_elf_root_shapes_115.ShapeTests.test_reject_wrong_leaf_layouts_and_constants) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 52.006s
+
+OK

@@ -10,6 +10,10 @@ ROOT = HERE.parents[2]
 ELF = ROOT / "artifacts/node/115/hl-node"
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 TARGETS = [("bridge_producer_consumer6helper", 0x3ebdd10, 0x3ebdf64), ("CollectReducer", 0x3657d50, 0x3657e80), ("drop_in_place$LT$rayon..iter..collect..consumer..CollectResult", 0x36d1860, 0x36d18e0), ("collect..consumer..CollectResult$LT$T$GT$$u20$as$u20$core..ops..drop..Drop", 0x37bd9c0, 0x37bda40), ("UnsafeCell$LT$rayon_core..job..JobResult$LT$rayon..iter..collect", 0x36d45c0, 0x36d46d1), ("StackJob$LT$rayon_core..latch..SpinLatch$C$rayon_core..join..join_context..call_b", 0x3d14070, 0x3d14181), ("StackJob$LT$rayon_core..latch..SpinLatch$C$rayon_core..registry..Registry..in_worke", 0x3cff390, 0x3cff557), ("StackJob$LT$rayon_core..latch..LatchRef$LT$rayon_core..latch..LockLatch", 0x3f30f00, 0x3f310d7)]
+# Second build of the same source with codegen-units = 1 and the global allocator in its own crate
+# (rayon-cgu1/): #115 calls the drop glue of CollectResult (0x36d1860) from this landing pad, which the
+# 16-CGU build inlines. Neither build alone reproduces every target.
+TARGETS_CGU1 = [("342drop_in_place$LT$rayon_core..job..JobResult$LT$$LP$rayon..iter..collect", 0x36da520, 0x36da6e7)]
 SHAPE = ROOT / "research/work-items/RE-005-node115-recovery-collector-shape"
 EXPECT = {0x3ebdd10: {0x8f: ("Folder12consume_iter", 0x3713300)}}
 Q = chr(39)
@@ -84,26 +88,33 @@ def main():
     RELATIVE = [l for l in sh("readelf", "-rW", str(ELF)).splitlines() if "R_X86_64_RELATIVE" in l]
     g = dict(__file__=str(SHAPE / "variants.py"), __name__="variants")
     exec(compile((SHAPE / "variants.py").read_text().replace("\nmain()\n", "\n"), "variants.py", "exec"), g)
-    with tempfile.TemporaryDirectory() as d:
-        d = Path(d)
-        shutil.copytree(HERE / "rayon", d / "p")
-        (d / "p/src/tags.rs").write_text(g["tags"]())
-        subprocess.run(["cargo", "+1.95.0", "build", "--release", "--offline", "--locked", "-q"], cwd=d / "p", check=True,
-                       env=dict(os.environ, CARGO_TARGET_DIR=str(d / "t"), RUSTFLAGS="--cap-lints=allow"))
-        (d / "o").mkdir()
-        subprocess.run(["ar", "x", str(d / "t/release/libnode115_collector_rayon.a")], cwd=d / "o", check=True)
-        syms = {}
-        for o in sorted(glob.glob(str(d / "o/*.o"))):
-            for l in sh("objdump", "-t", o).splitlines():
-                m = re.match(r"^([0-9a-f]{16}) .{7} (\S+)\s+([0-9a-f]{16})\s+(?:\.hidden\s+)?(\S+)", l)
-                if m and m.group(2) != "*UND*":
-                    syms[m.group(4)] = (o, m.group(2), int(m.group(1), 16), int(m.group(3), 16))
-        for pat, s_, e_ in TARGETS:
-            compare(d, blob, sg, syms, pat, s_, e_)
+    with tempfile.TemporaryDirectory() as top:
+        for variant, targets in (("rayon", TARGETS), ("rayon-cgu1", TARGETS_CGU1)):
+            d = Path(top) / variant
+            d.mkdir()
+            print(chr(10) + "=== candidate %s/" % variant)
+            build(d, g, blob, sg, variant, targets)
     if "--write" in sys.argv:
         (HERE / "bodies.bin").write_bytes(bytes(BODIES))
         import json
         (HERE / "records.json").write_text(json.dumps(dict(target=str(ELF.relative_to(ROOT)), sha256=SHA, source="bodies.bin", records=RECORDS), indent=1) + chr(10))
+
+
+def build(d, g, blob, sg, variant, targets):
+    shutil.copytree(HERE / variant, d / "p")
+    (d / "p/src/tags.rs").write_text(g["tags"]())
+    subprocess.run(["cargo", "+1.95.0", "build", "--release", "--offline", "--locked", "-q"], cwd=d / "p", check=True,
+                   env=dict(os.environ, CARGO_TARGET_DIR=str(d / "t"), RUSTFLAGS="--cap-lints=allow"))
+    (d / "o").mkdir()
+    subprocess.run(["ar", "x", str(d / "t/release/libnode115_collector_rayon.a")], cwd=d / "o", check=True)
+    syms = {}
+    for o in sorted(glob.glob(str(d / "o/*.o"))):
+        for l in sh("objdump", "-t", o).splitlines():
+            m = re.match(r"^([0-9a-f]{16}) .{7} (\S+)\s+([0-9a-f]{16})\s+(?:\.hidden\s+)?(\S+)", l)
+            if m and m.group(2) != "*UND*":
+                syms[m.group(4)] = (o, m.group(2), int(m.group(1), 16), int(m.group(3), 16))
+    for pat, s_, e_ in targets:
+        compare(d, blob, sg, syms, pat, s_, e_)
 
 
 def lsda_compare(obj, sym, S, d):
