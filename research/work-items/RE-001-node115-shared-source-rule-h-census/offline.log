@@ -1,0 +1,101 @@
+$ git rev-parse HEAD
+d6084ec5e44b7617b97835f81163255cdd14bbff
+exit=0
+
+$ python3 -B research/work-items/RE-001-node115-shared-source-rule-h-census/census.py --out research/work-items/RE-001-node115-shared-source-rule-h-census/census.json
+{
+ "disagreeing_groups": 3068,
+ "lower_bound_windows_outside_largest_class": [
+  9027,
+  6207146
+ ],
+ "node115_windows": 99356,
+ "shared_source_groups": 3560,
+ "upper_bound_windows_in_disagreeing_groups": [
+  12821,
+  9004616
+ ],
+ "windows_in_shared_source_groups": [
+  14671,
+  9352827
+ ]
+}
+exit=0
+
+$ sha256sum research/work-items/RE-001-node115-shared-source-rule-h-census/census.json
+54d25c990b16ce11acb64a125e7f1215e1c59f19f5d5be7006ecb27f4758183b  research/work-items/RE-001-node115-shared-source-rule-h-census/census.json
+exit=0
+
+$ python3 -B research/work-items/RE-001-node115-shared-source-rule-h-census/breakdown.py
+source RE-002-node115-deps-wave-content [576, 1164754]
+source RE-008-alt-vote-trackers [800, 939946]
+source RE-010-alt-action-serializers [1012, 467921]
+source RE-008-alt-staking-decoders [477, 454070]
+source RE-002-node115-elf-rmp-struct-readers [136, 402217]
+source RE-011-alt-evm-decoders [297, 343476]
+source RE-008-alt-epoch-records [99, 255453]
+source RE-008-alt-state-decoders [265, 235737]
+source RE-002-i3929-harness-same-extent-census [794, 176706]
+source RE-002-i3929-dep-coverage-wave1 [77, 137238]
+source RE-002-node115-elf-json-small-map [123, 132991]
+source RE-002-node115-deps-wave-newtypes [296, 104935]
+source RE-002-node115-deps-wave-alloy-serde [222, 81945]
+source RE-002-node115-elf-root-maps [80, 76076]
+source RE-002-i3929-h2-tracing-log-census [47, 75679]
+source RE-001-node115-alt-l1map-bulk [169, 75342]
+source RE-002-i3929-harness-same-extent-wave2 [289, 63963]
+source RE-002-node115-deps-wave-join [161, 56460]
+source RE-001-node115-alt-l1map-library [123, 54263]
+source RE-002-node115-deps-wave-codec [320, 43714]
+source RE-005-node115-wave20-rmp-serde-a-census [68, 41059]
+source RE-001-node115-alt-l1map-rows [54, 39808]
+source RE-002-i3929-hyper-fork-tracing-log-census [19, 39514]
+source RE-001-node115-alt-l1map-ops [120, 39218]
+source RE-001-node115-foundation-map-promotion [63, 35078]
+component foundation/vendored-crates [4589, 3420940]
+component foundation [796, 1025282]
+component foundation/rust-core [1590, 350007]
+component foundation/rust-alloc [628, 305104]
+component staking [43, 303165]
+component abci [426, 238591]
+component action-wire [360, 224620]
+component evm [23, 149577]
+component action-wire/vendored-crates [114, 46558]
+component assets [44, 32185]
+component consensus [50, 22958]
+component exchange [21, 18715]
+component foundation/rust-std [82, 16192]
+component info-api [120, 13760]
+component vaults [16, 10113]
+component abci/rust-std [5, 5172]
+component orderbook [19, 3931]
+component fees [8, 2982]
+component abci/rust-core [8, 1844]
+component risk [2, 1694]
+component abci/vendored-crates [5, 1626]
+component action-dispatch [6, 1574]
+component dex-registry/vendored-crates [6, 1530]
+component abci/rust-alloc [5, 1528]
+component l1-shared [3, 1387]
+component evm/vendored-crates [9, 1247]
+component node-runtime/vendored-crates [3, 1192]
+component action-wire/rust-core [28, 937]
+component assets/rust-alloc [2, 872]
+component evm/rust-core [5, 810]
+component orderbook/rust-core [1, 380]
+component storage/rust-core [3, 280]
+component transport/rust-core [2, 268]
+component dex-registry [4, 100]
+component storage/vendored-crates [1, 25]
+exit=0
+
+$ python3 -B research/work-items/RE-001-node115-shared-source-rule-h-census/spot.py
++143 ref 0x8c lea -> 0x641ccb0 | member 0x8c lea -> 0x6497718
++222 ref 0xdd call -> 0x1b9b290 | member 0xdd call -> 0x497a650
++336 ref 0x14f call -> 0x1b9b290 | member 0x14f call -> 0x497a650
+equal bytes 427 of 455 ; sites with different destinations 3 of 3
+exit=0
+
+$ python3 tools/byte_window_overlaps.py
+exit=0
+
