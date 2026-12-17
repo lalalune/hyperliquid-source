@@ -12,7 +12,7 @@ relocation-qualified** (ApproveAgent, UserSetAbstraction, GovVote, GovPropose; s
 multi-sig): 13,742 B, 12,318/12,318 non-relocation bytes equal, 356 relocations bound. Only these
 8 windows are newly registered (`node115-fp-i3912-eip712-struct-hash-*`); the other 30 struct
 hashes and the 40 type builders also match in this build but were already registered.
-`overlaps.py` reports no overlap. LSDAs are not compared. **SendToEvmWithData (2 bodies) still
+`python3 tools/byte_window_overlaps.py` reports no overlap (rerun in offline.log). LSDAs are not compared. **SendToEvmWithData (2 bodies) still
 differs** (3,091 B vs 2,964 B and 2,847 B vs 2,746 B) and gets no credit.
 
 ## Observations (from the binary)

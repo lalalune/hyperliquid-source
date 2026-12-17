@@ -12,7 +12,7 @@ through its own GOT slot by exactly one function, the struct hash of that action
 ([struct-hash-map.json](struct-hash-map.json), recomputed by `verify.py`). **30 of these 40
 struct hashes match relocation-qualified**: 47,690 B, 42,970/42,970 non-relocation bytes equal,
 1,180 relocations bound. The 30 windows are newly registered (`node115-fp-i3912-eip712-struct-hash-*`);
-`overlaps.py` reports no overlap. LSDAs are not compared. **10 struct hashes do not match**
+`python3 tools/byte_window_overlaps.py` reports no overlap (rerun in offline.log). LSDAs are not compared. **10 struct hashes do not match**
 (GovPropose, GovVote, ApproveAgent, UserSetAbstraction, SendToEvmWithData; single and multi-sig
 copies); they are listed with sizes in [offline.log](offline.log) and receive no credit.
 
