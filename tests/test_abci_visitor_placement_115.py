@@ -2,7 +2,11 @@
 import importlib.util
 import json
 from pathlib import Path
+import sys
 import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+from byte_progress import load_registry
 
 PACKET = Path(__file__).resolve().parents[1] / "research/work-items/RE-009-node115-abci-visitor-placement"
 spec = importlib.util.spec_from_file_location("visitor_placement", PACKET / "verify.py")
@@ -19,7 +23,7 @@ class VisitorPlacement(unittest.TestCase):
 
     def test_all_fdes_and_original_candidates(self):
         probe.verify()
-        registry = json.loads((probe.ROOT / "research/byte-windows.json").read_bytes())
+        registry = load_registry(probe.ROOT)
         rows = {r["start"]: r for r in registry["windows"] if r["component"] == "abci"}
         for r in self.record["records"]:
             w = rows[r["start"]]
