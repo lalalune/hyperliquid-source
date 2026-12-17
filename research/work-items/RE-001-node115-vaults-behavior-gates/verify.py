@@ -6,7 +6,8 @@ The captured node is never executed. tools/x86_115.py interprets authenticated .
 artifacts/node/115/hl-node; the Rust integration tests in src/vaults/tests replay the committed rows.
 
 Sections (each: authenticated FDE, interpreted rows, byte-patch mutation controls):
-  withdraw_gate  0x44ab4a0..0x44abfaf  -> src/vaults/tests/withdraw_gate_115.tsv
+  withdraw_gate      0x44ab4a0..0x44abfaf  -> src/vaults/tests/withdraw_gate_115.tsv
+  deposit_move_core  0x44ae810..0x44af2e1  -> src/vaults/tests/deposit_move_core_115.tsv
 
     python3 research/work-items/RE-001-node115-vaults-behavior-gates/verify.py           # re-derive and compare
     python3 research/work-items/RE-001-node115-vaults-behavior-gates/verify.py --write   # regenerate rows
@@ -718,6 +719,549 @@ WG_CONTROLS = (
 )
 
 
+# --------------------------------------------------------------------------- Section 2: deposit_move_core (0x44ae810)
+DM_START, DM_END = 0x44AE810, 0x44AF2E1
+COND_A_START, COND_A_END = 0x421A3C0, 0x421A51B
+COND_B_START, COND_B_END = 0x421A520, 0x421A67B
+RATIO_START, RATIO_END = 0x14CA350, 0x14CA3E4
+
+DM_CALL_VALUE = 0x44A9430
+DM_CALL_SETTLE = 0x44AD9E0
+DM_CALL_CREDIT = 0x4472EA0
+DM_CALL_LOG = 0x44E0810
+
+DM_SLOT_AVAIL = 0x64E5078
+DM_SLOT_DEBIT = 0x64E7170
+DM_SLOT_COND_A = 0x64E6A80
+DM_SLOT_COND_B = 0x64E5AE8
+DM_SLOT_MEMCMP = 0x64DFB50
+DM_SLOT_OVF = 0x64E4EA8
+DM_SLOT_PANIC = 0x64DF830
+DM_SLOT_PANIC_FMT = 0x64DF6A0
+DM_SLOT_RATIO = 0x64E0058
+DM_MARK_BASE = 0x7800000000
+
+DM_OUT = x.HEAP_BASE + 0x100
+DM_VAULT = x.HEAP_BASE + 0x1000
+DM_CTX = x.HEAP_BASE + 0x1200
+DM_KEY = x.HEAP_BASE + 0x1800
+DM_AUX = x.HEAP_BASE + 0x1820
+DM_CLO = x.HEAP_BASE + 0x1840
+DM_RING = x.HEAP_BASE + 0x1900
+DM_ARENA_BASE = x.HEAP_BASE + 0x3000
+DM_USED = 0x98000
+DM_ERR_HEAD = 0x8000000000000019
+DM_OK_HEAD = 0x8000000000000004
+DM_ERROR_TAGS = (0x02, 0x09, 0x16, 0x17, 0x2D)
+
+DM_CONSTANTS = (
+    (0x4599A0, 8, bits64(1_000_000.0)),
+    (0x459920, 8, bits64(1e-7)),
+    (0x459038, 8, bits64(0.05)),
+    (0x458FA0, 8, bits64(-1e-15)),
+    (0x459BA0, 8, bits64(1e-15)),
+)
+
+PROTECTED_A = [
+    bytes.fromhex(h) for h in (
+        "2e3d94f0562703b25c83308a05046ddaf9a8dd14",
+        "b0a55f13d22f66e6d495ac98113841b2326e9540",
+        "5e177e5e39c0f4e421f5865a6d8beed8d921cb70",
+        "2ed5c4484ea3ff8b57d5f2fb152a40d9f2b68308",
+        "6a8750a4cccffdb394a7bbe9d4d0dcef23fb1417",
+        "d0761c281945ec084d324415bb0606be2c8df382",
+        "cbf4dfba8cdf9558e81553b08f0d7c910b8c4e90",
+        "4fbe634d3328b1d56f105b887ed25dcb2c71b88d",
+    )
+]
+
+PROTECTED_B = [
+    bytes.fromhex(h) for h in (
+        "010461c14e146ac35fe42271bdc1134ee31c703a",
+        "31ca8395cf837de08b24da3f660e77761dfb974b",
+        "768484f7e2ebb675c57838366c02ae99ba2a9b08",
+        "c64cc00b46101bd40aa1c3121195e85c0b0918d8",
+        "07bed5c08306e026797e5ea93c293abc5673c2ad",
+        "93e2551d821dda1080a372f0b04b86468320333d",
+        "a15099a30bbf2e68942d6f4c43d70d04faeab0a0",
+        "dfc24b077bc1425ad1dea75bcb6f8158e10df303",
+    )
+]
+
+DM_HEADER = (
+    "case\traw_mode\tpolicy_byte\tbypass_r9\tstore\tvault\tleader\tdepositor\tamount\t"
+    "available\tglobal_balance\taux\tchildren\tvault_own_equity\tentries\toutcome\t"
+    "err_code\tamount_usd_bits\tout_vault\tvault_equity_before\toverflows\tfinal_balance\t"
+    "final_u64\tfinal_i64\tfinal_mid\tfinal_aux"
+)
+
+
+def rip_lea_target(image, va):
+    row = x.decode(lambda a, n: image.blob[image.offset(a):image.offset(a) + n], va)
+    return row.b[4] & M64
+
+
+class MoveRig(x.Machine):
+    def __init__(self, image, patches=None):
+        super().__init__(image, patches)
+        self.real = frozenset({DEQ_START, COND_A_START, COND_B_START, RATIO_START})
+        self.calls = {
+            DM_CALL_VALUE: self.on_value,
+            DM_CALL_SETTLE: self.on_settle,
+            DM_CALL_CREDIT: self.on_credit,
+            DM_CALL_LOG: self.on_log,
+        }
+        rel = image.relative()
+        for slot, want in (
+            (DM_SLOT_COND_A, COND_A_START),
+            (DM_SLOT_COND_B, COND_B_START),
+            (DM_SLOT_RATIO, RATIO_START),
+        ):
+            if rel.get(slot) != want:
+                raise x.EvidenceError(f"move slot {slot:#x} moved")
+            self.memory.statics[slot] = want
+
+        hooks = {
+            DM_SLOT_AVAIL: self.on_avail,
+            DM_SLOT_DEBIT: self.on_debit,
+            DM_SLOT_MEMCMP: self.on_memcmp,
+            DM_SLOT_OVF: self.on_ovf,
+            DM_SLOT_PANIC: self.on_panic,
+            DM_SLOT_PANIC_FMT: self.on_panic_fmt,
+        }
+        for slot, hook in hooks.items():
+            self.memory.statics[slot] = DM_MARK_BASE + slot
+            self.slots[DM_MARK_BASE + slot] = hook
+
+        self.ovf_by_loc_post_debit = {
+            rip_lea_target(image, 0x44AF152): "balance-sub",
+            rip_lea_target(image, 0x44AF181): "balance-add",
+            rip_lea_target(image, 0x44AF19C): "entry-u64",
+            rip_lea_target(image, 0x44AF1D7): "entry-i64",
+        }
+        self.ovf_leader_total_loc = rip_lea_target(image, 0x44AF206)
+        self.entry_missing_loc = rip_lea_target(image, 0x44AF2AD)
+
+    def _alloc(self, size):
+        at = self.arena
+        self.arena += (size + 15) & ~15
+        if self.arena > x.HEAP_BASE + DM_USED:
+            raise x.Halt("move arena exhausted")
+        return at
+
+    def on_value(self, m):
+        key = bytes(m.memory.bytes_at(m.regs[x.RSI], 20))
+        m.regs[x.RAX] = self.equity_map[key] & M64
+
+    def on_settle(self, m):
+        # Verify vault_equity_before passed in RCX and amount in RDX
+        self.settle_vault_eq = sgn(m.regs[x.RCX])
+
+    def on_credit(self, m):
+        pass
+
+    def on_log(self, m):
+        pass
+
+    def on_avail(self, m):
+        m.regs[x.RAX] = self.available & M64
+
+    def on_debit(self, m):
+        self.debit_called = True
+
+    def on_memcmp(self, m):
+        if m.regs[x.RDX] != 20:
+            raise x.Halt("bad memcmp len")
+        a = bytes(m.memory.bytes_at(m.regs[x.RDI], 20))
+        b = bytes(m.memory.bytes_at(m.regs[x.RSI], 20))
+        m.regs[x.RAX] = memcmp20(a, b)
+
+    def on_ovf(self, m):
+        loc = m.regs[x.RSI]
+        if self.debit_called:
+            self.overflows.append(self.ovf_by_loc_post_debit[loc])
+        elif loc == self.ovf_leader_total_loc:
+            self.overflows.append("leader-total")
+        else:
+            self.overflows.append("vault-sum")
+
+    def on_panic(self, m):
+        if m.regs[x.RDI] == self.entry_missing_loc:
+            raise x.Panicked("missing")
+        raise x.Panicked(f"panic-{m.regs[x.RDI]:#x}")
+
+    def on_panic_fmt(self, m):
+        raise x.Panicked("neg")
+
+    def _build_set(self, shape, parent, index):
+        keys, children = shape
+        node = self._alloc(0x148)
+        self.memory.write(node, 8, parent)
+        self.memory.write(node + 0xE4, 2, index)
+        self.memory.write(node + 0xE6, 2, len(keys))
+        for pos, k in enumerate(keys):
+            self.memory.put_bytes(node + 8 + 20 * pos, k)
+        if children is not None:
+            for pos, ch in enumerate(children):
+                self.memory.write(node + 0xE8 + 8 * pos, 8, self._build_set(ch, node, pos))
+        return node
+
+    def _build_map(self, shape, records, parent, index, where):
+        keys, children = shape
+        node = self._alloc(0x360)
+        self.memory.write(node + 0x210, 8, parent)
+        self.memory.write(node + 0x2F4, 2, index)
+        self.memory.write(node + 0x2F6, 2, len(keys))
+        for pos, k in enumerate(keys):
+            self.memory.put_bytes(node + 0x218 + 20 * pos, k)
+            rec_addr = node + 0x30 * pos
+            self.memory.put_bytes(rec_addr, records[k])
+            where[k] = rec_addr
+        if children is not None:
+            for pos, ch in enumerate(children):
+                self.memory.write(node + 0x2F8 + 8 * pos, 8, self._build_map(ch, records, node, pos, where))
+        return node
+
+    def eval_case(self, case):
+        mem = self.memory
+        mem.reset(DM_USED)
+        self.xmm = [x.POISON | (x.POISON << 64)] * 16
+        mem.put_bytes(DM_OUT, bytes(0x30 * [0xA5]))
+        self.arena = DM_ARENA_BASE
+        self.overflows = []
+        self.debit_called = False
+        self.settle_vault_eq = None
+        self.equity_map = {case["vault"]: case["vault_own_equity"]}
+        for ck, ce in case["children"]:
+            self.equity_map[ck] = ce
+        self.available = case["available"]
+
+        mem.write(DM_VAULT + 0x00, 8, case["raw_mode"] & M64)
+        child_keys = [ck for ck, _ in case["children"]]
+        if child_keys:
+            ch_h = case.get("set_height", 0 if len(child_keys) <= 11 else 1)
+            shape = split_tree(child_keys, ch_h, lcg(case.get("seed", 1)))
+            root = self._build_set(shape, 0, 0)
+            mem.write(DM_VAULT + 0x08, 8, root)
+            mem.write(DM_VAULT + 0x10, 8, ch_h)
+            mem.write(DM_VAULT + 0x18, 8, len(child_keys))
+        else:
+            mem.write(DM_VAULT + 0x08, 8, 0)
+            mem.write(DM_VAULT + 0x10, 8, 0)
+            mem.write(DM_VAULT + 0x18, 8, 0)
+
+        mem.put_bytes(DM_VAULT + 0x8C, case["vault"])
+        mem.put_bytes(DM_VAULT + 0xA0, case["leader"])
+        mem.write(DM_VAULT + 0xB5, 1, case["policy_byte"] & 0xFF)
+
+        mem.write(DM_CTX + 0x4A8, 8, case["global_balance"] & M64)
+        mem.put_bytes(DM_KEY, case["depositor"])
+        mem.put_bytes(DM_AUX, case["aux"])
+        mem.write(DM_CLO + 0x00, 8, DM_CTX)
+        mem.write(DM_CLO + 0x08, 8, 0x11111111)
+        mem.write(DM_CLO + 0x10, 8, 0x22222222)
+
+        records = {}
+        for ek, wbits, u64_v, i64_v, mid, eaux in case["entries"]:
+            rec = bytearray(0x30)
+            struct.pack_into("<QQq", rec, 0, wbits & M64, u64_v & M64, i64_v)
+            rec[0x18:0x24] = mid
+            rec[0x24:0x30] = eaux
+            records[ek] = bytes(rec)
+
+        where = {}
+        entries = sorted(records.items(), key=lambda kv: kv[0])
+        if case["store"] == "deque":
+            cap = max(len(entries) + 3, case.get("cap", 8))
+            head = case.get("head", 0) % cap
+            for idx, (ek, rec) in enumerate(entries):
+                phys = (head + idx) % cap
+                at = DM_RING + 0x48 * phys
+                mem.put_bytes(at, ek + bytes(4))
+                mem.put_bytes(at + 0x18, rec)
+                where[ek] = at + 0x18
+            mem.write(DM_VAULT + 0x50, 8, cap)
+            mem.write(DM_VAULT + 0x58, 8, DM_RING)
+            mem.write(DM_VAULT + 0x60, 8, head)
+            mem.write(DM_VAULT + 0x68, 8, len(entries))
+        else:
+            ekeys = [k for k, _ in entries]
+            if ekeys:
+                mh = case.get("map_height", 0 if len(ekeys) <= 11 else 1)
+                shape = split_tree(ekeys, mh, lcg(case.get("seed", 2) + 19))
+                mroot = self._build_map(shape, records, 0, 0, where)
+            else:
+                mh, mroot = 0, 0
+            mem.write(DM_VAULT + 0x50, 8, TREE_NICHE)
+            mem.write(DM_VAULT + 0x58, 8, mroot)
+            mem.write(DM_VAULT + 0x60, 8, mh)
+            mem.write(DM_VAULT + 0x68, 8, len(entries))
+
+        regs = {
+            x.RDI: DM_OUT,
+            x.RSI: DM_VAULT,
+            x.RDX: DM_KEY,
+            x.RCX: case["amount"] & M64,
+            x.R8: DM_AUX,
+            x.R9: case["bypass_r9"] & M64,
+        }
+        try:
+            res = self.run(DM_START, regs, stack=(DM_CLO,))
+        except x.Panicked as p:
+            tag = str(p)
+            if tag == "neg":
+                return ("panic_neg", "-", "-", "-", "-", "-", "-", "-", "-", "-", "-")
+            if tag == "missing":
+                return ("panic_missing", "-", "-", "-", "-", "-", "-", "-", "-", "-", "-")
+            raise
+
+        if res != DM_OUT:
+            raise x.Halt("bad move sret return")
+        head_word = mem.read(DM_OUT, 8)
+        if head_word == DM_ERR_HEAD:
+            code = mem.read(DM_OUT + 0x10, 2)
+            if code not in DM_ERROR_TAGS:
+                raise x.Halt(f"unexpected move err {code:#x}")
+            return ("err", hex(code), "-", "-", "-", "-", "-", "-", "-", "-", "-")
+        if head_word != DM_OK_HEAD:
+            raise x.Halt(f"unexpected move head {head_word:#x}")
+        amt_bits = mem.read(DM_OUT + 8, 8)
+        out_vault = bytes(mem.bytes_at(DM_OUT + 0x10, 20)).hex()
+        final_bal = sgn(mem.read(DM_CTX + 0x4A8, 8))
+        rec_at = where[case["depositor"]]
+        final_u64 = mem.read(rec_at + 0x08, 8)
+        final_i64 = sgn(mem.read(rec_at + 0x10, 8))
+        final_mid = bytes(mem.bytes_at(rec_at + 0x18, 12)).hex()
+        final_aux = bytes(mem.bytes_at(rec_at + 0x24, 12)).hex()
+        ovf_str = ",".join(self.overflows) if self.overflows else "-"
+        return (
+            "ok", "-", "%#018x" % amt_bits, out_vault, str(self.settle_vault_eq),
+            ovf_str, str(final_bal), str(final_u64), str(final_i64), final_mid, final_aux,
+        )
+
+
+def dm_base_case(**kw):
+    vk = key_u64(100)
+    lk = key_u64(200)
+    dk = key_u64(300)
+    mid_l = bytes(range(1, 13))
+    mid_d = bytes(range(0x11, 0x1D))
+    old_aux = bytes(range(0x21, 0x2D))
+    new_aux = bytes(range(0xA1, 0xAD))
+    c = {
+        "name": "base",
+        "raw_mode": 0,
+        "policy_byte": 1,
+        "bypass_r9": 0,
+        "store": "deque",
+        "vault": vk,
+        "leader": lk,
+        "depositor": dk,
+        "amount": 10_000_000_000,
+        "available": 50_000_000_000,
+        "global_balance": 100_000_000_000,
+        "aux": new_aux,
+        "children": [],
+        "vault_own_equity": 100_000_000_000,
+        "entries": [
+            (lk, bits64(0.2), 20_000_000_000, 20_000_000_000, mid_l, old_aux),
+            (dk, bits64(0.1), 5_000_000_000, 5_000_000_000, mid_d, old_aux),
+        ],
+        "head": 0,
+        "cap": 8,
+        "seed": 1,
+    }
+    c.update(kw)
+    return c
+
+
+def deposit_cases():
+    vk, lk, dk = key_u64(100), key_u64(200), key_u64(300)
+    mid_l, mid_d = bytes(range(1, 13)), bytes(range(0x11, 0x1D))
+    old_aux = bytes(range(0x21, 0x2D))
+    cases = [
+        # Gate 1 (0x16) and Gate 2 (0x17) + precedence + 64-bit vs 32-bit mode
+        dm_base_case(name="err_16_mode1_nonleader", raw_mode=1),
+        dm_base_case(name="err_16_beats_17", raw_mode=1, policy_byte=0),
+        dm_base_case(name="ok_mode1_leader", raw_mode=1, policy_byte=0, depositor=lk),
+        dm_base_case(name="ok_mode_upper32_1_skips_gate1_and_leader_check",
+                     raw_mode=(1 << 32) | 1, entries=[(dk, bits64(0.1), 1, 1, mid_d, old_aux)]),
+        dm_base_case(name="err_17_policy0_nonleader", policy_byte=0),
+        dm_base_case(name="ok_policy0_leader", policy_byte=0, depositor=lk),
+        # Negative vault equity: 0x09 vs PROTECTED_VAULT_SET_A (all 8 + 1-bit flip)
+        dm_base_case(name="err_09_neg_equity", vault_own_equity=-1),
+        dm_base_case(name="err_09_neg_child_sum", raw_mode=2, vault_own_equity=5,
+                     children=[(key_u64(1), -10)], store="btree"),
+    ]
+    for i, pa in enumerate(PROTECTED_A):
+        cases.append(dm_base_case(name=f"ok_prot_a_{i}", vault=pa, vault_own_equity=-500, bypass_r9=1))
+    flip_a0 = bytearray(PROTECTED_A[0]); flip_a0[0] ^= 1
+    flip_a7 = bytearray(PROTECTED_A[7]); flip_a7[19] ^= 1
+    cases.append(dm_base_case(name="err_09_prot_a0_head_flip", vault=bytes(flip_a0), vault_own_equity=-1, bypass_r9=1))
+    cases.append(dm_base_case(name="err_09_prot_a7_tail_flip", vault=bytes(flip_a7), vault_own_equity=-1, bypass_r9=1))
+
+    # Protected set B (all 8 + 1-bit flip)
+    for i, pb in enumerate(PROTECTED_B):
+        cases.append(dm_base_case(name=f"ok_prot_b_{i}", vault=pb,
+                                  entries=[(dk, bits64(0.1), 1, 1, mid_d, old_aux)]))
+    flip_b7 = bytearray(PROTECTED_B[7]); flip_b7[19] ^= 1
+    cases.append(dm_base_case(name="err_02_prot_b7_tail_flip", vault=bytes(flip_b7),
+                              entries=[(dk, bits64(0.1), 1, 1, mid_d, old_aux)]))
+
+    cases.extend([
+        # Leader-share check edges: bypass_r9 low-byte vs upper bytes, missing leader, floor 1e-7, 5% ratio, clamps
+        dm_base_case(name="ok_bypass_r9_1", bypass_r9=1, entries=[(dk, bits64(0.1), 1, 1, mid_d, old_aux)]),
+        dm_base_case(name="err_02_r9_0x100_not_bypass", bypass_r9=0x100,
+                     entries=[(dk, bits64(0.1), 1, 1, mid_d, old_aux)]),
+        dm_base_case(name="err_02_leader_missing_deque", entries=[(dk, bits64(0.1), 1, 1, mid_d, old_aux)]),
+        dm_base_case(name="err_02_leader_missing_btree", store="btree",
+                     entries=[(dk, bits64(0.1), 1, 1, mid_d, old_aux)]),
+        dm_base_case(name="err_02_lead_below_floor", vault_own_equity=0,
+                     entries=[(lk, bits64(0.5), 1, 1, mid_l, old_aux), (dk, bits64(0.1), 1, 1, mid_d, old_aux)]),
+        dm_base_case(name="ok_lead_above_floor_exact_5pct", vault_own_equity=100_000_000, amount=100_000_000,
+                     entries=[(lk, bits64(0.1), 1, 1, mid_l, old_aux), (dk, bits64(0.1), 1, 1, mid_d, old_aux)]),
+        dm_base_case(name="err_02_ratio_below_5pct", vault_own_equity=100_000_000, amount=100_000_001,
+                     entries=[(lk, bits64(0.1), 1, 1, mid_l, old_aux), (dk, bits64(0.1), 1, 1, mid_d, old_aux)]),
+        dm_base_case(name="err_02_leader_weight_nan",
+                     entries=[(lk, 0x7FF8000000000000, 1, 1, mid_l, old_aux), (dk, bits64(0.1), 1, 1, mid_d, old_aux)]),
+        dm_base_case(name="err_02_leader_weight_inf",
+                     entries=[(lk, 0x7FF0000000000000, 1, 1, mid_l, old_aux), (dk, bits64(0.1), 1, 1, mid_d, old_aux)]),
+        dm_base_case(name="ok_leader_finite_clamp_hi", vault_own_equity=100_000_000_000, amount=10_000_000,
+                     entries=[(lk, bits64(1e12), 1, 1, mid_l, old_aux), (dk, bits64(0.1), 1, 1, mid_d, old_aux)]),
+        dm_base_case(name="err_02_leader_finite_clamp_lo", vault_own_equity=100_000_000_000, amount=10_000_000,
+                     entries=[(lk, bits64(-1e12), 1, 1, mid_l, old_aux), (dk, bits64(0.1), 1, 1, mid_d, old_aux)]),
+        dm_base_case(name="err_02_leader_total_u64_ovf_neg_amt", vault_own_equity=100_000_000_000, amount=-10,
+                     entries=[(lk, bits64(0.5), 1, 1, mid_l, old_aux), (dk, bits64(0.1), 1, 1, mid_d, old_aux)]),
+        # Negative amount panic (0x44af2ba) and insufficient balance (0x2d)
+        dm_base_case(name="panic_neg_amount", bypass_r9=1, amount=-1),
+        dm_base_case(name="err_2d_insufficient_avail", amount=50_000_000_001, available=50_000_000_000),
+        dm_base_case(name="ok_exact_avail", amount=50_000_000_000, available=50_000_000_000),
+        # Missing depositor after settle panic (both deque and btree)
+        dm_base_case(name="panic_missing_dep_deque", bypass_r9=1,
+                     entries=[(lk, bits64(0.2), 1, 1, mid_l, old_aux)]),
+        dm_base_case(name="panic_missing_dep_btree", store="btree", bypass_r9=1,
+                     entries=[(lk, bits64(0.2), 1, 1, mid_l, old_aux)]),
+        # Overflow saturation paths: balance-sub, entry-u64, entry-i64, vault-sum (pos & neg)
+        dm_base_case(name="ok_balance_sub_ovf", global_balance=I64_MIN + 5, amount=100, available=1000, bypass_r9=1),
+        dm_base_case(name="ok_entry_u64_and_i64_ovf", amount=100, available=1000, bypass_r9=1,
+                     entries=[(dk, bits64(0.1), M64 - 50, I64_MAX - 50, mid_d, old_aux)]),
+        dm_base_case(name="ok_entry_u64_only_ovf", amount=100, available=1000, bypass_r9=1, store="btree",
+                     entries=[(dk, bits64(0.1), M64 - 50, -100, mid_d, old_aux)]),
+        dm_base_case(name="ok_parent_h1_vault_sum_ovf", raw_mode=2, vault_own_equity=I64_MAX - 10,
+                     children=[(key_u64(i), 100) for i in range(1, 20)], set_height=1, store="btree",
+                     entries=[(lk, bits64(0.5), 1, 1, mid_l, old_aux), (dk, bits64(0.1), 1, 1, mid_d, old_aux)]),
+        dm_base_case(name="ok_parent_h2_and_btree_h2", raw_mode=2, vault_own_equity=1_000_000_000,
+                     children=[(key_u64(i), 1_000_000_000) for i in range(1, 70)], set_height=2, store="btree",
+                     entries=[(key_u64(i * 5), bits64(0.3), i, i, mid_d, old_aux) for i in range(1, 70)],
+                     leader=key_u64(200), depositor=key_u64(300), map_height=2),
+        dm_base_case(name="ok_deque_wrapped", store="deque", head=6, cap=10,
+                     entries=[(key_u64(i * 10), bits64(0.25), i * 100, i * 50, mid_d, old_aux) for i in range(1, 8)],
+                     leader=key_u64(20), depositor=key_u64(70), amount=1_000_000, available=5_000_000),
+    ])
+
+    # 150 seeded pseudo-random cases across both stores, modes, protected sets, overflows
+    rng = lcg(0x115_44AE810)
+    for idx in range(150):
+        r = lambda: next(rng)
+        store = "deque" if (r() & 1) else "btree"
+        raw_mode = [0, 0, 1, 2, 2, (1 << 32) | 1, (3 << 32) | 2][r() % 7]
+        pol = 0 if (r() % 5 == 0) else 1
+        bypass = [0, 0, 0, 1, 0x100][r() % 5]
+        v_pick = r() % 12
+        vault = PROTECTED_A[r() % 8] if v_pick == 0 else (PROTECTED_B[r() % 8] if v_pick == 1 else key_u64(600 + idx))
+        own_eq = (sgn(r()) % 500_000_000_000) if (r() % 5 == 0) else ((r() % 500_000_000_000) + 10_000_000)
+        n_ch = (r() % 16) if (raw_mode & M32) == 2 else (r() % 3)
+        children = [(key_u64(1000 + i * 7), sgn(r()) % 50_000_000_000) for i in range(n_ch)]
+        n_ent = 1 + (r() % (20 if store == "btree" else 10))
+        ekeys = [key_u64(2000 + i * 13) for i in range(n_ent)]
+        leader = ekeys[r() % n_ent] if (r() % 6 != 0) else key_u64(99990)
+        dep = leader if (r() % 5 == 0) else (ekeys[r() % n_ent] if (r() % 8 != 0) else key_u64(88880))
+        entries = []
+        for k in ekeys:
+            w = [0.0, 0.02, 0.05, 0.1, 0.25, 0.5, 0.9][r() % 7]
+            u64_v = (M64 - 50) if (r() % 15 == 0) else (r() % 10_000_000_000)
+            i64_v = (I64_MAX - 50) if (r() % 15 == 0) else (sgn(r()) % 10_000_000_000)
+            mid_b = (r() & ((1 << 96) - 1)).to_bytes(12, "little")
+            aux_b = (r() & ((1 << 96) - 1)).to_bytes(12, "little")
+            entries.append((k, bits64(w), u64_v, i64_v, mid_b, aux_b))
+        amount = -(int(r() % 100) + 1) if (r() % 14 == 0) else int(r() % 100_000_000_000)
+        avail = int(r() % 120_000_000_000)
+        gbal = (I64_MIN + 10) if (r() % 15 == 0) else (sgn(r()) % 200_000_000_000)
+        aux = (r() & ((1 << 96) - 1)).to_bytes(12, "little")
+        cases.append({
+            "name": f"rand_{idx:03d}",
+            "raw_mode": raw_mode,
+            "policy_byte": pol,
+            "bypass_r9": bypass,
+            "store": store,
+            "vault": vault,
+            "leader": leader,
+            "depositor": dep,
+            "amount": amount,
+            "available": avail,
+            "global_balance": gbal,
+            "aux": aux,
+            "children": children,
+            "vault_own_equity": own_eq,
+            "entries": entries,
+            "head": r() % 16,
+            "cap": n_ent + 4,
+            "seed": idx + 50,
+        })
+    return cases
+
+
+def deposit_rows(image, patches=None, sink=None):
+    rig = MoveRig(image, patches)
+    if sink is not None:
+        sink.append(rig)
+    for case in deposit_cases():
+        res = rig.eval_case(case)
+        ch_str = ",".join(f"{ck.hex()}={ce}" for ck, ce in case["children"]) or "-"
+        ent_str = ",".join(
+            f"{ek.hex()}:{wb:#018x}:{uv}:{iv}:{mid.hex()}:{eaux.hex()}"
+            for ek, wb, uv, iv, mid, eaux in case["entries"]
+        ) or "-"
+        yield "\t".join([
+            case["name"],
+            str(case["raw_mode"]),
+            str(case["policy_byte"]),
+            str(case["bypass_r9"]),
+            case["store"],
+            case["vault"].hex(),
+            case["leader"].hex(),
+            case["depositor"].hex(),
+            str(case["amount"]),
+            str(case["available"]),
+            str(case["global_balance"]),
+            case["aux"].hex(),
+            ch_str,
+            str(case["vault_own_equity"]),
+            ent_str,
+            *res,
+        ])
+
+
+DM_CONTROLS = (
+    (0x44AE830, 0x01, 0x03),  # Gate 1 raw_mode == 1
+    (0x44AE831, 0x75, 0x74),  # Gate 1 jne -> je
+    (0x44AE874, 0x00, 0x01),  # Gate 2 policy_byte == 0
+    (0x44AE875, 0x75, 0x74),  # Gate 2 jne -> je
+    (0x44AE914, 0x02, 0x03),  # child-set walk low-32 mode == 2
+    (0x44AEB9A, 0x79, 0x78),  # vault_equity < 0 (jns -> js)
+    (0x44AEBAC, 0x84, 0x85),  # PROTECTED_VAULT_SET_A return (je -> jne)
+    (0x44AEBBE, 0x00, 0x01),  # bypass_leader_check r9b == 0
+    (0x44AEC7C, 0x01, 0x03),  # low-32 mode == 1 leader-check bypass
+    (0x44AEC9D, 0x85, 0x84),  # PROTECTED_VAULT_SET_B return (jne -> je)
+    (0x44AF124, 0x86, 0x87),  # LEADER_SHARE_FLOOR (jbe -> ja)
+    (0x44AF282, 0x01, 0x02),  # checked_ratio valid tag == 1
+    (0x44AF296, 0x86, 0x82),  # LEADER_MIN_SHARE_RATIO 0.05 (jbe -> jb)
+    (0x44AEC0A, 0x88, 0x89),  # negative amount panic (js -> jns)
+    (0x44AEC13, 0x83, 0x87),  # available >= amount (jae -> ja)
+    (0x44AF054, 0x02, 0x03),  # missing leader error code 0x02 -> 0x03
+)
+
+
 # --------------------------------------------------------------------------- runner
 def mutate(image, rows_fn, address, original, replacement, baseline):
     if image.blob[image.offset(address)] != original:
@@ -781,7 +1325,7 @@ def main():
     parser.add_argument("--write", action="store_true")
     write = parser.parse_args().write
     image = x.load_image()
-    for va, size, want in WG_CONSTANTS:
+    for va, size, want in WG_CONSTANTS + DM_CONSTANTS:
         got = int.from_bytes(image.blob[image.offset(va):image.offset(va) + size], "little")
         if got != want:
             raise x.EvidenceError("constant %#x moved: got %#x want %#x" % (va, got, want))
@@ -791,6 +1335,9 @@ def main():
     for name, start, end, header, rows_fn, controls, fname, unwind_start, extra in (
         ("withdraw_gate", WG_START, WG_END, WG_HEADER, withdraw_rows, WG_CONTROLS,
          "withdraw_gate_115.tsv", None, ((DEQ_START, DEQ_END),)),
+        ("deposit_move_core", DM_START, DM_END, DM_HEADER, deposit_rows, DM_CONTROLS,
+         "deposit_move_core_115.tsv", None,
+         ((DEQ_START, DEQ_END), (COND_A_START, COND_A_END), (COND_B_START, COND_B_END), (RATIO_START, RATIO_END))),
     ):
         path = TESTS / fname
         tables[path], info = section(image, name, start, end, header, rows_fn, controls, path, unwind_start, extra)
