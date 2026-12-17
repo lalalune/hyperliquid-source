@@ -1,0 +1,61 @@
+Target #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+All commands executed through ./run in the authorized Linux checkout.
+
+Initial fetch and clean status: PASS; new branch codex/verified-round8-43
+from origin/main 120f0989056f10690d71bf72f5fde8537d040ba5.
+make doctor verify > work/round8-43/doctor-verify.log 2>&1: PASS.
+Verification authenticated target/imports and 10061 evidence manifests / 72968 entries.
+make reproduce > work/round8-43/reproduce.log 2>&1: PASS.
+
+Exploratory failures retained:
+- cat .../deps-wave-alloy-serde/harness/Cargo.toml: no such file; actual manifest is at packet root.
+- rg/sed .../elf-json-struct-readers/src/lib.rs: no such file; actual entry is src/main.rs.
+- cat .../deps-wave-alloy-serde/jem/src/lib.rs: no such file; comparison allocator was instead inspected in the existing struct-reader main.rs.
+No failed command was used as successful evidence.
+
+Compiler experiments (full extents, never truncated):
+- first one-consumer visitor: 3667 versus 1526 target bytes; shared helper inlining differs.
+- extra parser consumers, forced non-inline Number reader: 1501 versus 1526.
+- ordinary generic Number reader, system allocator: 1512 versus 1526.
+- ordinary Number reader plus compile-only sized allocator: 1526 versus 1526,
+  zero differences outside 46 actual four-byte compiler relocation fields.
+Only the final authored source is retained; no byte transplantation or target execution.
+
+python3 -B research/work-items/RE-011-i3922-evm-rpc-ownership-number-visitor/replay.py --record
+  > research/work-items/RE-011-i3922-evm-rpc-ownership-number-visitor/observations.json: PASS.
+Two fresh compile-only and two fresh executable builds, serial, CARGO_BUILD_JOBS=2.
+3195 fixture rows each; output SHA-256 bd3b493668194e2a07ab1f068ead628ceec0636a32a1cfa2ffe302a4e5114856.
+Two complete visitors: 3052 target bytes total; 2684 non-relocation bytes equal;
+368 excluded bytes across 92 actual fields. Not full linked identity.
+
+Resumed validation:
+make doctor verify > work/worker43/doctor-verify.log 2>&1: PASS;
+10061 packet manifests / 72968 entries checked.
+make reproduce > work/worker43/reproduce.log 2>&1: PASS.
+Initial no-argument replay failed at saved-record comparison after both complete
+code comparisons and all fixtures passed. JSON represents edge-result pairs as
+lists while live zip() results were tuples. Fixed metadata canonicalization to
+recurse through both tuple and list containers; no byte, operand, fixture or
+expected result changed. Fresh --record output is checked against the original.
+Concurrent follow-up fetch initially failed with existing .git/shallow.lock;
+left the lock untouched. The retry also encountered the existing lock; no fetch
+success is claimed for this resumed run at this point.
+Fresh --record output equals the original observations after documented metadata
+canonicalization: PASS, no original expected bytes or fixture results changed.
+python3 -B research/work-items/RE-011-i3922-evm-rpc-ownership-number-visitor/replay.py
+  > work/worker43/replay-final.log 2>&1: PASS (no arguments, repository root).
+PASS: two full 1526-byte visitors; 2684/2684 non-relocation bytes equal;
+92 actual relocation fields retained; 3195 fixtures per fresh build;
+no target execution. Two independent fresh builds agreed.
+
+Overlap checked against available origin/main 76617aac9a858e72533397ce3ea48051bebc2abd.
+Only ownership-count-map README mentions either original visitor address;
+no full-body number visitor packet was found. Prior worker branches end at
+2bfeb025a (expectation tables) and 682ed2ffd (scalar admission); neither overlaps.
+No differences in reused selector or Serde dependency sources versus that tip.
+Initial exploratory cat of packet glob exited 1 on src directory; retried with
+explicit files. This was an inspection error, not a validation pass.
+Final make verify > work/worker43/verify-final.log 2>&1: PASS;
+10062 evidence-packet manifests / 72976 entries, including this new packet.
+Packet-local sha256sum -c MANIFEST.sha256: PASS for all eight authored files.
+git diff --check and git diff --cached --check: PASS.
