@@ -74,3 +74,47 @@ and checks its niche again. The target loads only capacity and pointer at
 ownership before assembling the optional u64. Cross-unit inlining, helper
 identity, native linking, data layout outside the template and exception
 records, and component-wide coverage remain open.
+
+## Follow-up · reproduce the visitor from the archive call site
+
+The negative result above is specific to the original probe. With the same
+archive source at `9daf9eb398a6d9318f8320303a9c3658aa72ce79`, visitor.sh adds
+a retained sequence-skip function to a scratch copy. It leaves index.rs and
+the locked dependencies intact. rmp-serde 1.3.0 decode.rs:531,640,737 passes
+different allow_bytes values through deserialize_any and deserialize_seq.
+At 0x1a18102 the target passes 1 in edx before calling 0x19ccaf0. The short
+build omitted that move. The additional use makes the compiler retain the
+argument, consistent with specialization in the short build. It does not
+establish which additional consumer the original binary used.
+
+The caller still builds to the same 950 bytes before placement. visitor.py
+follows the actual object symbol from its +0x1aa PLT32 field, then the
+visitor's +0x158 field. It also checks the target transfers and all three
+recursive references. The two downstream extents are already registered
+by [the struct reader models](../RE-002-node115-elf-rmp-message-readers/)
+and [recursive dispatch](../RE-002-node115-rmp-recursive-link/). This joins
+the real storage instantiation to those windows. No extra registry rows.
+
+| Target FDE start | Raw equal | Equal outside object relocations | 4-byte fields |
+| --- | ---: | ---: | ---: |
+| 0x1a17fb0 | 5,115 / 5,436 | 5,104 / 5,104 | 83 |
+| 0x19ccaf0 | 1,473 / 1,553 | 1,473 / 1,473 | 20 |
+
+Both FDE instruction streams match. The comparison excludes the length,
+CIE link and initial PC at [0,12), verifies the PC range and augmentation size,
+and excludes the visitor's LSDA pointer at [17,21). Its 92 exception bytes
+at 0x1b2798 match exactly. The recursive helper has no LSDA pointer.
+These checks leave CIE identity and downstream operands other than the
+selected calls open. visitor.log records every mask as hex offset / decimal
+ELF type / signed addend and both pairs of body digests.
+
+Use the same prerequisites and locked fetch as above. No binary is run.
+
+```bash
+d=research/work-items/RE-009-i3910-archive-tx-placement
+for n in 1 2; do
+  bash "$d/visitor.sh" work/bridge$n
+  python3 -B "$d/visitor.py" work/bridge$n/objects >work/bridge$n/result
+  cmp "$d/visitor.log" work/bridge$n/result
+done
+```
