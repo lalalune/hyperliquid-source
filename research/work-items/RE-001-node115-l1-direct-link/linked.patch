@@ -1,0 +1,17 @@
+--- linked.rs
++++ linked.rs
+@@ -16,2 +16,2 @@
+-    pub marks: [u64; 32],
+-    p1: [u8; 0x3428],
++    pub marks: std::collections::BTreeSet<User>,
++    p1: [u8; 0x3510],
+@@ -53,6 +52,0 @@
+-/// Stand-in for a callee outside this comparison.
+-#[inline(never)]
+-pub fn mark(marks: &mut [u64; 32], user: &User) {
+-    b((marks, user));
+-}
+-
+@@ -71 +65 @@
+-    mark(&mut s.marks, &user);
++    s.marks.insert(user);

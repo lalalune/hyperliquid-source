@@ -1,0 +1,1153 @@
+{
+  "boundary": {
+    "0x283cc50": {
+      "data": [],
+      "end": "0x283cf7c",
+      "incoming": [
+        [
+          "B",
+          "0x2bdbaa0",
+          "action-dispatch"
+        ],
+        [
+          "B",
+          "0x2c14de0",
+          "action-dispatch"
+        ]
+      ],
+      "lead": "component:action-dispatch",
+      "locations": [],
+      "non_fde": [],
+      "outgoing": [
+        [
+          "B",
+          "0x2c00e90",
+          "-"
+        ],
+        [
+          "B",
+          "0x36ca5b0",
+          "staking"
+        ],
+        [
+          "B",
+          "0x44d6400",
+          "-"
+        ]
+      ],
+      "rule": "callers-first-party",
+      "snapshot": [
+        "action-dispatch",
+        "different"
+      ]
+    },
+    "0x285eb90": {
+      "data": [],
+      "end": "0x285ef17",
+      "incoming": [
+        [
+          "B",
+          "0x2bdbaa0",
+          "action-dispatch"
+        ],
+        [
+          "B",
+          "0x2c0d630",
+          "action-dispatch"
+        ]
+      ],
+      "lead": "component:action-dispatch",
+      "locations": [],
+      "non_fde": [],
+      "outgoing": [
+        [
+          "B",
+          "0x2c00e90",
+          "-"
+        ],
+        [
+          "B",
+          "0x44d6400",
+          "-"
+        ]
+      ],
+      "rule": "registered-claim",
+      "snapshot": [
+        "action-dispatch",
+        "reloc"
+      ]
+    },
+    "0x2c00e90": {
+      "data": [],
+      "end": "0x2c01378",
+      "incoming": [
+        [
+          "B",
+          "0x283cc50",
+          "action-dispatch"
+        ],
+        [
+          "B",
+          "0x285eb90",
+          "action-dispatch"
+        ],
+        [
+          "B",
+          "0x2beecd0",
+          "-"
+        ]
+      ],
+      "lead": "component:dex-registry",
+      "locations": [
+        [
+          "0x648b9a8",
+          "dex-registry",
+          "l1/src/dex_registry/clearinghouses.rs"
+        ],
+        [
+          "0x648b9c0",
+          "assets",
+          "l1/src/qtys/mod.rs"
+        ],
+        [
+          "0x648ba38",
+          "assets",
+          "l1/src/qtys/mod.rs"
+        ]
+      ],
+      "non_fde": [
+        [
+          "B",
+          "0x63f0a50",
+          "-"
+        ]
+      ],
+      "outgoing": [
+        [
+          "B",
+          "0x141e251",
+          "rust-alloc"
+        ],
+        [
+          "B",
+          "0x1680c30",
+          "rust-core"
+        ],
+        [
+          "B",
+          "0x1680cab",
+          "rust-core"
+        ],
+        [
+          "B",
+          "0x26f6bd0",
+          "-"
+        ],
+        [
+          "B",
+          "0x26fe6d0",
+          "vendored-crates"
+        ],
+        [
+          "B",
+          "0x2a8a8e0",
+          "assets"
+        ],
+        [
+          "B",
+          "0x2b6e540",
+          "vendored-crates"
+        ],
+        [
+          "B",
+          "0x2c01570",
+          "-"
+        ],
+        [
+          "B",
+          "0x2c97170",
+          "action-dispatch"
+        ],
+        [
+          "B",
+          "0x3ee6740",
+          "vendored-crates"
+        ],
+        [
+          "B",
+          "0x3ee69c0",
+          "vendored-crates"
+        ],
+        [
+          "B",
+          "0x3fbb2a0",
+          "action-dispatch"
+        ],
+        [
+          "B",
+          "0x4472ea0",
+          "-"
+        ],
+        [
+          "B",
+          "0x44d6680",
+          "-"
+        ],
+        [
+          "B",
+          "0x44e0810",
+          "action-wire"
+        ],
+        [
+          "B",
+          "0x4524e40",
+          "foundation"
+        ],
+        [
+          "B",
+          "0x4717440",
+          "rust-std"
+        ],
+        [
+          "B",
+          "0x6355830",
+          "native-libraries"
+        ],
+        [
+          "V648c598+18",
+          "0x43cce10",
+          "rust-core"
+        ],
+        [
+          "V648c5f8+0",
+          "0x44e0810",
+          "action-wire"
+        ],
+        [
+          "V648c5f8+18",
+          "0x46ef6d0",
+          "bridge"
+        ]
+      ],
+      "rule": "inlined-location",
+      "snapshot": null
+    },
+    "0x36ca5b0": {
+      "data": [],
+      "end": "0x36ca93b",
+      "incoming": [
+        [
+          "B",
+          "0x27606d0",
+          "-"
+        ],
+        [
+          "B",
+          "0x2760bc0",
+          "-"
+        ],
+        [
+          "B",
+          "0x283cc50",
+          "action-dispatch"
+        ],
+        [
+          "B",
+          "0x2bf00f0",
+          "exchange"
+        ],
+        [
+          "B",
+          "0x44d69f0",
+          "-"
+        ],
+        [
+          "B",
+          "0x44d7210",
+          "action-dispatch"
+        ],
+        [
+          "B",
+          "0x44d7b10",
+          "bridge"
+        ],
+        [
+          "B",
+          "0x44d7f10",
+          "bridge"
+        ],
+        [
+          "B",
+          "0x54ccef0",
+          "exchange"
+        ],
+        [
+          "B",
+          "0x54cd440",
+          "exchange"
+        ],
+        [
+          "B",
+          "0x5869820",
+          "action-dispatch"
+        ],
+        [
+          "B",
+          "0x5869b50",
+          "action-dispatch"
+        ],
+        [
+          "B",
+          "0x5afa7f0",
+          "-"
+        ],
+        [
+          "B",
+          "0x5afadd0",
+          "-"
+        ]
+      ],
+      "lead": "component:staking",
+      "locations": [],
+      "non_fde": [],
+      "outgoing": [
+        [
+          "B",
+          "0x37c5530",
+          "rust-alloc"
+        ],
+        [
+          "B",
+          "0x4551810",
+          "rust-alloc"
+        ]
+      ],
+      "rule": "registered-claim",
+      "snapshot": [
+        "staking",
+        "raw"
+      ]
+    },
+    "0x44d6400": {
+      "data": [],
+      "end": "0x44d667c",
+      "incoming": [
+        [
+          "B",
+          "0x283cc50",
+          "action-dispatch"
+        ],
+        [
+          "B",
+          "0x285eb90",
+          "action-dispatch"
+        ],
+        [
+          "B",
+          "0x5869820",
+          "action-dispatch"
+        ],
+        [
+          "B",
+          "0x5869b50",
+          "action-dispatch"
+        ],
+        [
+          "B",
+          "0x58c2f60",
+          "action-dispatch"
+        ],
+        [
+          "B",
+          "0x58c32f0",
+          "action-dispatch"
+        ]
+      ],
+      "lead": "component:bridge",
+      "locations": [],
+      "non_fde": [],
+      "outgoing": [
+        [
+          "B",
+          "0x35be700",
+          "rust-alloc"
+        ],
+        [
+          "B",
+          "0x3f0e280",
+          "bridge"
+        ],
+        [
+          "B",
+          "0x3f0e670",
+          "bridge"
+        ],
+        [
+          "B",
+          "0x4556720",
+          "rust-alloc"
+        ]
+      ],
+      "rule": "inventory",
+      "snapshot": null
+    },
+    "0x44d6680": {
+      "data": [],
+      "end": "0x44d69e7",
+      "incoming": [
+        [
+          "B",
+          "0x2c00e90",
+          "-"
+        ],
+        [
+          "B",
+          "0x54ee070",
+          "-"
+        ],
+        [
+          "B",
+          "0x54ee690",
+          "-"
+        ]
+      ],
+      "lead": "component:foundation",
+      "locations": [
+        [
+          "0x647dc70",
+          "foundation",
+          "base/src/l1_map/entry.rs"
+        ],
+        [
+          "0x647dc88",
+          "foundation",
+          "base/src/l1_map/entry.rs"
+        ],
+        [
+          "0x648bd40",
+          "assets",
+          "l1/src/qtys/mod.rs"
+        ]
+      ],
+      "non_fde": [],
+      "outgoing": [
+        [
+          "B",
+          "0x1680bd0",
+          "rust-core"
+        ],
+        [
+          "B",
+          "0x3710370",
+          "rust-alloc"
+        ],
+        [
+          "B",
+          "0x3ccbbb0",
+          "bridge"
+        ],
+        [
+          "B",
+          "0x4524e40",
+          "foundation"
+        ],
+        [
+          "B",
+          "0x454e400",
+          "rust-alloc"
+        ],
+        [
+          "B",
+          "0x455ef60",
+          "rust-alloc"
+        ],
+        [
+          "B",
+          "0x5c87d50",
+          "rust-std"
+        ],
+        [
+          "P64f01c0",
+          "0x1568de0",
+          "-"
+        ],
+        [
+          "T63fe250+20",
+          "0x155fd80",
+          "rust-std"
+        ],
+        [
+          "V63fe250+18",
+          "0x1568980",
+          "rust-std"
+        ]
+      ],
+      "rule": "inlined-location",
+      "snapshot": null
+    },
+    "0x54ee070": {
+      "data": [],
+      "end": "0x54ee685",
+      "incoming": [
+        [
+          "B",
+          "0x54cae80",
+          "-"
+        ],
+        [
+          "B",
+          "0x5869820",
+          "action-dispatch"
+        ],
+        [
+          "B",
+          "0x58c32f0",
+          "action-dispatch"
+        ]
+      ],
+      "lead": "component:dex-registry",
+      "locations": [
+        [
+          "0x648b9a8",
+          "dex-registry",
+          "l1/src/dex_registry/clearinghouses.rs"
+        ],
+        [
+          "0x648b9c0",
+          "assets",
+          "l1/src/qtys/mod.rs"
+        ],
+        [
+          "0x648ba38",
+          "assets",
+          "l1/src/qtys/mod.rs"
+        ],
+        [
+          "0x6493a00",
+          "assets",
+          "l1/src/qtys/impl_ntl.rs"
+        ]
+      ],
+      "non_fde": [
+        [
+          "B",
+          "0x63f0a50",
+          "-"
+        ]
+      ],
+      "outgoing": [
+        [
+          "B",
+          "0x141e251",
+          "rust-alloc"
+        ],
+        [
+          "B",
+          "0x1680c30",
+          "rust-core"
+        ],
+        [
+          "B",
+          "0x1680cab",
+          "rust-core"
+        ],
+        [
+          "B",
+          "0x3ee6740",
+          "vendored-crates"
+        ],
+        [
+          "B",
+          "0x3ee69c0",
+          "vendored-crates"
+        ],
+        [
+          "B",
+          "0x3fbb2a0",
+          "action-dispatch"
+        ],
+        [
+          "B",
+          "0x4472ea0",
+          "-"
+        ],
+        [
+          "B",
+          "0x44d6680",
+          "-"
+        ],
+        [
+          "B",
+          "0x44e0810",
+          "action-wire"
+        ],
+        [
+          "B",
+          "0x4524e40",
+          "foundation"
+        ],
+        [
+          "B",
+          "0x4717440",
+          "rust-std"
+        ],
+        [
+          "B",
+          "0x4ef4560",
+          "vendored-crates"
+        ],
+        [
+          "B",
+          "0x4eff000",
+          "vendored-crates"
+        ],
+        [
+          "B",
+          "0x54ef2c0",
+          "-"
+        ],
+        [
+          "B",
+          "0x5631820",
+          "action-dispatch"
+        ],
+        [
+          "B",
+          "0x582c250",
+          "vendored-crates"
+        ],
+        [
+          "B",
+          "0x6355830",
+          "native-libraries"
+        ],
+        [
+          "V648c598+18",
+          "0x43cce10",
+          "rust-core"
+        ],
+        [
+          "V648c5f8+0",
+          "0x44e0810",
+          "action-wire"
+        ],
+        [
+          "V648c5f8+18",
+          "0x46ef6d0",
+          "bridge"
+        ]
+      ],
+      "rule": "inlined-location",
+      "snapshot": null
+    },
+    "0x54ee690": {
+      "data": [],
+      "end": "0x54eecac",
+      "incoming": [
+        [
+          "B",
+          "0x54ca6b0",
+          "-"
+        ],
+        [
+          "B",
+          "0x5869b50",
+          "action-dispatch"
+        ],
+        [
+          "B",
+          "0x58c2f60",
+          "action-dispatch"
+        ]
+      ],
+      "lead": "component:dex-registry",
+      "locations": [
+        [
+          "0x648b9a8",
+          "dex-registry",
+          "l1/src/dex_registry/clearinghouses.rs"
+        ],
+        [
+          "0x648b9c0",
+          "assets",
+          "l1/src/qtys/mod.rs"
+        ],
+        [
+          "0x648ba38",
+          "assets",
+          "l1/src/qtys/mod.rs"
+        ],
+        [
+          "0x6493a00",
+          "assets",
+          "l1/src/qtys/impl_ntl.rs"
+        ]
+      ],
+      "non_fde": [
+        [
+          "B",
+          "0x63f0a50",
+          "-"
+        ]
+      ],
+      "outgoing": [
+        [
+          "B",
+          "0x141e251",
+          "rust-alloc"
+        ],
+        [
+          "B",
+          "0x1680c30",
+          "rust-core"
+        ],
+        [
+          "B",
+          "0x1680cab",
+          "rust-core"
+        ],
+        [
+          "B",
+          "0x3ee6740",
+          "vendored-crates"
+        ],
+        [
+          "B",
+          "0x3ee69c0",
+          "vendored-crates"
+        ],
+        [
+          "B",
+          "0x4472ea0",
+          "-"
+        ],
+        [
+          "B",
+          "0x44d6680",
+          "-"
+        ],
+        [
+          "B",
+          "0x44e0810",
+          "action-wire"
+        ],
+        [
+          "B",
+          "0x4524e40",
+          "foundation"
+        ],
+        [
+          "B",
+          "0x4717440",
+          "rust-std"
+        ],
+        [
+          "B",
+          "0x4ef4560",
+          "vendored-crates"
+        ],
+        [
+          "B",
+          "0x4eff000",
+          "vendored-crates"
+        ],
+        [
+          "B",
+          "0x51fb310",
+          "assets"
+        ],
+        [
+          "B",
+          "0x54ef7b0",
+          "-"
+        ],
+        [
+          "B",
+          "0x5631820",
+          "action-dispatch"
+        ],
+        [
+          "B",
+          "0x582c250",
+          "vendored-crates"
+        ],
+        [
+          "B",
+          "0x6355830",
+          "native-libraries"
+        ],
+        [
+          "V648c598+18",
+          "0x43cce10",
+          "rust-core"
+        ],
+        [
+          "V648c5f8+0",
+          "0x44e0810",
+          "action-wire"
+        ],
+        [
+          "V648c5f8+18",
+          "0x46ef6d0",
+          "bridge"
+        ]
+      ],
+      "rule": "inlined-location",
+      "snapshot": null
+    },
+    "0x5869820": {
+      "data": [],
+      "end": "0x5869b4c",
+      "incoming": [
+        [
+          "B",
+          "0x5517080",
+          "action-dispatch"
+        ],
+        [
+          "B",
+          "0x55f99b0",
+          "action-dispatch"
+        ]
+      ],
+      "lead": "component:action-dispatch",
+      "locations": [],
+      "non_fde": [],
+      "outgoing": [
+        [
+          "B",
+          "0x36ca5b0",
+          "staking"
+        ],
+        [
+          "B",
+          "0x44d6400",
+          "-"
+        ],
+        [
+          "B",
+          "0x54ee070",
+          "-"
+        ]
+      ],
+      "rule": "inventory",
+      "snapshot": [
+        "action-dispatch",
+        "different"
+      ]
+    },
+    "0x5869b50": {
+      "data": [],
+      "end": "0x5869e7c",
+      "incoming": [
+        [
+          "B",
+          "0x552ea80",
+          "action-dispatch"
+        ],
+        [
+          "B",
+          "0x55faa80",
+          "action-dispatch"
+        ]
+      ],
+      "lead": "component:action-dispatch",
+      "locations": [],
+      "non_fde": [],
+      "outgoing": [
+        [
+          "B",
+          "0x36ca5b0",
+          "staking"
+        ],
+        [
+          "B",
+          "0x44d6400",
+          "-"
+        ],
+        [
+          "B",
+          "0x54ee690",
+          "-"
+        ]
+      ],
+      "rule": "inventory",
+      "snapshot": [
+        "action-dispatch",
+        "different"
+      ]
+    },
+    "0x58c2f60": {
+      "data": [],
+      "end": "0x58c32e7",
+      "incoming": [
+        [
+          "B",
+          "0x54fc9f0",
+          "action-dispatch"
+        ],
+        [
+          "B",
+          "0x55faa80",
+          "action-dispatch"
+        ]
+      ],
+      "lead": "component:action-dispatch",
+      "locations": [],
+      "non_fde": [],
+      "outgoing": [
+        [
+          "B",
+          "0x44d6400",
+          "-"
+        ],
+        [
+          "B",
+          "0x54ee690",
+          "-"
+        ]
+      ],
+      "rule": "registered-claim",
+      "snapshot": [
+        "action-dispatch",
+        "reloc"
+      ]
+    },
+    "0x58c32f0": {
+      "data": [],
+      "end": "0x58c3677",
+      "incoming": [
+        [
+          "B",
+          "0x5533a10",
+          "action-dispatch"
+        ],
+        [
+          "B",
+          "0x55f99b0",
+          "action-dispatch"
+        ]
+      ],
+      "lead": "component:action-dispatch",
+      "locations": [],
+      "non_fde": [],
+      "outgoing": [
+        [
+          "B",
+          "0x44d6400",
+          "-"
+        ],
+        [
+          "B",
+          "0x54ee070",
+          "-"
+        ]
+      ],
+      "rule": "registered-claim",
+      "snapshot": [
+        "action-dispatch",
+        "reloc"
+      ]
+    }
+  },
+  "call_sites": {
+    "0x283cc50": [
+      [
+        "0x2bdbaa0",
+        "0x2bdc5d3",
+        "e87806c6ff"
+      ],
+      [
+        "0x2c14de0",
+        "0x2c150e7",
+        "e8647bc2ff"
+      ]
+    ],
+    "0x285eb90": [
+      [
+        "0x2bdbaa0",
+        "0x2bdbb78",
+        "e81330c8ff"
+      ],
+      [
+        "0x2c0d630",
+        "0x2c0d90c",
+        "e87f12c5ff"
+      ]
+    ],
+    "0x5869820": [
+      [
+        "0x5517080",
+        "0x5517697",
+        "e884213500"
+      ],
+      [
+        "0x55f99b0",
+        "0x55fa4cf",
+        "e84cf32600"
+      ]
+    ],
+    "0x5869b50": [
+      [
+        "0x552ea80",
+        "0x552f097",
+        "e8b4aa3300"
+      ],
+      [
+        "0x55faa80",
+        "0x55fb59f",
+        "e8ace52600"
+      ]
+    ],
+    "0x58c2f60": [
+      [
+        "0x54fc9f0",
+        "0x54fd000",
+        "e85b5f3c00"
+      ],
+      [
+        "0x55faa80",
+        "0x55fab44",
+        "e817842c00"
+      ]
+    ],
+    "0x58c32f0": [
+      [
+        "0x5533a10",
+        "0x5534020",
+        "e8cbf23800"
+      ],
+      [
+        "0x55f99b0",
+        "0x55f9a74",
+        "e877982c00"
+      ]
+    ]
+  },
+  "catalogue_sha256": "6b9a75579b10868d3362192ff856aaf31344a9c7744f0f5bba1fe900476cdde0",
+  "components": {
+    "action-dispatch": {
+      "additional_pointers": 69,
+      "counts": {
+        "different": 3,
+        "open": 61,
+        "raw": 29,
+        "reloc": 579
+      },
+      "direct": 2027,
+      "other_lead": 22,
+      "proposed": 672,
+      "uncertain_tails": 1,
+      "unknown_lead": 2
+    },
+    "action-wire": {
+      "additional_pointers": 7,
+      "counts": {
+        "open": 11,
+        "raw": 744,
+        "reloc": 3107
+      },
+      "direct": 1043,
+      "other_lead": 106,
+      "proposed": 3862,
+      "uncertain_tails": 0,
+      "unknown_lead": 1
+    },
+    "assets": {
+      "additional_pointers": 1,
+      "counts": {
+        "open": 5,
+        "raw": 119,
+        "reloc": 535
+      },
+      "direct": 161,
+      "other_lead": 49,
+      "proposed": 659,
+      "uncertain_tails": 0,
+      "unknown_lead": 0
+    },
+    "exchange": {
+      "additional_pointers": 61,
+      "counts": {
+        "open": 8,
+        "raw": 241,
+        "reloc": 438
+      },
+      "direct": 1084,
+      "other_lead": 71,
+      "proposed": 687,
+      "uncertain_tails": 1,
+      "unknown_lead": 0
+    },
+    "fees": {
+      "additional_pointers": 3,
+      "counts": {
+        "extent": 3,
+        "raw": 76,
+        "reloc": 283
+      },
+      "direct": 185,
+      "other_lead": 23,
+      "proposed": 362,
+      "uncertain_tails": 0,
+      "unknown_lead": 0
+    },
+    "orderbook": {
+      "additional_pointers": 48,
+      "counts": {
+        "open": 4,
+        "raw": 227,
+        "reloc": 840
+      },
+      "direct": 820,
+      "other_lead": 81,
+      "proposed": 1071,
+      "uncertain_tails": 0,
+      "unknown_lead": 1
+    },
+    "risk": {
+      "additional_pointers": 6,
+      "counts": {
+        "different": 1,
+        "extent": 5,
+        "open": 5,
+        "raw": 365,
+        "reloc": 505
+      },
+      "direct": 394,
+      "other_lead": 46,
+      "proposed": 881,
+      "uncertain_tails": 0,
+      "unknown_lead": 2
+    },
+    "vaults": {
+      "additional_pointers": 2,
+      "counts": {
+        "open": 1,
+        "raw": 125,
+        "reloc": 123
+      },
+      "direct": 40,
+      "other_lead": 13,
+      "proposed": 249,
+      "uncertain_tails": 0,
+      "unknown_lead": 0
+    }
+  },
+  "excluded_partial": 18,
+  "fdes": 135313,
+  "frontier": 3850,
+  "parent_sha256": "3a55f630e7c4ef25264dd5419db79dbcb6930b83c3bff83dade4a236180effac",
+  "proposed": 8443,
+  "removed_from_frontier": [
+    "0x2c00e90",
+    "0x44d6400",
+    "0x44d6680",
+    "0x54ee070",
+    "0x54ee690"
+  ],
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "shapes": 3499,
+  "snapshot": "b7fb7a07e17100fcde8a42fc8f0ef85c947f6a77",
+  "without_handoffs": 3855
+}

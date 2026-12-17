@@ -1,0 +1,11 @@
+RE-001 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+python3 research/work-items/RE-001-node115-l1-ownership/inventory.py
+python3 research/work-items/RE-001-node115-l1-ownership/compare.py work/fee-{build,check}/release/deps work/tif-thin.o
+python3 -m pytest -q tests/test_identity_readiness_115.py
+members.tsv 832bd04411061c10da5ebc852455d47a003a54b3032dc97511ed1ed57a76489f
+summary.json c199f030ecdea5e1075f562be74f4532ad64f222073564ee1d811a27f5394d95
+wrapper 0x36a5440 96 88 8 True
+callee 0x2f58790 3806 3630 188 True
+comparison.json 5bb57a3be9021ac463bb21119aa2d306e7915985ba228c83d6c26e8453037bd0
+...                                                                      [100%]
+3 passed in 0.54s
