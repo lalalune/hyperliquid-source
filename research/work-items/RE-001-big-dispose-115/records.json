@@ -416,7 +416,7 @@
  },
  "model": "tools/big_dispose_115.py",
  "tests": "tests/test_big_dispose_115.py (run directly; pytest is not installed on this VM)",
- "test_checks": 152,
+ "test_checks": 154,
  "follow_up_ground": [
   "the four routines sharing the sort/tree helpers (0x5f0a3d0..0x5f0a909, 0x5f0a9c0..0x5f0b04c, 0x5f0b080..0x5f0b418, 0x5f10d40..0x5f11798): their own teardown/clear behaviours, and whether they are sibling cache disposals",
   "the +0xe8/+0xf0/+0x9f8/+0xa00 writers (the once predicate reads them; the owner never writes them)",
