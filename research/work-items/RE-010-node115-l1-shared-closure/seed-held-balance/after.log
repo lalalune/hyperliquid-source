@@ -1,0 +1,11 @@
+RE-010 #3914 Linux x86-64 node #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+cargo +stable test -q --locked --offline --manifest-path src/l1-shared/Cargo.toml --test integration hyperliquidity_tick_ladder_cost_and_seed_validation -- --exact
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+exit 0

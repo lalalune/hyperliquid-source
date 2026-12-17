@@ -2,12 +2,128 @@
   "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
   "records": [
     {
+      "role": "rmp_l1map_address_time_serialize_field_3d32190",
+      "symbol": "_ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17hca1a6551dd28c439E",
+      "start": 64168336,
+      "end": 64168607,
+      "target_body_sha256": "5fc6ac7bb3ccfc7a4bab27e906408e86a0c5292bcd27c7d73097efa920586b4a",
+      "source_offset": 0,
+      "source_length": 271,
+      "source_body_sha256": "bde3b5dfde4714b17b8861fcfd8fec06c841a78a3613619c0c465f9563f195c7",
+      "relocations": [
+        {
+          "offset": 46,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 255,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 271,
+        "raw_equal_bytes": 265,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 263,
+        "equal_non_relocation_bytes": 263,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          46,
+          47,
+          48,
+          255,
+          256,
+          257
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "links": [
+        {
+          "offset": 46,
+          "kind": 4,
+          "instruction": "0x3d321bd",
+          "source_symbol": "_ZN3rmp6encode3str9write_str17h67a706a7e271362dE",
+          "effective_va": "0x41c6110",
+          "destination": "0x41c6110",
+          "callee": "rmp str writer",
+          "callee_body_bytes": 1270
+        },
+        {
+          "offset": 255,
+          "kind": 4,
+          "instruction": "0x3d3228e",
+          "source_symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h1861d751bec0f3bbE",
+          "effective_va": "0x4155df0",
+          "destination": "0x4155df0",
+          "callee": "rmp collect_seq over the L1Map pair iterator",
+          "callee_body_bytes": 1131
+        }
+      ],
+      "call_sites": [
+        "0x3d31128",
+        "0x3d31153"
+      ],
+      "caller_windows": [
+        [],
+        []
+      ],
+      "caller_chain": [
+        {
+          "path": [
+            "0x3d32190",
+            "0x3d30d90",
+            "0x3c13960"
+          ],
+          "site": "0x422ee82",
+          "windows": [
+            [
+              "node115-fp-abci-state-writer-422ed40",
+              "abci"
+            ]
+          ]
+        },
+        {
+          "path": [
+            "0x3d32190",
+            "0x3d30d90",
+            "0x3c13960"
+          ],
+          "site": "0x422ee82",
+          "windows": [
+            [
+              "node115-fp-abci-state-writer-422ed40",
+              "abci"
+            ]
+          ]
+        }
+      ],
+      "collect_seq_row_binding": {
+        "time_row": [
+          [
+            "0x37c6000"
+          ],
+          [
+            "0x41d1bd0"
+          ]
+        ],
+        "u64_row": [
+          [],
+          []
+        ]
+      }
+    },
+    {
       "role": "rmp_l1map_address_time_serialize_field_5678d30",
       "symbol": "_ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17hca1a6551dd28c439E",
       "start": 90672432,
       "end": 90672703,
       "target_body_sha256": "71c3bad108402389a8e89d2e009345411c770ea54663df8baca34a66c9570e10",
-      "source_offset": 0,
+      "source_offset": 271,
       "source_length": 271,
       "source_body_sha256": "bde3b5dfde4714b17b8861fcfd8fec06c841a78a3613619c0c465f9563f195c7",
       "relocations": [
@@ -76,6 +192,12 @@
     }
   ],
   "census": {
+    "rmp_l1map_address_time_serialize_field_3d32190": [
+      "0x2ce9040",
+      "0x3d32190",
+      "0x5678d30",
+      "0x5678ea0"
+    ],
     "rmp_l1map_address_time_serialize_field_5678d30": [
       "0x2ce9040",
       "0x3d32190",

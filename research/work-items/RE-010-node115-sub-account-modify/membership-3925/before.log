@@ -1,0 +1,17 @@
+   Compiling node115-event-context-permutation v0.1.0 (<repo>/src/node115-event-context-id/permutation-adapter)
+   Compiling node115-vault-address-permutation-adapter v0.1.0 (<repo>/src/node115-vault-address/permutation-adapter)
+   Compiling node115-vault-create-context v0.1.0 (<repo>/src/node115-vault-create-context)
+   Compiling node115-vault-identity-guards v0.1.0 (<repo>/src/node115-vault-identity-guards)
+   Compiling node115-vault-redistribution v0.1.0 (<repo>/src/node115-vault-redistribution)
+   Compiling node115-vault-weight-update v0.1.0 (<repo>/src/node115-vault-weight-update)
+   Compiling node115-event-context-id v0.1.0 (<repo>/src/node115-event-context-id)
+   Compiling node115-vault-address v0.1.0 (<repo>/src/node115-vault-address)
+   Compiling vaults v0.1.0 (<repo>/src/vaults)
+error[E0432]: unresolved import `vaults::sub_account::check_sub_account_membership`
+ --> tests/membership_115.rs:2:27
+  |
+2 | use vaults::sub_account::{check_sub_account_membership, ExistingSubAccount};
+  |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ no `check_sub_account_membership` in `sub_account`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `vaults` (test "membership_115") due to 1 previous error

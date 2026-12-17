@@ -1083,6 +1083,13 @@
    "workspace_members": [
     "zforks_w4_math_serde_rpc"
    ]
+  },
+  {
+   "label": "harness-small-fde-census_harness",
+   "harness": "research/work-items/RE-002-i3929-harness-small-fde-census/harness",
+   "workspace_members": [
+    "hl_hsf_probe"
+   ]
   }
  ],
  "selection": {
@@ -1092,16 +1099,16 @@
   "rule": "same length below max_bytes; every non-relocation byte equal; every relocation is R_X86_64_PC32 to non-executable, relocation-free object data whose bytes equal the target bytes at the decoded address; one owning crate; no first-party Location; target_copies counts accepted targets sharing the same candidate symbol set"
  },
  "window_prefix": "node115-i3929-hsf-",
- "window_count": 80,
- "relocation_qualified_windows": 80,
+ "window_count": 83,
+ "relocation_qualified_windows": 83,
  "raw_equal_windows": 0,
- "total_bytes": 1922,
- "raw_equal_bytes": 1577,
- "relocation_qualified_bytes": 1922,
+ "total_bytes": 1997,
+ "raw_equal_bytes": 1640,
+ "relocation_qualified_bytes": 1997,
  "stats": {
-  "lower_unregistered_small": 1959,
-  "same_length": 807,
-  "rejected_no_literal_equal_candidate": 714,
+  "lower_unregistered_small": 1899,
+  "same_length": 768,
+  "rejected_no_literal_equal_candidate": 672,
   "rejected_ambiguous_crate": 13
  },
  "rejected": [
@@ -1225,7 +1232,7 @@
    ]
   }
  ],
- "bodies_sha256": "478309b9bbaab3c0709dfcf38230f8db93e0f71ffd9c5acbb6394941821909be",
+ "bodies_sha256": "d279f13dd1c6c61d1b2513b11bae8c380331886c945495abee8e141d534fbeb7",
  "records": [
   {
    "id": "node115-i3929-hsf-143de00",
@@ -1248,12 +1255,14 @@
    "source_symbol": "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h014b6812528024bfE",
    "candidate_symbols": [
     "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h014b6812528024bfE",
+    "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h4f9a362699ed9466E",
     "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h56643c809944836bE",
     "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h6863f5c00b755e5fE",
     "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h7d18e33b833382cbE",
     "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h9c2ee68496148abcE",
     "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17hac03ea95f68b448fE",
-    "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17hbf17617b3d350719E"
+    "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17hbf17617b3d350719E",
+    "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17hf0e84219018a824fE"
    ],
    "target_copies": 1,
    "source_body_sha256": "ce0df1ca71daae4ccdc91ad396f64f2dbb2e066a98a76e9122bad0d3274bb636",
@@ -3753,6 +3762,7 @@
     "_ZN192_$LT$alloy_primitives..bytes_..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bytes_..Bytes$GT$..deserialize..BytesVisitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17h964012d50b57cf13E",
     "_ZN192_$LT$alloy_primitives..bytes_..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bytes_..Bytes$GT$..deserialize..BytesVisitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17h99fba87aff1dbc68E",
     "_ZN192_$LT$alloy_primitives..bytes_..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bytes_..Bytes$GT$..deserialize..BytesVisitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17hb81b9740318ac3e6E",
+    "_ZN192_$LT$alloy_primitives..bytes_..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bytes_..Bytes$GT$..deserialize..BytesVisitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17hbb6b7497f8530daeE",
     "_ZN192_$LT$alloy_primitives..bytes_..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bytes_..Bytes$GT$..deserialize..BytesVisitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17hc53c4cd8189a8c83E",
     "_ZN192_$LT$alloy_primitives..bytes_..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bytes_..Bytes$GT$..deserialize..BytesVisitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17hedf2ef4f008845d3E"
    ],
@@ -4371,6 +4381,51 @@
    ]
   },
   {
+   "id": "node115-i3929-hsf-22f5780",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "crate": "alloy_primitives",
+   "crate_versions": [
+    "1.5.2"
+   ],
+   "source_build": "harness-small-fde-census_harness",
+   "harness": "research/work-items/RE-002-i3929-harness-small-fde-census/harness",
+   "source_kind": "published-crate rebuild",
+   "start": 36657024,
+   "end": 36657049,
+   "bytes": 25,
+   "raw_equal": false,
+   "raw_equal_bytes": 21,
+   "relocation_qualified": true,
+   "equal_non_relocation_bytes": 21,
+   "target_body_sha256": "21eb63a524249c4ed5c9e3fa1dd73db5018fadeeb8fca24ff90ff3fdf10a1b10",
+   "source_symbol": "_ZN181_$LT$alloy_primitives..log.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..log..LogData$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17hf0c7f14ac2391ffdE",
+   "candidate_symbols": [
+    "_ZN181_$LT$alloy_primitives..log.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..log..LogData$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17hf0c7f14ac2391ffdE"
+   ],
+   "target_copies": 1,
+   "source_body_sha256": "879f149dd3da829c88b51ac89f25e0e691c1cfcbacf3657ed1370ca66bd71a18",
+   "source_offset": 52,
+   "source_body_len": 25,
+   "relocations": [
+    {
+     "offset": 14,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    }
+   ],
+   "data_references": [
+    {
+     "offset": 14,
+     "target_va": 4564740,
+     "length": 14,
+     "bytes_hex": "737472756374204c6f6744617461"
+    }
+   ]
+  },
+  {
    "id": "node115-i3929-hsf-22f57e0",
    "target": "node115",
    "component": "foundation",
@@ -4394,6 +4449,7 @@
    "candidate_symbols": [
     "_ZN348_$LT$$LT$alloy_eip7702..auth_list..SignedAuthorization$u20$as$u20$serde_core..de..Deserialize$GT$..deserialize.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$$LT$alloy_eip7702..auth_list..SignedAuthorization$u20$as$u20$serde_core..de..Deserialize$GT$..deserialize..Helper$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17h0bdbff34d9742eebE",
     "_ZN348_$LT$$LT$alloy_eip7702..auth_list..SignedAuthorization$u20$as$u20$serde_core..de..Deserialize$GT$..deserialize.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$$LT$alloy_eip7702..auth_list..SignedAuthorization$u20$as$u20$serde_core..de..Deserialize$GT$..deserialize..Helper$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17h30f512b99630b662E",
+    "_ZN348_$LT$$LT$alloy_eip7702..auth_list..SignedAuthorization$u20$as$u20$serde_core..de..Deserialize$GT$..deserialize.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$$LT$alloy_eip7702..auth_list..SignedAuthorization$u20$as$u20$serde_core..de..Deserialize$GT$..deserialize..Helper$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17h47d6c60c25e13df6E",
     "_ZN348_$LT$$LT$alloy_eip7702..auth_list..SignedAuthorization$u20$as$u20$serde_core..de..Deserialize$GT$..deserialize.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$$LT$alloy_eip7702..auth_list..SignedAuthorization$u20$as$u20$serde_core..de..Deserialize$GT$..deserialize..Helper$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17h537fc025fc294ae9E",
     "_ZN348_$LT$$LT$alloy_eip7702..auth_list..SignedAuthorization$u20$as$u20$serde_core..de..Deserialize$GT$..deserialize.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$$LT$alloy_eip7702..auth_list..SignedAuthorization$u20$as$u20$serde_core..de..Deserialize$GT$..deserialize..Helper$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17h618708897574590bE",
     "_ZN348_$LT$$LT$alloy_eip7702..auth_list..SignedAuthorization$u20$as$u20$serde_core..de..Deserialize$GT$..deserialize.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$$LT$alloy_eip7702..auth_list..SignedAuthorization$u20$as$u20$serde_core..de..Deserialize$GT$..deserialize..Helper$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17h6988d7e8a4f61d83E",
@@ -4423,6 +4479,51 @@
      "target_va": 4562303,
      "length": 13,
      "bytes_hex": "7374727563742048656c706572"
+    }
+   ]
+  },
+  {
+   "id": "node115-i3929-hsf-22f5b80",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "crate": "alloy_primitives",
+   "crate_versions": [
+    "1.5.2"
+   ],
+   "source_build": "harness-small-fde-census_harness",
+   "harness": "research/work-items/RE-002-i3929-harness-small-fde-census/harness",
+   "source_kind": "published-crate rebuild",
+   "start": 36658048,
+   "end": 36658073,
+   "bytes": 25,
+   "raw_equal": false,
+   "raw_equal_bytes": 21,
+   "relocation_qualified": true,
+   "equal_non_relocation_bytes": 21,
+   "target_body_sha256": "8275889207b75a3fc258560f65d1d923d208088a746bc32da3e32a3460c6b89b",
+   "source_symbol": "_ZN247_$LT$alloy_primitives..signature..sig..signature_serde.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..signature..sig..signature_serde..HumanReadableRepr$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17h605b74818dbfff43E",
+   "candidate_symbols": [
+    "_ZN247_$LT$alloy_primitives..signature..sig..signature_serde.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..signature..sig..signature_serde..HumanReadableRepr$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17h605b74818dbfff43E"
+   ],
+   "target_copies": 1,
+   "source_body_sha256": "15e19e719fe1d4b7b74a6e20939775f3a58f02ad15026de0c822dc2fea8a6d9a",
+   "source_offset": 198,
+   "source_body_len": 25,
+   "relocations": [
+    {
+     "offset": 14,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    }
+   ],
+   "data_references": [
+    {
+     "offset": 14,
+     "target_va": 4564716,
+     "length": 24,
+     "bytes_hex": "7374727563742048756d616e5265616461626c6552657072"
     }
    ]
   },
@@ -4571,52 +4672,6 @@
    ]
   },
   {
-   "id": "node115-i3929-hsf-26a16c0",
-   "target": "node115",
-   "component": "foundation",
-   "dependency": "vendored-crates",
-   "crate": "serde_core",
-   "crate_versions": [
-    "1.0.229"
-   ],
-   "source_build": "serde-content-visitor-census_harness",
-   "harness": "research/work-items/RE-002-i3929-serde-content-visitor-census/harness",
-   "source_kind": "published-crate rebuild",
-   "start": 40507072,
-   "end": 40507097,
-   "bytes": 25,
-   "raw_equal": false,
-   "raw_equal_bytes": 21,
-   "relocation_qualified": true,
-   "equal_non_relocation_bytes": 21,
-   "target_body_sha256": "33b156fb46c6c75c05ea57bb81318d97a86d2972e122e45d179a0318accfb041",
-   "source_symbol": "_ZN157_$LT$serde_core..de..impls..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$i8$GT$..deserialize..PrimitiveVisitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17h720778b2fc260273E",
-   "candidate_symbols": [
-    "_ZN157_$LT$serde_core..de..impls..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$i8$GT$..deserialize..PrimitiveVisitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17h720778b2fc260273E",
-    "_ZN157_$LT$serde_core..de..impls..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$i8$GT$..deserialize..PrimitiveVisitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17hfdaca3d9207bfdc4E"
-   ],
-   "target_copies": 2,
-   "source_body_sha256": "365bddc208dd2650f30da296989b7bf8fb779d6d45510dae52a1daec48c0a888",
-   "source_offset": 298,
-   "source_body_len": 25,
-   "relocations": [
-    {
-     "offset": 14,
-     "width": 4,
-     "kind": 2,
-     "addend": -4
-    }
-   ],
-   "data_references": [
-    {
-     "offset": 14,
-     "target_va": 9720188,
-     "length": 2,
-     "bytes_hex": "6938"
-    }
-   ]
-  },
-  {
    "id": "node115-i3929-hsf-26a1910",
    "target": "node115",
    "component": "foundation",
@@ -4649,6 +4704,7 @@
     "_ZN192_$LT$alloy_primitives..bytes_..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bytes_..Bytes$GT$..deserialize..BytesVisitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17h964012d50b57cf13E",
     "_ZN192_$LT$alloy_primitives..bytes_..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bytes_..Bytes$GT$..deserialize..BytesVisitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17h99fba87aff1dbc68E",
     "_ZN192_$LT$alloy_primitives..bytes_..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bytes_..Bytes$GT$..deserialize..BytesVisitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17hb81b9740318ac3e6E",
+    "_ZN192_$LT$alloy_primitives..bytes_..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bytes_..Bytes$GT$..deserialize..BytesVisitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17hbb6b7497f8530daeE",
     "_ZN192_$LT$alloy_primitives..bytes_..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bytes_..Bytes$GT$..deserialize..BytesVisitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17hc53c4cd8189a8c83E",
     "_ZN192_$LT$alloy_primitives..bytes_..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bytes_..Bytes$GT$..deserialize..BytesVisitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17hedf2ef4f008845d3E"
    ],
@@ -4674,6 +4730,51 @@
    ]
   },
   {
+   "id": "node115-i3929-hsf-26a1cd0",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "crate": "serde_core",
+   "crate_versions": [
+    "1.0.228"
+   ],
+   "source_build": "harness-small-fde-census_harness",
+   "harness": "research/work-items/RE-002-i3929-harness-small-fde-census/harness",
+   "source_kind": "published-crate rebuild",
+   "start": 40508624,
+   "end": 40508649,
+   "bytes": 25,
+   "raw_equal": false,
+   "raw_equal_bytes": 21,
+   "relocation_qualified": true,
+   "equal_non_relocation_bytes": 21,
+   "target_body_sha256": "d2cacc8380213f5320b875cc1190e458b64c40fca47117393ae7a57a12258917",
+   "source_symbol": "_ZN151_$LT$$LT$alloy_rpc_types_eth..index..Index$u20$as$u20$serde_core..de..Deserialize$GT$..deserialize..IndexVisitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17ha70d02b0a1abfd1bE",
+   "candidate_symbols": [
+    "_ZN151_$LT$$LT$alloy_rpc_types_eth..index..Index$u20$as$u20$serde_core..de..Deserialize$GT$..deserialize..IndexVisitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17ha70d02b0a1abfd1bE"
+   ],
+   "target_copies": 1,
+   "source_body_sha256": "ce0df1ca71daae4ccdc91ad396f64f2dbb2e066a98a76e9122bad0d3274bb636",
+   "source_offset": 0,
+   "source_body_len": 25,
+   "relocations": [
+    {
+     "offset": 14,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    }
+   ],
+   "data_references": [
+    {
+     "offset": 14,
+     "target_va": 4565125,
+     "length": 28,
+     "bytes_hex": "6865782d656e636f646564206f7220646563696d616c20696e646578"
+    }
+   ]
+  },
+  {
    "id": "node115-i3929-hsf-26a1d30",
    "target": "node115",
    "component": "foundation",
@@ -4695,11 +4796,12 @@
    "target_body_sha256": "7c7eb2ee1e885e1aaea8bb5321879411ca00b9c076622404a6c2f54eb871bb3c",
    "source_symbol": "_ZN148_$LT$$LT$alloy_eips..eip1898..BlockId$u20$as$u20$serde_core..de..Deserialize$GT$..deserialize..BlockIdVisitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17h6f5bda74ed15c3cdE",
    "candidate_symbols": [
+    "_ZN148_$LT$$LT$alloy_eips..eip1898..BlockId$u20$as$u20$serde_core..de..Deserialize$GT$..deserialize..BlockIdVisitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17h2c2573761185ef02E",
     "_ZN148_$LT$$LT$alloy_eips..eip1898..BlockId$u20$as$u20$serde_core..de..Deserialize$GT$..deserialize..BlockIdVisitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17h6f5bda74ed15c3cdE"
    ],
    "target_copies": 1,
    "source_body_sha256": "44b0f496ebb80ba3d2a0a33eca3eb2cb66d9638d7ec78a6775b15af051804008",
-   "source_offset": 323,
+   "source_offset": 298,
    "source_body_len": 25,
    "relocations": [
     {
@@ -4740,6 +4842,7 @@
    "target_body_sha256": "83f34f7e48e77f11c77d8ce152570fe6b239a83e431d69d5a1c3d3850b88ee0d",
    "source_symbol": "_ZN154_$LT$$LT$alloy_rpc_types_eth..filter..Filter$u20$as$u20$serde_core..de..Deserialize$GT$..deserialize..FilterVisitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17h60a22b08082a310aE",
    "candidate_symbols": [
+    "_ZN154_$LT$$LT$alloy_rpc_types_eth..filter..Filter$u20$as$u20$serde_core..de..Deserialize$GT$..deserialize..FilterVisitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17h367b1fd74e291441E",
     "_ZN154_$LT$$LT$alloy_rpc_types_eth..filter..Filter$u20$as$u20$serde_core..de..Deserialize$GT$..deserialize..FilterVisitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17h503ea43ecca31d4aE",
     "_ZN154_$LT$$LT$alloy_rpc_types_eth..filter..Filter$u20$as$u20$serde_core..de..Deserialize$GT$..deserialize..FilterVisitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17h54849ecc3c772404E",
     "_ZN154_$LT$$LT$alloy_rpc_types_eth..filter..Filter$u20$as$u20$serde_core..de..Deserialize$GT$..deserialize..FilterVisitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17h60a22b08082a310aE",
@@ -4817,6 +4920,51 @@
      "target_va": 6573112,
      "length": 14,
      "bytes_hex": "7374727563742052657175657374"
+    }
+   ]
+  },
+  {
+   "id": "node115-i3929-hsf-2773b70",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "crate": "alloy_rpc_types_eth",
+   "crate_versions": [
+    "1.7.3"
+   ],
+   "source_build": "harness-small-fde-census_harness",
+   "harness": "research/work-items/RE-002-i3929-harness-small-fde-census/harness",
+   "source_kind": "published-crate rebuild",
+   "start": 41368432,
+   "end": 41368457,
+   "bytes": 25,
+   "raw_equal": false,
+   "raw_equal_bytes": 21,
+   "relocation_qualified": true,
+   "equal_non_relocation_bytes": 21,
+   "target_body_sha256": "cf2024b7e02d2e9eb114f31be5a0e1c0edca8eb6ffa6ec4e5df275d68dc742e7",
+   "source_symbol": "_ZN199_$LT$alloy_rpc_types_eth..state.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_rpc_types_eth..state..AccountOverride$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17hbf1499ebbb388512E",
+   "candidate_symbols": [
+    "_ZN199_$LT$alloy_rpc_types_eth..state.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_rpc_types_eth..state..AccountOverride$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17hbf1499ebbb388512E"
+   ],
+   "target_copies": 1,
+   "source_body_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+   "source_offset": 323,
+   "source_body_len": 25,
+   "relocations": [
+    {
+     "offset": 14,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    }
+   ],
+   "data_references": [
+    {
+     "offset": 14,
+     "target_va": 4565103,
+     "length": 22,
+     "bytes_hex": "737472756374204163636f756e744f76657272696465"
     }
    ]
   },
@@ -4926,6 +5074,51 @@
    ]
   },
   {
+   "id": "node115-i3929-hsf-29b0430",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "crate": "alloy_rpc_types_eth",
+   "crate_versions": [
+    "1.7.3"
+   ],
+   "source_build": "harness-small-fde-census_harness",
+   "harness": "research/work-items/RE-002-i3929-harness-small-fde-census/harness",
+   "source_kind": "published-crate rebuild",
+   "start": 43713584,
+   "end": 43713609,
+   "bytes": 25,
+   "raw_equal": false,
+   "raw_equal_bytes": 21,
+   "relocation_qualified": true,
+   "equal_non_relocation_bytes": 21,
+   "target_body_sha256": "d3fda515267a167927297c57c5ff954b700ee8f4b2b44b700590a05d9b94a009",
+   "source_symbol": "_ZN198_$LT$alloy_rpc_types_eth..block.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_rpc_types_eth..block..BlockOverrides$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17hdcf85ed974a0dc75E",
+   "candidate_symbols": [
+    "_ZN198_$LT$alloy_rpc_types_eth..block.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_rpc_types_eth..block..BlockOverrides$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17hdcf85ed974a0dc75E"
+   ],
+   "target_copies": 1,
+   "source_body_sha256": "edc50439e08a7c501ee4d0c7d478504bf2a6342b921db438ae4879d08f280e9c",
+   "source_offset": 77,
+   "source_body_len": 25,
+   "relocations": [
+    {
+     "offset": 14,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    }
+   ],
+   "data_references": [
+    {
+     "offset": 14,
+     "target_va": 4565048,
+     "length": 21,
+     "bytes_hex": "73747275637420426c6f636b4f7665727269646573"
+    }
+   ]
+  },
+  {
    "id": "node115-i3929-hsf-29b0570",
    "target": "node115",
    "component": "foundation",
@@ -4949,6 +5142,7 @@
    "candidate_symbols": [
     "_ZN232_$LT$alloy_rpc_types_eth..transaction..request.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_rpc_types_eth..transaction..request..TransactionRequest$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17h201f7033189e947bE",
     "_ZN232_$LT$alloy_rpc_types_eth..transaction..request.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_rpc_types_eth..transaction..request..TransactionRequest$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17h3b6990741b010718E",
+    "_ZN232_$LT$alloy_rpc_types_eth..transaction..request.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_rpc_types_eth..transaction..request..TransactionRequest$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17h60475ea0fe45d732E",
     "_ZN232_$LT$alloy_rpc_types_eth..transaction..request.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_rpc_types_eth..transaction..request..TransactionRequest$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17ha608fa810cdf4a60E",
     "_ZN232_$LT$alloy_rpc_types_eth..transaction..request.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_rpc_types_eth..transaction..request..TransactionRequest$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17hd240dd658a68acaaE",
     "_ZN232_$LT$alloy_rpc_types_eth..transaction..request.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_rpc_types_eth..transaction..request..TransactionRequest$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17hd8c8362dd1af7ccbE",
@@ -7500,52 +7694,6 @@
      "target_va": 7990169,
      "length": 20,
      "bytes_hex": "616e206172726179206f66206c656e6774682033"
-    }
-   ]
-  },
-  {
-   "id": "node115-i3929-hsf-38dbd20",
-   "target": "node115",
-   "component": "foundation",
-   "dependency": "vendored-crates",
-   "crate": "serde_core",
-   "crate_versions": [
-    "1.0.229"
-   ],
-   "source_build": "serde-content-visitor-census_harness",
-   "harness": "research/work-items/RE-002-i3929-serde-content-visitor-census/harness",
-   "source_kind": "published-crate rebuild",
-   "start": 59620640,
-   "end": 59620665,
-   "bytes": 25,
-   "raw_equal": false,
-   "raw_equal_bytes": 21,
-   "relocation_qualified": true,
-   "equal_non_relocation_bytes": 21,
-   "target_body_sha256": "87ac8fc98255c95c714d50417c47d166ce8836c639fa73c88fc1a6e5e194366c",
-   "source_symbol": "_ZN157_$LT$serde_core..de..impls..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$i8$GT$..deserialize..PrimitiveVisitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17h720778b2fc260273E",
-   "candidate_symbols": [
-    "_ZN157_$LT$serde_core..de..impls..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$i8$GT$..deserialize..PrimitiveVisitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17h720778b2fc260273E",
-    "_ZN157_$LT$serde_core..de..impls..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$i8$GT$..deserialize..PrimitiveVisitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17hfdaca3d9207bfdc4E"
-   ],
-   "target_copies": 2,
-   "source_body_sha256": "365bddc208dd2650f30da296989b7bf8fb779d6d45510dae52a1daec48c0a888",
-   "source_offset": 298,
-   "source_body_len": 25,
-   "relocations": [
-    {
-     "offset": 14,
-     "width": 4,
-     "kind": 2,
-     "addend": -4
-    }
-   ],
-   "data_references": [
-    {
-     "offset": 14,
-     "target_va": 9720188,
-     "length": 2,
-     "bytes_hex": "6938"
     }
    ]
   }

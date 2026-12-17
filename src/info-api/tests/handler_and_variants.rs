@@ -15,6 +15,9 @@ fn seeded_info_server() -> InfoApiServer {
         name: "BTC".to_string(),
         sz_decimals: 5,
         max_leverage: 50,
+        margin_table_id: 7,
+        only_isolated: false,
+        is_delisted: false,
     });
     let user = [0x11; 20];
     let builder = [0x22; 20];
@@ -62,6 +65,22 @@ fn seeded_info_server() -> InfoApiServer {
     snap.perps_at_oi_cap.push("HYPE".to_string());
     snap.approved_builders.push(builder);
     InfoApiServer::new(snap)
+}
+
+#[test]
+fn spot_meta_preserves_wire_order_for_empty_and_supplied_snapshots() {
+    let mut srv = seeded_info_server();
+    let peer = IpAddr::V4(Ipv4Addr::LOCALHOST);
+    let request = br#"{"type":"spotMeta"}"#;
+    let empty = srv.handle_post(peer, request, 0.0);
+    assert_eq!(empty.status, 200);
+    assert_eq!(empty.body, r#"{"universe":[],"tokens":[]}"#);
+
+    let supplied = r#"{"universe":[{"tokens":[8,3],"name":"B/Q","index":12,"isCanonical":false}],"tokens":[]}"#;
+    srv.snapshot.spot_meta_json = supplied.to_owned();
+    let populated = srv.handle_post(peer, request, 0.0);
+    assert_eq!(populated.status, 200);
+    assert_eq!(populated.body, supplied);
 }
 
 #[test]
@@ -123,7 +142,7 @@ fn state_backed_info_responses_match_expected_wire_shapes() {
     let meta = srv.handle_post(loopback, br#"{"type":"meta"}"#, 0.001);
     assert_eq!(
         meta.body,
-        r#"{"universe":[{"name":"BTC","szDecimals":5,"maxLeverage":50}],"collateralToken":0}"#
+        r#"{"universe":[{"szDecimals":5,"name":"BTC","maxLeverage":50,"marginTableId":7}],"collateralToken":0}"#
     );
 
     let ch = srv.handle_post(
@@ -172,6 +191,41 @@ fn state_backed_info_responses_match_expected_wire_shapes() {
         0.001,
     );
     assert_eq!(role.body, r#"{"role":"user"}"#);
+}
+
+#[test]
+fn perp_universe_preserves_unsigned_widths_and_independent_flags() {
+    let mut srv = seeded_info_server();
+    let peer = IpAddr::V4(Ipv4Addr::LOCALHOST);
+    srv.snapshot.perp_universe.push(PerpMetaEntry {
+        name: "ALT".to_string(),
+        sz_decimals: 0,
+        max_leverage: u8::MAX,
+        margin_table_id: u32::MAX,
+        only_isolated: false,
+        is_delisted: false,
+    });
+    for (isolated, delisted, suffix) in [
+        (false, false, ""),
+        (true, false, r#","onlyIsolated":true"#),
+        (false, true, r#","isDelisted":true"#),
+        (true, true, r#","onlyIsolated":true,"isDelisted":true"#),
+    ] {
+        let asset = &mut srv.snapshot.perp_universe[1];
+        asset.only_isolated = isolated;
+        asset.is_delisted = delisted;
+        let expected = format!(
+            concat!(
+                r#"{{"universe":[{{"szDecimals":5,"name":"BTC","maxLeverage":50,"marginTableId":7}},"#,
+                r#"{{"szDecimals":0,"name":"ALT","maxLeverage":255,"marginTableId":4294967295{}}}],"collateralToken":0}}"#
+            ),
+            suffix
+        );
+        let meta = srv.handle_post(peer, br#"{"type":"meta"}"#, 0.001);
+        assert_eq!(meta.body, expected);
+        let all = srv.handle_post(peer, br#"{"type":"allPerpMetas"}"#, 0.001);
+        assert_eq!(all.body, format!("[{expected}]"));
+    }
 }
 
 #[test]

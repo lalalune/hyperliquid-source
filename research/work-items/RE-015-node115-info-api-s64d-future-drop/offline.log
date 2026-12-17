@@ -1,0 +1,51 @@
+work item: RE-015-node115-info-api-s64d-future-drop
+rustc: rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 research/work-items/RE-015-node115-info-api-s64d-future-drop/verify.py --rebuild --self-test
+rebuild: identical bodies and records
+rejected: target digest
+rejected: flipped body
+rejected: dropped relocation
+rejected: moved relocation
+rejected: shortened extent
+rejected: changed source
+rejected: missing record
+rejected: changed harness future size
+rejected: allocator renamed to unwinder
+9 negative controls rejected
+vtable 0x6442780 -> drop 0x29e1380 size 56 poll 0x2978fd0 in [('info-api', 'node115-fp-w6-info-api-2978fd0')]
+vtable 0x6442b20 -> drop 0x29e1380 size 56 poll 0x297abc0 in [('info-api', 'node115-fp-w6-info-api-297abc0')]
+vtable 0x6442b80 -> drop 0x29e1380 size 56 poll 0x2979680 in [('info-api', 'node115-fp-w6-info-api-2979680')]
+vtable 0x6442c80 -> drop 0x29e1380 size 56 poll 0x29789a0 in [('info-api', 'node115-fp-w6-info-api-29789a0')]
+vtable 0x6442ce0 -> drop 0x29e1380 size 56 poll 0x2978cd0 in [('info-api', 'node115-fp-w6-info-api-2978cd0')]
+vtable 0x6442dc0 -> drop 0x29e1380 size 56 poll 0x2979f50 in [('info-api', 'node115-fp-w6-info-api-2979f50')]
+vtable 0x6442820 -> drop 0x29e1d20 size 64 poll 0x297a7d0 in [('info-api', 'node115-fp-w8-info-api-297a7d0')]
+vtable 0x6442700 -> drop 0x29ee240 size 96 poll 0x29799d0 in [('info-api', 'node115-fp-w8-info-api-29799d0')]
+vtable 0x64428e0 -> drop 0x29efbf0 size 80 poll 0x2979800 in [('info-api', 'node115-fp-w6-info-api-2979800')]
+vtable 0x6442900 -> drop 0x29efbf0 size 80 poll 0x29786d0 in [('info-api', 'node115-fp-w6-info-api-29786d0')]
+vtable 0x64429e0 -> drop 0x29efbf0 size 80 poll 0x29781a0 in [('info-api', 'node115-fp-w6-info-api-29781a0')]
+vtable 0x6442b00 -> drop 0x29efbf0 size 80 poll 0x2979170 in [('info-api', 'node115-fp-w6-info-api-2979170')]
+vtable 0x6442d60 -> drop 0x29efbf0 size 80 poll 0x29787e0 in [('info-api', 'node115-fp-w8-info-api-29787e0')]
+vtable 0x6443030 -> drop 0x29efee0 size 112 poll 0x297dfe0 in [('info-api', 'node115-fp-w8-info-api-297dfe0')]
+0x29e1380..0x29e139b own: _ZN4core3ptr69drop_in_place$LT$mylib..Inner..q_str..$u7b$$u7b$closure$u7d$$u7d$$GT$17h47dacdc6155976cbE
+0x29e1d20..0x29e1d3b own: _ZN4core3ptr73drop_in_place$LT$mylib..Inner..q_str_u64..$u7b$$u7b$closure$u7d$$u7d$$GT$17h0b2f98c12178e062E
+0x29ee240..0x29ee28b own: _ZN4core3ptr65drop_in_place$LT$mylib..Inner..q..$u7b$$u7b$closure$u7d$$u7d$$GT$17h75eb752c56cfb44bE
+0x29efbf0..0x29efc0b own: _ZN4core3ptr73drop_in_place$LT$mylib..Inner..q_str_a20..$u7b$$u7b$closure$u7d$$u7d$$GT$17h85ce704453a5b909E
+0x29efee0..0x29effbb own: _ZN4core3ptr68drop_in_place$LT$mylib..Handler..bp..$u7b$$u7b$closure$u7d$$u7d$$GT$17h8f9b54b507da8b09E
+PASS: 5 FDEs, 375 B compared, 335 raw-equal, 40 relocation bytes, 0 other differences
+
+$ overlaps.py   (after registering the four new windows; empty output = no overlaps)
+$ python3 -B -m unittest tests.test_info_api_s64d_future_drop_115
+Ran 2 tests in 34.329s
+
+OK
+
+negative control: wave-3 harness glue for bp_s64d (unchanged committed harness, release build)
+$ (cd research/work-items/RE-015-node115-stream-f-logic-wave3-byte-matches/harness && CARGO_TARGET_DIR=<repo root>/work/target/ia-w3 cargo +1.95.0 build --release --offline --locked -p mybin)
+$ nm -S work/target/ia-w3/release/mybin | grep drop_in_place.*bp_s64d.*closure
+00000000000321e0 0000000000000094 t _ZN4core3ptr78drop_in_place$LT$mybin..LocalHandler..bp_s64d..$u7b$$u7b$closure$u7d$$u7d$$GT$17hf7a23cfb6f553787E
+(node FDE 0x29efee0 is 219 = 0xdb bytes)
+$ objdump -d (same function) | grep call
+   32205:	call   rax
+   32239:	call   QWORD PTR [rip+0x8f9a9]        # c1be8 
+   32267:	call   35b90 
+   3226f:	call   b8860 

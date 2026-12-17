@@ -23,9 +23,23 @@ FUNCS = dict(
     withdrawal_votes_h256=(0x367e750, 0x367e9e8, "node115-i3917-bridge-vote-key-state-ser-367e750", "0x414b670"),
     withdrawal_votes_struct=(0x3680740, 0x3680a06, "node115-i3917-bridge-vote-key-state-ser-3680740", "0x414da30"),
     withdrawal_vote=(0x44d6240, 0x44d6372, "node115-i3917-bridge-withdrawal-vote-ser-44d6240", None),
+    buffered_votes_struct=(0x3681900, 0x3681cf6, "node115-i3917-bridge-vote-key-state-buf-ser-3681900", "0x4185510"),
+    buffered_votes_h256=(0x367fc60, 0x3680086, "node115-i3917-bridge-vote-key-state-buf-ser-367fc60", "0x4165370"),
+    buffered_votes_sig=(0x367f3a0, 0x367f82a, "node115-i3917-bridge-vote-key-state-buf-ser-367f3a0", "0x417e6e0"),
+    buffered_votes_unit=(0x367d400, 0x367d88a, "node115-i3917-bridge-vote-key-state-buf-ser-367d400", "0x4182200"),
+    buffered_vote=(0x44d5d30, 0x44d5f63, "node115-i3917-bridge-withdrawal-vote-buf-ser-44d5d30", None),
+    hsc_policy=(0x420ccf0, 0x420ce28, "node115-i3917-bridge-vote-tracker-hsc-ser-420ccf0", None),
+    deposit_row136=(0x3685970, 0x3685bf5, "node115-i3917-bridge-vote-tracker-ser-3685970", "0x4155130"),
+    deposit_votes_struct=(0x3682ea0, 0x3683166, "node115-i3917-bridge-vote-key-state-ser-3682ea0", "0x4173a70"),
+    deposit_vote=(0x44d39a0, 0x44d3ad2, "node115-i3917-bridge-user-usd-vote-ser-44d39a0", None),
+    buffered_deposit_votes_struct=(0x3680340, 0x3680736, "node115-i3917-bridge-vote-key-state-buf-ser-3680340", "0x4149360"),
+    buffered_deposit_vote=(0x44d3ae0, 0x44d3d04, "node115-i3917-bridge-user-usd-vote-buf-ser-44d3ae0", None),
 )
+BUFFERED = [n for n in FUNCS if n.startswith("buffered")]
+SHARED_BUF = dict(write_str="0x41c6610", write_uint="0x3d51450", do_reserve_and_handle="0x43bd910")
+VALUES = dict(WithdrawalVote=("0x44d6240", "0x44d5d30"), DepositVote=("0x44d39a0", "0x44d3ae0"), HardQuorumPolicy=("0x420ccf0", None))
 SHARED = dict(write_map_len="0x3d4f6d0", write_array_len="0x3d50270", write_str="0x41c6110",
-              serialize_newtype_variant="0x41ab1d0", write_uint="0x3d517e0")
+              serialize_newtype_variant="0x41ab1d0", write_uint="0x3d517e0", serialize_f64="0x4199450")
 
 
 def target_body(start, end):
@@ -51,7 +65,8 @@ class TestBridgeI3917VoteTrackerSerializers115(unittest.TestCase):
         for name, (start, end, _wid, _own) in FUNCS.items():
             body = (PACKET / (name + ".o.bin")).read_bytes()
             rows = self.records["probe"][name]["relocations"]
-            nrel = dict(withdrawal_votes_h256=14, withdrawal_votes_struct=13, withdrawal_vote=9).get(name, 12 if "votes" in name else 11)
+            nrel = dict(withdrawal_votes_h256=14, withdrawal_votes_struct=13, withdrawal_vote=9, buffered_votes_h256=13,
+                        buffered_vote=8, deposit_votes_struct=13, deposit_vote=9, buffered_deposit_vote=8, hsc_policy=8).get(name, 12 if "votes" in name else 11)
             self.assertEqual(len(rows), nrel, name)
             result = compare(body, target_body(start, end), rows)
             self.assertTrue(result["relocation_qualified"], name)
@@ -66,15 +81,24 @@ class TestBridgeI3917VoteTrackerSerializers115(unittest.TestCase):
                                       "rodata-literal-equal:4", "rodata-literal-equal:12",
                                       "got-relative-fde:0x2eabb50", "rodata-literal-equal:11"}, name)
             for r in calls:
+                value = re.search(r"^<vt_probe::(WithdrawalVote|DepositVote|HardQuorumPolicy) as ", r["symbol"])
+                if value:
+                    self.assertEqual(r["destination"], VALUES[value.group(1)][1 if name in BUFFERED else 0], name)
+                    continue
+                if name in BUFFERED and "collect_seq" not in r["symbol"]:
+                    key = re.search(r"::(write_str|write_uint|do_reserve_and_handle)[ :]", r["symbol"]).group(1)
+                    self.assertEqual(r["destination"], SHARED_BUF[key], (name, key))
+                    continue
                 if "collect_seq" in r["symbol"]:
                     self.assertEqual(r["destination"], own, name)
                 else:
-                    key = re.search(r"::(write_[a-z_]+|serialize_newtype_variant|WithdrawalVote)[ :]", r["symbol"]).group(1)
+                    key = re.search(r"::(write_[a-z_]+|serialize_newtype_variant|serialize_f64|WithdrawalVote)(?:[ :]|$)", r["symbol"]).group(1)
                     if key == "WithdrawalVote":
                         self.assertEqual(r["destination"], "0x44d6240", name)
                         continue
                     self.assertEqual(r["destination"], SHARED[key], (name, key))
-        self.assertEqual(len(set(f[3] for f in FUNCS.values())), len(FUNCS))
+        owns = [f[3] for f in FUNCS.values() if f[3]]
+        self.assertEqual(len(set(owns)), len(owns))
 
     def test_call_chain(self):
         chain = self.records["call_chain"]
@@ -82,6 +106,14 @@ class TestBridgeI3917VoteTrackerSerializers115(unittest.TestCase):
         self.assertEqual(chain["validator_set_row48_b"]["calls"], "0x367ee80")
         self.assertEqual(chain["withdrawal_row104_b"]["calls"], "0x367e750")
         self.assertEqual(chain["withdrawal_row104_a"]["calls"], "0x3680740")
+        self.assertEqual(chain["validator_set_row48_a_buffered"]["calls"], "0x367f3a0")
+        self.assertEqual(chain["validator_set_row48_b_buffered"]["calls"], "0x367d400")
+        self.assertEqual(chain["withdrawal_row104_b_buffered"]["calls"], "0x367fc60")
+        self.assertEqual(chain["withdrawal_row104_a_buffered"]["calls"], "0x3681900")
+        self.assertEqual(chain["deposit_row136"]["calls"], "0x3682ea0")
+        self.assertEqual(chain["deposit_row136_buffered"]["calls"], "0x3680340")
+        for name in BUFFERED:
+            self.assertEqual(self.records["probe"][name]["build"], "control_inlined_writers", name)
 
     def test_h256_hex_writer(self):
         rows = self.records["probe"]["withdrawal_votes_h256"]["relocations"]
@@ -92,19 +124,37 @@ class TestBridgeI3917VoteTrackerSerializers115(unittest.TestCase):
     def test_negative_controls_differ(self):
         for key in ("control_no_adapter", "control_inlined_writers"):
             for name, (start, end, _wid, _own) in FUNCS.items():
-                if key == "control_no_adapter" and name == "withdrawal_vote":
+                if (key == "control_no_adapter" and (name.endswith("_vote") or name == "hsc_policy")) or name in BUFFERED:
                     continue
                 c = self.records[key][name]
                 self.assertGreater(c["non_relocation_differences"], 0, (key, name))
                 self.assertNotEqual(c["bytes"], end - start, (key, name))
 
+    def test_buffered_controls_differ(self):
+        for name in BUFFERED:
+            start, end = FUNCS[name][:2]
+            c = self.records["control_outlined_writers"][name]
+            self.assertGreater(c["non_relocation_differences"], 0, name)
+            self.assertNotEqual(c["bytes"], end - start, name)
+
     def test_registered_windows(self):
         reg = dict((w["id"], w) for w in load_registry(ROOT)["windows"])
+        # RE-011 relocations wave 1 re-points some of these windows at its own placed.bin; it
+        # snapshots the replaced source in previous.json, which must be this packet build.
+        wave1 = ROOT / "research/work-items/RE-011-i3917-bridge-relocations-wave1"
+        prev = dict((p["id"], p) for p in json.loads((wave1 / "previous.json").read_text())) if (wave1 / "previous.json").exists() else dict()
+        rel = PACKET.relative_to(ROOT).as_posix()
         for name, (start, end, wid, _own) in FUNCS.items():
             w = reg[wid]
             self.assertEqual((w["start"], w["end"], w["component"]), (start, end, "bridge"))
-            self.assertEqual(w["relocations"]["pointer"], ["probe", name, "relocations"])
             self.assertNotIn("dependency", w)
+            if w["relocations"]["path"] == rel + "/records.json":
+                self.assertEqual(w["relocations"]["pointer"], ["probe", name, "relocations"])
+                continue
+            p = prev[wid]
+            self.assertEqual(p["source_path"], rel + "/" + name + ".o.bin", wid)
+            self.assertEqual(p["source_body_sha256"], hashlib.sha256((PACKET / (name + ".o.bin")).read_bytes()).hexdigest(), wid)
+            self.assertEqual((p["start"], p["end"]), (start, end), wid)
 
 
 if __name__ == "__main__":

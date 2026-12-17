@@ -1,0 +1,35 @@
+{
+ "task": "RE-007",
+ "component": "risk",
+ "crate": "src/node115-risk-rank-collect",
+ "windows": [
+  {
+   "id": "node115-risk-rank-collect-fold-3913ec0",
+   "function": "consume_iter",
+   "symbol": [
+    "15FilterMapFolder",
+    "13ListVecFolder",
+    "6ranked",
+    "12consume_iter"
+   ],
+   "dependency": "vendored-crates",
+   "start": "0x3913ec0",
+   "role": "rayon 1.10.0 FilterMapFolder<ListVecFolder<(f64, User)>, F>::consume_iter over Vec<&User> items, F = the rank closure (IndexMap lookup 0x4716be0, then position rank 0x446b840) inlined",
+   "attribution": "Calls the registered risk window 0x446b840 (position rank) and the IndexMap get 0x4716be0; 0x446b840 has exactly two callers, this function (call at 0x3913f74) and 0x3914de0 (0x3914ebf). Upstream rayon fold instantiated for a risk closure: dependency vendored-crates, not first-party credit."
+  },
+  {
+   "id": "node115-risk-rank-collect-helper-3ebd810",
+   "function": "bridge_producer_consumer::helper",
+   "symbol": [
+    "_RINvNvNtNtCs",
+    "24bridge_producer_consumer6helper",
+    "13DrainProducer",
+    "6ranked"
+   ],
+   "dependency": "vendored-crates",
+   "start": "0x3ebd810",
+   "role": "rayon 1.10.0 bridge_producer_consumer::helper<DrainProducer<&User>, FilterMapConsumer<ListVecConsumer, F>> for the rank collection (split via join_context, else fold_with -> 0x3913ec0 and ListVecFolder::complete 0x35c3940)",
+   "attribution": "Only caller of 0x3913ec0 (this packet) and of 0x35c3940 (ListVecFolder<(f64, User)>::complete, registered foundation window node115-i3929-tr-35c3940); same rank closure type. Upstream rayon code: dependency vendored-crates, not first-party credit."
+  }
+ ]
+}

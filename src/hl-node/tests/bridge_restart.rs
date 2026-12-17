@@ -5,8 +5,9 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::PathBuf;
 
+use bridge::finalize_vote::FinalizationAction;
 use bridge::{
-    BridgeMachineError, BridgeRequestKey, BridgeTime, BridgeVoteOutcome, DepositElectorate,
+    BridgeMachineError, BridgeTime, BridgeVoteOutcome, DepositElectorate,
     DepositOutcome, DepositVotePayload, DepositVoter, EthEventId, Node115BridgeEvent, ValidatorSetSnapshot, ValidatorStake,
 };
 use global_constants::ChainName;
@@ -87,10 +88,10 @@ fn deposit(
 fn finalize(
     engine: &mut NodeEngine,
     by: [u8; 20],
-    word: u64,
+    nonce: u64,
 ) -> Result<BridgeVoteOutcome, BridgeMachineError> {
-    let key = BridgeRequestKey { address: USER, word };
-    engine.bridge2_state_mut().vote_withdrawal_finalized(by, key, NOW, &validators())
+    let action = FinalizationAction { hash: [7; 32], nonce, amount: 400, user: USER, destination: DEST };
+    engine.bridge2_state_mut().vote_withdrawal_finalized(by, &action, NOW, &validators())
 }
 
 fn reached(outcome: Result<BridgeVoteOutcome, BridgeMachineError>) -> bool {
@@ -114,10 +115,6 @@ fn finished_bridge_events_stay_finished() {
     assert!(matches!(
         vote(&mut engine, DepositVoter::Validator(V1), 500, 9_000_000),
         Err(BridgeMachineError::DepositFinishedOtherwise(_))
-    ));
-    assert!(matches!(
-        engine.bridge2_state_mut().request_withdrawal(USER, DEST, 400, 7),
-        Err(BridgeMachineError::DuplicateWithdrawal(_))
     ));
     assert!(finalize(&mut engine, V1, 7).is_err());
 
@@ -148,6 +145,10 @@ fn open_votes_continue() {
     sign(&mut engine, V1).unwrap();
     finalize(&mut engine, V1, 7).unwrap();
     let mut engine = dir.restart(engine);
+    assert!(matches!(
+        engine.bridge2_state_mut().request_withdrawal(USER, DEST, 400, 7),
+        Err(BridgeMachineError::DuplicateWithdrawal(_))
+    ));
     assert!(reached(sign(&mut engine, V2)));
     assert!(reached(finalize(&mut engine, V2, 7)));
 }

@@ -61,6 +61,9 @@ NEW_WINDOW_PACKET_RELS = (
     "research/work-items/RE-001-i3925-vaults-vault-rmp-serialize/",
     "research/work-items/RE-001-i3925-vaults-vault-field-serializers/",
     "research/work-items/RE-001-i3925-vaults-mode-enum-json/",
+    "research/work-items/RE-001-i3925-vaults-vault-drop-glue/",
+    "research/work-items/RE-001-i3925-vaults-deposit-output-drop/",
+    "research/work-items/RE-001-i3925-vaults-rmp-serializers-wave1/",
 )
 
 # Schema field/variant lists for the 13 `RE-001-node115-first-party-byte-census` vaults

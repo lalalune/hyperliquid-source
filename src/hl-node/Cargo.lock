@@ -56,6 +56,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "alt_u256"
+version = "0.0.0"
+
+[[package]]
 name = "anyhow"
 version = "1.0.86"
 
@@ -99,6 +103,10 @@ dependencies = [
 [[package]]
 name = "byteorder"
 version = "1.5.0"
+
+[[package]]
+name = "bytes"
+version = "1.12.2"
 
 [[package]]
 name = "cc"
@@ -223,6 +231,24 @@ name = "find-msvc-tools"
 version = "0.1.16"
 
 [[package]]
+name = "futures-core"
+version = "0.3.34"
+
+[[package]]
+name = "futures-task"
+version = "0.3.34"
+
+[[package]]
+name = "futures-util"
+version = "0.3.31"
+dependencies = [
+ "futures-core",
+ "futures-task",
+ "pin-project-lite",
+ "pin-utils",
+]
+
+[[package]]
 name = "global-constants"
 version = "0.1.0"
 dependencies = [
@@ -258,6 +284,7 @@ dependencies = [
  "node115-adjacent-last",
  "node115-agent-erase-state",
  "node115-alt-chain-fields",
+ "node115-alt-trading-action-deserialize",
  "node115-alt-trading-action-serialize",
  "node115-alt-trading-first-party",
  "node115-asset-metadata-encoder",
@@ -313,6 +340,7 @@ dependencies = [
  "node115-perp-tier-selector",
  "node115-portfolio-split-entries",
  "node115-position-integer",
+ "node115-position-transition",
  "node115-quantity-change",
  "node115-quantity-preparation",
  "node115-quantity-source",
@@ -393,11 +421,20 @@ name = "memchr"
 version = "2.8.3"
 
 [[package]]
+name = "mio"
+version = "1.2.5"
+dependencies = [
+ "libc",
+]
+
+[[package]]
 name = "net-utils"
 version = "0.1.0"
 dependencies = [
+ "anyhow",
  "bincode-fork",
  "chrono",
+ "futures-util",
  "node115-base",
  "node115-frame-stream",
  "node115-greeting-encoder",
@@ -419,6 +456,8 @@ dependencies = [
  "node115-tcp-frame-plan",
  "node115-tcp-stream-frame-lz4",
  "node115-write-progress",
+ "parking_lot",
+ "tokio",
 ]
 
 [[package]]
@@ -519,6 +558,16 @@ dependencies = [
 [[package]]
 name = "node115-alt-chain-fields"
 version = "0.1.0"
+
+[[package]]
+name = "node115-alt-trading-action-deserialize"
+version = "0.1.0"
+dependencies = [
+ "alt_u256",
+ "chrono",
+ "const-hex",
+ "serde",
+]
 
 [[package]]
 name = "node115-alt-trading-action-serialize"
@@ -2139,6 +2188,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "pin-project-lite"
+version = "0.2.19"
+
+[[package]]
+name = "pin-utils"
+version = "0.1.1"
+
+[[package]]
 name = "proc-macro2"
 version = "1.0.107"
 dependencies = [
@@ -2242,6 +2299,13 @@ name = "snap"
 version = "1.1.1"
 
 [[package]]
+name = "socket2"
+version = "0.6.5"
+dependencies = [
+ "libc",
+]
+
+[[package]]
 name = "strum"
 version = "0.26.2"
 
@@ -2252,6 +2316,28 @@ dependencies = [
  "proc-macro2",
  "quote",
  "unicode-ident",
+]
+
+[[package]]
+name = "tokio"
+version = "1.53.1"
+dependencies = [
+ "bytes",
+ "libc",
+ "mio",
+ "parking_lot",
+ "pin-project-lite",
+ "socket2",
+ "tokio-macros",
+]
+
+[[package]]
+name = "tokio-macros"
+version = "2.7.2"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn",
 ]
 
 [[package]]
@@ -2277,3 +2363,7 @@ dependencies = [
 [[package]]
 name = "zmij"
 version = "1.0.23"
+
+[[patch.unused]]
+name = "zerocopy"
+version = "0.8.66"

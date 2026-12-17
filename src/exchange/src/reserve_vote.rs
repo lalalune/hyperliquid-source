@@ -150,6 +150,14 @@ impl SpotView<'_> {
         if value.mantissa == 0 {
             return Ok(Change::Clear);
         }
+        let digits = self.usdc_price_decimals(token)?.ok_or(NoUsdcPair)?;
+        scale_nonzero_w2(value, digits)
+            .map(Change::Set)
+            .map_err(|_| BoundOutOfRange)
+    }
+
+    /// The price decimals of the first listed pair quoted in token 0, if there is one.
+    pub(crate) fn usdc_price_decimals(&self, token: u64) -> Result<Option<u8>, MetaError> {
         let len = self.token_spots.len();
         let listed = usize::try_from(token)
             .ok()
@@ -162,13 +170,13 @@ impl SpotView<'_> {
                 len: self.meta.universe.len(),
             })?;
             if row.quote == Token(0) {
-                let digits = self.meta.pair_price_decimals(SpotAsset(pair as u64))?;
-                return scale_nonzero_w2(value, digits)
-                    .map(Change::Set)
-                    .map_err(|_| BoundOutOfRange);
+                return self
+                    .meta
+                    .pair_price_decimals(SpotAsset(pair as u64))
+                    .map(Some);
             }
         }
-        Err(NoUsdcPair)
+        Ok(None)
     }
 
     /// `0x46c7f50`: as [`Self::price_bound`], but every nonzero number for token 0 is

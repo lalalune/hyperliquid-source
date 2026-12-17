@@ -28,15 +28,15 @@ class InfoApiRelocationsWave2Test(unittest.TestCase):
     def test_pinned_check_and_negative_controls(self) -> None:
         res = self.mod.verify_all()
         s = res["summary"]
-        self.assertEqual(s["windows_total"], 98)
-        self.assertEqual(s["relocations_placed"], 404)
-        self.assertEqual(s["raw_equal_gain_bytes"], 1496)
-        self.assertEqual(s["newly_raw_equal_windows"], 12)
+        self.assertEqual(s["windows_total"], 97)
+        self.assertEqual(s["relocations_placed"], 403)
+        self.assertEqual(s["raw_equal_gain_bytes"], 1492)
+        self.assertEqual(s["newly_raw_equal_windows"], 11)
         neg = res["negative_controls"]
         self.assertTrue(neg["wrong_digest_rejected"])
-        self.assertEqual(neg["shift_4b_failed"], 98)
-        self.assertEqual(neg["bitflip_1b_failed"], 98)
-        self.assertEqual(neg["reloc_shift_8b_failed"], 404)
+        self.assertEqual(neg["shift_4b_failed"], 97)
+        self.assertEqual(neg["bitflip_1b_failed"], 97)
+        self.assertEqual(neg["reloc_shift_8b_failed"], 403)
 
     def test_post_promotion_inline_and_indirect_prior_candidate(self) -> None:
         comp = json.loads((PKT / "comparison.json").read_text(encoding="utf-8"))

@@ -1,0 +1,14 @@
+$ census.py --verify --rebuild
+PASS: 3/3 complete-FDE windows relocation-qualified, 4767 B (4537/4767 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
+$ unittest
+test_dropped_relocation_is_refused (tests.test_orderbook_cancel_by_id_match_115.CancelByIdMatch.test_dropped_relocation_is_refused) ... ok
+test_flipped_byte_is_refused (tests.test_orderbook_cancel_by_id_match_115.CancelByIdMatch.test_flipped_byte_is_refused) ... ok
+test_other_layout_body_is_refused (tests.test_orderbook_cancel_by_id_match_115.CancelByIdMatch.test_other_layout_body_is_refused) ... ok
+test_registered (tests.test_orderbook_cancel_by_id_match_115.CancelByIdMatch.test_registered) ... ok
+test_shifted_window_is_refused (tests.test_orderbook_cancel_by_id_match_115.CancelByIdMatch.test_shifted_window_is_refused) ... ok
+test_windows_verify (tests.test_orderbook_cancel_by_id_match_115.CancelByIdMatch.test_windows_verify) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 11.459s
+
+OK

@@ -24,12 +24,11 @@
 //! 0x2df9c40: drop of Sq = { o: Option<G>, s: String, w: Wv } (Wv upstream with a Drop impl over a Vec<u8>).
 //! 0x2aba8d0 / 0x2c9dc30: drops of Sk / Sk2 = { k: Nz, a: Arc<W> / Arc<W2> }; Nz's Drop writes zeros with a volatile
 //! store, then assigns the 32-byte constant ONE = [1, 0, 0, 0] (read from .rodata in both binaries).
+//! 0x2ac9270: drop of Sw<Zt> = { s: String, a: Arc<W>, z: Z (outlined drop) }; caller 0x2af8be0 (consensus/server.rs).
 use std::hint::black_box;
 use std::sync::Arc;
 use std::collections::{BTreeMap, HashMap};
 use future_field_up::*;
-#[global_allocator]
-static GLOBAL: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
 pub struct F { pub a: std::cell::UnsafeCell<Vec<String>>, pub b: std::cell::UnsafeCell<HashMap<u64, String>>, pub c: std::cell::UnsafeCell<BTreeMap<u64, Vec<u8>>>, pub pad: [u64; 143] }
 pub struct G { pub s: Vec<String>, pub m: BTreeMap<u64, String>, pub h: HashMap<u64, Vec<u64>> }
 pub enum E { A(Arc<W>), B(Arc<V>) }
@@ -110,7 +109,22 @@ pub struct Sk { pub k: Nz, pub a: Arc<W> }
 pub struct Sk2 { pub k: Nz, pub a: Arc<W2> }
 #[inline(never)] pub fn eatsk(t: Sk) -> usize { let r = black_box(&t) as *const Sk as usize; if black_box(r) == 7 { panic!("t") } r }
 #[inline(never)] pub fn eatsk2(t: Sk2) -> usize { let r = black_box(&t) as *const Sk2 as usize; if black_box(r) == 7 { panic!("t") } r }
+pub struct Sw<Z> { pub s: String, pub a: Arc<W>, pub z: std::cell::UnsafeCell<Z> }
+pub trait Tr { fn go(&self) -> u64; }
+pub trait Tr2 { fn go2(&self) -> u64; }
+pub struct Hb(pub Vec<u64>);
+impl Tr for Hb { fn go(&self) -> u64 { self.0.len() as u64 } }
+impl Tr2 for Hb { fn go2(&self) -> u64 { self.0.len() as u64 + 1 } }
+pub struct Xa { pub g: G, pub g2: G, pub e: E, pub pad: [u64; 51] }
+pub struct Xb { pub g: G, pub e: E, pub e2: E, pub pad: [u64; 61] }
+pub struct Ya { pub g: G, pub g2: G, pub e: E }
+pub struct Zr<X, D: ?Sized> { pub x: std::cell::UnsafeCell<X>, pub y: std::cell::UnsafeCell<Ya>, pub b: (Box<D>, u64) }
 fn main() {
+    let nz = black_box(17u64);
+    black_box(eaty(Zr::<Xa, dyn Tr> { x: Xa { g: mg(nz), g2: mg(nz), e: me(nz), pad: [nz; 51] }.into(), y: Ya { g: mg(nz), g2: mg(nz), e: me(nz) }.into(), b: (Box::new(Hb(vec![nz])), nz) }));
+    black_box(eaty(Zr::<Xb, dyn Tr2> { x: Xb { g: mg(nz), e: me(nz), e2: me(nz), pad: [nz; 61] }.into(), y: Ya { g: mg(nz), g2: mg(nz), e: me(nz) }.into(), b: (Box::new(Hb(vec![nz])), nz) }));
+    black_box(eaty(Xa { g: mg(nz), g2: mg(nz), e: me(nz), pad: [nz; 51] })); black_box(eaty(Xb { g: mg(nz), e: me(nz), e2: me(nz), pad: [nz; 61] })); black_box(eaty(Ya { g: mg(nz), g2: mg(nz), e: me(nz) }));
+    let nw = black_box(16u64); black_box(eaty(Sw { s: format!("{nw}"), a: Arc::new(W { f: Box::new(nw) }), z: Zt { g: mg(nw), g2: mg(nw), g3: mg(nw), e: me(nw), e2: me(nw) }.into() }));
     let nk = black_box(6u64); black_box(eatsk(Sk { k: Nz([nk; 4]), a: Arc::new(W { f: Box::new(nk) }) })); black_box(eatsk2(Sk2 { k: Nz([nk; 4]), a: Arc::new(W2 { f: Box::new(nk), n: 1 }) }));
     let nr = black_box(4u64); black_box(eatsq(Sq { o: Some(mg(nr)), s: format!("{nr}"), w: Wv { v: vec![1u8; nr as usize], x: [nr; 3] } }));
     let nq = black_box(3u64); black_box(eatt3(T3 { a: Arc::new(W { f: Box::new(nq) }), b: Arc::new(W2 { f: Box::new(nq), n: 1 }), c: Arc::new(W2 { f: Box::new(nq), n: 2 }) }));

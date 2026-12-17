@@ -2,6 +2,7 @@
 use std::cmp::Ordering;
 use std::collections::{BTreeMap, VecDeque, btree_map, vec_deque};
 
+#[derive(Clone)]
 pub enum L1Map<K, V> {
     Small(VecDeque<(K, V)>),
     Large(BTreeMap<K, V>),

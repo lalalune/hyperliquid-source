@@ -1,0 +1,28 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ CARGO_TARGET_DIR=<tmp> RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-node115-book-ratio-size/harness/Cargo.toml 2>&1 | tail -1
+    Finished `release` profile [optimized] target(s) in 27.70s
+$ python3 research/work-items/RE-004-node115-book-ratio-size/compare.py <tmp>/x86_64-unknown-linux-gnu/release/deps
+symbol _ZN8hl_br_l12br6scaled17h5f1c16081e3cf27aE
+== target 0x38b7060 compiled size 695 target size 695
+relocation_qualified True raw_equal_bytes 632 non_relocation_difference_bytes 0
+instructions target 169 compiled 169
+$ python3 research/work-items/RE-004-node115-book-ratio-size/census.py --generate <tmp>/x86_64-unknown-linux-gnu/release/deps
+Generated 1 windows (695 B, raw_equal=632 B, unique_bodies=1, bodies.bin=695 B)
+$ TWIN SCAN: committed bodies.bin vs every 695-byte .text FDE (relocation-masked, tools/byte_progress.compare)
+$ python3 research/work-items/RE-004-node115-book-ratio-size/checks.py twins
+695-byte FDEs scanned 29 relocation-qualified ['0x38b7060']
+$ python3 research/work-items/RE-004-node115-book-ratio-size/checks.py rodata
+0x458dc8 .rodata f64 -1.0 equals expected -1.0: True
+0x459090 .rodata f64 1.8446744073709552e+19 equals expected 1.8446744073709552e+19: True
+0x4592b0 .rodata f64 1.0 equals expected 1.0: True
+0x459360 .rodata f64 9.223372036854776e+18 equals expected 9.223372036854776e+18: True
+0x459ba0 .rodata f64 1e-15 equals expected 1e-15: True
+$ NEGATIVE CONTROL: harness copy with if v.c > v.d as f64 in place of if (v.d as f64) < v.c
+$ CARGO_TARGET_DIR=<tmp> RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path <copy>/Cargo.toml 2>&1 | tail -1
+    Finished `release` profile [optimized] target(s) in 27.76s
+$ python3 research/work-items/RE-004-node115-book-ratio-size/checks.py neg <tmp>/x86_64-unknown-linux-gnu/release/deps
+scaled body 695 B (target 695 B) relocation_qualified False raw_equal_bytes 605 non_relocation_difference_bytes 27
+$ python3 research/work-items/RE-004-node115-book-ratio-size/census.py --verify --rebuild 2>&1 | tail -2
+    Finished `release` profile [optimized] target(s) in 42.42s
+Verified 1 complete first-party assets FDE(s) (695 B, raw_equal=632 B / 90.94%)

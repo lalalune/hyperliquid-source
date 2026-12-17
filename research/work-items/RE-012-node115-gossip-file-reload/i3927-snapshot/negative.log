@@ -1,0 +1,83 @@
+     Running tests/gossip_file_reload.rs (work/w7/build/debug/deps/gossip_file_reload-dd2f36dc81267466)
+
+running 1 test
+test gossip_file_reload_gates_the_parser_and_preserves_the_last_success ... FAILED
+
+failures:
+
+---- gossip_file_reload_gates_the_parser_and_preserves_the_last_success stdout ----
+
+thread 'gossip_file_reload_gates_the_parser_and_preserves_the_last_success' (155905) panicked at tests/gossip_file_reload.rs:65:14:
+called `Result::unwrap()` on an `Err` value: Config("assertion failed: !res.read().root_node_ips.is_empty()")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    gossip_file_reload_gates_the_parser_and_preserves_the_last_success
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test gossip_file_reload`
+     Running tests/gossip_live_reload.rs (work/w7/build/debug/deps/gossip_live_reload-2c92afbbc58942c0)
+
+running 7 tests
+test admission_reloads_only_after_eligibility_and_keeps_the_last_good_limit ... ok
+test explicit_file_reload_skips_equal_stamp_and_commits_the_full_newer_snapshot ... FAILED
+test explicit_override_keeps_the_decoder_error_across_an_equal_stamp ... FAILED
+test failure_preserves_payload_stamp_and_error_until_newer_success ... ok
+test retry_from_initial_list_holds_snapshot_until_a_new_search ... ok
+test successful_replacement_does_not_repeat_run_entry_checks ... ok
+test wall_clock_check_precedes_independent_file_time_comparison ... ok
+
+failures:
+
+---- explicit_file_reload_skips_equal_stamp_and_commits_the_full_newer_snapshot stdout ----
+
+thread 'explicit_file_reload_skips_equal_stamp_and_commits_the_full_newer_snapshot' (155908) panicked at tests/gossip_live_reload.rs:245:5:
+assertion `left == right` failed
+  left: Err(Config("assertion failed: !res.read().root_node_ips.is_empty()"))
+ right: Ok(true)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- explicit_override_keeps_the_decoder_error_across_an_equal_stamp stdout ----
+
+thread 'explicit_override_keeps_the_decoder_error_across_an_equal_stamp' (155909) panicked at tests/gossip_live_reload.rs:270:5:
+assertion `left == right` failed
+  left: None
+ right: Some(InvalidConfigFln { fln: "work/w7/gossip-override-155906-2/override_gossip_config.json", err: "serde_json::from_str: work/w7/gossip-override-155906-2/override_gossip_config.json: EOF while parsing an object at line 1 column 1" })
+
+
+failures:
+    explicit_file_reload_skips_equal_stamp_and_commits_the_full_newer_snapshot
+    explicit_override_keeps_the_decoder_error_across_an_equal_stamp
+
+test result: FAILED. 5 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--test gossip_live_reload`
+     Running tests/target_behavior_115.rs (work/w7/build/debug/deps/target_behavior_115-eeeb99f852735d3a)
+
+running 5 tests
+test cli_enforces_node115_chain_position_validators_and_adversarial_inputs ... ok
+test firewall_aux_priority_channel_sampler_restart_and_nested_runtime_contracts ... ok
+test gossip_config_requires_initial_roots_and_gates_reloads_on_three_word_mtime_tuple ... FAILED
+test local_abci_state_enforces_exact_node115_freeze_age_lag_and_upgrade_boundaries ... ok
+test node_port_table_roundtrips_all_seven_node115_ports_and_rejects_unknown ... ok
+
+failures:
+
+---- gossip_config_requires_initial_roots_and_gates_reloads_on_three_word_mtime_tuple stdout ----
+
+thread 'gossip_config_requires_initial_roots_and_gates_reloads_on_three_word_mtime_tuple' (155917) panicked at tests/target_behavior_115.rs:216:62:
+called `Result::unwrap()` on an `Err` value: Config("assertion failed: !res.read().root_node_ips.is_empty()")
+
+
+failures:
+    gossip_config_requires_initial_roots_and_gates_reloads_on_three_word_mtime_tuple
+
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--test target_behavior_115`
+error: 3 targets failed:
+    `--test gossip_file_reload`
+    `--test gossip_live_reload`
+    `--test target_behavior_115`

@@ -157,6 +157,21 @@ def test_bool_and_float_fields_refuse():
             pass
         assert out == ["untouched"]
 
+def test_out_slot_must_be_one_element_list():
+    # ``out`` is documented as a one-element list: a dict silently
+    # took the store at key 0, an empty list raised IndexError, and
+    # a longer list was accepted. Every getter must refuse instead.
+    for getter in (getter_a, getter_b, getter_c, getter_d, getter_e,
+                   getter_f):
+        for bad in ({}, [], [None, None]):
+            try:
+                getter(_outer(), bad)
+                raise AssertionError("malformed out slot did not raise")
+            except ValueError:
+                pass
+            assert bad in ({}, [], [None, None])
+
+
 TESTS = [
     test_getter_a_signed_field,
     test_getter_a_boundary_values,
@@ -167,6 +182,7 @@ TESTS = [
     test_missing_field_guards,
     test_fields_read_at_native_width,
     test_bool_and_float_fields_refuse,
+    test_out_slot_must_be_one_element_list,
     test_packet_checks,
 ]
 

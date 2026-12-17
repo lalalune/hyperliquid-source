@@ -230,6 +230,17 @@ pub fn g_ipp_u64_b(m: &mut L1Map<(std::net::IpAddr, u16), u64>, k: &(std::net::I
     m.len()
 }
 
+#[unsafe(no_mangle)]
+pub fn g_ip4_q2_a(m: &mut L1Map<std::net::Ipv4Addr, [u64; 2]>, k: &std::net::Ipv4Addr, v: &[u64; 2]) {
+    *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+}
+
+#[unsafe(no_mangle)]
+pub fn g_ip4_q2_b(m: &mut L1Map<std::net::Ipv4Addr, [u64; 2]>, k: &std::net::Ipv4Addr, v: &[u64; 2]) -> usize {
+    let _ = m.entry(k.clone()).or_insert(v.clone());
+    m.len()
+}
+
 /// Links the upstream crate (bridge.rs), whose driftsort_main the downstream BTreeMap::from_iter reuses.
 pub use bridge::up;
 

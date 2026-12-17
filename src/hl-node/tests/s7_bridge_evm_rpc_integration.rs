@@ -10,7 +10,7 @@ use std::sync::{Arc, RwLock};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use hl_node::bridge::{
-    BridgeMachineError, BridgeRequestKey, BridgeTime, BridgeVoteOutcome, DepositElectorate,
+    BridgeMachineError, BridgeTime, BridgeVoteOutcome, DepositElectorate,
     DepositOutcome, DepositVotePayload, DepositVoter,
     EthEventId, Node115BridgeEvent, ValidatorSetSnapshot, ValidatorStake,
     BRIDGE2_AMOUNT_EXCLUSIVE_MAX, BRIDGE2_ERR_AMOUNT_OUT_OF_RANGE,
@@ -108,10 +108,12 @@ fn bridge2_quorum_deposit_withdrawal_and_prune_on_node_engine() {
     assert_eq!(o2, Ok(DepositOutcome::Finished { credited: true }));
     assert_eq!(eng.bridge2_state().bal, 5_000_000);
 
-    // Negative control: withdrawal >= BRIDGE2_AMOUNT_EXCLUSIVE_MAX rejected with 0x154.
+    // Negative control: a withdrawal signature for BRIDGE2_AMOUNT_EXCLUSIVE_MAX is 0x154.
     let cap_err = eng
         .bridge2_state_mut()
-        .request_withdrawal(user, dest, BRIDGE2_AMOUNT_EXCLUSIVE_MAX, 1)
+        .sign_withdrawal(
+            v1, user, dest, BRIDGE2_AMOUNT_EXCLUSIVE_MAX, 7, [0u8; 65], &valset, |_, _| None,
+        )
         .unwrap_err();
     assert_eq!(cap_err.discriminant(), Some(BRIDGE2_ERR_AMOUNT_OUT_OF_RANGE));
 
@@ -149,17 +151,23 @@ fn bridge2_quorum_deposit_withdrawal_and_prune_on_node_engine() {
         BridgeVoteOutcome::QuorumReached { votes: 2, .. }
     ));
 
-    let key = BridgeRequestKey { address: user, word: 7 };
+    let action = bridge::finalize_vote::FinalizationAction {
+        hash: [7; 32],
+        nonce: 7,
+        amount: 400_000,
+        user,
+        destination: dest,
+    };
     let t2 = BridgeTime::new(100, 20, 0);
     assert!(matches!(
         eng.bridge2_state_mut()
-            .vote_withdrawal_finalized(v1, key.clone(), t2, &valset)
+            .vote_withdrawal_finalized(v1, &action, t2, &valset)
             .unwrap(),
         BridgeVoteOutcome::Pending { votes: 1, .. }
     ));
     assert!(matches!(
         eng.bridge2_state_mut()
-            .vote_withdrawal_finalized(v2, key, t2, &valset)
+            .vote_withdrawal_finalized(v2, &action, t2, &valset)
             .unwrap(),
         BridgeVoteOutcome::QuorumReached { votes: 2, .. }
     ));

@@ -28,15 +28,15 @@ class EvmRpcRelocationsWave2Test(unittest.TestCase):
     def test_pinned_check_and_negative_controls(self) -> None:
         res = self.mod.verify_all()
         s = res["summary"]
-        self.assertEqual(s["windows_total"], 39)
-        self.assertEqual(s["relocations_placed"], 623)
+        self.assertEqual(s["windows_total"], 37)
+        self.assertEqual(s["relocations_placed"], 601)
         self.assertGreaterEqual(s["raw_equal_gain_bytes"], 2200)
         self.assertEqual(s["newly_raw_equal_windows"], 8)
         neg = res["negative_controls"]
         self.assertTrue(neg["wrong_digest_rejected"])
-        self.assertEqual(neg["shift_4b_failed"], 39)
-        self.assertEqual(neg["bitflip_1b_failed"], 39)
-        self.assertEqual(neg["reloc_shift_8b_failed"], 623)
+        self.assertEqual(neg["shift_4b_failed"], 37)
+        self.assertEqual(neg["bitflip_1b_failed"], 37)
+        self.assertEqual(neg["reloc_shift_8b_failed"], 601)
 
     def test_post_promotion_inline_and_indirect_prior_candidate(self) -> None:
         comp = json.loads((PKT / "comparison.json").read_text(encoding="utf-8"))

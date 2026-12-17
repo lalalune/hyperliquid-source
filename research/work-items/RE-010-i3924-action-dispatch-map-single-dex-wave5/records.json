@@ -1,0 +1,949 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-010-i3924-action-dispatch-map-single-dex-wave5",
+  "issue": 3924,
+  "target_artifact": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc +1.95.0 (clean-room #![forbid(unsafe_code)], 2-crate ext+app, tikv-jemallocator 0.6.0, edition=2024, cgu=16, thin-lto)",
+  "anchors": {
+    "sdallocx_got": "0x64df4a0",
+    "unwind_resume_plt": "0x63f0a50"
+  },
+  "summary": {
+    "fdes_matched": 15,
+    "action_dispatch_fdes": 15,
+    "total_bytes": 11043,
+    "raw_equal_bytes": 10889,
+    "raw_equal_fdes": 0,
+    "non_reloc_mismatch_bytes": 0,
+    "placed_relocations": 45,
+    "surviving_relocations": 45,
+    "bodies_sha256": "7960b734c77de20f7f48781cddd5382f1465177761e7197df7e861c2fab5e863"
+  },
+  "negative_controls": {
+    "wrong_digest_rejected": 1,
+    "start_shift_tested": 15,
+    "start_shift_rejected": 15,
+    "reloc_shift_tested": 45,
+    "reloc_shift_rejected": 45,
+    "bitflip_tested": 15,
+    "bitflip_rejected": 15
+  },
+  "records": [
+    {
+      "id": "node115-i3924-map-single-dex-2c66730",
+      "component": "action-dispatch",
+      "family": "drv_stride48",
+      "description": "CGU1 NoopAux validate_map_single_dex (entry stride 48 B, V=24 B)",
+      "start": 46556976,
+      "end": 46557725,
+      "size": 749,
+      "source_offset": 0,
+      "source_body_sha256": "b5025848c66b884547f686bdcce7d3e97146570922ef02ff8d5f2694adda38f0",
+      "target_body_sha256": "62759386c0a98e225f1531048e6e84c69e9343788fe9f4a7b5f71c9160094483",
+      "placed_relocations": [
+        {
+          "offset": 686,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 59214526
+        },
+        {
+          "offset": 737,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 59214475
+        },
+        {
+          "offset": 745,
+          "symbol": "_Unwind_Resume@plt",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 58236979
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 248,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17ha91dce51bad0c544E"
+        },
+        {
+          "offset": 304,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN3app10single_dex14parse_dex_only17h807082cff9a61641E"
+        },
+        {
+          "offset": 399,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr39drop_in_place$LT$ext..DispatchError$GT$17h3eed627743226d3dE"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 738,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-i3924-map-single-dex-2c66a20",
+      "component": "action-dispatch",
+      "family": "drv_stride32",
+      "description": "CGU1 NoopAux validate_map_single_dex (entry stride 32 B, V=8 B #1)",
+      "start": 46557728,
+      "end": 46558461,
+      "size": 733,
+      "source_offset": 749,
+      "source_body_sha256": "dd54968c5af95b68b8cd6b81206711e9205a500b9dbfe53e9ceb00a85aa16f24",
+      "target_body_sha256": "1b425c9d3351ef6c839f3f811e9920ccda75ec107e893110c14e30b0d3fac157",
+      "placed_relocations": [
+        {
+          "offset": 670,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 59213790
+        },
+        {
+          "offset": 721,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 59213739
+        },
+        {
+          "offset": 729,
+          "symbol": "_Unwind_Resume@plt",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 58236243
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 236,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h320af7dcf19f26a2E"
+        },
+        {
+          "offset": 288,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN3app10single_dex14parse_dex_only17h807082cff9a61641E"
+        },
+        {
+          "offset": 383,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr39drop_in_place$LT$ext..DispatchError$GT$17h3eed627743226d3dE"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 722,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-i3924-map-single-dex-2c66d00",
+      "component": "action-dispatch",
+      "family": "drv_stride56",
+      "description": "CGU1 NoopAux validate_map_single_dex (entry stride 56 B, V=32 B)",
+      "start": 46558464,
+      "end": 46559197,
+      "size": 733,
+      "source_offset": 1482,
+      "source_body_sha256": "4305fea6c885fdbbe0993d92f938ae8317ae2e232957f625b1f4e2f94e23a353",
+      "target_body_sha256": "456d3676c7e9d4376989deffbb857002850dcde21a4de0357d7551a081fe39eb",
+      "placed_relocations": [
+        {
+          "offset": 670,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 59213054
+        },
+        {
+          "offset": 721,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 59213003
+        },
+        {
+          "offset": 729,
+          "symbol": "_Unwind_Resume@plt",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 58235507
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 236,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h3cfd91871567d698E"
+        },
+        {
+          "offset": 288,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN3app10single_dex14parse_dex_only17h807082cff9a61641E"
+        },
+        {
+          "offset": 383,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr39drop_in_place$LT$ext..DispatchError$GT$17h3eed627743226d3dE"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 722,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-i3924-map-single-dex-2c66fe0",
+      "component": "action-dispatch",
+      "family": "drv_stride40",
+      "description": "CGU1 NoopAux validate_map_single_dex (entry stride 40 B, V=16 B)",
+      "start": 46559200,
+      "end": 46559933,
+      "size": 733,
+      "source_offset": 2215,
+      "source_body_sha256": "5fd4a0c056284a45c307da3b6b01811685c44bbce760d04e3243ace605594b91",
+      "target_body_sha256": "ad52663ca7139c910b6492e48ae799a98468b8ea94dccfbe62a3ef24ed91c0d0",
+      "placed_relocations": [
+        {
+          "offset": 670,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 59212318
+        },
+        {
+          "offset": 721,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 59212267
+        },
+        {
+          "offset": 729,
+          "symbol": "_Unwind_Resume@plt",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 58234771
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 239,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h12bff8ed1e3b53f0E"
+        },
+        {
+          "offset": 288,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN3app10single_dex14parse_dex_only17h807082cff9a61641E"
+        },
+        {
+          "offset": 383,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr39drop_in_place$LT$ext..DispatchError$GT$17h3eed627743226d3dE"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 722,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-i3924-map-single-dex-2c672c0",
+      "component": "action-dispatch",
+      "family": "drv_stride32",
+      "description": "CGU1 NoopAux validate_map_single_dex (entry stride 32 B, V=8 B #2)",
+      "start": 46559936,
+      "end": 46560669,
+      "size": 733,
+      "source_offset": 2948,
+      "source_body_sha256": "0a842ab2988dfd4d607495e345402bb5090d74565a79efc4ff80636c625b2ec9",
+      "target_body_sha256": "7fc6e3fdc4f581b1685a6acb154af04fadd429187eab746764ac39683e6a34b4",
+      "placed_relocations": [
+        {
+          "offset": 670,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 59211582
+        },
+        {
+          "offset": 721,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 59211531
+        },
+        {
+          "offset": 729,
+          "symbol": "_Unwind_Resume@plt",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 58234035
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 236,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h320af7dcf19f26a2E"
+        },
+        {
+          "offset": 288,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN3app10single_dex14parse_dex_only17h807082cff9a61641E"
+        },
+        {
+          "offset": 383,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr39drop_in_place$LT$ext..DispatchError$GT$17h3eed627743226d3dE"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 723,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-i3924-map-single-dex-55e5b70",
+      "component": "action-dispatch",
+      "family": "drv_stride32",
+      "description": "CGU2 LiveAux validate_map_single_dex (entry stride 32 B, V=8 B #1)",
+      "start": 90069872,
+      "end": 90070605,
+      "size": 733,
+      "source_offset": 3681,
+      "source_body_sha256": "5f40f53c4b69303ccad5cedb13194636c1bd0ccbe932f0df9a0da6f40bb73658",
+      "target_body_sha256": "0f31ea9e020659b8bc2081479350a292985613a4d975d4a09b23b6d4df54389f",
+      "placed_relocations": [
+        {
+          "offset": 670,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 15701646
+        },
+        {
+          "offset": 721,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 15701595
+        },
+        {
+          "offset": 729,
+          "symbol": "_Unwind_Resume@plt",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 14724099
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 236,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h320af7dcf19f26a2E"
+        },
+        {
+          "offset": 288,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN3app10single_dex14parse_dex_only17h807082cff9a61641E"
+        },
+        {
+          "offset": 383,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr39drop_in_place$LT$ext..DispatchError$GT$17h3eed627743226d3dE"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 723,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-i3924-map-single-dex-55e5e50",
+      "component": "action-dispatch",
+      "family": "drv_stride32",
+      "description": "CGU2 NoopAux validate_map_single_dex (entry stride 32 B, V=8 B #2)",
+      "start": 90070608,
+      "end": 90071341,
+      "size": 733,
+      "source_offset": 4414,
+      "source_body_sha256": "70e3f73921b1523e4c78ccd15e71cdf01d2ee150a1280535438e3595d4d5f2d3",
+      "target_body_sha256": "86d00e899925a4cdff5948e6bffafb60310c3805356718f2308fe8a716f62878",
+      "placed_relocations": [
+        {
+          "offset": 670,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 15700910
+        },
+        {
+          "offset": 721,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 15700859
+        },
+        {
+          "offset": 729,
+          "symbol": "_Unwind_Resume@plt",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 14723363
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 236,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h320af7dcf19f26a2E"
+        },
+        {
+          "offset": 288,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN3app10single_dex14parse_dex_only17h807082cff9a61641E"
+        },
+        {
+          "offset": 383,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr39drop_in_place$LT$ext..DispatchError$GT$17h3eed627743226d3dE"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 723,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-i3924-map-single-dex-55e6130",
+      "component": "action-dispatch",
+      "family": "drv_stride32",
+      "description": "CGU2 LiveAux validate_map_single_dex (entry stride 32 B, V=8 B #2)",
+      "start": 90071344,
+      "end": 90072077,
+      "size": 733,
+      "source_offset": 5147,
+      "source_body_sha256": "ca5eeab28049ecc56614b0e26bdf83a8fd020e08f92a7c028e5f69976f964223",
+      "target_body_sha256": "152a2dbdde4b2bc95daa35a771039148c5541f1932e08a4b116039fe53784359",
+      "placed_relocations": [
+        {
+          "offset": 670,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 15700174
+        },
+        {
+          "offset": 721,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 15700123
+        },
+        {
+          "offset": 729,
+          "symbol": "_Unwind_Resume@plt",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 14722627
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 236,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h320af7dcf19f26a2E"
+        },
+        {
+          "offset": 288,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN3app10single_dex14parse_dex_only17h807082cff9a61641E"
+        },
+        {
+          "offset": 383,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr39drop_in_place$LT$ext..DispatchError$GT$17h3eed627743226d3dE"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 723,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-i3924-map-single-dex-55e6410",
+      "component": "action-dispatch",
+      "family": "drv_stride40",
+      "description": "CGU2 LiveAux validate_map_single_dex (entry stride 40 B, V=16 B)",
+      "start": 90072080,
+      "end": 90072813,
+      "size": 733,
+      "source_offset": 5880,
+      "source_body_sha256": "2ec6e0cf34b837219aad6903a63fb45ce67266e49b23136e3aee7ad081860a18",
+      "target_body_sha256": "befbc8f22b347966b4812c8c2ded7a035741e46d12ef353ffd3bb34aa7d11f33",
+      "placed_relocations": [
+        {
+          "offset": 670,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 15699438
+        },
+        {
+          "offset": 721,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 15699387
+        },
+        {
+          "offset": 729,
+          "symbol": "_Unwind_Resume@plt",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 14721891
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 239,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h12bff8ed1e3b53f0E"
+        },
+        {
+          "offset": 288,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN3app10single_dex14parse_dex_only17h807082cff9a61641E"
+        },
+        {
+          "offset": 383,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr39drop_in_place$LT$ext..DispatchError$GT$17h3eed627743226d3dE"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 723,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-i3924-map-single-dex-55e66f0",
+      "component": "action-dispatch",
+      "family": "drv_stride56",
+      "description": "CGU2 NoopAux validate_map_single_dex (entry stride 56 B, V=32 B)",
+      "start": 90072816,
+      "end": 90073549,
+      "size": 733,
+      "source_offset": 6613,
+      "source_body_sha256": "206a76d491f3abfff6fadc0b163b3f4fe02411d51b928d06eb1b4e573c1d940a",
+      "target_body_sha256": "30f0d22cd740d3192d3b72d6ac0e12e04d16c3dce6c0dfacb6b6cf59641ef4c9",
+      "placed_relocations": [
+        {
+          "offset": 670,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 15698702
+        },
+        {
+          "offset": 721,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 15698651
+        },
+        {
+          "offset": 729,
+          "symbol": "_Unwind_Resume@plt",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 14721155
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 236,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h3cfd91871567d698E"
+        },
+        {
+          "offset": 288,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN3app10single_dex14parse_dex_only17h807082cff9a61641E"
+        },
+        {
+          "offset": 383,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr39drop_in_place$LT$ext..DispatchError$GT$17h3eed627743226d3dE"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 723,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-i3924-map-single-dex-55e69d0",
+      "component": "action-dispatch",
+      "family": "drv_stride32",
+      "description": "CGU2 NoopAux validate_map_single_dex (entry stride 32 B, V=8 B #1)",
+      "start": 90073552,
+      "end": 90074285,
+      "size": 733,
+      "source_offset": 7346,
+      "source_body_sha256": "85ff5ce71633debc94192c10274f7965494b3d9b332a494b0da18ea138a293f3",
+      "target_body_sha256": "13ec769bb9491c8e3b4197cf80b1a6ee52ed55235ebafabfcb2d17710a608385",
+      "placed_relocations": [
+        {
+          "offset": 670,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 15697966
+        },
+        {
+          "offset": 721,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 15697915
+        },
+        {
+          "offset": 729,
+          "symbol": "_Unwind_Resume@plt",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 14720419
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 236,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h320af7dcf19f26a2E"
+        },
+        {
+          "offset": 288,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN3app10single_dex14parse_dex_only17h807082cff9a61641E"
+        },
+        {
+          "offset": 383,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr39drop_in_place$LT$ext..DispatchError$GT$17h3eed627743226d3dE"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 723,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-i3924-map-single-dex-55e6cb0",
+      "component": "action-dispatch",
+      "family": "drv_stride48",
+      "description": "CGU2 NoopAux validate_map_single_dex (entry stride 48 B, V=24 B)",
+      "start": 90074288,
+      "end": 90075037,
+      "size": 749,
+      "source_offset": 8079,
+      "source_body_sha256": "af6d75b30c0327b84743f850a7eee4c7a7ee232621b2341eed7e7776fa39f5ab",
+      "target_body_sha256": "3c34da9432b7a71abeacaa22c987a4f7f758187c23cc02e4be6dbf73ff0876d3",
+      "placed_relocations": [
+        {
+          "offset": 686,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 15697214
+        },
+        {
+          "offset": 737,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 15697163
+        },
+        {
+          "offset": 745,
+          "symbol": "_Unwind_Resume@plt",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 14719667
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 248,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17ha91dce51bad0c544E"
+        },
+        {
+          "offset": 304,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN3app10single_dex14parse_dex_only17h807082cff9a61641E"
+        },
+        {
+          "offset": 399,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr39drop_in_place$LT$ext..DispatchError$GT$17h3eed627743226d3dE"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 739,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-i3924-map-single-dex-55e6fa0",
+      "component": "action-dispatch",
+      "family": "drv_stride48",
+      "description": "CGU2 LiveAux validate_map_single_dex (entry stride 48 B, V=24 B)",
+      "start": 90075040,
+      "end": 90075789,
+      "size": 749,
+      "source_offset": 8828,
+      "source_body_sha256": "ec56562d2ba7c48b228b953a1815136939f7967cb1ca3a0898883538a42ecf7f",
+      "target_body_sha256": "5eb51b0e6a4bed74c43cfb258725aa0fe97f424fd29867a78e806b4d8d9c5d05",
+      "placed_relocations": [
+        {
+          "offset": 686,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 15696462
+        },
+        {
+          "offset": 737,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 15696411
+        },
+        {
+          "offset": 745,
+          "symbol": "_Unwind_Resume@plt",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 14718915
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 248,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17ha91dce51bad0c544E"
+        },
+        {
+          "offset": 304,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN3app10single_dex14parse_dex_only17h807082cff9a61641E"
+        },
+        {
+          "offset": 399,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr39drop_in_place$LT$ext..DispatchError$GT$17h3eed627743226d3dE"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 739,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-i3924-map-single-dex-55e7290",
+      "component": "action-dispatch",
+      "family": "drv_stride40",
+      "description": "CGU2 NoopAux validate_map_single_dex (entry stride 40 B, V=16 B)",
+      "start": 90075792,
+      "end": 90076525,
+      "size": 733,
+      "source_offset": 9577,
+      "source_body_sha256": "1a50eaf3ca18220602d5568e4173b137356ef215febacda3b240bb99fba7e7c5",
+      "target_body_sha256": "31d442f64c4f9ee34f27574d343603bb7d08378caa2b4c2afc6a2de2352afd6f",
+      "placed_relocations": [
+        {
+          "offset": 670,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 15695726
+        },
+        {
+          "offset": 721,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 15695675
+        },
+        {
+          "offset": 729,
+          "symbol": "_Unwind_Resume@plt",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 14718179
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 239,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h12bff8ed1e3b53f0E"
+        },
+        {
+          "offset": 288,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN3app10single_dex14parse_dex_only17h807082cff9a61641E"
+        },
+        {
+          "offset": 383,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr39drop_in_place$LT$ext..DispatchError$GT$17h3eed627743226d3dE"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 723,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-i3924-map-single-dex-55e7570",
+      "component": "action-dispatch",
+      "family": "drv_stride56",
+      "description": "CGU2 LiveAux validate_map_single_dex (entry stride 56 B, V=32 B)",
+      "start": 90076528,
+      "end": 90077261,
+      "size": 733,
+      "source_offset": 10310,
+      "source_body_sha256": "e1c6a3eab3121a6fe99409a0da0c9cbc20ddc17195c76ff5b2ce2203decd26c1",
+      "target_body_sha256": "f004eb9ba932107b8775b1e443488440ce9bce1be238ce9710f50f5b00919c02",
+      "placed_relocations": [
+        {
+          "offset": 670,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 15694990
+        },
+        {
+          "offset": 721,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 15694939
+        },
+        {
+          "offset": 729,
+          "symbol": "_Unwind_Resume@plt",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 14717443
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 236,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h3cfd91871567d698E"
+        },
+        {
+          "offset": 288,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN3app10single_dex14parse_dex_only17h807082cff9a61641E"
+        },
+        {
+          "offset": 383,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr39drop_in_place$LT$ext..DispatchError$GT$17h3eed627743226d3dE"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 723,
+      "non_reloc_mismatch_bytes": 0
+    }
+  ]
+}

@@ -11,54 +11,85 @@ pub struct EvmTxLookup {
     pub index: u64,
 }
 
-pub(crate) struct Table {
-    pub(crate) prefix: Vec<u8>,
-    pub(crate) db: Arc<OwnedDatabase>,
-    pub(crate) kind: DbKind,
-}
+pub(crate) use table::Table;
 
-#[inline(never)]
-fn encoded_input(input: &[u8]) -> String {
-    base64::encode(input)
-}
+/// Table lives in its own module (and so its own codegen unit) apart from
+/// ArchiveIndex. The cross-unit callers keep read on the C ABI with the
+/// &DB argument of get_pinned unpromoted, as at 0x2698760.
+mod table {
+    use super::*;
 
-impl Clone for Table {
-    fn clone(&self) -> Self {
-        // Preserve the Vec length bound during the clone at 0x232e7d0.
-        let n = self.prefix.len();
-        debug_assert!(n <= isize::MAX as usize);
-        Self {
-            prefix: self.prefix.clone(),
-            db: self.db.clone(),
-            kind: self.kind,
+    pub(crate) struct Table {
+        pub(crate) prefix: Vec<u8>,
+        pub(crate) db: Arc<OwnedDatabase>,
+        pub(crate) kind: DbKind,
+    }
+
+    #[inline(never)]
+    fn encoded_input(input: &[u8]) -> String {
+        base64::encode(input)
+    }
+
+    impl Clone for Table {
+        fn clone(&self) -> Self {
+            // Preserve the Vec length bound during the clone at 0x232e7d0.
+            let n = self.prefix.len();
+            debug_assert!(n <= isize::MAX as usize);
+            Self {
+                prefix: self.prefix.clone(),
+                db: self.db.clone(),
+                kind: self.kind,
+            }
         }
     }
-}
 
-impl Table {
-    #[inline(never)]
-    #[track_caller]
-    fn read<T: serde::de::DeserializeOwned>(&self, hash: &[u8; 32]) -> Option<T> {
-        let db = self.db.as_ref();
-        let length = self.prefix.len();
-        debug_assert!(length <= isize::MAX as usize);
-        let key = {
-            let prefix = [self.prefix.clone(), hash.to_vec()].concat();
-            [prefix, Vec::new()].concat()
-        };
-        let Ok(Some(pin)) = db.get_pinned(key) else {
-            return None;
-        };
-        let mut de = rmp_serde::Deserializer::from_read_ref(&pin[..]);
-        de.set_max_depth(32);
-        match T::deserialize(&mut de) {
-            Ok(value) => Some(value),
-            Err(err) => {
-                // The target formats and discards this private value.
-                let diagnostic = format!("{err}: {}", encoded_input(&pin));
-                drop(err);
-                drop(diagnostic);
-                None
+    impl Table {
+        /// Decode a found pin. The decoder error is dropped before the pin and the
+        /// pin before the formatted diagnostic, which read discards.
+        #[inline]
+        fn lookup<T: serde::de::DeserializeOwned, P: std::ops::Deref<Target = [u8]>>(
+            found: Option<P>,
+        ) -> Result<Option<T>, String> {
+            let Some(pin) = found else {
+                return Ok(None);
+            };
+            let input = &pin[..];
+            let decoded = {
+                let mut de = rmp_serde::Deserializer::from_read_ref(input);
+                de.set_max_depth(32);
+                T::deserialize(&mut de)
+            };
+            match decoded {
+                Ok(value) => Ok(Some(value)),
+                Err(err) => Err(format!("{err}: {}", encoded_input(input))),
+            }
+        }
+
+        /// 0x2698760 (EvmTxLookup). Storage errors return None directly; the two
+        /// key concatenations share one stack slot because prefix ends inside
+        /// the first array element.
+        #[inline(never)]
+        #[track_caller]
+        pub(crate) fn read<T: serde::de::DeserializeOwned>(&self, hash: &[u8; 32]) -> Option<T> {
+            let db = self.db.as_ref();
+            let found = match db.get_pinned({
+                [
+                    {
+                        let length = self.prefix.len();
+                        debug_assert!(length <= isize::MAX as usize);
+                        let prefix = [self.prefix.clone(), hash.to_vec()].concat();
+                        prefix
+                    },
+                    Vec::new(),
+                ]
+                .concat()
+            }) {
+                Ok(found) => found,
+                Err(_e) => return None,
+            };
+            match Self::lookup(found) {
+                Ok(value) => value,
+                Err(_) => None,
             }
         }
     }

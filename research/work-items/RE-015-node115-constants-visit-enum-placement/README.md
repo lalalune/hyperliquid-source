@@ -34,8 +34,9 @@ corrupts a table entry and the compiled body.
 ## Limits
 
 The choice assumes both functions are `visit_enum` of the same enum with the same reader type. The raw
-equality of the linked body agrees with it. `0x14be630` itself stays unmatched, because its callee has a
-different size in the harness. No new extent is added, and the constants identity gate stays false.
+equality of the linked body agrees with it. `0x14be630` is matched separately in
+[RE-015-node115-aws-name-visit-enum](../RE-015-node115-aws-name-visit-enum/README.md). No new extent is
+added, and the constants identity gate stays false.
 
 ## Reproduce
 

@@ -110,15 +110,28 @@ pub fn checkpoint_evm(
 /// The caller must supply a private tree disjoint from all live databases.
 /// Neither the height suffix nor the property scan applies here. The
 /// marker is staged below the directory's parent and moved with `mv`.
+/// Offline path checks return I/O errors. Marker errors remain in the snapshot.
+///
+/// # Panics
+/// Directory preparation, missing EvmState and RocksDB creation failures
+/// panic in that order (db/src/db_hub.rs lines 62, 66 and 68).
 pub fn checkpoint_evm_at(dbs: &Databases, directory: impl AsRef<Path>) -> io::Result<Snapshot> {
     let directory = directory.as_ref();
+    if !directory.is_dir() {
+        fs::create_dir_all(directory).unwrap();
+    }
+    let db = dbs.get(&RocksDbShard::EvmState).unwrap();
+    let path = checked_evm_path(dbs, directory)?;
+    create(db, &path).unwrap();
+
     let base = directory.parent().unwrap_or(directory);
     let mut staging = Staging::new(base.to_string_lossy());
-    checkpoint_evm_staged(dbs, directory, &mut staging, &mut publish::execute)
+    Ok(publish_evm(directory, &mut staging, &mut publish::execute))
 }
 
-/// 0x1692ca0 with selector 2: create the directory, replace the shard
-/// copy, then publish the typed marker at 0x1692e90 through 0x1505a50
+/// Fallible offline adapter for 0x1692ca0 with selector 2.
+/// Create the directory, replace the shard copy, then publish the typed
+/// marker at 0x1692e90 through 0x1505a50
 /// (Staging::touch). A regular marker is left alone; anything else gets
 /// an empty file staged below the base and moved with `mv`, so a directory
 /// at the marker receives the staged file. Nothing is created exclusively
@@ -135,7 +148,13 @@ pub fn checkpoint_evm_staged<N: FnMut() -> String>(
     let db = dbs
         .get(&shard)
         .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "missing EvmState"))?;
-    let path = directory.join(shard.dir_name());
+    let path = checked_evm_path(dbs, directory)?;
+    create(db, &path).map_err(io::Error::other)?;
+    Ok(publish_evm(directory, staging, run))
+}
+
+fn checked_evm_path(dbs: &Databases, directory: &Path) -> io::Result<String> {
+    let path = directory.join(RocksDbShard::EvmState.dir_name());
     // Reject an accidental attempt to remove an open tree in offline fixtures.
     if path.is_dir() {
         let stale = path.canonicalize()?;
@@ -146,11 +165,19 @@ pub fn checkpoint_evm_staged<N: FnMut() -> String>(
             }
         }
     }
-    let path = path.to_str().ok_or(io::ErrorKind::InvalidInput)?;
-    create(db, path).map_err(io::Error::other)?;
-    let marker = shard.checkpoint_complete_marker_path(directory);
-    Ok(Snapshot {
+    path.into_os_string()
+        .into_string()
+        .map_err(|_| io::ErrorKind::InvalidInput.into())
+}
+
+fn publish_evm<N: FnMut() -> String>(
+    directory: &Path,
+    staging: &mut Staging<N>,
+    run: &mut impl FnMut(Command) -> io::Result<()>,
+) -> Snapshot {
+    let marker = RocksDbShard::EvmState.checkpoint_complete_marker_path(directory);
+    Snapshot {
         directory: directory.to_owned(),
         marker: staging.touch(&marker, run),
-    })
+    }
 }

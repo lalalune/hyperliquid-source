@@ -472,6 +472,12 @@ fn handle_info_request(
                 Err(reason) => return unanswered(wire_name, &reason),
             }
         }
+        InfoRequest::ClearinghouseState { user: User(user), dex } if !eng.perps().markets.is_empty() => {
+            match crate::clearinghouse_state::json(eng.perps(), user, dex, eng.exchange_time_ms()) {
+                Ok(json) => json,
+                Err(reason) => return unanswered(wire_name, &reason),
+            }
+        }
         InfoRequest::ApprovedBuilders { user: User(user) } => {
             let builders = eng.approved_builders_for_user(user);
             let rows: Vec<_> = builders.iter().map(format_hex_20).collect();

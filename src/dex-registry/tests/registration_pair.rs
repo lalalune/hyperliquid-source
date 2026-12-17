@@ -653,3 +653,147 @@ fn wrapped_collateral_drives_creation() {
     exchange[0x378..0x380].copy_from_slice(&(1u64 << 63).to_le_bytes());
     assert!(collect_ring_collateral(&exchange, &[]).is_none());
 }
+
+#[test]
+fn creation_seeds_asset_indices_before_first_admission() {
+    use dex_registry::registry::{
+        admission::{Admission, AdmissionError, AssetRequest, RegistrationFailure},
+        asset::{AssetFailure, AssetMetadata, AssetRecord},
+        oracle::{AppendError, Clearinghouse},
+        tables::{IndexedMetadata, MarginTables},
+    };
+    let ts = Timestamp {
+        date: Date::new(2026, 104).unwrap(),
+        time: Time::new(0, 0).unwrap(),
+    };
+    let row = |name: &[u8], key| AssetRecord {
+        name: name.to_vec(),
+        key,
+        decimals: 4,
+        flag: 1,
+    };
+    for flag_4d in 0..=u8::MAX {
+        let mut reg = DexRegistry::new();
+        reg.register_main(
+            DexMetadata::Main {
+                asset_to_recent_oi: vec![],
+                override_max_oi_per_second: vec![],
+                reset_recent_oi_bucket_guard: Default::default(),
+                assets_at_open_interest_cap: Default::default(),
+            },
+            Clearinghouse {
+                metadata: IndexedMetadata {
+                    assets: AssetMetadata {
+                        pdi: Pdi::MAIN,
+                        records: vec![row(b"B", 51), row(b"A", 51)],
+                    },
+                    tables: MarginTables::Tree([(51, ())].into()),
+                },
+                oracle: vec![],
+                tracked: None,
+                overrides: None,
+            },
+        )
+        .unwrap();
+
+        let mapped = flag_4d % 2 == 1;
+        let creation = CreationInputs {
+            flag_4d,
+            ..inputs().0
+        };
+        // Main contains key 51, but the staged table contains only 50.
+        // A missing Main suffix takes precedence only on the mapped route.
+        let missing = RegistrationFailure::Admission(AdmissionError::UnknownName(b"C".to_vec()));
+        let unknown = RegistrationFailure::Metadata(AssetFailure::UnknownKey(51));
+        for (name, key, error) in [
+            ("xyz:C", 51, Some(if mapped { missing } else { unknown })),
+            (
+                "xyz:A",
+                51,
+                Some(RegistrationFailure::Metadata(AssetFailure::UnknownKey(51))),
+            ),
+            (if mapped { "xyz:A" } else { "xyz:C" }, 50, None),
+            ("xyz:B", 49, None),
+        ] {
+            let live = reg.len() == 2;
+            let route = reg
+                .route_asset_registration("xyz", if live { 1 << 63 } else { 0 }, &[17; 20])
+                .unwrap();
+            let record = row(name.as_bytes(), key);
+            let mut step = AssetRequest {
+                rules: Admission {
+                    prefix: "ignored",
+                    kind: 0,
+                    require_flag: true,
+                },
+                record: &record,
+                value: "0.42",
+                stamp: [7; 12],
+            }
+            .indexed_step(
+                |_| {
+                    assert_ne!(key, 51);
+                    Some(((42u128 << 64) | (2 << 16)).to_le_bytes())
+                },
+                |_| unreachable!(),
+            );
+            let result = reg.register_after_stake(
+                &route,
+                "xyz",
+                || {
+                    assert!(!live);
+                    (creation, inputs().1, None)
+                },
+                |_, _, _| {
+                    let state = Clearinghouse::for_creation(creation);
+                    (state.metadata.assets.pdi, pair(ts, state))
+                },
+                &mut step,
+            );
+            if let Some(error) = error {
+                assert_eq!(
+                    result,
+                    Err(RegistrationError::Asset(AppendError::Rejected(error)))
+                );
+                assert_eq!(reg.len(), 1);
+                continue;
+            }
+            assert_eq!(result, Ok(Pdi(1)));
+            let slot = reg.get(Pdi(1)).unwrap();
+            let state = &slot.clearinghouse;
+            let n = if live { 2 } else { 1 };
+            assert_eq!(state.metadata.assets.records.len(), n);
+            assert_eq!(state.oracle.len(), n);
+            assert_eq!(slot.asset_entries.len(), n);
+            assert_eq!(state.tracked.as_ref().unwrap().len(), n);
+            assert_eq!(state.overrides.is_some(), mapped);
+            for (i, entry) in slot.asset_entries.iter().enumerate() {
+                let id = 10_000 + i as u64;
+                assert_eq!(entry.word_110, id);
+                assert!(state.tracked.as_ref().unwrap().contains(&id));
+                if let Some(map) = &state.overrides {
+                    assert_eq!(map.len(), n);
+                    assert_eq!(map[&id], 1 - i as u64);
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn creation_at_last_admitted_pdi_starts_empty_with_one_custom_table() {
+    use dex_registry::registry::{oracle::Clearinghouse, tables::MarginTables};
+    let state = Clearinghouse::for_creation(CreationInputs {
+        perp_count: 1999,
+        ..inputs().0
+    });
+    assert_eq!(state.metadata.assets.pdi, Pdi(1999));
+    assert!(state.metadata.assets.records.is_empty());
+    assert!(state.oracle.is_empty());
+    assert!(state.tracked.unwrap().is_empty());
+    assert!(state.overrides.is_none());
+    let MarginTables::Flat(rows) = state.metadata.tables else {
+        panic!("expected the single-row flat store");
+    };
+    assert_eq!(rows, [(50, ())]);
+}
