@@ -1,0 +1,15 @@
+[package]
+name = "hl_ru_probe"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+alloy-primitives = { version = "=1.6.1", features = ["std", "rlp", "serde", "asm-keccak"] }
+ruint = { version = "=1.21.1", features = ["std", "serde"] }
+serde = { version = "=1.0.228", features = ["derive"] }
+serde_json = { version = "=1.0.154" }
+rmp-serde = "=1.3.0"
+tikv-jemallocator = "=0.6.0"
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true

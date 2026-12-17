@@ -2523,6 +2523,108 @@
    "fde": "0x58e0b40",
    "address": "0x58e0f49",
    "text": "mov r9d, r14d"
+  },
+  {
+   "fde": "0x555d440",
+   "address": "0x555dcfa",
+   "text": "movabs r12, 0x346dc5d63886594b",
+   "label": "arm X reciprocal constant"
+  },
+  {
+   "fde": "0x555d440",
+   "address": "0x555dd14",
+   "text": "shr rbp, 0xb",
+   "label": "arm X dex quotient shift"
+  },
+  {
+   "fde": "0x555f0d0",
+   "address": "0x555fb50",
+   "text": "mul r12",
+   "label": "twin arm X place dex MUL"
+  },
+  {
+   "fde": "0x555f0d0",
+   "address": "0x555f98a",
+   "text": "movabs r12, 0x346dc5d63886594b",
+   "label": "twin arm X reciprocal constant"
+  },
+  {
+   "fde": "0x555f0d0",
+   "address": "0x555f9b0",
+   "text": "mov rsi, rbp",
+   "label": "twin arm X first consumer dex argument"
+  },
+  {
+   "fde": "0x555f0d0",
+   "address": "0x555f9a4",
+   "text": "shr rbp, 0xb",
+   "label": "twin arm X dex quotient shift"
+  },
+  {
+   "fde": "0x555f0d0",
+   "address": "0x555feb0",
+   "text": "mov rsi, rbp",
+   "label": "twin arm X failure consumer dex argument"
+  },
+  {
+   "fde": "0x555f0d0",
+   "address": "0x555fe7d",
+   "text": "mov r8, r12",
+   "label": "twin arm X failure linked cancel exchange argument"
+  },
+  {
+   "fde": "0x555f0d0",
+   "address": "0x555fc96",
+   "text": "mov r12, qword ptr [rsp + 0x50]",
+   "label": "twin arm X refetched exchange"
+  },
+  {
+   "fde": "0x555f0d0",
+   "address": "0x555feb3",
+   "text": "mov rdx, r12",
+   "label": "twin arm X failure consumer exchange argument"
+  },
+  {
+   "fde": "0x555f0d0",
+   "address": "0x555fe6a",
+   "text": "mov rdi, r13",
+   "label": "twin arm X failure linked cancel book argument"
+  },
+  {
+   "fde": "0x555f0d0",
+   "address": "0x555fc91",
+   "text": "mov r13, qword ptr [rsp + 0x48]",
+   "label": "twin arm X refetched book"
+  },
+  {
+   "fde": "0x555f0d0",
+   "address": "0x55606a4",
+   "text": "mov rdi, rbp",
+   "label": "twin arm Y failure linked cancel book argument"
+  },
+  {
+   "fde": "0x555f0d0",
+   "address": "0x55604c9",
+   "text": "mov rbp, qword ptr [rsp + 0x48]",
+   "label": "twin arm Y refetched book"
+  },
+  {
+   "fde": "0x555f0d0",
+   "address": "0x55606b4",
+   "text": "mov r8, r12",
+   "label": "twin arm Y failure linked cancel exchange argument"
+  },
+  {
+   "fde": "0x555f0d0",
+   "address": "0x55604ce",
+   "text": "mov r12, qword ptr [rsp + 0x50]",
+   "label": "twin arm Y refetched exchange"
+  },
+  {
+   "fde": "0x555f0d0",
+   "address": "0x55606e7",
+   "text": "mov rsi, r12",
+   "label": "twin arm Y failure consumer exchange argument"
   }
  ],
  "locations": [
@@ -5300,6 +5402,34 @@
      "896c241c90"
     ]
    ]
+  },
+  {
+   "label": "R12 loaded from [rsp+0x380] on the tag-2 / empty-result arm of both twins (0x555dd46, 0x555f9d6)",
+   "expect": "reaching",
+   "patches": [
+    [
+     "0x555dd46",
+     "4c8ba42480030000"
+    ],
+    [
+     "0x555f9d6",
+     "4c8ba42480030000"
+    ]
+   ]
+  },
+  {
+   "label": "RBP loaded from [rsp+0x380] on the tag-2 / empty-result arm of both twins (0x555dd46, 0x555f9d6)",
+   "expect": "reaching",
+   "patches": [
+    [
+     "0x555dd46",
+     "488bac2480030000"
+    ],
+    [
+     "0x555f9d6",
+     "488bac2480030000"
+    ]
+   ]
   }
  ],
  "gates": [
@@ -5625,6 +5755,170 @@
     "cancel(book,user-copy,0x2222,exchange,journal,2)",
     "dealloc(oids,0x10,0)",
     "dealloc(extra,0x20,0)"
+   ]
+  }
+ ],
+ "reaching": [
+  {
+   "label": "arm X place: reciprocal constant at the dividend MUL",
+   "fde": "0x555d440",
+   "use": "0x555dec0",
+   "register": "r12",
+   "definitions": [
+    "0x555dcfa"
+   ]
+  },
+  {
+   "label": "arm X first consumer: dex quotient",
+   "fde": "0x555d440",
+   "use": "0x555dd20",
+   "register": "rbp",
+   "definitions": [
+    "0x555dd14"
+   ]
+  },
+  {
+   "label": "arm X failure consumer: dex quotient",
+   "fde": "0x555d440",
+   "use": "0x555e220",
+   "register": "rbp",
+   "definitions": [
+    "0x555dd14"
+   ]
+  },
+  {
+   "label": "arm X failure linked cancel: refetched exchange",
+   "fde": "0x555d440",
+   "use": "0x555e1ed",
+   "register": "r12",
+   "definitions": [
+    "0x555e006"
+   ]
+  },
+  {
+   "label": "arm X failure consumer: refetched exchange",
+   "fde": "0x555d440",
+   "use": "0x555e223",
+   "register": "r12",
+   "definitions": [
+    "0x555e006"
+   ]
+  },
+  {
+   "label": "arm X failure linked cancel: refetched book",
+   "fde": "0x555d440",
+   "use": "0x555e1da",
+   "register": "r13",
+   "definitions": [
+    "0x555e001"
+   ]
+  },
+  {
+   "label": "twin arm X place: reciprocal constant at the dividend MUL",
+   "fde": "0x555f0d0",
+   "use": "0x555fb50",
+   "register": "r12",
+   "definitions": [
+    "0x555f98a"
+   ]
+  },
+  {
+   "label": "twin arm X first consumer: dex quotient",
+   "fde": "0x555f0d0",
+   "use": "0x555f9b0",
+   "register": "rbp",
+   "definitions": [
+    "0x555f9a4"
+   ]
+  },
+  {
+   "label": "twin arm X failure consumer: dex quotient",
+   "fde": "0x555f0d0",
+   "use": "0x555feb0",
+   "register": "rbp",
+   "definitions": [
+    "0x555f9a4"
+   ]
+  },
+  {
+   "label": "twin arm X failure linked cancel: refetched exchange",
+   "fde": "0x555f0d0",
+   "use": "0x555fe7d",
+   "register": "r12",
+   "definitions": [
+    "0x555fc96"
+   ]
+  },
+  {
+   "label": "twin arm X failure consumer: refetched exchange",
+   "fde": "0x555f0d0",
+   "use": "0x555feb3",
+   "register": "r12",
+   "definitions": [
+    "0x555fc96"
+   ]
+  },
+  {
+   "label": "twin arm X failure linked cancel: refetched book",
+   "fde": "0x555f0d0",
+   "use": "0x555fe6a",
+   "register": "r13",
+   "definitions": [
+    "0x555fc91"
+   ]
+  },
+  {
+   "label": "arm Y failure linked cancel: refetched book",
+   "fde": "0x555d440",
+   "use": "0x555ea14",
+   "register": "rbp",
+   "definitions": [
+    "0x555e839"
+   ]
+  },
+  {
+   "label": "arm Y failure linked cancel: refetched exchange",
+   "fde": "0x555d440",
+   "use": "0x555ea24",
+   "register": "r12",
+   "definitions": [
+    "0x555e83e"
+   ]
+  },
+  {
+   "label": "arm Y failure consumer: refetched exchange",
+   "fde": "0x555d440",
+   "use": "0x555ea57",
+   "register": "r12",
+   "definitions": [
+    "0x555e83e"
+   ]
+  },
+  {
+   "label": "twin arm Y failure linked cancel: refetched book",
+   "fde": "0x555f0d0",
+   "use": "0x55606a4",
+   "register": "rbp",
+   "definitions": [
+    "0x55604c9"
+   ]
+  },
+  {
+   "label": "twin arm Y failure linked cancel: refetched exchange",
+   "fde": "0x555f0d0",
+   "use": "0x55606b4",
+   "register": "r12",
+   "definitions": [
+    "0x55604ce"
+   ]
+  },
+  {
+   "label": "twin arm Y failure consumer: refetched exchange",
+   "fde": "0x555f0d0",
+   "use": "0x55606e7",
+   "register": "r12",
+   "definitions": [
+    "0x55604ce"
    ]
   }
  ]

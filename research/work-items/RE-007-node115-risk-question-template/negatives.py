@@ -25,8 +25,7 @@ def variant(name, edit_src, edit_toml, args):
     with tempfile.TemporaryDirectory(prefix="qt-neg-") as temp:
         crate = Path(temp) / "crate"
         shutil.copytree(CRATE, crate, ignore=shutil.ignore_patterns("target"))
-        toml = (crate / "Cargo.toml").read_text().replace("../node115-risk-spot-hold-release",
-                                                          str(ROOT / "src" / "node115-risk-spot-hold-release"))
+        toml = (crate / "Cargo.toml").read_text().replace('path = "../', f'path = "{ROOT / "src"}/')
         (crate / "Cargo.toml").write_text(edit_toml(toml))
         main = crate / "src" / "main.rs"
         main.write_text(edit_src(main.read_text()))

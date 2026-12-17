@@ -130,6 +130,7 @@ fn failure(error: &SetBoleError) -> String {
     match error {
         SetBoleError::AmountOutOfRange(value) => format!("340:{value}"),
         SetBoleError::NoReserve => "241:0".into(),
+        SetBoleError::IndexTooLow => "241:11".into(),
         SetBoleError::Vote(ReserveVoteError::Rejected) => "241:12".into(),
         SetBoleError::Vote(error) => error.status().unwrap().to_string(),
     }

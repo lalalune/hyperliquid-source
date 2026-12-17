@@ -1,0 +1,39 @@
+RE-008 consensus JoinHandle future drop glues compiled-byte packet, raw log
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 -B research/work-items/RE-008-node115-consensus-joinhandle-future-drops-bytes/rebuild.py --build
+    Finished `release` profile [optimized] target(s) in 0.02s
+    Finished `release` profile [optimized] target(s) in 0.01s
+{"bytes": 62, "equal_non_relocation_bytes": 58, "non_relocation_bytes": 58, "raw_equal_bytes": 59, "relocation_bytes": 4, "relocation_qualified": true}
+{"bytes": 69, "equal_non_relocation_bytes": 65, "non_relocation_bytes": 65, "raw_equal_bytes": 66, "relocation_bytes": 4, "relocation_qualified": true}
+$ python3 -B research/work-items/RE-008-node115-consensus-joinhandle-future-drops-bytes/rebuild.py
+{"bytes": 62, "equal_non_relocation_bytes": 58, "non_relocation_bytes": 58, "raw_equal_bytes": 59, "relocation_bytes": 4, "relocation_qualified": true}
+{"bytes": 69, "equal_non_relocation_bytes": 65, "non_relocation_bytes": 65, "raw_equal_bytes": 66, "relocation_bytes": 4, "relocation_qualified": true}
+$ python3 -B (records.json control, callers, relocation destinations)
+0x5a49e90 0x5a49ece _ZN4core3ptr86drop_in_place$LT$joinhandle_future_drops..spawned_job..$u7b$$u7b$closure$u7d$$u7d$$GT$17h2227cd8259f7c49fE
+ control {"codegen_units": 16, "relocation_qualified": true, "same_length": true, "source_length": 62}
+ fde [{"start": 94674576, "end": 94674638, "lsda": null, "section": ".text"}]
+ callers ['0x5a7b033']
+ reloc +57 source _rjem_sdallocx target slot 0x64df4a0 ['RELATIVE addend 0x635de30']
+0x5a42c50 0x5a42c95 _ZN4core3ptr92drop_in_place$LT$joinhandle_future_drops..spawned_job_outer..$u7b$$u7b$closure$u7d$$u7d$$GT$17h49f5eb677dc1fedcE
+ control {"codegen_units": 16, "relocation_qualified": true, "same_length": true, "source_length": 69}
+ fde [{"start": 94645328, "end": 94645397, "lsda": null, "section": ".text"}]
+ callers ['0x5a7b0b2']
+ reloc +36 source _rjem_sdallocx target slot 0x64df4a0 ['RELATIVE addend 0x635de30']
+$ python3 -B (caller context: 0x5a79730 instructions before each call)
+0x5a7b026 mov rax, qword ptr [rsp + 0x60]
+0x5a7b02b mov byte ptr [rax], 2
+0x5a7b02e mov rdi, qword ptr [rsp + 0x68]
+0x5a7b033 call 0x5a49e90
+0x5a7b0a5 mov rax, qword ptr [rsp + 0x40]
+0x5a7b0aa mov byte ptr [rax], 2
+0x5a7b0ad mov rdi, qword ptr [rsp + 0x70]
+0x5a7b0b2 call 0x5a42c50
+$ python3 -B -m unittest tests.test_node115_consensus_joinhandle_future_drops_bytes
+...
+----------------------------------------------------------------------
+Ran 3 tests in 3.759s
+
+OK

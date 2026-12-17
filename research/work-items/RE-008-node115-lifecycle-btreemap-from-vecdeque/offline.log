@@ -1,0 +1,28 @@
+$ python3 -B research/work-items/RE-008-node115-lifecycle-btreemap-from-vecdeque/verify.py > research/work-items/RE-008-node115-lifecycle-btreemap-from-vecdeque/verify-output.json
+exit status 0
+{
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "length": 411,
+ "relocation_fields": 9,
+ "nonreloc_diffs": 0,
+ "raw_equal_bytes": 377,
+ "lsda_bytes": 28,
+ "lsda_equal": true,
+ "downstream_defines_driftsort_main": false,
+ "source_body_sha256": "1c0b520519b03122455ff57a0699444841c03674e907ae130ca3c7ded65f413c",
+ "target_body_sha256": "5f4f6bce48921d3080e759893b54b17239a46872a7673efbdb85f3bfe71f1cf8"
+}
+rel32_callers {"0x3c3eddf": ["0x3c3d480", "0x3c3f412"]}
+driftsort_main_rel32_callers []
+got_slots {"0x64df480": {"relative": "0x6355830", "window": "node115-native-w3-tls-0315", "label": "tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_malloc"}, "0x64df4a0": {"relative": "0x635de30", "window": "node115-native-w3-tls-0320", "label": "tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx"}, "0x64df490": {"relative": "0x141e251", "window": "node115-reserve-failure-141e251", "label": "alloc::alloc::handle_alloc_error"}, "0x64e9140": {"relative": "0x36eb580", "window": null, "label": null}}
+relocations (offset kind resolved_va symbol):
+  45 4 0x3db7f00 _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17he9ff7da49ab1e429E
+  100 9 0x64df480 _rjem_malloc
+  207 4 0x35525a0 _ZN5alloc11collections5btree6append178_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Owned$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$9bulk_push17h8951a062b2712227E
+  272 9 0x64df4a0 _rjem_sdallocx
+  317 4 0x436d110 _ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17h878c878de4c476f5E
+  338 9 0x64df490 _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error
+  357 9 0x64e9140 _ZN4core5slice4sort6stable14driftsort_main17h2663ee1cf6b0d180E
+  399 9 0x64df4a0 _rjem_sdallocx
+  407 4 0x63f0a50 _Unwind_Resume
+negative control (single crate) {"build": ["rustc", "+1.95.0", "--edition=2021", "-C", "opt-level=3", "-C", "overflow-checks=yes", "--crate-type=cdylib", "-C", "lto=thin", "-C", "codegen-units=16", "-C", "save-temps", "--crate-name=ctl", "control-single-crate.rs", "-o", "ctl.so"], "length": 410, "nonreloc_diffs_over_common_prefix": 42, "first_diff": "0x163", "driftsort_call_relocation_kinds": [4], "driftsort_main_defined_in_crate": true}

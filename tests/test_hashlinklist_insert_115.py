@@ -129,9 +129,13 @@ def test_varint32_shift_cap():
     buf = bytes([0xFF, 0xFF, 0xFF, 0xFF, 0xFF])
     assert decode_varint32(buf, 0, 5) == (0, 0)
     # Four continuation bytes plus a terminal byte succeeds: the
-    # shift reaches exactly 28, which is not past the cap.
+    # shift reaches exactly 28, which is not past the cap. The
+    # result is a dword, so fifth-byte bits above bit 31 wrap
+    # out instead of widening the value past 2**32 - 1.
     assert decode_varint32(bytes([0xFF, 0xFF, 0xFF, 0xFF, 0x7F]), 0, 5) == (
-        0x7FFFFFFFF, 5)
+        0xFFFFFFFF, 5)
+    assert decode_varint32(bytes([0x80, 0x80, 0x80, 0x80, 0x10]), 0, 5) == (
+        0, 5)
 
 
 def test_record_encoding():

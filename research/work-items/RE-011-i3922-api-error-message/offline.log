@@ -1,0 +1,16 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ readelf -wf artifacts/node/115/hl-node | grep pc=000000000174c930
+003d7a00 0000000000000048 000412d8 FDE cie=0039672c pc=000000000174c930..000000000174cbbd
+$ python3 research/work-items/RE-011-i3922-api-error-message/verify.py --rebuild
+PASS (REBUILD): rpc_174c930 rebuilt byte-identical to bodies.bin, 27 relocations
+window 0x174c930..0x174cbbd: 653 B, raw_equal 546, relocation bytes 108, 0 non-reloc diffs
+anchors: 1/1 direct caller in 0x1705060, 4/4 rodata strings, code table 40001/40003/40004, std once.rs:219:20 Location
+PASS (SELF-TEST): 1/1 evm-rpc API-error message FDE, 653 B, 3/3 negative controls rejected
+$ python3 research/work-items/RE-011-i3922-api-error-message/variants.py
+(first run aborted on an ambiguous no_move replacement; variants.py fixed and rerun)
+variant final            653 B (target 653 B) relocation_qualified=True
+variant no_move          638 B (target 653 B) relocation_qualified=False
+variant text_helper      650 B (target 653 B) relocation_qualified=False
+variant explicit_codes   684 B (target 653 B) relocation_qualified=False
+(explicit_codes leaves y_num unused, so rustc prints a dead_code warning for it; warnings are filtered from this log)

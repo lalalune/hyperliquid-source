@@ -73,6 +73,7 @@ class Ctx:
         self.image, self.fdes, self.md = image, fdes, md
         self.starts = [f['start'] for f in fdes]
         self._decoded = {}
+        self._preds = {}
 
     def fde_of(self, va):
         i = bisect.bisect_right(self.starts, va) - 1
@@ -349,10 +350,113 @@ def trace_path(ctx, path):
 
 
 def check_paths(ctx, packet):
+    pinned = {(int(r['fde'], 16), int(r['address'], 16)) for r in packet['insns']}
     for path in packet['paths']:
+        for a in path.get('allowed_writes', {}):
+            require((int(path['fde'], 16), int(a, 16)) in pinned, f'path definition not pinned {path["name"]} {a}')
         got = trace_path(ctx, path)
         for key in ('calls', 'decisions', 'frame_pointers'):
             require(got[key] == path[key], f'path {key} {path["name"]}')
+
+
+def cfg_predecessors(ctx, fde):
+    """Intraprocedural predecessor map of an FDE body decoded from its start.
+
+    Edges are fallthroughs (also after calls: called routines are assumed to
+    return) and direct jmp/jcc targets inside the body, each of which must be a
+    decoded instruction start. ret/ud2/int3/hlt and direct jumps that leave the
+    body end a path. Any indirect jump would make the graph incomplete and is
+    rejected.
+    """
+    if fde not in ctx._preds:
+        rows, by_addr = ctx.decode(fde)
+        f = ctx.fde_of(fde)
+        preds = {r.address: [] for r in rows}
+        for ins in rows:
+            succ = []
+            if ins.mnemonic in BRANCH_STOP:
+                pass
+            elif ins.group(capstone.CS_GRP_JUMP):
+                t = direct_target(ins)
+                require(t is not None, f'reaching indirect jump {ins.address:#x}')
+                if f['start'] <= t < f['end']:
+                    require(t in by_addr, f'reaching branch into an instruction {ins.address:#x}')
+                    succ.append(t)
+                if ins.mnemonic != 'jmp':
+                    succ.append(ins.address + ins.size)
+            else:
+                succ.append(ins.address + ins.size)
+            for s in succ:
+                if s in preds:
+                    preds[s].append(ins.address)
+        ctx._preds[fde] = preds
+    return ctx._preds[fde]
+
+
+def reaching_definitions(ctx, fde, use, register=None, slot=None):
+    """Every definition of a register family or RSP-relative slot that reaches `use`.
+
+    Searches backwards over all predecessors of `use` in the FDE graph. A path
+    ends at the first instruction that writes the register (at any width) or
+    overlaps the slot; a call defines the caller-saved registers, while the
+    callee-saved ones are assumed preserved. A path that reaches the FDE start
+    without a definition contributes 'entry'. For a slot, RSP may not move on
+    any searched path (calls excepted), so the displacement keeps its meaning.
+    """
+    rows, by_addr = ctx.decode(fde)
+    preds = cfg_predecessors(ctx, fde)
+    require(use in by_addr, f'reaching use {use:#x}')
+    defs, seen = set(), set()
+    if use == fde:
+        defs.add('entry')
+    work = list(preds[use])
+    while work:
+        a = work.pop()
+        if a in seen:
+            continue
+        seen.add(a)
+        ins = by_addr[a]
+        if register is not None:
+            hit = (ins.mnemonic == 'call' and register in CALLER_SAVED) or writes_reg(ins, [register])
+        else:
+            lo, hi = slot
+            if ins.mnemonic != 'call':
+                _, written = ins.regs_access()
+                require(not any(ins.reg_name(r) == 'rsp' for r in written), f'reaching rsp moves {a:#x}')
+            hit = ins.mnemonic != 'lea' and writes_stack(ins, lo, hi)
+        if hit:
+            defs.add(f'{a:#x}')
+            continue
+        if a == fde:
+            defs.add('entry')
+        work.extend(preds[a])
+    return sorted(defs, key=lambda d: -1 if d == 'entry' else int(d, 16))
+
+
+def check_reaching(ctx, packet):
+    """All-path reaching definitions at pinned uses.
+
+    Each row names a use (an insns fact or a recorded call site) and the exact set
+    of definitions that reach it on every path from the FDE start; each definition
+    is an insns fact, or 'entry' for an incoming argument. Slot rows also need a
+    frame-slot census of the same FDE that covers the slot and shows no frame
+    pointer below its end, so that no callee can write it.
+    """
+    pinned = {(int(r['fde'], 16), int(r['address'], 16)) for r in packet['insns']}
+    sites = pinned | {(int(r['fde'], 16), int(r['site'], 16)) for r in packet['calls']}
+    for row in packet['reaching']:
+        label, fde, use = row['label'], int(row['fde'], 16), int(row['use'], 16)
+        require((fde, use) in sites, f'reaching use not pinned {label}')
+        for d in row['definitions']:
+            require(d == 'entry' or (fde, int(d, 16)) in pinned, f'reaching definition not pinned {label}')
+        if 'register' in row:
+            got = reaching_definitions(ctx, fde, use, register=row['register'])
+        else:
+            lo, hi = int(row['slot'][0], 16), int(row['slot'][0], 16) + row['slot'][1]
+            require(any(int(c['fde'], 16) == fde and int(c['lo'], 16) <= lo and hi <= int(c['hi'], 16)
+                        and c['low_pointers'] == [] for c in packet['frame_slots']), f'reaching slot census {label}')
+            got = reaching_definitions(ctx, fde, use, slot=(lo, hi))
+        require(got == row['definitions'], f'reaching {label}')
 
 
 def check_reciprocals(ctx, packet):
@@ -670,6 +774,7 @@ def families(ctx, packet, relocs, text, refs, emulator, hashes=True):
         ('census', lambda: check_census(ctx, packet, text)),
         ('twin', lambda: check_twin(ctx, packet)),
         ('paths', lambda: check_paths(ctx, packet)),
+        ('reaching', lambda: check_reaching(ctx, packet)),
         ('reciprocals', lambda: check_reciprocals(ctx, packet)),
         ('gates', lambda: check_gates(ctx, packet, refs)),
         ('import_calls', lambda: check_import_calls(ctx, packet, relocs)),
@@ -742,6 +847,7 @@ def main():
         'location_facts': len(packet['locations']), 'census_targets': len(packet['census']),
         'twins': [[t['a'], t['b'], t['instructions'], len(t['differences'])] for t in packet['twins']],
         'literal_facts': len(packet['literals']), 'paths': len(packet['paths']),
+        'reaching': len(packet['reaching']),
         'reciprocals': len(packet['reciprocals']),
         'gates': [[r['fde'], r['callers']] for r in packet['gates']],
         'gate_template_references': packet['gate_template']['sites'],

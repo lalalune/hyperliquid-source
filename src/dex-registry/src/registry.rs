@@ -11,12 +11,15 @@ pub mod decimal;
 pub mod oracle;
 pub mod tables;
 
+use std::collections::BTreeMap;
+
 use crate::{
     disabled_state_codec::DisabledState,
     schema::{DexKind, DexMetadata, Hip3Limits, Hip3Schema, Hip3State},
     sub_deployers::{Hip3DeployAction, SubDeployers},
     Address,
 };
+use asset::AssetMetadata;
 
 /// Native struct stride observed in `0x420175e` (`shlq $0x9, %rbx` = 512 bytes) for `PerpDex`.
 pub const OBSERVED_PERP_DEX_STRIDE: usize = 0x200;
@@ -341,6 +344,58 @@ pub enum RegistryError {
     DexNotDisabled,
     /// The quote token has already been migrated.
     DexAlreadyMigrated,
+}
+
+/// `setOpenInterestCaps` rejects `Some(cap)` at or above this bound with
+/// 0x154 (`movabs rax, 0x0ccccccccccccccc` at 0x2c4f267, `cmp rbp, rax; jae`).
+pub const OI_CAP_LIMIT: u64 = 0x0ccc_cccc_cccc_cccc;
+
+/// Smallest accepted `Some(cap)` (`cmp rbp, 0xf4240; jb` at 0x2c4f27a).
+pub const OI_CAP_MIN: u64 = 1_000_000;
+
+/// Rejections of the `setOpenInterestCaps` coin conversion `0x2c4efa0`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum OiCapError {
+    /// Coin longer than 100 bytes (0x158).
+    CoinTooLong,
+    /// No row has the name before the first `:` (0x156 from `0x446af70`).
+    UnknownDex,
+    /// The row has no asset of exactly this name (0x68 from `0x421a8b0`,
+    /// which owns a copy of the coin).
+    UnknownCoin(String),
+    /// Checked form of the overflow panics of `0x421a8b0`.
+    AssetIndexOverflow,
+    /// `Some(cap)` at or above [`OI_CAP_LIMIT`] (0x154).
+    CapTooLarge,
+    /// `Some(cap)` below [`OI_CAP_MIN`] (0xf0).
+    CapTooLow,
+    /// No current open interest, or a cap below half of it (0xf0).
+    CapBelowHalfOpenInterest,
+}
+
+impl OiCapError {
+    /// Status word stored at output +0.
+    pub fn tag(&self) -> Option<u16> {
+        Some(match self {
+            Self::CoinTooLong => 0x158,
+            Self::UnknownDex => 0x156,
+            Self::UnknownCoin(_) => 0x68,
+            Self::AssetIndexOverflow => return None,
+            Self::CapTooLarge => 0x154,
+            Self::CapTooLow | Self::CapBelowHalfOpenInterest => 0xf0,
+        })
+    }
+
+    /// Owned message of the two 0xf0 rejections (0x60e435 and 0x60e3f1).
+    pub fn message(&self) -> Option<&'static str> {
+        match self {
+            Self::CapTooLow => Some("Open interest cap too low"),
+            Self::CapBelowHalfOpenInterest => {
+                Some("Open interest cap must be at least half of the current open interest")
+            }
+            _ => None,
+        }
+    }
 }
 
 /// Recovered tail of a 0x120-byte element in the leading PerpDex vector.
@@ -741,6 +796,72 @@ impl<C> DexRegistry<C> {
             DisabledState::Na => Ok(()),
             state => Err(RegistryError::DexDisabled(state)),
         }
+    }
+
+    /// Converts `setOpenInterestCaps` entries to asset words as `0x2c4efa0`
+    /// does before `0x2c44900` (RE-010-node115-set-oi-caps-resolve).
+    /// Entries are taken in the order given (#115 walks the action map in
+    /// coin byte order), and the first failure is returned. For each coin:
+    /// - more than 100 bytes is rejected;
+    /// - the bytes before the first `:` select the DEX by name (`0x446af70`);
+    ///   a coin without `:`, or with nothing before it, selects Main;
+    /// - the asset word is `10000 * pdi + index` of the first record with the
+    ///   whole coin as its name (`0x421a8b0`). `assets` gives the selected
+    ///   clearinghouse's [`AssetMetadata`], whose `pdi` stands for the stored
+    ///   clearinghouse word (+0x50), not the row position;
+    /// - only `Some(cap)` is checked: below [`OI_CAP_LIMIT`], at least
+    ///   [`OI_CAP_MIN`], and at least half of the current open interest that
+    ///   `open_interest` returns for the clearinghouse and asset (the result
+    ///   of `0x4485840`; `None` fails).
+    ///
+    /// The result is keyed and ordered by asset, like the container that
+    /// `0x2dbefa0` fills. With no DEX registered #115 panics on the Main
+    /// lookup; this returns `UnknownDex`.
+    pub fn resolve_open_interest_caps<'a>(
+        &self,
+        caps: impl IntoIterator<Item = (&'a str, Option<u64>)>,
+        assets: impl Fn(&C) -> &AssetMetadata,
+        mut open_interest: impl FnMut(&C, u64) -> Option<i64>,
+    ) -> Result<BTreeMap<u64, Option<u64>>, OiCapError> {
+        let mut resolved = BTreeMap::new();
+        for (coin, cap) in caps {
+            if coin.len() > 100 {
+                return Err(OiCapError::CoinTooLong);
+            }
+            let pdi = self.pdi_by_symbol(coin).ok_or(OiCapError::UnknownDex)?;
+            let clearinghouse = &self.slots[pdi.0].clearinghouse;
+            let metadata = assets(clearinghouse);
+            let mut asset = None;
+            for (index, record) in metadata.records.iter().enumerate() {
+                let word = (metadata.pdi.0 as u64)
+                    .checked_mul(10_000)
+                    .and_then(|base| base.checked_add(index as u64))
+                    .ok_or(OiCapError::AssetIndexOverflow)?;
+                if record.name == coin.as_bytes() {
+                    asset = Some(word);
+                    break;
+                }
+            }
+            let asset = asset.ok_or_else(|| OiCapError::UnknownCoin(coin.to_owned()))?;
+            if let Some(cap) = cap {
+                if cap >= OI_CAP_LIMIT {
+                    return Err(OiCapError::CapTooLarge);
+                }
+                if cap < OI_CAP_MIN {
+                    return Err(OiCapError::CapTooLow);
+                }
+                let current = open_interest(clearinghouse, asset)
+                    .ok_or(OiCapError::CapBelowHalfOpenInterest)?;
+                // cvtsi2sd, mulsd by 0.5 (0x459490), then a truncating
+                // conversion clamped to the i64 range (0x2c4f2b2..0x2c4f30b)
+                // and a signed compare. Half an i64 is always in range.
+                if (cap as i64) < (current as f64 * 0.5) as i64 {
+                    return Err(OiCapError::CapBelowHalfOpenInterest);
+                }
+            }
+            resolved.insert(asset, cap);
+        }
+        Ok(resolved)
     }
 
     /// Applies resolved `setOpenInterestCaps` entries as step `0x2c44900` of the

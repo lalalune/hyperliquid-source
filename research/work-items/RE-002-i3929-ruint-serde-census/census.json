@@ -1,0 +1,2788 @@
+{
+  "schema_version": 1,
+  "target": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "profile": "opt-level=3, overflow-checks=true, lto=\"thin\", bin, tikv-jemallocator=0.6.0, multi-layout RawVec reserve context, alloy-primitives 1.6.1 [serde], ruint 1.21.1 [serde], serde 1.0.228, serde_json 1.0.154, rmp-serde 1.3.0",
+  "component": "foundation",
+  "dependency": "vendored-crates",
+  "window_prefix": "node115-i3929-ruser-",
+  "window_count": 43,
+  "raw_equal_windows": 0,
+  "tls_relaxed_windows": 0,
+  "location_proven_windows": 4,
+  "rejected_first_party_location": 0,
+  "total_bytes": 7659,
+  "raw_equal_bytes": 6560,
+  "unique_bodies": 10,
+  "bodies_sha256": "3f397fcc9952d738f7e84647368b0c941734a63e1ef05c83270cfab8fb5c0cbc",
+  "by_crate": {
+    "alloy-primitives": {
+      "windows": 40,
+      "bytes": 7428
+    },
+    "ruint": {
+      "windows": 3,
+      "bytes": 231
+    }
+  },
+  "records": [
+    {
+      "id": "node115-i3929-ruser-2696f70",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:alloy-primitives",
+      "crate": "alloy-primitives",
+      "crate_version": "1.6.1",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 40464240,
+      "end": 40464408,
+      "bytes": 168,
+      "raw_equal": false,
+      "raw_equal_bytes": 132,
+      "relocation_qualified": true,
+      "target_body_sha256": "47e74a24d4bb6ee5d78bfae9f43e77fb40ccd757bc6ea30ec1e295bcfd0f3646",
+      "source_symbol": "_ZN218_$LT$alloy_primitives..bits..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$..deserialize..FixedVisitor$LT$_$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq28_$u7b$$u7b$closure$u7d$$u7d$17hb331dcd5d885bd56E",
+      "source_body_sha256": "d5a1dbe127319e20a0aa6f3995a954a8515f7a8ceb5c78b9694e0bcafeab2f8d",
+      "source_offset": 0,
+      "source_body_len": 168,
+      "relocations": [
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 30,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 42,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 85,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 101,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 122,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 156,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 164,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-ruser-2697020",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:alloy-primitives",
+      "crate": "alloy-primitives",
+      "crate_version": "1.6.1",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 40464416,
+      "end": 40464584,
+      "bytes": 168,
+      "raw_equal": false,
+      "raw_equal_bytes": 132,
+      "relocation_qualified": true,
+      "target_body_sha256": "b4d3bd41fd2bc14904f085e3578133508978c23c0a66c9bd13c8a01d035c8a8c",
+      "source_symbol": "_ZN218_$LT$alloy_primitives..bits..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$..deserialize..FixedVisitor$LT$_$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq28_$u7b$$u7b$closure$u7d$$u7d$17hb331dcd5d885bd56E",
+      "source_body_sha256": "d5a1dbe127319e20a0aa6f3995a954a8515f7a8ceb5c78b9694e0bcafeab2f8d",
+      "source_offset": 0,
+      "source_body_len": 168,
+      "relocations": [
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 30,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 42,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 85,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 101,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 122,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 156,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 164,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-ruser-26970d0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:alloy-primitives",
+      "crate": "alloy-primitives",
+      "crate_version": "1.6.1",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 40464592,
+      "end": 40464760,
+      "bytes": 168,
+      "raw_equal": false,
+      "raw_equal_bytes": 133,
+      "relocation_qualified": true,
+      "target_body_sha256": "739ef4061fd61e965ee431e3b431234c27b1aff98079ba43ee65142bf8e5295a",
+      "source_symbol": "_ZN218_$LT$alloy_primitives..bits..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$..deserialize..FixedVisitor$LT$_$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq28_$u7b$$u7b$closure$u7d$$u7d$17hb331dcd5d885bd56E",
+      "source_body_sha256": "d5a1dbe127319e20a0aa6f3995a954a8515f7a8ceb5c78b9694e0bcafeab2f8d",
+      "source_offset": 0,
+      "source_body_len": 168,
+      "relocations": [
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 30,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 42,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 85,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 101,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 122,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 156,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 164,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-ruser-26972c0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:alloy-primitives",
+      "crate": "alloy-primitives",
+      "crate_version": "1.6.1",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 40465088,
+      "end": 40465256,
+      "bytes": 168,
+      "raw_equal": false,
+      "raw_equal_bytes": 132,
+      "relocation_qualified": true,
+      "target_body_sha256": "009121d0a445bf887d9d1bd8adc387ec2b01cf8bb3dd1bd8fd4cdafa49dc92ab",
+      "source_symbol": "_ZN218_$LT$alloy_primitives..bits..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$..deserialize..FixedVisitor$LT$_$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq28_$u7b$$u7b$closure$u7d$$u7d$17hb331dcd5d885bd56E",
+      "source_body_sha256": "d5a1dbe127319e20a0aa6f3995a954a8515f7a8ceb5c78b9694e0bcafeab2f8d",
+      "source_offset": 0,
+      "source_body_len": 168,
+      "relocations": [
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 30,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 42,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 85,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 101,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 122,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 156,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 164,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-ruser-2697410",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:alloy-primitives",
+      "crate": "alloy-primitives",
+      "crate_version": "1.6.1",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 40465424,
+      "end": 40465592,
+      "bytes": 168,
+      "raw_equal": false,
+      "raw_equal_bytes": 132,
+      "relocation_qualified": true,
+      "target_body_sha256": "18742ce141518032b26a234ff3e9b83b16d80dc88b91171721431bb1d6105e39",
+      "source_symbol": "_ZN218_$LT$alloy_primitives..bits..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$..deserialize..FixedVisitor$LT$_$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq28_$u7b$$u7b$closure$u7d$$u7d$17hb331dcd5d885bd56E",
+      "source_body_sha256": "d5a1dbe127319e20a0aa6f3995a954a8515f7a8ceb5c78b9694e0bcafeab2f8d",
+      "source_offset": 0,
+      "source_body_len": 168,
+      "relocations": [
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 30,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 42,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 85,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 101,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 122,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 156,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 164,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-ruser-2697560",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:alloy-primitives",
+      "crate": "alloy-primitives",
+      "crate_version": "1.6.1",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 40465760,
+      "end": 40465928,
+      "bytes": 168,
+      "raw_equal": false,
+      "raw_equal_bytes": 132,
+      "relocation_qualified": true,
+      "target_body_sha256": "08b30718f7036818fffed6868ae48323756e8d513c5a1fb20b3e75a840b18761",
+      "source_symbol": "_ZN218_$LT$alloy_primitives..bits..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$..deserialize..FixedVisitor$LT$_$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq28_$u7b$$u7b$closure$u7d$$u7d$17hb331dcd5d885bd56E",
+      "source_body_sha256": "d5a1dbe127319e20a0aa6f3995a954a8515f7a8ceb5c78b9694e0bcafeab2f8d",
+      "source_offset": 0,
+      "source_body_len": 168,
+      "relocations": [
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 30,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 42,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 85,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 101,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 122,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 156,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 164,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-ruser-26976b0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:alloy-primitives",
+      "crate": "alloy-primitives",
+      "crate_version": "1.6.1",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 40466096,
+      "end": 40466264,
+      "bytes": 168,
+      "raw_equal": false,
+      "raw_equal_bytes": 132,
+      "relocation_qualified": true,
+      "target_body_sha256": "84897ef66e1124446d594a0533b20700306c1266dc0f4fcb0c93e3158c1bf04d",
+      "source_symbol": "_ZN218_$LT$alloy_primitives..bits..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$..deserialize..FixedVisitor$LT$_$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq28_$u7b$$u7b$closure$u7d$$u7d$17hb331dcd5d885bd56E",
+      "source_body_sha256": "d5a1dbe127319e20a0aa6f3995a954a8515f7a8ceb5c78b9694e0bcafeab2f8d",
+      "source_offset": 0,
+      "source_body_len": 168,
+      "relocations": [
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 30,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 42,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 85,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 101,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 122,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 156,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 164,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-ruser-2697760",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:alloy-primitives",
+      "crate": "alloy-primitives",
+      "crate_version": "1.6.1",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 40466272,
+      "end": 40466440,
+      "bytes": 168,
+      "raw_equal": false,
+      "raw_equal_bytes": 132,
+      "relocation_qualified": true,
+      "target_body_sha256": "5e67aac82b388730b0a078ed01a49e6399d3dd1ddf82f4718cd1869b9d089ddf",
+      "source_symbol": "_ZN218_$LT$alloy_primitives..bits..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$..deserialize..FixedVisitor$LT$_$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq28_$u7b$$u7b$closure$u7d$$u7d$17hb331dcd5d885bd56E",
+      "source_body_sha256": "d5a1dbe127319e20a0aa6f3995a954a8515f7a8ceb5c78b9694e0bcafeab2f8d",
+      "source_offset": 0,
+      "source_body_len": 168,
+      "relocations": [
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 30,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 42,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 85,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 101,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 122,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 156,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 164,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-ruser-26978b0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:alloy-primitives",
+      "crate": "alloy-primitives",
+      "crate_version": "1.6.1",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 40466608,
+      "end": 40466712,
+      "bytes": 104,
+      "raw_equal": false,
+      "raw_equal_bytes": 96,
+      "relocation_qualified": true,
+      "target_body_sha256": "9b5259aabb54e4ed03a519f9bbd12d2927ee20afc480e610adb6b9e168c02213",
+      "source_symbol": "_ZN218_$LT$alloy_primitives..bits..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$..deserialize..FixedVisitor$LT$_$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_str17h1c304687015851fbE",
+      "source_body_sha256": "17b7154c35ff44324a0cc722559eb59e84498ff1c3806a814e2cf1c233c2ad96",
+      "source_offset": 168,
+      "source_body_len": 104,
+      "relocations": [
+        {
+          "offset": 26,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 91,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-ruser-2697920",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:alloy-primitives",
+      "crate": "alloy-primitives",
+      "crate_version": "1.6.1",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 40466720,
+      "end": 40466827,
+      "bytes": 107,
+      "raw_equal": false,
+      "raw_equal_bytes": 99,
+      "relocation_qualified": true,
+      "target_body_sha256": "28ff8e419dc5ee388b428afbf1048b02d8cac8d07ec2a55f658b2eee46c292ad",
+      "source_symbol": "_ZN218_$LT$alloy_primitives..bits..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$..deserialize..FixedVisitor$LT$_$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_str17h710e0c76919c5ecfE",
+      "source_body_sha256": "7e0f4ae6a75e0b1a58b84c336422ea8d04d6683f629f25bcec34e549e30ab6ed",
+      "source_offset": 272,
+      "source_body_len": 107,
+      "relocations": [
+        {
+          "offset": 24,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 94,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-ruser-2697990",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:alloy-primitives",
+      "crate": "alloy-primitives",
+      "crate_version": "1.6.1",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 40466832,
+      "end": 40466939,
+      "bytes": 107,
+      "raw_equal": false,
+      "raw_equal_bytes": 99,
+      "relocation_qualified": true,
+      "target_body_sha256": "ec8882ee6be3083e3646e4ef975c98da98aed5066ed4de419257b9465602fba4",
+      "source_symbol": "_ZN218_$LT$alloy_primitives..bits..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$..deserialize..FixedVisitor$LT$_$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_str17hcc912730184f6f14E",
+      "source_body_sha256": "246b84115a0a728998aac361e54f294f1a8401dad9e15e526a95d6c1b6ee1192",
+      "source_offset": 379,
+      "source_body_len": 107,
+      "relocations": [
+        {
+          "offset": 24,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 99,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-ruser-2697a00",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:alloy-primitives",
+      "crate": "alloy-primitives",
+      "crate_version": "1.6.1",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 40466944,
+      "end": 40467106,
+      "bytes": 162,
+      "raw_equal": false,
+      "raw_equal_bytes": 150,
+      "relocation_qualified": true,
+      "target_body_sha256": "6051cbbb7267999004c04665cde41fce38eaa52fe76f500421180a470741c4ec",
+      "source_symbol": "_ZN218_$LT$alloy_primitives..bits..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$..deserialize..FixedVisitor$LT$_$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_str17h589e06bd4db111a2E",
+      "source_body_sha256": "b0622c7a7a4fc44ed7a5bfd4b0509363695d117583233be5439dc5a8052a058f",
+      "source_offset": 486,
+      "source_body_len": 162,
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 59,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 154,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-ruser-298d220",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:alloy-primitives",
+      "crate": "alloy-primitives",
+      "crate_version": "1.6.1",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 43569696,
+      "end": 43569896,
+      "bytes": 200,
+      "raw_equal": false,
+      "raw_equal_bytes": 181,
+      "relocation_qualified": true,
+      "target_body_sha256": "2297e4dee0de9a797c6d0552c93a9081ef64fa4c98f3b461983a46ef5f564a5d",
+      "source_symbol": "_ZN16alloy_primitives4bits5serde108_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$11deserialize17h3efb38b6b7afe84dE",
+      "source_body_sha256": "48db89f085b33087dfb5c1fc1ad44b22b3f47e5127d97b65074e33387b4234f4",
+      "source_offset": 648,
+      "source_body_len": 200,
+      "relocations": [
+        {
+          "offset": 51,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 104,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 175,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 190,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 196,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs:570"
+      ]
+    },
+    {
+      "id": "node115-i3929-ruser-298d9b0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:alloy-primitives",
+      "crate": "alloy-primitives",
+      "crate_version": "1.6.1",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 43571632,
+      "end": 43571829,
+      "bytes": 197,
+      "raw_equal": false,
+      "raw_equal_bytes": 178,
+      "relocation_qualified": true,
+      "target_body_sha256": "2cb24f193e3c7cba6869214fd851ddd483039bd0df735be8a48570743931db77",
+      "source_symbol": "_ZN16alloy_primitives4bits5serde108_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$11deserialize17hb9630f65d3269a82E",
+      "source_body_sha256": "50566d8418ca4b166f9c3241a575fff7f96ff20ca3a455ea254bad962ae1c66a",
+      "source_offset": 848,
+      "source_body_len": 197,
+      "relocations": [
+        {
+          "offset": 51,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 104,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 172,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 187,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 193,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs:570"
+      ]
+    },
+    {
+      "id": "node115-i3929-ruser-2a1b0f0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:ruint",
+      "crate": "ruint",
+      "crate_version": "1.21.1",
+      "license": "MIT",
+      "source_kind": "published-crate rebuild",
+      "start": 44151024,
+      "end": 44151101,
+      "bytes": 77,
+      "raw_equal": false,
+      "raw_equal_bytes": 69,
+      "relocation_qualified": true,
+      "target_body_sha256": "cb0f40cf30fa98baab6dbd9323cb12ed839662caf47481639e03294b7540765c",
+      "source_symbol": "_ZN91_$LT$ruint..support..serde..ByteVisitor$LT$_$C$_$GT$$u20$as$u20$serde_core..de..Visitor$GT$11visit_bytes17h03ac320e8322064cE",
+      "source_body_sha256": "1d2aaabf4eb6be74c0988422d336c0715414a24bf3bab9c2d8fc28907ec5cd0b",
+      "source_offset": 1045,
+      "source_body_len": 77,
+      "relocations": [
+        {
+          "offset": 42,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 64,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-ruser-3d46d90",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:alloy-primitives",
+      "crate": "alloy-primitives",
+      "crate_version": "1.6.1",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 64253328,
+      "end": 64253496,
+      "bytes": 168,
+      "raw_equal": false,
+      "raw_equal_bytes": 132,
+      "relocation_qualified": true,
+      "target_body_sha256": "2ec073dcab54f066d13e604cbc96722b1dfdee450aa3f89041c24240e9826d8f",
+      "source_symbol": "_ZN218_$LT$alloy_primitives..bits..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$..deserialize..FixedVisitor$LT$_$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq28_$u7b$$u7b$closure$u7d$$u7d$17hb331dcd5d885bd56E",
+      "source_body_sha256": "d5a1dbe127319e20a0aa6f3995a954a8515f7a8ceb5c78b9694e0bcafeab2f8d",
+      "source_offset": 0,
+      "source_body_len": 168,
+      "relocations": [
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 30,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 42,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 85,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 101,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 122,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 156,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 164,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-ruser-3d46e40",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:alloy-primitives",
+      "crate": "alloy-primitives",
+      "crate_version": "1.6.1",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 64253504,
+      "end": 64253672,
+      "bytes": 168,
+      "raw_equal": false,
+      "raw_equal_bytes": 132,
+      "relocation_qualified": true,
+      "target_body_sha256": "abcb56f35d8c79e792245dec5a596309e32223556681e6db0fabbfc51ecd220b",
+      "source_symbol": "_ZN218_$LT$alloy_primitives..bits..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$..deserialize..FixedVisitor$LT$_$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq28_$u7b$$u7b$closure$u7d$$u7d$17hb331dcd5d885bd56E",
+      "source_body_sha256": "d5a1dbe127319e20a0aa6f3995a954a8515f7a8ceb5c78b9694e0bcafeab2f8d",
+      "source_offset": 0,
+      "source_body_len": 168,
+      "relocations": [
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 30,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 42,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 85,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 101,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 122,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 156,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 164,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-ruser-3d470d0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:alloy-primitives",
+      "crate": "alloy-primitives",
+      "crate_version": "1.6.1",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 64254160,
+      "end": 64254328,
+      "bytes": 168,
+      "raw_equal": false,
+      "raw_equal_bytes": 132,
+      "relocation_qualified": true,
+      "target_body_sha256": "724c26de4afffa4c955d941368a6260072adc76b6938d3e68b2bc6599327b8f7",
+      "source_symbol": "_ZN218_$LT$alloy_primitives..bits..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$..deserialize..FixedVisitor$LT$_$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq28_$u7b$$u7b$closure$u7d$$u7d$17hb331dcd5d885bd56E",
+      "source_body_sha256": "d5a1dbe127319e20a0aa6f3995a954a8515f7a8ceb5c78b9694e0bcafeab2f8d",
+      "source_offset": 0,
+      "source_body_len": 168,
+      "relocations": [
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 30,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 42,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 85,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 101,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 122,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 156,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 164,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-ruser-3d47180",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:alloy-primitives",
+      "crate": "alloy-primitives",
+      "crate_version": "1.6.1",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 64254336,
+      "end": 64254504,
+      "bytes": 168,
+      "raw_equal": false,
+      "raw_equal_bytes": 132,
+      "relocation_qualified": true,
+      "target_body_sha256": "50c133897ea7ba980ad71dfd46848e39e41950d4af501be29953b3255c71272e",
+      "source_symbol": "_ZN218_$LT$alloy_primitives..bits..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$..deserialize..FixedVisitor$LT$_$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq28_$u7b$$u7b$closure$u7d$$u7d$17hb331dcd5d885bd56E",
+      "source_body_sha256": "d5a1dbe127319e20a0aa6f3995a954a8515f7a8ceb5c78b9694e0bcafeab2f8d",
+      "source_offset": 0,
+      "source_body_len": 168,
+      "relocations": [
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 30,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 42,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 85,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 101,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 122,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 156,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 164,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-ruser-3d47230",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:alloy-primitives",
+      "crate": "alloy-primitives",
+      "crate_version": "1.6.1",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 64254512,
+      "end": 64254680,
+      "bytes": 168,
+      "raw_equal": false,
+      "raw_equal_bytes": 132,
+      "relocation_qualified": true,
+      "target_body_sha256": "7851d3599a9ae55ba2c05e7758161b7faf3cde99349390c445b8b720f4171aec",
+      "source_symbol": "_ZN218_$LT$alloy_primitives..bits..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$..deserialize..FixedVisitor$LT$_$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq28_$u7b$$u7b$closure$u7d$$u7d$17hb331dcd5d885bd56E",
+      "source_body_sha256": "d5a1dbe127319e20a0aa6f3995a954a8515f7a8ceb5c78b9694e0bcafeab2f8d",
+      "source_offset": 0,
+      "source_body_len": 168,
+      "relocations": [
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 30,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 42,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 85,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 101,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 122,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 156,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 164,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-ruser-3d47380",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:alloy-primitives",
+      "crate": "alloy-primitives",
+      "crate_version": "1.6.1",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 64254848,
+      "end": 64255016,
+      "bytes": 168,
+      "raw_equal": false,
+      "raw_equal_bytes": 132,
+      "relocation_qualified": true,
+      "target_body_sha256": "c62676194921ecdda87427faf86a9c5c4196663e84c4f0ac9b4c4268bf7b48a5",
+      "source_symbol": "_ZN218_$LT$alloy_primitives..bits..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$..deserialize..FixedVisitor$LT$_$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq28_$u7b$$u7b$closure$u7d$$u7d$17hb331dcd5d885bd56E",
+      "source_body_sha256": "d5a1dbe127319e20a0aa6f3995a954a8515f7a8ceb5c78b9694e0bcafeab2f8d",
+      "source_offset": 0,
+      "source_body_len": 168,
+      "relocations": [
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 30,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 42,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 85,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 101,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 122,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 156,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 164,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-ruser-3d47430",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:alloy-primitives",
+      "crate": "alloy-primitives",
+      "crate_version": "1.6.1",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 64255024,
+      "end": 64255192,
+      "bytes": 168,
+      "raw_equal": false,
+      "raw_equal_bytes": 132,
+      "relocation_qualified": true,
+      "target_body_sha256": "e5d9536926f9b24ed23b105508f663750d9efb7506d4cce011f1922953c8e3c5",
+      "source_symbol": "_ZN218_$LT$alloy_primitives..bits..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$..deserialize..FixedVisitor$LT$_$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq28_$u7b$$u7b$closure$u7d$$u7d$17hb331dcd5d885bd56E",
+      "source_body_sha256": "d5a1dbe127319e20a0aa6f3995a954a8515f7a8ceb5c78b9694e0bcafeab2f8d",
+      "source_offset": 0,
+      "source_body_len": 168,
+      "relocations": [
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 30,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 42,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 85,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 101,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 122,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 156,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 164,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-ruser-3d474e0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:alloy-primitives",
+      "crate": "alloy-primitives",
+      "crate_version": "1.6.1",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 64255200,
+      "end": 64255368,
+      "bytes": 168,
+      "raw_equal": false,
+      "raw_equal_bytes": 132,
+      "relocation_qualified": true,
+      "target_body_sha256": "b330083ade7cdd9bf08a1663d14ccee2b4cbd041578e06d19dd08eb219532032",
+      "source_symbol": "_ZN218_$LT$alloy_primitives..bits..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$..deserialize..FixedVisitor$LT$_$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq28_$u7b$$u7b$closure$u7d$$u7d$17hb331dcd5d885bd56E",
+      "source_body_sha256": "d5a1dbe127319e20a0aa6f3995a954a8515f7a8ceb5c78b9694e0bcafeab2f8d",
+      "source_offset": 0,
+      "source_body_len": 168,
+      "relocations": [
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 30,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 42,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 85,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 101,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 122,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 156,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 164,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-ruser-3d47590",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:alloy-primitives",
+      "crate": "alloy-primitives",
+      "crate_version": "1.6.1",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 64255376,
+      "end": 64255483,
+      "bytes": 107,
+      "raw_equal": false,
+      "raw_equal_bytes": 99,
+      "relocation_qualified": true,
+      "target_body_sha256": "186e7b51688e125579ee4a4b1924e7e0424da3bc1cac9487b8361d4b89d848d5",
+      "source_symbol": "_ZN218_$LT$alloy_primitives..bits..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$..deserialize..FixedVisitor$LT$_$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_str17hcc912730184f6f14E",
+      "source_body_sha256": "246b84115a0a728998aac361e54f294f1a8401dad9e15e526a95d6c1b6ee1192",
+      "source_offset": 379,
+      "source_body_len": 107,
+      "relocations": [
+        {
+          "offset": 24,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 99,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-ruser-3d47600",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:alloy-primitives",
+      "crate": "alloy-primitives",
+      "crate_version": "1.6.1",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 64255488,
+      "end": 64255595,
+      "bytes": 107,
+      "raw_equal": false,
+      "raw_equal_bytes": 99,
+      "relocation_qualified": true,
+      "target_body_sha256": "3dda4e14355417363245c7fa96ded44622736b1d708a686dcc750e20dca8fdb3",
+      "source_symbol": "_ZN218_$LT$alloy_primitives..bits..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$..deserialize..FixedVisitor$LT$_$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_str17h710e0c76919c5ecfE",
+      "source_body_sha256": "7e0f4ae6a75e0b1a58b84c336422ea8d04d6683f629f25bcec34e549e30ab6ed",
+      "source_offset": 272,
+      "source_body_len": 107,
+      "relocations": [
+        {
+          "offset": 24,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 94,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-ruser-3d47670",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:alloy-primitives",
+      "crate": "alloy-primitives",
+      "crate_version": "1.6.1",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 64255600,
+      "end": 64255704,
+      "bytes": 104,
+      "raw_equal": false,
+      "raw_equal_bytes": 96,
+      "relocation_qualified": true,
+      "target_body_sha256": "3777d314a6fccc2b65478c2ef6b655891383a40ebd112a0f52425e27fa51ae35",
+      "source_symbol": "_ZN218_$LT$alloy_primitives..bits..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$..deserialize..FixedVisitor$LT$_$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_str17h1c304687015851fbE",
+      "source_body_sha256": "17b7154c35ff44324a0cc722559eb59e84498ff1c3806a814e2cf1c233c2ad96",
+      "source_offset": 168,
+      "source_body_len": 104,
+      "relocations": [
+        {
+          "offset": 26,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 91,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-ruser-3d478d0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:alloy-primitives",
+      "crate": "alloy-primitives",
+      "crate_version": "1.6.1",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 64256208,
+      "end": 64256370,
+      "bytes": 162,
+      "raw_equal": false,
+      "raw_equal_bytes": 150,
+      "relocation_qualified": true,
+      "target_body_sha256": "ed28e8e5cee5625e225e417e6013832c5adbc86d6190515dc4b8900c9f7dbac7",
+      "source_symbol": "_ZN218_$LT$alloy_primitives..bits..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$..deserialize..FixedVisitor$LT$_$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_str17h589e06bd4db111a2E",
+      "source_body_sha256": "b0622c7a7a4fc44ed7a5bfd4b0509363695d117583233be5439dc5a8052a058f",
+      "source_offset": 486,
+      "source_body_len": 162,
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 59,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 154,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-ruser-43ca590",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:ruint",
+      "crate": "ruint",
+      "crate_version": "1.21.1",
+      "license": "MIT",
+      "source_kind": "published-crate rebuild",
+      "start": 71083408,
+      "end": 71083485,
+      "bytes": 77,
+      "raw_equal": false,
+      "raw_equal_bytes": 69,
+      "relocation_qualified": true,
+      "target_body_sha256": "1f23263a48ca8dcd41bbed7ab311e71434a0056ea0a24a2a9f63293512360192",
+      "source_symbol": "_ZN91_$LT$ruint..support..serde..ByteVisitor$LT$_$C$_$GT$$u20$as$u20$serde_core..de..Visitor$GT$11visit_bytes17h03ac320e8322064cE",
+      "source_body_sha256": "1d2aaabf4eb6be74c0988422d336c0715414a24bf3bab9c2d8fc28907ec5cd0b",
+      "source_offset": 1045,
+      "source_body_len": 77,
+      "relocations": [
+        {
+          "offset": 42,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 64,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-ruser-4e312d0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:alloy-primitives",
+      "crate": "alloy-primitives",
+      "crate_version": "1.6.1",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 81990352,
+      "end": 81990872,
+      "bytes": 520,
+      "raw_equal": false,
+      "raw_equal_bytes": 493,
+      "relocation_qualified": true,
+      "target_body_sha256": "32c774cef520cc0939e4d883e4572300891b94afa0cc1a0e0f2139ddd363d7d8",
+      "source_symbol": "_ZN218_$LT$alloy_primitives..bits..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$..deserialize..FixedVisitor$LT$_$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17hb2e64b8be0929633E",
+      "source_body_sha256": "73c5871af569afbee8fdb267c7da95d5997688c1f5e4c91dd6c5cd2dc019fbf1",
+      "source_offset": 1122,
+      "source_body_len": 520,
+      "relocations": [
+        {
+          "offset": 373,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 415,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 448,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 483,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 489,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 502,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 510,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 516,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/de/value.rs:1096"
+      ]
+    },
+    {
+      "id": "node115-i3929-ruser-4e31a40",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:alloy-primitives",
+      "crate": "alloy-primitives",
+      "crate_version": "1.6.1",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 81992256,
+      "end": 81993295,
+      "bytes": 1039,
+      "raw_equal": false,
+      "raw_equal_bytes": 998,
+      "relocation_qualified": true,
+      "target_body_sha256": "f7d7c2c1dbe8d06a7830e35da8127c6d7d224413473353a054d0c6303aaa8d8b",
+      "source_symbol": "_ZN218_$LT$alloy_primitives..bits..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$..deserialize..FixedVisitor$LT$_$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17hb10f04c8f09c79f1E",
+      "source_body_sha256": "f1f2dc84dcd4e2a55eee726e3539e6966277019b27a2ad6cb8296b8af41b3b2c",
+      "source_offset": 1642,
+      "source_body_len": 1039,
+      "relocations": [
+        {
+          "offset": 488,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 535,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 578,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 615,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 642,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 852,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 951,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1002,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1008,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1021,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1029,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1035,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/de/value.rs:1096"
+      ]
+    },
+    {
+      "id": "node115-i3929-ruser-4e32f00",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:alloy-primitives",
+      "crate": "alloy-primitives",
+      "crate_version": "1.6.1",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 81997568,
+      "end": 81997736,
+      "bytes": 168,
+      "raw_equal": false,
+      "raw_equal_bytes": 133,
+      "relocation_qualified": true,
+      "target_body_sha256": "5e70578d35fbb48d819a840bdeb0ea79b6f95bc73ecc5d1aa41b9ab6cf8c2b36",
+      "source_symbol": "_ZN218_$LT$alloy_primitives..bits..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$..deserialize..FixedVisitor$LT$_$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq28_$u7b$$u7b$closure$u7d$$u7d$17hb331dcd5d885bd56E",
+      "source_body_sha256": "d5a1dbe127319e20a0aa6f3995a954a8515f7a8ceb5c78b9694e0bcafeab2f8d",
+      "source_offset": 0,
+      "source_body_len": 168,
+      "relocations": [
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 30,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 42,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 85,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 101,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 122,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 156,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 164,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-ruser-4e32fb0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:alloy-primitives",
+      "crate": "alloy-primitives",
+      "crate_version": "1.6.1",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 81997744,
+      "end": 81997912,
+      "bytes": 168,
+      "raw_equal": false,
+      "raw_equal_bytes": 132,
+      "relocation_qualified": true,
+      "target_body_sha256": "df1ecef85611af451f7f2c2fded715c156326b8c6245cacaf29a313fdb8638db",
+      "source_symbol": "_ZN218_$LT$alloy_primitives..bits..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$..deserialize..FixedVisitor$LT$_$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq28_$u7b$$u7b$closure$u7d$$u7d$17hb331dcd5d885bd56E",
+      "source_body_sha256": "d5a1dbe127319e20a0aa6f3995a954a8515f7a8ceb5c78b9694e0bcafeab2f8d",
+      "source_offset": 0,
+      "source_body_len": 168,
+      "relocations": [
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 30,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 42,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 85,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 101,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 122,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 156,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 164,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-ruser-4e33060",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:alloy-primitives",
+      "crate": "alloy-primitives",
+      "crate_version": "1.6.1",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 81997920,
+      "end": 81998088,
+      "bytes": 168,
+      "raw_equal": false,
+      "raw_equal_bytes": 132,
+      "relocation_qualified": true,
+      "target_body_sha256": "cbf50ccf85f55644d8b588931e3d56903825dcaec1941cb9c1e65e50ca6e254f",
+      "source_symbol": "_ZN218_$LT$alloy_primitives..bits..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$..deserialize..FixedVisitor$LT$_$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq28_$u7b$$u7b$closure$u7d$$u7d$17hb331dcd5d885bd56E",
+      "source_body_sha256": "d5a1dbe127319e20a0aa6f3995a954a8515f7a8ceb5c78b9694e0bcafeab2f8d",
+      "source_offset": 0,
+      "source_body_len": 168,
+      "relocations": [
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 30,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 42,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 85,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 101,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 122,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 156,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 164,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-ruser-4e33110",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:alloy-primitives",
+      "crate": "alloy-primitives",
+      "crate_version": "1.6.1",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 81998096,
+      "end": 81998264,
+      "bytes": 168,
+      "raw_equal": false,
+      "raw_equal_bytes": 132,
+      "relocation_qualified": true,
+      "target_body_sha256": "448506eb4ed7e82aa1d16ee62878b0d37b15bc27124ea6ccac3f2fdb0ff6279f",
+      "source_symbol": "_ZN218_$LT$alloy_primitives..bits..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$..deserialize..FixedVisitor$LT$_$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq28_$u7b$$u7b$closure$u7d$$u7d$17hb331dcd5d885bd56E",
+      "source_body_sha256": "d5a1dbe127319e20a0aa6f3995a954a8515f7a8ceb5c78b9694e0bcafeab2f8d",
+      "source_offset": 0,
+      "source_body_len": 168,
+      "relocations": [
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 30,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 42,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 85,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 101,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 122,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 156,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 164,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-ruser-4e331c0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:alloy-primitives",
+      "crate": "alloy-primitives",
+      "crate_version": "1.6.1",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 81998272,
+      "end": 81998440,
+      "bytes": 168,
+      "raw_equal": false,
+      "raw_equal_bytes": 132,
+      "relocation_qualified": true,
+      "target_body_sha256": "f51c41ccc3b14dd382fee706c5346c1e084a1a4ab59c0b09c402809365d947f9",
+      "source_symbol": "_ZN218_$LT$alloy_primitives..bits..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$..deserialize..FixedVisitor$LT$_$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq28_$u7b$$u7b$closure$u7d$$u7d$17hb331dcd5d885bd56E",
+      "source_body_sha256": "d5a1dbe127319e20a0aa6f3995a954a8515f7a8ceb5c78b9694e0bcafeab2f8d",
+      "source_offset": 0,
+      "source_body_len": 168,
+      "relocations": [
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 30,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 42,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 85,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 101,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 122,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 156,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 164,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-ruser-4e33270",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:alloy-primitives",
+      "crate": "alloy-primitives",
+      "crate_version": "1.6.1",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 81998448,
+      "end": 81998616,
+      "bytes": 168,
+      "raw_equal": false,
+      "raw_equal_bytes": 132,
+      "relocation_qualified": true,
+      "target_body_sha256": "01f2b6b5e3ab1be5455644bfdca9e65c8178c61e992b139cdd577ae61a4e69b9",
+      "source_symbol": "_ZN218_$LT$alloy_primitives..bits..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$..deserialize..FixedVisitor$LT$_$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq28_$u7b$$u7b$closure$u7d$$u7d$17hb331dcd5d885bd56E",
+      "source_body_sha256": "d5a1dbe127319e20a0aa6f3995a954a8515f7a8ceb5c78b9694e0bcafeab2f8d",
+      "source_offset": 0,
+      "source_body_len": 168,
+      "relocations": [
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 30,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 42,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 85,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 101,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 122,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 156,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 164,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-ruser-4e33320",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:alloy-primitives",
+      "crate": "alloy-primitives",
+      "crate_version": "1.6.1",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 81998624,
+      "end": 81998792,
+      "bytes": 168,
+      "raw_equal": false,
+      "raw_equal_bytes": 132,
+      "relocation_qualified": true,
+      "target_body_sha256": "d70af21dcd223a945a1a45ad8ed4ef54eed120a5cbe4383ba21f15d795c7083f",
+      "source_symbol": "_ZN218_$LT$alloy_primitives..bits..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$..deserialize..FixedVisitor$LT$_$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq28_$u7b$$u7b$closure$u7d$$u7d$17hb331dcd5d885bd56E",
+      "source_body_sha256": "d5a1dbe127319e20a0aa6f3995a954a8515f7a8ceb5c78b9694e0bcafeab2f8d",
+      "source_offset": 0,
+      "source_body_len": 168,
+      "relocations": [
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 30,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 42,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 85,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 101,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 122,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 156,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 164,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-ruser-4e333d0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:alloy-primitives",
+      "crate": "alloy-primitives",
+      "crate_version": "1.6.1",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 81998800,
+      "end": 81998968,
+      "bytes": 168,
+      "raw_equal": false,
+      "raw_equal_bytes": 132,
+      "relocation_qualified": true,
+      "target_body_sha256": "2fb415002c0267c73f0ec66e57faa3472cc0f5c1b9c99aa900fc9eba04421e69",
+      "source_symbol": "_ZN218_$LT$alloy_primitives..bits..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$..deserialize..FixedVisitor$LT$_$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq28_$u7b$$u7b$closure$u7d$$u7d$17hb331dcd5d885bd56E",
+      "source_body_sha256": "d5a1dbe127319e20a0aa6f3995a954a8515f7a8ceb5c78b9694e0bcafeab2f8d",
+      "source_offset": 0,
+      "source_body_len": 168,
+      "relocations": [
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 30,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 42,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 85,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 101,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 122,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 156,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 164,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-ruser-4e33480",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:alloy-primitives",
+      "crate": "alloy-primitives",
+      "crate_version": "1.6.1",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 81998976,
+      "end": 81999083,
+      "bytes": 107,
+      "raw_equal": false,
+      "raw_equal_bytes": 99,
+      "relocation_qualified": true,
+      "target_body_sha256": "8d737bee4f74f0ef2c233d35db9d512ccedb2c811e152158d7e718a4ebf044a3",
+      "source_symbol": "_ZN218_$LT$alloy_primitives..bits..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$..deserialize..FixedVisitor$LT$_$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_str17h710e0c76919c5ecfE",
+      "source_body_sha256": "7e0f4ae6a75e0b1a58b84c336422ea8d04d6683f629f25bcec34e549e30ab6ed",
+      "source_offset": 272,
+      "source_body_len": 107,
+      "relocations": [
+        {
+          "offset": 24,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 94,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-ruser-4e334f0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:alloy-primitives",
+      "crate": "alloy-primitives",
+      "crate_version": "1.6.1",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 81999088,
+      "end": 81999250,
+      "bytes": 162,
+      "raw_equal": false,
+      "raw_equal_bytes": 150,
+      "relocation_qualified": true,
+      "target_body_sha256": "e28d449e44eac6d232ae2d04a4781d147e65f0d156d65cdb89bb2fc9419863b2",
+      "source_symbol": "_ZN218_$LT$alloy_primitives..bits..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$..deserialize..FixedVisitor$LT$_$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_str17h589e06bd4db111a2E",
+      "source_body_sha256": "b0622c7a7a4fc44ed7a5bfd4b0509363695d117583233be5439dc5a8052a058f",
+      "source_offset": 486,
+      "source_body_len": 162,
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 59,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 154,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-ruser-4e335a0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:alloy-primitives",
+      "crate": "alloy-primitives",
+      "crate_version": "1.6.1",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 81999264,
+      "end": 81999371,
+      "bytes": 107,
+      "raw_equal": false,
+      "raw_equal_bytes": 99,
+      "relocation_qualified": true,
+      "target_body_sha256": "78991725206ded843605f3ecc305dcc6cae6bafb7457530d9fdb70ede6ec48ce",
+      "source_symbol": "_ZN218_$LT$alloy_primitives..bits..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$..deserialize..FixedVisitor$LT$_$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_str17hcc912730184f6f14E",
+      "source_body_sha256": "246b84115a0a728998aac361e54f294f1a8401dad9e15e526a95d6c1b6ee1192",
+      "source_offset": 379,
+      "source_body_len": 107,
+      "relocations": [
+        {
+          "offset": 24,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 99,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-ruser-4e33610",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:alloy-primitives",
+      "crate": "alloy-primitives",
+      "crate_version": "1.6.1",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 81999376,
+      "end": 81999480,
+      "bytes": 104,
+      "raw_equal": false,
+      "raw_equal_bytes": 96,
+      "relocation_qualified": true,
+      "target_body_sha256": "0f11b75cdbb05bbd495dd5b6411fdd7d31bb9dd40ab2f5bb51a7d0843f315bfb",
+      "source_symbol": "_ZN218_$LT$alloy_primitives..bits..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$..deserialize..FixedVisitor$LT$_$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_str17h1c304687015851fbE",
+      "source_body_sha256": "17b7154c35ff44324a0cc722559eb59e84498ff1c3806a814e2cf1c233c2ad96",
+      "source_offset": 168,
+      "source_body_len": 104,
+      "relocations": [
+        {
+          "offset": 26,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 91,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-ruser-5b660a0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:ruint",
+      "crate": "ruint",
+      "crate_version": "1.21.1",
+      "license": "MIT",
+      "source_kind": "published-crate rebuild",
+      "start": 95838368,
+      "end": 95838445,
+      "bytes": 77,
+      "raw_equal": false,
+      "raw_equal_bytes": 70,
+      "relocation_qualified": true,
+      "target_body_sha256": "7d620b3c866dce410af2b20c6ffa78770129db1208e872d459d8d1f6d46cf5db",
+      "source_symbol": "_ZN91_$LT$ruint..support..serde..ByteVisitor$LT$_$C$_$GT$$u20$as$u20$serde_core..de..Visitor$GT$11visit_bytes17h03ac320e8322064cE",
+      "source_body_sha256": "1d2aaabf4eb6be74c0988422d336c0715414a24bf3bab9c2d8fc28907ec5cd0b",
+      "source_offset": 1045,
+      "source_body_len": 77,
+      "relocations": [
+        {
+          "offset": 42,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 64,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    }
+  ]
+}
