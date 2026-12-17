@@ -20,11 +20,12 @@ use std::net::IpAddr;
 use global_constants::ChainName;
 use node115_json_error_position::position as json_error_position;
 use node115_json_string_scanner::{scan as scan_json_string, Output as ScanOutput};
+use node115_replica_response_json::entry::write_quoted_text;
 
 use crate::request::{parse_info_request_kind, InfoRequestKind, RequestParseError};
 use crate::response::vault_summaries::{
-    creation_cutoff, write_vault_summaries, VaultRelationship, VaultSummary, VaultSummaryCache,
-    VaultSummarySource,
+    creation_cutoff, write_address, write_vault_summaries, VaultRelationship, VaultSummary,
+    VaultSummaryCache, VaultSummarySource,
 };
 use crate::response::DelegatorSummary;
 use crate::router::{
@@ -349,6 +350,34 @@ impl InfoApiServer {
                 status: HTTP_STATUS_OK,
                 body: format!("[{}]", self.format_perp_meta_json()),
             },
+            InfoRequestKind::LeadingVaults => {
+                let user = match extract_required_user_address(body) {
+                    Ok(address) => address,
+                    Err(response) => return response,
+                };
+                // 0x23703e0 scans the table directly, bypassing the summary cache.
+                // The snapshot models well-formed rows with key == vault_address.
+                let rows = self.snapshot.vaults.as_deref().unwrap_or_default();
+                let mut json = vec![b'['];
+                for vault in rows {
+                    if vault.leader != user || vault.is_closed {
+                        continue;
+                    }
+                    if json.len() > 1 {
+                        json.push(b',');
+                    }
+                    json.extend_from_slice(br#"{"address":"#);
+                    write_address(&mut json, &vault.vault_address).expect("Vec write");
+                    json.extend_from_slice(br#","name":"#);
+                    write_quoted_text(&mut json, &vault.name).expect("Vec write");
+                    json.push(b'}');
+                }
+                json.push(b']');
+                InfoHttpResponse {
+                    status: HTTP_STATUS_OK,
+                    body: String::from_utf8(json).expect("vault JSON is UTF-8"),
+                }
+            }
             InfoRequestKind::VaultSummaries => {
                 let leader = match top_level_value(body, "leader") {
                     None => None,
@@ -598,7 +627,6 @@ impl InfoApiServer {
             | InfoRequestKind::OutcomeDeployerLimits
             | InfoRequestKind::ActiveAssetData
             | InfoRequestKind::UserVaultEquities
-            | InfoRequestKind::LeadingVaults
             | InfoRequestKind::ExtraAgents
             | InfoRequestKind::SubAccounts
             | InfoRequestKind::SubAccounts2

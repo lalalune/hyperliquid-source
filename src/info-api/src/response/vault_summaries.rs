@@ -52,7 +52,7 @@ pub struct VaultSummary {
 }
 
 // A JSON string of "0x" followed by every nibble in lowercase, leading zeros kept.
-fn write_address(out: &mut impl Write, bytes: &[u8; 20]) -> io::Result<()> {
+pub(crate) fn write_address(out: &mut impl Write, bytes: &[u8; 20]) -> io::Result<()> {
     out.write_all(br#""0x"#)?;
     for byte in bytes {
         write!(out, "{byte:02x}")?;
