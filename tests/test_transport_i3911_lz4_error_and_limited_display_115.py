@@ -80,10 +80,16 @@ class TestTransportLz4ErrorAndLimitedDisplay115(unittest.TestCase):
         if not new_ids.issubset(existing_ids):
             base_reg["evidence_sha256"][f"{packet_rel}/bodies.bin"] = bodies_sha
             base_reg["evidence_sha256"][f"{packet_rel}/records.json"] = records_sha
-            new_spans = [(r["start"], r["end"]) for r in doc["records"] if r["id"] not in existing_ids]
+            # Only an identical node #115 FDE twin can give way to this candidate.
+            # Keep every other overlap for load_coverage to reject.
+            twins = {
+                (f"node115-fde-twin-{r['start']:x}", r["start"], r["end"], r["target_body_sha256"])
+                for r in doc["records"] if r["id"] not in existing_ids
+            }
             base_reg["windows"] = [
                 w for w in base_reg["windows"]
-                if not any(w["start"] < ne and ns < w["end"] for ns, ne in new_spans)
+                if w["target"] != "node115"
+                or (w["id"], w["start"], w["end"], w["target_body_sha256"]) not in twins
             ]
             for idx, r in enumerate(doc["records"]):
                 if r["id"] in existing_ids:

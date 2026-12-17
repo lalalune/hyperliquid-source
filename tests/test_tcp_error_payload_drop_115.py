@@ -8,6 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
+from byte_progress import load_registry
 from elf_index import sections  # noqa: E402
 
 
@@ -18,8 +19,8 @@ class TcpErrorPayloadDrop115Tests(unittest.TestCase):
                          'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
         text, = [s for s in sections(node) if s['name'] == '.text']
         shift = text['offset'] - text['address']
-        rows = {w['start']: w for w in json.loads((ROOT / 'research/byte-windows.json').read_bytes())['windows']
-                if w['start'] in (0x4ece0b0, 0x4ecdcc0)}
+        rows = {w['start']: w for w in load_registry(ROOT)['windows']
+                if w['target'] == 'node115' and w['start'] in (0x4ece0b0, 0x4ecdcc0)}
         w = rows[0x4ece0b0]
         prior = w['prior_candidate']
         self.assertEqual(prior['comparison_mode'], 'extent-mismatch')
