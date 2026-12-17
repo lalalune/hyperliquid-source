@@ -11,6 +11,8 @@
 //! records the update. It builds the same delta. Evidence:
 //! `research/work-items/RE-005-node115-bridge-request-mutation/finalized-withdrawal-ledger-event/`.
 
+mod epoch;
+
 use std::fmt;
 
 use crate::state::{WithdrawalEntryError, BRIDGE2_OK_DISCRIMINANT};
