@@ -1,0 +1,857 @@
+{
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "flags": [
+    "--edition=2021",
+    "--crate-type=rlib",
+    "--emit=obj",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "overflow-checks=yes",
+    "-C",
+    "codegen-units=1"
+  ],
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "records": [
+    {
+      "field": "withdrawal_signatures",
+      "state_offset": 128,
+      "caller": 43116032,
+      "site": 43116773,
+      "start": 43247200,
+      "end": 43247292,
+      "literal": 6285398,
+      "string": 39749456,
+      "tracker": 42634912,
+      "tracker_end": 42635497,
+      "source_offset": 0,
+      "source_body_sha256": "7e2b24cac8c75dc53275d8c576233ae2e3e73d512ad398a84e6dc2190c6e8a51",
+      "target_sha256": "e649955bd4f8a4f538b67606c9667680c5cd86bc29fe833dce437c5de6af74b3",
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "role": "literal"
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "string"
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "tracker"
+        }
+      ],
+      "comparison": {
+        "bytes": 92,
+        "raw_equal_bytes": 80,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 80,
+        "equal_non_relocation_bytes": 80,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          20,
+          21,
+          22,
+          23,
+          36,
+          37,
+          38,
+          39,
+          61,
+          62,
+          63,
+          64
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "rejected_flips": [
+        14,
+        25,
+        46,
+        60,
+        73
+      ],
+      "missing_relocations_rejected": 3
+    },
+    {
+      "field": "withdrawal_finalized_votes",
+      "state_offset": 184,
+      "caller": 43116032,
+      "site": 43116801,
+      "start": 43257840,
+      "end": 43257932,
+      "literal": 6285419,
+      "string": 39749456,
+      "tracker": 42629760,
+      "tracker_end": 42630345,
+      "source_offset": 92,
+      "source_body_sha256": "a6e74a81218d109c263119e66657bd90e0e833ce9c104442c4ef8faa290769da",
+      "target_sha256": "0e989095bacababc8c09672af7d0c7781fa30272b234522df3a073c34b6a3e82",
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "role": "literal"
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "string"
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "tracker"
+        }
+      ],
+      "comparison": {
+        "bytes": 92,
+        "raw_equal_bytes": 80,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 80,
+        "equal_non_relocation_bytes": 80,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          20,
+          21,
+          22,
+          23,
+          36,
+          37,
+          38,
+          39,
+          61,
+          62,
+          63,
+          64
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "rejected_flips": [
+        14,
+        25,
+        46,
+        60,
+        73
+      ],
+      "missing_relocations_rejected": 3
+    },
+    {
+      "field": "validator_set_signatures",
+      "state_offset": 240,
+      "caller": 43116032,
+      "site": 43116857,
+      "start": 43247104,
+      "end": 43247196,
+      "literal": 6285472,
+      "string": 39749456,
+      "tracker": 42625424,
+      "tracker_end": 42626024,
+      "source_offset": 184,
+      "source_body_sha256": "368cc3aacd4e841e43d37a02f353dc02b9df03cf43c67c0d46d53400f77cd8e6",
+      "target_sha256": "ff735a94c0ba54e2245a4bc8b93eed309d9c7b470e10c9af69467a69a167b8b2",
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "role": "literal"
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "string"
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "tracker"
+        }
+      ],
+      "comparison": {
+        "bytes": 92,
+        "raw_equal_bytes": 80,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 80,
+        "equal_non_relocation_bytes": 80,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          20,
+          21,
+          22,
+          23,
+          36,
+          37,
+          38,
+          39,
+          61,
+          62,
+          63,
+          64
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "rejected_flips": [
+        14,
+        25,
+        46,
+        60,
+        73
+      ],
+      "missing_relocations_rejected": 3
+    },
+    {
+      "field": "validator_set_finalized_votes",
+      "state_offset": 296,
+      "caller": 43116032,
+      "site": 43116885,
+      "start": 43242544,
+      "end": 43242636,
+      "literal": 6285496,
+      "string": 39749456,
+      "tracker": 42631632,
+      "tracker_end": 42632232,
+      "source_offset": 276,
+      "source_body_sha256": "4b6de377431c239fc01f7a68aeb93b4065699bd1274e3db8fb4c742330c95abc",
+      "target_sha256": "9a973b8248c84c9218cefca2e9d29a450e43a7e5e5a5334c2f0ec5a4fea9d64b",
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "role": "literal"
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "string"
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "tracker"
+        }
+      ],
+      "comparison": {
+        "bytes": 92,
+        "raw_equal_bytes": 80,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 80,
+        "equal_non_relocation_bytes": 80,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          20,
+          21,
+          22,
+          23,
+          36,
+          37,
+          38,
+          39,
+          61,
+          62,
+          63,
+          64
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "rejected_flips": [
+        14,
+        25,
+        46,
+        60,
+        73
+      ],
+      "missing_relocations_rejected": 3
+    },
+    {
+      "field": "withdrawal_signatures",
+      "state_offset": 128,
+      "caller": 72164208,
+      "site": 72164952,
+      "start": 72332944,
+      "end": 72333036,
+      "literal": 8194579,
+      "string": 68968720,
+      "tracker": 57162112,
+      "tracker_end": 57162697,
+      "source_offset": 0,
+      "source_body_sha256": "7e2b24cac8c75dc53275d8c576233ae2e3e73d512ad398a84e6dc2190c6e8a51",
+      "target_sha256": "7165458395c27d72e68ba8dd4382ebc2656a140352ec1479a7184d5922092495",
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "role": "literal"
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "string"
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "tracker"
+        }
+      ],
+      "comparison": {
+        "bytes": 92,
+        "raw_equal_bytes": 80,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 80,
+        "equal_non_relocation_bytes": 80,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          20,
+          21,
+          22,
+          23,
+          36,
+          37,
+          38,
+          39,
+          61,
+          62,
+          63,
+          64
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "rejected_flips": [
+        14,
+        25,
+        46,
+        60,
+        73
+      ],
+      "missing_relocations_rejected": 3
+    },
+    {
+      "field": "withdrawal_finalized_votes",
+      "state_offset": 184,
+      "caller": 72164208,
+      "site": 72164980,
+      "start": 72317776,
+      "end": 72317868,
+      "literal": 8194600,
+      "string": 68968720,
+      "tracker": 57162704,
+      "tracker_end": 57163289,
+      "source_offset": 92,
+      "source_body_sha256": "a6e74a81218d109c263119e66657bd90e0e833ce9c104442c4ef8faa290769da",
+      "target_sha256": "e02bce2815f1982b623d1b28e39075bc83ee55939e9224e241483ca98e7641e7",
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "role": "literal"
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "string"
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "tracker"
+        }
+      ],
+      "comparison": {
+        "bytes": 92,
+        "raw_equal_bytes": 80,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 80,
+        "equal_non_relocation_bytes": 80,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          20,
+          21,
+          22,
+          23,
+          36,
+          37,
+          38,
+          39,
+          61,
+          62,
+          63,
+          64
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "rejected_flips": [
+        14,
+        25,
+        46,
+        60,
+        73
+      ],
+      "missing_relocations_rejected": 3
+    },
+    {
+      "field": "validator_set_signatures",
+      "state_offset": 240,
+      "caller": 72164208,
+      "site": 72165036,
+      "start": 72317168,
+      "end": 72317260,
+      "literal": 8194653,
+      "string": 68968720,
+      "tracker": 57164480,
+      "tracker_end": 57165080,
+      "source_offset": 184,
+      "source_body_sha256": "368cc3aacd4e841e43d37a02f353dc02b9df03cf43c67c0d46d53400f77cd8e6",
+      "target_sha256": "fd7cd5ba2bc1b28881040033b38116ea47e723f86b8cbc7167ff9b7bce262f49",
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "role": "literal"
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "string"
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "tracker"
+        }
+      ],
+      "comparison": {
+        "bytes": 92,
+        "raw_equal_bytes": 80,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 80,
+        "equal_non_relocation_bytes": 80,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          20,
+          21,
+          22,
+          23,
+          36,
+          37,
+          38,
+          39,
+          61,
+          62,
+          63,
+          64
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "rejected_flips": [
+        14,
+        25,
+        46,
+        60,
+        73
+      ],
+      "missing_relocations_rejected": 3
+    },
+    {
+      "field": "validator_set_finalized_votes",
+      "state_offset": 296,
+      "caller": 72164208,
+      "site": 72165064,
+      "start": 72320432,
+      "end": 72320524,
+      "literal": 8194677,
+      "string": 68968720,
+      "tracker": 57171504,
+      "tracker_end": 57172104,
+      "source_offset": 276,
+      "source_body_sha256": "4b6de377431c239fc01f7a68aeb93b4065699bd1274e3db8fb4c742330c95abc",
+      "target_sha256": "79c2d05168c2c225f0bbdd4552c2a6819012a06b526cb10c1739f9c68bad4e9a",
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "role": "literal"
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "string"
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "tracker"
+        }
+      ],
+      "comparison": {
+        "bytes": 92,
+        "raw_equal_bytes": 80,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 80,
+        "equal_non_relocation_bytes": 80,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          20,
+          21,
+          22,
+          23,
+          36,
+          37,
+          38,
+          39,
+          61,
+          62,
+          63,
+          64
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "rejected_flips": [
+        14,
+        25,
+        46,
+        60,
+        73
+      ],
+      "missing_relocations_rejected": 3
+    },
+    {
+      "field": "withdrawal_signatures",
+      "state_offset": 128,
+      "caller": 95402320,
+      "site": 95403061,
+      "start": 95859088,
+      "end": 95859180,
+      "literal": 9692470,
+      "string": 92076128,
+      "tracker": 87491728,
+      "tracker_end": 87492313,
+      "source_offset": 0,
+      "source_body_sha256": "7e2b24cac8c75dc53275d8c576233ae2e3e73d512ad398a84e6dc2190c6e8a51",
+      "target_sha256": "dbc30ac1bb0ab35adc349716afa89004d3770964a6cac84954063017b440d606",
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "role": "literal"
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "string"
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "tracker"
+        }
+      ],
+      "comparison": {
+        "bytes": 92,
+        "raw_equal_bytes": 80,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 80,
+        "equal_non_relocation_bytes": 80,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          20,
+          21,
+          22,
+          23,
+          36,
+          37,
+          38,
+          39,
+          61,
+          62,
+          63,
+          64
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "rejected_flips": [
+        14,
+        25,
+        46,
+        60,
+        73
+      ],
+      "missing_relocations_rejected": 3
+    },
+    {
+      "field": "withdrawal_finalized_votes",
+      "state_offset": 184,
+      "caller": 95402320,
+      "site": 95403089,
+      "start": 95849856,
+      "end": 95849948,
+      "literal": 9692491,
+      "string": 92076128,
+      "tracker": 87492944,
+      "tracker_end": 87493529,
+      "source_offset": 92,
+      "source_body_sha256": "a6e74a81218d109c263119e66657bd90e0e833ce9c104442c4ef8faa290769da",
+      "target_sha256": "d26c3ea73ebb34831330831f96a8b7385a6145857deecec2eacef3a8d6a89b95",
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "role": "literal"
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "string"
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "tracker"
+        }
+      ],
+      "comparison": {
+        "bytes": 92,
+        "raw_equal_bytes": 80,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 80,
+        "equal_non_relocation_bytes": 80,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          20,
+          21,
+          22,
+          23,
+          36,
+          37,
+          38,
+          39,
+          61,
+          62,
+          63,
+          64
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "rejected_flips": [
+        14,
+        25,
+        46,
+        60,
+        73
+      ],
+      "missing_relocations_rejected": 3
+    },
+    {
+      "field": "validator_set_signatures",
+      "state_offset": 240,
+      "caller": 95402320,
+      "site": 95403145,
+      "start": 95850176,
+      "end": 95850268,
+      "literal": 9692544,
+      "string": 92076128,
+      "tracker": 87504304,
+      "tracker_end": 87504904,
+      "source_offset": 184,
+      "source_body_sha256": "368cc3aacd4e841e43d37a02f353dc02b9df03cf43c67c0d46d53400f77cd8e6",
+      "target_sha256": "b61858a965e0ae118c412e1c5be460620fa9e80ab8665f041a75df32626893f5",
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "role": "literal"
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "string"
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "tracker"
+        }
+      ],
+      "comparison": {
+        "bytes": 92,
+        "raw_equal_bytes": 80,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 80,
+        "equal_non_relocation_bytes": 80,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          20,
+          21,
+          22,
+          23,
+          36,
+          37,
+          38,
+          39,
+          61,
+          62,
+          63,
+          64
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "rejected_flips": [
+        14,
+        25,
+        46,
+        60,
+        73
+      ],
+      "missing_relocations_rejected": 3
+    },
+    {
+      "field": "validator_set_finalized_votes",
+      "state_offset": 296,
+      "caller": 95402320,
+      "site": 95403173,
+      "start": 95851328,
+      "end": 95851420,
+      "literal": 9692568,
+      "string": 92076128,
+      "tracker": 87497616,
+      "tracker_end": 87498216,
+      "source_offset": 276,
+      "source_body_sha256": "4b6de377431c239fc01f7a68aeb93b4065699bd1274e3db8fb4c742330c95abc",
+      "target_sha256": "c13e96968d9a4a3ef8f324259c1ca92e1199eb2a3c90e4cd179bd40f9cd0b47b",
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "role": "literal"
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "string"
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "tracker"
+        }
+      ],
+      "comparison": {
+        "bytes": 92,
+        "raw_equal_bytes": 80,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 80,
+        "equal_non_relocation_bytes": 80,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          20,
+          21,
+          22,
+          23,
+          36,
+          37,
+          38,
+          39,
+          61,
+          62,
+          63,
+          64
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "rejected_flips": [
+        14,
+        25,
+        46,
+        60,
+        73
+      ],
+      "missing_relocations_rejected": 3
+    }
+  ]
+}
