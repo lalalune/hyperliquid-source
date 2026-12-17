@@ -26,20 +26,29 @@ class VaultsBehaviorVectors115Test(unittest.TestCase):
 
     def test_rows_rederive_and_controls_bite(self) -> None:
         proc = subprocess.run([sys.executable, str(PKT / "verify.py")], cwd=ROOT, capture_output=True, text=True, check=True)
-        self.assertIn("checked_ratio: 3121 rows", proc.stdout)
-        self.assertIn("vault_new: 189 rows", proc.stdout)
-        self.assertIn("share_split: 226 rows", proc.stdout)
-        self.assertIn("distribute: 61 rows", proc.stdout)
+        for want in (
+            "checked_ratio: 3121 rows",
+            "vault_new: 189 rows",
+            "share_split: 226 rows",
+            "distribute: 61 rows",
+            "max_withdrawable: 134 rows",
+            "protected_vault_set_a: 58 rows",
+            "protected_vault_set_b: 58 rows",
+        ):
+            self.assertIn(want, proc.stdout)
         result = json.loads((PKT / "verification.json").read_text())
+        self.assertEqual(len(result["sections"]), 7)
         for name, info in result["sections"].items():
-            if name in ("checked_ratio", "vault_new"):
+            if name in ("checked_ratio", "vault_new", "protected_vault_set_a", "protected_vault_set_b"):
                 self.assertEqual(info["not_executed"], [], name)
                 self.assertEqual(info["executed_reachable"], info["reachable_instructions"], name)
             elif name == "share_split":
                 self.assertGreaterEqual(info["executed_reachable"] / info["reachable_instructions"], 0.90, name)
+            elif name == "max_withdrawable":
+                self.assertGreaterEqual(info["executed_reachable"], 140, name)
             else:
                 self.assertGreaterEqual(info["executed_reachable"], 500, name)
-            self.assertTrue(info["controls"], name)
+            self.assertGreaterEqual(len(info["controls"]), 7, name)
             for control in info["controls"]:
                 self.assertTrue(control["rows_changed"] or control["stopped"], (name, control))
             rows = ROOT / info["rows"]["path"]

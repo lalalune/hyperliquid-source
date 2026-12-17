@@ -11,27 +11,21 @@
 | `vault::checked_ratio` | `0x14ca350..0x14ca3e4` | 3,121 | 38/38 (100%) | 9/9 | `src/vaults/tests/checked_ratio_115.rs` |
 | `Vault::new` | `0x44ae320..0x44ae805` | 189 | 233/233 (100%; 4 unwind pad insns excluded) | 10/10 | `src/vaults/tests/vault_new_115.rs` |
 | `Vault::share_split_settlement` | `0x44af2f0..0x44b04b6` | 226 | 905/954 (94.9%) | 12/12 | `src/vaults/tests/share_split_115.rs` |
-| `Vault::distribute` | `0x44a97b0..0x44aad40` | 61 | 535/1,130 (47.3%; child-vault B-tree walk tested in `RE-010-node115-vault-equity-walk` and B-tree delta-map path unexercised) | 10/10 | `src/vaults/tests/distribute_115.rs` |
+| `Vault::distribute` | `0x44a97b0..0x44aad40` | 61 | 535/1,130 (47.3%) | 10/10 | `src/vaults/tests/distribute_115.rs` |
+| `Vault::max_withdrawable` | `0x44abfb0..0x44ac60e` | 134 | 147/382 (+75 in real callee `0x45578e0`; VecDeque lookup + leader/follower cap + perps clamp) | 7/7 | `src/vaults/tests/max_withdrawable_115.rs` |
+| `PROTECTED_VAULT_SET_A` (liquidator neg-equity exemption) | `0x421a3c0..0x421a51b` | 58 | 66/66 (100%) | 7/7 | `src/vaults/tests/protected_vault_sets_115.rs` |
+| `PROTECTED_VAULT_SET_B` (HLP/liquidator 5%-floor exemption) | `0x421a520..0x421a67b` | 58 | 66/66 (100%) | 7/7 | `src/vaults/tests/protected_vault_sets_115.rs` |
 
-### `checked_ratio` (`0x14ca350`)
+Total: **3,847 live-interpreted `#115` rows** across **7 FDEs** (`62/62` single-byte `.text` mutation controls bite), replayed offline against `src/vaults`.
 
-- **Observation:** returns `rax` = 0/1 and the quotient in `xmm0`. Rejects non-finite inputs, negative numerators `<= -1e-15`, denominators `< 1e-15`, and non-finite quotients; clamps numerators in `(-1e-15, 0)` to `+0.0`.
-- **Rust:** `vaults::checked_ratio` reproduces all 3,121 rows bit-for-bit (`780` accepted, `2,341` rejected).
+### Highlights & Liquidation Interaction
 
-### `Vault::new` (`0x44ae320`)
-
-- **Observation:** enforces ordered validation (`>= 0xccccccccccccccc` -> `0x154`, `< 100_000_000` -> `0x01`, `name.len() > 100` -> `0x158`, `< 3` -> `0x03`, `> 50` -> `0x04`, `desc.len() > 250` -> `0x158`, `<= 9` -> `0x05`), sets `lockup_seconds` (`86400.0` on chain 3 else `20.0`), `leader_commission` (`0.0` if flag set else `0.1`), `relationship_tag`, `flags = 0x100`, and delegates to `deposit_move_core` (`0x44ae810`) with drop cleanup on either branch.
-- **Rust:** `vaults::lifecycle::validate_new_vault` reproduces all 189 rows (`ok`, validation `Err`, and deposit `Err` branches).
-
-### `Vault::share_split_settlement` (`0x44af2f0`)
-
-- **Observation:** interprets the real `#115` bytes of `0x44af2f0..0x44b04b6` and `0x45578e0` (`VecDeque::binary_search`) across 226 named and generated cases spanning `Settled` (`93`), `None` (`116`), `InsufficientLiquidBalance` (`7`), `NegativeUnitsPanic` (`5`), and `MissingAfterApplyPanic` (`5`).
-- **Rust:** `vaults::split::execute_vault_split` reproduces all 226 rows bit-for-bit in outcome, final counter, mutated follower entries, receipt floats/integers, debit spend, and negative apply delta.
-
-### `Vault::distribute` (`0x44a97b0`)
-
-- **Observation:** interprets the real `#115` bytes of `0x44a97b0..0x44aad40` across 61 cases covering all four rejection gates (`0x13` below `$10` min, `0x12` exceeding `max_distributable` / non-positive equity / zero close-all, `0x14` close-all balance mismatch, `0x34` insufficient withdrawable balance), per-follower profit-share commission and unsigned-borrow basis saturation, non-positive user ledger warning (`0x64df6e8`), positive/zero/negative residual settlement between vault and leader, and negative `vault_entry_usd` panic with partial prior-follower retention.
-- **Rust:** `vaults::distribute::distribute_vault` reproduces all 61 rows bit-for-bit (`ok`, `rejected`, and `panic` with earlier-follower state preservation).
+- **`checked_ratio` (`0x14ca350`):** 3,121 rows bit-for-bit against `vaults::checked_ratio` (NaN/inf, `(-1e-15, 0) -> 0` clamp, `denominator < 1e-15`, quotient finiteness).
+- **`Vault::new` (`0x44ae320`):** 189 rows covering all 7 ordered validation gates, mainnet/non-mainnet lockup table (`0x454110`), commission default (`0x4593e0`), and deposit `Ok`/`Err` drop cleanup against `vaults::lifecycle::validate_new_vault`.
+- **`Vault::share_split_settlement` (`0x44af2f0` + real `0x45578e0`):** 226 rows across all 5 outcomes (`Settled`, `None`, `InsufficientLiquidBalance`, `NegativeUnitsPanic`, `MissingAfterApplyPanic`) against `vaults::split::execute_vault_split`.
+- **`Vault::distribute` (`0x44a97b0`):** 61 rows covering all 4 rejection tags (`0x13`, `0x12`, `0x14`, `0x34`), per-follower profit-share commission, unsigned-borrow basis saturation, non-positive warning, vault/leader residual settlement, and negative-basis partial-update panic against `vaults::distribute::distribute_vault`.
+- **`Vault::max_withdrawable` (`0x44abfb0` + real `0x45578e0`):** 134 rows covering absent user, follower vs leader (`max($100, follower_equity * 0.05/0.95)` reserve), non-finite product clamp, and perps withdrawable cap (`0x3beb980`) against `vaults::lifecycle::max_withdrawable_for_user`.
+- **Liquidation / Protocol Vault Sets (`0x421a3c0`, `0x421a520`):** 116 rows (all 16 protocol/HLP/liquidator vault addresses + 1-bit flips in every byte `0..19` + boundaries) proving `PROTECTED_VAULT_SET_A` (exempt from negative-equity rejection `0x09`) and `PROTECTED_VAULT_SET_B` (exempt from 5% leader-share floor `0x02`) bit-for-bit against `vaults::deposit`.
 
 ## Reproduce
 

@@ -6,10 +6,13 @@ The captured node is never executed. tools/x86_115.py interprets authenticated .
 artifacts/node/115/hl-node; the Rust integration tests in src/vaults/tests replay the committed rows.
 
 Sections (each: authenticated FDE, interpreted rows, byte-patch mutation controls):
-  checked_ratio  0x14ca350..0x14ca3e4  -> src/vaults/tests/checked_ratio_115.tsv
-  vault_new      0x44ae320..0x44ae805  -> src/vaults/tests/vault_new_115.tsv
-  share_split    0x44af2f0..0x44b04b6  -> src/vaults/tests/share_split_115.tsv
-  distribute     0x44a97b0..0x44aad40  -> src/vaults/tests/distribute_115.tsv
+  checked_ratio          0x14ca350..0x14ca3e4  -> src/vaults/tests/checked_ratio_115.tsv
+  vault_new              0x44ae320..0x44ae805  -> src/vaults/tests/vault_new_115.tsv
+  share_split            0x44af2f0..0x44b04b6  -> src/vaults/tests/share_split_115.tsv
+  distribute             0x44a97b0..0x44aad40  -> src/vaults/tests/distribute_115.tsv
+  max_withdrawable       0x44abfb0..0x44ac60e  -> src/vaults/tests/max_withdrawable_115.tsv
+  protected_vault_set_a  0x421a3c0..0x421a51b  -> src/vaults/tests/protected_vault_set_a_115.tsv
+  protected_vault_set_b  0x421a520..0x421a67b  -> src/vaults/tests/protected_vault_set_b_115.tsv
 
     python3 research/work-items/RE-001-node115-vaults-behavior-vectors/verify.py           # re-derive and compare
     python3 research/work-items/RE-001-node115-vaults-behavior-vectors/verify.py --write   # regenerate rows
@@ -818,6 +821,221 @@ DIST_CONTROLS = (
 )
 
 
+# --------------------------------------------------------------------------- Vault::max_withdrawable (0x44abfb0)
+MAXWD, MAXWD_END = 0x44ABFB0, 0x44AC60E
+SLOT_PERPS_TOT, FN_PERPS_TOT = 0x64E6D20, 0x3BEB980
+SLOT_MEMCMP, FN_MEMCMP = 0x64DFB50, 0x90000002
+LAZY_PERPS_STATE = 0x64FDAF8
+FN_ADDR_LOOKUP = 0x4716BE0
+FN_DEQUE_BSEARCH = 0x45578E0
+
+MAXWD_HEADER = "total_equity\tis_present\tshare_bits\tis_leader\tperps_withdrawable\tmax_withdrawable"
+
+
+class MaxWithdrawableRig(x.Machine):
+    def __init__(self, image, patches=None):
+        super().__init__(image, patches)
+        self.real = frozenset({FN_DEQUE_BSEARCH})
+        self.memory.statics[SLOT_DIST_OVERFLOW] = FN_DIST_OVERFLOW
+        self.memory.statics[SLOT_PERPS_TOT] = FN_PERPS_TOT
+        self.memory.statics[SLOT_DIST_LAZY] = FN_DIST_LAZY
+        self.memory.statics[SLOT_DIST_UNWRAP] = FN_DIST_UNWRAP
+        self.memory.statics[SLOT_MEMCMP] = FN_MEMCMP
+        self.memory.statics[LAZY_PERPS_STATE] = 0
+        self.slots = {
+            FN_DIST_OVERFLOW: self.h_overflow,
+            FN_PERPS_TOT: self.h_perps_tot,
+            FN_DIST_LAZY: self.h_noop,
+            FN_DIST_UNWRAP: self.h_panic,
+            FN_MEMCMP: self.h_memcmp,
+        }
+        self.calls = {
+            FN_DIST_AMT: self.h_amount,
+            FN_ADDR_LOOKUP: self.h_addr_lookup,
+        }
+
+    def h_noop(self, m):
+        pass
+
+    def h_overflow(self, m):
+        self.overflows += 1
+
+    def h_panic(self, m):
+        raise x.Panicked("max_withdrawable_panic")
+
+    def h_amount(self, m):
+        m.regs[x.RAX] = self.total_equity & M64
+
+    def h_addr_lookup(self, m):
+        m.regs[x.RAX] = x.HEAP_BASE + 0x2000
+
+    def h_perps_tot(self, m):
+        sret = m.regs[x.RDI]
+        m.memory.write(sret, 8, self.perps_withdrawable & M64)
+        for off in range(8, 32, 8):
+            m.memory.write(sret + off, 8, 0)
+        m.regs[x.RAX] = sret
+
+    def h_memcmp(self, m):
+        a = m.memory.bytes_at(m.regs[x.RDI], m.regs[x.RDX])
+        b = m.memory.bytes_at(m.regs[x.RSI], m.regs[x.RDX])
+        m.regs[x.RAX] = (0 if a == b else (-1 if a < b else 1)) & M64
+
+    def call_max_wd(self, total_equity, is_present, share_bits, is_leader, perps_wd):
+        mem = self.memory
+        mem.reset(0x4000)
+        vault = x.HEAP_BASE + 0x100
+        user = x.HEAP_BASE + 0x300
+        ctx = x.HEAP_BASE + 0x400
+        perps = x.HEAP_BASE + 0x500
+        deq_buf = x.HEAP_BASE + 0x1000
+
+        vault_bytes = bytes([0xAA] * 20)
+        leader_bytes = bytes([0xBB] * 20)
+        follower_bytes = bytes([0xCC] * 20)
+        other_bytes = bytes([0xDD] * 20)
+        user_bytes = leader_bytes if is_leader else follower_bytes
+
+        for off in range(0, 0xC0, 8):
+            mem.write(vault + off, 8, 0)
+        mem.put_bytes(vault + 0x8C, vault_bytes)
+        mem.put_bytes(vault + 0xA0, leader_bytes)
+        mem.put_bytes(user, user_bytes)
+        mem.write(ctx, 8, perps)
+
+        # Populate VecDeque of 72-byte entries: [0..20] key, [0x18] f64 share_fraction
+        entries = sorted([(other_bytes, bits(0.25)), (user_bytes, share_bits)]) if is_present else [(other_bytes, bits(0.25))]
+        for idx, (kbytes, sbits) in enumerate(entries):
+            eptr = deq_buf + idx * 72
+            mem.put_bytes(eptr, kbytes)
+            mem.write(eptr + 0x18, 8, sbits)
+        mem.write(vault + 0x50, 8, 4)  # cap != i64::MIN -> VecDeque form
+        mem.write(vault + 0x58, 8, deq_buf)
+        mem.write(vault + 0x60, 8, 0)  # head
+        mem.write(vault + 0x68, 8, len(entries))
+
+        self.total_equity = total_equity
+        self.perps_withdrawable = perps_wd
+        self.overflows = 0
+        return self.run(MAXWD, {x.RDI: vault, x.RSI: ctx, x.RDX: user})
+
+
+def maxwd_cases():
+    big = (1 << 63) - 1
+    # Absent user (leader & follower)
+    for eq in (0, 100_000_000, 1_000_000_000):
+        for ldr in (0, 1):
+            yield eq, 0, bits(0.5), ldr, big
+    # Non-leader & leader across equity/share/special float boundaries
+    for ldr in (0, 1):
+        for eq in (-200_000_001, -2, 0, 1, 2, 100_000_000, 150_000_000, 500_000_000, 10_000_000_000, big):
+            for s in (bits(0.0), bits(0.05), bits(0.5), bits(1.0), bits(-1.0), bits(1.7976931348623157e308), 0x7FF8000000000000):
+                if eq in (-2, 1, 2) and s not in (bits(-1.0), bits(0.5), bits(1.7976931348623157e308), 0x7FF8000000000000):
+                    continue
+                if eq == big and s not in (bits(0.05), bits(0.5), bits(1.0)):
+                    continue
+                yield eq, 1, s, ldr, big
+    # Leader ratio_keep > $100 floor (follower_equity * 0.05/0.95 > 100_000_000 when follower_equity > 1.9e9)
+    for eq, share in ((5_000_000_000, 0.2), (5_000_000_000, 0.05), (5_000_000_000, 0.06), (10_000_000_000, 0.1)):
+        yield eq, 1, bits(share), 1, big
+    # Perps withdrawable cap binding (< uncapped), zero, and negative
+    for p_wd in (-500, 0, 1, 25_000_000, 100_000_000):
+        yield 500_000_000, 1, bits(0.5), 0, p_wd
+        yield 500_000_000, 1, bits(0.8), 1, p_wd
+
+
+def maxwd_rows(image, patches=None, sink=None):
+    rig = MaxWithdrawableRig(image, patches)
+    if sink is not None:
+        sink.append(rig)
+    for case in maxwd_cases():
+        got = rig.call_max_wd(*case)
+        yield "\t".join((str(case[0]), str(case[1]), f"{case[2]:#018x}", str(case[3]), str(case[4]), str(got)))
+
+
+MAXWD_CONTROLS = (
+    (0x44AC339, 0x85, 0x84),  # VecDeque binary_search Ok/Err check (jne -> je)
+    (0x44AC3B3, 0x7F, 0x7E),  # finite product branch (jg -> jle)
+    (0x44AC444, 0x85, 0x84),  # is_leader 20-byte SIMD check (jne -> je)
+    (0x44AC4C7, 0x00, 0x01),  # leader $100 floor constant low byte (0x5f5e100 -> 0x5f5e101)
+    (0x44AC4CD, 0x4D, 0x4C),  # max(ratio_keep, $100) cmovge -> cmovl
+    (0x44AC542, 0x4C, 0x4F),  # min(amount, perps_wd) cmovl -> cmovg
+    (0x44AC54B, 0x4F, 0x4E),  # max(0, rbx) cmovg -> cmovle
+)
+
+
+# --------------------------------------------------------------------------- Protected/liquidator vault sets
+SET_A, SET_A_END = 0x421A3C0, 0x421A51B
+SET_B, SET_B_END = 0x421A520, 0x421A67B
+SET_HEADER = "address\tin_set"
+
+PROTECTED_A_ADDRS = (
+    bytes.fromhex("2e3d94f0562703b25c83308a05046ddaf9a8dd14"),
+    bytes.fromhex("b0a55f13d22f66e6d495ac98113841b2326e9540"),
+    bytes.fromhex("5e177e5e39c0f4e421f5865a6d8beed8d921cb70"),
+    bytes.fromhex("2ed5c4484ea3ff8b57d5f2fb152a40d9f2b68308"),
+    bytes.fromhex("6a8750a4cccffdb394a7bbe9d4d0dcef23fb1417"),
+    bytes.fromhex("d0761c281945ec084d324415bb0606be2c8df382"),
+    bytes.fromhex("cbf4dfba8cdf9558e81553b08f0d7c910b8c4e90"),
+    bytes.fromhex("4fbe634d3328b1d56f105b887ed25dcb2c71b88d"),
+)
+
+PROTECTED_B_ADDRS = (
+    bytes.fromhex("010461c14e146ac35fe42271bdc1134ee31c703a"),
+    bytes.fromhex("31ca8395cf837de08b24da3f660e77761dfb974b"),
+    bytes.fromhex("768484f7e2ebb675c57838366c02ae99ba2a9b08"),
+    bytes.fromhex("c64cc00b46101bd40aa1c3121195e85c0b0918d8"),
+    bytes.fromhex("07bed5c08306e026797e5ea93c293abc5673c2ad"),
+    bytes.fromhex("93e2551d821dda1080a372f0b04b86468320333d"),
+    bytes.fromhex("a15099a30bbf2e68942d6f4c43d70d04faea0ba0" if False else "a15099a30bbf2e68942d6f4c43d70d04faeab0a0"),
+    bytes.fromhex("dfc24b077bc1425ad1dea75bcb6f8158e10df303"),
+)
+
+
+def make_set_rows(entry, members, other_members):
+    def _rows(image, patches=None, sink=None):
+        machine = x.Machine(image, patches)
+        if sink is not None:
+            sink.append(machine)
+        probes = list(members) + list(other_members) + [bytes(20), bytes([0xFF] * 20)]
+        # Flip 1 bit in every byte position of first and last member
+        for base in (members[0], members[-1]):
+            for pos in range(20):
+                b = bytearray(base)
+                b[pos] ^= 0x01
+                probes.append(bytes(b))
+        addr_ptr = x.HEAP_BASE + 0x100
+        for p in probes:
+            machine.memory.reset(0x200)
+            machine.memory.put_bytes(addr_ptr, p)
+            got = machine.run(entry, {x.RDI: addr_ptr}) & 0xFF
+            if got not in (0, 1):
+                raise x.EvidenceError("non-bool set result %#x" % got)
+            yield f"{p.hex()}\t{got}"
+    return _rows
+
+
+SET_A_CONTROLS = (
+    (0x421A3EA, 0x84, 0x85),
+    (0x421A417, 0x84, 0x85),
+    (0x421A444, 0x84, 0x85),
+    (0x421A471, 0x84, 0x85),
+    (0x421A49D, 0x74, 0x75),
+    (0x421A4C6, 0x74, 0x75),
+    (0x421A4EF, 0x74, 0x75),
+)
+
+SET_B_CONTROLS = (
+    (0x421A54A, 0x84, 0x85),
+    (0x421A577, 0x84, 0x85),
+    (0x421A5A4, 0x84, 0x85),
+    (0x421A5D1, 0x84, 0x85),
+    (0x421A5FD, 0x74, 0x75),
+    (0x421A626, 0x74, 0x75),
+    (0x421A64F, 0x74, 0x75),
+)
+
+
 # --------------------------------------------------------------------------- runner
 def mutate(image, rows_fn, address, original, replacement, baseline):
     if image.blob[image.offset(address)] != original:
@@ -900,6 +1118,9 @@ def main():
         ("vault_new", VNEW, VNEW_END, VNEW_HEADER, vnew_rows, VNEW_CONTROLS, "vault_new_115.tsv", VNEW_UNWIND_START, None),
         ("share_split", SPLIT, SPLIT_END, SPLIT_HEADER, split_rows, SPLIT_CONTROLS, "share_split_115.tsv", None, split_decode_vas),
         ("distribute", DIST, DIST_END, DIST_HEADER, dist_rows, DIST_CONTROLS, "distribute_115.tsv", DIST_UNWIND_START, None),
+        ("max_withdrawable", MAXWD, MAXWD_END, MAXWD_HEADER, maxwd_rows, MAXWD_CONTROLS, "max_withdrawable_115.tsv", None, None),
+        ("protected_vault_set_a", SET_A, SET_A_END, SET_HEADER, make_set_rows(SET_A, PROTECTED_A_ADDRS, PROTECTED_B_ADDRS), SET_A_CONTROLS, "protected_vault_set_a_115.tsv", None, None),
+        ("protected_vault_set_b", SET_B, SET_B_END, SET_HEADER, make_set_rows(SET_B, PROTECTED_B_ADDRS, PROTECTED_A_ADDRS), SET_B_CONTROLS, "protected_vault_set_b_115.tsv", None, None),
     ):
         path = TESTS / fname
         tables[path], info = section(image, name, start, end, header, rows_fn, controls, path, unwind_start, dec_fn)
