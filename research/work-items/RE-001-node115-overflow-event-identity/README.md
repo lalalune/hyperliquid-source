@@ -10,7 +10,9 @@ are post-ThinLTO node115_overflow_event object sections. This is the node
 build profile recorded in RE-002-node115-thinlto-std-vendor-census.
 
 Observed (offline.log, produced by replay.py on the committed tree). Four
-exact FDE extents, none registered before this packet:
+exact FDE extents. 0x4524e40 was already registered by this packet's earlier
+commit 9bbad68e7f (the later rebuild moved it to the ThinLTO probe build);
+the other three had no registered window before this packet:
 - 0x4524e40..0x4524fb1 (369 bytes) overflow_event. GOT slot 0x64e4ea8 and
   1047 call [GOT] sites, the most-called uncovered helper in the foundation
   GOT scan. 26 relocation fields; all 265 non-relocation bytes equal.
@@ -47,6 +49,11 @@ the byte 13 (variant count + 1) as a nested Option niche, and a 20-variant
 enum stores 21 there instead. Both comparisons are from scratch builds and
 are not part of offline.log; the committed 12-variant build matches. Callers
 pass kinds 0, 10 and 11. The variant names are unknown.
+
+Negative result kept from the earlier version of this packet (scratch build,
+not part of offline.log): a pub insert compiled with codegen-units=1 is
+called through the GOT (6-byte call), where the target has a 5-byte direct
+call.
 
 Callers (static reads, not part of the asserted windows): call sites pass a
 kind in edi and a panic Location in rsi after an overflowing add or sub,
