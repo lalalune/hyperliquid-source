@@ -12,7 +12,7 @@ WORK = ROOT / "research/work-items"
 PACKET = WORK / "RE-002-node115-thinlto-constant-references"
 PRIOR = WORK / "RE-002-node115-thinlto-external-slots-link"
 sys.path.insert(0, str(ROOT / "tools"))
-from byte_progress import compare  # noqa: E402
+from byte_progress import compare, load_registry  # noqa: E402
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 
@@ -45,7 +45,7 @@ class ConstantReferences(unittest.TestCase):
         old = {r["id"]: r for r in json.loads((PRIOR / "linked-comparison.json").read_bytes())["records"]}
         report = json.loads((PACKET / "linked-comparison.json").read_bytes())
         linked = (PACKET / "linked-code.bin").read_bytes()
-        db = json.loads((ROOT / "research/byte-windows.json").read_bytes())
+        db = load_registry(ROOT)
         windows = {w["id"]: w for w in db["windows"]}
         for file in ("linked-comparison.json", "linked-code.bin"):
             path = PACKET / file
@@ -83,6 +83,14 @@ class ConstantReferences(unittest.TestCase):
             w = windows[r["id"]]
             while w["evidence"] != str((PACKET / "linked-comparison.json").relative_to(ROOT)):
                 w = w["prior_candidate"]
+            # Compact prior candidates retain source data but omit the shared target bounds.
+            if "start" not in w and "end" not in w:
+                live = windows[r["id"]]
+                prior = w["prior_candidate"]
+                for row in (live, prior):
+                    self.assertEqual((row["id"], row["target_body_sha256"]), (r["id"], r["target_body_sha256"]))
+                self.assertEqual((prior["start"], prior["end"], w["source"]["length"]), (a, b, b-a))
+                w = dict(w, start=live["start"], end=live["end"])
             self.assertEqual((w["start"], w["end"], frames[a]), (a, b, b))
             prev = old[r["id"]]
             self.assertEqual(w["prior_candidate"]["source"]["body_sha256"], prev["source_body_sha256"])

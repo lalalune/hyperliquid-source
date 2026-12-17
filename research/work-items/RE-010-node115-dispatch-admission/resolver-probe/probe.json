@@ -1,0 +1,8342 @@
+{
+ "best": "pointer_select/cross",
+ "target": {
+  "sha256": "e52ae1c214bfab7f000a6156f14eca08bcc9f26e5021dd5f78e716dce0a6b519",
+  "size": 741,
+  "va": "0x2a8ab70"
+ },
+ "variants": {
+  "committed_cell/cross": {
+   "body_sha256": "5aeef631339ddc9ec7cd75b5f3754f3c97c7accb5b0976118d422a49b31b0756",
+   "exact_registers": {
+    "diff": [
+     {
+      "rust": [
+       "11 mov r15, rsi",
+       "14 mov qword ptr [rsp + 0x38], rdi"
+      ],
+      "tag": "replace",
+      "target": [
+       "e mov r14, rsi",
+       "11 mov qword ptr [rsp + 8], rdi"
+      ]
+     },
+     {
+      "rust": [
+       "28 mov rbx, qword ptr [rsi + 0xa18]",
+       "2f mov rax, rbx"
+      ],
+      "tag": "replace",
+      "target": [
+       "25 mov r13, qword ptr [rsi + 0xa18]",
+       "2c mov rax, r13"
+      ]
+     },
+     {
+      "rust": [
+       "3b mov rax, qword ptr [r15 + 0xa20]",
+       "42 mov qword ptr [rsp + 8], rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "38 mov rax, qword ptr [r14 + 0xa20]",
+       "3f mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [
+       "50 mov rax, qword ptr [r15 + 0xa28]"
+      ],
+      "tag": "replace",
+      "target": [
+       "4c mov rax, qword ptr [r14 + 0xa28]"
+      ]
+     },
+     {
+      "rust": [
+       "5c mov r13, qword ptr [rip]"
+      ],
+      "tag": "replace",
+      "target": [
+       "58 mov rbp, qword ptr [rip + 0x3a54f81]"
+      ]
+     },
+     {
+      "rust": [
+       "68 mov qword ptr [rsp], rax",
+       "6c mov rax, qword ptr [rsp + 8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "64 mov qword ptr [rsp + 0x10], rax",
+       "69 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "84 lea r15, [rax - 0x10]"
+      ],
+      "tag": "replace",
+      "target": [
+       "80 lea r12, [rax - 0x10]"
+      ]
+     },
+     {
+      "rust": [
+       "94 lea rbp, [rax + rax*4]",
+       "98 mov rbx, 0xffffffffffffffff",
+       "9f nop ",
+       "a0 test rbp, rbp"
+      ],
+      "tag": "replace",
+      "target": [
+       "90 lea rbx, [rax + rax*4]",
+       "94 mov r13, 0xffffffffffffffff",
+       "9b nop dword ptr [rax + rax]",
+       "a0 test rbx, rbx"
+      ]
+     },
+     {
+      "rust": [
+       "a5 lea r12, [rsi + 0x14]"
+      ],
+      "tag": "replace",
+      "target": [
+       "a5 lea r15, [rsi + 0x14]"
+      ]
+     },
+     {
+      "rust": [
+       "b1 call r13"
+      ],
+      "tag": "replace",
+      "target": [
+       "b1 call rbp"
+      ]
+     },
+     {
+      "rust": [
+       "c1 add r15, 0xb8",
+       "c8 inc rbx",
+       "cb add rbp, -0x14",
+       "cf mov rsi, r12",
+       "d2 cmp al, 1",
+       "d4 je 0xa0",
+       "d6 movzx eax, al",
+       "d9 test eax, eax",
+       "db je 0x13f",
+       "dd jmp 0xe5",
+       "df nop ",
+       "e0 mov rbx, qword ptr [rsp + 0x60]",
+       "e5 mov rax, qword ptr [rsp]",
+       "e9 sub rax, 1",
+       "ed jb 0x132",
+       "ef mov qword ptr [rsp], rax",
+       "f3 mov rax, qword ptr [rsp + 0x68]",
+       "f8 mov rax, qword ptr [rax + rbx*8 + 0x8d0]",
+       "100 jmp 0x71",
+       "105 lea r14, [r15 + 0xa18]",
+       "10c lea rsi, [rsp + 0x10]",
+       "111 mov rdi, r14",
+       "114 call qword ptr [rip]",
+       "11a mov r13, qword ptr [r15 + 0xa30]",
+       "121 cmp rdx, r13",
+       "124 setae cl",
+       "127 or cl, al",
+       "129 test cl, 1",
+       "12c je 0x21a",
+       "132 mov rax, qword ptr [rsp + 0x38]",
+       "137 mov byte ptr [rax], 0",
+       "13a jmp 0x2e5",
+       "13f mov eax, dword ptr [r15 + 0x10]",
+       "143 mov dword ptr [rsp + 0x50], eax",
+       "147 movups xmm0, xmmword ptr [r15]",
+       "14b movaps xmmword ptr [rsp + 0x40], xmm0",
+       "150 mov eax, dword ptr [r15 + 0x10]",
+       "154 mov dword ptr [rsp + 0x20], eax",
+       "158 movups xmm0, xmmword ptr [r15]",
+       "15c movaps xmmword ptr [rsp + 0x10], xmm0",
+       "161 lea r14, [rsp + 0x10]",
+       "166 mov rax, qword ptr [rsp + 8]",
+       "16b lea rsi, [rax + 0x7f0]",
+       "172 movzx ecx, word ptr [rax + 0x8ce]",
+       "179 mov qword ptr [rsp + 8], rax",
+       "17e lea rbp, [rax - 0xb0]",
+       "185 mov qword ptr [rsp], rcx",
+       "189 lea eax, [rcx*4]",
+       "190 lea r12, [rax + rax*4]",
+       "194 mov rbx, 0xffffffffffffffff",
+       "19b nop dword ptr [rax + rax]",
+       "1a0 test r12, r12",
+       "1a3 je 0x1f0",
+       "1a5 lea r15, [rsi + 0x14]",
+       "1a9 mov edx, 0x14",
+       "1ae mov rdi, r14",
+       "1b1 call r13",
+       "1b4 cdqe ",
+       "1b6 test rax, rax",
+       "1b9 sets cl",
+       "1bc setg al",
+       "1bf sub al, cl",
+       "1c1 add rbp, 0xb8",
+       "1c8 inc rbx",
+       "1cb add r12, -0x14"
+      ],
+      "tag": "replace",
+      "target": [
+       "c0 add r12, 0xb8",
+       "c7 inc r13",
+       "ca add rbx, -0x14"
+      ]
+     },
+     {
+      "rust": [
+       "1e3 nop word ptr cs:[rax + rax]",
+       "1f0 mov rbx, qword ptr [rsp]"
+      ],
+      "tag": "replace",
+      "target": [
+       "de nop ",
+       "e0 mov r13, qword ptr [rsp + 0x58]"
+      ]
+     },
+     {
+      "rust": [
+       "208 mov rax, qword ptr [rsp + 8]",
+       "20d mov rax, qword ptr [rax + rbx*8 + 0x8d0]"
+      ],
+      "tag": "replace",
+      "target": [
+       "f5 mov rax, qword ptr [rsp + 0x60]",
+       "fa mov rax, qword ptr [rax + r13*8 + 0x8d0]"
+      ]
+     },
+     {
+      "rust": [
+       "21a mov r12, qword ptr [r15 + 0xa20]",
+       "221 mov r15, qword ptr [r15 + 0xa28]",
+       "228 add rdx, r15",
+       "22b xor ebp, ebp",
+       "22d cmp rdx, rbx",
+       "230 mov rax, rbx",
+       "233 cmovb rax, rbp"
+      ],
+      "tag": "replace",
+      "target": [
+       "107 lea r15, [r14 + 0xa18]",
+       "10e lea rsi, [rsp + 0x20]",
+       "113 mov rdi, r15",
+       "116 call 0xffffffffffa428e0",
+       "11b mov rbp, qword ptr [r14 + 0xa30]",
+       "122 cmp rdx, rbp",
+       "125 setae cl",
+       "128 or cl, al",
+       "12a test cl, 1",
+       "12d je 0x20a",
+       "133 xor ecx, ecx",
+       "135 mov rax, qword ptr [rsp + 8]",
+       "13a jmp 0x2d0",
+       "13f mov eax, dword ptr [r12 + 0x10]",
+       "144 mov dword ptr [rsp + 0x50], eax",
+       "148 movups xmm0, xmmword ptr [r12]",
+       "14d movaps xmmword ptr [rsp + 0x40], xmm0",
+       "152 mov rax, qword ptr [rsp]",
+       "156 lea rsi, [rax + 0x7f0]",
+       "15d movzx ecx, word ptr [rax + 0x8ce]",
+       "164 mov qword ptr [rsp], rax",
+       "168 lea rbx, [rax - 0xb0]",
+       "16f mov qword ptr [rsp + 0x10], rcx",
+       "174 lea eax, [rcx*4]",
+       "17b lea r13, [rax + rax*4]",
+       "17f mov r15, 0xffffffffffffffff",
+       "186 nop word ptr cs:[rax + rax]",
+       "190 test r13, r13",
+       "193 je 0x1e0",
+       "195 lea r14, [rsi + 0x14]",
+       "199 mov edx, 0x14",
+       "19e lea rdi, [rsp + 0x40]",
+       "1a3 call rbp",
+       "1a5 cdqe ",
+       "1a7 test rax, rax",
+       "1aa sets cl",
+       "1ad setg al",
+       "1b0 sub al, cl",
+       "1b2 add rbx, 0xb8",
+       "1b9 inc r15",
+       "1bc add r13, -0x14",
+       "1c0 mov rsi, r14",
+       "1c3 cmp al, 1",
+       "1c5 je 0x190",
+       "1c7 movzx eax, al",
+       "1ca test eax, eax",
+       "1cc je 0x296",
+       "1d2 jmp 0x1e5",
+       "1d4 nop word ptr cs:[rax + rax]",
+       "1e0 mov r15, qword ptr [rsp + 0x10]",
+       "1e5 mov rcx, qword ptr [rsp + 0x18]",
+       "1ea sub rcx, 1",
+       "1ee mov rax, qword ptr [rsp]",
+       "1f2 jb 0x2e1",
+       "1f8 mov qword ptr [rsp + 0x18], rcx",
+       "1fd mov rax, qword ptr [rax + r15*8 + 0x8d0]",
+       "205 jmp 0x156",
+       "20a mov rax, qword ptr [r14 + 0xa28]",
+       "211 mov qword ptr [rsp], rax",
+       "215 add rdx, rax",
+       "218 xor ebx, ebx",
+       "21a cmp rdx, r13",
+       "21d mov rax, r13",
+       "220 cmovb rax, rbx",
+       "224 mov r14, qword ptr [r14 + 0xa20]"
+      ]
+     },
+     {
+      "rust": [
+       "241 mov ecx, dword ptr [r12 + rax + 0xc8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "235 lea r12, [r14 + rax]",
+       "239 add r12, 0xb8",
+       "240 mov ecx, dword ptr [r14 + rax + 0xc8]"
+      ]
+     },
+     {
+      "rust": [
+       "24d movups xmm0, xmmword ptr [r12 + rax + 0xb8]",
+       "256 movaps xmmword ptr [rsp + 0x40], xmm0",
+       "25b mov ecx, dword ptr [r12 + rax + 0xc8]",
+       "263 mov dword ptr [rsp + 0x20], ecx",
+       "267 movups xmm0, xmmword ptr [r12 + rax + 0xb8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "24c movups xmm0, xmmword ptr [r14 + rax + 0xb8]"
+      ]
+     },
+     {
+      "rust": [
+       "27a mov rdi, r14",
+       "27d call qword ptr [rip]",
+       "283 cmp rdx, r13"
+      ],
+      "tag": "replace",
+      "target": [
+       "25f mov rdi, r15",
+       "262 call 0xffffffffffa428e0",
+       "267 cmp rdx, rbp"
+      ]
+     },
+     {
+      "rust": [
+       "290 add r15, rdx"
+      ],
+      "tag": "replace",
+      "target": [
+       "274 mov rcx, qword ptr [rsp]",
+       "278 add rcx, rdx"
+      ]
+     },
+     {
+      "rust": [
+       "295 cmp r15, rbx",
+       "298 cmovae rax, rbx",
+       "29c sub r15, rax",
+       "29f imul rax, r15, 0xd0",
+       "2a6 lea rbp, [r12 + rax]",
+       "2aa add rbp, 0x18",
+       "2ae lea rax, [rbp + 0xa0]",
+       "2b5 test rbp, rbp",
+       "2b8 lea rcx, [rsp + 0x40]",
+       "2bd cmovne rcx, rax",
+       "2c1 movups xmm0, xmmword ptr [rcx]"
+      ],
+      "tag": "replace",
+      "target": [
+       "27d cmp rcx, r13",
+       "280 cmovae rax, r13",
+       "284 sub rcx, rax",
+       "287 imul rax, rcx, 0xd0",
+       "28e lea rbx, [r14 + rax]",
+       "292 add rbx, 0x18",
+       "296 mov rax, qword ptr [rsp + 8]",
+       "29b mov ecx, dword ptr [r12 + 0x10]",
+       "2a0 mov dword ptr [rsp + 0x30], ecx",
+       "2a4 movups xmm0, xmmword ptr [r12]"
+      ]
+     },
+     {
+      "rust": [
+       "2c9 mov eax, dword ptr [rcx + 0x10]",
+       "2cc mov dword ptr [rsp + 0x80], eax",
+       "2d3 mov rcx, qword ptr [rsp + 0x38]",
+       "2d8 mov dword ptr [rcx + 0x11], eax",
+       "2db mov rax, rcx",
+       "2de movups xmmword ptr [rcx + 1], xmm0",
+       "2e2 mov byte ptr [rcx], 1"
+      ],
+      "tag": "replace",
+      "target": [
+       "2ae lea rdx, [rbx + 0xa0]",
+       "2b5 test rbx, rbx",
+       "2b8 lea rcx, [rsp + 0x20]",
+       "2bd cmovne rcx, rdx",
+       "2c1 mov edx, dword ptr [rcx + 0x10]",
+       "2c4 mov dword ptr [rax + 0x11], edx",
+       "2c7 movups xmm0, xmmword ptr [rcx]",
+       "2ca movups xmmword ptr [rax + 1], xmm0",
+       "2ce mov cl, 1",
+       "2d0 mov byte ptr [rax], cl"
+      ]
+     },
+     {
+      "rust": [
+       "2f7 xor ebp, ebp"
+      ],
+      "tag": "replace",
+      "target": [
+       "2e1 xor ebx, ebx"
+      ]
+     }
+    ],
+    "hunks": 21
+   },
+   "frame": "0x88",
+   "normalized_registers": {
+    "diff": [
+     {
+      "rust": [
+       "14 mov qword ptr [rsp + 0x38], rdi"
+      ],
+      "tag": "replace",
+      "target": [
+       "11 mov qword ptr [rsp + 8], rdi"
+      ]
+     },
+     {
+      "rust": [
+       "42 mov qword ptr [rsp + 8], rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "3f mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [
+       "5c mov r13, qword ptr [rip]"
+      ],
+      "tag": "replace",
+      "target": [
+       "58 mov rbp, qword ptr [rip + 0x3a54f81]"
+      ]
+     },
+     {
+      "rust": [
+       "68 mov qword ptr [rsp], rax",
+       "6c mov rax, qword ptr [rsp + 8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "64 mov qword ptr [rsp + 0x10], rax",
+       "69 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "8d lea eax, [rcx*4]",
+       "94 lea rbp, [rax + rax*4]",
+       "98 mov rbx, 0xffffffffffffffff",
+       "9f nop ",
+       "a0 test rbp, rbp",
+       "a3 je 0xe0",
+       "a5 lea r12, [rsi + 0x14]",
+       "a9 mov edx, 0x14",
+       "ae mov rdi, r14",
+       "b1 call r13",
+       "b4 cdqe ",
+       "b6 test rax, rax",
+       "b9 sets cl",
+       "bc setg al",
+       "bf sub al, cl",
+       "c1 add r15, 0xb8",
+       "c8 inc rbx",
+       "cb add rbp, -0x14",
+       "cf mov rsi, r12",
+       "d2 cmp al, 1",
+       "d4 je 0xa0",
+       "d6 movzx eax, al",
+       "d9 test eax, eax",
+       "db je 0x13f",
+       "dd jmp 0xe5",
+       "df nop ",
+       "e0 mov rbx, qword ptr [rsp + 0x60]",
+       "e5 mov rax, qword ptr [rsp]",
+       "e9 sub rax, 1",
+       "ed jb 0x132",
+       "ef mov qword ptr [rsp], rax",
+       "f3 mov rax, qword ptr [rsp + 0x68]",
+       "f8 mov rax, qword ptr [rax + rbx*8 + 0x8d0]",
+       "100 jmp 0x71",
+       "105 lea r14, [r15 + 0xa18]",
+       "10c lea rsi, [rsp + 0x10]",
+       "111 mov rdi, r14",
+       "114 call qword ptr [rip]",
+       "11a mov r13, qword ptr [r15 + 0xa30]",
+       "121 cmp rdx, r13",
+       "124 setae cl",
+       "127 or cl, al",
+       "129 test cl, 1",
+       "12c je 0x21a",
+       "132 mov rax, qword ptr [rsp + 0x38]",
+       "137 mov byte ptr [rax], 0",
+       "13a jmp 0x2e5",
+       "13f mov eax, dword ptr [r15 + 0x10]",
+       "143 mov dword ptr [rsp + 0x50], eax",
+       "147 movups xmm0, xmmword ptr [r15]",
+       "14b movaps xmmword ptr [rsp + 0x40], xmm0",
+       "150 mov eax, dword ptr [r15 + 0x10]",
+       "154 mov dword ptr [rsp + 0x20], eax",
+       "158 movups xmm0, xmmword ptr [r15]",
+       "15c movaps xmmword ptr [rsp + 0x10], xmm0",
+       "161 lea r14, [rsp + 0x10]",
+       "166 mov rax, qword ptr [rsp + 8]",
+       "16b lea rsi, [rax + 0x7f0]",
+       "172 movzx ecx, word ptr [rax + 0x8ce]",
+       "179 mov qword ptr [rsp + 8], rax",
+       "17e lea rbp, [rax - 0xb0]",
+       "185 mov qword ptr [rsp], rcx"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [
+       "1e3 nop word ptr cs:[rax + rax]",
+       "1f0 mov rbx, qword ptr [rsp]"
+      ],
+      "tag": "replace",
+      "target": [
+       "de nop ",
+       "e0 mov r13, qword ptr [rsp + 0x58]"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "f5 mov rax, qword ptr [rsp + 0x60]",
+       "fa mov rax, qword ptr [rax + r13*8 + 0x8d0]",
+       "102 jmp 0x6d",
+       "107 lea r15, [r14 + 0xa18]",
+       "10e lea rsi, [rsp + 0x20]",
+       "113 mov rdi, r15",
+       "116 call 0xffffffffffa428e0",
+       "11b mov rbp, qword ptr [r14 + 0xa30]",
+       "122 cmp rdx, rbp",
+       "125 setae cl",
+       "128 or cl, al",
+       "12a test cl, 1",
+       "12d je 0x20a",
+       "133 xor ecx, ecx"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "13a jmp 0x2d0",
+       "13f mov eax, dword ptr [r12 + 0x10]",
+       "144 mov dword ptr [rsp + 0x50], eax",
+       "148 movups xmm0, xmmword ptr [r12]",
+       "14d movaps xmmword ptr [rsp + 0x40], xmm0",
+       "152 mov rax, qword ptr [rsp]",
+       "156 lea rsi, [rax + 0x7f0]",
+       "15d movzx ecx, word ptr [rax + 0x8ce]",
+       "164 mov qword ptr [rsp], rax",
+       "168 lea rbx, [rax - 0xb0]",
+       "16f mov qword ptr [rsp + 0x10], rcx",
+       "174 lea eax, [rcx*4]",
+       "17b lea r13, [rax + rax*4]",
+       "17f mov r15, 0xffffffffffffffff",
+       "186 nop word ptr cs:[rax + rax]",
+       "190 test r13, r13",
+       "193 je 0x1e0",
+       "195 lea r14, [rsi + 0x14]",
+       "199 mov edx, 0x14",
+       "19e lea rdi, [rsp + 0x40]",
+       "1a3 call rbp",
+       "1a5 cdqe ",
+       "1a7 test rax, rax",
+       "1aa sets cl",
+       "1ad setg al",
+       "1b0 sub al, cl",
+       "1b2 add rbx, 0xb8",
+       "1b9 inc r15",
+       "1bc add r13, -0x14",
+       "1c0 mov rsi, r14",
+       "1c3 cmp al, 1",
+       "1c5 je 0x190",
+       "1c7 movzx eax, al",
+       "1ca test eax, eax",
+       "1cc je 0x296",
+       "1d2 jmp 0x1e5",
+       "1d4 nop word ptr cs:[rax + rax]",
+       "1e0 mov r15, qword ptr [rsp + 0x10]",
+       "1e5 mov rcx, qword ptr [rsp + 0x18]",
+       "1ea sub rcx, 1",
+       "1ee mov rax, qword ptr [rsp]",
+       "1f2 jb 0x2e1",
+       "1f8 mov qword ptr [rsp + 0x18], rcx"
+      ]
+     },
+     {
+      "rust": [
+       "221 mov r15, qword ptr [r15 + 0xa28]"
+      ],
+      "tag": "replace",
+      "target": [
+       "211 mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "224 mov r14, qword ptr [r14 + 0xa20]"
+      ]
+     },
+     {
+      "rust": [
+       "241 mov ecx, dword ptr [r12 + rax + 0xc8]",
+       "249 mov dword ptr [rsp + 0x50], ecx",
+       "24d movups xmm0, xmmword ptr [r12 + rax + 0xb8]",
+       "256 movaps xmmword ptr [rsp + 0x40], xmm0"
+      ],
+      "tag": "replace",
+      "target": [
+       "235 lea r12, [r14 + rax]",
+       "239 add r12, 0xb8"
+      ]
+     },
+     {
+      "rust": [
+       "27d call qword ptr [rip]"
+      ],
+      "tag": "replace",
+      "target": [
+       "262 call 0xffffffffffa428e0"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "274 mov rcx, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "296 mov rax, qword ptr [rsp + 8]",
+       "29b mov ecx, dword ptr [r12 + 0x10]",
+       "2a0 mov dword ptr [rsp + 0x30], ecx",
+       "2a4 movups xmm0, xmmword ptr [r12]",
+       "2a9 movaps xmmword ptr [rsp + 0x20], xmm0"
+      ]
+     },
+     {
+      "rust": [
+       "2c1 movups xmm0, xmmword ptr [rcx]",
+       "2c4 movaps xmmword ptr [rsp + 0x70], xmm0"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [
+       "2d3 mov rcx, qword ptr [rsp + 0x38]",
+       "2d8 mov dword ptr [rcx + 0x11], eax",
+       "2db mov rax, rcx"
+      ],
+      "tag": "replace",
+      "target": [
+       "2c7 movups xmm0, xmmword ptr [rcx]"
+      ]
+     },
+     {
+      "rust": [
+       "2e2 mov byte ptr [rcx], 1"
+      ],
+      "tag": "replace",
+      "target": [
+       "2ce mov cl, 1",
+       "2d0 mov byte ptr [rax], cl"
+      ]
+     }
+    ],
+    "hunks": 17
+   },
+   "size": 763
+  },
+  "committed_cell/local": {
+   "body_sha256": "75a9d5388ac28532e52d665229728e0687dba33bfd1a95976d2872b009c57975",
+   "exact_registers": {
+    "diff": [
+     {
+      "rust": [
+       "14 mov qword ptr [rsp + 0x18], rdi"
+      ],
+      "tag": "replace",
+      "target": [
+       "11 mov qword ptr [rsp + 8], rdi"
+      ]
+     },
+     {
+      "rust": [
+       "28 mov rbx, qword ptr [rsi + 0xa18]",
+       "2f mov rax, rbx"
+      ],
+      "tag": "replace",
+      "target": [
+       "25 mov r13, qword ptr [rsi + 0xa18]",
+       "2c mov rax, r13"
+      ]
+     },
+     {
+      "rust": [
+       "42 mov qword ptr [rsp + 8], rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "3f mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [
+       "5c mov r13, qword ptr [rip]"
+      ],
+      "tag": "replace",
+      "target": [
+       "58 mov rbp, qword ptr [rip + 0x3a54f81]"
+      ]
+     },
+     {
+      "rust": [
+       "68 mov qword ptr [rsp], rax",
+       "6c mov rax, qword ptr [rsp + 8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "64 mov qword ptr [rsp + 0x10], rax",
+       "69 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "94 lea rbp, [rax + rax*4]",
+       "98 mov rbx, 0xffffffffffffffff",
+       "9f nop ",
+       "a0 test rbp, rbp"
+      ],
+      "tag": "replace",
+      "target": [
+       "90 lea rbx, [rax + rax*4]",
+       "94 mov r13, 0xffffffffffffffff",
+       "9b nop dword ptr [rax + rax]",
+       "a0 test rbx, rbx"
+      ]
+     },
+     {
+      "rust": [
+       "b1 call r13"
+      ],
+      "tag": "replace",
+      "target": [
+       "b1 call rbp"
+      ]
+     },
+     {
+      "rust": [
+       "c8 inc rbx",
+       "cb add rbp, -0x14"
+      ],
+      "tag": "replace",
+      "target": [
+       "c7 inc r13",
+       "ca add rbx, -0x14"
+      ]
+     },
+     {
+      "rust": [
+       "e0 mov rbx, qword ptr [rsp + 0x60]",
+       "e5 mov rax, qword ptr [rsp]"
+      ],
+      "tag": "replace",
+      "target": [
+       "e0 mov r13, qword ptr [rsp + 0x58]",
+       "e5 mov rax, qword ptr [rsp + 0x10]"
+      ]
+     },
+     {
+      "rust": [
+       "ef mov qword ptr [rsp], rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "f0 mov qword ptr [rsp + 0x10], rax"
+      ]
+     },
+     {
+      "rust": [
+       "f8 mov rax, qword ptr [rax + rbx*8 + 0x8d0]"
+      ],
+      "tag": "replace",
+      "target": [
+       "fa mov rax, qword ptr [rax + r13*8 + 0x8d0]"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "10e lea rsi, [rsp + 0x20]"
+      ]
+     },
+     {
+      "rust": [
+       "10f mov rsi, rdx"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [
+       "117 mov r13, qword ptr [r14 + 0xa30]",
+       "11e cmp rdx, r13"
+      ],
+      "tag": "replace",
+      "target": [
+       "11b mov rbp, qword ptr [r14 + 0xa30]",
+       "122 cmp rdx, rbp"
+      ]
+     },
+     {
+      "rust": [
+       "12f mov rax, qword ptr [rsp + 0x18]",
+       "134 mov byte ptr [rax], 0"
+      ],
+      "tag": "replace",
+      "target": [
+       "133 xor ecx, ecx",
+       "135 mov rax, qword ptr [rsp + 8]"
+      ]
+     },
+     {
+      "rust": [
+       "14f mov eax, dword ptr [r12 + 0x10]",
+       "154 mov dword ptr [rsp + 0x30], eax",
+       "158 movups xmm0, xmmword ptr [r12]",
+       "15d movaps xmmword ptr [rsp + 0x20], xmm0",
+       "162 lea r14, [rsp + 0x20]",
+       "167 mov rax, qword ptr [rsp + 8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "152 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "17a mov qword ptr [rsp + 8], rax",
+       "17f lea rbp, [rax - 0xb0]",
+       "186 mov qword ptr [rsp], rcx"
+      ],
+      "tag": "replace",
+      "target": [
+       "164 mov qword ptr [rsp], rax",
+       "168 lea rbx, [rax - 0xb0]",
+       "16f mov qword ptr [rsp + 0x10], rcx"
+      ]
+     },
+     {
+      "rust": [
+       "191 lea r12, [rax + rax*4]",
+       "195 mov rbx, 0xffffffffffffffff",
+       "19c nop dword ptr [rax]",
+       "1a0 test r12, r12"
+      ],
+      "tag": "replace",
+      "target": [
+       "17b lea r13, [rax + rax*4]",
+       "17f mov r15, 0xffffffffffffffff",
+       "186 nop word ptr cs:[rax + rax]",
+       "190 test r13, r13"
+      ]
+     },
+     {
+      "rust": [
+       "1a5 lea r15, [rsi + 0x14]"
+      ],
+      "tag": "replace",
+      "target": [
+       "195 lea r14, [rsi + 0x14]"
+      ]
+     },
+     {
+      "rust": [
+       "1ae mov rdi, r14",
+       "1b1 call r13"
+      ],
+      "tag": "replace",
+      "target": [
+       "19e lea rdi, [rsp + 0x40]",
+       "1a3 call rbp"
+      ]
+     },
+     {
+      "rust": [
+       "1c1 add rbp, 0xb8",
+       "1c8 inc rbx",
+       "1cb add r12, -0x14",
+       "1cf mov rsi, r15"
+      ],
+      "tag": "replace",
+      "target": [
+       "1b2 add rbx, 0xb8",
+       "1b9 inc r15",
+       "1bc add r13, -0x14",
+       "1c0 mov rsi, r14"
+      ]
+     },
+     {
+      "rust": [
+       "1f0 mov rbx, qword ptr [rsp]",
+       "1f4 mov rax, qword ptr [rsp + 0x10]",
+       "1f9 sub rax, 1"
+      ],
+      "tag": "replace",
+      "target": [
+       "1e0 mov r15, qword ptr [rsp + 0x10]",
+       "1e5 mov rcx, qword ptr [rsp + 0x18]",
+       "1ea sub rcx, 1",
+       "1ee mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "203 mov qword ptr [rsp + 0x10], rax",
+       "208 mov rax, qword ptr [rsp + 8]",
+       "20d mov rax, qword ptr [rax + rbx*8 + 0x8d0]"
+      ],
+      "tag": "replace",
+      "target": [
+       "1f8 mov qword ptr [rsp + 0x18], rcx",
+       "1fd mov rax, qword ptr [rax + r15*8 + 0x8d0]"
+      ]
+     },
+     {
+      "rust": [
+       "21a mov r12, qword ptr [r14 + 0xa28]",
+       "221 add rdx, r12",
+       "224 xor ebp, ebp",
+       "226 cmp rdx, rbx",
+       "229 mov rax, rbx",
+       "22c cmovb rax, rbp"
+      ],
+      "tag": "replace",
+      "target": [
+       "20a mov rax, qword ptr [r14 + 0xa28]",
+       "211 mov qword ptr [rsp], rax",
+       "215 add rdx, rax",
+       "218 xor ebx, ebx",
+       "21a cmp rdx, r13",
+       "21d mov rax, r13",
+       "220 cmovb rax, rbx"
+      ]
+     },
+     {
+      "rust": [
+       "241 lea rsi, [r14 + rax]",
+       "245 add rsi, 0xb8"
+      ],
+      "tag": "replace",
+      "target": [
+       "235 lea r12, [r14 + rax]",
+       "239 add r12, 0xb8"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "25a lea rsi, [rsp + 0x40]"
+      ]
+     },
+     {
+      "rust": [
+       "26e cmp rdx, r13"
+      ],
+      "tag": "replace",
+      "target": [
+       "267 cmp rdx, rbp"
+      ]
+     },
+     {
+      "rust": [
+       "27b add r12, rdx"
+      ],
+      "tag": "replace",
+      "target": [
+       "274 mov rcx, qword ptr [rsp]",
+       "278 add rcx, rdx"
+      ]
+     },
+     {
+      "rust": [
+       "280 cmp r12, rbx",
+       "283 cmovae rax, rbx",
+       "287 sub r12, rax",
+       "28a imul rax, r12, 0xd0",
+       "291 lea rbp, [r14 + rax]",
+       "295 add rbp, 0x18",
+       "299 lea rax, [rbp + 0xa0]",
+       "2a0 test rbp, rbp",
+       "2a3 lea rcx, [rsp + 0x40]",
+       "2a8 cmovne rcx, rax",
+       "2ac movups xmm0, xmmword ptr [rcx]"
+      ],
+      "tag": "replace",
+      "target": [
+       "27d cmp rcx, r13",
+       "280 cmovae rax, r13",
+       "284 sub rcx, rax",
+       "287 imul rax, rcx, 0xd0",
+       "28e lea rbx, [r14 + rax]",
+       "292 add rbx, 0x18",
+       "296 mov rax, qword ptr [rsp + 8]",
+       "29b mov ecx, dword ptr [r12 + 0x10]",
+       "2a0 mov dword ptr [rsp + 0x30], ecx",
+       "2a4 movups xmm0, xmmword ptr [r12]"
+      ]
+     },
+     {
+      "rust": [
+       "2b4 mov eax, dword ptr [rcx + 0x10]",
+       "2b7 mov dword ptr [rsp + 0x80], eax",
+       "2be mov rcx, qword ptr [rsp + 0x18]",
+       "2c3 mov dword ptr [rcx + 0x11], eax",
+       "2c6 mov rax, rcx",
+       "2c9 movups xmmword ptr [rcx + 1], xmm0",
+       "2cd mov byte ptr [rcx], 1"
+      ],
+      "tag": "replace",
+      "target": [
+       "2ae lea rdx, [rbx + 0xa0]",
+       "2b5 test rbx, rbx",
+       "2b8 lea rcx, [rsp + 0x20]",
+       "2bd cmovne rcx, rdx",
+       "2c1 mov edx, dword ptr [rcx + 0x10]",
+       "2c4 mov dword ptr [rax + 0x11], edx",
+       "2c7 movups xmm0, xmmword ptr [rcx]",
+       "2ca movups xmmword ptr [rax + 1], xmm0",
+       "2ce mov cl, 1",
+       "2d0 mov byte ptr [rax], cl"
+      ]
+     },
+     {
+      "rust": [
+       "2e2 xor ebp, ebp"
+      ],
+      "tag": "replace",
+      "target": [
+       "2e1 xor ebx, ebx"
+      ]
+     }
+    ],
+    "hunks": 31
+   },
+   "frame": "0x88",
+   "normalized_registers": {
+    "diff": [
+     {
+      "rust": [
+       "14 mov qword ptr [rsp + 0x18], rdi"
+      ],
+      "tag": "replace",
+      "target": [
+       "11 mov qword ptr [rsp + 8], rdi"
+      ]
+     },
+     {
+      "rust": [
+       "42 mov qword ptr [rsp + 8], rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "3f mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [
+       "5c mov r13, qword ptr [rip]"
+      ],
+      "tag": "replace",
+      "target": [
+       "58 mov rbp, qword ptr [rip + 0x3a54f81]"
+      ]
+     },
+     {
+      "rust": [
+       "68 mov qword ptr [rsp], rax",
+       "6c mov rax, qword ptr [rsp + 8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "64 mov qword ptr [rsp + 0x10], rax",
+       "69 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "9f nop "
+      ],
+      "tag": "replace",
+      "target": [
+       "9b nop dword ptr [rax + rax]"
+      ]
+     },
+     {
+      "rust": [
+       "e5 mov rax, qword ptr [rsp]"
+      ],
+      "tag": "replace",
+      "target": [
+       "e5 mov rax, qword ptr [rsp + 0x10]"
+      ]
+     },
+     {
+      "rust": [
+       "ef mov qword ptr [rsp], rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "f0 mov qword ptr [rsp + 0x10], rax"
+      ]
+     },
+     {
+      "rust": [
+       "10c mov rdi, r15"
+      ],
+      "tag": "replace",
+      "target": [
+       "10e lea rsi, [rsp + 0x20]"
+      ]
+     },
+     {
+      "rust": [
+       "12f mov rax, qword ptr [rsp + 0x18]",
+       "134 mov byte ptr [rax], 0"
+      ],
+      "tag": "replace",
+      "target": [
+       "133 xor ecx, ecx",
+       "135 mov rax, qword ptr [rsp + 8]"
+      ]
+     },
+     {
+      "rust": [
+       "14f mov eax, dword ptr [r12 + 0x10]",
+       "154 mov dword ptr [rsp + 0x30], eax",
+       "158 movups xmm0, xmmword ptr [r12]",
+       "15d movaps xmmword ptr [rsp + 0x20], xmm0",
+       "162 lea r14, [rsp + 0x20]",
+       "167 mov rax, qword ptr [rsp + 8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "152 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "17a mov qword ptr [rsp + 8], rax",
+       "17f lea rbp, [rax - 0xb0]"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "168 lea rbx, [rax - 0xb0]",
+       "16f mov qword ptr [rsp + 0x10], rcx"
+      ]
+     },
+     {
+      "rust": [
+       "19c nop dword ptr [rax]"
+      ],
+      "tag": "replace",
+      "target": [
+       "186 nop word ptr cs:[rax + rax]"
+      ]
+     },
+     {
+      "rust": [
+       "1ae mov rdi, r14"
+      ],
+      "tag": "replace",
+      "target": [
+       "19e lea rdi, [rsp + 0x40]"
+      ]
+     },
+     {
+      "rust": [
+       "1f0 mov rbx, qword ptr [rsp]"
+      ],
+      "tag": "replace",
+      "target": [
+       "1e0 mov r15, qword ptr [rsp + 0x10]"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "1ee mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "208 mov rax, qword ptr [rsp + 8]"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "211 mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "25a lea rsi, [rsp + 0x40]"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "274 mov rcx, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "296 mov rax, qword ptr [rsp + 8]",
+       "29b mov ecx, dword ptr [r12 + 0x10]",
+       "2a0 mov dword ptr [rsp + 0x30], ecx",
+       "2a4 movups xmm0, xmmword ptr [r12]",
+       "2a9 movaps xmmword ptr [rsp + 0x20], xmm0"
+      ]
+     },
+     {
+      "rust": [
+       "2ac movups xmm0, xmmword ptr [rcx]",
+       "2af movaps xmmword ptr [rsp + 0x70], xmm0"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [
+       "2be mov rcx, qword ptr [rsp + 0x18]",
+       "2c3 mov dword ptr [rcx + 0x11], eax",
+       "2c6 mov rax, rcx"
+      ],
+      "tag": "replace",
+      "target": [
+       "2c7 movups xmm0, xmmword ptr [rcx]"
+      ]
+     },
+     {
+      "rust": [
+       "2cd mov byte ptr [rcx], 1"
+      ],
+      "tag": "replace",
+      "target": [
+       "2ce mov cl, 1",
+       "2d0 mov byte ptr [rax], cl"
+      ]
+     }
+    ],
+    "hunks": 24
+   },
+   "size": 742
+  },
+  "local_copy_select/cross": {
+   "body_sha256": "27e207de284731a2a388400de5304f42b49b30a74223291abb1fe5b592900b53",
+   "exact_registers": {
+    "diff": [
+     {
+      "rust": [
+       "e mov r15, rsi",
+       "11 mov qword ptr [rsp + 0x38], rdi"
+      ],
+      "tag": "replace",
+      "target": [
+       "e mov r14, rsi",
+       "11 mov qword ptr [rsp + 8], rdi"
+      ]
+     },
+     {
+      "rust": [
+       "25 mov rbx, qword ptr [rsi + 0xa18]",
+       "2c mov rax, rbx"
+      ],
+      "tag": "replace",
+      "target": [
+       "25 mov r13, qword ptr [rsi + 0xa18]",
+       "2c mov rax, r13"
+      ]
+     },
+     {
+      "rust": [
+       "38 mov rax, qword ptr [r15 + 0xa20]",
+       "3f mov qword ptr [rsp + 8], rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "38 mov rax, qword ptr [r14 + 0xa20]",
+       "3f mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [
+       "4d mov rax, qword ptr [r15 + 0xa28]"
+      ],
+      "tag": "replace",
+      "target": [
+       "4c mov rax, qword ptr [r14 + 0xa28]"
+      ]
+     },
+     {
+      "rust": [
+       "59 mov r13, qword ptr [rip]"
+      ],
+      "tag": "replace",
+      "target": [
+       "58 mov rbp, qword ptr [rip + 0x3a54f81]"
+      ]
+     },
+     {
+      "rust": [
+       "65 mov qword ptr [rsp], rax",
+       "69 mov rax, qword ptr [rsp + 8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "64 mov qword ptr [rsp + 0x10], rax",
+       "69 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "81 lea r15, [rax - 0x10]"
+      ],
+      "tag": "replace",
+      "target": [
+       "80 lea r12, [rax - 0x10]"
+      ]
+     },
+     {
+      "rust": [
+       "91 lea rbp, [rax + rax*4]",
+       "95 mov rbx, 0xffffffffffffffff",
+       "9c nop dword ptr [rax]",
+       "a0 test rbp, rbp"
+      ],
+      "tag": "replace",
+      "target": [
+       "90 lea rbx, [rax + rax*4]",
+       "94 mov r13, 0xffffffffffffffff",
+       "9b nop dword ptr [rax + rax]",
+       "a0 test rbx, rbx"
+      ]
+     },
+     {
+      "rust": [
+       "a5 lea r12, [rsi + 0x14]"
+      ],
+      "tag": "replace",
+      "target": [
+       "a5 lea r15, [rsi + 0x14]"
+      ]
+     },
+     {
+      "rust": [
+       "b1 call r13"
+      ],
+      "tag": "replace",
+      "target": [
+       "b1 call rbp"
+      ]
+     },
+     {
+      "rust": [
+       "c1 add r15, 0xb8",
+       "c8 inc rbx",
+       "cb add rbp, -0x14",
+       "cf mov rsi, r12",
+       "d2 cmp al, 1",
+       "d4 je 0xa0",
+       "d6 movzx eax, al",
+       "d9 test eax, eax",
+       "db je 0x13e",
+       "dd jmp 0xe5",
+       "df nop ",
+       "e0 mov rbx, qword ptr [rsp + 0x58]",
+       "e5 mov rax, qword ptr [rsp]",
+       "e9 sub rax, 1",
+       "ed jb 0x132",
+       "ef mov qword ptr [rsp], rax",
+       "f3 mov rax, qword ptr [rsp + 0x60]",
+       "f8 mov rax, qword ptr [rax + rbx*8 + 0x8d0]",
+       "100 jmp 0x6e",
+       "105 lea r14, [r15 + 0xa18]",
+       "10c lea rsi, [rsp + 0x10]",
+       "111 mov rdi, r14",
+       "114 call qword ptr [rip]",
+       "11a mov r13, qword ptr [r15 + 0xa30]",
+       "121 cmp rdx, r13",
+       "124 setae cl",
+       "127 or cl, al",
+       "129 test cl, 1",
+       "12c je 0x21a",
+       "132 xor ecx, ecx",
+       "134 mov rax, qword ptr [rsp + 0x38]",
+       "139 jmp 0x2d5",
+       "13e movups xmm0, xmmword ptr [r15]",
+       "142 movaps xmmword ptr [rsp + 0x40], xmm0",
+       "147 mov eax, dword ptr [r15 + 0x10]",
+       "14b mov dword ptr [rsp + 0x50], eax",
+       "14f mov eax, dword ptr [r15 + 0x10]",
+       "153 mov dword ptr [rsp + 0x20], eax",
+       "157 movups xmm0, xmmword ptr [r15]",
+       "15b movaps xmmword ptr [rsp + 0x10], xmm0",
+       "160 lea r14, [rsp + 0x10]",
+       "165 mov rax, qword ptr [rsp + 8]",
+       "16a lea rsi, [rax + 0x7f0]",
+       "171 movzx ecx, word ptr [rax + 0x8ce]",
+       "178 mov qword ptr [rsp + 8], rax",
+       "17d lea rbp, [rax - 0xb0]",
+       "184 mov qword ptr [rsp], rcx",
+       "188 lea eax, [rcx*4]",
+       "18f lea r12, [rax + rax*4]",
+       "193 mov rbx, 0xffffffffffffffff",
+       "19a nop word ptr [rax + rax]",
+       "1a0 test r12, r12",
+       "1a3 je 0x1f0",
+       "1a5 lea r15, [rsi + 0x14]",
+       "1a9 mov edx, 0x14",
+       "1ae mov rdi, r14",
+       "1b1 call r13",
+       "1b4 cdqe ",
+       "1b6 test rax, rax",
+       "1b9 sets cl",
+       "1bc setg al",
+       "1bf sub al, cl",
+       "1c1 add rbp, 0xb8",
+       "1c8 inc rbx",
+       "1cb add r12, -0x14"
+      ],
+      "tag": "replace",
+      "target": [
+       "c0 add r12, 0xb8",
+       "c7 inc r13",
+       "ca add rbx, -0x14"
+      ]
+     },
+     {
+      "rust": [
+       "1e3 nop word ptr cs:[rax + rax]",
+       "1f0 mov rbx, qword ptr [rsp]"
+      ],
+      "tag": "replace",
+      "target": [
+       "de nop ",
+       "e0 mov r13, qword ptr [rsp + 0x58]"
+      ]
+     },
+     {
+      "rust": [
+       "208 mov rax, qword ptr [rsp + 8]",
+       "20d mov rax, qword ptr [rax + rbx*8 + 0x8d0]"
+      ],
+      "tag": "replace",
+      "target": [
+       "f5 mov rax, qword ptr [rsp + 0x60]",
+       "fa mov rax, qword ptr [rax + r13*8 + 0x8d0]"
+      ]
+     },
+     {
+      "rust": [
+       "21a mov r12, qword ptr [r15 + 0xa20]",
+       "221 mov r15, qword ptr [r15 + 0xa28]",
+       "228 add rdx, r15",
+       "22b xor ebp, ebp",
+       "22d cmp rdx, rbx",
+       "230 mov rax, rbx",
+       "233 cmovb rax, rbp"
+      ],
+      "tag": "replace",
+      "target": [
+       "107 lea r15, [r14 + 0xa18]",
+       "10e lea rsi, [rsp + 0x20]",
+       "113 mov rdi, r15",
+       "116 call 0xffffffffffa428e0",
+       "11b mov rbp, qword ptr [r14 + 0xa30]",
+       "122 cmp rdx, rbp",
+       "125 setae cl",
+       "128 or cl, al",
+       "12a test cl, 1",
+       "12d je 0x20a",
+       "133 xor ecx, ecx",
+       "135 mov rax, qword ptr [rsp + 8]",
+       "13a jmp 0x2d0",
+       "13f mov eax, dword ptr [r12 + 0x10]",
+       "144 mov dword ptr [rsp + 0x50], eax",
+       "148 movups xmm0, xmmword ptr [r12]",
+       "14d movaps xmmword ptr [rsp + 0x40], xmm0",
+       "152 mov rax, qword ptr [rsp]",
+       "156 lea rsi, [rax + 0x7f0]",
+       "15d movzx ecx, word ptr [rax + 0x8ce]",
+       "164 mov qword ptr [rsp], rax",
+       "168 lea rbx, [rax - 0xb0]",
+       "16f mov qword ptr [rsp + 0x10], rcx",
+       "174 lea eax, [rcx*4]",
+       "17b lea r13, [rax + rax*4]",
+       "17f mov r15, 0xffffffffffffffff",
+       "186 nop word ptr cs:[rax + rax]",
+       "190 test r13, r13",
+       "193 je 0x1e0",
+       "195 lea r14, [rsi + 0x14]",
+       "199 mov edx, 0x14",
+       "19e lea rdi, [rsp + 0x40]",
+       "1a3 call rbp",
+       "1a5 cdqe ",
+       "1a7 test rax, rax",
+       "1aa sets cl",
+       "1ad setg al",
+       "1b0 sub al, cl",
+       "1b2 add rbx, 0xb8",
+       "1b9 inc r15",
+       "1bc add r13, -0x14",
+       "1c0 mov rsi, r14",
+       "1c3 cmp al, 1",
+       "1c5 je 0x190",
+       "1c7 movzx eax, al",
+       "1ca test eax, eax",
+       "1cc je 0x296",
+       "1d2 jmp 0x1e5",
+       "1d4 nop word ptr cs:[rax + rax]",
+       "1e0 mov r15, qword ptr [rsp + 0x10]",
+       "1e5 mov rcx, qword ptr [rsp + 0x18]",
+       "1ea sub rcx, 1",
+       "1ee mov rax, qword ptr [rsp]",
+       "1f2 jb 0x2e1",
+       "1f8 mov qword ptr [rsp + 0x18], rcx",
+       "1fd mov rax, qword ptr [rax + r15*8 + 0x8d0]",
+       "205 jmp 0x156",
+       "20a mov rax, qword ptr [r14 + 0xa28]",
+       "211 mov qword ptr [rsp], rax",
+       "215 add rdx, rax",
+       "218 xor ebx, ebx",
+       "21a cmp rdx, r13",
+       "21d mov rax, r13",
+       "220 cmovb rax, rbx",
+       "224 mov r14, qword ptr [r14 + 0xa20]"
+      ]
+     },
+     {
+      "rust": [
+       "241 movups xmm0, xmmword ptr [r12 + rax + 0xb8]",
+       "24a movaps xmmword ptr [rsp + 0x40], xmm0",
+       "24f mov ecx, dword ptr [r12 + rax + 0xc8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "235 lea r12, [r14 + rax]",
+       "239 add r12, 0xb8",
+       "240 mov ecx, dword ptr [r14 + rax + 0xc8]"
+      ]
+     },
+     {
+      "rust": [
+       "25b mov ecx, dword ptr [r12 + rax + 0xc8]",
+       "263 mov dword ptr [rsp + 0x20], ecx",
+       "267 movups xmm0, xmmword ptr [r12 + rax + 0xb8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "24c movups xmm0, xmmword ptr [r14 + rax + 0xb8]"
+      ]
+     },
+     {
+      "rust": [
+       "27a mov rdi, r14",
+       "27d call qword ptr [rip]",
+       "283 cmp rdx, r13"
+      ],
+      "tag": "replace",
+      "target": [
+       "25f mov rdi, r15",
+       "262 call 0xffffffffffa428e0",
+       "267 cmp rdx, rbp"
+      ]
+     },
+     {
+      "rust": [
+       "290 add r15, rdx"
+      ],
+      "tag": "replace",
+      "target": [
+       "274 mov rcx, qword ptr [rsp]",
+       "278 add rcx, rdx"
+      ]
+     },
+     {
+      "rust": [
+       "295 cmp r15, rbx",
+       "298 cmovae rax, rbx",
+       "29c sub r15, rax",
+       "29f imul rax, r15, 0xd0",
+       "2a6 lea rbp, [r12 + rax]",
+       "2aa add rbp, 0x18",
+       "2ae lea rax, [rbp + 0xa0]",
+       "2b5 test rbp, rbp"
+      ],
+      "tag": "replace",
+      "target": [
+       "27d cmp rcx, r13",
+       "280 cmovae rax, r13",
+       "284 sub rcx, rax",
+       "287 imul rax, rcx, 0xd0",
+       "28e lea rbx, [r14 + rax]",
+       "292 add rbx, 0x18",
+       "296 mov rax, qword ptr [rsp + 8]",
+       "29b mov ecx, dword ptr [r12 + 0x10]",
+       "2a0 mov dword ptr [rsp + 0x30], ecx",
+       "2a4 movups xmm0, xmmword ptr [r12]",
+       "2a9 movaps xmmword ptr [rsp + 0x20], xmm0",
+       "2ae lea rdx, [rbx + 0xa0]",
+       "2b5 test rbx, rbx"
+      ]
+     },
+     {
+      "rust": [
+       "2bd cmovne rcx, rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "2bd cmovne rcx, rdx",
+       "2c1 mov edx, dword ptr [rcx + 0x10]",
+       "2c4 mov dword ptr [rax + 0x11], edx"
+      ]
+     },
+     {
+      "rust": [
+       "2c4 mov ecx, dword ptr [rcx + 0x10]",
+       "2c7 mov rax, qword ptr [rsp + 0x38]",
+       "2cc mov dword ptr [rax + 0x11], ecx"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [
+       "2e6 xor ebp, ebp"
+      ],
+      "tag": "replace",
+      "target": [
+       "2e1 xor ebx, ebx"
+      ]
+     }
+    ],
+    "hunks": 22
+   },
+   "frame": "0x68",
+   "normalized_registers": {
+    "diff": [
+     {
+      "rust": [
+       "11 mov qword ptr [rsp + 0x38], rdi"
+      ],
+      "tag": "replace",
+      "target": [
+       "11 mov qword ptr [rsp + 8], rdi"
+      ]
+     },
+     {
+      "rust": [
+       "3f mov qword ptr [rsp + 8], rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "3f mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [
+       "59 mov r13, qword ptr [rip]"
+      ],
+      "tag": "replace",
+      "target": [
+       "58 mov rbp, qword ptr [rip + 0x3a54f81]"
+      ]
+     },
+     {
+      "rust": [
+       "65 mov qword ptr [rsp], rax",
+       "69 mov rax, qword ptr [rsp + 8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "64 mov qword ptr [rsp + 0x10], rax",
+       "69 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "9c nop dword ptr [rax]"
+      ],
+      "tag": "replace",
+      "target": [
+       "9b nop dword ptr [rax + rax]"
+      ]
+     },
+     {
+      "rust": [
+       "e5 mov rax, qword ptr [rsp]"
+      ],
+      "tag": "replace",
+      "target": [
+       "e5 mov rax, qword ptr [rsp + 0x10]"
+      ]
+     },
+     {
+      "rust": [
+       "ef mov qword ptr [rsp], rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "f0 mov qword ptr [rsp + 0x10], rax"
+      ]
+     },
+     {
+      "rust": [
+       "114 call qword ptr [rip]"
+      ],
+      "tag": "replace",
+      "target": [
+       "116 call 0xffffffffffa428e0"
+      ]
+     },
+     {
+      "rust": [
+       "134 mov rax, qword ptr [rsp + 0x38]"
+      ],
+      "tag": "replace",
+      "target": [
+       "135 mov rax, qword ptr [rsp + 8]"
+      ]
+     },
+     {
+      "rust": [
+       "13e movups xmm0, xmmword ptr [r15]",
+       "142 movaps xmmword ptr [rsp + 0x40], xmm0",
+       "147 mov eax, dword ptr [r15 + 0x10]",
+       "14b mov dword ptr [rsp + 0x50], eax"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [
+       "160 lea r14, [rsp + 0x10]",
+       "165 mov rax, qword ptr [rsp + 8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "152 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "178 mov qword ptr [rsp + 8], rax",
+       "17d lea rbp, [rax - 0xb0]"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "168 lea rbx, [rax - 0xb0]",
+       "16f mov qword ptr [rsp + 0x10], rcx"
+      ]
+     },
+     {
+      "rust": [
+       "19a nop word ptr [rax + rax]"
+      ],
+      "tag": "replace",
+      "target": [
+       "186 nop word ptr cs:[rax + rax]"
+      ]
+     },
+     {
+      "rust": [
+       "1ae mov rdi, r14"
+      ],
+      "tag": "replace",
+      "target": [
+       "19e lea rdi, [rsp + 0x40]"
+      ]
+     },
+     {
+      "rust": [
+       "1f0 mov rbx, qword ptr [rsp]"
+      ],
+      "tag": "replace",
+      "target": [
+       "1e0 mov r15, qword ptr [rsp + 0x10]"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "1ee mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "208 mov rax, qword ptr [rsp + 8]"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [
+       "221 mov r15, qword ptr [r15 + 0xa28]"
+      ],
+      "tag": "replace",
+      "target": [
+       "211 mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "224 mov r14, qword ptr [r14 + 0xa20]"
+      ]
+     },
+     {
+      "rust": [
+       "241 movups xmm0, xmmword ptr [r12 + rax + 0xb8]",
+       "24a movaps xmmword ptr [rsp + 0x40], xmm0",
+       "24f mov ecx, dword ptr [r12 + rax + 0xc8]",
+       "257 mov dword ptr [rsp + 0x50], ecx"
+      ],
+      "tag": "replace",
+      "target": [
+       "235 lea r12, [r14 + rax]",
+       "239 add r12, 0xb8"
+      ]
+     },
+     {
+      "rust": [
+       "27d call qword ptr [rip]"
+      ],
+      "tag": "replace",
+      "target": [
+       "262 call 0xffffffffffa428e0"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "274 mov rcx, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "296 mov rax, qword ptr [rsp + 8]",
+       "29b mov ecx, dword ptr [r12 + 0x10]",
+       "2a0 mov dword ptr [rsp + 0x30], ecx",
+       "2a4 movups xmm0, xmmword ptr [r12]",
+       "2a9 movaps xmmword ptr [rsp + 0x20], xmm0"
+      ]
+     },
+     {
+      "rust": [
+       "2c1 movups xmm0, xmmword ptr [rcx]"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [
+       "2c7 mov rax, qword ptr [rsp + 0x38]"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "2c7 movups xmm0, xmmword ptr [rcx]"
+      ]
+     }
+    ],
+    "hunks": 27
+   },
+   "size": 746
+  },
+  "local_copy_select/local": {
+   "body_sha256": "54cb9124d2471a2c42c7a73683c61f67e583e4b0ed91b5a10da9a0fe8b377cd1",
+   "exact_registers": {
+    "diff": [
+     {
+      "rust": [
+       "e mov r14, rdx",
+       "11 mov r15, rsi",
+       "14 mov rbx, qword ptr [rsi + 0xa18]",
+       "1b mov rax, rbx"
+      ],
+      "tag": "replace",
+      "target": [
+       "e mov r14, rsi",
+       "11 mov qword ptr [rsp + 8], rdi",
+       "16 mov eax, dword ptr [rdx + 0x10]",
+       "19 mov dword ptr [rsp + 0x30], eax",
+       "1d movups xmm0, xmmword ptr [rdx]",
+       "20 movaps xmmword ptr [rsp + 0x20], xmm0",
+       "25 mov r13, qword ptr [rsi + 0xa18]",
+       "2c mov rax, r13"
+      ]
+     },
+     {
+      "rust": [
+       "27 mov rax, qword ptr [r15 + 0xa20]"
+      ],
+      "tag": "replace",
+      "target": [
+       "38 mov rax, qword ptr [r14 + 0xa20]",
+       "3f mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [
+       "37 mov qword ptr [rsp + 8], rdi",
+       "3c mov rcx, qword ptr [r15 + 0xa28]",
+       "43 mov r13, qword ptr [rip]",
+       "4a mov qword ptr [rsp + 0x18], rcx",
+       "4f mov qword ptr [rsp], rcx"
+      ],
+      "tag": "replace",
+      "target": [
+       "4c mov rax, qword ptr [r14 + 0xa28]",
+       "53 lea r14, [rsp + 0x20]",
+       "58 mov rbp, qword ptr [rip + 0x3a54f81]"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "64 mov qword ptr [rsp + 0x10], rax",
+       "69 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "6b lea r15, [rax - 0x10]"
+      ],
+      "tag": "replace",
+      "target": [
+       "80 lea r12, [rax - 0x10]"
+      ]
+     },
+     {
+      "rust": [
+       "7b lea rbp, [rax + rax*4]",
+       "7f mov rbx, 0xffffffffffffffff",
+       "86 nop word ptr cs:[rax + rax]",
+       "90 test rbp, rbp"
+      ],
+      "tag": "replace",
+      "target": [
+       "90 lea rbx, [rax + rax*4]",
+       "94 mov r13, 0xffffffffffffffff",
+       "9b nop dword ptr [rax + rax]",
+       "a0 test rbx, rbx"
+      ]
+     },
+     {
+      "rust": [
+       "95 lea r12, [rsi + 0x14]"
+      ],
+      "tag": "replace",
+      "target": [
+       "a5 lea r15, [rsi + 0x14]"
+      ]
+     },
+     {
+      "rust": [
+       "a1 call r13"
+      ],
+      "tag": "replace",
+      "target": [
+       "b1 call rbp"
+      ]
+     },
+     {
+      "rust": [
+       "b1 add r15, 0xb8",
+       "b8 inc rbx",
+       "bb add rbp, -0x14",
+       "bf mov rsi, r12"
+      ],
+      "tag": "replace",
+      "target": [
+       "c0 add r12, 0xb8",
+       "c7 inc r13",
+       "ca add rbx, -0x14",
+       "ce mov rsi, r15"
+      ]
+     },
+     {
+      "rust": [
+       "d0 mov rbx, qword ptr [rsp + 0x40]",
+       "d5 mov rax, qword ptr [rsp]"
+      ],
+      "tag": "replace",
+      "target": [
+       "e0 mov r13, qword ptr [rsp + 0x58]",
+       "e5 mov rax, qword ptr [rsp + 0x10]"
+      ]
+     },
+     {
+      "rust": [
+       "df mov qword ptr [rsp], rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "f0 mov qword ptr [rsp + 0x10], rax"
+      ]
+     },
+     {
+      "rust": [
+       "e8 mov rax, qword ptr [rax + rbx*8 + 0x8d0]"
+      ],
+      "tag": "replace",
+      "target": [
+       "fa mov rax, qword ptr [rax + r13*8 + 0x8d0]"
+      ]
+     },
+     {
+      "rust": [
+       "f5 mov qword ptr [rsp + 8], rdi",
+       "fa lea r12, [r15 + 0xa18]",
+       "101 mov rdi, r12",
+       "104 mov rsi, r14"
+      ],
+      "tag": "replace",
+      "target": [
+       "107 lea r15, [r14 + 0xa18]",
+       "10e lea rsi, [rsp + 0x20]",
+       "113 mov rdi, r15"
+      ]
+     },
+     {
+      "rust": [
+       "10c mov r13, qword ptr [r15 + 0xa30]",
+       "113 cmp rdx, r13"
+      ],
+      "tag": "replace",
+      "target": [
+       "11b mov rbp, qword ptr [r14 + 0xa30]",
+       "122 cmp rdx, rbp"
+      ]
+     },
+     {
+      "rust": [
+       "124 xor eax, eax",
+       "126 mov rdi, qword ptr [rsp + 8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "133 xor ecx, ecx",
+       "135 mov rax, qword ptr [rsp + 8]"
+      ]
+     },
+     {
+      "rust": [
+       "130 mov eax, dword ptr [r15 + 0x10]"
+      ],
+      "tag": "replace",
+      "target": [
+       "13f mov eax, dword ptr [r12 + 0x10]"
+      ]
+     },
+     {
+      "rust": [
+       "138 movups xmm0, xmmword ptr [r15]"
+      ],
+      "tag": "replace",
+      "target": [
+       "148 movups xmm0, xmmword ptr [r12]"
+      ]
+     },
+     {
+      "rust": [
+       "141 mov eax, dword ptr [r15 + 0x10]",
+       "145 mov dword ptr [rsp + 0x60], eax",
+       "149 movups xmm0, xmmword ptr [r15]",
+       "14d movaps xmmword ptr [rsp + 0x50], xmm0",
+       "152 lea r14, [rsp + 0x50]",
+       "157 mov rax, qword ptr [rsp + 0x10]"
+      ],
+      "tag": "replace",
+      "target": [
+       "152 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "16a mov qword ptr [rsp + 0x10], rax",
+       "16f lea rbp, [rax - 0xb0]",
+       "176 mov qword ptr [rsp], rcx"
+      ],
+      "tag": "replace",
+      "target": [
+       "164 mov qword ptr [rsp], rax",
+       "168 lea rbx, [rax - 0xb0]",
+       "16f mov qword ptr [rsp + 0x10], rcx"
+      ]
+     },
+     {
+      "rust": [
+       "181 lea r12, [rax + rax*4]"
+      ],
+      "tag": "replace",
+      "target": [
+       "17b lea r13, [rax + rax*4]"
+      ]
+     },
+     {
+      "rust": [
+       "18c nop dword ptr [rax]",
+       "190 test r12, r12"
+      ],
+      "tag": "replace",
+      "target": [
+       "186 nop word ptr cs:[rax + rax]",
+       "190 test r13, r13"
+      ]
+     },
+     {
+      "rust": [
+       "195 lea rbx, [rsi + 0x14]"
+      ],
+      "tag": "replace",
+      "target": [
+       "195 lea r14, [rsi + 0x14]"
+      ]
+     },
+     {
+      "rust": [
+       "19e mov rdi, r14",
+       "1a1 call r13"
+      ],
+      "tag": "replace",
+      "target": [
+       "19e lea rdi, [rsp + 0x40]",
+       "1a3 call rbp"
+      ]
+     },
+     {
+      "rust": [
+       "1b1 add rbp, 0xb8"
+      ],
+      "tag": "replace",
+      "target": [
+       "1b2 add rbx, 0xb8"
+      ]
+     },
+     {
+      "rust": [
+       "1bb add r12, -0x14",
+       "1bf mov rsi, rbx"
+      ],
+      "tag": "replace",
+      "target": [
+       "1bc add r13, -0x14",
+       "1c0 mov rsi, r14"
+      ]
+     },
+     {
+      "rust": [
+       "1e0 mov r15, qword ptr [rsp]"
+      ],
+      "tag": "replace",
+      "target": [
+       "1e0 mov r15, qword ptr [rsp + 0x10]"
+      ]
+     },
+     {
+      "rust": [
+       "1ed mov rax, qword ptr [rsp + 0x10]"
+      ],
+      "tag": "replace",
+      "target": [
+       "1ee mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "20a mov r14, qword ptr [r15 + 0xa28]",
+       "211 add rdx, r14",
+       "214 xor ebp, ebp",
+       "216 cmp rdx, rbx",
+       "219 mov rax, rbx",
+       "21c cmovb rax, rbp",
+       "220 mov r15, qword ptr [r15 + 0xa20]"
+      ],
+      "tag": "replace",
+      "target": [
+       "20a mov rax, qword ptr [r14 + 0xa28]",
+       "211 mov qword ptr [rsp], rax",
+       "215 add rdx, rax",
+       "218 xor ebx, ebx",
+       "21a cmp rdx, r13",
+       "21d mov rax, r13",
+       "220 cmovb rax, rbx",
+       "224 mov r14, qword ptr [r14 + 0xa20]"
+      ]
+     },
+     {
+      "rust": [
+       "231 lea rsi, [r15 + rax]",
+       "235 add rsi, 0xb8",
+       "23c mov ecx, dword ptr [r15 + rax + 0xc8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "235 lea r12, [r14 + rax]",
+       "239 add r12, 0xb8",
+       "240 mov ecx, dword ptr [r14 + rax + 0xc8]"
+      ]
+     },
+     {
+      "rust": [
+       "248 movups xmm0, xmmword ptr [r15 + rax + 0xb8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "24c movups xmm0, xmmword ptr [r14 + rax + 0xb8]"
+      ]
+     },
+     {
+      "rust": [
+       "256 mov rdi, r12"
+      ],
+      "tag": "replace",
+      "target": [
+       "25a lea rsi, [rsp + 0x40]",
+       "25f mov rdi, r15"
+      ]
+     },
+     {
+      "rust": [
+       "25e cmp rdx, r13"
+      ],
+      "tag": "replace",
+      "target": [
+       "267 cmp rdx, rbp"
+      ]
+     },
+     {
+      "rust": [
+       "26b add r14, rdx"
+      ],
+      "tag": "replace",
+      "target": [
+       "274 mov rcx, qword ptr [rsp]",
+       "278 add rcx, rdx"
+      ]
+     },
+     {
+      "rust": [
+       "270 cmp r14, rbx",
+       "273 cmovae rax, rbx",
+       "277 sub r14, rax",
+       "27a imul rax, r14, 0xd0",
+       "281 lea rbp, [r15 + rax]",
+       "285 add rbp, 0x18",
+       "289 lea rax, [rbp + 0xa0]",
+       "290 test rbp, rbp"
+      ],
+      "tag": "replace",
+      "target": [
+       "27d cmp rcx, r13",
+       "280 cmovae rax, r13",
+       "284 sub rcx, rax",
+       "287 imul rax, rcx, 0xd0",
+       "28e lea rbx, [r14 + rax]",
+       "292 add rbx, 0x18",
+       "296 mov rax, qword ptr [rsp + 8]",
+       "29b mov ecx, dword ptr [r12 + 0x10]",
+       "2a0 mov dword ptr [rsp + 0x30], ecx",
+       "2a4 movups xmm0, xmmword ptr [r12]",
+       "2a9 movaps xmmword ptr [rsp + 0x20], xmm0",
+       "2ae lea rdx, [rbx + 0xa0]",
+       "2b5 test rbx, rbx"
+      ]
+     },
+     {
+      "rust": [
+       "298 cmovne rcx, rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "2bd cmovne rcx, rdx",
+       "2c1 mov edx, dword ptr [rcx + 0x10]",
+       "2c4 mov dword ptr [rax + 0x11], edx"
+      ]
+     },
+     {
+      "rust": [
+       "29f mov eax, dword ptr [rcx + 0x10]",
+       "2a2 mov rdi, qword ptr [rsp + 8]",
+       "2a7 mov dword ptr [rdi + 0x11], eax",
+       "2aa movups xmmword ptr [rdi + 1], xmm0",
+       "2ae mov al, 1",
+       "2b0 jmp 0x2b4",
+       "2b2 xor eax, eax",
+       "2b4 mov byte ptr [rdi], al",
+       "2b6 mov rax, rdi"
+      ],
+      "tag": "replace",
+      "target": [
+       "2ca movups xmmword ptr [rax + 1], xmm0",
+       "2ce mov cl, 1",
+       "2d0 mov byte ptr [rax], cl"
+      ]
+     },
+     {
+      "rust": [
+       "2c8 xor ebp, ebp"
+      ],
+      "tag": "replace",
+      "target": [
+       "2e1 xor ebx, ebx"
+      ]
+     }
+    ],
+    "hunks": 37
+   },
+   "frame": "0x68",
+   "normalized_registers": {
+    "diff": [
+     {
+      "rust": [
+       "11 mov r15, rsi"
+      ],
+      "tag": "replace",
+      "target": [
+       "11 mov qword ptr [rsp + 8], rdi",
+       "16 mov eax, dword ptr [rdx + 0x10]",
+       "19 mov dword ptr [rsp + 0x30], eax",
+       "1d movups xmm0, xmmword ptr [rdx]",
+       "20 movaps xmmword ptr [rsp + 0x20], xmm0"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "3f mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [
+       "37 mov qword ptr [rsp + 8], rdi"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [
+       "43 mov r13, qword ptr [rip]"
+      ],
+      "tag": "replace",
+      "target": [
+       "53 lea r14, [rsp + 0x20]",
+       "58 mov rbp, qword ptr [rip + 0x3a54f81]"
+      ]
+     },
+     {
+      "rust": [
+       "4f mov qword ptr [rsp], rcx"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "69 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "86 nop word ptr cs:[rax + rax]"
+      ],
+      "tag": "replace",
+      "target": [
+       "9b nop dword ptr [rax + rax]"
+      ]
+     },
+     {
+      "rust": [
+       "d5 mov rax, qword ptr [rsp]"
+      ],
+      "tag": "replace",
+      "target": [
+       "e5 mov rax, qword ptr [rsp + 0x10]"
+      ]
+     },
+     {
+      "rust": [
+       "df mov qword ptr [rsp], rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "f0 mov qword ptr [rsp + 0x10], rax"
+      ]
+     },
+     {
+      "rust": [
+       "f5 mov qword ptr [rsp + 8], rdi"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [
+       "101 mov rdi, r12"
+      ],
+      "tag": "replace",
+      "target": [
+       "10e lea rsi, [rsp + 0x20]"
+      ]
+     },
+     {
+      "rust": [
+       "141 mov eax, dword ptr [r15 + 0x10]",
+       "145 mov dword ptr [rsp + 0x60], eax",
+       "149 movups xmm0, xmmword ptr [r15]",
+       "14d movaps xmmword ptr [rsp + 0x50], xmm0",
+       "152 lea r14, [rsp + 0x50]",
+       "157 mov rax, qword ptr [rsp + 0x10]"
+      ],
+      "tag": "replace",
+      "target": [
+       "152 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "16a mov qword ptr [rsp + 0x10], rax",
+       "16f lea rbp, [rax - 0xb0]"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "168 lea rbx, [rax - 0xb0]",
+       "16f mov qword ptr [rsp + 0x10], rcx"
+      ]
+     },
+     {
+      "rust": [
+       "18c nop dword ptr [rax]"
+      ],
+      "tag": "replace",
+      "target": [
+       "186 nop word ptr cs:[rax + rax]"
+      ]
+     },
+     {
+      "rust": [
+       "19e mov rdi, r14"
+      ],
+      "tag": "replace",
+      "target": [
+       "19e lea rdi, [rsp + 0x40]"
+      ]
+     },
+     {
+      "rust": [
+       "1e0 mov r15, qword ptr [rsp]"
+      ],
+      "tag": "replace",
+      "target": [
+       "1e0 mov r15, qword ptr [rsp + 0x10]"
+      ]
+     },
+     {
+      "rust": [
+       "1ed mov rax, qword ptr [rsp + 0x10]"
+      ],
+      "tag": "replace",
+      "target": [
+       "1ee mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "211 mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "25a lea rsi, [rsp + 0x40]"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "274 mov rcx, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "296 mov rax, qword ptr [rsp + 8]",
+       "29b mov ecx, dword ptr [r12 + 0x10]",
+       "2a0 mov dword ptr [rsp + 0x30], ecx",
+       "2a4 movups xmm0, xmmword ptr [r12]",
+       "2a9 movaps xmmword ptr [rsp + 0x20], xmm0"
+      ]
+     },
+     {
+      "rust": [
+       "29c movups xmm0, xmmword ptr [rcx]"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [
+       "2a2 mov rdi, qword ptr [rsp + 8]"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "2c7 movups xmm0, xmmword ptr [rcx]"
+      ]
+     },
+     {
+      "rust": [
+       "2b0 jmp 0x2b4",
+       "2b2 xor eax, eax"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [
+       "2b6 mov rax, rdi"
+      ],
+      "tag": "insert",
+      "target": []
+     }
+    ],
+    "hunks": 27
+   },
+   "size": 716
+  },
+  "mut_key_early_return/cross": {
+   "body_sha256": "c7bfdee0634f6917d8a133855e09050df53afa3911d64b15bfecdd14c6749371",
+   "exact_registers": {
+    "diff": [
+     {
+      "rust": [
+       "e mov r15, rsi"
+      ],
+      "tag": "replace",
+      "target": [
+       "e mov r14, rsi",
+       "11 mov qword ptr [rsp + 8], rdi"
+      ]
+     },
+     {
+      "rust": [
+       "20 mov rbx, qword ptr [rsi + 0xa18]",
+       "27 mov rax, rbx"
+      ],
+      "tag": "replace",
+      "target": [
+       "25 mov r13, qword ptr [rsi + 0xa18]",
+       "2c mov rax, r13"
+      ]
+     },
+     {
+      "rust": [
+       "33 mov rax, qword ptr [r15 + 0xa20]"
+      ],
+      "tag": "replace",
+      "target": [
+       "38 mov rax, qword ptr [r14 + 0xa20]",
+       "3f mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [
+       "43 mov qword ptr [rsp], rdi",
+       "47 mov rcx, qword ptr [r15 + 0xa28]"
+      ],
+      "tag": "replace",
+      "target": [
+       "4c mov rax, qword ptr [r14 + 0xa28]"
+      ]
+     },
+     {
+      "rust": [
+       "53 mov r13, qword ptr [rip]",
+       "5a mov qword ptr [rsp + 0x38], rcx",
+       "5f mov qword ptr [rsp + 8], rcx"
+      ],
+      "tag": "replace",
+      "target": [
+       "58 mov rbp, qword ptr [rip + 0x3a54f81]"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "64 mov qword ptr [rsp + 0x10], rax",
+       "69 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "7c lea r15, [rax - 0x10]"
+      ],
+      "tag": "replace",
+      "target": [
+       "80 lea r12, [rax - 0x10]"
+      ]
+     },
+     {
+      "rust": [
+       "8c lea rbp, [rax + rax*4]",
+       "90 mov rbx, 0xffffffffffffffff",
+       "97 nop word ptr [rax + rax]",
+       "a0 test rbp, rbp"
+      ],
+      "tag": "replace",
+      "target": [
+       "90 lea rbx, [rax + rax*4]",
+       "94 mov r13, 0xffffffffffffffff",
+       "9b nop dword ptr [rax + rax]",
+       "a0 test rbx, rbx"
+      ]
+     },
+     {
+      "rust": [
+       "a5 lea r12, [rsi + 0x14]"
+      ],
+      "tag": "replace",
+      "target": [
+       "a5 lea r15, [rsi + 0x14]"
+      ]
+     },
+     {
+      "rust": [
+       "b1 call r13"
+      ],
+      "tag": "replace",
+      "target": [
+       "b1 call rbp"
+      ]
+     },
+     {
+      "rust": [
+       "c1 add r15, 0xb8",
+       "c8 inc rbx",
+       "cb add rbp, -0x14",
+       "cf mov rsi, r12"
+      ],
+      "tag": "replace",
+      "target": [
+       "c0 add r12, 0xb8",
+       "c7 inc r13",
+       "ca add rbx, -0x14",
+       "ce mov rsi, r15"
+      ]
+     },
+     {
+      "rust": [
+       "e0 mov rbx, qword ptr [rsp + 0x58]",
+       "e5 mov rax, qword ptr [rsp + 8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "e0 mov r13, qword ptr [rsp + 0x58]",
+       "e5 mov rax, qword ptr [rsp + 0x10]"
+      ]
+     },
+     {
+      "rust": [
+       "f0 mov qword ptr [rsp + 8], rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "f0 mov qword ptr [rsp + 0x10], rax"
+      ]
+     },
+     {
+      "rust": [
+       "fa mov rax, qword ptr [rax + rbx*8 + 0x8d0]"
+      ],
+      "tag": "replace",
+      "target": [
+       "fa mov rax, qword ptr [rax + r13*8 + 0x8d0]"
+      ]
+     },
+     {
+      "rust": [
+       "107 mov qword ptr [rsp], rdi",
+       "10b lea r14, [r15 + 0xa18]"
+      ],
+      "tag": "replace",
+      "target": [
+       "107 lea r15, [r14 + 0xa18]"
+      ]
+     },
+     {
+      "rust": [
+       "117 mov rdi, r14",
+       "11a call qword ptr [rip]",
+       "120 mov r13, qword ptr [r15 + 0xa30]",
+       "127 cmp rdx, r13"
+      ],
+      "tag": "replace",
+      "target": [
+       "113 mov rdi, r15",
+       "116 call 0xffffffffffa428e0",
+       "11b mov rbp, qword ptr [r14 + 0xa30]",
+       "122 cmp rdx, rbp"
+      ]
+     },
+     {
+      "rust": [
+       "138 xor eax, eax",
+       "13a mov rdi, qword ptr [rsp]"
+      ],
+      "tag": "replace",
+      "target": [
+       "133 xor ecx, ecx",
+       "135 mov rax, qword ptr [rsp + 8]"
+      ]
+     },
+     {
+      "rust": [
+       "143 mov eax, dword ptr [r15 + 0x10]"
+      ],
+      "tag": "replace",
+      "target": [
+       "13f mov eax, dword ptr [r12 + 0x10]"
+      ]
+     },
+     {
+      "rust": [
+       "14b movups xmm0, xmmword ptr [r15]"
+      ],
+      "tag": "replace",
+      "target": [
+       "148 movups xmm0, xmmword ptr [r12]"
+      ]
+     },
+     {
+      "rust": [
+       "154 mov eax, dword ptr [r15 + 0x10]",
+       "158 mov dword ptr [rsp + 0x50], eax",
+       "15c movups xmm0, xmmword ptr [r15]",
+       "160 movaps xmmword ptr [rsp + 0x40], xmm0",
+       "165 lea r14, [rsp + 0x40]",
+       "16a mov rax, qword ptr [rsp + 0x30]"
+      ],
+      "tag": "replace",
+      "target": [
+       "152 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "17d mov qword ptr [rsp + 0x30], rax",
+       "182 lea r12, [rax - 0xb0]",
+       "189 mov qword ptr [rsp + 8], rcx"
+      ],
+      "tag": "replace",
+      "target": [
+       "164 mov qword ptr [rsp], rax",
+       "168 lea rbx, [rax - 0xb0]",
+       "16f mov qword ptr [rsp + 0x10], rcx"
+      ]
+     },
+     {
+      "rust": [
+       "195 lea rbp, [rax + rax*4]"
+      ],
+      "tag": "replace",
+      "target": [
+       "17b lea r13, [rax + rax*4]"
+      ]
+     },
+     {
+      "rust": [
+       "1a0 test rbp, rbp"
+      ],
+      "tag": "replace",
+      "target": [
+       "186 nop word ptr cs:[rax + rax]",
+       "190 test r13, r13"
+      ]
+     },
+     {
+      "rust": [
+       "1a5 lea rbx, [rsi + 0x14]"
+      ],
+      "tag": "replace",
+      "target": [
+       "195 lea r14, [rsi + 0x14]"
+      ]
+     },
+     {
+      "rust": [
+       "1ae mov rdi, r14",
+       "1b1 call r13"
+      ],
+      "tag": "replace",
+      "target": [
+       "19e lea rdi, [rsp + 0x40]",
+       "1a3 call rbp"
+      ]
+     },
+     {
+      "rust": [
+       "1c1 add r12, 0xb8"
+      ],
+      "tag": "replace",
+      "target": [
+       "1b2 add rbx, 0xb8"
+      ]
+     },
+     {
+      "rust": [
+       "1cb add rbp, -0x14",
+       "1cf mov rsi, rbx"
+      ],
+      "tag": "replace",
+      "target": [
+       "1bc add r13, -0x14",
+       "1c0 mov rsi, r14"
+      ]
+     },
+     {
+      "rust": [
+       "1f0 mov r15, qword ptr [rsp + 8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "1e0 mov r15, qword ptr [rsp + 0x10]"
+      ]
+     },
+     {
+      "rust": [
+       "1fe mov rax, qword ptr [rsp + 0x30]"
+      ],
+      "tag": "replace",
+      "target": [
+       "1ee mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "21b mov r12, qword ptr [r15 + 0xa20]",
+       "222 mov r15, qword ptr [r15 + 0xa28]",
+       "229 add rdx, r15",
+       "22c xor eax, eax",
+       "22e cmp rdx, rbx",
+       "231 cmovae rax, rbx"
+      ],
+      "tag": "replace",
+      "target": [
+       "20a mov rax, qword ptr [r14 + 0xa28]",
+       "211 mov qword ptr [rsp], rax",
+       "215 add rdx, rax",
+       "218 xor ebx, ebx",
+       "21a cmp rdx, r13",
+       "21d mov rax, r13",
+       "220 cmovb rax, rbx",
+       "224 mov r14, qword ptr [r14 + 0xa20]"
+      ]
+     },
+     {
+      "rust": [
+       "23f mov ecx, dword ptr [r12 + rax + 0xc8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "235 lea r12, [r14 + rax]",
+       "239 add r12, 0xb8",
+       "240 mov ecx, dword ptr [r14 + rax + 0xc8]"
+      ]
+     },
+     {
+      "rust": [
+       "24b movups xmm0, xmmword ptr [r12 + rax + 0xb8]",
+       "254 movaps xmmword ptr [rsp + 0x10], xmm0",
+       "259 mov ecx, dword ptr [r12 + rax + 0xc8]",
+       "261 mov dword ptr [rsp + 0x50], ecx",
+       "265 movups xmm0, xmmword ptr [r12 + rax + 0xb8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "24c movups xmm0, xmmword ptr [r14 + rax + 0xb8]"
+      ]
+     },
+     {
+      "rust": [
+       "278 mov rdi, r14",
+       "27b call qword ptr [rip]",
+       "281 cmp rdx, r13"
+      ],
+      "tag": "replace",
+      "target": [
+       "25f mov rdi, r15",
+       "262 call 0xffffffffffa428e0",
+       "267 cmp rdx, rbp"
+      ]
+     },
+     {
+      "rust": [
+       "28c je 0x2a4",
+       "28e mov eax, dword ptr [rsp + 0x20]",
+       "292 mov rdi, qword ptr [rsp]",
+       "296 mov dword ptr [rdi + 0x11], eax",
+       "299 movaps xmm0, xmmword ptr [rsp + 0x10]",
+       "29e jmp 0x2d9"
+      ],
+      "tag": "replace",
+      "target": [
+       "272 jne 0x296",
+       "274 mov rcx, qword ptr [rsp]",
+       "278 add rcx, rdx"
+      ]
+     },
+     {
+      "rust": [
+       "2a2 jmp 0x2df",
+       "2a4 add r15, rdx",
+       "2a7 xor eax, eax",
+       "2a9 cmp r15, rbx",
+       "2ac cmovae rax, rbx",
+       "2b0 sub r15, rax",
+       "2b3 imul rax, r15, 0xd0",
+       "2ba add r12, rax",
+       "2bd add r12, 0x18",
+       "2c1 movups xmm0, xmmword ptr [r12 + 0xa0]",
+       "2ca mov eax, dword ptr [r12 + 0xb0]",
+       "2d2 mov rdi, qword ptr [rsp]",
+       "2d6 mov dword ptr [rdi + 0x11], eax",
+       "2d9 movups xmmword ptr [rdi + 1], xmm0",
+       "2dd mov al, 1",
+       "2df mov byte ptr [rdi], al",
+       "2e1 mov rax, rdi"
+      ],
+      "tag": "replace",
+      "target": [
+       "27d cmp rcx, r13",
+       "280 cmovae rax, r13",
+       "284 sub rcx, rax",
+       "287 imul rax, rcx, 0xd0",
+       "28e lea rbx, [r14 + rax]",
+       "292 add rbx, 0x18",
+       "296 mov rax, qword ptr [rsp + 8]",
+       "29b mov ecx, dword ptr [r12 + 0x10]",
+       "2a0 mov dword ptr [rsp + 0x30], ecx",
+       "2a4 movups xmm0, xmmword ptr [r12]",
+       "2a9 movaps xmmword ptr [rsp + 0x20], xmm0",
+       "2ae lea rdx, [rbx + 0xa0]",
+       "2b5 test rbx, rbx",
+       "2b8 lea rcx, [rsp + 0x20]",
+       "2bd cmovne rcx, rdx",
+       "2c1 mov edx, dword ptr [rcx + 0x10]",
+       "2c4 mov dword ptr [rax + 0x11], edx",
+       "2c7 movups xmm0, xmmword ptr [rcx]",
+       "2ca movups xmmword ptr [rax + 1], xmm0",
+       "2ce mov cl, 1",
+       "2d0 mov byte ptr [rax], cl"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "2e1 xor ebx, ebx",
+       "2e3 jmp 0x296"
+      ]
+     }
+    ],
+    "hunks": 36
+   },
+   "frame": "0x68",
+   "normalized_registers": {
+    "diff": [
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "11 mov qword ptr [rsp + 8], rdi"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "3f mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [
+       "43 mov qword ptr [rsp], rdi"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [
+       "53 mov r13, qword ptr [rip]"
+      ],
+      "tag": "replace",
+      "target": [
+       "58 mov rbp, qword ptr [rip + 0x3a54f81]"
+      ]
+     },
+     {
+      "rust": [
+       "5f mov qword ptr [rsp + 8], rcx"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "69 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "97 nop word ptr [rax + rax]"
+      ],
+      "tag": "replace",
+      "target": [
+       "9b nop dword ptr [rax + rax]"
+      ]
+     },
+     {
+      "rust": [
+       "e5 mov rax, qword ptr [rsp + 8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "e5 mov rax, qword ptr [rsp + 0x10]"
+      ]
+     },
+     {
+      "rust": [
+       "f0 mov qword ptr [rsp + 8], rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "f0 mov qword ptr [rsp + 0x10], rax"
+      ]
+     },
+     {
+      "rust": [
+       "107 mov qword ptr [rsp], rdi"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [
+       "11a call qword ptr [rip]"
+      ],
+      "tag": "replace",
+      "target": [
+       "116 call 0xffffffffffa428e0"
+      ]
+     },
+     {
+      "rust": [
+       "13a mov rdi, qword ptr [rsp]"
+      ],
+      "tag": "replace",
+      "target": [
+       "135 mov rax, qword ptr [rsp + 8]"
+      ]
+     },
+     {
+      "rust": [
+       "154 mov eax, dword ptr [r15 + 0x10]",
+       "158 mov dword ptr [rsp + 0x50], eax",
+       "15c movups xmm0, xmmword ptr [r15]",
+       "160 movaps xmmword ptr [rsp + 0x40], xmm0",
+       "165 lea r14, [rsp + 0x40]",
+       "16a mov rax, qword ptr [rsp + 0x30]"
+      ],
+      "tag": "replace",
+      "target": [
+       "152 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "17d mov qword ptr [rsp + 0x30], rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "164 mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [
+       "189 mov qword ptr [rsp + 8], rcx"
+      ],
+      "tag": "replace",
+      "target": [
+       "16f mov qword ptr [rsp + 0x10], rcx"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "186 nop word ptr cs:[rax + rax]"
+      ]
+     },
+     {
+      "rust": [
+       "1ae mov rdi, r14"
+      ],
+      "tag": "replace",
+      "target": [
+       "19e lea rdi, [rsp + 0x40]"
+      ]
+     },
+     {
+      "rust": [
+       "1f0 mov r15, qword ptr [rsp + 8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "1e0 mov r15, qword ptr [rsp + 0x10]"
+      ]
+     },
+     {
+      "rust": [
+       "1fe mov rax, qword ptr [rsp + 0x30]"
+      ],
+      "tag": "replace",
+      "target": [
+       "1ee mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "222 mov r15, qword ptr [r15 + 0xa28]"
+      ],
+      "tag": "replace",
+      "target": [
+       "211 mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [
+       "231 cmovae rax, rbx"
+      ],
+      "tag": "replace",
+      "target": [
+       "21d mov rax, r13",
+       "220 cmovb rax, rbx",
+       "224 mov r14, qword ptr [r14 + 0xa20]"
+      ]
+     },
+     {
+      "rust": [
+       "23f mov ecx, dword ptr [r12 + rax + 0xc8]",
+       "247 mov dword ptr [rsp + 0x20], ecx",
+       "24b movups xmm0, xmmword ptr [r12 + rax + 0xb8]",
+       "254 movaps xmmword ptr [rsp + 0x10], xmm0"
+      ],
+      "tag": "replace",
+      "target": [
+       "235 lea r12, [r14 + rax]",
+       "239 add r12, 0xb8"
+      ]
+     },
+     {
+      "rust": [
+       "27b call qword ptr [rip]"
+      ],
+      "tag": "replace",
+      "target": [
+       "262 call 0xffffffffffa428e0"
+      ]
+     },
+     {
+      "rust": [
+       "28c je 0x2a4",
+       "28e mov eax, dword ptr [rsp + 0x20]"
+      ],
+      "tag": "replace",
+      "target": [
+       "272 jne 0x296"
+      ]
+     },
+     {
+      "rust": [
+       "296 mov dword ptr [rdi + 0x11], eax",
+       "299 movaps xmm0, xmmword ptr [rsp + 0x10]",
+       "29e jmp 0x2d9",
+       "2a0 xor eax, eax",
+       "2a2 jmp 0x2df"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [
+       "2ba add r12, rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "28e lea rbx, [r14 + rax]"
+      ]
+     },
+     {
+      "rust": [
+       "2c1 movups xmm0, xmmword ptr [r12 + 0xa0]"
+      ],
+      "tag": "replace",
+      "target": [
+       "296 mov rax, qword ptr [rsp + 8]"
+      ]
+     },
+     {
+      "rust": [
+       "2d2 mov rdi, qword ptr [rsp]"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "2a4 movups xmm0, xmmword ptr [r12]",
+       "2a9 movaps xmmword ptr [rsp + 0x20], xmm0",
+       "2ae lea rdx, [rbx + 0xa0]",
+       "2b5 test rbx, rbx",
+       "2b8 lea rcx, [rsp + 0x20]",
+       "2bd cmovne rcx, rdx",
+       "2c1 mov edx, dword ptr [rcx + 0x10]",
+       "2c4 mov dword ptr [rax + 0x11], edx",
+       "2c7 movups xmm0, xmmword ptr [rcx]"
+      ]
+     },
+     {
+      "rust": [
+       "2e1 mov rax, rdi"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "2e1 xor ebx, ebx",
+       "2e3 jmp 0x296"
+      ]
+     }
+    ],
+    "hunks": 31
+   },
+   "size": 755
+  },
+  "mut_key_early_return/local": {
+   "body_sha256": "c683ecca0eea2d5dcdd5c8cf63d2bd5e7b254423456715de30d55a7aba9478b4",
+   "exact_registers": {
+    "diff": [
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "11 mov qword ptr [rsp + 8], rdi"
+      ]
+     },
+     {
+      "rust": [
+       "20 mov rbx, qword ptr [rsi + 0xa18]",
+       "27 mov rax, rbx"
+      ],
+      "tag": "replace",
+      "target": [
+       "25 mov r13, qword ptr [rsi + 0xa18]",
+       "2c mov rax, r13"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "3f mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [
+       "43 mov qword ptr [rsp + 8], rdi",
+       "48 mov rcx, qword ptr [r14 + 0xa28]"
+      ],
+      "tag": "replace",
+      "target": [
+       "4c mov rax, qword ptr [r14 + 0xa28]"
+      ]
+     },
+     {
+      "rust": [
+       "54 mov r13, qword ptr [rip]",
+       "5b mov qword ptr [rsp + 0x38], rcx",
+       "60 mov qword ptr [rsp + 0x10], rcx"
+      ],
+      "tag": "replace",
+      "target": [
+       "58 mov rbp, qword ptr [rip + 0x3a54f81]"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "64 mov qword ptr [rsp + 0x10], rax",
+       "69 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "8d lea rbp, [rax + rax*4]",
+       "91 mov rbx, 0xffffffffffffffff"
+      ],
+      "tag": "replace",
+      "target": [
+       "90 lea rbx, [rax + rax*4]",
+       "94 mov r13, 0xffffffffffffffff"
+      ]
+     },
+     {
+      "rust": [
+       "a0 test rbp, rbp"
+      ],
+      "tag": "replace",
+      "target": [
+       "a0 test rbx, rbx"
+      ]
+     },
+     {
+      "rust": [
+       "b1 call r13"
+      ],
+      "tag": "replace",
+      "target": [
+       "b1 call rbp"
+      ]
+     },
+     {
+      "rust": [
+       "c8 inc rbx",
+       "cb add rbp, -0x14"
+      ],
+      "tag": "replace",
+      "target": [
+       "c7 inc r13",
+       "ca add rbx, -0x14"
+      ]
+     },
+     {
+      "rust": [
+       "e0 mov rbx, qword ptr [rsp + 0x40]"
+      ],
+      "tag": "replace",
+      "target": [
+       "e0 mov r13, qword ptr [rsp + 0x58]"
+      ]
+     },
+     {
+      "rust": [
+       "fa mov rax, qword ptr [rax + rbx*8 + 0x8d0]"
+      ],
+      "tag": "replace",
+      "target": [
+       "fa mov rax, qword ptr [rax + r13*8 + 0x8d0]"
+      ]
+     },
+     {
+      "rust": [
+       "107 mov qword ptr [rsp + 8], rdi"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "10e lea rsi, [rsp + 0x20]"
+      ]
+     },
+     {
+      "rust": [
+       "116 mov rsi, rdx"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [
+       "11e mov r13, qword ptr [r14 + 0xa30]",
+       "125 cmp rdx, r13"
+      ],
+      "tag": "replace",
+      "target": [
+       "11b mov rbp, qword ptr [r14 + 0xa30]",
+       "122 cmp rdx, rbp"
+      ]
+     },
+     {
+      "rust": [
+       "136 xor eax, eax",
+       "138 mov rdi, qword ptr [rsp + 8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "133 xor ecx, ecx",
+       "135 mov rax, qword ptr [rsp + 8]"
+      ]
+     },
+     {
+      "rust": [
+       "155 mov eax, dword ptr [r12 + 0x10]",
+       "15a mov dword ptr [rsp + 0x60], eax",
+       "15e movups xmm0, xmmword ptr [r12]",
+       "163 movaps xmmword ptr [rsp + 0x50], xmm0",
+       "168 lea r14, [rsp + 0x50]",
+       "16d mov rax, qword ptr [rsp + 0x18]"
+      ],
+      "tag": "replace",
+      "target": [
+       "152 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "180 mov qword ptr [rsp + 0x18], rax",
+       "185 lea r12, [rax - 0xb0]"
+      ],
+      "tag": "replace",
+      "target": [
+       "164 mov qword ptr [rsp], rax",
+       "168 lea rbx, [rax - 0xb0]"
+      ]
+     },
+     {
+      "rust": [
+       "198 lea rbp, [rax + rax*4]"
+      ],
+      "tag": "replace",
+      "target": [
+       "17b lea r13, [rax + rax*4]"
+      ]
+     },
+     {
+      "rust": [
+       "1b0 test rbp, rbp"
+      ],
+      "tag": "replace",
+      "target": [
+       "190 test r13, r13"
+      ]
+     },
+     {
+      "rust": [
+       "1b5 lea rbx, [rsi + 0x14]"
+      ],
+      "tag": "replace",
+      "target": [
+       "195 lea r14, [rsi + 0x14]"
+      ]
+     },
+     {
+      "rust": [
+       "1be mov rdi, r14",
+       "1c1 call r13"
+      ],
+      "tag": "replace",
+      "target": [
+       "19e lea rdi, [rsp + 0x40]",
+       "1a3 call rbp"
+      ]
+     },
+     {
+      "rust": [
+       "1d1 add r12, 0xb8"
+      ],
+      "tag": "replace",
+      "target": [
+       "1b2 add rbx, 0xb8"
+      ]
+     },
+     {
+      "rust": [
+       "1db add rbp, -0x14",
+       "1df mov rsi, rbx"
+      ],
+      "tag": "replace",
+      "target": [
+       "1bc add r13, -0x14",
+       "1c0 mov rsi, r14"
+      ]
+     },
+     {
+      "rust": [
+       "20e mov rax, qword ptr [rsp + 0x18]"
+      ],
+      "tag": "replace",
+      "target": [
+       "1ee mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "227 mov r12, qword ptr [r14 + 0xa28]",
+       "22e add rdx, r12",
+       "231 xor eax, eax",
+       "233 cmp rdx, rbx",
+       "236 cmovae rax, rbx"
+      ],
+      "tag": "replace",
+      "target": [
+       "20a mov rax, qword ptr [r14 + 0xa28]",
+       "211 mov qword ptr [rsp], rax",
+       "215 add rdx, rax",
+       "218 xor ebx, ebx",
+       "21a cmp rdx, r13",
+       "21d mov rax, r13",
+       "220 cmovb rax, rbx"
+      ]
+     },
+     {
+      "rust": [
+       "24b lea rsi, [r14 + rax]",
+       "24f add rsi, 0xb8"
+      ],
+      "tag": "replace",
+      "target": [
+       "235 lea r12, [r14 + rax]",
+       "239 add r12, 0xb8"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "25a lea rsi, [rsp + 0x40]"
+      ]
+     },
+     {
+      "rust": [
+       "278 cmp rdx, r13"
+      ],
+      "tag": "replace",
+      "target": [
+       "267 cmp rdx, rbp"
+      ]
+     },
+     {
+      "rust": [
+       "283 je 0x29c",
+       "285 mov eax, dword ptr [rsp + 0x30]",
+       "289 mov rdi, qword ptr [rsp + 8]",
+       "28e mov dword ptr [rdi + 0x11], eax",
+       "291 movaps xmm0, xmmword ptr [rsp + 0x20]",
+       "296 jmp 0x2d3"
+      ],
+      "tag": "replace",
+      "target": [
+       "272 jne 0x296",
+       "274 mov rcx, qword ptr [rsp]",
+       "278 add rcx, rdx"
+      ]
+     },
+     {
+      "rust": [
+       "29a jmp 0x2d9",
+       "29c add r12, rdx",
+       "29f xor eax, eax",
+       "2a1 cmp r12, rbx",
+       "2a4 cmovae rax, rbx",
+       "2a8 sub r12, rax",
+       "2ab imul rax, r12, 0xd0",
+       "2b2 lea r12, [r14 + rax]",
+       "2b6 add r12, 0x18",
+       "2ba movups xmm0, xmmword ptr [r12 + 0xa0]",
+       "2c3 mov eax, dword ptr [r12 + 0xb0]",
+       "2cb mov rdi, qword ptr [rsp + 8]",
+       "2d0 mov dword ptr [rdi + 0x11], eax",
+       "2d3 movups xmmword ptr [rdi + 1], xmm0",
+       "2d7 mov al, 1",
+       "2d9 mov byte ptr [rdi], al",
+       "2db mov rax, rdi"
+      ],
+      "tag": "replace",
+      "target": [
+       "27d cmp rcx, r13",
+       "280 cmovae rax, r13",
+       "284 sub rcx, rax",
+       "287 imul rax, rcx, 0xd0",
+       "28e lea rbx, [r14 + rax]",
+       "292 add rbx, 0x18",
+       "296 mov rax, qword ptr [rsp + 8]",
+       "29b mov ecx, dword ptr [r12 + 0x10]",
+       "2a0 mov dword ptr [rsp + 0x30], ecx",
+       "2a4 movups xmm0, xmmword ptr [r12]",
+       "2a9 movaps xmmword ptr [rsp + 0x20], xmm0",
+       "2ae lea rdx, [rbx + 0xa0]",
+       "2b5 test rbx, rbx",
+       "2b8 lea rcx, [rsp + 0x20]",
+       "2bd cmovne rcx, rdx",
+       "2c1 mov edx, dword ptr [rcx + 0x10]",
+       "2c4 mov dword ptr [rax + 0x11], edx",
+       "2c7 movups xmm0, xmmword ptr [rcx]",
+       "2ca movups xmmword ptr [rax + 1], xmm0",
+       "2ce mov cl, 1",
+       "2d0 mov byte ptr [rax], cl"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "2e1 xor ebx, ebx",
+       "2e3 jmp 0x296"
+      ]
+     }
+    ],
+    "hunks": 33
+   },
+   "frame": "0x68",
+   "normalized_registers": {
+    "diff": [
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "11 mov qword ptr [rsp + 8], rdi"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "3f mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [
+       "43 mov qword ptr [rsp + 8], rdi"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [
+       "54 mov r13, qword ptr [rip]"
+      ],
+      "tag": "replace",
+      "target": [
+       "58 mov rbp, qword ptr [rip + 0x3a54f81]"
+      ]
+     },
+     {
+      "rust": [
+       "65 mov qword ptr [rsp + 0x18], rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "69 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "107 mov qword ptr [rsp + 8], rdi"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [
+       "113 mov rdi, r15"
+      ],
+      "tag": "replace",
+      "target": [
+       "10e lea rsi, [rsp + 0x20]"
+      ]
+     },
+     {
+      "rust": [
+       "155 mov eax, dword ptr [r12 + 0x10]",
+       "15a mov dword ptr [rsp + 0x60], eax",
+       "15e movups xmm0, xmmword ptr [r12]",
+       "163 movaps xmmword ptr [rsp + 0x50], xmm0",
+       "168 lea r14, [rsp + 0x50]",
+       "16d mov rax, qword ptr [rsp + 0x18]"
+      ],
+      "tag": "replace",
+      "target": [
+       "152 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "180 mov qword ptr [rsp + 0x18], rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "164 mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [
+       "1be mov rdi, r14"
+      ],
+      "tag": "replace",
+      "target": [
+       "19e lea rdi, [rsp + 0x40]"
+      ]
+     },
+     {
+      "rust": [
+       "20e mov rax, qword ptr [rsp + 0x18]"
+      ],
+      "tag": "replace",
+      "target": [
+       "1ee mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "211 mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [
+       "236 cmovae rax, rbx"
+      ],
+      "tag": "replace",
+      "target": [
+       "21d mov rax, r13",
+       "220 cmovb rax, rbx"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "25a lea rsi, [rsp + 0x40]"
+      ]
+     },
+     {
+      "rust": [
+       "283 je 0x29c",
+       "285 mov eax, dword ptr [rsp + 0x30]",
+       "289 mov rdi, qword ptr [rsp + 8]",
+       "28e mov dword ptr [rdi + 0x11], eax",
+       "291 movaps xmm0, xmmword ptr [rsp + 0x20]",
+       "296 jmp 0x2d3",
+       "298 xor eax, eax",
+       "29a jmp 0x2d9"
+      ],
+      "tag": "replace",
+      "target": [
+       "272 jne 0x296",
+       "274 mov rcx, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "2ba movups xmm0, xmmword ptr [r12 + 0xa0]",
+       "2c3 mov eax, dword ptr [r12 + 0xb0]"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "29b mov ecx, dword ptr [r12 + 0x10]"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "2a4 movups xmm0, xmmword ptr [r12]",
+       "2a9 movaps xmmword ptr [rsp + 0x20], xmm0",
+       "2ae lea rdx, [rbx + 0xa0]",
+       "2b5 test rbx, rbx",
+       "2b8 lea rcx, [rsp + 0x20]",
+       "2bd cmovne rcx, rdx",
+       "2c1 mov edx, dword ptr [rcx + 0x10]",
+       "2c4 mov dword ptr [rax + 0x11], edx",
+       "2c7 movups xmm0, xmmword ptr [rcx]"
+      ]
+     },
+     {
+      "rust": [
+       "2db mov rax, rdi"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "2e1 xor ebx, ebx",
+       "2e3 jmp 0x296"
+      ]
+     }
+    ],
+    "hunks": 20
+   },
+   "size": 749
+  },
+  "mut_key_pointer_select/cross": {
+   "body_sha256": "b9d58b342a27198e534cd57d57a5ade52fbc098df965268d5e96364914e4e996",
+   "exact_registers": {
+    "diff": [
+     {
+      "rust": [
+       "14 mov qword ptr [rsp + 0x38], rdi"
+      ],
+      "tag": "replace",
+      "target": [
+       "11 mov qword ptr [rsp + 8], rdi"
+      ]
+     },
+     {
+      "rust": [
+       "28 mov eax, dword ptr [rdx + 0x10]",
+       "2b mov dword ptr [rsp + 0x20], eax",
+       "2f movups xmm0, xmmword ptr [rdx]",
+       "32 movaps xmmword ptr [rsp + 0x10], xmm0",
+       "37 mov rbx, qword ptr [rsi + 0xa18]",
+       "3e mov rax, rbx"
+      ],
+      "tag": "replace",
+      "target": [
+       "25 mov r13, qword ptr [rsi + 0xa18]",
+       "2c mov rax, r13"
+      ]
+     },
+     {
+      "rust": [
+       "51 mov qword ptr [rsp + 8], rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "3f mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [
+       "6b mov r13, qword ptr [rip]"
+      ],
+      "tag": "replace",
+      "target": [
+       "58 mov rbp, qword ptr [rip + 0x3a54f81]"
+      ]
+     },
+     {
+      "rust": [
+       "77 mov qword ptr [rsp], rax",
+       "7b mov rax, qword ptr [rsp + 8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "64 mov qword ptr [rsp + 0x10], rax",
+       "69 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "a6 lea rbp, [rax + rax*4]",
+       "aa mov rbx, 0xffffffffffffffff",
+       "b1 nop word ptr cs:[rax + rax]",
+       "c0 test rbp, rbp"
+      ],
+      "tag": "replace",
+      "target": [
+       "90 lea rbx, [rax + rax*4]",
+       "94 mov r13, 0xffffffffffffffff",
+       "9b nop dword ptr [rax + rax]",
+       "a0 test rbx, rbx"
+      ]
+     },
+     {
+      "rust": [
+       "d1 call r13"
+      ],
+      "tag": "replace",
+      "target": [
+       "b1 call rbp"
+      ]
+     },
+     {
+      "rust": [
+       "e8 inc rbx",
+       "eb add rbp, -0x14"
+      ],
+      "tag": "replace",
+      "target": [
+       "c7 inc r13",
+       "ca add rbx, -0x14"
+      ]
+     },
+     {
+      "rust": [
+       "100 mov rbx, qword ptr [rsp + 0x78]",
+       "105 mov rax, qword ptr [rsp]"
+      ],
+      "tag": "replace",
+      "target": [
+       "e0 mov r13, qword ptr [rsp + 0x58]",
+       "e5 mov rax, qword ptr [rsp + 0x10]"
+      ]
+     },
+     {
+      "rust": [
+       "10f mov qword ptr [rsp], rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "f0 mov qword ptr [rsp + 0x10], rax"
+      ]
+     },
+     {
+      "rust": [
+       "11b mov rax, qword ptr [rax + rbx*8 + 0x8d0]"
+      ],
+      "tag": "replace",
+      "target": [
+       "fa mov rax, qword ptr [rax + r13*8 + 0x8d0]"
+      ]
+     },
+     {
+      "rust": [
+       "137 call qword ptr [rip]",
+       "13d mov r13, qword ptr [r14 + 0xa30]",
+       "144 cmp rdx, r13"
+      ],
+      "tag": "replace",
+      "target": [
+       "116 call 0xffffffffffa428e0",
+       "11b mov rbp, qword ptr [r14 + 0xa30]",
+       "122 cmp rdx, rbp"
+      ]
+     },
+     {
+      "rust": [
+       "157 mov rax, qword ptr [rsp + 0x38]"
+      ],
+      "tag": "replace",
+      "target": [
+       "135 mov rax, qword ptr [rsp + 8]"
+      ]
+     },
+     {
+      "rust": [
+       "161 movups xmm0, xmmword ptr [r12]",
+       "166 movaps xmmword ptr [rsp + 0x40], xmm0",
+       "16b mov eax, dword ptr [r12 + 0x10]",
+       "170 mov dword ptr [rsp + 0x50], eax"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [
+       "187 lea r14, [rsp + 0x10]",
+       "18c mov rax, qword ptr [rsp + 8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "152 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "19f mov qword ptr [rsp + 8], rax",
+       "1a4 lea rbp, [rax - 0xb0]",
+       "1ab mov qword ptr [rsp], rcx"
+      ],
+      "tag": "replace",
+      "target": [
+       "164 mov qword ptr [rsp], rax",
+       "168 lea rbx, [rax - 0xb0]",
+       "16f mov qword ptr [rsp + 0x10], rcx"
+      ]
+     },
+     {
+      "rust": [
+       "1b6 lea r12, [rax + rax*4]",
+       "1ba mov rbx, 0xffffffffffffffff"
+      ],
+      "tag": "replace",
+      "target": [
+       "17b lea r13, [rax + rax*4]",
+       "17f mov r15, 0xffffffffffffffff"
+      ]
+     },
+     {
+      "rust": [
+       "1d0 test r12, r12"
+      ],
+      "tag": "replace",
+      "target": [
+       "190 test r13, r13"
+      ]
+     },
+     {
+      "rust": [
+       "1d5 lea r15, [rsi + 0x14]"
+      ],
+      "tag": "replace",
+      "target": [
+       "195 lea r14, [rsi + 0x14]"
+      ]
+     },
+     {
+      "rust": [
+       "1de mov rdi, r14",
+       "1e1 call r13"
+      ],
+      "tag": "replace",
+      "target": [
+       "19e lea rdi, [rsp + 0x40]",
+       "1a3 call rbp"
+      ]
+     },
+     {
+      "rust": [
+       "1f1 add rbp, 0xb8",
+       "1f8 inc rbx",
+       "1fb add r12, -0x14",
+       "1ff mov rsi, r15"
+      ],
+      "tag": "replace",
+      "target": [
+       "1b2 add rbx, 0xb8",
+       "1b9 inc r15",
+       "1bc add r13, -0x14",
+       "1c0 mov rsi, r14"
+      ]
+     },
+     {
+      "rust": [
+       "220 mov rbx, qword ptr [rsp]",
+       "224 mov rax, qword ptr [rsp + 0x30]",
+       "229 sub rax, 1"
+      ],
+      "tag": "replace",
+      "target": [
+       "1e0 mov r15, qword ptr [rsp + 0x10]",
+       "1e5 mov rcx, qword ptr [rsp + 0x18]",
+       "1ea sub rcx, 1",
+       "1ee mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "233 mov qword ptr [rsp + 0x30], rax",
+       "238 mov rax, qword ptr [rsp + 8]",
+       "23d mov rax, qword ptr [rax + rbx*8 + 0x8d0]"
+      ],
+      "tag": "replace",
+      "target": [
+       "1f8 mov qword ptr [rsp + 0x18], rcx",
+       "1fd mov rax, qword ptr [rax + r15*8 + 0x8d0]"
+      ]
+     },
+     {
+      "rust": [
+       "24a mov r12, qword ptr [r14 + 0xa20]"
+      ],
+      "tag": "replace",
+      "target": [
+       "20a mov rax, qword ptr [r14 + 0xa28]",
+       "211 mov qword ptr [rsp], rax",
+       "215 add rdx, rax",
+       "218 xor ebx, ebx",
+       "21a cmp rdx, r13",
+       "21d mov rax, r13",
+       "220 cmovb rax, rbx"
+      ]
+     },
+     {
+      "rust": [
+       "258 add rdx, r14",
+       "25b xor ebp, ebp",
+       "25d cmp rdx, rbx",
+       "260 mov rax, rbx",
+       "263 cmovb rax, rbp"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [
+       "271 movups xmm0, xmmword ptr [r12 + rax + 0xb8]",
+       "27a movaps xmmword ptr [rsp + 0x40], xmm0",
+       "27f mov ecx, dword ptr [r12 + rax + 0xc8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "235 lea r12, [r14 + rax]",
+       "239 add r12, 0xb8",
+       "240 mov ecx, dword ptr [r14 + rax + 0xc8]"
+      ]
+     },
+     {
+      "rust": [
+       "28b mov ecx, dword ptr [r12 + rax + 0xc8]",
+       "293 mov dword ptr [rsp + 0x20], ecx",
+       "297 movups xmm0, xmmword ptr [r12 + rax + 0xb8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "24c movups xmm0, xmmword ptr [r14 + rax + 0xb8]"
+      ]
+     },
+     {
+      "rust": [
+       "2ad call qword ptr [rip]",
+       "2b3 cmp rdx, r13"
+      ],
+      "tag": "replace",
+      "target": [
+       "262 call 0xffffffffffa428e0",
+       "267 cmp rdx, rbp"
+      ]
+     },
+     {
+      "rust": [
+       "2c0 add r14, rdx"
+      ],
+      "tag": "replace",
+      "target": [
+       "274 mov rcx, qword ptr [rsp]",
+       "278 add rcx, rdx"
+      ]
+     },
+     {
+      "rust": [
+       "2c5 cmp r14, rbx",
+       "2c8 cmovae rax, rbx",
+       "2cc sub r14, rax",
+       "2cf imul rax, r14, 0xd0",
+       "2d6 lea rbp, [r12 + rax]",
+       "2da add rbp, 0x18",
+       "2de movaps xmm0, xmmword ptr [rsp + 0x40]"
+      ],
+      "tag": "replace",
+      "target": [
+       "27d cmp rcx, r13",
+       "280 cmovae rax, r13",
+       "284 sub rcx, rax",
+       "287 imul rax, rcx, 0xd0",
+       "28e lea rbx, [r14 + rax]",
+       "292 add rbx, 0x18",
+       "296 mov rax, qword ptr [rsp + 8]",
+       "29b mov ecx, dword ptr [r12 + 0x10]",
+       "2a0 mov dword ptr [rsp + 0x30], ecx",
+       "2a4 movups xmm0, xmmword ptr [r12]"
+      ]
+     },
+     {
+      "rust": [
+       "2e8 mov eax, dword ptr [rsp + 0x50]",
+       "2ec mov dword ptr [rsp + 0x70], eax",
+       "2f0 lea rax, [rbp + 0xa0]",
+       "2f7 test rbp, rbp"
+      ],
+      "tag": "replace",
+      "target": [
+       "2ae lea rdx, [rbx + 0xa0]",
+       "2b5 test rbx, rbx"
+      ]
+     },
+     {
+      "rust": [
+       "2ff cmovne rcx, rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "2bd cmovne rcx, rdx",
+       "2c1 mov edx, dword ptr [rcx + 0x10]",
+       "2c4 mov dword ptr [rax + 0x11], edx"
+      ]
+     },
+     {
+      "rust": [
+       "306 mov ecx, dword ptr [rcx + 0x10]",
+       "309 mov rax, qword ptr [rsp + 0x38]",
+       "30e mov dword ptr [rax + 0x11], ecx"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [
+       "32b xor ebp, ebp"
+      ],
+      "tag": "replace",
+      "target": [
+       "2e1 xor ebx, ebx"
+      ]
+     }
+    ],
+    "hunks": 34
+   },
+   "frame": "0x88",
+   "normalized_registers": {
+    "diff": [
+     {
+      "rust": [
+       "14 mov qword ptr [rsp + 0x38], rdi",
+       "19 mov eax, dword ptr [rdx + 0x10]",
+       "1c mov dword ptr [rsp + 0x70], eax",
+       "20 movups xmm0, xmmword ptr [rdx]",
+       "23 movaps xmmword ptr [rsp + 0x60], xmm0"
+      ],
+      "tag": "replace",
+      "target": [
+       "11 mov qword ptr [rsp + 8], rdi"
+      ]
+     },
+     {
+      "rust": [
+       "51 mov qword ptr [rsp + 8], rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "3f mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [
+       "6b mov r13, qword ptr [rip]"
+      ],
+      "tag": "replace",
+      "target": [
+       "58 mov rbp, qword ptr [rip + 0x3a54f81]"
+      ]
+     },
+     {
+      "rust": [
+       "77 mov qword ptr [rsp], rax",
+       "7b mov rax, qword ptr [rsp + 8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "64 mov qword ptr [rsp + 0x10], rax",
+       "69 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "b1 nop word ptr cs:[rax + rax]"
+      ],
+      "tag": "replace",
+      "target": [
+       "9b nop dword ptr [rax + rax]"
+      ]
+     },
+     {
+      "rust": [
+       "105 mov rax, qword ptr [rsp]"
+      ],
+      "tag": "replace",
+      "target": [
+       "e5 mov rax, qword ptr [rsp + 0x10]"
+      ]
+     },
+     {
+      "rust": [
+       "10f mov qword ptr [rsp], rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "f0 mov qword ptr [rsp + 0x10], rax"
+      ]
+     },
+     {
+      "rust": [
+       "137 call qword ptr [rip]"
+      ],
+      "tag": "replace",
+      "target": [
+       "116 call 0xffffffffffa428e0"
+      ]
+     },
+     {
+      "rust": [
+       "157 mov rax, qword ptr [rsp + 0x38]"
+      ],
+      "tag": "replace",
+      "target": [
+       "135 mov rax, qword ptr [rsp + 8]"
+      ]
+     },
+     {
+      "rust": [
+       "161 movups xmm0, xmmword ptr [r12]",
+       "166 movaps xmmword ptr [rsp + 0x40], xmm0",
+       "16b mov eax, dword ptr [r12 + 0x10]",
+       "170 mov dword ptr [rsp + 0x50], eax"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [
+       "187 lea r14, [rsp + 0x10]",
+       "18c mov rax, qword ptr [rsp + 8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "152 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "19f mov qword ptr [rsp + 8], rax",
+       "1a4 lea rbp, [rax - 0xb0]"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "168 lea rbx, [rax - 0xb0]",
+       "16f mov qword ptr [rsp + 0x10], rcx"
+      ]
+     },
+     {
+      "rust": [
+       "1de mov rdi, r14"
+      ],
+      "tag": "replace",
+      "target": [
+       "19e lea rdi, [rsp + 0x40]"
+      ]
+     },
+     {
+      "rust": [
+       "220 mov rbx, qword ptr [rsp]"
+      ],
+      "tag": "replace",
+      "target": [
+       "1e0 mov r15, qword ptr [rsp + 0x10]"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "1ee mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "238 mov rax, qword ptr [rsp + 8]"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [
+       "251 mov r14, qword ptr [r14 + 0xa28]"
+      ],
+      "tag": "replace",
+      "target": [
+       "211 mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "224 mov r14, qword ptr [r14 + 0xa20]"
+      ]
+     },
+     {
+      "rust": [
+       "271 movups xmm0, xmmword ptr [r12 + rax + 0xb8]",
+       "27a movaps xmmword ptr [rsp + 0x40], xmm0",
+       "27f mov ecx, dword ptr [r12 + rax + 0xc8]",
+       "287 mov dword ptr [rsp + 0x50], ecx"
+      ],
+      "tag": "replace",
+      "target": [
+       "235 lea r12, [r14 + rax]",
+       "239 add r12, 0xb8"
+      ]
+     },
+     {
+      "rust": [
+       "2ad call qword ptr [rip]"
+      ],
+      "tag": "replace",
+      "target": [
+       "262 call 0xffffffffffa428e0"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "274 mov rcx, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "2de movaps xmm0, xmmword ptr [rsp + 0x40]",
+       "2e3 movaps xmmword ptr [rsp + 0x60], xmm0"
+      ],
+      "tag": "replace",
+      "target": [
+       "296 mov rax, qword ptr [rsp + 8]"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "2a4 movups xmm0, xmmword ptr [r12]",
+       "2a9 movaps xmmword ptr [rsp + 0x20], xmm0"
+      ]
+     },
+     {
+      "rust": [
+       "303 movups xmm0, xmmword ptr [rcx]"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [
+       "309 mov rax, qword ptr [rsp + 0x38]"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "2c7 movups xmm0, xmmword ptr [rcx]"
+      ]
+     }
+    ],
+    "hunks": 27
+   },
+   "size": 815
+  },
+  "mut_key_pointer_select/local": {
+   "body_sha256": "890ba326d9c4a5fbc7f523e66f148ee1f8b486ab52848605d77bedd223922ed4",
+   "exact_registers": {
+    "diff": [
+     {
+      "rust": [
+       "11 mov r14, rdx",
+       "14 mov r15, rsi"
+      ],
+      "tag": "replace",
+      "target": [
+       "e mov r14, rsi",
+       "11 mov qword ptr [rsp + 8], rdi"
+      ]
+     },
+     {
+      "rust": [
+       "26 mov rbx, qword ptr [rsi + 0xa18]",
+       "2d mov rax, rbx"
+      ],
+      "tag": "replace",
+      "target": [
+       "25 mov r13, qword ptr [rsi + 0xa18]",
+       "2c mov rax, r13"
+      ]
+     },
+     {
+      "rust": [
+       "39 mov rax, qword ptr [r15 + 0xa20]"
+      ],
+      "tag": "replace",
+      "target": [
+       "38 mov rax, qword ptr [r14 + 0xa20]",
+       "3f mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [
+       "49 mov qword ptr [rsp + 8], rdi",
+       "4e mov rcx, qword ptr [r15 + 0xa28]",
+       "55 mov r13, qword ptr [rip]",
+       "5c mov qword ptr [rsp + 0x18], rcx",
+       "61 mov qword ptr [rsp], rcx"
+      ],
+      "tag": "replace",
+      "target": [
+       "4c mov rax, qword ptr [r14 + 0xa28]",
+       "53 lea r14, [rsp + 0x20]",
+       "58 mov rbp, qword ptr [rip + 0x3a54f81]"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "64 mov qword ptr [rsp + 0x10], rax",
+       "69 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "7d lea r15, [rax - 0x10]"
+      ],
+      "tag": "replace",
+      "target": [
+       "80 lea r12, [rax - 0x10]"
+      ]
+     },
+     {
+      "rust": [
+       "8d lea rbp, [rax + rax*4]",
+       "91 mov rbx, 0xffffffffffffffff"
+      ],
+      "tag": "replace",
+      "target": [
+       "90 lea rbx, [rax + rax*4]",
+       "94 mov r13, 0xffffffffffffffff"
+      ]
+     },
+     {
+      "rust": [
+       "a0 test rbp, rbp"
+      ],
+      "tag": "replace",
+      "target": [
+       "a0 test rbx, rbx"
+      ]
+     },
+     {
+      "rust": [
+       "a5 lea r12, [rsi + 0x14]"
+      ],
+      "tag": "replace",
+      "target": [
+       "a5 lea r15, [rsi + 0x14]"
+      ]
+     },
+     {
+      "rust": [
+       "b1 call r13"
+      ],
+      "tag": "replace",
+      "target": [
+       "b1 call rbp"
+      ]
+     },
+     {
+      "rust": [
+       "c1 add r15, 0xb8",
+       "c8 inc rbx",
+       "cb add rbp, -0x14",
+       "cf mov rsi, r12"
+      ],
+      "tag": "replace",
+      "target": [
+       "c0 add r12, 0xb8",
+       "c7 inc r13",
+       "ca add rbx, -0x14",
+       "ce mov rsi, r15"
+      ]
+     },
+     {
+      "rust": [
+       "e0 mov rbx, qword ptr [rsp + 0x60]",
+       "e5 mov rax, qword ptr [rsp]"
+      ],
+      "tag": "replace",
+      "target": [
+       "e0 mov r13, qword ptr [rsp + 0x58]",
+       "e5 mov rax, qword ptr [rsp + 0x10]"
+      ]
+     },
+     {
+      "rust": [
+       "ef mov qword ptr [rsp], rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "f0 mov qword ptr [rsp + 0x10], rax"
+      ]
+     },
+     {
+      "rust": [
+       "f8 mov rax, qword ptr [rax + rbx*8 + 0x8d0]"
+      ],
+      "tag": "replace",
+      "target": [
+       "fa mov rax, qword ptr [rax + r13*8 + 0x8d0]"
+      ]
+     },
+     {
+      "rust": [
+       "105 mov qword ptr [rsp + 8], rdi",
+       "10a lea r12, [r15 + 0xa18]",
+       "111 mov rdi, r12",
+       "114 mov rsi, r14"
+      ],
+      "tag": "replace",
+      "target": [
+       "107 lea r15, [r14 + 0xa18]",
+       "10e lea rsi, [rsp + 0x20]",
+       "113 mov rdi, r15"
+      ]
+     },
+     {
+      "rust": [
+       "11c mov r13, qword ptr [r15 + 0xa30]",
+       "123 cmp rdx, r13"
+      ],
+      "tag": "replace",
+      "target": [
+       "11b mov rbp, qword ptr [r14 + 0xa30]",
+       "122 cmp rdx, rbp"
+      ]
+     },
+     {
+      "rust": [
+       "134 xor eax, eax",
+       "136 mov rdi, qword ptr [rsp + 8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "133 xor ecx, ecx",
+       "135 mov rax, qword ptr [rsp + 8]"
+      ]
+     },
+     {
+      "rust": [
+       "140 mov eax, dword ptr [r15 + 0x10]"
+      ],
+      "tag": "replace",
+      "target": [
+       "13f mov eax, dword ptr [r12 + 0x10]"
+      ]
+     },
+     {
+      "rust": [
+       "148 movups xmm0, xmmword ptr [r15]"
+      ],
+      "tag": "replace",
+      "target": [
+       "148 movups xmm0, xmmword ptr [r12]"
+      ]
+     },
+     {
+      "rust": [
+       "151 mov eax, dword ptr [r15 + 0x10]",
+       "155 mov dword ptr [rsp + 0x80], eax",
+       "15c movups xmm0, xmmword ptr [r15]",
+       "160 movaps xmmword ptr [rsp + 0x70], xmm0",
+       "165 lea r14, [rsp + 0x70]",
+       "16a mov rax, qword ptr [rsp + 0x10]"
+      ],
+      "tag": "replace",
+      "target": [
+       "152 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "17d mov qword ptr [rsp + 0x10], rax",
+       "182 lea rbp, [rax - 0xb0]",
+       "189 mov qword ptr [rsp], rcx"
+      ],
+      "tag": "replace",
+      "target": [
+       "164 mov qword ptr [rsp], rax",
+       "168 lea rbx, [rax - 0xb0]",
+       "16f mov qword ptr [rsp + 0x10], rcx"
+      ]
+     },
+     {
+      "rust": [
+       "194 lea r12, [rax + rax*4]"
+      ],
+      "tag": "replace",
+      "target": [
+       "17b lea r13, [rax + rax*4]"
+      ]
+     },
+     {
+      "rust": [
+       "19f nop ",
+       "1a0 test r12, r12"
+      ],
+      "tag": "replace",
+      "target": [
+       "186 nop word ptr cs:[rax + rax]",
+       "190 test r13, r13"
+      ]
+     },
+     {
+      "rust": [
+       "1a5 lea rbx, [rsi + 0x14]"
+      ],
+      "tag": "replace",
+      "target": [
+       "195 lea r14, [rsi + 0x14]"
+      ]
+     },
+     {
+      "rust": [
+       "1ae mov rdi, r14",
+       "1b1 call r13"
+      ],
+      "tag": "replace",
+      "target": [
+       "19e lea rdi, [rsp + 0x40]",
+       "1a3 call rbp"
+      ]
+     },
+     {
+      "rust": [
+       "1c1 add rbp, 0xb8"
+      ],
+      "tag": "replace",
+      "target": [
+       "1b2 add rbx, 0xb8"
+      ]
+     },
+     {
+      "rust": [
+       "1cb add r12, -0x14",
+       "1cf mov rsi, rbx"
+      ],
+      "tag": "replace",
+      "target": [
+       "1bc add r13, -0x14",
+       "1c0 mov rsi, r14"
+      ]
+     },
+     {
+      "rust": [
+       "1f0 mov r15, qword ptr [rsp]"
+      ],
+      "tag": "replace",
+      "target": [
+       "1e0 mov r15, qword ptr [rsp + 0x10]"
+      ]
+     },
+     {
+      "rust": [
+       "1fd mov rax, qword ptr [rsp + 0x10]"
+      ],
+      "tag": "replace",
+      "target": [
+       "1ee mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "21a mov r14, qword ptr [r15 + 0xa28]",
+       "221 add rdx, r14",
+       "224 xor ebp, ebp",
+       "226 cmp rdx, rbx",
+       "229 mov rax, rbx",
+       "22c cmovb rax, rbp",
+       "230 mov r15, qword ptr [r15 + 0xa20]"
+      ],
+      "tag": "replace",
+      "target": [
+       "20a mov rax, qword ptr [r14 + 0xa28]",
+       "211 mov qword ptr [rsp], rax",
+       "215 add rdx, rax",
+       "218 xor ebx, ebx",
+       "21a cmp rdx, r13",
+       "21d mov rax, r13",
+       "220 cmovb rax, rbx",
+       "224 mov r14, qword ptr [r14 + 0xa20]"
+      ]
+     },
+     {
+      "rust": [
+       "241 lea rsi, [r15 + rax]",
+       "245 add rsi, 0xb8",
+       "24c mov ecx, dword ptr [r15 + rax + 0xc8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "235 lea r12, [r14 + rax]",
+       "239 add r12, 0xb8",
+       "240 mov ecx, dword ptr [r14 + rax + 0xc8]"
+      ]
+     },
+     {
+      "rust": [
+       "258 movups xmm0, xmmword ptr [r15 + rax + 0xb8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "24c movups xmm0, xmmword ptr [r14 + rax + 0xb8]"
+      ]
+     },
+     {
+      "rust": [
+       "266 mov rdi, r12"
+      ],
+      "tag": "replace",
+      "target": [
+       "25a lea rsi, [rsp + 0x40]",
+       "25f mov rdi, r15"
+      ]
+     },
+     {
+      "rust": [
+       "26e cmp rdx, r13"
+      ],
+      "tag": "replace",
+      "target": [
+       "267 cmp rdx, rbp"
+      ]
+     },
+     {
+      "rust": [
+       "27b add r14, rdx"
+      ],
+      "tag": "replace",
+      "target": [
+       "274 mov rcx, qword ptr [rsp]",
+       "278 add rcx, rdx"
+      ]
+     },
+     {
+      "rust": [
+       "280 cmp r14, rbx",
+       "283 cmovae rax, rbx",
+       "287 sub r14, rax",
+       "28a imul rax, r14, 0xd0",
+       "291 lea rbp, [r15 + rax]",
+       "295 add rbp, 0x18",
+       "299 movaps xmm0, xmmword ptr [rsp + 0x20]"
+      ],
+      "tag": "replace",
+      "target": [
+       "27d cmp rcx, r13",
+       "280 cmovae rax, r13",
+       "284 sub rcx, rax",
+       "287 imul rax, rcx, 0xd0",
+       "28e lea rbx, [r14 + rax]",
+       "292 add rbx, 0x18",
+       "296 mov rax, qword ptr [rsp + 8]",
+       "29b mov ecx, dword ptr [r12 + 0x10]",
+       "2a0 mov dword ptr [rsp + 0x30], ecx",
+       "2a4 movups xmm0, xmmword ptr [r12]"
+      ]
+     },
+     {
+      "rust": [
+       "2a3 mov eax, dword ptr [rsp + 0x30]",
+       "2a7 mov dword ptr [rsp + 0x50], eax",
+       "2ab lea rax, [rbp + 0xa0]",
+       "2b2 test rbp, rbp"
+      ],
+      "tag": "replace",
+      "target": [
+       "2ae lea rdx, [rbx + 0xa0]",
+       "2b5 test rbx, rbx"
+      ]
+     },
+     {
+      "rust": [
+       "2ba cmovne rcx, rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "2bd cmovne rcx, rdx",
+       "2c1 mov edx, dword ptr [rcx + 0x10]",
+       "2c4 mov dword ptr [rax + 0x11], edx"
+      ]
+     },
+     {
+      "rust": [
+       "2c1 mov eax, dword ptr [rcx + 0x10]",
+       "2c4 mov rdi, qword ptr [rsp + 8]",
+       "2c9 mov dword ptr [rdi + 0x11], eax",
+       "2cc movups xmmword ptr [rdi + 1], xmm0",
+       "2d0 mov al, 1",
+       "2d2 jmp 0x2d6",
+       "2d4 xor eax, eax",
+       "2d6 mov byte ptr [rdi], al",
+       "2d8 mov rax, rdi"
+      ],
+      "tag": "replace",
+      "target": [
+       "2ca movups xmmword ptr [rax + 1], xmm0",
+       "2ce mov cl, 1",
+       "2d0 mov byte ptr [rax], cl"
+      ]
+     },
+     {
+      "rust": [
+       "2ed xor ebp, ebp"
+      ],
+      "tag": "replace",
+      "target": [
+       "2e1 xor ebx, ebx"
+      ]
+     }
+    ],
+    "hunks": 40
+   },
+   "frame": "0x88",
+   "normalized_registers": {
+    "diff": [
+     {
+      "rust": [
+       "14 mov r15, rsi"
+      ],
+      "tag": "replace",
+      "target": [
+       "11 mov qword ptr [rsp + 8], rdi"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "3f mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [
+       "49 mov qword ptr [rsp + 8], rdi"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [
+       "55 mov r13, qword ptr [rip]"
+      ],
+      "tag": "replace",
+      "target": [
+       "53 lea r14, [rsp + 0x20]",
+       "58 mov rbp, qword ptr [rip + 0x3a54f81]"
+      ]
+     },
+     {
+      "rust": [
+       "61 mov qword ptr [rsp], rcx"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "69 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "e5 mov rax, qword ptr [rsp]"
+      ],
+      "tag": "replace",
+      "target": [
+       "e5 mov rax, qword ptr [rsp + 0x10]"
+      ]
+     },
+     {
+      "rust": [
+       "ef mov qword ptr [rsp], rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "f0 mov qword ptr [rsp + 0x10], rax"
+      ]
+     },
+     {
+      "rust": [
+       "105 mov qword ptr [rsp + 8], rdi"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [
+       "111 mov rdi, r12"
+      ],
+      "tag": "replace",
+      "target": [
+       "10e lea rsi, [rsp + 0x20]"
+      ]
+     },
+     {
+      "rust": [
+       "151 mov eax, dword ptr [r15 + 0x10]",
+       "155 mov dword ptr [rsp + 0x80], eax",
+       "15c movups xmm0, xmmword ptr [r15]",
+       "160 movaps xmmword ptr [rsp + 0x70], xmm0",
+       "165 lea r14, [rsp + 0x70]",
+       "16a mov rax, qword ptr [rsp + 0x10]"
+      ],
+      "tag": "replace",
+      "target": [
+       "152 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "17d mov qword ptr [rsp + 0x10], rax",
+       "182 lea rbp, [rax - 0xb0]"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "168 lea rbx, [rax - 0xb0]",
+       "16f mov qword ptr [rsp + 0x10], rcx"
+      ]
+     },
+     {
+      "rust": [
+       "19f nop "
+      ],
+      "tag": "replace",
+      "target": [
+       "186 nop word ptr cs:[rax + rax]"
+      ]
+     },
+     {
+      "rust": [
+       "1ae mov rdi, r14"
+      ],
+      "tag": "replace",
+      "target": [
+       "19e lea rdi, [rsp + 0x40]"
+      ]
+     },
+     {
+      "rust": [
+       "1f0 mov r15, qword ptr [rsp]"
+      ],
+      "tag": "replace",
+      "target": [
+       "1e0 mov r15, qword ptr [rsp + 0x10]"
+      ]
+     },
+     {
+      "rust": [
+       "1fd mov rax, qword ptr [rsp + 0x10]"
+      ],
+      "tag": "replace",
+      "target": [
+       "1ee mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "211 mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "25a lea rsi, [rsp + 0x40]"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "274 mov rcx, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "299 movaps xmm0, xmmword ptr [rsp + 0x20]",
+       "29e movaps xmmword ptr [rsp + 0x40], xmm0"
+      ],
+      "tag": "replace",
+      "target": [
+       "296 mov rax, qword ptr [rsp + 8]"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "2a4 movups xmm0, xmmword ptr [r12]",
+       "2a9 movaps xmmword ptr [rsp + 0x20], xmm0"
+      ]
+     },
+     {
+      "rust": [
+       "2be movups xmm0, xmmword ptr [rcx]"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [
+       "2c4 mov rdi, qword ptr [rsp + 8]"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "2c7 movups xmm0, xmmword ptr [rcx]"
+      ]
+     },
+     {
+      "rust": [
+       "2d2 jmp 0x2d6",
+       "2d4 xor eax, eax"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [
+       "2d8 mov rax, rdi"
+      ],
+      "tag": "insert",
+      "target": []
+     }
+    ],
+    "hunks": 27
+   },
+   "size": 753
+  },
+  "pointer_select/cross": {
+   "body_sha256": "fd207881d0615f36dfc3d4d2780c53a08d9683866c4b641c869572b16294492e",
+   "exact_registers": {
+    "diff": [
+     {
+      "rust": [
+       "11 mov qword ptr [rsp + 0x10], rdi"
+      ],
+      "tag": "replace",
+      "target": [
+       "11 mov qword ptr [rsp + 8], rdi"
+      ]
+     },
+     {
+      "rust": [
+       "3f mov qword ptr [rsp + 8], rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "3f mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [
+       "59 mov rbp, qword ptr [rip]"
+      ],
+      "tag": "replace",
+      "target": [
+       "58 mov rbp, qword ptr [rip + 0x3a54f81]"
+      ]
+     },
+     {
+      "rust": [
+       "6a mov rax, qword ptr [rsp + 8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "69 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "9d nop dword ptr [rax]"
+      ],
+      "tag": "replace",
+      "target": [
+       "9b nop dword ptr [rax + rax]"
+      ]
+     },
+     {
+      "rust": [
+       "116 call qword ptr [rip]"
+      ],
+      "tag": "replace",
+      "target": [
+       "116 call 0xffffffffffa428e0"
+      ]
+     },
+     {
+      "rust": [
+       "136 mov rax, qword ptr [rsp + 0x10]"
+      ],
+      "tag": "replace",
+      "target": [
+       "135 mov rax, qword ptr [rsp + 8]"
+      ]
+     },
+     {
+      "rust": [
+       "153 mov rax, qword ptr [rsp + 8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "152 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "166 mov qword ptr [rsp + 8], rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "164 mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [
+       "189 nop dword ptr [rax]"
+      ],
+      "tag": "replace",
+      "target": [
+       "186 nop word ptr cs:[rax + rax]"
+      ]
+     },
+     {
+      "rust": [
+       "1ee mov rax, qword ptr [rsp + 8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "1ee mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "212 mov qword ptr [rsp + 8], rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "211 mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [
+       "264 call qword ptr [rip]"
+      ],
+      "tag": "replace",
+      "target": [
+       "262 call 0xffffffffffa428e0"
+      ]
+     },
+     {
+      "rust": [
+       "277 mov rcx, qword ptr [rsp + 8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "274 mov rcx, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "29a mov rax, qword ptr [rsp + 0x10]",
+       "29f lea rcx, [rbx + 0xa0]"
+      ],
+      "tag": "replace",
+      "target": [
+       "296 mov rax, qword ptr [rsp + 8]",
+       "29b mov ecx, dword ptr [r12 + 0x10]",
+       "2a0 mov dword ptr [rsp + 0x30], ecx",
+       "2a4 movups xmm0, xmmword ptr [r12]",
+       "2a9 movaps xmmword ptr [rsp + 0x20], xmm0",
+       "2ae lea rdx, [rbx + 0xa0]"
+      ]
+     },
+     {
+      "rust": [
+       "2a9 cmove rcx, r12"
+      ],
+      "tag": "replace",
+      "target": [
+       "2b8 lea rcx, [rsp + 0x20]",
+       "2bd cmovne rcx, rdx",
+       "2c1 mov edx, dword ptr [rcx + 0x10]",
+       "2c4 mov dword ptr [rax + 0x11], edx"
+      ]
+     },
+     {
+      "rust": [
+       "2b0 mov ecx, dword ptr [rcx + 0x10]",
+       "2b3 mov dword ptr [rax + 0x11], ecx"
+      ],
+      "tag": "insert",
+      "target": []
+     }
+    ],
+    "hunks": 17
+   },
+   "frame": "0x58",
+   "normalized_registers": {
+    "diff": [
+     {
+      "rust": [
+       "11 mov qword ptr [rsp + 0x10], rdi"
+      ],
+      "tag": "replace",
+      "target": [
+       "11 mov qword ptr [rsp + 8], rdi"
+      ]
+     },
+     {
+      "rust": [
+       "3f mov qword ptr [rsp + 8], rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "3f mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [
+       "59 mov rbp, qword ptr [rip]"
+      ],
+      "tag": "replace",
+      "target": [
+       "58 mov rbp, qword ptr [rip + 0x3a54f81]"
+      ]
+     },
+     {
+      "rust": [
+       "6a mov rax, qword ptr [rsp + 8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "69 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "9d nop dword ptr [rax]"
+      ],
+      "tag": "replace",
+      "target": [
+       "9b nop dword ptr [rax + rax]"
+      ]
+     },
+     {
+      "rust": [
+       "116 call qword ptr [rip]"
+      ],
+      "tag": "replace",
+      "target": [
+       "116 call 0xffffffffffa428e0"
+      ]
+     },
+     {
+      "rust": [
+       "136 mov rax, qword ptr [rsp + 0x10]"
+      ],
+      "tag": "replace",
+      "target": [
+       "135 mov rax, qword ptr [rsp + 8]"
+      ]
+     },
+     {
+      "rust": [
+       "153 mov rax, qword ptr [rsp + 8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "152 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "166 mov qword ptr [rsp + 8], rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "164 mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [
+       "189 nop dword ptr [rax]"
+      ],
+      "tag": "replace",
+      "target": [
+       "186 nop word ptr cs:[rax + rax]"
+      ]
+     },
+     {
+      "rust": [
+       "1ee mov rax, qword ptr [rsp + 8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "1ee mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "212 mov qword ptr [rsp + 8], rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "211 mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [
+       "264 call qword ptr [rip]"
+      ],
+      "tag": "replace",
+      "target": [
+       "262 call 0xffffffffffa428e0"
+      ]
+     },
+     {
+      "rust": [
+       "277 mov rcx, qword ptr [rsp + 8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "274 mov rcx, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "29a mov rax, qword ptr [rsp + 0x10]",
+       "29f lea rcx, [rbx + 0xa0]",
+       "2a6 test rbx, rbx",
+       "2a9 cmove rcx, r12",
+       "2ad movups xmm0, xmmword ptr [rcx]"
+      ],
+      "tag": "replace",
+      "target": [
+       "296 mov rax, qword ptr [rsp + 8]"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "2a4 movups xmm0, xmmword ptr [r12]",
+       "2a9 movaps xmmword ptr [rsp + 0x20], xmm0",
+       "2ae lea rdx, [rbx + 0xa0]",
+       "2b5 test rbx, rbx",
+       "2b8 lea rcx, [rsp + 0x20]",
+       "2bd cmovne rcx, rdx",
+       "2c1 mov edx, dword ptr [rcx + 0x10]",
+       "2c4 mov dword ptr [rax + 0x11], edx",
+       "2c7 movups xmm0, xmmword ptr [rcx]"
+      ]
+     }
+    ],
+    "hunks": 16
+   },
+   "size": 721
+  },
+  "pointer_select/local": {
+   "body_sha256": "5abe3b1f988e450cfe46c0aeaf08d2ef634ef37144252ddc0c4f7a6527c3ad91",
+   "exact_registers": {
+    "diff": [
+     {
+      "rust": [
+       "e mov r15, rdx"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "11 mov qword ptr [rsp + 8], rdi",
+       "16 mov eax, dword ptr [rdx + 0x10]",
+       "19 mov dword ptr [rsp + 0x30], eax",
+       "1d movups xmm0, xmmword ptr [rdx]",
+       "20 movaps xmmword ptr [rsp + 0x20], xmm0"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "3f mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [
+       "37 mov qword ptr [rsp], rdi",
+       "3b mov rcx, qword ptr [r14 + 0xa28]",
+       "42 mov rbp, qword ptr [rip]",
+       "49 mov qword ptr [rsp + 0x18], rcx",
+       "4e mov qword ptr [rsp + 0x10], rcx",
+       "53 mov qword ptr [rsp + 8], rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "4c mov rax, qword ptr [r14 + 0xa28]",
+       "53 lea r14, [rsp + 0x20]",
+       "58 mov rbp, qword ptr [rip + 0x3a54f81]",
+       "5f mov qword ptr [rsp + 0x18], rax",
+       "64 mov qword ptr [rsp + 0x10], rax",
+       "69 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "6b lea r14, [rax - 0x10]"
+      ],
+      "tag": "replace",
+      "target": [
+       "80 lea r12, [rax - 0x10]"
+      ]
+     },
+     {
+      "rust": [
+       "86 nop word ptr cs:[rax + rax]"
+      ],
+      "tag": "replace",
+      "target": [
+       "9b nop dword ptr [rax + rax]"
+      ]
+     },
+     {
+      "rust": [
+       "95 lea r12, [rsi + 0x14]"
+      ],
+      "tag": "replace",
+      "target": [
+       "a5 lea r15, [rsi + 0x14]"
+      ]
+     },
+     {
+      "rust": [
+       "9e mov rdi, r15"
+      ],
+      "tag": "replace",
+      "target": [
+       "ae mov rdi, r14"
+      ]
+     },
+     {
+      "rust": [
+       "b0 add r14, 0xb8"
+      ],
+      "tag": "replace",
+      "target": [
+       "c0 add r12, 0xb8"
+      ]
+     },
+     {
+      "rust": [
+       "be mov rsi, r12"
+      ],
+      "tag": "replace",
+      "target": [
+       "ce mov rsi, r15"
+      ]
+     },
+     {
+      "rust": [
+       "f7 mov qword ptr [rsp], rdi",
+       "fb lea r12, [r14 + 0xa18]",
+       "102 mov rdi, r12",
+       "105 mov rsi, r15"
+      ],
+      "tag": "replace",
+      "target": [
+       "107 lea r15, [r14 + 0xa18]",
+       "10e lea rsi, [rsp + 0x20]",
+       "113 mov rdi, r15"
+      ]
+     },
+     {
+      "rust": [
+       "125 xor eax, eax",
+       "127 mov rdi, qword ptr [rsp]",
+       "12b jmp 0x292",
+       "130 mov eax, dword ptr [r14 + 0x10]",
+       "134 mov dword ptr [rsp + 0x40], eax",
+       "138 movups xmm0, xmmword ptr [r14]",
+       "13c movaps xmmword ptr [rsp + 0x30], xmm0"
+      ],
+      "tag": "replace",
+      "target": [
+       "133 xor ecx, ecx"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "13a jmp 0x2d0",
+       "13f mov eax, dword ptr [r12 + 0x10]",
+       "144 mov dword ptr [rsp + 0x50], eax",
+       "148 movups xmm0, xmmword ptr [r12]",
+       "14d movaps xmmword ptr [rsp + 0x40], xmm0",
+       "152 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "154 mov qword ptr [rsp + 8], rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "164 mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [
+       "170 mov r12, 0xffffffffffffffff",
+       "177 nop word ptr [rax + rax]"
+      ],
+      "tag": "replace",
+      "target": [
+       "17f mov r15, 0xffffffffffffffff",
+       "186 nop word ptr cs:[rax + rax]"
+      ]
+     },
+     {
+      "rust": [
+       "185 lea r15, [rsi + 0x14]"
+      ],
+      "tag": "replace",
+      "target": [
+       "195 lea r14, [rsi + 0x14]"
+      ]
+     },
+     {
+      "rust": [
+       "1a9 inc r12"
+      ],
+      "tag": "replace",
+      "target": [
+       "1b9 inc r15"
+      ]
+     },
+     {
+      "rust": [
+       "1b0 mov rsi, r15"
+      ],
+      "tag": "replace",
+      "target": [
+       "1c0 mov rsi, r14"
+      ]
+     },
+     {
+      "rust": [
+       "1d0 mov r12, qword ptr [rsp + 0x10]"
+      ],
+      "tag": "replace",
+      "target": [
+       "1e0 mov r15, qword ptr [rsp + 0x10]"
+      ]
+     },
+     {
+      "rust": [
+       "1de mov rax, qword ptr [rsp + 8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "1ee mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "1ee mov rax, qword ptr [rax + r12*8 + 0x8d0]"
+      ],
+      "tag": "replace",
+      "target": [
+       "1fd mov rax, qword ptr [rax + r15*8 + 0x8d0]"
+      ]
+     },
+     {
+      "rust": [
+       "1fb mov r15, qword ptr [r14 + 0xa28]",
+       "202 add rdx, r15"
+      ],
+      "tag": "replace",
+      "target": [
+       "20a mov rax, qword ptr [r14 + 0xa28]",
+       "211 mov qword ptr [rsp], rax",
+       "215 add rdx, rax"
+      ]
+     },
+     {
+      "rust": [
+       "211 mov rcx, qword ptr [r14 + 0xa20]"
+      ],
+      "tag": "replace",
+      "target": [
+       "224 mov r14, qword ptr [r14 + 0xa20]"
+      ]
+     },
+     {
+      "rust": [
+       "222 mov qword ptr [rsp + 8], rcx",
+       "227 lea r14, [rcx + rax]",
+       "22b add r14, 0xb8",
+       "232 mov rdi, r12",
+       "235 mov rsi, r14"
+      ],
+      "tag": "replace",
+      "target": [
+       "235 lea r12, [r14 + rax]",
+       "239 add r12, 0xb8",
+       "240 mov ecx, dword ptr [r14 + rax + 0xc8]",
+       "248 mov dword ptr [rsp + 0x50], ecx",
+       "24c movups xmm0, xmmword ptr [r14 + rax + 0xb8]",
+       "255 movaps xmmword ptr [rsp + 0x40], xmm0",
+       "25a lea rsi, [rsp + 0x40]",
+       "25f mov rdi, r15"
+      ]
+     },
+     {
+      "rust": [
+       "24a add r15, rdx"
+      ],
+      "tag": "replace",
+      "target": [
+       "274 mov rcx, qword ptr [rsp]",
+       "278 add rcx, rdx"
+      ]
+     },
+     {
+      "rust": [
+       "24f cmp r15, r13"
+      ],
+      "tag": "replace",
+      "target": [
+       "27d cmp rcx, r13"
+      ]
+     },
+     {
+      "rust": [
+       "256 sub r15, rax",
+       "259 imul rax, r15, 0xd0",
+       "260 mov rcx, qword ptr [rsp + 8]",
+       "265 lea rbx, [rcx + rax]"
+      ],
+      "tag": "replace",
+      "target": [
+       "284 sub rcx, rax",
+       "287 imul rax, rcx, 0xd0",
+       "28e lea rbx, [r14 + rax]"
+      ]
+     },
+     {
+      "rust": [
+       "26d mov rdi, qword ptr [rsp]",
+       "271 lea rax, [rbx + 0xa0]"
+      ],
+      "tag": "replace",
+      "target": [
+       "296 mov rax, qword ptr [rsp + 8]",
+       "29b mov ecx, dword ptr [r12 + 0x10]",
+       "2a0 mov dword ptr [rsp + 0x30], ecx",
+       "2a4 movups xmm0, xmmword ptr [r12]",
+       "2a9 movaps xmmword ptr [rsp + 0x20], xmm0",
+       "2ae lea rdx, [rbx + 0xa0]"
+      ]
+     },
+     {
+      "rust": [
+       "27b cmove rax, r14",
+       "27f movups xmm0, xmmword ptr [rax]",
+       "282 mov eax, dword ptr [rax + 0x10]",
+       "285 mov dword ptr [rdi + 0x11], eax",
+       "288 movups xmmword ptr [rdi + 1], xmm0",
+       "28c mov al, 1",
+       "28e jmp 0x292",
+       "290 xor eax, eax",
+       "292 mov byte ptr [rdi], al",
+       "294 mov rax, rdi"
+      ],
+      "tag": "replace",
+      "target": [
+       "2b8 lea rcx, [rsp + 0x20]",
+       "2bd cmovne rcx, rdx",
+       "2c1 mov edx, dword ptr [rcx + 0x10]",
+       "2c4 mov dword ptr [rax + 0x11], edx",
+       "2c7 movups xmm0, xmmword ptr [rcx]",
+       "2ca movups xmmword ptr [rax + 1], xmm0",
+       "2ce mov cl, 1",
+       "2d0 mov byte ptr [rax], cl"
+      ]
+     }
+    ],
+    "hunks": 29
+   },
+   "frame": "0x48",
+   "normalized_registers": {
+    "diff": [
+     {
+      "rust": [
+       "11 mov r14, rsi"
+      ],
+      "tag": "replace",
+      "target": [
+       "11 mov qword ptr [rsp + 8], rdi",
+       "16 mov eax, dword ptr [rdx + 0x10]",
+       "19 mov dword ptr [rsp + 0x30], eax",
+       "1d movups xmm0, xmmword ptr [rdx]",
+       "20 movaps xmmword ptr [rsp + 0x20], xmm0"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "3f mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [
+       "37 mov qword ptr [rsp], rdi"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [
+       "42 mov rbp, qword ptr [rip]"
+      ],
+      "tag": "replace",
+      "target": [
+       "53 lea r14, [rsp + 0x20]",
+       "58 mov rbp, qword ptr [rip + 0x3a54f81]"
+      ]
+     },
+     {
+      "rust": [
+       "53 mov qword ptr [rsp + 8], rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "69 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "86 nop word ptr cs:[rax + rax]"
+      ],
+      "tag": "replace",
+      "target": [
+       "9b nop dword ptr [rax + rax]"
+      ]
+     },
+     {
+      "rust": [
+       "f7 mov qword ptr [rsp], rdi"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [
+       "102 mov rdi, r12"
+      ],
+      "tag": "replace",
+      "target": [
+       "10e lea rsi, [rsp + 0x20]"
+      ]
+     },
+     {
+      "rust": [
+       "127 mov rdi, qword ptr [rsp]"
+      ],
+      "tag": "replace",
+      "target": [
+       "135 mov rax, qword ptr [rsp + 8]"
+      ]
+     },
+     {
+      "rust": [
+       "141 mov rax, qword ptr [rsp + 8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "152 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "154 mov qword ptr [rsp + 8], rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "164 mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [
+       "177 nop word ptr [rax + rax]"
+      ],
+      "tag": "replace",
+      "target": [
+       "186 nop word ptr cs:[rax + rax]"
+      ]
+     },
+     {
+      "rust": [
+       "1de mov rax, qword ptr [rsp + 8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "1ee mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "211 mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [
+       "222 mov qword ptr [rsp + 8], rcx"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [
+       "232 mov rdi, r12"
+      ],
+      "tag": "replace",
+      "target": [
+       "240 mov ecx, dword ptr [r14 + rax + 0xc8]",
+       "248 mov dword ptr [rsp + 0x50], ecx",
+       "24c movups xmm0, xmmword ptr [r14 + rax + 0xb8]",
+       "255 movaps xmmword ptr [rsp + 0x40], xmm0",
+       "25a lea rsi, [rsp + 0x40]"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "274 mov rcx, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "260 mov rcx, qword ptr [rsp + 8]"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [
+       "26d mov rdi, qword ptr [rsp]",
+       "271 lea rax, [rbx + 0xa0]",
+       "278 test rbx, rbx",
+       "27b cmove rax, r14",
+       "27f movups xmm0, xmmword ptr [rax]"
+      ],
+      "tag": "replace",
+      "target": [
+       "296 mov rax, qword ptr [rsp + 8]"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "2a4 movups xmm0, xmmword ptr [r12]",
+       "2a9 movaps xmmword ptr [rsp + 0x20], xmm0",
+       "2ae lea rdx, [rbx + 0xa0]",
+       "2b5 test rbx, rbx",
+       "2b8 lea rcx, [rsp + 0x20]",
+       "2bd cmovne rcx, rdx",
+       "2c1 mov edx, dword ptr [rcx + 0x10]",
+       "2c4 mov dword ptr [rax + 0x11], edx",
+       "2c7 movups xmm0, xmmword ptr [rcx]"
+      ]
+     },
+     {
+      "rust": [
+       "28e jmp 0x292",
+       "290 xor eax, eax"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [
+       "294 mov rax, rdi"
+      ],
+      "tag": "insert",
+      "target": []
+     }
+    ],
+    "hunks": 22
+   },
+   "size": 682
+  },
+  "row_select/cross": {
+   "body_sha256": "2d61ac530740dc1634d71b67a653fe27680b010f81ae5e787bcc92a36128d4de",
+   "exact_registers": {
+    "diff": [
+     {
+      "rust": [
+       "11 mov qword ptr [rsp + 0x10], rdi"
+      ],
+      "tag": "replace",
+      "target": [
+       "11 mov qword ptr [rsp + 8], rdi"
+      ]
+     },
+     {
+      "rust": [
+       "3f mov qword ptr [rsp + 8], rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "3f mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [
+       "59 mov rbp, qword ptr [rip]"
+      ],
+      "tag": "replace",
+      "target": [
+       "58 mov rbp, qword ptr [rip + 0x3a54f81]"
+      ]
+     },
+     {
+      "rust": [
+       "6a mov rax, qword ptr [rsp + 8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "69 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "9b nop dword ptr [rax + rax]"
+      ]
+     },
+     {
+      "rust": [
+       "116 call qword ptr [rip]"
+      ],
+      "tag": "replace",
+      "target": [
+       "116 call 0xffffffffffa428e0"
+      ]
+     },
+     {
+      "rust": [
+       "136 mov rax, qword ptr [rsp + 0x10]"
+      ],
+      "tag": "replace",
+      "target": [
+       "135 mov rax, qword ptr [rsp + 8]"
+      ]
+     },
+     {
+      "rust": [
+       "14c movups xmm0, xmmword ptr [r12 + 0xa0]"
+      ],
+      "tag": "replace",
+      "target": [
+       "148 movups xmm0, xmmword ptr [r12]"
+      ]
+     },
+     {
+      "rust": [
+       "15a mov rax, qword ptr [rsp + 8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "152 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "16d mov qword ptr [rsp + 8], rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "164 mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "186 nop word ptr cs:[rax + rax]"
+      ]
+     },
+     {
+      "rust": [
+       "1ee mov rax, qword ptr [rsp + 8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "1ee mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "212 mov qword ptr [rsp + 8], rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "211 mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [
+       "261 call qword ptr [rip]"
+      ],
+      "tag": "replace",
+      "target": [
+       "262 call 0xffffffffffa428e0"
+      ]
+     },
+     {
+      "rust": [
+       "274 mov rcx, qword ptr [rsp + 8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "274 mov rcx, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "297 mov rax, qword ptr [rsp + 0x10]",
+       "29c test rbx, rbx",
+       "29f cmovne r12, rbx",
+       "2a3 movups xmm0, xmmword ptr [r12 + 0xa0]"
+      ],
+      "tag": "replace",
+      "target": [
+       "296 mov rax, qword ptr [rsp + 8]"
+      ]
+     },
+     {
+      "rust": [
+       "2b4 mov dword ptr [rax + 0x11], ecx"
+      ],
+      "tag": "replace",
+      "target": [
+       "2a0 mov dword ptr [rsp + 0x30], ecx",
+       "2a4 movups xmm0, xmmword ptr [r12]",
+       "2a9 movaps xmmword ptr [rsp + 0x20], xmm0",
+       "2ae lea rdx, [rbx + 0xa0]",
+       "2b5 test rbx, rbx",
+       "2b8 lea rcx, [rsp + 0x20]",
+       "2bd cmovne rcx, rdx",
+       "2c1 mov edx, dword ptr [rcx + 0x10]",
+       "2c4 mov dword ptr [rax + 0x11], edx",
+       "2c7 movups xmm0, xmmword ptr [rcx]"
+      ]
+     }
+    ],
+    "hunks": 17
+   },
+   "frame": "0x58",
+   "normalized_registers": {
+    "diff": [
+     {
+      "rust": [
+       "11 mov qword ptr [rsp + 0x10], rdi"
+      ],
+      "tag": "replace",
+      "target": [
+       "11 mov qword ptr [rsp + 8], rdi"
+      ]
+     },
+     {
+      "rust": [
+       "3f mov qword ptr [rsp + 8], rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "3f mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [
+       "59 mov rbp, qword ptr [rip]"
+      ],
+      "tag": "replace",
+      "target": [
+       "58 mov rbp, qword ptr [rip + 0x3a54f81]"
+      ]
+     },
+     {
+      "rust": [
+       "6a mov rax, qword ptr [rsp + 8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "69 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "9b nop dword ptr [rax + rax]"
+      ]
+     },
+     {
+      "rust": [
+       "116 call qword ptr [rip]"
+      ],
+      "tag": "replace",
+      "target": [
+       "116 call 0xffffffffffa428e0"
+      ]
+     },
+     {
+      "rust": [
+       "136 mov rax, qword ptr [rsp + 0x10]"
+      ],
+      "tag": "replace",
+      "target": [
+       "135 mov rax, qword ptr [rsp + 8]"
+      ]
+     },
+     {
+      "rust": [
+       "14c movups xmm0, xmmword ptr [r12 + 0xa0]"
+      ],
+      "tag": "replace",
+      "target": [
+       "148 movups xmm0, xmmword ptr [r12]"
+      ]
+     },
+     {
+      "rust": [
+       "15a mov rax, qword ptr [rsp + 8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "152 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "16d mov qword ptr [rsp + 8], rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "164 mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "186 nop word ptr cs:[rax + rax]"
+      ]
+     },
+     {
+      "rust": [
+       "1ee mov rax, qword ptr [rsp + 8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "1ee mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "212 mov qword ptr [rsp + 8], rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "211 mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [
+       "261 call qword ptr [rip]"
+      ],
+      "tag": "replace",
+      "target": [
+       "262 call 0xffffffffffa428e0"
+      ]
+     },
+     {
+      "rust": [
+       "274 mov rcx, qword ptr [rsp + 8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "274 mov rcx, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "297 mov rax, qword ptr [rsp + 0x10]",
+       "29c test rbx, rbx",
+       "29f cmovne r12, rbx",
+       "2a3 movups xmm0, xmmword ptr [r12 + 0xa0]"
+      ],
+      "tag": "replace",
+      "target": [
+       "296 mov rax, qword ptr [rsp + 8]"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "2a4 movups xmm0, xmmword ptr [r12]",
+       "2a9 movaps xmmword ptr [rsp + 0x20], xmm0",
+       "2ae lea rdx, [rbx + 0xa0]",
+       "2b5 test rbx, rbx",
+       "2b8 lea rcx, [rsp + 0x20]",
+       "2bd cmovne rcx, rdx",
+       "2c1 mov edx, dword ptr [rcx + 0x10]",
+       "2c4 mov dword ptr [rax + 0x11], edx",
+       "2c7 movups xmm0, xmmword ptr [rcx]"
+      ]
+     }
+    ],
+    "hunks": 17
+   },
+   "size": 722
+  },
+  "row_select/local": {
+   "body_sha256": "8c6269118b79c5afa31d14c956414e5ed63277fa872f186acfc8b77533f639b4",
+   "exact_registers": {
+    "diff": [
+     {
+      "rust": [
+       "e mov r14, rdx",
+       "11 mov r15, rsi",
+       "14 mov rbx, rdi"
+      ],
+      "tag": "replace",
+      "target": [
+       "e mov r14, rsi",
+       "11 mov qword ptr [rsp + 8], rdi",
+       "16 mov eax, dword ptr [rdx + 0x10]",
+       "19 mov dword ptr [rsp + 0x30], eax",
+       "1d movups xmm0, xmmword ptr [rdx]",
+       "20 movaps xmmword ptr [rsp + 0x20], xmm0"
+      ]
+     },
+     {
+      "rust": [
+       "2a mov rax, qword ptr [r15 + 0xa20]"
+      ],
+      "tag": "replace",
+      "target": [
+       "38 mov rax, qword ptr [r14 + 0xa20]",
+       "3f mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [
+       "3a mov qword ptr [rsp + 0x10], rbx",
+       "3f mov rcx, qword ptr [r15 + 0xa28]",
+       "46 mov rbp, qword ptr [rip]",
+       "4d mov qword ptr [rsp + 0x18], rcx",
+       "52 mov qword ptr [rsp + 8], rcx",
+       "57 mov qword ptr [rsp], rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "4c mov rax, qword ptr [r14 + 0xa28]",
+       "53 lea r14, [rsp + 0x20]",
+       "58 mov rbp, qword ptr [rip + 0x3a54f81]",
+       "5f mov qword ptr [rsp + 0x18], rax",
+       "64 mov qword ptr [rsp + 0x10], rax",
+       "69 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "6e lea r15, [rax - 0xb0]"
+      ],
+      "tag": "replace",
+      "target": [
+       "80 lea r12, [rax - 0x10]"
+      ]
+     },
+     {
+      "rust": [
+       "8c nop dword ptr [rax]"
+      ],
+      "tag": "replace",
+      "target": [
+       "9b nop dword ptr [rax + rax]"
+      ]
+     },
+     {
+      "rust": [
+       "95 lea r12, [rsi + 0x14]"
+      ],
+      "tag": "replace",
+      "target": [
+       "a5 lea r15, [rsi + 0x14]"
+      ]
+     },
+     {
+      "rust": [
+       "b0 add r15, 0xb8"
+      ],
+      "tag": "replace",
+      "target": [
+       "c0 add r12, 0xb8"
+      ]
+     },
+     {
+      "rust": [
+       "be mov rsi, r12"
+      ],
+      "tag": "replace",
+      "target": [
+       "ce mov rsi, r15"
+      ]
+     },
+     {
+      "rust": [
+       "ca jne 0xd5"
+      ],
+      "tag": "replace",
+      "target": [
+       "da je 0x13f"
+      ]
+     },
+     {
+      "rust": [
+       "d5 mov rax, qword ptr [rsp + 8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "e5 mov rax, qword ptr [rsp + 0x10]"
+      ]
+     },
+     {
+      "rust": [
+       "e4 mov qword ptr [rsp + 8], rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "f0 mov qword ptr [rsp + 0x10], rax"
+      ]
+     },
+     {
+      "rust": [
+       "fb lea r12, [r15 + 0xa18]",
+       "102 mov rdi, r12",
+       "105 mov rsi, r14"
+      ],
+      "tag": "replace",
+      "target": [
+       "107 lea r15, [r14 + 0xa18]",
+       "10e lea rsi, [rsp + 0x20]",
+       "113 mov rdi, r15"
+      ]
+     },
+     {
+      "rust": [
+       "10d mov r14, qword ptr [r15 + 0xa30]",
+       "114 cmp rdx, r14"
+      ],
+      "tag": "replace",
+      "target": [
+       "11b mov rbp, qword ptr [r14 + 0xa30]",
+       "122 cmp rdx, rbp"
+      ]
+     },
+     {
+      "rust": [
+       "125 xor eax, eax"
+      ],
+      "tag": "replace",
+      "target": [
+       "133 xor ecx, ecx",
+       "135 mov rax, qword ptr [rsp + 8]"
+      ]
+     },
+     {
+      "rust": [
+       "12c mov eax, dword ptr [r15 + 0xb0]"
+      ],
+      "tag": "replace",
+      "target": [
+       "13f mov eax, dword ptr [r12 + 0x10]"
+      ]
+     },
+     {
+      "rust": [
+       "137 movups xmm0, xmmword ptr [r15 + 0xa0]"
+      ],
+      "tag": "replace",
+      "target": [
+       "148 movups xmm0, xmmword ptr [r12]"
+      ]
+     },
+     {
+      "rust": [
+       "161 mov qword ptr [rsp + 8], rcx"
+      ],
+      "tag": "replace",
+      "target": [
+       "16f mov qword ptr [rsp + 0x10], rcx"
+      ]
+     },
+     {
+      "rust": [
+       "171 mov r12, 0xffffffffffffffff",
+       "178 nop dword ptr [rax + rax]"
+      ],
+      "tag": "replace",
+      "target": [
+       "17f mov r15, 0xffffffffffffffff",
+       "186 nop word ptr cs:[rax + rax]"
+      ]
+     },
+     {
+      "rust": [
+       "1a9 inc r12"
+      ],
+      "tag": "replace",
+      "target": [
+       "1b9 inc r15"
+      ]
+     },
+     {
+      "rust": [
+       "1d0 mov r12, qword ptr [rsp + 8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "1e0 mov r15, qword ptr [rsp + 0x10]"
+      ]
+     },
+     {
+      "rust": [
+       "1ed mov rax, qword ptr [rax + r12*8 + 0x8d0]"
+      ],
+      "tag": "replace",
+      "target": [
+       "1fd mov rax, qword ptr [rax + r15*8 + 0x8d0]"
+      ]
+     },
+     {
+      "rust": [
+       "1fa mov qword ptr [rsp + 0x10], rbx",
+       "1ff mov rcx, qword ptr [r15 + 0xa20]",
+       "206 mov rbp, qword ptr [r15 + 0xa28]",
+       "20d add rdx, rbp"
+      ],
+      "tag": "replace",
+      "target": [
+       "20a mov rax, qword ptr [r14 + 0xa28]",
+       "211 mov qword ptr [rsp], rax",
+       "215 add rdx, rax"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "224 mov r14, qword ptr [r14 + 0xa20]"
+      ]
+     },
+     {
+      "rust": [
+       "226 lea r15, [rcx + rax]",
+       "22a add r15, 0x18",
+       "22e mov qword ptr [rsp], rcx",
+       "232 lea rsi, [rcx + rax]",
+       "236 add rsi, 0xb8",
+       "23d mov rdi, r12"
+      ],
+      "tag": "replace",
+      "target": [
+       "235 lea r12, [r14 + rax]",
+       "239 add r12, 0xb8",
+       "240 mov ecx, dword ptr [r14 + rax + 0xc8]",
+       "248 mov dword ptr [rsp + 0x50], ecx",
+       "24c movups xmm0, xmmword ptr [r14 + rax + 0xb8]",
+       "255 movaps xmmword ptr [rsp + 0x40], xmm0",
+       "25a lea rsi, [rsp + 0x40]",
+       "25f mov rdi, r15"
+      ]
+     },
+     {
+      "rust": [
+       "245 cmp rdx, r14"
+      ],
+      "tag": "replace",
+      "target": [
+       "267 cmp rdx, rbp"
+      ]
+     },
+     {
+      "rust": [
+       "252 add rbp, rdx",
+       "255 xor eax, eax",
+       "257 cmp rbp, r13",
+       "25a cmovae rax, r13",
+       "25e sub rbp, rax",
+       "261 imul rax, rbp, 0xd0"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [
+       "26c lea rbx, [rcx + rax]"
+      ],
+      "tag": "replace",
+      "target": [
+       "278 add rcx, rdx",
+       "27b xor eax, eax",
+       "27d cmp rcx, r13",
+       "280 cmovae rax, r13",
+       "284 sub rcx, rax",
+       "287 imul rax, rcx, 0xd0",
+       "28e lea rbx, [r14 + rax]"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "296 mov rax, qword ptr [rsp + 8]",
+       "29b mov ecx, dword ptr [r12 + 0x10]",
+       "2a0 mov dword ptr [rsp + 0x30], ecx",
+       "2a4 movups xmm0, xmmword ptr [r12]",
+       "2a9 movaps xmmword ptr [rsp + 0x20], xmm0",
+       "2ae lea rdx, [rbx + 0xa0]"
+      ]
+     },
+     {
+      "rust": [
+       "277 cmovne r15, rbx",
+       "27b movups xmm0, xmmword ptr [r15 + 0xa0]",
+       "283 mov eax, dword ptr [r15 + 0xb0]",
+       "28a mov rbx, qword ptr [rsp + 0x10]",
+       "28f mov dword ptr [rbx + 0x11], eax",
+       "292 movups xmmword ptr [rbx + 1], xmm0",
+       "296 mov al, 1",
+       "298 mov byte ptr [rbx], al",
+       "29a mov rax, rbx"
+      ],
+      "tag": "replace",
+      "target": [
+       "2b8 lea rcx, [rsp + 0x20]",
+       "2bd cmovne rcx, rdx",
+       "2c1 mov edx, dword ptr [rcx + 0x10]",
+       "2c4 mov dword ptr [rax + 0x11], edx",
+       "2c7 movups xmm0, xmmword ptr [rcx]",
+       "2ca movups xmmword ptr [rax + 1], xmm0",
+       "2ce mov cl, 1",
+       "2d0 mov byte ptr [rax], cl"
+      ]
+     },
+     {
+      "rust": [
+       "2ac xor eax, eax",
+       "2ae mov rbx, qword ptr [rsp + 0x10]",
+       "2b3 jmp 0x298"
+      ],
+      "tag": "insert",
+      "target": []
+     }
+    ],
+    "hunks": 30
+   },
+   "frame": "0x48",
+   "normalized_registers": {
+    "diff": [
+     {
+      "rust": [
+       "11 mov r15, rsi",
+       "14 mov rbx, rdi"
+      ],
+      "tag": "replace",
+      "target": [
+       "11 mov qword ptr [rsp + 8], rdi",
+       "16 mov eax, dword ptr [rdx + 0x10]",
+       "19 mov dword ptr [rsp + 0x30], eax",
+       "1d movups xmm0, xmmword ptr [rdx]",
+       "20 movaps xmmword ptr [rsp + 0x20], xmm0"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "3f mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [
+       "3a mov qword ptr [rsp + 0x10], rbx"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [
+       "46 mov rbp, qword ptr [rip]"
+      ],
+      "tag": "replace",
+      "target": [
+       "53 lea r14, [rsp + 0x20]",
+       "58 mov rbp, qword ptr [rip + 0x3a54f81]"
+      ]
+     },
+     {
+      "rust": [
+       "52 mov qword ptr [rsp + 8], rcx",
+       "57 mov qword ptr [rsp], rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "64 mov qword ptr [rsp + 0x10], rax",
+       "69 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "8c nop dword ptr [rax]"
+      ],
+      "tag": "replace",
+      "target": [
+       "9b nop dword ptr [rax + rax]"
+      ]
+     },
+     {
+      "rust": [
+       "ca jne 0xd5"
+      ],
+      "tag": "replace",
+      "target": [
+       "da je 0x13f"
+      ]
+     },
+     {
+      "rust": [
+       "d5 mov rax, qword ptr [rsp + 8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "e5 mov rax, qword ptr [rsp + 0x10]"
+      ]
+     },
+     {
+      "rust": [
+       "e4 mov qword ptr [rsp + 8], rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "f0 mov qword ptr [rsp + 0x10], rax"
+      ]
+     },
+     {
+      "rust": [
+       "102 mov rdi, r12"
+      ],
+      "tag": "replace",
+      "target": [
+       "10e lea rsi, [rsp + 0x20]"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "135 mov rax, qword ptr [rsp + 8]"
+      ]
+     },
+     {
+      "rust": [
+       "137 movups xmm0, xmmword ptr [r15 + 0xa0]"
+      ],
+      "tag": "replace",
+      "target": [
+       "148 movups xmm0, xmmword ptr [r12]"
+      ]
+     },
+     {
+      "rust": [
+       "161 mov qword ptr [rsp + 8], rcx"
+      ],
+      "tag": "replace",
+      "target": [
+       "16f mov qword ptr [rsp + 0x10], rcx"
+      ]
+     },
+     {
+      "rust": [
+       "178 nop dword ptr [rax + rax]"
+      ],
+      "tag": "replace",
+      "target": [
+       "186 nop word ptr cs:[rax + rax]"
+      ]
+     },
+     {
+      "rust": [
+       "1d0 mov r12, qword ptr [rsp + 8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "1e0 mov r15, qword ptr [rsp + 0x10]"
+      ]
+     },
+     {
+      "rust": [
+       "1fa mov qword ptr [rsp + 0x10], rbx"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [
+       "206 mov rbp, qword ptr [r15 + 0xa28]"
+      ],
+      "tag": "replace",
+      "target": [
+       "211 mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "224 mov r14, qword ptr [r14 + 0xa20]"
+      ]
+     },
+     {
+      "rust": [
+       "22e mov qword ptr [rsp], rcx",
+       "232 lea rsi, [rcx + rax]",
+       "236 add rsi, 0xb8"
+      ],
+      "tag": "replace",
+      "target": [
+       "240 mov ecx, dword ptr [r14 + rax + 0xc8]",
+       "248 mov dword ptr [rsp + 0x50], ecx",
+       "24c movups xmm0, xmmword ptr [r14 + rax + 0xb8]",
+       "255 movaps xmmword ptr [rsp + 0x40], xmm0",
+       "25a lea rsi, [rsp + 0x40]"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "274 mov rcx, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "268 mov rcx, qword ptr [rsp]"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [
+       "274 test rbx, rbx",
+       "277 cmovne r15, rbx",
+       "27b movups xmm0, xmmword ptr [r15 + 0xa0]"
+      ],
+      "tag": "replace",
+      "target": [
+       "296 mov rax, qword ptr [rsp + 8]"
+      ]
+     },
+     {
+      "rust": [
+       "28a mov rbx, qword ptr [rsp + 0x10]"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "2a4 movups xmm0, xmmword ptr [r12]",
+       "2a9 movaps xmmword ptr [rsp + 0x20], xmm0",
+       "2ae lea rdx, [rbx + 0xa0]",
+       "2b5 test rbx, rbx",
+       "2b8 lea rcx, [rsp + 0x20]",
+       "2bd cmovne rcx, rdx",
+       "2c1 mov edx, dword ptr [rcx + 0x10]",
+       "2c4 mov dword ptr [rax + 0x11], edx",
+       "2c7 movups xmm0, xmmword ptr [rcx]"
+      ]
+     },
+     {
+      "rust": [
+       "29a mov rax, rbx"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [
+       "2ae mov rbx, qword ptr [rsp + 0x10]"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [
+       "2b5 xor ebx, ebx",
+       "2b7 jmp 0x274"
+      ],
+      "tag": "insert",
+      "target": []
+     }
+    ],
+    "hunks": 27
+   },
+   "size": 697
+  },
+  "value_select/cross": {
+   "body_sha256": "27e207de284731a2a388400de5304f42b49b30a74223291abb1fe5b592900b53",
+   "exact_registers": {
+    "diff": [
+     {
+      "rust": [
+       "e mov r15, rsi",
+       "11 mov qword ptr [rsp + 0x38], rdi"
+      ],
+      "tag": "replace",
+      "target": [
+       "e mov r14, rsi",
+       "11 mov qword ptr [rsp + 8], rdi"
+      ]
+     },
+     {
+      "rust": [
+       "25 mov rbx, qword ptr [rsi + 0xa18]",
+       "2c mov rax, rbx"
+      ],
+      "tag": "replace",
+      "target": [
+       "25 mov r13, qword ptr [rsi + 0xa18]",
+       "2c mov rax, r13"
+      ]
+     },
+     {
+      "rust": [
+       "38 mov rax, qword ptr [r15 + 0xa20]",
+       "3f mov qword ptr [rsp + 8], rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "38 mov rax, qword ptr [r14 + 0xa20]",
+       "3f mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [
+       "4d mov rax, qword ptr [r15 + 0xa28]"
+      ],
+      "tag": "replace",
+      "target": [
+       "4c mov rax, qword ptr [r14 + 0xa28]"
+      ]
+     },
+     {
+      "rust": [
+       "59 mov r13, qword ptr [rip]"
+      ],
+      "tag": "replace",
+      "target": [
+       "58 mov rbp, qword ptr [rip + 0x3a54f81]"
+      ]
+     },
+     {
+      "rust": [
+       "65 mov qword ptr [rsp], rax",
+       "69 mov rax, qword ptr [rsp + 8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "64 mov qword ptr [rsp + 0x10], rax",
+       "69 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "81 lea r15, [rax - 0x10]"
+      ],
+      "tag": "replace",
+      "target": [
+       "80 lea r12, [rax - 0x10]"
+      ]
+     },
+     {
+      "rust": [
+       "91 lea rbp, [rax + rax*4]",
+       "95 mov rbx, 0xffffffffffffffff",
+       "9c nop dword ptr [rax]",
+       "a0 test rbp, rbp"
+      ],
+      "tag": "replace",
+      "target": [
+       "90 lea rbx, [rax + rax*4]",
+       "94 mov r13, 0xffffffffffffffff",
+       "9b nop dword ptr [rax + rax]",
+       "a0 test rbx, rbx"
+      ]
+     },
+     {
+      "rust": [
+       "a5 lea r12, [rsi + 0x14]"
+      ],
+      "tag": "replace",
+      "target": [
+       "a5 lea r15, [rsi + 0x14]"
+      ]
+     },
+     {
+      "rust": [
+       "b1 call r13"
+      ],
+      "tag": "replace",
+      "target": [
+       "b1 call rbp"
+      ]
+     },
+     {
+      "rust": [
+       "c1 add r15, 0xb8",
+       "c8 inc rbx",
+       "cb add rbp, -0x14",
+       "cf mov rsi, r12",
+       "d2 cmp al, 1",
+       "d4 je 0xa0",
+       "d6 movzx eax, al",
+       "d9 test eax, eax",
+       "db je 0x13e",
+       "dd jmp 0xe5",
+       "df nop ",
+       "e0 mov rbx, qword ptr [rsp + 0x58]",
+       "e5 mov rax, qword ptr [rsp]",
+       "e9 sub rax, 1",
+       "ed jb 0x132",
+       "ef mov qword ptr [rsp], rax",
+       "f3 mov rax, qword ptr [rsp + 0x60]",
+       "f8 mov rax, qword ptr [rax + rbx*8 + 0x8d0]",
+       "100 jmp 0x6e",
+       "105 lea r14, [r15 + 0xa18]",
+       "10c lea rsi, [rsp + 0x10]",
+       "111 mov rdi, r14",
+       "114 call qword ptr [rip]",
+       "11a mov r13, qword ptr [r15 + 0xa30]",
+       "121 cmp rdx, r13",
+       "124 setae cl",
+       "127 or cl, al",
+       "129 test cl, 1",
+       "12c je 0x21a",
+       "132 xor ecx, ecx",
+       "134 mov rax, qword ptr [rsp + 0x38]",
+       "139 jmp 0x2d5",
+       "13e movups xmm0, xmmword ptr [r15]",
+       "142 movaps xmmword ptr [rsp + 0x40], xmm0",
+       "147 mov eax, dword ptr [r15 + 0x10]",
+       "14b mov dword ptr [rsp + 0x50], eax",
+       "14f mov eax, dword ptr [r15 + 0x10]",
+       "153 mov dword ptr [rsp + 0x20], eax",
+       "157 movups xmm0, xmmword ptr [r15]",
+       "15b movaps xmmword ptr [rsp + 0x10], xmm0",
+       "160 lea r14, [rsp + 0x10]",
+       "165 mov rax, qword ptr [rsp + 8]",
+       "16a lea rsi, [rax + 0x7f0]",
+       "171 movzx ecx, word ptr [rax + 0x8ce]",
+       "178 mov qword ptr [rsp + 8], rax",
+       "17d lea rbp, [rax - 0xb0]",
+       "184 mov qword ptr [rsp], rcx",
+       "188 lea eax, [rcx*4]",
+       "18f lea r12, [rax + rax*4]",
+       "193 mov rbx, 0xffffffffffffffff",
+       "19a nop word ptr [rax + rax]",
+       "1a0 test r12, r12",
+       "1a3 je 0x1f0",
+       "1a5 lea r15, [rsi + 0x14]",
+       "1a9 mov edx, 0x14",
+       "1ae mov rdi, r14",
+       "1b1 call r13",
+       "1b4 cdqe ",
+       "1b6 test rax, rax",
+       "1b9 sets cl",
+       "1bc setg al",
+       "1bf sub al, cl",
+       "1c1 add rbp, 0xb8",
+       "1c8 inc rbx",
+       "1cb add r12, -0x14"
+      ],
+      "tag": "replace",
+      "target": [
+       "c0 add r12, 0xb8",
+       "c7 inc r13",
+       "ca add rbx, -0x14"
+      ]
+     },
+     {
+      "rust": [
+       "1e3 nop word ptr cs:[rax + rax]",
+       "1f0 mov rbx, qword ptr [rsp]"
+      ],
+      "tag": "replace",
+      "target": [
+       "de nop ",
+       "e0 mov r13, qword ptr [rsp + 0x58]"
+      ]
+     },
+     {
+      "rust": [
+       "208 mov rax, qword ptr [rsp + 8]",
+       "20d mov rax, qword ptr [rax + rbx*8 + 0x8d0]"
+      ],
+      "tag": "replace",
+      "target": [
+       "f5 mov rax, qword ptr [rsp + 0x60]",
+       "fa mov rax, qword ptr [rax + r13*8 + 0x8d0]"
+      ]
+     },
+     {
+      "rust": [
+       "21a mov r12, qword ptr [r15 + 0xa20]",
+       "221 mov r15, qword ptr [r15 + 0xa28]",
+       "228 add rdx, r15",
+       "22b xor ebp, ebp",
+       "22d cmp rdx, rbx",
+       "230 mov rax, rbx",
+       "233 cmovb rax, rbp"
+      ],
+      "tag": "replace",
+      "target": [
+       "107 lea r15, [r14 + 0xa18]",
+       "10e lea rsi, [rsp + 0x20]",
+       "113 mov rdi, r15",
+       "116 call 0xffffffffffa428e0",
+       "11b mov rbp, qword ptr [r14 + 0xa30]",
+       "122 cmp rdx, rbp",
+       "125 setae cl",
+       "128 or cl, al",
+       "12a test cl, 1",
+       "12d je 0x20a",
+       "133 xor ecx, ecx",
+       "135 mov rax, qword ptr [rsp + 8]",
+       "13a jmp 0x2d0",
+       "13f mov eax, dword ptr [r12 + 0x10]",
+       "144 mov dword ptr [rsp + 0x50], eax",
+       "148 movups xmm0, xmmword ptr [r12]",
+       "14d movaps xmmword ptr [rsp + 0x40], xmm0",
+       "152 mov rax, qword ptr [rsp]",
+       "156 lea rsi, [rax + 0x7f0]",
+       "15d movzx ecx, word ptr [rax + 0x8ce]",
+       "164 mov qword ptr [rsp], rax",
+       "168 lea rbx, [rax - 0xb0]",
+       "16f mov qword ptr [rsp + 0x10], rcx",
+       "174 lea eax, [rcx*4]",
+       "17b lea r13, [rax + rax*4]",
+       "17f mov r15, 0xffffffffffffffff",
+       "186 nop word ptr cs:[rax + rax]",
+       "190 test r13, r13",
+       "193 je 0x1e0",
+       "195 lea r14, [rsi + 0x14]",
+       "199 mov edx, 0x14",
+       "19e lea rdi, [rsp + 0x40]",
+       "1a3 call rbp",
+       "1a5 cdqe ",
+       "1a7 test rax, rax",
+       "1aa sets cl",
+       "1ad setg al",
+       "1b0 sub al, cl",
+       "1b2 add rbx, 0xb8",
+       "1b9 inc r15",
+       "1bc add r13, -0x14",
+       "1c0 mov rsi, r14",
+       "1c3 cmp al, 1",
+       "1c5 je 0x190",
+       "1c7 movzx eax, al",
+       "1ca test eax, eax",
+       "1cc je 0x296",
+       "1d2 jmp 0x1e5",
+       "1d4 nop word ptr cs:[rax + rax]",
+       "1e0 mov r15, qword ptr [rsp + 0x10]",
+       "1e5 mov rcx, qword ptr [rsp + 0x18]",
+       "1ea sub rcx, 1",
+       "1ee mov rax, qword ptr [rsp]",
+       "1f2 jb 0x2e1",
+       "1f8 mov qword ptr [rsp + 0x18], rcx",
+       "1fd mov rax, qword ptr [rax + r15*8 + 0x8d0]",
+       "205 jmp 0x156",
+       "20a mov rax, qword ptr [r14 + 0xa28]",
+       "211 mov qword ptr [rsp], rax",
+       "215 add rdx, rax",
+       "218 xor ebx, ebx",
+       "21a cmp rdx, r13",
+       "21d mov rax, r13",
+       "220 cmovb rax, rbx",
+       "224 mov r14, qword ptr [r14 + 0xa20]"
+      ]
+     },
+     {
+      "rust": [
+       "241 movups xmm0, xmmword ptr [r12 + rax + 0xb8]",
+       "24a movaps xmmword ptr [rsp + 0x40], xmm0",
+       "24f mov ecx, dword ptr [r12 + rax + 0xc8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "235 lea r12, [r14 + rax]",
+       "239 add r12, 0xb8",
+       "240 mov ecx, dword ptr [r14 + rax + 0xc8]"
+      ]
+     },
+     {
+      "rust": [
+       "25b mov ecx, dword ptr [r12 + rax + 0xc8]",
+       "263 mov dword ptr [rsp + 0x20], ecx",
+       "267 movups xmm0, xmmword ptr [r12 + rax + 0xb8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "24c movups xmm0, xmmword ptr [r14 + rax + 0xb8]"
+      ]
+     },
+     {
+      "rust": [
+       "27a mov rdi, r14",
+       "27d call qword ptr [rip]",
+       "283 cmp rdx, r13"
+      ],
+      "tag": "replace",
+      "target": [
+       "25f mov rdi, r15",
+       "262 call 0xffffffffffa428e0",
+       "267 cmp rdx, rbp"
+      ]
+     },
+     {
+      "rust": [
+       "290 add r15, rdx"
+      ],
+      "tag": "replace",
+      "target": [
+       "274 mov rcx, qword ptr [rsp]",
+       "278 add rcx, rdx"
+      ]
+     },
+     {
+      "rust": [
+       "295 cmp r15, rbx",
+       "298 cmovae rax, rbx",
+       "29c sub r15, rax",
+       "29f imul rax, r15, 0xd0",
+       "2a6 lea rbp, [r12 + rax]",
+       "2aa add rbp, 0x18",
+       "2ae lea rax, [rbp + 0xa0]",
+       "2b5 test rbp, rbp"
+      ],
+      "tag": "replace",
+      "target": [
+       "27d cmp rcx, r13",
+       "280 cmovae rax, r13",
+       "284 sub rcx, rax",
+       "287 imul rax, rcx, 0xd0",
+       "28e lea rbx, [r14 + rax]",
+       "292 add rbx, 0x18",
+       "296 mov rax, qword ptr [rsp + 8]",
+       "29b mov ecx, dword ptr [r12 + 0x10]",
+       "2a0 mov dword ptr [rsp + 0x30], ecx",
+       "2a4 movups xmm0, xmmword ptr [r12]",
+       "2a9 movaps xmmword ptr [rsp + 0x20], xmm0",
+       "2ae lea rdx, [rbx + 0xa0]",
+       "2b5 test rbx, rbx"
+      ]
+     },
+     {
+      "rust": [
+       "2bd cmovne rcx, rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "2bd cmovne rcx, rdx",
+       "2c1 mov edx, dword ptr [rcx + 0x10]",
+       "2c4 mov dword ptr [rax + 0x11], edx"
+      ]
+     },
+     {
+      "rust": [
+       "2c4 mov ecx, dword ptr [rcx + 0x10]",
+       "2c7 mov rax, qword ptr [rsp + 0x38]",
+       "2cc mov dword ptr [rax + 0x11], ecx"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [
+       "2e6 xor ebp, ebp"
+      ],
+      "tag": "replace",
+      "target": [
+       "2e1 xor ebx, ebx"
+      ]
+     }
+    ],
+    "hunks": 22
+   },
+   "frame": "0x68",
+   "normalized_registers": {
+    "diff": [
+     {
+      "rust": [
+       "11 mov qword ptr [rsp + 0x38], rdi"
+      ],
+      "tag": "replace",
+      "target": [
+       "11 mov qword ptr [rsp + 8], rdi"
+      ]
+     },
+     {
+      "rust": [
+       "3f mov qword ptr [rsp + 8], rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "3f mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [
+       "59 mov r13, qword ptr [rip]"
+      ],
+      "tag": "replace",
+      "target": [
+       "58 mov rbp, qword ptr [rip + 0x3a54f81]"
+      ]
+     },
+     {
+      "rust": [
+       "65 mov qword ptr [rsp], rax",
+       "69 mov rax, qword ptr [rsp + 8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "64 mov qword ptr [rsp + 0x10], rax",
+       "69 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "9c nop dword ptr [rax]"
+      ],
+      "tag": "replace",
+      "target": [
+       "9b nop dword ptr [rax + rax]"
+      ]
+     },
+     {
+      "rust": [
+       "e5 mov rax, qword ptr [rsp]"
+      ],
+      "tag": "replace",
+      "target": [
+       "e5 mov rax, qword ptr [rsp + 0x10]"
+      ]
+     },
+     {
+      "rust": [
+       "ef mov qword ptr [rsp], rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "f0 mov qword ptr [rsp + 0x10], rax"
+      ]
+     },
+     {
+      "rust": [
+       "114 call qword ptr [rip]"
+      ],
+      "tag": "replace",
+      "target": [
+       "116 call 0xffffffffffa428e0"
+      ]
+     },
+     {
+      "rust": [
+       "134 mov rax, qword ptr [rsp + 0x38]"
+      ],
+      "tag": "replace",
+      "target": [
+       "135 mov rax, qword ptr [rsp + 8]"
+      ]
+     },
+     {
+      "rust": [
+       "13e movups xmm0, xmmword ptr [r15]",
+       "142 movaps xmmword ptr [rsp + 0x40], xmm0",
+       "147 mov eax, dword ptr [r15 + 0x10]",
+       "14b mov dword ptr [rsp + 0x50], eax"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [
+       "160 lea r14, [rsp + 0x10]",
+       "165 mov rax, qword ptr [rsp + 8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "152 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "178 mov qword ptr [rsp + 8], rax",
+       "17d lea rbp, [rax - 0xb0]"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "168 lea rbx, [rax - 0xb0]",
+       "16f mov qword ptr [rsp + 0x10], rcx"
+      ]
+     },
+     {
+      "rust": [
+       "19a nop word ptr [rax + rax]"
+      ],
+      "tag": "replace",
+      "target": [
+       "186 nop word ptr cs:[rax + rax]"
+      ]
+     },
+     {
+      "rust": [
+       "1ae mov rdi, r14"
+      ],
+      "tag": "replace",
+      "target": [
+       "19e lea rdi, [rsp + 0x40]"
+      ]
+     },
+     {
+      "rust": [
+       "1f0 mov rbx, qword ptr [rsp]"
+      ],
+      "tag": "replace",
+      "target": [
+       "1e0 mov r15, qword ptr [rsp + 0x10]"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "1ee mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "208 mov rax, qword ptr [rsp + 8]"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [
+       "221 mov r15, qword ptr [r15 + 0xa28]"
+      ],
+      "tag": "replace",
+      "target": [
+       "211 mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "224 mov r14, qword ptr [r14 + 0xa20]"
+      ]
+     },
+     {
+      "rust": [
+       "241 movups xmm0, xmmword ptr [r12 + rax + 0xb8]",
+       "24a movaps xmmword ptr [rsp + 0x40], xmm0",
+       "24f mov ecx, dword ptr [r12 + rax + 0xc8]",
+       "257 mov dword ptr [rsp + 0x50], ecx"
+      ],
+      "tag": "replace",
+      "target": [
+       "235 lea r12, [r14 + rax]",
+       "239 add r12, 0xb8"
+      ]
+     },
+     {
+      "rust": [
+       "27d call qword ptr [rip]"
+      ],
+      "tag": "replace",
+      "target": [
+       "262 call 0xffffffffffa428e0"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "274 mov rcx, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "296 mov rax, qword ptr [rsp + 8]",
+       "29b mov ecx, dword ptr [r12 + 0x10]",
+       "2a0 mov dword ptr [rsp + 0x30], ecx",
+       "2a4 movups xmm0, xmmword ptr [r12]",
+       "2a9 movaps xmmword ptr [rsp + 0x20], xmm0"
+      ]
+     },
+     {
+      "rust": [
+       "2c1 movups xmm0, xmmword ptr [rcx]"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [
+       "2c7 mov rax, qword ptr [rsp + 0x38]"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "2c7 movups xmm0, xmmword ptr [rcx]"
+      ]
+     }
+    ],
+    "hunks": 27
+   },
+   "size": 746
+  },
+  "value_select/local": {
+   "body_sha256": "54cb9124d2471a2c42c7a73683c61f67e583e4b0ed91b5a10da9a0fe8b377cd1",
+   "exact_registers": {
+    "diff": [
+     {
+      "rust": [
+       "e mov r14, rdx",
+       "11 mov r15, rsi",
+       "14 mov rbx, qword ptr [rsi + 0xa18]",
+       "1b mov rax, rbx"
+      ],
+      "tag": "replace",
+      "target": [
+       "e mov r14, rsi",
+       "11 mov qword ptr [rsp + 8], rdi",
+       "16 mov eax, dword ptr [rdx + 0x10]",
+       "19 mov dword ptr [rsp + 0x30], eax",
+       "1d movups xmm0, xmmword ptr [rdx]",
+       "20 movaps xmmword ptr [rsp + 0x20], xmm0",
+       "25 mov r13, qword ptr [rsi + 0xa18]",
+       "2c mov rax, r13"
+      ]
+     },
+     {
+      "rust": [
+       "27 mov rax, qword ptr [r15 + 0xa20]"
+      ],
+      "tag": "replace",
+      "target": [
+       "38 mov rax, qword ptr [r14 + 0xa20]",
+       "3f mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [
+       "37 mov qword ptr [rsp + 8], rdi",
+       "3c mov rcx, qword ptr [r15 + 0xa28]",
+       "43 mov r13, qword ptr [rip]",
+       "4a mov qword ptr [rsp + 0x18], rcx",
+       "4f mov qword ptr [rsp], rcx"
+      ],
+      "tag": "replace",
+      "target": [
+       "4c mov rax, qword ptr [r14 + 0xa28]",
+       "53 lea r14, [rsp + 0x20]",
+       "58 mov rbp, qword ptr [rip + 0x3a54f81]"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "64 mov qword ptr [rsp + 0x10], rax",
+       "69 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "6b lea r15, [rax - 0x10]"
+      ],
+      "tag": "replace",
+      "target": [
+       "80 lea r12, [rax - 0x10]"
+      ]
+     },
+     {
+      "rust": [
+       "7b lea rbp, [rax + rax*4]",
+       "7f mov rbx, 0xffffffffffffffff",
+       "86 nop word ptr cs:[rax + rax]",
+       "90 test rbp, rbp"
+      ],
+      "tag": "replace",
+      "target": [
+       "90 lea rbx, [rax + rax*4]",
+       "94 mov r13, 0xffffffffffffffff",
+       "9b nop dword ptr [rax + rax]",
+       "a0 test rbx, rbx"
+      ]
+     },
+     {
+      "rust": [
+       "95 lea r12, [rsi + 0x14]"
+      ],
+      "tag": "replace",
+      "target": [
+       "a5 lea r15, [rsi + 0x14]"
+      ]
+     },
+     {
+      "rust": [
+       "a1 call r13"
+      ],
+      "tag": "replace",
+      "target": [
+       "b1 call rbp"
+      ]
+     },
+     {
+      "rust": [
+       "b1 add r15, 0xb8",
+       "b8 inc rbx",
+       "bb add rbp, -0x14",
+       "bf mov rsi, r12"
+      ],
+      "tag": "replace",
+      "target": [
+       "c0 add r12, 0xb8",
+       "c7 inc r13",
+       "ca add rbx, -0x14",
+       "ce mov rsi, r15"
+      ]
+     },
+     {
+      "rust": [
+       "d0 mov rbx, qword ptr [rsp + 0x40]",
+       "d5 mov rax, qword ptr [rsp]"
+      ],
+      "tag": "replace",
+      "target": [
+       "e0 mov r13, qword ptr [rsp + 0x58]",
+       "e5 mov rax, qword ptr [rsp + 0x10]"
+      ]
+     },
+     {
+      "rust": [
+       "df mov qword ptr [rsp], rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "f0 mov qword ptr [rsp + 0x10], rax"
+      ]
+     },
+     {
+      "rust": [
+       "e8 mov rax, qword ptr [rax + rbx*8 + 0x8d0]"
+      ],
+      "tag": "replace",
+      "target": [
+       "fa mov rax, qword ptr [rax + r13*8 + 0x8d0]"
+      ]
+     },
+     {
+      "rust": [
+       "f5 mov qword ptr [rsp + 8], rdi",
+       "fa lea r12, [r15 + 0xa18]",
+       "101 mov rdi, r12",
+       "104 mov rsi, r14"
+      ],
+      "tag": "replace",
+      "target": [
+       "107 lea r15, [r14 + 0xa18]",
+       "10e lea rsi, [rsp + 0x20]",
+       "113 mov rdi, r15"
+      ]
+     },
+     {
+      "rust": [
+       "10c mov r13, qword ptr [r15 + 0xa30]",
+       "113 cmp rdx, r13"
+      ],
+      "tag": "replace",
+      "target": [
+       "11b mov rbp, qword ptr [r14 + 0xa30]",
+       "122 cmp rdx, rbp"
+      ]
+     },
+     {
+      "rust": [
+       "124 xor eax, eax",
+       "126 mov rdi, qword ptr [rsp + 8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "133 xor ecx, ecx",
+       "135 mov rax, qword ptr [rsp + 8]"
+      ]
+     },
+     {
+      "rust": [
+       "130 mov eax, dword ptr [r15 + 0x10]"
+      ],
+      "tag": "replace",
+      "target": [
+       "13f mov eax, dword ptr [r12 + 0x10]"
+      ]
+     },
+     {
+      "rust": [
+       "138 movups xmm0, xmmword ptr [r15]"
+      ],
+      "tag": "replace",
+      "target": [
+       "148 movups xmm0, xmmword ptr [r12]"
+      ]
+     },
+     {
+      "rust": [
+       "141 mov eax, dword ptr [r15 + 0x10]",
+       "145 mov dword ptr [rsp + 0x60], eax",
+       "149 movups xmm0, xmmword ptr [r15]",
+       "14d movaps xmmword ptr [rsp + 0x50], xmm0",
+       "152 lea r14, [rsp + 0x50]",
+       "157 mov rax, qword ptr [rsp + 0x10]"
+      ],
+      "tag": "replace",
+      "target": [
+       "152 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "16a mov qword ptr [rsp + 0x10], rax",
+       "16f lea rbp, [rax - 0xb0]",
+       "176 mov qword ptr [rsp], rcx"
+      ],
+      "tag": "replace",
+      "target": [
+       "164 mov qword ptr [rsp], rax",
+       "168 lea rbx, [rax - 0xb0]",
+       "16f mov qword ptr [rsp + 0x10], rcx"
+      ]
+     },
+     {
+      "rust": [
+       "181 lea r12, [rax + rax*4]"
+      ],
+      "tag": "replace",
+      "target": [
+       "17b lea r13, [rax + rax*4]"
+      ]
+     },
+     {
+      "rust": [
+       "18c nop dword ptr [rax]",
+       "190 test r12, r12"
+      ],
+      "tag": "replace",
+      "target": [
+       "186 nop word ptr cs:[rax + rax]",
+       "190 test r13, r13"
+      ]
+     },
+     {
+      "rust": [
+       "195 lea rbx, [rsi + 0x14]"
+      ],
+      "tag": "replace",
+      "target": [
+       "195 lea r14, [rsi + 0x14]"
+      ]
+     },
+     {
+      "rust": [
+       "19e mov rdi, r14",
+       "1a1 call r13"
+      ],
+      "tag": "replace",
+      "target": [
+       "19e lea rdi, [rsp + 0x40]",
+       "1a3 call rbp"
+      ]
+     },
+     {
+      "rust": [
+       "1b1 add rbp, 0xb8"
+      ],
+      "tag": "replace",
+      "target": [
+       "1b2 add rbx, 0xb8"
+      ]
+     },
+     {
+      "rust": [
+       "1bb add r12, -0x14",
+       "1bf mov rsi, rbx"
+      ],
+      "tag": "replace",
+      "target": [
+       "1bc add r13, -0x14",
+       "1c0 mov rsi, r14"
+      ]
+     },
+     {
+      "rust": [
+       "1e0 mov r15, qword ptr [rsp]"
+      ],
+      "tag": "replace",
+      "target": [
+       "1e0 mov r15, qword ptr [rsp + 0x10]"
+      ]
+     },
+     {
+      "rust": [
+       "1ed mov rax, qword ptr [rsp + 0x10]"
+      ],
+      "tag": "replace",
+      "target": [
+       "1ee mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "20a mov r14, qword ptr [r15 + 0xa28]",
+       "211 add rdx, r14",
+       "214 xor ebp, ebp",
+       "216 cmp rdx, rbx",
+       "219 mov rax, rbx",
+       "21c cmovb rax, rbp",
+       "220 mov r15, qword ptr [r15 + 0xa20]"
+      ],
+      "tag": "replace",
+      "target": [
+       "20a mov rax, qword ptr [r14 + 0xa28]",
+       "211 mov qword ptr [rsp], rax",
+       "215 add rdx, rax",
+       "218 xor ebx, ebx",
+       "21a cmp rdx, r13",
+       "21d mov rax, r13",
+       "220 cmovb rax, rbx",
+       "224 mov r14, qword ptr [r14 + 0xa20]"
+      ]
+     },
+     {
+      "rust": [
+       "231 lea rsi, [r15 + rax]",
+       "235 add rsi, 0xb8",
+       "23c mov ecx, dword ptr [r15 + rax + 0xc8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "235 lea r12, [r14 + rax]",
+       "239 add r12, 0xb8",
+       "240 mov ecx, dword ptr [r14 + rax + 0xc8]"
+      ]
+     },
+     {
+      "rust": [
+       "248 movups xmm0, xmmword ptr [r15 + rax + 0xb8]"
+      ],
+      "tag": "replace",
+      "target": [
+       "24c movups xmm0, xmmword ptr [r14 + rax + 0xb8]"
+      ]
+     },
+     {
+      "rust": [
+       "256 mov rdi, r12"
+      ],
+      "tag": "replace",
+      "target": [
+       "25a lea rsi, [rsp + 0x40]",
+       "25f mov rdi, r15"
+      ]
+     },
+     {
+      "rust": [
+       "25e cmp rdx, r13"
+      ],
+      "tag": "replace",
+      "target": [
+       "267 cmp rdx, rbp"
+      ]
+     },
+     {
+      "rust": [
+       "26b add r14, rdx"
+      ],
+      "tag": "replace",
+      "target": [
+       "274 mov rcx, qword ptr [rsp]",
+       "278 add rcx, rdx"
+      ]
+     },
+     {
+      "rust": [
+       "270 cmp r14, rbx",
+       "273 cmovae rax, rbx",
+       "277 sub r14, rax",
+       "27a imul rax, r14, 0xd0",
+       "281 lea rbp, [r15 + rax]",
+       "285 add rbp, 0x18",
+       "289 lea rax, [rbp + 0xa0]",
+       "290 test rbp, rbp"
+      ],
+      "tag": "replace",
+      "target": [
+       "27d cmp rcx, r13",
+       "280 cmovae rax, r13",
+       "284 sub rcx, rax",
+       "287 imul rax, rcx, 0xd0",
+       "28e lea rbx, [r14 + rax]",
+       "292 add rbx, 0x18",
+       "296 mov rax, qword ptr [rsp + 8]",
+       "29b mov ecx, dword ptr [r12 + 0x10]",
+       "2a0 mov dword ptr [rsp + 0x30], ecx",
+       "2a4 movups xmm0, xmmword ptr [r12]",
+       "2a9 movaps xmmword ptr [rsp + 0x20], xmm0",
+       "2ae lea rdx, [rbx + 0xa0]",
+       "2b5 test rbx, rbx"
+      ]
+     },
+     {
+      "rust": [
+       "298 cmovne rcx, rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "2bd cmovne rcx, rdx",
+       "2c1 mov edx, dword ptr [rcx + 0x10]",
+       "2c4 mov dword ptr [rax + 0x11], edx"
+      ]
+     },
+     {
+      "rust": [
+       "29f mov eax, dword ptr [rcx + 0x10]",
+       "2a2 mov rdi, qword ptr [rsp + 8]",
+       "2a7 mov dword ptr [rdi + 0x11], eax",
+       "2aa movups xmmword ptr [rdi + 1], xmm0",
+       "2ae mov al, 1",
+       "2b0 jmp 0x2b4",
+       "2b2 xor eax, eax",
+       "2b4 mov byte ptr [rdi], al",
+       "2b6 mov rax, rdi"
+      ],
+      "tag": "replace",
+      "target": [
+       "2ca movups xmmword ptr [rax + 1], xmm0",
+       "2ce mov cl, 1",
+       "2d0 mov byte ptr [rax], cl"
+      ]
+     },
+     {
+      "rust": [
+       "2c8 xor ebp, ebp"
+      ],
+      "tag": "replace",
+      "target": [
+       "2e1 xor ebx, ebx"
+      ]
+     }
+    ],
+    "hunks": 37
+   },
+   "frame": "0x68",
+   "normalized_registers": {
+    "diff": [
+     {
+      "rust": [
+       "11 mov r15, rsi"
+      ],
+      "tag": "replace",
+      "target": [
+       "11 mov qword ptr [rsp + 8], rdi",
+       "16 mov eax, dword ptr [rdx + 0x10]",
+       "19 mov dword ptr [rsp + 0x30], eax",
+       "1d movups xmm0, xmmword ptr [rdx]",
+       "20 movaps xmmword ptr [rsp + 0x20], xmm0"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "3f mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [
+       "37 mov qword ptr [rsp + 8], rdi"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [
+       "43 mov r13, qword ptr [rip]"
+      ],
+      "tag": "replace",
+      "target": [
+       "53 lea r14, [rsp + 0x20]",
+       "58 mov rbp, qword ptr [rip + 0x3a54f81]"
+      ]
+     },
+     {
+      "rust": [
+       "4f mov qword ptr [rsp], rcx"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "69 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "86 nop word ptr cs:[rax + rax]"
+      ],
+      "tag": "replace",
+      "target": [
+       "9b nop dword ptr [rax + rax]"
+      ]
+     },
+     {
+      "rust": [
+       "d5 mov rax, qword ptr [rsp]"
+      ],
+      "tag": "replace",
+      "target": [
+       "e5 mov rax, qword ptr [rsp + 0x10]"
+      ]
+     },
+     {
+      "rust": [
+       "df mov qword ptr [rsp], rax"
+      ],
+      "tag": "replace",
+      "target": [
+       "f0 mov qword ptr [rsp + 0x10], rax"
+      ]
+     },
+     {
+      "rust": [
+       "f5 mov qword ptr [rsp + 8], rdi"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [
+       "101 mov rdi, r12"
+      ],
+      "tag": "replace",
+      "target": [
+       "10e lea rsi, [rsp + 0x20]"
+      ]
+     },
+     {
+      "rust": [
+       "141 mov eax, dword ptr [r15 + 0x10]",
+       "145 mov dword ptr [rsp + 0x60], eax",
+       "149 movups xmm0, xmmword ptr [r15]",
+       "14d movaps xmmword ptr [rsp + 0x50], xmm0",
+       "152 lea r14, [rsp + 0x50]",
+       "157 mov rax, qword ptr [rsp + 0x10]"
+      ],
+      "tag": "replace",
+      "target": [
+       "152 mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [
+       "16a mov qword ptr [rsp + 0x10], rax",
+       "16f lea rbp, [rax - 0xb0]"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "168 lea rbx, [rax - 0xb0]",
+       "16f mov qword ptr [rsp + 0x10], rcx"
+      ]
+     },
+     {
+      "rust": [
+       "18c nop dword ptr [rax]"
+      ],
+      "tag": "replace",
+      "target": [
+       "186 nop word ptr cs:[rax + rax]"
+      ]
+     },
+     {
+      "rust": [
+       "19e mov rdi, r14"
+      ],
+      "tag": "replace",
+      "target": [
+       "19e lea rdi, [rsp + 0x40]"
+      ]
+     },
+     {
+      "rust": [
+       "1e0 mov r15, qword ptr [rsp]"
+      ],
+      "tag": "replace",
+      "target": [
+       "1e0 mov r15, qword ptr [rsp + 0x10]"
+      ]
+     },
+     {
+      "rust": [
+       "1ed mov rax, qword ptr [rsp + 0x10]"
+      ],
+      "tag": "replace",
+      "target": [
+       "1ee mov rax, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "211 mov qword ptr [rsp], rax"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "25a lea rsi, [rsp + 0x40]"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "274 mov rcx, qword ptr [rsp]"
+      ]
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "296 mov rax, qword ptr [rsp + 8]",
+       "29b mov ecx, dword ptr [r12 + 0x10]",
+       "2a0 mov dword ptr [rsp + 0x30], ecx",
+       "2a4 movups xmm0, xmmword ptr [r12]",
+       "2a9 movaps xmmword ptr [rsp + 0x20], xmm0"
+      ]
+     },
+     {
+      "rust": [
+       "29c movups xmm0, xmmword ptr [rcx]"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [
+       "2a2 mov rdi, qword ptr [rsp + 8]"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [],
+      "tag": "delete",
+      "target": [
+       "2c7 movups xmm0, xmmword ptr [rcx]"
+      ]
+     },
+     {
+      "rust": [
+       "2b0 jmp 0x2b4",
+       "2b2 xor eax, eax"
+      ],
+      "tag": "insert",
+      "target": []
+     },
+     {
+      "rust": [
+       "2b6 mov rax, rdi"
+      ],
+      "tag": "insert",
+      "target": []
+     }
+    ],
+    "hunks": 27
+   },
+   "size": 716
+  }
+ }
+}

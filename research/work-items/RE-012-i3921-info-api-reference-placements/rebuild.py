@@ -555,7 +555,7 @@ def derive_and_place(registry_path: Path = BYTE_WINDOWS_PATH) -> dict:
     if len(image) != EXPECTED_BINARY_SIZE or sha256(image) != EXPECTED_BINARY_SHA256:
         raise AssertionError("Target binary node #115 digest/size mismatch")
 
-    registry = json.loads(registry_path.read_text(encoding="utf-8"))
+    registry = byte_progress.load_registry(REPO_ROOT, Path(registry_path).resolve().relative_to(REPO_ROOT).as_posix())
     elf = parse_elf_tables(image)
     secs = elf["secs"]
     text = secs[".text"]
@@ -1015,7 +1015,7 @@ def verify_staged_coverage(res: dict) -> dict:
     """Validate upgraded windows through tools/byte_progress.py::load_coverage without touching repo files."""
     import tempfile
 
-    base = json.loads(BYTE_WINDOWS_PATH.read_text(encoding="utf-8"))
+    base = byte_progress.load_registry(REPO_ROOT)
     components = json.loads(COMPONENTS_PATH.read_text(encoding="utf-8"))["components"]
     rel_dir = PACKET_DIR.relative_to(REPO_ROOT).as_posix()
     by_id = {w["id"]: w for w in res["delta_windows"]}

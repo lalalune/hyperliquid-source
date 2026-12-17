@@ -9,6 +9,17 @@ import subprocess
 import sys
 import unittest
 
+def _load_sharded_registry(root_path, reg_path="research/byte-windows.json"):
+    import sys as _sys
+    from pathlib import Path as _Path
+    _root = _Path(root_path).resolve()
+    _tools = str(_root / "tools")
+    if _tools not in _sys.path:
+        _sys.path.insert(0, _tools)
+    import byte_progress as _bp
+    return _bp.load_registry(_root, reg_path)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-015-i3909-cross-cgu-codec-placements"
 
@@ -55,7 +66,7 @@ class ConstantsCrossCguCodecPlacementsTests(unittest.TestCase):
         import byte_progress
 
         comp_doc = json.loads((ROOT / "research/components.json").read_text(encoding="utf-8"))
-        bw = json.loads((ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))
+        bw = _load_sharded_registry(ROOT)
         comp = json.loads((PACKET / "linked-comparison.json").read_text(encoding="utf-8"))
         packet_rel = str(PACKET.relative_to(ROOT))
         bw["evidence_sha256"][f"{packet_rel}/linked-code.bin"] = hashlib.sha256(

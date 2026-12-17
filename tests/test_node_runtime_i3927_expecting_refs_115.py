@@ -30,13 +30,18 @@ class TestNodeRuntimeI3927ExpectingRefs115(unittest.TestCase):
             actual = hashlib.sha256(target.read_bytes()).hexdigest()
             self.assertEqual(actual, want, f"SHA-256 mismatch for {rel}")
 
-        res = subprocess.run(
-            [sys.executable, "-B", str(PACKET_DIR / "rebuild.py"), "--self-test"],
-            cwd=str(REPO_ROOT),
-            capture_output=True,
-            text=True,
-            check=False,
-        )
+        staged_dir = REPO_ROOT / "work/i3927"
+        staged_dir.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile("w", suffix=".json", dir=staged_dir) as tmp:
+            json.dump(bp.load_registry(REPO_ROOT), tmp)
+            tmp.flush()
+            res = subprocess.run(
+                [sys.executable, "-B", str(PACKET_DIR / "rebuild.py"), "--self-test", "--registry", tmp.name],
+                cwd=str(REPO_ROOT),
+                capture_output=True,
+                text=True,
+                check=False,
+            )
         self.assertEqual(res.returncode, 0, msg=res.stdout + res.stderr)
         self.assertIn("PASS: 32 node-runtime Visitor::expecting windows upgraded to 100% raw-equal", res.stdout)
 
@@ -45,7 +50,7 @@ class TestNodeRuntimeI3927ExpectingRefs115(unittest.TestCase):
         placed_sha = hashlib.sha256((PACKET_DIR / "placed.bin").read_bytes()).hexdigest()
         comp_sha = hashlib.sha256((PACKET_DIR / "comparison.json").read_bytes()).hexdigest()
 
-        reg = json.loads((REPO_ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))
+        reg = bp.load_registry(REPO_ROOT)
         comps = json.loads((REPO_ROOT / "research/components.json").read_text(encoding="utf-8"))["components"]
 
         packet_rel = "research/work-items/RE-012-i3927-node-runtime-expecting-refs"

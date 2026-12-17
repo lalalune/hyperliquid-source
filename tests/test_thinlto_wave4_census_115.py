@@ -34,7 +34,7 @@ class ThinLtoWave4Census115Tests(unittest.TestCase):
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
 
     def test_disjoint_from_registry_or_registered_as_dependencies(self):
-        bw = json.loads((ROOT / 'research/byte-windows.json').read_text())
+        bw = byte_progress.load_registry(ROOT)
         other = [
             (w['start'], w['end'])
             for w in bw['windows']

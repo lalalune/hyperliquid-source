@@ -28,6 +28,7 @@ pub mod spot_levels;
 pub mod spot_members;
 pub mod spot_ordered;
 pub mod spot_routes;
+pub mod stake_delta;
 pub mod tiers;
 pub mod vlm;
 pub mod volume_fold;

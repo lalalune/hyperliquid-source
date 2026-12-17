@@ -24,6 +24,17 @@ import sys
 import tempfile
 from pathlib import Path
 
+def _load_sharded_registry(root_path, reg_path="research/byte-windows.json"):
+    import sys as _sys
+    from pathlib import Path as _Path
+    _root = _Path(root_path).resolve()
+    _tools = str(_root / "tools")
+    if _tools not in _sys.path:
+        _sys.path.insert(0, _tools)
+    import byte_progress as _bp
+    return _bp.load_registry(_root, reg_path)
+
+
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 sys.path.insert(0, str(REPO / "tools"))
@@ -432,7 +443,7 @@ def run_negative_controls(
         reloc_shifts += 1
 
     # Fast synthetic 2-window overlap rejection via byte_progress.load_coverage
-    bw_orig = json.loads((REPO / "research/byte-windows.json").read_text())
+    bw_orig = _load_sharded_registry(REPO)
     comps = json.loads((REPO / "research/components.json").read_text())["components"]
     rel_records_path = f"research/work-items/{HERE.name}/records.json"
     rel_bodies_path = f"research/work-items/{HERE.name}/bodies.bin"
@@ -475,7 +486,7 @@ def run_negative_controls(
 def validate_staged_delta(delta: dict) -> dict:
     bw_path = REPO / "research/byte-windows.json"
     comps = json.loads((REPO / "research/components.json").read_text())["components"]
-    bw = json.loads(bw_path.read_text())
+    bw = _load_sharded_registry(REPO, bw_path)
     existing_ids = {w["id"] for w in bw["windows"]}
     new_windows = []
     for w in delta["windows"]:

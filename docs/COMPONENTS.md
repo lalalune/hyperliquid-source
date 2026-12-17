@@ -80,7 +80,7 @@ Block application, state roots and checkpoint handoff.
 Action envelopes, signing payloads and delayed actions.
 
 - Target: node115.
-- Implementation paths: `src/node115-signed-action-four-field`, `src/node115-usd-class-transfer`, `src/node115-action-admission-binding`, `src/node115-action-any-reader`, `src/node115-action-enum-variant-matchers`, `src/node115-governance-codec`, `src/node115-msgpack-number-identifier`, `src/node115-noop-preimage`, `src/node115-twap-action-wire`, `src/node115-twap-cancel-signing-input`, `src/node115-vote-choice-weight`, `src/action-wire`.
+- Implementation paths: `src/node115-signed-action-four-field`, `src/node115-usd-class-transfer`, `src/node115-action-admission-binding`, `src/node115-action-any-reader`, `src/node115-action-enum-variant-matchers`, `src/node115-governance-codec`, `src/node115-msgpack-number-identifier`, `src/node115-noop-preimage`, `src/node115-twap-action-wire`, `src/node115-twap-cancel-signing-input`, `src/node115-vote-choice-weight`, `src/action-wire`, `src/node115-alt-trading-action-serialize`.
 - Observed diagnostic paths: 5.
 - First task: Recover tags, signing domains, replay checks and error precedence.
 
@@ -120,7 +120,7 @@ Book storage, price/time priority and order lifecycle.
 Positions, margin, oracles, liquidations and spot balances.
 
 - Target: node115.
-- Implementation paths: `src/clearinghouse`, `src/node115-borrow-lend-codec`, `src/node115-borrow-lend-content-assembly`, `src/node115-clearinghouse-ntl-ratio`, `src/node115-finite-ratio-clamp`, `src/node115-leverage-aggregate`, `src/node115-margin-flat-compose`, `src/node115-margin-mode-codec`, `src/node115-margin-mode-identifier`, `src/node115-margin-range`, `src/node115-margin-row`, `src/node115-margin-tree-range`, `src/node115-notional-collector`, `src/node115-open-interest-cap`, `src/node115-oracle-entry-lifecycle`, `src/node115-oracle-nested-keys`, `src/node115-oracle-outcome-kind`, `src/node115-outcome-payload`, `src/node115-outcome-record-msgpack`, `src/node115-portfolio-split-entries`, `src/node115-position-transition`, `src/node115-price-list-retain`, `src/node115-scale-zero-caller`, `src/node115-risk-spot-balance-guards`, `src/node115-risk-spot-hold-release`, `src/node115-risk-spot-value`, `src/node115-risk-indexmap-lookups`, `src/node115-risk-spot-hold-reserve`, `src/node115-risk-spot-keyed-refresh`, `src/node115-risk-spot-try-hold`, `src/node115-risk-indexmap-get-or-err`, `src/node115-risk-book-lookups`, `src/node115-risk-book-chain`, `src/node115-risk-book-counter`, `src/node115-risk-book-status`, `src/node115-alt-trading-first-party`.
+- Implementation paths: `src/clearinghouse`, `src/node115-borrow-lend-codec`, `src/node115-borrow-lend-content-assembly`, `src/node115-clearinghouse-ntl-ratio`, `src/node115-finite-ratio-clamp`, `src/node115-leverage-aggregate`, `src/node115-margin-flat-compose`, `src/node115-margin-mode-codec`, `src/node115-margin-mode-identifier`, `src/node115-margin-range`, `src/node115-margin-row`, `src/node115-margin-tree-range`, `src/node115-notional-collector`, `src/node115-open-interest-cap`, `src/node115-oracle-entry-lifecycle`, `src/node115-oracle-nested-keys`, `src/node115-oracle-outcome-kind`, `src/node115-outcome-payload`, `src/node115-outcome-record-msgpack`, `src/node115-portfolio-split-entries`, `src/node115-position-transition`, `src/node115-price-list-retain`, `src/node115-scale-zero-caller`, `src/node115-risk-spot-balance-guards`, `src/node115-risk-spot-hold-release`, `src/node115-risk-spot-value`, `src/node115-risk-indexmap-lookups`, `src/node115-risk-spot-hold-reserve`, `src/node115-risk-spot-keyed-refresh`, `src/node115-risk-spot-try-hold`, `src/node115-risk-indexmap-get-or-err`, `src/node115-risk-book-lookups`, `src/node115-risk-book-chain`, `src/node115-risk-book-counter`, `src/node115-risk-book-status`, `src/node115-alt-trading-first-party`, `src/node115-risk-question-outcome`.
 - Observed diagnostic paths: 14.
 - First task: Map margin/liquidation formulas and state mutations; prove sign and unit conventions.
 
@@ -150,7 +150,7 @@ Fee tiers, volume accounting and rebates.
 Vault and subaccount accounting and permissions.
 
 - Target: node115.
-- Implementation paths: `src/node115-vault-identity-guards`, `src/node115-vault-create-context`, `src/node115-vault-address`, `src/node115-vault-redistribution`, `src/node115-vault-weight-update`, `src/vaults`.
+- Implementation paths: `src/node115-vault-identity-guards`, `src/node115-vault-create-context`, `src/node115-vault-address`, `src/node115-vault-redistribution`, `src/node115-vault-weight-update`, `src/vaults`, `src/node115-vaults-field-visitors`.
 - Observed diagnostic paths: 2.
 - First task: Recover share accounting, transfer restrictions and liquidation interaction.
 

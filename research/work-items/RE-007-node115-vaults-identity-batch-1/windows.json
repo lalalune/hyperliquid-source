@@ -1,0 +1,561 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-007-node115-vaults-identity-batch-1",
+  "component": "vaults",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "size": 105896032
+  },
+  "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "profile": "cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked; profile opt-level=3, overflow-checks=true, lto=\"thin\", [profile.release.package.hl_i3925_b1_l1] codegen-units=256, hl_i3925_b1_eq codegen-units=3 (external crates: chrono =0.4.38, tiny-keccak =2.0.2, tikv-jemallocator =0.6.0 as global allocator); RUSTFLAGS=\"-C save-temps\" only to retain post-LTO objects",
+  "summary": {
+    "windows": 4,
+    "unique_bodies": 4,
+    "bytes": 2467,
+    "raw_equal_bytes": 2325,
+    "relocation_bytes": 144,
+    "non_relocation_bytes": 2323,
+    "bodies_bin_sha256": "389bb710f79a48429a4caf0351394a0370a2fa35df999adf4894ef0b5ac9ae6b"
+  },
+  "windows": [
+    {
+      "id": "node115-i3925-b1-vaults-366aca0",
+      "label": "vaults SubAccountTracker::new_sub_account_user (RE-007 i3925-b1 reconstruction; lead l1/src/sub_account.rs)",
+      "component": "vaults",
+      "target": "node115",
+      "start": 57060512,
+      "end": 57061207,
+      "target_body_sha256": "cbe85ebb390639209045c26fa3e18fd7a5850b7ff1c099a3aacd0cb603794b00",
+      "source": {
+        "path": "research/work-items/RE-007-node115-vaults-identity-batch-1/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "7006b0e8931e616790ec99d19cf5054f22fd3b721fb39147a13b65831373445f"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-007-node115-vaults-identity-batch-1)",
+      "evidence": "research/work-items/RE-007-node115-vaults-identity-batch-1/windows.json",
+      "relocations": {
+        "path": "research/work-items/RE-007-node115-vaults-identity-batch-1/windows.json",
+        "pointer": [
+          "relocations",
+          0
+        ]
+      }
+    },
+    {
+      "id": "node115-i3925-b1-vaults-366b350",
+      "label": "vaults SubAccountTracker::validate_name (RE-007 i3925-b1 reconstruction; lead l1/src/sub_account.rs)",
+      "component": "vaults",
+      "target": "node115",
+      "start": 57062224,
+      "end": 57062649,
+      "target_body_sha256": "b4b1c0024f129b6dad72e74b781348a8a16b9a8bccc95e9f341dd2d175cbcd52",
+      "source": {
+        "path": "research/work-items/RE-007-node115-vaults-identity-batch-1/bodies.bin",
+        "encoding": "binary",
+        "offset": 695,
+        "body_sha256": "9960a01dae2d62035e7f79f6c50e15705466bd08ec5ada45d85db8ea29585752"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-007-node115-vaults-identity-batch-1)",
+      "evidence": "research/work-items/RE-007-node115-vaults-identity-batch-1/windows.json",
+      "relocations": {
+        "path": "research/work-items/RE-007-node115-vaults-identity-batch-1/windows.json",
+        "pointer": [
+          "relocations",
+          1
+        ]
+      }
+    },
+    {
+      "id": "node115-i3925-b1-vaults-44aad40",
+      "label": "vaults Vault::equity (RE-007 i3925-b1 reconstruction; lead l1/src/vault/mod.rs)",
+      "component": "vaults",
+      "target": "node115",
+      "start": 72002880,
+      "end": 72003607,
+      "target_body_sha256": "d23980e507beb0b7c4409379f7cda789e08f9fdfed738b1db7c98d6f53fec327",
+      "source": {
+        "path": "research/work-items/RE-007-node115-vaults-identity-batch-1/bodies.bin",
+        "encoding": "binary",
+        "offset": 1120,
+        "body_sha256": "7a2e812eefff3ede9f11225497ec204989409c02bc7a3bca0fd4eff88a348983"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-007-node115-vaults-identity-batch-1)",
+      "evidence": "research/work-items/RE-007-node115-vaults-identity-batch-1/windows.json",
+      "relocations": {
+        "path": "research/work-items/RE-007-node115-vaults-identity-batch-1/windows.json",
+        "pointer": [
+          "relocations",
+          2
+        ]
+      }
+    },
+    {
+      "id": "node115-i3925-b1-vaults-44acdc0",
+      "label": "vaults Vault::lockup_until (RE-007 i3925-b1 reconstruction; lead l1/src/vault/mod.rs)",
+      "component": "vaults",
+      "target": "node115",
+      "start": 72011200,
+      "end": 72011820,
+      "target_body_sha256": "0b297b78a74a2a59791ffa5eb79e2df09f1adc5eac265146fa10b3edc011a0fc",
+      "source": {
+        "path": "research/work-items/RE-007-node115-vaults-identity-batch-1/bodies.bin",
+        "encoding": "binary",
+        "offset": 1847,
+        "body_sha256": "aa281b5bb680f204f0024024e7af17d5bd2a873ed89956a1235245cffefff867"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-007-node115-vaults-identity-batch-1)",
+      "evidence": "research/work-items/RE-007-node115-vaults-identity-batch-1/windows.json",
+      "relocations": {
+        "path": "research/work-items/RE-007-node115-vaults-identity-batch-1/windows.json",
+        "pointer": [
+          "relocations",
+          3
+        ]
+      }
+    }
+  ],
+  "relocations": [
+    [
+      {
+        "offset": 30,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 54,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 70,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 325,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 491,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 521,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 540,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 581,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 634,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 659,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 683,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 691,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      }
+    ],
+    [
+      {
+        "offset": 58,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 69,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 137,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 179,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 248,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 271,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 307,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 345,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 413,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 421,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      }
+    ],
+    [
+      {
+        "offset": 31,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 547,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 653,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 659,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 700,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 706,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 715,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 721,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      }
+    ],
+    [
+      {
+        "offset": 73,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 243,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 346,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 439,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 547,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 582,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      }
+    ]
+  ],
+  "comparisons": [
+    {
+      "id": "node115-i3925-b1-vaults-366aca0",
+      "start_hex": "0x366aca0",
+      "end_hex": "0x366af57",
+      "lead": "l1/src/sub_account.rs",
+      "compiled_symbol": "_ZN14hl_i3925_b1_l111sub_account17SubAccountTracker20new_sub_account_user17h3bcd3d16339a135cE",
+      "bytes": 695,
+      "raw_equal_bytes": 648,
+      "relocation_bytes": 48,
+      "non_relocation_bytes": 647,
+      "relocation_count": 12,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        30,
+        31,
+        32,
+        33,
+        54,
+        55,
+        56,
+        57,
+        70,
+        71,
+        72,
+        73,
+        325,
+        326,
+        327,
+        491,
+        492,
+        493,
+        494,
+        521,
+        522,
+        523,
+        524,
+        540,
+        541,
+        542,
+        543,
+        581,
+        582,
+        583,
+        584,
+        634,
+        635,
+        636,
+        637,
+        659,
+        660,
+        661,
+        662,
+        683,
+        684,
+        685,
+        686,
+        691,
+        692,
+        693,
+        694
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "id": "node115-i3925-b1-vaults-366b350",
+      "start_hex": "0x366b350",
+      "end_hex": "0x366b4f9",
+      "lead": "l1/src/sub_account.rs",
+      "compiled_symbol": "_ZN14hl_i3925_b1_l111sub_account17SubAccountTracker13validate_name17h09c247729f19dbe7E",
+      "bytes": 425,
+      "raw_equal_bytes": 385,
+      "relocation_bytes": 40,
+      "non_relocation_bytes": 385,
+      "relocation_count": 10,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        58,
+        59,
+        60,
+        61,
+        69,
+        70,
+        71,
+        72,
+        137,
+        138,
+        139,
+        140,
+        179,
+        180,
+        181,
+        182,
+        248,
+        249,
+        250,
+        251,
+        271,
+        272,
+        273,
+        274,
+        307,
+        308,
+        309,
+        310,
+        345,
+        346,
+        347,
+        348,
+        413,
+        414,
+        415,
+        416,
+        421,
+        422,
+        423,
+        424
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "id": "node115-i3925-b1-vaults-44aad40",
+      "start_hex": "0x44aad40",
+      "end_hex": "0x44ab017",
+      "lead": "eq/src/lib.rs",
+      "compiled_symbol": "_ZN14hl_i3925_b1_eq5Vault6equity17h5424fa2f9091b18eE",
+      "bytes": 727,
+      "raw_equal_bytes": 695,
+      "relocation_bytes": 32,
+      "non_relocation_bytes": 695,
+      "relocation_count": 8,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        31,
+        32,
+        33,
+        34,
+        547,
+        548,
+        549,
+        550,
+        653,
+        654,
+        655,
+        656,
+        659,
+        660,
+        661,
+        662,
+        700,
+        701,
+        702,
+        703,
+        706,
+        707,
+        708,
+        709,
+        715,
+        716,
+        717,
+        718,
+        721,
+        722,
+        723,
+        724
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "id": "node115-i3925-b1-vaults-44acdc0",
+      "start_hex": "0x44acdc0",
+      "end_hex": "0x44ad02c",
+      "lead": "l1/src/vault.rs",
+      "compiled_symbol": "_ZN14hl_i3925_b1_l15vault5Vault12lockup_until17h750ecadc7d25c6adE",
+      "bytes": 620,
+      "raw_equal_bytes": 597,
+      "relocation_bytes": 24,
+      "non_relocation_bytes": 596,
+      "relocation_count": 6,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        73,
+        74,
+        75,
+        76,
+        243,
+        244,
+        245,
+        346,
+        347,
+        348,
+        349,
+        439,
+        440,
+        441,
+        442,
+        547,
+        548,
+        549,
+        550,
+        582,
+        583,
+        584,
+        585
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  ]
+}

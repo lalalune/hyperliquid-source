@@ -1,0 +1,161 @@
+3a9ef97f0f2ecb1b59df2344b2f3c59c36ee7db3
+Python 3.12.3
+Linux x86_64
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+inline 756
+node115-w4-thinlto- 0 0
+node115-w5-thinlto- 0 0
+loaded 81017
+node115-w4-thinlto- 1218 679264
+node115-w5-thinlto- 185 158351
+node115-thinlto-141cc40 0x141cc40 0x141d8e1 3233 554889e541574156 ad3fa0abd939c5ef8c5b76fb018c5321c19a350ee67cbe9981eb08776be852e9
+node115-thinlto-5c81610 0x5c81610 0x5c817b1 417 554889e541574156 1bcf6219c80e93af7b8615f87ceac06a47e8742176c7c13270f971ad8e30e4da
+node115-thinlto-5c9cce0 0x5c9cce0 0x5c9cfda 762 554889e541574156 ebd0c5f2fab73461d1f7d97a480b638ba399b7f0cad855bb107f43b05fe8d12f
+node115-serde-mono-vendored-crates-1f9df20 0x1f9df20 0x1f9e2ee 974 5541574156415541 393ceb480aaf5f325c0c93ea85acb10f94faed937eecaa8fbede432543b723a4
+node115-serde-mono2-vendored-crates-1dead50 0x1dead50 0x1deaf2c 476 4157415641545348 8f0838a1ca3eb07745ec09062223e6de51b0dfe8ca34bbbd7628a063eda28309
+enum placements 231 without relocations 69
+
+Base, ten tests
+test_references (tests.test_thinlto_constant_references_115.ConstantReferences.test_references) ... ERROR
+test_external_fields (tests.test_thinlto_external_slots_115.ThinLTOExternalSlots.test_external_fields) ... FAIL
+test_disjoint_from_registry_or_registered_as_dependencies (tests.test_thinlto_wave4_census_115.ThinLtoWave4Census115Tests.test_disjoint_from_registry_or_registered_as_dependencies) ... ok
+test_negative_controls_reject_drop_glue_harness_excluded_and_mutation (tests.test_thinlto_wave4_census_115.ThinLtoWave4Census115Tests.test_negative_controls_reject_drop_glue_harness_excluded_and_mutation) ... ok
+test_packet_verifies_and_manifest (tests.test_thinlto_wave4_census_115.ThinLtoWave4Census115Tests.test_packet_verifies_and_manifest) ... ok
+test_disjoint_from_registry_and_peers (tests.test_thinlto_wave5_census_115.ThinLtoWave5Census115Tests.test_disjoint_from_registry_and_peers) ... ok
+test_negative_controls_reject_drop_glue_harness_excluded_and_mutation (tests.test_thinlto_wave5_census_115.ThinLtoWave5Census115Tests.test_negative_controls_reject_drop_glue_harness_excluded_and_mutation) ... ok
+test_packet_verifies_and_manifest (tests.test_thinlto_wave5_census_115.ThinLtoWave5Census115Tests.test_packet_verifies_and_manifest) ... ok
+test_enum_reader_placements (tests.test_serde_dispatch_references_115.DispatchReferences.test_enum_reader_placements) ... ERROR
+test_sections (tests.test_serde_dispatch_references_115.DispatchReferences.test_sections) ... ERROR
+
+======================================================================
+ERROR: test_references (tests.test_thinlto_constant_references_115.ConstantReferences.test_references)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_thinlto_constant_references_115.py", line 83, in test_references
+    w = windows[r["id"]]
+        ~~~~~~~^^^^^^^^^
+KeyError: 'node115-thinlto-141cc40'
+
+======================================================================
+ERROR: test_enum_reader_placements (tests.test_serde_dispatch_references_115.DispatchReferences.test_enum_reader_placements)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_serde_dispatch_references_115.py", line 127, in test_enum_reader_placements
+    w = rows[record["id"]]
+        ~~~~^^^^^^^^^^^^^^
+KeyError: 'node115-serde-mono2-vendored-crates-1dead50'
+
+======================================================================
+ERROR: test_sections (tests.test_serde_dispatch_references_115.DispatchReferences.test_sections)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_serde_dispatch_references_115.py", line 52, in test_sections
+    w = active[r["id"]]
+        ~~~~~~^^^^^^^^^
+KeyError: 'node115-serde-mono-vendored-crates-1f9df20'
+
+======================================================================
+FAIL: test_external_fields (tests.test_thinlto_external_slots_115.ThinLTOExternalSlots.test_external_fields)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_thinlto_external_slots_115.py", line 49, in test_external_fields
+    self.assertEqual(set(owners), enabled)
+AssertionError: Items in the second set but not the first:
+'node115-w4-thinlto-rust-core-2a8dd50'
+'node115-w4-thinlto-rust-core-5c784d0'
+'node115-w2-thinlto-267dbf0'
+
+----------------------------------------------------------------------
+Missing owner IDs (first three shown above): 1773
+Ran 10 tests in 9.836s
+
+FAILED (failures=1, errors=3)
+VERIFIED RE-002-node115-thinlto-wave4-census: 1218 windows, 679,264 bytes, 43 raw-equal, 0 relaxed, 28 crates
+VERIFIED RE-002-node115-thinlto-wave5-census: 185 windows, 158,351 bytes, 5 raw-equal, 0 relaxed, 9 crates
+
+Loader only, 6a3e6bd2506d6d318df62a41aba3d51537129170
+ERROR: test_references (tests.test_thinlto_constant_references_115.ConstantReferences.test_references)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_thinlto_constant_references_115.py", line 86, in test_references
+    self.assertEqual((w["start"], w["end"], frames[a]), (a, b, b))
+                      ~^^^^^^^^^
+KeyError: 'start'
+
+----------------------------------------------------------------------
+Ran 4 tests in 10.135s
+
+FAILED (errors=1)
+
+Wave coverage before upstream pin repair, 647ff23d29d6fa7caca1855da69d3ce8353866e3
+ERROR: test_disjoint_from_registry_or_registered_as_dependencies (tests.test_thinlto_wave4_census_115.ThinLtoWave4Census115Tests.test_disjoint_from_registry_or_registered_as_dependencies)
+ValueError: Byte evidence digest changed: research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md
+ERROR: test_disjoint_from_registry_and_peers (tests.test_thinlto_wave5_census_115.ThinLtoWave5Census115Tests.test_disjoint_from_registry_and_peers)
+ValueError: Byte evidence digest changed: research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md
+
+Expanded after, 3a9ef97f0f2ecb1b59df2344b2f3c59c36ee7db3
+test_references (tests.test_thinlto_constant_references_115.ConstantReferences.test_references) ... ok
+test_external_fields (tests.test_thinlto_external_slots_115.ThinLTOExternalSlots.test_external_fields) ... ok
+test_disjoint_from_registry_or_registered_as_dependencies (tests.test_thinlto_wave4_census_115.ThinLtoWave4Census115Tests.test_disjoint_from_registry_or_registered_as_dependencies) ... ok
+test_negative_controls_reject_drop_glue_harness_excluded_and_mutation (tests.test_thinlto_wave4_census_115.ThinLtoWave4Census115Tests.test_negative_controls_reject_drop_glue_harness_excluded_and_mutation) ... ok
+test_packet_verifies_and_manifest (tests.test_thinlto_wave4_census_115.ThinLtoWave4Census115Tests.test_packet_verifies_and_manifest) ... ok
+test_disjoint_from_registry_and_peers (tests.test_thinlto_wave5_census_115.ThinLtoWave5Census115Tests.test_disjoint_from_registry_and_peers) ... ok
+test_negative_controls_reject_drop_glue_harness_excluded_and_mutation (tests.test_thinlto_wave5_census_115.ThinLtoWave5Census115Tests.test_negative_controls_reject_drop_glue_harness_excluded_and_mutation) ... ok
+test_packet_verifies_and_manifest (tests.test_thinlto_wave5_census_115.ThinLtoWave5Census115Tests.test_packet_verifies_and_manifest) ... ok
+test_enum_reader_placements (tests.test_serde_dispatch_references_115.DispatchReferences.test_enum_reader_placements) ... ok
+test_sections (tests.test_serde_dispatch_references_115.DispatchReferences.test_sections) ... ok
+test_negative_control_byte_mutation_breaks_qualification (tests.test_thinlto_std_vendor_census_115.ThinLtoStdVendorCensus115Tests.test_negative_control_byte_mutation_breaks_qualification) ... ok
+test_own_crate_and_license_gates (tests.test_thinlto_std_vendor_census_115.ThinLtoStdVendorCensus115Tests.test_own_crate_and_license_gates) ... ok
+test_packet_verifies_against_node115_and_manifest (tests.test_thinlto_std_vendor_census_115.ThinLtoStdVendorCensus115Tests.test_packet_verifies_against_node115_and_manifest) ... ok
+test_windows_registered_strictly_as_dependencies (tests.test_thinlto_std_vendor_census_115.ThinLtoStdVendorCensus115Tests.test_windows_registered_strictly_as_dependencies) ... FAIL
+test_defining_crate_and_license_gates (tests.test_thinlto_wave2_census_115.ThinLtoWave2Census115Tests.test_defining_crate_and_license_gates) ... ok
+test_negative_control_byte_mutation (tests.test_thinlto_wave2_census_115.ThinLtoWave2Census115Tests.test_negative_control_byte_mutation) ... ok
+test_packet_verifies_against_node115_and_manifest (tests.test_thinlto_wave2_census_115.ThinLtoWave2Census115Tests.test_packet_verifies_against_node115_and_manifest) ... ok
+test_windows_registered_strictly_as_dependencies (tests.test_thinlto_wave2_census_115.ThinLtoWave2Census115Tests.test_windows_registered_strictly_as_dependencies) ... ok
+test_negative_controls_reject_harness_token_and_mutation (tests.test_thinlto_wave3_census_115.ThinLtoWave3Census115Tests.test_negative_controls_reject_harness_token_and_mutation) ... ok
+test_packet_verifies_and_manifest (tests.test_thinlto_wave3_census_115.ThinLtoWave3Census115Tests.test_packet_verifies_and_manifest) ... ok
+test_registry_rows_are_dependencies_and_disjoint (tests.test_thinlto_wave3_census_115.ThinLtoWave3Census115Tests.test_registry_rows_are_dependencies_and_disjoint) ... ok
+
+======================================================================
+FAIL: test_windows_registered_strictly_as_dependencies (tests.test_thinlto_std_vendor_census_115.ThinLtoStdVendorCensus115Tests.test_windows_registered_strictly_as_dependencies)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_thinlto_std_vendor_census_115.py", line 46, in test_windows_registered_strictly_as_dependencies
+    self.assertEqual(sum(int(r['raw_equal']) for r in rows), 446)
+AssertionError: 448 != 446
+
+----------------------------------------------------------------------
+Ran 21 tests in 103.902s
+
+FAILED (failures=1)
+VERIFIED RE-002-node115-thinlto-wave4-census: 1218 windows, 679,264 bytes, 43 raw-equal, 0 relaxed, 28 crates
+VERIFIED RE-002-node115-thinlto-wave5-census: 185 windows, 158,351 bytes, 5 raw-equal, 0 relaxed, 9 crates
+VERIFIED RE-002-node115-thinlto-std-vendor-census: 729 windows, 536,016 bytes, 11 raw-equal, 0 relaxed, 67 crates
+VERIFIED RE-002-node115-thinlto-wave2-census: 869 windows, 583,475 bytes, 30 raw-equal, 0 relaxed, 59 crates
+VERIFIED RE-002-node115-thinlto-wave3-census: 422 windows, 252,257 bytes, 22 raw-equal, 0 relaxed, 40 crates
+
+Active and predecessor hashes, then ten-test rerun
+2e257cd2cccb84e1a56d54dfdff53d3470824b8d
+node115-thinlto-5c81610 research/work-items/RE-001-node115-utils-two-word-fastpath/hard-link-relocations/offline.log
+active 1bcf6219c80e93af7b8615f87ceac06a47e8742176c7c13270f971ad8e30e4da
+prior 636c6af21201674a93c75d03a3b30fcc4825de686dc8349bffbba71a8c46fe08
+node115-thinlto-5c9cce0 research/work-items/RE-001-node115-utils-two-word-fastpath/hard-link-relocations/offline.log
+active ebd0c5f2fab73461d1f7d97a480b638ba399b7f0cad855bb107f43b05fe8d12f
+prior 00ea86e05fb009179ee78ceec8eb1c1cbc03f20149497c5299b4ad4e758ee418
+test_references (tests.test_thinlto_constant_references_115.ConstantReferences.test_references) ... ok
+test_external_fields (tests.test_thinlto_external_slots_115.ThinLTOExternalSlots.test_external_fields) ... ok
+test_disjoint_from_registry_or_registered_as_dependencies (tests.test_thinlto_wave4_census_115.ThinLtoWave4Census115Tests.test_disjoint_from_registry_or_registered_as_dependencies) ... ok
+test_negative_controls_reject_drop_glue_harness_excluded_and_mutation (tests.test_thinlto_wave4_census_115.ThinLtoWave4Census115Tests.test_negative_controls_reject_drop_glue_harness_excluded_and_mutation) ... ok
+test_packet_verifies_and_manifest (tests.test_thinlto_wave4_census_115.ThinLtoWave4Census115Tests.test_packet_verifies_and_manifest) ... ok
+test_disjoint_from_registry_and_peers (tests.test_thinlto_wave5_census_115.ThinLtoWave5Census115Tests.test_disjoint_from_registry_and_peers) ... ok
+test_negative_controls_reject_drop_glue_harness_excluded_and_mutation (tests.test_thinlto_wave5_census_115.ThinLtoWave5Census115Tests.test_negative_controls_reject_drop_glue_harness_excluded_and_mutation) ... ok
+test_packet_verifies_and_manifest (tests.test_thinlto_wave5_census_115.ThinLtoWave5Census115Tests.test_packet_verifies_and_manifest) ... ok
+test_enum_reader_placements (tests.test_serde_dispatch_references_115.DispatchReferences.test_enum_reader_placements) ... ok
+test_sections (tests.test_serde_dispatch_references_115.DispatchReferences.test_sections) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 45.412s
+
+OK
+VERIFIED RE-002-node115-thinlto-wave4-census: 1218 windows, 679,264 bytes, 43 raw-equal, 0 relaxed, 28 crates
+VERIFIED RE-002-node115-thinlto-wave5-census: 185 windows, 158,351 bytes, 5 raw-equal, 0 relaxed, 9 crates

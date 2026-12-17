@@ -1,0 +1,21 @@
+RE-008 consensus QcError drop glue compiled-byte packet, raw log
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 -B research/work-items/RE-008-node115-consensus-qc-error-drop-bytes/rebuild.py --build
+    Finished `release` profile [optimized] target(s) in 0.00s
+    Finished `release` profile [optimized] target(s) in 0.00s
+{"bytes": 92, "equal_non_relocation_bytes": 84, "non_relocation_bytes": 84, "raw_equal_bytes": 86, "relocation_bytes": 8, "relocation_qualified": true}
+$ python3 -B research/work-items/RE-008-node115-consensus-qc-error-drop-bytes/rebuild.py
+{"bytes": 92, "equal_non_relocation_bytes": 84, "non_relocation_bytes": 84, "raw_equal_bytes": 86, "relocation_bytes": 8, "relocation_qualified": true}
+$ python3 -B (records.json control, callers, relocation destinations)
+control {"codegen_units": 16, "same_length": false, "source_body_sha256": "673ecceee36c3d0a3185eede96faf6c2471c76f72843c71a7b16e561ed920c62", "source_length": 101}
+fde [{"start": 93665744, "end": 93665836, "lsda": null, "section": ".text"}]
+callers ['0x5862cb8', '0x5960000']
+reloc +42 source _rjem_sdallocx target slot 0x64df4a0 RELATIVE addend 0x635de30
+reloc +69 source _rjem_sdallocx target slot 0x64df4a0 RELATIVE addend 0x635de30
+$ python3 -B -m unittest tests.test_node115_consensus_qc_error_drop_bytes
+Ran 3 tests in 1.206s
+
+OK

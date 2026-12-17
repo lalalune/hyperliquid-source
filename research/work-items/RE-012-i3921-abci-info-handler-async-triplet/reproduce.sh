@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Rebuild both reproducers of this packet and compare them with the #115 target.
+# Run from the repository root: bash research/work-items/RE-012-i3921-abci-info-handler-async-triplet/reproduce.sh
+# Needs rustc 1.95.0 (rustup toolchain 1.95.0), objdump, and the authenticated ELF at artifacts/node/115/hl-node.
+set -u
+P=research/work-items/RE-012-i3921-abci-info-handler-async-triplet
+H=research/work-items/RE-015-node115-stream-f-logic-wave3-byte-matches/harness
+W=work/ia-triplet-repro
+T=$W/target
+run() {
+  local src=$1 lo=$2 hi=$3 pat=$4
+  rm -rf $W/h; mkdir -p $W; cp -r $H $W/h
+  cp $P/harness.Cargo.lock $W/h/Cargo.lock
+  echo 'async-trait = "=0.1.89"' >> $W/h/mybin/Cargo.toml
+  cp $P/$src $W/h/mybin/src/main.rs
+  echo "\$ build $src (rustc $(rustc +1.95.0 --version | cut -d" " -f2), codegen-units=256)"
+  (cd $W/h && CARGO_PROFILE_RELEASE_CODEGEN_UNITS=256 CARGO_TARGET_DIR=$PWD/../target cargo +1.95.0 build --release --locked 2>&1 | grep -E "^(error|warning: unused)" | head -5)
+  local S
+  S=$(nm $T/release/mybin | grep -F "$pat" | grep -v drop_in | head -1 | grep -o "17h[0-9a-f]*E")
+  echo "\$ python3 $P/cmp.py $lo $hi mybin $S"
+  python3 -u $P/cmp.py $lo $hi $T/release/mybin "$S" > $W/diff.txt
+  head -1 $W/diff.txt
+  echo "differing diff lines: $(grep -c "^[<>]" $W/diff.txt)"
+  tail -n +2 $W/diff.txt > $W/$src.diff
+}
+run reproducer_main.rs 0x2968810 0x2968b3a handle_info
+cmp -s $W/reproducer_main.rs.diff $P/comparison.diff && echo "comparison.diff: identical to committed" || echo "comparison.diff: DIFFERS from committed"
+run reproducer_inner_main.rs 0x297e360 0x297e5ce 'G$GT$1g'
+cmp -s $W/reproducer_inner_main.rs.diff $P/comparison-inner.diff && echo "comparison-inner.diff: identical to committed" || echo "comparison-inner.diff: DIFFERS from committed"
