@@ -1,0 +1,30 @@
+{
+ "task": "RE-007",
+ "component": "risk",
+ "crate": "src/node115-risk-position-readers",
+ "recipe": "thin-local",
+ "extra_flags": ["-C", "llvm-args=-import-instr-limit=40"],
+ "windows": [
+  {
+   "id": "node115-risk-user-szi-44895f0",
+   "function": "user_szi",
+   "start": "0x44895f0",
+   "role": "Clearinghouse user signed position size reader",
+   "attribution": "Reads the user-state map at self+0x60 through 0x4716be0 and falls back to the LazyLock static 0x64fda80 (Once 0x64fdaf8), which 0x447fe90 (l1/src/clearinghouse/clearinghouse.rs:1224 and :1270) also uses; lies in the clearinghouse code range 0x447e7c0..0x448bc30."
+  },
+  {
+   "id": "node115-risk-user-szi-446bcd0",
+   "function": "user_szi",
+   "start": "0x446bcd0",
+   "role": "Clearinghouse user signed position size reader (second copy)",
+   "attribution": "Same body as 0x44895f0 with the same user-state lookup 0x4716be0, static 0x64fda80, tree search 0x35be560 and ring search 0x455cb20; adjacent to 0x446b840 and 0x446c200, which carry l1/src/clearinghouse panic locations."
+  },
+  {
+   "id": "node115-risk-user-position-f30-448a370",
+   "function": "user_position_f30",
+   "start": "0x448a370",
+   "role": "Clearinghouse user position +0x30 field reader",
+   "attribution": "Same user-state map, static and position map as 0x44895f0; lies in the clearinghouse code range 0x447e7c0..0x448bc30."
+  }
+ ]
+}

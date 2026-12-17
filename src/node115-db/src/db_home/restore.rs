@@ -1,15 +1,20 @@
 //! Offline reconstruction of the two EVM restore modes at 0x44681e0.
-use super::publish::{self, Staging, ensure_dirs};
+use super::publish::{self, Staging};
 use super::{CheckpointCandidate, CheckpointMode, DbHome, LT_HASHES_FILENAME};
+use crate::owned_db_home::OwnedDbDir;
 use crate::rocks_db::RocksDbShard;
 use std::{
     fs, io,
     os::unix::process::ExitStatusExt,
-    path::{Path, PathBuf},
+    path::Path,
     process::{Command, ExitStatus},
     thread,
     time::Duration,
 };
+
+#[path = "../../../node115-base/src/limited_display.rs"]
+mod limited_display;
+use limited_display::LimitedDisplay;
 
 pub const COPY_HEIGHT_FILE: &str = "cp_checkpoint_height";
 
@@ -41,7 +46,6 @@ impl RestoreCopyOutcome {
 
 /// The caller discards returned marker and height errors at 0x446852f and
 /// 0x446879f. Retain them for offline inspection without changing the branch.
-/// A publication that fails after its staged write leaves the staged file.
 #[derive(Debug)]
 pub struct RestoreWrites {
     pub marker: Option<io::Result<()>>,
@@ -50,8 +54,7 @@ pub struct RestoreWrites {
 
 impl DbHome {
     /// Restore a selected row into a prepared offline fixture. The caller
-    /// supplies directory copying. The marker and height are staged below
-    /// this home's root and moved into place by running `mv` directly.
+    /// supplies directory copying so this API never launches a process itself.
     /// The live EvmState directory must already have been cleared by the caller.
     /// A failed copy stops the sequence. Earlier writes are not rolled back.
     pub fn restore_evm_checkpoint(
@@ -95,44 +98,144 @@ impl DbHome {
         selected: &CheckpointCandidate,
         mode: CheckpointMode,
         staging: &mut Staging<N>,
-        mut copy_tree: impl FnMut(Command) -> io::Result<()>,
+        copy_tree: impl FnMut(Command) -> io::Result<()>,
         mut publish: impl FnMut(Command) -> io::Result<()>,
         sleep: impl FnMut(Duration),
     ) -> io::Result<RestoreWrites> {
+        self.restore_using(selected, mode, copy_tree, sleep, |_, path, data| {
+            staging.write_bytes_to_file(data, path, &mut publish)
+        })
+    }
+
+    /// Replay the #115 temporary write and move stages for a configured home.
+    /// Supply fresh basenames from the name generator (0x1501360). The caller
+    /// receives both cp and mv argument vectors, with no shell execution here.
+    /// As in the target, failure to prepare the preferred temporary directory
+    /// can cause a second attempt under /tmp.
+    pub fn restore_evm_checkpoint_with_publication(
+        &self,
+        selected: &CheckpointCandidate,
+        mode: CheckpointMode,
+        configured_home: &str,
+        mut generated_name: impl FnMut() -> String,
+        run: impl FnMut(Command) -> io::Result<()>,
+        sleep: impl FnMut(Duration),
+    ) -> io::Result<RestoreWrites> {
+        self.restore_using(selected, mode, run, sleep, |run, path, data| {
+            // touch and savep each check the destination before 0x15024a0.
+            ensure_parent(path)?;
+            let name = generated_name();
+            if name.is_empty() || name.contains('/') || matches!(name.as_str(), "." | "..") {
+                return Err(io::Error::new(
+                    io::ErrorKind::InvalidInput,
+                    "expected a generated basename",
+                ));
+            }
+            let tmp = temporary_path(configured_home, &name, ensure_parent);
+            fs::write(&tmp, data).map_err(|e| {
+                io::Error::new(
+                    e.kind(),
+                    format!("write_bytes_to_file {tmp}, {}: {e}", path.display()),
+                )
+            })?;
+            ensure_parent(path)?;
+            if !Path::new(&tmp).exists() {
+                return Err(io::Error::new(
+                    io::ErrorKind::NotFound,
+                    LimitedDisplay(format_args!("mv {tmp}")).to_string(),
+                ));
+            }
+            let mut command = Command::new("mv");
+            command
+                .arg(tmp)
+                .arg(path)
+                .stdout(std::process::Stdio::null())
+                .stderr(std::process::Stdio::null());
+            run(command)
+        })
+    }
+
+    fn restore_using<R: FnMut(Command) -> io::Result<()>>(
+        &self,
+        selected: &CheckpointCandidate,
+        mode: CheckpointMode,
+        mut run: R,
+        sleep: impl FnMut(Duration),
+        mut publish: impl FnMut(&mut R, &Path, &[u8]) -> io::Result<()>,
+    ) -> io::Result<RestoreWrites> {
         let live = self.prepare_evm_restore_command(&selected.path)?;
-        copy_tree(live)?;
+        run(live)?;
         let mut marker = None;
         if mode == CheckpointMode::Checkpoint {
             let dir = self.checkpoint_dir_for_height(selected.height);
             let complete = RocksDbShard::EvmState.checkpoint_complete_marker_path(&dir);
-            if !complete.is_file() {
-                copy_tree(node115_restore_copy::prepare_checkpoint_copy(
+            if !is_file(&complete) {
+                run(node115_restore_copy::prepare_checkpoint_copy_with_mode(
                     &selected.path,
                     &dir,
+                    OwnedDbDir::initialize_build_mode,
                 )?)?;
                 // 0x1505a50 probes again after the copy and preserves existing files.
-                marker = staging.touch(&complete, &mut publish);
+                if !is_file(&complete) {
+                    marker = Some(publish(&mut run, &complete, &[]));
+                }
+                OwnedDbDir::initialize_build_mode(); // 0x4468546, including touch failure.
                 let hashes = selected.path.join(LT_HASHES_FILENAME);
-                if hashes.is_file() {
+                if is_file(&hashes) {
                     copy_sidecar(&hashes, &dir, sleep)?;
                 }
             }
         }
-        // 0x422f320 serializes the extensionless leaf as decimal digits and
-        // prepares its parent. Its "/dev/null" and rmp arms cannot match.
-        let path = self.copy_height_path();
-        let height = ensure_dirs(&path).and_then(|()| {
-            staging.write_bytes_to_file(selected.height.to_string().as_bytes(), &path, &mut publish)
-        });
+        let height = publish(
+            &mut run,
+            &self.root().join(COPY_HEIGHT_FILE),
+            selected.height.to_string().as_bytes(),
+        );
+        OwnedDbDir::initialize_build_mode(); // 0x44687b4, including height failure.
         Ok(RestoreWrites { marker, height })
     }
+}
 
-    /// Template 0x43aa84 joins the displayed home and the leaf with one slash.
-    fn copy_height_path(&self) -> PathBuf {
-        match self.root().to_str() {
-            Some(home) if !home.is_empty() => format!("{home}/{COPY_HEIGHT_FILE}").into(),
-            _ => self.root().join(COPY_HEIGHT_FILE),
+fn is_file(path: &Path) -> bool {
+    node115_restore_copy::is_file(path, OwnedDbDir::initialize_build_mode)
+}
+
+fn ensure_parent(path: &Path) -> io::Result<()> {
+    node115_restore_copy::ensure_parent(path, OwnedDbDir::initialize_build_mode)
+}
+
+// 0x1502f90 retains the preferred path across both fallible checks.
+// The fallback embeds the entire first path, including a leading slash.
+fn temporary_path(
+    home: &str,
+    name: &str,
+    mut ensure: impl FnMut(&Path) -> io::Result<()>,
+) -> String {
+    let preferred = format!("{home}/tmp/fu_write_string_to_file_tmp/{name}");
+    if ensure(Path::new(&preferred)).is_err() {
+        let fallback = format!("/tmp/{preferred}");
+        if ensure(Path::new(&fallback)).is_ok() {
+            return fallback;
         }
+    }
+    preferred
+}
+
+#[test]
+fn temporary_path_preserves_the_complete_first_name_across_both_failures() {
+    let preferred = "/home//tmp/fu_write_string_to_file_tmp/12_34";
+    let fallback = "/tmp//home//tmp/fu_write_string_to_file_tmp/12_34";
+    for (failed, expected) in [(0, preferred), (1, fallback), (2, preferred)] {
+        let mut calls = Vec::new();
+        let actual = temporary_path("/home/", "12_34", |path| {
+            calls.push(path.to_str().unwrap().to_owned());
+            if calls.len() <= failed {
+                return Err(io::ErrorKind::PermissionDenied.into());
+            }
+            Ok(())
+        });
+        assert_eq!(actual, expected);
+        assert_eq!(calls, [preferred, fallback][..(failed + 1).min(2)]);
     }
 }
 
@@ -143,16 +246,18 @@ fn copy_sidecar(
     directory: &Path,
     mut sleep: impl FnMut(Duration),
 ) -> io::Result<()> {
-    if !source.is_file() {
+    if !is_file(source) {
         return Err(io::Error::new(
             io::ErrorKind::NotFound,
-            "checkpoint hash file unavailable",
+            LimitedDisplay(format_args!(
+                "copy_file: source file {} doesn't exist",
+                source.display()
+            ))
+            .to_string(),
         ));
     }
-    if !directory.is_dir() {
-        fs::create_dir_all(directory)?;
-    }
     let destination = directory.join(LT_HASHES_FILENAME);
+    ensure_parent(&destination)?;
     let mut result = fs::copy(source, &destination);
     for seconds in SIDECAR_DELAYS {
         if result.is_ok() {
@@ -189,4 +294,24 @@ impl std::error::Error for SidecarCopyError {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         Some(&self.0)
     }
+}
+
+#[test]
+fn sidecar_recheck_reports_the_source_before_creating_the_destination() {
+    let parent = std::env::temp_dir().join(format!("hl115-sidecar-{}", std::process::id()));
+    let source = parent.join(LT_HASHES_FILENAME);
+    let destination = parent.join("archive");
+    fs::create_dir(&parent).unwrap();
+    fs::write(&source, []).unwrap();
+    assert!(is_file(&source));
+    fs::remove_file(&source).unwrap();
+    let error =
+        copy_sidecar(&source, &destination, |_| panic!("no retries on preflight")).unwrap_err();
+    assert_eq!(error.kind(), io::ErrorKind::NotFound);
+    assert_eq!(
+        error.to_string(),
+        format!("copy_file: source file {} doesn't exist", source.display())
+    );
+    assert!(!destination.exists());
+    fs::remove_dir(parent).unwrap();
 }

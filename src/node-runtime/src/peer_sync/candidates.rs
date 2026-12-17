@@ -17,9 +17,9 @@ use std::{
 pub struct NvStreamCandidates {
     roots: Vec<Ipv4Addr>,
     queue: VecDeque<Ipv4Addr>,
-    chain: Chain,
-    greeting: TcpGreeting,
-    try_new_peers: bool,
+    pub(super) chain: Chain,
+    pub(super) greeting: TcpGreeting,
+    pub(super) try_new_peers: bool,
 }
 
 /// A failed attempt can also fail to fetch peers. The two errors have
@@ -82,29 +82,35 @@ impl NvStreamCandidates {
     ) -> Option<Result<(Ipv4Addr, FramedTcpStream), CandidateFailure>> {
         self.attempt(
             random_word,
-            |ip, chain, greeting| {
-                let mut stream = dial(ip, chain)?;
-                stream
-                    .send_bincode(greeting)
-                    .map_err(|e| NodeError::Gossip(e.to_string()))?;
-                // 0x5a66b63..0x5a66b70 selects 1,000 when send_abci is false.
-                let reply = stream
-                    .recv_limited_bincode::<AbciStreamGreeting>(1_000)
-                    .map_err(|e| NodeError::Gossip(e.to_string()))?;
-                // The decoder's 0x935bfc and connector's 0x939668 are
-                // separate jump tables. Tag 3 retains the live stream.
-                match reply {
-                    AbciStreamGreeting::Kind0 { .. } | AbciStreamGreeting::Kind1 { .. } => {
-                        Err(NodeError::PeerInconsistentGreeting)
-                    }
-                    AbciStreamGreeting::Kind2 => Err(NodeError::PeerNoQuorumL1Hash),
-                    AbciStreamGreeting::Kind3 => Ok(stream),
-                    AbciStreamGreeting::Kind4 => Err(NodeError::PeerFull),
-                    AbciStreamGreeting::Kind5 => Err(NodeError::PeerRateLimit),
-                }
-            },
+            |ip, chain, greeting| Self::greet_live(dial(ip, chain)?, greeting),
             query_peers,
         )
+    }
+
+    /// Exchange the live greeting selected for an NV connection. The
+    /// blocking transport adapter uses the deadlines on the supplied socket.
+    pub fn greet_live(
+        mut stream: FramedTcpStream,
+        greeting: TcpGreeting,
+    ) -> Result<FramedTcpStream, NodeError> {
+        stream
+            .send_bincode(greeting)
+            .map_err(|e| NodeError::Gossip(e.to_string()))?;
+        // 0x5a66b63..0x5a66b70 selects 1,000 when send_abci is false.
+        let reply = stream
+            .recv_limited_bincode::<AbciStreamGreeting>(1_000)
+            .map_err(|e| NodeError::Gossip(e.to_string()))?;
+        // The decoder's 0x935bfc and connector's 0x939668 are
+        // separate jump tables. Tag 3 retains the live stream.
+        match reply {
+            AbciStreamGreeting::Kind0 { .. } | AbciStreamGreeting::Kind1 { .. } => {
+                Err(NodeError::PeerInconsistentGreeting)
+            }
+            AbciStreamGreeting::Kind2 => Err(NodeError::PeerNoQuorumL1Hash),
+            AbciStreamGreeting::Kind3 => Ok(stream),
+            AbciStreamGreeting::Kind4 => Err(NodeError::PeerFull),
+            AbciStreamGreeting::Kind5 => Err(NodeError::PeerRateLimit),
+        }
     }
 
     /// Run one ready attempt. The connector supplies a consistent stream or
@@ -117,30 +123,13 @@ impl NvStreamCandidates {
         connect: impl FnOnce(Ipv4Addr, Chain, TcpGreeting) -> Result<T, NodeError>,
         query_peers: impl FnOnce(Ipv4Addr) -> Result<Vec<PeerEntry>, NodeError>,
     ) -> Option<Result<(Ipv4Addr, T), CandidateFailure>> {
-        if self.queue.is_empty() {
-            self.queue.extend(self.roots.iter().copied());
-        }
-        let ip = shuffle_pop_peer(&mut self.queue, random_word)?;
+        let ip = self.next_ip(random_word)?;
         Some(match connect(ip, self.chain, self.greeting) {
             Ok(stream) => Ok((ip, stream)),
             Err(error) => {
-                let discovery = self.try_new_peers.then(|| {
-                    query_peers(ip).map(|entries| {
-                        // 0x5acbae0 tests the flag after last-row-wins
-                        // normalization. Repeats across replies are allowed.
-                        let peers: BTreeMap<_, _> = entries
-                            .into_iter()
-                            .map(|row| (row.ip, row.is_validator))
-                            .collect();
-                        let before = self.queue.len();
-                        self.queue.extend(
-                            peers
-                                .into_iter()
-                                .filter_map(|(ip, flag)| flag.then_some(ip)),
-                        );
-                        self.queue.len() - before
-                    })
-                });
+                let discovery = self
+                    .try_new_peers
+                    .then(|| query_peers(ip).map(|entries| self.add_validators(entries)));
                 Err(CandidateFailure {
                     ip,
                     error,
@@ -148,6 +137,29 @@ impl NvStreamCandidates {
                 })
             }
         })
+    }
+
+    pub(super) fn next_ip(&mut self, random_word: impl FnMut() -> u64) -> Option<Ipv4Addr> {
+        if self.queue.is_empty() {
+            self.queue.extend(self.roots.iter().copied());
+        }
+        shuffle_pop_peer(&mut self.queue, random_word)
+    }
+
+    pub(super) fn add_validators(&mut self, entries: Vec<PeerEntry>) -> usize {
+        // 0x5acbae0 tests the flag after last-row-wins normalization.
+        // Repeats across replies are allowed.
+        let peers: BTreeMap<_, _> = entries
+            .into_iter()
+            .map(|row| (row.ip, row.is_validator))
+            .collect();
+        let before = self.queue.len();
+        self.queue.extend(
+            peers
+                .into_iter()
+                .filter_map(|(ip, flag)| flag.then_some(ip)),
+        );
+        self.queue.len() - before
     }
 }
 
