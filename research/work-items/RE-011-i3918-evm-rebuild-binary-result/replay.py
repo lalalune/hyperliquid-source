@@ -16,7 +16,7 @@ import dex_registry_entry_stages_115 as d
 import fde_extents
 
 def sha(b): return hashlib.sha256(b).hexdigest()
-def run(args,**kw):return subprocess.run(args,cwd=ROOT,text=True,capture_output=True,check=True,**kw)
+def run(args, *, cwd=ROOT, **kw):return subprocess.run(args,cwd=cwd,text=True,capture_output=True,check=True,**kw)
 data=(ROOT/'artifacts/node/115/hl-node').read_bytes()
 assert sha(data)==c.SHA115
 image=c.Image(data); leaf=d.Image(data)
@@ -134,7 +134,7 @@ def main():
         if label in mutations:
             old,new=mutations[label];p=dest/'envelope.rs';s=p.read_text();assert s.count(old)==1;p.write_text(s.replace(old,new))
         lib=dest/'libnode115_read_precompile_result.rlib'
-        run(['rustc','--edition=2021','--crate-type=rlib','--crate-name=node115_read_precompile_result','-C','opt-level=3','--remap-path-prefix',f'{dest}=/recovered',str(dest/'lib.rs'),'-o',str(lib)])
+        run(['rustc','--edition=2021','--crate-type=rlib','--crate-name=node115_read_precompile_result','-C','opt-level=3','--remap-path-prefix',f'{dest}=/recovered',str(dest/'lib.rs'),'-o',str(lib)], cwd=dest)
         exe=dest/'probe'
         run(['rustc','--edition=2021','-C','opt-level=3',str(P/'probe.rs'),'--extern',f'node115_read_precompile_result={lib}','-o',str(exe)])
         got=run([str(exe)],input=stdin).stdout.splitlines();assert len(got)==len(expected)

@@ -80,8 +80,11 @@ The marker normalizer is exercised only for the binary markers c4/c5/c6.
 The small selected-cases.json retains output hashes and prefixes; complete
 transient output is regenerated under work/ and has the digest in report.json.
 
-Two independently compiled optimized rlibs have equal hashes with source paths
-remapped to /recovered. Five wrong Rust variants must disagree: gas fixint
+Two independently compiled optimized rlibs have equal hashes. Rustc records
+its working directory in archive metadata. A second checkout reproduced all
+1,856 outputs but gave a different archive hash when compiled from the repo
+root. Each rlib build now runs in its own source directory, so the existing
+/recovered path remap also covers the compiler working directory. Five wrong Rust variants must disagree: gas fixint
 cutoff, binary-length cutoff, gas byte order, c5 marker, and omitted payload.
 An in-memory target mutation changes the binary-header cutoff 256→257 with
 the digest guard deliberately bypassed only for that scratch image; the
@@ -94,7 +97,11 @@ Run from repository root on Linux with Python 3.12, Capstone 5.0.7, pyelftools,
 and rustc 1.95.0 (59807616e 2026-04-14), entirely offline:
 
 ```sh
-python3 research/work-items/RE-011-i3918-evm-rebuild-binary-result/replay.py
+p=research/work-items/RE-011-i3918-evm-rebuild-binary-result
+mkdir -p work/worker34
+python3 -B "$p/replay.py" > work/worker34/binary-report.json
+cmp "$p/report.json" work/worker34/binary-report.json
+cmp "$p/observations.txt" work/worker34/binary-result/observations.txt
 CARGO_BUILD_JOBS=2 cargo test --offline --locked --manifest-path src/node115-read-precompile-result/Cargo.toml --target-dir work/worker34/cargo
 CARGO_BUILD_JOBS=2 cargo test --offline --locked --release --manifest-path src/node115-read-precompile-result/Cargo.toml --target-dir work/worker34/cargo
 cargo fmt --manifest-path src/node115-read-precompile-result/Cargo.toml -- --check
