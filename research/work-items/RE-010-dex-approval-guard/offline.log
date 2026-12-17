@@ -1,0 +1,17 @@
+rustc +1.95.0 --edition=2021 -Copt-level=3 -Cllvm-args=-inline-threshold=70 -Coverflow-checks=yes -Crelocation-model=pie -Ccodegen-units=1 --crate-type=lib --emit=obj guard.rs -o guard.o
+rustc 1.95.0 (59807616e 2026-04-14) pyelftools 0.33
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+caller 0x2c20853 ff1537728c03 via 0x64e7a90
+0x4527670 433 433 256cea8162d91ba71c7ed60f6b155f01a1ea528f497bdcfe50a6870bc8700b1b {'bytes': 433, 'raw_equal_bytes': 394, 'relocation_bytes': 40, 'non_relocation_bytes': 393, 'equal_non_relocation_bytes': 393, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [62, 63, 64, 65, 191, 192, 193, 194, 233, 234, 235, 370, 371, 372, 373, 377, 378, 379, 380, 384, 385, 386, 387, 400, 401, 402, 403, 415, 416, 417, 418, 423, 424, 425, 426, 429, 430, 431, 432], 'non_relocation_difference_offsets': []}
+0x455ada0 577 577 038977e8a064b42eedf92851fda412bd24f9bcd8e0a15941a29928da3264c05e {'bytes': 577, 'raw_equal_bytes': 557, 'relocation_bytes': 20, 'non_relocation_bytes': 557, 'equal_non_relocation_bytes': 557, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [68, 69, 70, 71, 258, 259, 260, 261, 318, 319, 320, 321, 466, 467, 468, 469, 530, 531, 532, 533], 'non_relocation_difference_offsets': []}
+0x35bea90 242 243 e2bddbe7c081e96d682c78256e3c4c98fff38980954d93162cd9add2c3a65fb0 extent mismatch
+Rejected 393 opcode/data flips, 40 displacement-byte flips, missing RELA and truncation
+PASS two independent builds, full extent and operand checks
+
+running 3 tests
+test tests::both_representations ... ok
+test tests::layout_and_bypass ... ok
+test tests::past_end - should panic ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
