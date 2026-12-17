@@ -1,0 +1,48 @@
+Target: hl-node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Checkout: /home/user/jobs/3, base b659f4b9efc79b7f76fd80ae79360d08b696bdea
+All commands used the supplied ./run controller. Static target reads only.
+
+make -j2 doctor verify > work/worker15/doctor-verify.log 2>&1
+  FAILED exit 2 after successful artifact/signature/import checks:
+  verify_packets: Packet file digest mismatch: src/clearinghouse/src/margin_tiers.rs
+  This was the initial clean snapshot; no shared-file repair attempted.
+make -j2 doctor > work/worker15/doctor-final.log 2>&1
+  PASS exit 0. Missing Ghidra and Rust 1.94.1 reported; Rust 1.95.0 available.
+make -j2 reproduce > work/worker15/reproduce-final.log 2>&1
+  PASS: authenticated artifacts and reproduced both checked-in inventories.
+  No captured binaries executed by this static inventory check.
+
+python3 -B research/work-items/RE-005-i3912-action-wire-ownership-ext-sequence/replay.py --record
+  PASS: retained observations and actual compiler comparison.
+python3 -B research/work-items/RE-005-i3912-action-wire-ownership-ext-sequence/replay.py
+python3 -O -B research/work-items/RE-005-i3912-action-wire-ownership-ext-sequence/replay.py
+  Both PASS. Each builds twice from empty temporary work directories.
+  21 static instruction contracts; 29 corruption controls rejected.
+  Two Rust tests PASS (12,544 real-phase/source-oracle combinations;
+  1,155 abstract loop cases, plus empty tag/u32-max/phase-2 boundaries).
+  Source extent 341, target extent 419: extent-mismatch, zero byte credit.
+  source SHA-256 36cdb9247e1a416320f7ac2f5b7a6d1022c6e9a452f3ee12b1aeb2d781e2e768
+  No target execution. Full normal/optimized logs: work/worker15/ext-replay*.log.
+
+Development failures retained:
+- Fresh offline dependency resolution rejected yanked serde 1.0.229.
+  Reused the existing licensed EVM-newtype probe's Cargo.lock, changing only
+  the root package name. Locked offline builds/tests pass; no network fallback.
+- Transient work/worker15/inspect.py shadowed Python's inspect module and
+  failed import with a circular-import error. The packet checker has no such
+  filename and runs from its own path; no shared tool changes.
+- The first unpinned candidate selected serde 1.0.230/rmp 0.8.15. It was not
+  retained as target evidence; final lock uses 1.0.229/0.8.14 and comparisons
+  were regenerated and checked twice.
+- A broad catalogue text query produced excessive output and was replaced by
+  focused JSON shard inspection. No conclusion rests on truncated output.
+
+Previous packet drift check:
+git show bf972cd7251b9cddaac7957003312de02fc7b0eb:research/work-items/RE-005-i3912-action-wire-ownership-id-reader/inputs.json
+  All 47 source paths still match their recorded hashes. Previous raw evidence
+  remains in that commit, unmodified. Prior packet replay was not rerun.
+
+Tools: Python 3.12.3, Capstone 5.0.7, pyelftools 0.33,
+GNU binutils 2.42, rustc 1.95.0 (59807616e 2026-04-14).
+Final sha256sum -c MANIFEST.sha256 and git diff --check: PASS.
+Full suite/catalogue are coordinator-owned and not claimed run.
