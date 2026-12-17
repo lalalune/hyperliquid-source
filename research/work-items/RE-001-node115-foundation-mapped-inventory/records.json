@@ -1,0 +1,352 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-001-node115-foundation-mapped-inventory",
+  "component": "foundation",
+  "issue": 3906,
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "size_bytes": 105896032,
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "identity_denominator": {
+    "total_function_windows": null,
+    "note": "Honest mapped-gate inventory only; total_function_windows remains null pending attribution of uncompared outbound callees and dependency/first-party boundary closure."
+  },
+  "source_counts": {
+    "base_source_files_in_rodata": 33,
+    "base_panic_location_structs": 247,
+    "legacy_base_location_referencing_fdes": 839,
+    "base_location_owned_fdes": 688,
+    "excluded_caller_inliner_fdes": 151,
+    "excluded_registered_other_owner_fdes": 71,
+    "excluded_unreg_mixed_fp_caller_fdes": 80,
+    "registered_fp_foundation_windows": 4346,
+    "registered_fp_with_base_location": 487,
+    "registered_fp_location_free": 3859,
+    "src_cited_foundation_fdes": 130,
+    "foundation_bracketed_residual_fdes": 2352,
+    "unified_distinct_fdes": 6923,
+    "unified_total_bytes": 8479199,
+    "implementation_paths_count": 52,
+    "vtable_target_fdes": 159,
+    "vtable_drr_slots": 666,
+    "subsystem_entrypoints": 20
+  },
+  "excluded_caller_owner_breakdown": {
+    "bridge": 2,
+    "dep:rust-core": 2,
+    "dep:rust-std": 9,
+    "evm-rpc": 11,
+    "l1-shared": 2,
+    "mixed:db,evm_rpc": 1,
+    "mixed:evm_rpc": 4,
+    "mixed:global_constants,node": 1,
+    "mixed:info_server,node": 2,
+    "mixed:l1": 38,
+    "mixed:l1,net_utils,node": 1,
+    "mixed:net_utils": 1,
+    "mixed:net_utils,node": 9,
+    "mixed:node": 22,
+    "mixed:z_forks": 1,
+    "node-runtime": 1,
+    "risk": 3,
+    "staking": 7,
+    "storage": 4,
+    "transport": 30
+  },
+  "call_graph_summary": {
+    "internal_e8_edges": 4639,
+    "outbound_e8_edges_by_owner": {
+      "abci": 23,
+      "action-wire": 212,
+      "bridge": 46,
+      "consensus": 32,
+      "dep:rust-alloc": 4894,
+      "dep:rust-core": 5312,
+      "dep:rust-std": 548,
+      "dep:vendored-crates": 17653,
+      "dex-registry": 15,
+      "evm": 7,
+      "evm-rpc": 1,
+      "exchange": 2,
+      "fees": 9,
+      "info-api": 1,
+      "l1-shared": 18,
+      "mixed:l1": 1,
+      "mixed:node": 2,
+      "node-runtime": 43,
+      "orderbook": 19,
+      "risk": 24,
+      "serialization": 9,
+      "staking": 37,
+      "storage": 1,
+      "transport": 11,
+      "vaults": 5
+    },
+    "distinct_uncompared_outbound_callees": 2873
+  },
+  "subsystem_entrypoints": [
+    {
+      "va": "0x1567990",
+      "end_va": "0x1567a38",
+      "size": 168,
+      "subsystem": "time",
+      "role": "base::time UTC unix_millis",
+      "head_hex": "8b178b47048b4f084189d041",
+      "registered_id": "node115-fp-foundation-time-unix-millis"
+    },
+    {
+      "va": "0x1560990",
+      "end_va": "0x15609a9",
+      "size": 25,
+      "subsystem": "time",
+      "role": "base::Time serde Visitor::expecting",
+      "head_hex": "488b3e488b4608488b401848",
+      "registered_id": "node115-fp-w4-1560990"
+    },
+    {
+      "va": "0x1544270",
+      "end_va": "0x154446c",
+      "size": 508,
+      "subsystem": "logging",
+      "role": "base::log::state <&LogSettings as Debug>::fmt",
+      "head_hex": "554157415641554154534881",
+      "registered_id": "node115-fp-w4-1544270"
+    },
+    {
+      "va": "0x1564120",
+      "end_va": "0x156421d",
+      "size": 253,
+      "subsystem": "logging",
+      "role": "base::u crit_if_production! helper",
+      "head_hex": "534883ec5048893c24488b1d",
+      "registered_id": "node115-fp-i3906-w2-u-crit-prune-1564120"
+    },
+    {
+      "va": "0x43d0cc0",
+      "end_va": "0x43d0dad",
+      "size": 237,
+      "subsystem": "wallets_ids_strings",
+      "role": "base::wallet result checks",
+      "head_hex": "4156534881ec980000004889",
+      "registered_id": "node115-fp-wallet-result-43d0cc0"
+    },
+    {
+      "va": "0x15472b0",
+      "end_va": "0x1547309",
+      "size": 89,
+      "subsystem": "wallets_ids_strings",
+      "role": "base::short_string short_string_pack_rec",
+      "head_hex": "5331c0b9000000004839f274",
+      "registered_id": "node115-fp-w4-15472b0"
+    },
+    {
+      "va": "0x2425280",
+      "end_va": "0x24252dc",
+      "size": 92,
+      "subsystem": "collections",
+      "role": "base::l1_map::OccupiedEntry::get",
+      "head_hex": "488b074885c07409486b4f10",
+      "registered_id": "node115-fp-w5-foundation-2425280"
+    },
+    {
+      "va": "0x2424e80",
+      "end_va": "0x2424fae",
+      "size": 302,
+      "subsystem": "collections",
+      "role": "base::l1_map::OccupiedEntry::remove_entry",
+      "head_hex": "415741564154534883ec3848",
+      "registered_id": "node115-fp-w5-foundation-2424e80"
+    },
+    {
+      "va": "0x24252e0",
+      "end_va": "0x24253d2",
+      "size": 242,
+      "subsystem": "collections",
+      "role": "base::l1_map::OccupiedEntry::insert (88-byte value)",
+      "head_hex": "415653504889d3488b064885",
+      "registered_id": "node115-fp-occupied-24252e0"
+    },
+    {
+      "va": "0x2421680",
+      "end_va": "0x24217cc",
+      "size": 332,
+      "subsystem": "collections",
+      "role": "base::l1_map::Entry::or_default",
+      "head_hex": "4156534881ec98000000488b",
+      "registered_id": "node115-fp-w5-foundation-2421680"
+    },
+    {
+      "va": "0x45514d0",
+      "end_va": "0x4551523",
+      "size": 83,
+      "subsystem": "collections",
+      "role": "base VecDeque bounded ring offset search",
+      "head_hex": "488b4f184885c97429488b37",
+      "registered_id": "node115-fp-bounded-offset-45514d0"
+    },
+    {
+      "va": "0x14c2c50",
+      "end_va": "0x14c2d82",
+      "size": 306,
+      "subsystem": "guards_locking_latency",
+      "role": "base::bucket_guard::BucketGuard entry",
+      "head_hex": "415741564154534883ec1848",
+      "registered_id": "node115-fp-foundation-bucket-last_bucket_start_time"
+    },
+    {
+      "va": "0x469b7e0",
+      "end_va": "0x469b8b9",
+      "size": 217,
+      "subsystem": "guards_locking_latency",
+      "role": "base::bucket_guard::BucketGuard::restart",
+      "head_hex": "448b028b42048b4a084589c2",
+      "registered_id": "node115-fp-foundation-epoch-millis-469b7e0"
+    },
+    {
+      "va": "0x15516f0",
+      "end_va": "0x1551dee",
+      "size": 1790,
+      "subsystem": "guards_locking_latency",
+      "role": "base::lock_id remove lock name and ordering edges",
+      "head_hex": "554157415641554154534883",
+      "registered_id": "node115-fp-lock-registry-15516f0"
+    },
+    {
+      "va": "0x15440e0",
+      "end_va": "0x15441bd",
+      "size": 221,
+      "subsystem": "guards_locking_latency",
+      "role": "base::lock_id <&LockLocation as Debug>::fmt",
+      "head_hex": "41574156534883ec204889f3",
+      "registered_id": "node115-fp-w4-15440e0"
+    },
+    {
+      "va": "0x2baf130",
+      "end_va": "0x2baf322",
+      "size": 498,
+      "subsystem": "guards_locking_latency",
+      "role": "base::ema_tracker EmaTrackerPretty serialize",
+      "head_hex": "415741564154534883ec2848",
+      "registered_id": "node115-fp-ser3-foundation-2baf130"
+    },
+    {
+      "va": "0x15492c0",
+      "end_va": "0x15494c4",
+      "size": 516,
+      "subsystem": "guards_locking_latency",
+      "role": "base LatencySummaryStats serialize",
+      "head_hex": "41574156534883ec304889fb",
+      "registered_id": "node115-fp-ser3-foundation-15492c0"
+    },
+    {
+      "va": "0x1564870",
+      "end_va": "0x1564b2b",
+      "size": 699,
+      "subsystem": "runtime_utils",
+      "role": "base::build_mode binary path selector",
+      "head_hex": "415741564154534883ec7848",
+      "registered_id": "node115-foundation-binary-path-1564870"
+    },
+    {
+      "va": "0x1561bb0",
+      "end_va": "0x1561f02",
+      "size": 850,
+      "subsystem": "runtime_utils",
+      "role": "base::shell retry returning command output",
+      "head_hex": "554157415641554154534881",
+      "registered_id": "node115-foundation-curl-output-1561bb0"
+    },
+    {
+      "va": "0x422e280",
+      "end_va": "0x422e403",
+      "size": 387,
+      "subsystem": "runtime_utils",
+      "role": "base::quorum_policy checked weight comparison",
+      "head_hex": "4157415641554154534883ec",
+      "registered_id": "node115-fp-foundation-quorum-fold-422e280"
+    }
+  ],
+  "rodata_literals": [
+    {
+      "va": "0x465668",
+      "literal": "Out of bounds access",
+      "len": 20
+    },
+    {
+      "va": "0x5ee173",
+      "literal": "occupied entry index",
+      "len": 20
+    },
+    {
+      "va": "0x466fc5",
+      "literal": "CGuard was set too many times",
+      "len": 29
+    },
+    {
+      "va": "0x4315c4",
+      "literal": "SingletonSet could not register ",
+      "len": 32
+    },
+    {
+      "va": "0x466dc4",
+      "literal": "assertion failed: self.denom > 0.",
+      "len": 33
+    },
+    {
+      "va": "0x436683",
+      "literal": "hour out of range: ",
+      "len": 19
+    },
+    {
+      "va": "0x467101",
+      "literal": "LogSettings",
+      "len": 11
+    },
+    {
+      "va": "0x46710c",
+      "literal": "LockOrderingViolation",
+      "len": 21
+    },
+    {
+      "va": "0x464856",
+      "literal": "BucketGuard",
+      "len": 11
+    }
+  ],
+  "text_anchors": [
+    {
+      "va": "0x15472b0",
+      "hex": "5331c0b9000000004839",
+      "label": "base/src/short_string.rs:52 short_string_pack_rec entry"
+    },
+    {
+      "va": "0x1567ad8",
+      "hex": "81f900100e00",
+      "label": "base/src/time.rs:57 cmp $0xe1000,%ecx"
+    },
+    {
+      "va": "0x1567af3",
+      "hex": "81f9905f0100",
+      "label": "base/src/time.rs:57 cmp $0x15f90,%ecx"
+    },
+    {
+      "va": "0x14c2c50",
+      "hex": "4157415641545348",
+      "label": "base/src/bucket_guard.rs entry"
+    },
+    {
+      "va": "0x2425280",
+      "hex": "488b074885c07409",
+      "label": "base/src/l1_map/entry.rs:60 OccupiedEntry::get entry"
+    },
+    {
+      "va": "0x2424e80",
+      "hex": "415741564154534883ec3848",
+      "label": "base/src/l1_map/entry.rs:210 OccupiedEntry::remove_entry entry"
+    }
+  ],
+  "inventory_tsv_sha256": "f7a6b52cd347241924280947fcb813565769e5366c5c2a4971d1815dfc91f140",
+  "excluded_tsv_sha256": "45125d5c3ee6df7ebf539514ff4b3fd241e90c9dfc65e1e6bdc29ccc5308870d",
+  "vtables_tsv_sha256": "439d0ac983847251b1e6bdaeb010d27fb60b17de2600c48f7a6d2181793d14ce"
+}
