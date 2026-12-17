@@ -1,0 +1,91 @@
+   Compiling evm-rpc v0.1.0 (./src/evm-rpc)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s
+RE-011 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7
+indexed FDE 0x2a1fd20 0x2a21c6d
+2a1fe6b 0f841f010000           je 0x2a1ff90
+2a1fe71 498d95a8000000         lea rdx, [r13 + 0xa8]
+2a1fe78 48bf0000000000000080   movabs rdi, 0x8000000000000000
+2a1fe82 48393a                 cmp qword ptr [rdx], rdi
+2a1fe85 0f85c1010000           jne 0x2a2004c
+2a1fe8b 4883f805               cmp rax, 5
+2a2004c 498b95b8000000         mov rdx, qword ptr [r13 + 0xb8]
+2a20053 4883fa64               cmp rdx, 0x64
+2a20057 761f                   jbe 0x2a20078
+2a20059 48b80000000000000080   movabs rax, 0x8000000000000000
+2a20063 4989c7                 mov r15, rax
+2a20066 40b517                 mov bpl, 0x17
+2a20069 e98d070000             jmp 0x2a207fb
+2a2006e 4c89742460             mov qword ptr [rsp + 0x60], r14
+2a20073 e9ca030000             jmp 0x2a20442
+2a20078 498bbdb0000000         mov rdi, qword ptr [r13 + 0xb0]
+2a2007f 4883c708               add rdi, 8
+2a20083 f20f10050d94a3fd       movsd xmm0, qword ptr [rip - 0x25c6bf3]
+2a2008b 0f1f440000             nop dword ptr [rax + rax]
+2a20090 4883fa02               cmp rdx, 2
+2a20094 0f82f1fdffff           jb 0x2a1fe8b
+2a2009a f20f104ff8             movsd xmm1, qword ptr [rdi - 8]
+2a2009f 660f2ec8               ucomisd xmm1, xmm0
+2a200a3 77b4                   ja 0x2a20059
+2a200a5 48ffca                 dec rdx
+2a200a8 660f2e0f               ucomisd xmm1, qword ptr [rdi]
+2a200ac 488d7f08               lea rdi, [rdi + 8]
+2a200b0 76de                   jbe 0x2a20090
+2a200b2 eba5                   jmp 0x2a20059
+0x459498 0000000000005940 100.0
+mutated branch 0 jb changed 2
+mutated branch 1 jbe changed 120
+mutated branch 2 jb changed 131
+mutated branch 3 jb changed 29
+rustc -V
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo build --offline --locked --manifest-path src/evm-rpc/Cargo.toml --target-dir work/pair
+
+rustc --edition=2021 ./research/work-items/RE-011-node115-fee-history-request-admission/percentile-pair-exits/probe.rs --extern evm_rpc=work/pair/debug/libevm_rpc.rlib -L dependency=work/pair/debug/deps -o work/pair/probe
+
+cases 404 mismatches 0
+   Compiling evm-rpc v0.1.0 (./src/evm-rpc)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.24s
+     Running unittests src/lib.rs (src/evm-rpc/target/debug/deps/evm_rpc-6ea679ca42d80932)
+
+running 2 tests
+test gas_price::tests::zero_target_minimum_increase_wide_product_and_checked_add ... ok
+test gas_price::tests::empty_equal_below_and_above_target ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/block_id_text.rs (src/evm-rpc/target/debug/deps/block_id_text-32aae2b2cb2f117f)
+
+running 3 tests
+test hash_width_is_checked_before_its_digits ... ok
+test padded_hash_is_distinct_from_the_same_numeric_height ... ok
+test fixed_hash_keeps_wire_byte_order ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fee_history_result.rs (src/evm-rpc/target/debug/deps/fee_history_result-0868216f4bff289d)
+
+running 5 tests
+test encodes_the_existing_range_and_reward_selection_results ... ok
+test empty_required_fields_and_explicitly_requested_empty_rewards ... ok
+test finite_ratios_follow_the_fixed_decimal_window_on_both_arrays ... ok
+test nonfinite_ratio_values_emit_json_null ... ok
+test optional_blob_fields_are_independent ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (src/evm-rpc/target/debug/deps/integration-566d11e840ce412c)
+
+running 5 tests
+test evm_rpc_boundary_and_corruption_behaviors ... ok
+test fee_history_and_store_key_codecs ... ok
+test all_29_methods_register_and_reject_duplicates ... ok
+test raw_tx_forwarder_selector_and_strict_hex_rules ... ok
+test permit_limiter_and_filter_bounds ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests evm_rpc
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

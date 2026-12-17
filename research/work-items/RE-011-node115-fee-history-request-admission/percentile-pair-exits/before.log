@@ -1,0 +1,75 @@
+   Compiling node115-token-id-permutation-adapter v0.1.0 (./src/node115-token-id/permutation-adapter)
+   Compiling zmij v1.0.23 (./src/node-runtime/vendor/zmij-1.0.23)
+   Compiling node115-evm-tx-type-names v0.1.0 (./src/node115-evm-tx-type-names)
+   Compiling node115-token-id v0.1.0 (./src/node115-token-id)
+   Compiling node115-sstore-warm v0.1.0 (./src/node115-sstore-warm)
+   Compiling node115-read-precompile-result v0.1.0 (./src/node115-read-precompile-result)
+   Compiling node115-spot-mark-codec v0.1.0 (./src/node115-spot-mark-codec)
+   Compiling node115-chain-name-codec v0.1.0 (./src/node115-chain-name-codec)
+   Compiling node115-evm-precompile-outcome-names v0.1.0 (./src/node115-evm-precompile-outcome-names)
+   Compiling node115-transient-rollback-branches v0.1.0 (./src/node115-transient-rollback-branches)
+   Compiling node115-child-reserve-fold v0.1.0 (./src/node115-child-reserve-fold)
+   Compiling global-constants v0.1.0 (./src/global-constants)
+   Compiling evm v0.1.0 (./src/evm)
+   Compiling node115-block-number-text v0.1.0 (./src/node115-block-number-text)
+   Compiling node115-storage-key-builder v0.1.0 (./src/node115-storage-key-builder)
+   Compiling evm-rpc v0.1.0 (./src/evm-rpc)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.78s
+RE-011 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7
+indexed FDE 0x2a1fd20 0x2a21c6d
+2a1fe6b 0f841f010000           je 0x2a1ff90
+2a1fe71 498d95a8000000         lea rdx, [r13 + 0xa8]
+2a1fe78 48bf0000000000000080   movabs rdi, 0x8000000000000000
+2a1fe82 48393a                 cmp qword ptr [rdx], rdi
+2a1fe85 0f85c1010000           jne 0x2a2004c
+2a1fe8b 4883f805               cmp rax, 5
+2a2004c 498b95b8000000         mov rdx, qword ptr [r13 + 0xb8]
+2a20053 4883fa64               cmp rdx, 0x64
+2a20057 761f                   jbe 0x2a20078
+2a20059 48b80000000000000080   movabs rax, 0x8000000000000000
+2a20063 4989c7                 mov r15, rax
+2a20066 40b517                 mov bpl, 0x17
+2a20069 e98d070000             jmp 0x2a207fb
+2a2006e 4c89742460             mov qword ptr [rsp + 0x60], r14
+2a20073 e9ca030000             jmp 0x2a20442
+2a20078 498bbdb0000000         mov rdi, qword ptr [r13 + 0xb0]
+2a2007f 4883c708               add rdi, 8
+2a20083 f20f10050d94a3fd       movsd xmm0, qword ptr [rip - 0x25c6bf3]
+2a2008b 0f1f440000             nop dword ptr [rax + rax]
+2a20090 4883fa02               cmp rdx, 2
+2a20094 0f82f1fdffff           jb 0x2a1fe8b
+2a2009a f20f104ff8             movsd xmm1, qword ptr [rdi - 8]
+2a2009f 660f2ec8               ucomisd xmm1, xmm0
+2a200a3 77b4                   ja 0x2a20059
+2a200a5 48ffca                 dec rdx
+2a200a8 660f2e0f               ucomisd xmm1, qword ptr [rdi]
+2a200ac 488d7f08               lea rdi, [rdi + 8]
+2a200b0 76de                   jbe 0x2a20090
+2a200b2 eba5                   jmp 0x2a20059
+0x459498 0000000000005940 100.0
+mutated branch 0 jb changed 2
+mutated branch 1 jbe changed 120
+mutated branch 2 jb changed 131
+mutated branch 3 jb changed 29
+rustc -V
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo build --offline --locked --manifest-path src/evm-rpc/Cargo.toml --target-dir work/pair
+
+rustc --edition=2021 ./research/work-items/RE-011-node115-fee-history-request-admission/percentile-pair-exits/probe.rs --extern evm_rpc=work/pair/debug/libevm_rpc.rlib -L dependency=work/pair/debug/deps -o work/pair/probe
+
+cases 404 mismatches 94
+((100.00000000000001,), True, 'false')
+((101,), True, 'false')
+((nan,), True, 'false')
+((inf,), True, 'false')
+((-1, 100.00000000000001), True, 'false')
+((-1, 101), True, 'false')
+((-1, nan), True, 'false')
+((-1, inf), True, 'false')
+((0, 100.00000000000001), True, 'false')
+((0, 101), True, 'false')
+Traceback (most recent call last):
+  File "./research/work-items/RE-011-node115-fee-history-request-admission/percentile-pair-exits/check.py", line 91, in <module>
+    assert not diff
+           ^^^^^^^^
+AssertionError
