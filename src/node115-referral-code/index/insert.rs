@@ -181,3 +181,5 @@ pub fn register_with_buffers(
     right.write(b, memory.entry(y).or_default(), pair.code);
     Ok(Outcome::Reply(reply))
 }
+
+pub mod threshold;
