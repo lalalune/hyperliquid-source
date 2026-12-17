@@ -59,32 +59,113 @@ pub fn read_sequence_chain(
     if *cursor > input.len() {
         return None;
     }
-    let mut at = skip(input, *cursor);
-    let code = match input.get(at) {
-        None => 2,
-        Some(b']') => {
-            *cursor = at;
-            return Some(SequenceChain::InvalidLength(
-                "invalid length 5, expected struct Locus with 16 elements",
-            ));
+    let mut at = *cursor;
+    let result = match sequence_more(input, &mut at) {
+        Ok(false) => {
+            SequenceChain::InvalidLength("invalid length 5, expected struct Locus with 16 elements")
         }
+        Ok(true) => SequenceChain::Value(read_next_chain_value(input, &mut at, remaining)?),
+        Err((code, line, column)) => SequenceChain::Separator { code, line, column },
+    };
+    *cursor = at;
+    Some(result)
+}
+
+fn sequence_more(input: &[u8], cursor: &mut usize) -> Result<bool, (usize, usize, usize)> {
+    *cursor = skip(input, *cursor);
+    let code = match input.get(*cursor) {
+        None => 2,
+        Some(b']') => return Ok(false),
         Some(b',') => {
-            at = skip(input, at + 1);
-            match input.get(at) {
+            *cursor = skip(input, *cursor + 1);
+            match input.get(*cursor) {
                 None => 5,
                 Some(b']') => 21,
-                Some(_) => {
-                    let value = read_next_chain_value(input, &mut at, remaining)?;
-                    *cursor = at;
-                    return Some(SequenceChain::Value(value));
-                }
+                Some(_) => return Ok(true),
             }
         }
         Some(_) => 7,
     };
-    *cursor = at;
-    let (line, column) = reader_position(&input[..at + usize::from(at < input.len())]);
-    Some(SequenceChain::Separator { code, line, column })
+    let (line, column) = reader_position(&input[..*cursor + usize::from(*cursor < input.len())]);
+    Err((code, line, column))
+}
+
+/// Read one positional field. Only a successful end check yields absence.
+/// Keep the explicit error exit for the two #115 pdl code comparisons.
+#[inline(always)]
+#[allow(clippy::needless_return)]
+pub fn sequence_element<S, T, E>(
+    state: &mut S,
+    more: impl FnOnce(&mut S) -> Result<bool, E>,
+    read: impl FnOnce(&mut S) -> Result<T, E>,
+) -> Result<Option<T>, E> {
+    if more(state)? {
+        match read(state) {
+            Err(e) => return Err(e),
+            Ok(b) => Ok(Some(b)),
+        }
+    } else {
+        Ok(None)
+    }
+}
+
+/// Resume after five elements and leave the cursor before uaR. A wrong
+/// value type needs a separate visitor and leaves all caller state intact.
+pub fn read_sequence_chain_pdl(
+    input: &[u8],
+    cursor: &mut usize,
+    remaining: &mut Option<u8>,
+) -> Option<Result<(ChainName, bool), LocusError>> {
+    let (mut at, mut depth) = (*cursor, *remaining);
+    let result = match read_locus_chain(ChainSite::Sequence, input, &mut at, &mut depth)? {
+        Err(e) => Err(e),
+        Ok(name) => {
+            let value = sequence_element(
+                &mut at,
+                |pos| {
+                    sequence_more(input, pos).map_err(|(c, l, k)| Some(LocusError::syntax(c, l, k)))
+                },
+                |pos| {
+                    let (word, flag): (&[u8], bool) = match input.get(*pos) {
+                        Some(b't') => (b"true", true),
+                        Some(b'f') => (b"false", false),
+                        _ => return Err(None),
+                    };
+                    for expected in word {
+                        let code = match input.get(*pos) {
+                            None => 5,
+                            Some(actual) => {
+                                *pos += 1;
+                                if actual == expected {
+                                    continue;
+                                }
+                                9
+                            }
+                        };
+                        let (line, col) = reader_position(&input[..*pos]);
+                        return Err(Some(LocusError::syntax(code, line, col)));
+                    }
+                    Ok(flag)
+                },
+            );
+            let error = match value {
+                Ok(Some(flag)) => {
+                    (*cursor, *remaining) = (at, depth);
+                    return Some(Ok((name, flag)));
+                }
+                Ok(None) => {
+                    LocusError::message("invalid length 6, expected struct Locus with 16 elements")
+                }
+                Err(error) => error?,
+            };
+            Err(
+                finish_locus(Container::Sequence, input, &mut at, &mut depth, Err(error))?
+                    .unwrap_err(),
+            )
+        }
+    };
+    (*cursor, *remaining) = (at, depth);
+    Some(result)
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
