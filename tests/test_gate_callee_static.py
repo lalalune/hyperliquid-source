@@ -105,5 +105,56 @@ class GateCalleePacketTests(unittest.TestCase):
             packet.analyze(_flip(self.data, off + 50))
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        m = packet
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        class AliasDict(dict): pass
+        class AliasList(list): pass
+        for make in (lambda: m._hx(True),
+                     lambda: m._section_bytes(LyingBytes(b'x'), [], 0, 1),
+                     lambda: m._section_bytes(b'x', AliasList([]), 0, 1),
+                     lambda: m._section_bytes(b'x', [AliasDict({})], 0, 1),
+                     lambda: m._digest(b'x', [], True, 1),
+                     lambda: m._decode(b'x', [], 0, 1.0),
+                     lambda: m._check_pins(AliasDict({}), {}, 'x'),
+                     lambda: m._check_pins({}, {}, AliasStr('x')),
+                     lambda: m._check_pins_subset({}, AliasDict({}), 'x'),
+                     lambda: m._rela_entries('x', []),
+                     lambda: m._dynsym_name(b'x', [], 1.0),
+                     lambda: m._slot_resolution(b'x', [], AliasList([]), 0),
+                     lambda: m._slot_resolution(b'x', [], [], True),
+                     lambda: m._last_writer({}, AliasStr('rdi'), 0),
+                     lambda: m._last_writer({}, 'rdi', True),
+                     lambda: m._bindings({}, True),
+                     lambda: m._bindings({}, 0, regs=['rdi']),
+                     lambda: m._slot_refs_all(AliasDict({})),
+                     lambda: m._direct_calls(AliasDict({})),
+                     lambda: m._split_ops(AliasStr('mov rax')),
+                     lambda: m._is_store(AliasStr('mov %rax, (%rbx)')),
+                     lambda: m._mem_reads(AliasDict({})),
+                     lambda: m._stores(AliasDict({})),
+                     lambda: m._rdx_used({}, True),
+                     lambda: m._fde_index(LyingBytes(b'x')),
+                     lambda: m._frames(AliasDict({})),
+                     lambda: m._body_export(b'x', 0, True),
+                     lambda: m._export_name(AliasStr('n'), 0, 1),
+                     lambda: m._raw_slot_scan(b'x', [], True),
+                     lambda: m._lea_target({}, True),
+                     lambda: m._descriptor(b'x', [], [], True),
+                     lambda: m._pins(AliasDict({})),
+                     lambda: m._flag_of(AliasDict({})),
+                     lambda: m.analyze(LyingBytes(b'x')),
+                     lambda: m.generate(b'x', 1),
+                     lambda: m.main(AliasList([]))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(m._hx(0x10), '0x10')
+        self.assertEqual(m._flag_of(None), 'unknown')
+        self.assertEqual(m._pins({'1': [2, 3]}), {1: (2, 3)})
+        m._check_pins({}, {}, 'x')
+
+
 if __name__ == '__main__':
     unittest.main()
