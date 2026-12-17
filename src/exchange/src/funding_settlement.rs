@@ -151,6 +151,13 @@ pub type MixedFundingLedger = Ledger<FundingPositions>;
 
 impl FundingPositions {
     fn residual(&mut self, asset: u64) -> Option<&mut Position> {
+        // 0x3cd25ef tests the entire map length before looking up the
+        // winning key. Only the residual recipient enters this path.
+        if let Self::Tree(rows) = self {
+            if rows.len() < 32 {
+                *self = Self::Compact(std::mem::take(rows).into_iter().collect());
+            }
+        }
         match self {
             Self::Compact(rows) => compact_position(rows, asset),
             Self::Tree(rows) => rows.get_mut(&asset),
