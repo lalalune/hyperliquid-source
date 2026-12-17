@@ -39,6 +39,7 @@ KREF = "    for (k, &i) in level.priorities.iter().rev() {\n"
 FIELDS = "level.ring.iter().any(|e| e.key.priority == k.priority && e.key.oid == k.oid)"
 ATTR = chr(35) + "[inline]"
 NEVER = chr(35) + "[inline(never)]"
+WALK = ("\n" + ATTR + "\nfn walk(level: &Level, orders: &Slab<Order>) {\n" + TAIL + "}\n")
 HELPER = ("\n" + ATTR + "\nfn rev_check(level: &Level, orders: &Slab<Order>) {\n" + L1 + L2 + "    }\n}\n")
 VARIANTS = {
     "let_else_fields": [(L1 + L2, KREF + "        let Some(_o) = orders.get(i) else { continue };\n        let _ = " + FIELDS + ";\n")],
@@ -51,6 +52,17 @@ VARIANTS = {
     "tail_first": [(L1 + L2 + "    }\n" + TAIL, TAIL + L1 + L2 + "    }\n")],
     "tail_match": [("        let Some(o) = orders.get(i) else { break };\n", "        let o = match orders.get(i) { Some(o) => o, None => break };\n")],
     "cgu1": [("overflow-checks = true\n", "overflow-checks = true\ncodegen-units = 1\n")],
+    "cgu4": [("overflow-checks = true\n", "overflow-checks = true\ncodegen-units = 4\n")],
+    "cgu64": [("overflow-checks = true\n", "overflow-checks = true\ncodegen-units = 64\n")],
+    "debug1": [("overflow-checks = true\n", "overflow-checks = true\ndebug = 1\n")],
+    "panic_abort": [("overflow-checks = true\n", "overflow-checks = true\npanic = \"abort\"\n")],
+    "tail_in_inline_helper": [(TAIL + "}\n", "    walk(level, orders);\n}\n" + WALK)],
+    "tail_in_closure": [(TAIL, "    let walk = || {\n" + TAIL + "    };\n    walk();\n")],
+    "filter_for": [(L1 + L2, "    for (&key, _) in level.priorities.iter().rev().filter(|&(_, &i)| orders.get(i).is_some()) {\n        let _ = level.ring.iter().any(|e| e.key == key);\n")],
+    "if_let_some": [(L2, "        if let Some(_) = orders.get(i) { let _ = level.ring.iter().any(|e| e.key == key); }\n")],
+    "ring_find": [(L2, "        if orders.get(i).is_some() { let _ = level.ring.iter().find(|e| e.key == key); }\n")],
+    "ring_position": [(L2, "        if orders.get(i).is_some() { let _ = level.ring.iter().position(|e| e.key == key); }\n")],
+    "try_into": [("let _ = u64::try_from(o.sz).unwrap();", "let _: u64 = o.sz.try_into().unwrap();")],
     "no_premove_root": [("    b(r::premove as fn(_, _) -> _);\n", ""),
                         ("pub fn premove(m: &mut L1Map<PriorityKey, usize>, k: &PriorityKey) -> Option<usize> {\n    m.remove(k)\n}\n", "")],
 }
@@ -93,6 +105,20 @@ def build(crate, tgt):
         shutil.rmtree(out, ignore_errors=True)
 
 
+def panic_order(body):
+    """Cold blocks after the last ret, each with the in-body branch offsets that reach it."""
+    ins = v.insns(body, 0)
+    last_ret = max(i.address for i in ins if i.mnemonic == "ret")
+    starts = sorted({int(i.op_str, 16) for i in ins if i.mnemonic.startswith("j") and i.op_str.startswith("0x")
+                     and int(i.op_str, 16) > last_ret})
+    out = []
+    for st in starts:
+        src = [i.address for i in ins if i.mnemonic.startswith("j") and i.op_str == hex(st)]
+        out.append((st, src))
+    srcs = sorted(a for _, s in out for a in s)
+    return [(hex(st), [hex(a) for a in s], [srcs.index(a) + 1 for a in s]) for st, s in out]
+
+
 def main():
     tgt = target()
     if "--build" in sys.argv:
@@ -118,6 +144,11 @@ def main():
             print(f"variant {name}: built {len(body)} B, {c}")
         return 0
     body = (HERE / "bodies.bin").read_bytes()
+    if "--panics" in sys.argv:
+        for name, blob in (("target", tgt), ("probe", body)):
+            print(name, "cold blocks in layout order (start, branch sources, source rank by address):",
+                  panic_order(blob))
+        return 0
     rec = json.loads((HERE / "records.json").read_text())
     if "--diff" in sys.argv:
         t = v.norm(v.insns(tgt, 0), True)

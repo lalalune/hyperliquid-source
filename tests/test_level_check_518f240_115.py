@@ -29,6 +29,13 @@ class LevelCheck518f240(unittest.TestCase):
         body[0x20] ^= 1
         self.assertNotEqual(hashlib.sha256(body).hexdigest(), rec["body_sha256"])
 
+    def test_cold_block_order_differs(self):
+        r = subprocess.run([sys.executable, str(PKT / "check.py"), "--panics"], cwd=ROOT, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        lines = r.stdout.splitlines()
+        self.assertTrue(lines[0].startswith("target") and lines[0].endswith("[3]), ('0x5cd', ['0x29a'], [2]), ('0x5dc', ['0x156'], [1])]"))
+        self.assertTrue(lines[1].startswith("probe") and lines[1].endswith("[2]), ('0x5a7', ['0x578'], [3]), ('0x5cc', ['0x146'], [1])]"))
+
     def test_no_window_claimed(self):
         bw = json.loads((ROOT / "research/byte-windows.json").read_text())
         ws = list(bw["windows"])
