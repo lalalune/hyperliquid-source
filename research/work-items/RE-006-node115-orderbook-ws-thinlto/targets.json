@@ -21,5 +21,7 @@
  "0x50eab10": {"symbol": "market10both_sides", "label": "Both sides of an outcome market as peekable level walks (exchange layout M)"},
  "0x50eb8f0": {"symbol": "pair.*7map_mut", "label": "Best price of both sides, mirrored from the paired outcome asset", "caller": ["0x5af2180", "0x5af2bb2"]},
  "0x57cba00": {"symbol": "own_orders10take_level", "label": "Take the next level and record the user's own orders on it", "caller": ["0x5af2180", "0x5af2c75"]},
- "0x518f040": {"symbol": "level5Level4view", "label": "Level: a user's own order ids, own size and other users' size", "caller": ["0x57cba00", "0x57cbaed"]}
+ "0x518f040": {"symbol": "level5Level4view", "label": "Level: a user's own order ids, own size and other users' size", "caller": ["0x57cba00", "0x57cbaed"]},
+ "0x57cbc20": {"symbol": "pair8take_own", "label": "Record the user's own orders on one side up to a limit price", "caller": ["0x5af2180", "0x5af2f5a"]},
+ "0x57e1a40": {"symbol": "drop_in_place.*pair\\.\\.Pair.*Peekable", "label": "Drop glue of both peekable level walks", "dependency": "rust-core", "caller": ["0x57cbc20", "0x57cbe21"]}
 }
