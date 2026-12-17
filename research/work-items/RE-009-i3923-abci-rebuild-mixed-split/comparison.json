@@ -1,0 +1,401 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "fde": {
+    "fde": 19902924,
+    "cie": 17028612,
+    "start": 81676896,
+    "end": 81678490,
+    "lsda": 3643824
+  },
+  "file_offset": "0x4de3a60",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2\n",
+  "flags": [
+    "rustc",
+    "+1.95.0",
+    "--edition=2024",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Awarnings",
+    "-Ccodegen-units=8",
+    "-Clto=thin",
+    "--crate-name=split",
+    "--emit=obj"
+  ],
+  "capstone": "5.0.7",
+  "pyelftools": "0.33",
+  "source_symbol": "_ZN5split18L1Map$LT$K$C$V$GT$9split_off17h086fc4422fad8a61E",
+  "source_sha256": "6ed41f3cf1aeba4793aa1186f90f8658e50a053d772a035e289c4867da5cb9ed",
+  "native_sha256": "f4293b49d1b3f77d4cdc098a62416dde274b5b1c507382cafbaceca933b94e0f",
+  "source_inputs": {
+    "research/work-items/RE-009-i3923-abci-rebuild-mixed-split/split.rs": "01c84ff4806d576d47ea82b72ea234a516023d4b7922360c3d95f32af6a47aa1",
+    "research/work-items/RE-009-i3923-abci-rebuild-mixed-split/cases.rs": "29c67b20eb76f5f60ae4f118141c50ffe837d7830ef2954d788a2179edd6ecbb",
+    "research/work-items/RE-009-node115-abci-history-split-off/probe/alloc.rs": "42d7d96cf1d5ebbc747b37ff7c507a649a73abf6274a961bf118a896fcb7f38a"
+  },
+  "bytes": 1594,
+  "raw_equal_bytes": 1506,
+  "relocation_fields": 19,
+  "non_relocation_bytes": 1518,
+  "non_relocation_differences": [
+    193,
+    199,
+    206,
+    212,
+    231,
+    234,
+    264,
+    269,
+    272,
+    277,
+    300,
+    461,
+    463,
+    469,
+    477,
+    484,
+    1078
+  ],
+  "relocation_qualified": false,
+  "register_renaming_cfg_check": {
+    "decoded_instructions": 356,
+    "renamed_region_entries": [
+      [
+        185,
+        460
+      ],
+      [
+        185,
+        191
+      ]
+    ],
+    "renamed_region_exits": [
+      [
+        309,
+        562
+      ],
+      [
+        482,
+        485
+      ],
+      [
+        1075,
+        1079
+      ]
+    ],
+    "entry_and_exit_swapped_registers_dead": true,
+    "normal_cfg_only": true
+  },
+  "bindings": [
+    {
+      "offset": 88,
+      "width": 4,
+      "kind": 4,
+      "addend": -4,
+      "source_symbol": "_ZN5alloc11collections5btree5split178_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Owned$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$9split_off17ha20528dfcd3ed562E",
+      "target": "0x4ca3ca0",
+      "callee_fde": {
+        "fde": 19848260,
+        "cie": 17028612,
+        "start": 80362656,
+        "end": 80364923,
+        "lsda": 3610552
+      },
+      "source_callee_sizes": [
+        2923
+      ],
+      "callee_equal_outside_relocations": false,
+      "closure": "typed destination binding; no recursive linked identity"
+    },
+    {
+      "offset": 120,
+      "width": 4,
+      "kind": 4,
+      "addend": -4,
+      "source_symbol": "_ZN5alloc11collections5btree5split178_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Owned$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$17calc_split_length17h7b02fe2dd4700987E",
+      "target": "0x4ca3a30",
+      "callee_fde": {
+        "fde": 15817664,
+        "cie": 13266648,
+        "start": 80362032,
+        "end": 80362345,
+        "lsda": null
+      },
+      "source_callee_sizes": [
+        313
+      ],
+      "callee_equal_outside_relocations": true,
+      "closure": "typed destination binding; no recursive linked identity"
+    },
+    {
+      "offset": 574,
+      "width": 4,
+      "kind": 2,
+      "addend": -4,
+      "source_symbol": ".rodata..Lanon.11e081e0ffd04e46a4d72a1b6fb954d8.0",
+      "target": "0x917351",
+      "constant": "`at` out of bounds",
+      "constant_byte_mutations_rejected": [
+        "0x917351"
+      ]
+    },
+    {
+      "offset": 581,
+      "width": 4,
+      "kind": 2,
+      "addend": -4,
+      "source_symbol": ".data.rel.ro..Lanon.11e081e0ffd04e46a4d72a1b6fb954d8.2",
+      "target": "0x649cd88",
+      "constant": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/vec_deque/mod.rs:2539:9",
+      "constant_byte_mutations_rejected": [
+        "0x649cd90",
+        "0x649cd98",
+        "0x649cd9c",
+        "0x44f0e9"
+      ]
+    },
+    {
+      "offset": 592,
+      "width": 4,
+      "kind": 9,
+      "addend": -4,
+      "source_symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+      "target": "0x64df6b8",
+      "got_pointee": "0x1680e80"
+    },
+    {
+      "offset": 632,
+      "width": 4,
+      "kind": 4,
+      "addend": -4,
+      "source_symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h752eb6ad6cbedfd6E",
+      "target": "0x5b9b710",
+      "callee_fde": {
+        "fde": 20726444,
+        "cie": 17028612,
+        "start": 96057104,
+        "end": 96057777,
+        "lsda": 4170684
+      },
+      "source_callee_sizes": [
+        673
+      ],
+      "callee_equal_outside_relocations": true,
+      "closure": "typed destination binding; no recursive linked identity"
+    },
+    {
+      "offset": 775,
+      "width": 4,
+      "kind": 4,
+      "addend": -4,
+      "source_symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hca6e70533253bf0cE",
+      "target": "0x51e06d0",
+      "callee_fde": {
+        "fde": 20115272,
+        "cie": 17028612,
+        "start": 85853904,
+        "end": 85854842,
+        "lsda": 3759504
+      },
+      "source_callee_sizes": [
+        958
+      ],
+      "callee_equal_outside_relocations": false,
+      "closure": "typed destination binding; no recursive linked identity"
+    },
+    {
+      "offset": 959,
+      "width": 4,
+      "kind": 4,
+      "addend": -4,
+      "source_symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h752eb6ad6cbedfd6E",
+      "target": "0x5b9b710",
+      "callee_fde": {
+        "fde": 20726444,
+        "cie": 17028612,
+        "start": 96057104,
+        "end": 96057777,
+        "lsda": 4170684
+      },
+      "source_callee_sizes": [
+        673
+      ],
+      "callee_equal_outside_relocations": true,
+      "closure": "typed destination binding; no recursive linked identity"
+    },
+    {
+      "offset": 1031,
+      "width": 4,
+      "kind": 4,
+      "addend": -4,
+      "source_symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hca6e70533253bf0cE",
+      "target": "0x51e06d0",
+      "callee_fde": {
+        "fde": 20115272,
+        "cie": 17028612,
+        "start": 85853904,
+        "end": 85854842,
+        "lsda": 3759504
+      },
+      "source_callee_sizes": [
+        958
+      ],
+      "callee_equal_outside_relocations": false,
+      "closure": "typed destination binding; no recursive linked identity"
+    },
+    {
+      "offset": 1134,
+      "width": 4,
+      "kind": 9,
+      "addend": -4,
+      "source_symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+      "target": "0x64df498",
+      "got_pointee": "0x141e264"
+    },
+    {
+      "offset": 1159,
+      "width": 4,
+      "kind": 9,
+      "addend": -4,
+      "source_symbol": "malloc",
+      "target": "0x64df480",
+      "got_pointee": "0x6355830"
+    },
+    {
+      "offset": 1288,
+      "width": 4,
+      "kind": 9,
+      "addend": -4,
+      "source_symbol": "memcpy",
+      "target": "0x64df508",
+      "import": "memcpy"
+    },
+    {
+      "offset": 1380,
+      "width": 4,
+      "kind": 9,
+      "addend": -4,
+      "source_symbol": "memcpy",
+      "target": "0x64df508",
+      "import": "memcpy"
+    },
+    {
+      "offset": 1480,
+      "width": 4,
+      "kind": 2,
+      "addend": -4,
+      "source_symbol": "anon.10a099dc9ed65ba8a042b80439953397.1",
+      "target": "0x64a36b8",
+      "constant": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/map.rs:1569:44",
+      "constant_byte_mutations_rejected": [
+        "0x64a36c0",
+        "0x64a36c8",
+        "0x64a36cc",
+        "0x4449e9"
+      ]
+    },
+    {
+      "offset": 1486,
+      "width": 4,
+      "kind": 9,
+      "addend": -4,
+      "source_symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+      "target": "0x64df830",
+      "got_pointee": "0x1680c10"
+    },
+    {
+      "offset": 1501,
+      "width": 4,
+      "kind": 9,
+      "addend": -4,
+      "source_symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+      "target": "0x64df498",
+      "got_pointee": "0x141e264"
+    },
+    {
+      "offset": 1576,
+      "width": 4,
+      "kind": 4,
+      "addend": -4,
+      "source_symbol": ".text._ZN4core3ptr71drop_in_place$LT$split..L1Map$LT$u64$C$$u5b$u8$u3b$$u20$32$u5d$$GT$$GT$17hcff41d0b1445be42E",
+      "target": "0x4dfc890",
+      "callee_fde": {
+        "fde": 15878020,
+        "cie": 13266648,
+        "start": 81774736,
+        "end": 81774907,
+        "lsda": null
+      },
+      "source_callee_sizes": [
+        171
+      ],
+      "callee_equal_outside_relocations": true,
+      "closure": "typed destination binding; no recursive linked identity"
+    },
+    {
+      "offset": 1584,
+      "width": 4,
+      "kind": 4,
+      "addend": -4,
+      "source_symbol": "_Unwind_Resume",
+      "target": "0x63f0a50",
+      "import": "_Unwind_Resume"
+    },
+    {
+      "offset": 1590,
+      "width": 4,
+      "kind": 9,
+      "addend": -4,
+      "source_symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "target": "0x64df4c0",
+      "got_pointee": "0x1680cab"
+    }
+  ],
+  "callers": [
+    {
+      "caller_fde": {
+        "fde": 20580908,
+        "cie": 17028612,
+        "start": 94390000,
+        "end": 94391868,
+        "lsda": 4076232
+      },
+      "site": "0x5a04d9a",
+      "bytes": "e8c1fc3dff"
+    },
+    {
+      "caller_fde": {
+        "fde": 20580972,
+        "cie": 17028612,
+        "start": 94391872,
+        "end": 94397944,
+        "lsda": 4076256
+      },
+      "site": "0x5a0584e",
+      "bytes": "e80df23dff"
+    }
+  ],
+  "controls": [
+    {
+      "name": "outlined-library-search",
+      "bytes": 1390,
+      "rejected": true
+    },
+    {
+      "name": "equal-key-goes-low",
+      "bytes": 1591,
+      "rejected": true
+    },
+    {
+      "name": "demote-at-31",
+      "bytes": 1594,
+      "rejected": true
+    },
+    {
+      "name": "skip-returned-demotion",
+      "bytes": 1278,
+      "rejected": true
+    }
+  ],
+  "byte_mutations_rejected": 1518,
+  "operand_mutations_detected": 19,
+  "full_identity": false
+}
