@@ -55,14 +55,7 @@ impl Counters {
         {
             return Err(reject(0xcb, Some(ring[index])));
         }
-        let (packed, seconds, nanos) = now;
-        let year = i64::from(packed.get() >> 13) - 1;
-        let ordinal = i64::from((packed.get() >> 4) & 511);
-        let day =
-            year * 365 + year.div_euclid(4) - year.div_euclid(100) + year.div_euclid(400) + ordinal;
-        let ms =
-            (day - 719_163) * 86_400_000 + i64::from(seconds) * 1000 + i64::from(nanos / 1_000_000);
-        let clock = ms.max(0) as u64;
+        let clock = timestamp_ms(now);
         let upper = clock + 86_400_000;
         let lower = clock.saturating_sub(172_800_000);
         if nonce > upper {
@@ -79,4 +72,27 @@ impl Counters {
         self.accepted = self.accepted.saturating_add(1);
         Ok(())
     }
+}
+
+fn timestamp_ms(now: Words) -> u64 {
+    let (packed, seconds, nanos) = now;
+    let year = i64::from(packed.get() >> 13) - 1;
+    let ordinal = i64::from((packed.get() >> 4) & 511);
+    let day =
+        year * 365 + year.div_euclid(4) - year.div_euclid(100) + year.div_euclid(400) + ordinal;
+    let ms =
+        (day - 719_163) * 86_400_000 + i64::from(seconds) * 1000 + i64::from(nanos / 1_000_000);
+
+    ms.max(0) as u64
+}
+
+/// Final tracker pass at 0x3be8463. Use the exchange clock at +0x60,
+/// independently of the deadline clock passed in RCX.
+pub fn prune_nonces(tracker: &mut Tracker, exchange_clock: Words) {
+    let floor = timestamp_ms(exchange_clock).saturating_sub(172_800_000);
+    tracker.agents.linked.state.nonces.retain_mut(|row| {
+        let stale = row.values.iter().take_while(|&&n| n < floor).count();
+        row.values.drain(..stale);
+        !row.values.is_empty()
+    });
 }
