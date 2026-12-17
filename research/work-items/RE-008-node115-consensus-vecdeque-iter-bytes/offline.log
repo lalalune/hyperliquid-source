@@ -1,18 +1,17 @@
-RE-008 consensus VecDeque<T>::iter (0x198-byte T) compiled-byte packet, raw log
+RE-008 consensus VecDeque<T>::iter (0x198-byte T) and struct drop 0x2e066f0 compiled-byte packet, raw log
 $ rustc +1.95.0 -V
 rustc 1.95.0 (59807616e 2026-04-14)
 $ sha256sum artifacts/node/115/hl-node
 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
 $ python3 -B research/work-items/RE-008-node115-consensus-vecdeque-iter-bytes/rebuild.py --build
-   Compiling vecdeque-iter v0.1.0 (/home/user/hl/research/work-items/RE-008-node115-consensus-vecdeque-iter-bytes)
-    Finished `release` profile [optimized] target(s) in 1.98s
-   Compiling vecdeque-iter v0.1.0 (/home/user/hl/research/work-items/RE-008-node115-consensus-vecdeque-iter-bytes)
-    Finished `release` profile [optimized] target(s) in 1.72s
-   Compiling vecdeque-iter v0.1.0 (/home/user/hl/research/work-items/RE-008-node115-consensus-vecdeque-iter-bytes)
-    Finished `release` profile [optimized] target(s) in 1.83s
+    Finished `release` profile [optimized] target(s) in 0.01s
+    Finished `release` profile [optimized] target(s) in 0.01s
+    Finished `release` profile [optimized] target(s) in 0.01s
 {"bytes": 111, "equal_non_relocation_bytes": 111, "non_relocation_bytes": 111, "raw_equal_bytes": 111, "relocation_bytes": 0, "relocation_qualified": true}
+{"bytes": 203, "equal_non_relocation_bytes": 191, "non_relocation_bytes": 191, "raw_equal_bytes": 191, "relocation_bytes": 12, "relocation_qualified": true}
 $ python3 -B research/work-items/RE-008-node115-consensus-vecdeque-iter-bytes/rebuild.py
 {"bytes": 111, "equal_non_relocation_bytes": 111, "non_relocation_bytes": 111, "raw_equal_bytes": 111, "relocation_bytes": 0, "relocation_qualified": true}
+{"bytes": 203, "equal_non_relocation_bytes": 191, "non_relocation_bytes": 191, "raw_equal_bytes": 191, "relocation_bytes": 12, "relocation_qualified": true}
 $ python3 -B research/work-items/RE-008-node115-consensus-vecdeque-iter-bytes/print_records.py
 0x24cdad0 0x24cdb3f _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$4iter17he8fff28e9a2d0818E
  fde [{"start": 38591184, "end": 38591295, "lsda": null, "section": ".text"}]
@@ -20,11 +19,21 @@ $ python3 -B research/work-items/RE-008-node115-consensus-vecdeque-iter-bytes/pr
  relocations []
  control codegen-units=1 present True length 108 qualified None
  control codegen-units=4 present True length 111 qualified True
+0x2e066f0 0x2e067bb _ZN4core3ptr38drop_in_place$LT$vecdeque_iter..Hv$GT$17hf347e64d6caefd70E
+ fde [{"start": 48260848, "end": 48261051, "lsda": null, "section": ".text"}]
+ callers ['0x2dd9aac', '0x2dfa423', '0x2dfa43c', '0x2e1d56c']
+ relocations [{'offset': 30, 'width': 4, 'type': 9, 'addend': -4}, {'offset': 129, 'width': 4, 'type': 9, 'addend': -4}, {'offset': 183, 'width': 4, 'type': 4, 'addend': -4}]
+ control codegen-units=1 present True length 203 qualified False
+ control codegen-units=4 present True length 203 qualified False
 $ python3 -B research/work-items/RE-008-node115-consensus-vecdeque-iter-bytes/rebuild.py --attribution
 caller 0x2e0ec44 fde 0x2e098e0 0x2e11140 ['consensus/mempool.rs:358', 'consensus/mempool.rs:909', 'consensus/signature_tracker.rs:58', 'consensus/state.rs:550', 'consensus/state.rs:669', 'consensus/state.rs:682', 'consensus/timer.rs:23']
 caller 0x2e150ee fde 0x2e13ea0 0x2e153c9 []
 caller 0x2e182a3 fde 0x2e157c0 0x2e197f5 ['consensus/mempool.rs:516', 'consensus/mempool.rs:517']
 caller 0x2e1f344 fde 0x2e1da10 0x2e1f73c ['consensus/mempool.rs:809']
+caller 0x2dd9aac fde 0x2dd9aa0 0x2dd9f28 []
+caller 0x2dfa423 fde 0x2dfa400 0x2dfa455 []
+caller 0x2dfa43c fde 0x2dfa400 0x2dfa455 []
+caller 0x2e1d56c fde 0x2e1b6b0 0x2e1da0e ['consensus/state.rs:123']
 $ objdump -d -M intel --start-address=0x24cdad0 --stop-address=0x24cdb3f artifacts/node/115/hl-node   (target)
 00000000024cdad0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x387a960>:
  24cdad0:	48 89 f8             	mov    rax,rdi
@@ -61,42 +70,252 @@ $ objdump -d -M intel --start-address=0x24cdad0 --stop-address=0x24cdb3f artifac
  24cdb36:	48 89 70 10          	mov    QWORD PTR [rax+0x10],rsi
  24cdb3a:	48 89 78 18          	mov    QWORD PTR [rax+0x18],rdi
  24cdb3e:	c3                   	ret
-$ objdump -d -M intel (codegen-units=1 control symbol, work/re008-vecdeque-iter/cgu1/release/vecdeque-iter)
-0000000000062680 <_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$4iter17h2a1b7e67e24c30f3E>:
-   62680:	4c 8b 46 18          	mov    r8,QWORD PTR [rsi+0x18]
-   62684:	4d 85 c0             	test   r8,r8
-   62687:	74 2b                	je     626b4 <_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$4iter17h2a1b7e67e24c30f3E+0x34>
-   62689:	48 8b 0e             	mov    rcx,QWORD PTR [rsi]
-   6268c:	48 8b 46 10          	mov    rax,QWORD PTR [rsi+0x10]
-   62690:	31 d2                	xor    edx,edx
-   62692:	48 39 c8             	cmp    rax,rcx
-   62695:	48 0f 43 d1          	cmovae rdx,rcx
-   62699:	48 29 d0             	sub    rax,rdx
-   6269c:	49 89 c9             	mov    r9,rcx
-   6269f:	49 29 c1             	sub    r9,rax
-   626a2:	4c 89 c2             	mov    rdx,r8
-   626a5:	4c 29 ca             	sub    rdx,r9
-   626a8:	77 10                	ja     626ba <_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$4iter17h2a1b7e67e24c30f3E+0x3a>
-   626aa:	49 01 c0             	add    r8,rax
-   626ad:	31 d2                	xor    edx,edx
-   626af:	4c 89 c1             	mov    rcx,r8
-   626b2:	eb 06                	jmp    626ba <_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$4iter17h2a1b7e67e24c30f3E+0x3a>
-   626b4:	31 c0                	xor    eax,eax
-   626b6:	31 c9                	xor    ecx,ecx
-   626b8:	31 d2                	xor    edx,edx
-   626ba:	48 8b 76 08          	mov    rsi,QWORD PTR [rsi+0x8]
-   626be:	48 69 c0 98 01 00 00 	imul   rax,rax,0x198
-   626c5:	48 01 f0             	add    rax,rsi
-   626c8:	48 69 c9 98 01 00 00 	imul   rcx,rcx,0x198
-   626cf:	48 01 f1             	add    rcx,rsi
-   626d2:	48 69 d2 98 01 00 00 	imul   rdx,rdx,0x198
-   626d9:	48 01 f2             	add    rdx,rsi
-   626dc:	48 89 07             	mov    QWORD PTR [rdi],rax
-   626df:	48 89 4f 08          	mov    QWORD PTR [rdi+0x8],rcx
-   626e3:	48 89 77 10          	mov    QWORD PTR [rdi+0x10],rsi
-   626e7:	48 89 57 18          	mov    QWORD PTR [rdi+0x18],rdx
-   626eb:	c3                   	ret
+$ objdump -d -M intel --start-address=0x2e066f0 --stop-address=0x2e067bb artifacts/node/115/hl-node   (target)
+0000000002e066f0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2f41d40>:
+ 2e066f0:	41 56                	push   r14
+ 2e066f2:	53                   	push   rbx
+ 2e066f3:	48 83 ec 68          	sub    rsp,0x68
+ 2e066f7:	48 89 fb             	mov    rbx,rdi
+ 2e066fa:	48 8b 37             	mov    rsi,QWORD PTR [rdi]
+ 2e066fd:	48 85 f6             	test   rsi,rsi
+ 2e06700:	74 10                	je     2e06712 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2f41d1e>
+ 2e06702:	48 8b 7b 08          	mov    rdi,QWORD PTR [rbx+0x8]
+ 2e06706:	48 c1 e6 05          	shl    rsi,0x5
+ 2e0670a:	31 d2                	xor    edx,edx
+ 2e0670c:	ff 15 8e 8d 6d 03    	call   QWORD PTR [rip+0x36d8d8e]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 2e06712:	48 8b 73 20          	mov    rsi,QWORD PTR [rbx+0x20]
+ 2e06716:	48 89 f0             	mov    rax,rsi
+ 2e06719:	48 f7 d8             	neg    rax
+ 2e0671c:	71 3e                	jno    2e0675c <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2f41cd4>
+ 2e0671e:	48 8b 4b 28          	mov    rcx,QWORD PTR [rbx+0x28]
+ 2e06722:	48 85 c9             	test   rcx,rcx
+ 2e06725:	74 4e                	je     2e06775 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2f41cbb>
+ 2e06727:	48 8b 53 30          	mov    rdx,QWORD PTR [rbx+0x30]
+ 2e0672b:	48 8b 43 38          	mov    rax,QWORD PTR [rbx+0x38]
+ 2e0672f:	48 c7 44 24 10 00 00 	mov    QWORD PTR [rsp+0x10],0x0
+ 2e06736:	00 00 
+ 2e06738:	48 89 4c 24 18       	mov    QWORD PTR [rsp+0x18],rcx
+ 2e0673d:	48 89 54 24 20       	mov    QWORD PTR [rsp+0x20],rdx
+ 2e06742:	48 c7 44 24 30 00 00 	mov    QWORD PTR [rsp+0x30],0x0
+ 2e06749:	00 00 
+ 2e0674b:	48 89 4c 24 38       	mov    QWORD PTR [rsp+0x38],rcx
+ 2e06750:	48 89 54 24 40       	mov    QWORD PTR [rsp+0x40],rdx
+ 2e06755:	b9 01 00 00 00       	mov    ecx,0x1
+ 2e0675a:	eb 1d                	jmp    2e06779 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2f41cb7>
+ 2e0675c:	73 55                	jae    2e067b3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2f41c7d>
+ 2e0675e:	48 8b 7b 28          	mov    rdi,QWORD PTR [rbx+0x28]
+ 2e06762:	48 c1 e6 05          	shl    rsi,0x5
+ 2e06766:	31 d2                	xor    edx,edx
+ 2e06768:	48 83 c4 68          	add    rsp,0x68
+ 2e0676c:	5b                   	pop    rbx
+ 2e0676d:	41 5e                	pop    r14
+ 2e0676f:	ff 25 2b 8d 6d 03    	jmp    QWORD PTR [rip+0x36d8d2b]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 2e06775:	31 c9                	xor    ecx,ecx
+ 2e06777:	31 c0                	xor    eax,eax
+ 2e06779:	48 89 4c 24 08       	mov    QWORD PTR [rsp+0x8],rcx
+ 2e0677e:	48 89 4c 24 28       	mov    QWORD PTR [rsp+0x28],rcx
+ 2e06783:	48 89 44 24 48       	mov    QWORD PTR [rsp+0x48],rax
+ 2e06788:	48 8d 5c 24 50       	lea    rbx,[rsp+0x50]
+ 2e0678d:	4c 8d 74 24 08       	lea    r14,[rsp+0x8]
+ 2e06792:	66 66 66 66 66 2e 0f 	data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+ 2e06799:	1f 84 00 00 00 00 00 
+ 2e067a0:	48 89 df             	mov    rdi,rbx
+ 2e067a3:	4c 89 f6             	mov    rsi,r14
+ 2e067a6:	e8 95 56 64 ff       	call   244be40 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x38fc5f0>
+ 2e067ab:	48 83 7c 24 50 00    	cmp    QWORD PTR [rsp+0x50],0x0
+ 2e067b1:	75 ed                	jne    2e067a0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2f41c90>
+ 2e067b3:	48 83 c4 68          	add    rsp,0x68
+ 2e067b7:	5b                   	pop    rbx
+ 2e067b8:	41 5e                	pop    r14
+ 2e067ba:	c3                   	ret
+$ objdump -d -M intel (codegen-units=1 control, _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$4iter17h2a1b7e67e24c30f3E)
+0000000000063ac0 <_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$4iter17h2a1b7e67e24c30f3E>:
+   63ac0:	4c 8b 46 18          	mov    r8,QWORD PTR [rsi+0x18]
+   63ac4:	4d 85 c0             	test   r8,r8
+   63ac7:	74 2b                	je     63af4 <_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$4iter17h2a1b7e67e24c30f3E+0x34>
+   63ac9:	48 8b 0e             	mov    rcx,QWORD PTR [rsi]
+   63acc:	48 8b 46 10          	mov    rax,QWORD PTR [rsi+0x10]
+   63ad0:	31 d2                	xor    edx,edx
+   63ad2:	48 39 c8             	cmp    rax,rcx
+   63ad5:	48 0f 43 d1          	cmovae rdx,rcx
+   63ad9:	48 29 d0             	sub    rax,rdx
+   63adc:	49 89 c9             	mov    r9,rcx
+   63adf:	49 29 c1             	sub    r9,rax
+   63ae2:	4c 89 c2             	mov    rdx,r8
+   63ae5:	4c 29 ca             	sub    rdx,r9
+   63ae8:	77 10                	ja     63afa <_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$4iter17h2a1b7e67e24c30f3E+0x3a>
+   63aea:	49 01 c0             	add    r8,rax
+   63aed:	31 d2                	xor    edx,edx
+   63aef:	4c 89 c1             	mov    rcx,r8
+   63af2:	eb 06                	jmp    63afa <_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$4iter17h2a1b7e67e24c30f3E+0x3a>
+   63af4:	31 c0                	xor    eax,eax
+   63af6:	31 c9                	xor    ecx,ecx
+   63af8:	31 d2                	xor    edx,edx
+   63afa:	48 8b 76 08          	mov    rsi,QWORD PTR [rsi+0x8]
+   63afe:	48 69 c0 98 01 00 00 	imul   rax,rax,0x198
+   63b05:	48 01 f0             	add    rax,rsi
+   63b08:	48 69 c9 98 01 00 00 	imul   rcx,rcx,0x198
+   63b0f:	48 01 f1             	add    rcx,rsi
+   63b12:	48 69 d2 98 01 00 00 	imul   rdx,rdx,0x198
+   63b19:	48 01 f2             	add    rdx,rsi
+   63b1c:	48 89 07             	mov    QWORD PTR [rdi],rax
+   63b1f:	48 89 4f 08          	mov    QWORD PTR [rdi+0x8],rcx
+   63b23:	48 89 77 10          	mov    QWORD PTR [rdi+0x10],rsi
+   63b27:	48 89 57 18          	mov    QWORD PTR [rdi+0x18],rdx
+   63b2b:	c3                   	ret
+$ objdump -d -M intel (codegen-units=1 control, _ZN4core3ptr38drop_in_place$LT$vecdeque_iter..Hv$GT$17h4712d6ec30283217E)
+0000000000063430 <_ZN4core3ptr38drop_in_place$LT$vecdeque_iter..Hv$GT$17h4712d6ec30283217E>:
+   63430:	41 56                	push   r14
+   63432:	53                   	push   rbx
+   63433:	48 83 ec 68          	sub    rsp,0x68
+   63437:	48 89 fb             	mov    rbx,rdi
+   6343a:	48 8b 37             	mov    rsi,QWORD PTR [rdi]
+   6343d:	48 85 f6             	test   rsi,rsi
+   63440:	74 10                	je     63452 <_ZN4core3ptr38drop_in_place$LT$vecdeque_iter..Hv$GT$17h4712d6ec30283217E+0x22>
+   63442:	48 8b 7b 08          	mov    rdi,QWORD PTR [rbx+0x8]
+   63446:	48 c1 e6 05          	shl    rsi,0x5
+   6344a:	31 d2                	xor    edx,edx
+   6344c:	ff 15 96 52 05 00    	call   QWORD PTR [rip+0x55296]        # b86e8 <_DYNAMIC+0x248>
+   63452:	48 8b 73 20          	mov    rsi,QWORD PTR [rbx+0x20]
+   63456:	48 85 f6             	test   rsi,rsi
+   63459:	0f 84 94 00 00 00    	je     634f3 <_ZN4core3ptr38drop_in_place$LT$vecdeque_iter..Hv$GT$17h4712d6ec30283217E+0xc3>
+   6345f:	48 89 f0             	mov    rax,rsi
+   63462:	48 f7 d8             	neg    rax
+   63465:	71 3e                	jno    634a5 <_ZN4core3ptr38drop_in_place$LT$vecdeque_iter..Hv$GT$17h4712d6ec30283217E+0x75>
+   63467:	48 8b 4b 28          	mov    rcx,QWORD PTR [rbx+0x28]
+   6346b:	48 85 c9             	test   rcx,rcx
+   6346e:	74 4c                	je     634bc <_ZN4core3ptr38drop_in_place$LT$vecdeque_iter..Hv$GT$17h4712d6ec30283217E+0x8c>
+   63470:	48 8b 53 30          	mov    rdx,QWORD PTR [rbx+0x30]
+   63474:	48 8b 43 38          	mov    rax,QWORD PTR [rbx+0x38]
+   63478:	48 c7 44 24 10 00 00 	mov    QWORD PTR [rsp+0x10],0x0
+   6347f:	00 00 
+   63481:	48 89 4c 24 18       	mov    QWORD PTR [rsp+0x18],rcx
+   63486:	48 89 54 24 20       	mov    QWORD PTR [rsp+0x20],rdx
+   6348b:	48 c7 44 24 30 00 00 	mov    QWORD PTR [rsp+0x30],0x0
+   63492:	00 00 
+   63494:	48 89 4c 24 38       	mov    QWORD PTR [rsp+0x38],rcx
+   63499:	48 89 54 24 40       	mov    QWORD PTR [rsp+0x40],rdx
+   6349e:	b9 01 00 00 00       	mov    ecx,0x1
+   634a3:	eb 1b                	jmp    634c0 <_ZN4core3ptr38drop_in_place$LT$vecdeque_iter..Hv$GT$17h4712d6ec30283217E+0x90>
+   634a5:	48 8b 7b 28          	mov    rdi,QWORD PTR [rbx+0x28]
+   634a9:	48 c1 e6 05          	shl    rsi,0x5
+   634ad:	31 d2                	xor    edx,edx
+   634af:	48 83 c4 68          	add    rsp,0x68
+   634b3:	5b                   	pop    rbx
+   634b4:	41 5e                	pop    r14
+   634b6:	ff 25 2c 52 05 00    	jmp    QWORD PTR [rip+0x5522c]        # b86e8 <_DYNAMIC+0x248>
+   634bc:	31 c9                	xor    ecx,ecx
+   634be:	31 c0                	xor    eax,eax
+   634c0:	48 89 4c 24 08       	mov    QWORD PTR [rsp+0x8],rcx
+   634c5:	48 89 4c 24 28       	mov    QWORD PTR [rsp+0x28],rcx
+   634ca:	48 89 44 24 48       	mov    QWORD PTR [rsp+0x48],rax
+   634cf:	48 8d 5c 24 50       	lea    rbx,[rsp+0x50]
+   634d4:	4c 8d 74 24 08       	lea    r14,[rsp+0x8]
+   634d9:	0f 1f 80 00 00 00 00 	nop    DWORD PTR [rax+0x0]
+   634e0:	48 89 df             	mov    rdi,rbx
+   634e3:	4c 89 f6             	mov    rsi,r14
+   634e6:	e8 95 01 00 00       	call   63680 <_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h9906f6f85af81752E>
+   634eb:	48 83 7c 24 50 00    	cmp    QWORD PTR [rsp+0x50],0x0
+   634f1:	75 ed                	jne    634e0 <_ZN4core3ptr38drop_in_place$LT$vecdeque_iter..Hv$GT$17h4712d6ec30283217E+0xb0>
+   634f3:	48 83 c4 68          	add    rsp,0x68
+   634f7:	5b                   	pop    rbx
+   634f8:	41 5e                	pop    r14
+   634fa:	c3                   	ret
+$ objdump -d -M intel (codegen-units=4 control, _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$4iter17h4180f2f697745f2bE)
+0000000000063df0 <_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$4iter17h4180f2f697745f2bE>:
+   63df0:	48 89 f8             	mov    rax,rdi
+   63df3:	4c 8b 46 18          	mov    r8,QWORD PTR [rsi+0x18]
+   63df7:	4d 85 c0             	test   r8,r8
+   63dfa:	74 2b                	je     63e27 <_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$4iter17h4180f2f697745f2bE+0x37>
+   63dfc:	48 8b 16             	mov    rdx,QWORD PTR [rsi]
+   63dff:	48 8b 4e 10          	mov    rcx,QWORD PTR [rsi+0x10]
+   63e03:	31 ff                	xor    edi,edi
+   63e05:	48 39 d1             	cmp    rcx,rdx
+   63e08:	48 0f 43 fa          	cmovae rdi,rdx
+   63e0c:	48 29 f9             	sub    rcx,rdi
+   63e0f:	49 89 d1             	mov    r9,rdx
+   63e12:	49 29 c9             	sub    r9,rcx
+   63e15:	4c 89 c7             	mov    rdi,r8
+   63e18:	4c 29 cf             	sub    rdi,r9
+   63e1b:	77 10                	ja     63e2d <_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$4iter17h4180f2f697745f2bE+0x3d>
+   63e1d:	49 01 c8             	add    r8,rcx
+   63e20:	31 ff                	xor    edi,edi
+   63e22:	4c 89 c2             	mov    rdx,r8
+   63e25:	eb 06                	jmp    63e2d <_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$4iter17h4180f2f697745f2bE+0x3d>
+   63e27:	31 c9                	xor    ecx,ecx
+   63e29:	31 d2                	xor    edx,edx
+   63e2b:	31 ff                	xor    edi,edi
+   63e2d:	48 8b 76 08          	mov    rsi,QWORD PTR [rsi+0x8]
+   63e31:	48 69 c9 98 01 00 00 	imul   rcx,rcx,0x198
+   63e38:	48 01 f1             	add    rcx,rsi
+   63e3b:	48 69 d2 98 01 00 00 	imul   rdx,rdx,0x198
+   63e42:	48 01 f2             	add    rdx,rsi
+   63e45:	48 69 ff 98 01 00 00 	imul   rdi,rdi,0x198
+   63e4c:	48 01 f7             	add    rdi,rsi
+   63e4f:	48 89 08             	mov    QWORD PTR [rax],rcx
+   63e52:	48 89 50 08          	mov    QWORD PTR [rax+0x8],rdx
+   63e56:	48 89 70 10          	mov    QWORD PTR [rax+0x10],rsi
+   63e5a:	48 89 78 18          	mov    QWORD PTR [rax+0x18],rdi
+   63e5e:	c3                   	ret
+$ objdump -d -M intel (codegen-units=4 control, _ZN4core3ptr38drop_in_place$LT$vecdeque_iter..Hv$GT$17he9328629348e0497E)
+0000000000062bd0 <_ZN4core3ptr38drop_in_place$LT$vecdeque_iter..Hv$GT$17he9328629348e0497E>:
+   62bd0:	41 56                	push   r14
+   62bd2:	53                   	push   rbx
+   62bd3:	48 83 ec 68          	sub    rsp,0x68
+   62bd7:	48 89 fb             	mov    rbx,rdi
+   62bda:	48 8b 37             	mov    rsi,QWORD PTR [rdi]
+   62bdd:	48 85 f6             	test   rsi,rsi
+   62be0:	74 10                	je     62bf2 <_ZN4core3ptr38drop_in_place$LT$vecdeque_iter..Hv$GT$17he9328629348e0497E+0x22>
+   62be2:	48 8b 7b 08          	mov    rdi,QWORD PTR [rbx+0x8]
+   62be6:	48 c1 e6 05          	shl    rsi,0x5
+   62bea:	31 d2                	xor    edx,edx
+   62bec:	ff 15 16 5d 05 00    	call   QWORD PTR [rip+0x55d16]        # b8908 <_DYNAMIC+0x248>
+   62bf2:	48 8b 73 20          	mov    rsi,QWORD PTR [rbx+0x20]
+   62bf6:	48 85 f6             	test   rsi,rsi
+   62bf9:	0f 84 94 00 00 00    	je     62c93 <_ZN4core3ptr38drop_in_place$LT$vecdeque_iter..Hv$GT$17he9328629348e0497E+0xc3>
+   62bff:	48 89 f0             	mov    rax,rsi
+   62c02:	48 f7 d8             	neg    rax
+   62c05:	71 3e                	jno    62c45 <_ZN4core3ptr38drop_in_place$LT$vecdeque_iter..Hv$GT$17he9328629348e0497E+0x75>
+   62c07:	48 8b 4b 28          	mov    rcx,QWORD PTR [rbx+0x28]
+   62c0b:	48 85 c9             	test   rcx,rcx
+   62c0e:	74 4c                	je     62c5c <_ZN4core3ptr38drop_in_place$LT$vecdeque_iter..Hv$GT$17he9328629348e0497E+0x8c>
+   62c10:	48 8b 53 30          	mov    rdx,QWORD PTR [rbx+0x30]
+   62c14:	48 8b 43 38          	mov    rax,QWORD PTR [rbx+0x38]
+   62c18:	48 c7 44 24 10 00 00 	mov    QWORD PTR [rsp+0x10],0x0
+   62c1f:	00 00 
+   62c21:	48 89 4c 24 18       	mov    QWORD PTR [rsp+0x18],rcx
+   62c26:	48 89 54 24 20       	mov    QWORD PTR [rsp+0x20],rdx
+   62c2b:	48 c7 44 24 30 00 00 	mov    QWORD PTR [rsp+0x30],0x0
+   62c32:	00 00 
+   62c34:	48 89 4c 24 38       	mov    QWORD PTR [rsp+0x38],rcx
+   62c39:	48 89 54 24 40       	mov    QWORD PTR [rsp+0x40],rdx
+   62c3e:	b9 01 00 00 00       	mov    ecx,0x1
+   62c43:	eb 1b                	jmp    62c60 <_ZN4core3ptr38drop_in_place$LT$vecdeque_iter..Hv$GT$17he9328629348e0497E+0x90>
+   62c45:	48 8b 7b 28          	mov    rdi,QWORD PTR [rbx+0x28]
+   62c49:	48 c1 e6 05          	shl    rsi,0x5
+   62c4d:	31 d2                	xor    edx,edx
+   62c4f:	48 83 c4 68          	add    rsp,0x68
+   62c53:	5b                   	pop    rbx
+   62c54:	41 5e                	pop    r14
+   62c56:	ff 25 ac 5c 05 00    	jmp    QWORD PTR [rip+0x55cac]        # b8908 <_DYNAMIC+0x248>
+   62c5c:	31 c9                	xor    ecx,ecx
+   62c5e:	31 c0                	xor    eax,eax
+   62c60:	48 89 4c 24 08       	mov    QWORD PTR [rsp+0x8],rcx
+   62c65:	48 89 4c 24 28       	mov    QWORD PTR [rsp+0x28],rcx
+   62c6a:	48 89 44 24 48       	mov    QWORD PTR [rsp+0x48],rax
+   62c6f:	48 8d 5c 24 50       	lea    rbx,[rsp+0x50]
+   62c74:	4c 8d 74 24 08       	lea    r14,[rsp+0x8]
+   62c79:	0f 1f 80 00 00 00 00 	nop    DWORD PTR [rax+0x0]
+   62c80:	48 89 df             	mov    rdi,rbx
+   62c83:	4c 89 f6             	mov    rsi,r14
+   62c86:	e8 b5 02 00 00       	call   62f40 <_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hb4b994888280e730E.llvm.6615004143757412408>
+   62c8b:	48 83 7c 24 50 00    	cmp    QWORD PTR [rsp+0x50],0x0
+   62c91:	75 ed                	jne    62c80 <_ZN4core3ptr38drop_in_place$LT$vecdeque_iter..Hv$GT$17he9328629348e0497E+0xb0>
+   62c93:	48 83 c4 68          	add    rsp,0x68
+   62c97:	5b                   	pop    rbx
+   62c98:	41 5e                	pop    r14
+   62c9a:	c3                   	ret
 $ overlaps.py   (registry overlap check over research/byte-windows.json and shards; prints nothing when clean)
 $ python3 -m pytest -q tests/test_node115_consensus_vecdeque_iter_bytes.py
 ...                                                                      [100%]
-3 passed in 1.46s
+3 passed in 2.53s

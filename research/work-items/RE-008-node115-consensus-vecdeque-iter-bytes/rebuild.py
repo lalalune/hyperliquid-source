@@ -1,11 +1,12 @@
-"""Rebuild node 115 consensus helper 0x24cdad0, an outlined VecDeque<T>::iter for a 0x198-byte T, and compare it.
+"""Rebuild node 115 consensus helper 0x24cdad0 (an outlined VecDeque<T>::iter for a 0x198-byte T) and struct drop 0x2e066f0, and compare them.
 
 Usage from the repository root:
   python3 -B research/work-items/RE-008-node115-consensus-vecdeque-iter-bytes/rebuild.py --build
   python3 -B research/work-items/RE-008-node115-consensus-vecdeque-iter-bytes/rebuild.py
   python3 -B research/work-items/RE-008-node115-consensus-vecdeque-iter-bytes/rebuild.py --attribution
 --build runs cargo three times into work/: the candidate is codegen-units=16 on stable rustc;
-controls are codegen-units=1 (negative: it must not reproduce the bytes) and codegen-units=4.
+controls are codegen-units=1 (negative: it must not reproduce either function) and codegen-units=4
+(reproduces 0x24cdad0, not 0x2e066f0).
 It rewrites rebuilt.hex and records.json; without it the committed excerpt is recompared against
 the target. No captured binary is executed.
 """
@@ -22,10 +23,13 @@ TARGET_SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b530
 TARGETS = [
     dict(name="VecDeque<T>::iter for a 0x198-byte T, outlined (returns the two slice iterators of as_slices)",
          start=0x24cdad0, end=0x24cdb3f, symbol=(b"VecDeque$LT$T$C$A$GT$4iter17h",)),
+    dict(name="drop_in_place of a struct { Vec<[u8; 32]>, u64, enum { BTreeSet<[u8; 32]>, (Vec<[u8; 32]>, u64) } niche-encoded on the Vec capacity }",
+         start=0x2e066f0, end=0x2e067bb, symbol=(b"drop_in_place$LT$vecdeque_iter..Hv$GT$",)),
 ]
 OUT = ROOT / "work/re008-vecdeque-iter"
 UNWIND_RESUME = 0x63f0a50
-DIRECT = {}
+DIRECT = {0x244be40: "dying_next"}
+CGU4_REPRODUCES = {0x24cdad0: True, 0x2e066f0: False}
 KINDS = dict([(2, 'PC32'), (4, 'PLT32'), (9, 'GOTPCREL'), (41, 'GOTPCRELX'), (42, 'REX_GOTPCRELX')])
 
 
@@ -225,7 +229,7 @@ def check():
         assert direct_callers(data, START) == rec["direct_callers"]
         ctl = dict((c["name"], c) for c in rec["controls"])
         assert ctl["codegen-units=1"]["present"] and not ctl["codegen-units=1"].get("comparison", {}).get("relocation_qualified")
-        assert ctl["codegen-units=4"]["comparison"]["relocation_qualified"]
+        assert bool(ctl["codegen-units=4"].get("comparison", {}).get("relocation_qualified")) == CGU4_REPRODUCES[START]
         fde = fde_extent(data, START)
         assert fde == rec["fde"] and len(fde) == 1 and (fde[0]["start"], fde[0]["end"]) == (START, END)
         masked = set(o for r in rec["relocations"] for o in range(r["offset"], r["offset"] + 4))
