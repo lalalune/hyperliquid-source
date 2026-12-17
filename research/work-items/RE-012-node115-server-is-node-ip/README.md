@@ -92,7 +92,7 @@ hydrated. The binary is only read.
 ```sh
 p=research/work-items/RE-012-node115-server-is-node-ip
 python3 $p/verify.py                  # re-derives vectors.tsv, facts.tsv, controls.tsv (~3 s)
-python3 $p/rust_controls.py --check   # 9 Rust model mutants must fail (restores admission.rs)
+python3 $p/rust_controls.py --check   # 17 Rust model mutants must fail (restores admission.rs)
 (cd src/net-utils && cargo test --offline --features async-tcp --lib tcp::admission)
 python3 -m unittest tests/test_node115_server_is_node_ip.py
 (cd $p && sha256sum -c MANIFEST.sha256)
@@ -106,7 +106,7 @@ refused otherwise) and stubs the clock `0x5c842e0`, the duration helper
 
 ## Evidence
 
-- `vectors.tsv`, 58 rows. The first 40 are the original rows, unchanged:
+- `vectors.tsv`, 94 rows. The first 40 are the original rows, unchanged:
   17 cases on each timing path (ring and tree,
   empty, hits, misses, a ring wrapping at head 6 of 8 with stale slots, head
   equal to capacity, the peer address only inside a key, reversed octets) and
@@ -114,8 +114,9 @@ refused otherwise) and stubs the clock `0x5c842e0`, the duration helper
   `unlock_shared_slow`), writer held (0x8: one `lock_shared_slow`, word 0 after),
   the 0x6a0/0x718 flags (one slot `0x64e1028` call), and the stats record on hit
   and miss. Rows 41..58 (round-2 review correction, below) add 9 cases on
-  each timing path. Every row answers `al` = 1 exactly when a live value
-  equals the query; paths A and B agree on every shared case.
+  each timing path, and rows 59..94 (round-3 review correction, below) 18
+  more. Every row answers `al` = 1 exactly when a live value equals the
+  query; paths A and B agree on every shared case.
 - `facts.tsv`, 158 rows: the ELF entry, 13 FDE extents, 108 exact Capstone
   instructions, two literals, the Location, five slot relocations, the
   closure's r12 writes and
@@ -124,7 +125,7 @@ refused otherwise) and stubs the clock `0x5c842e0`, the duration helper
   the derived route rows.
 - `controls.tsv`: 7 closure byte patches (flat compare at +0x10, tree compare
   on the key pointer, `cmovb` wrap, hit stores 0, path B flat compare, writer
-  bit ignored, parked-unlock test) change 1..12 of 58 vector rows; 3 route
+  bit ignored, parked-unlock test) change 1..21 of 94 vector rows; 3 route
   patches (builder kind 0, `jne` → `je` at `0x2ae18d9`, `cmp dl, 1`) change
   6, 6 and 2 of 10 route rows.
 
@@ -134,9 +135,9 @@ refused otherwise) and stubs the clock `0x5c842e0`, the duration helper
 `table.any(|(_, ip)| ip == peer)` over `NodeIpEntry = ([u8; 20], Ipv4Addr)`
 entries in table order; callers pass it to `admit_network_peer`. The test
 `tcp::admission::node_ip_vectors` reads every row of `vectors.tsv`
-(33 misses, 25 hits). `rust_controls.py` kills nine mutants: comparing the
-key's last four bytes, byte-swapped comparison, `all` for `any`, first entry
-only, and the five listed in the correction below. The module documentation records the route result. No compiled-code
+(33 misses, 61 hits). `rust_controls.py` kills seventeen mutants: comparing
+the key's last four bytes, byte-swapped comparison, `all` for `any`, first
+entry only, and the five and eight listed in the two corrections below. The module documentation records the route result. No compiled-code
 comparison or byte-identity claim is made.
 
 ## Correction: round-2 review (loopback and 0.0.0.0 rows)
@@ -165,14 +166,40 @@ zero-filled slots are not read. The first 40 rows are unchanged
 (`head -41 vectors.tsv` equals `vectors.tsv` at commit `6680380b01`). The five mutants are now
 in `rust_controls.py` and all nine are killed.
 
+## Correction: round-3 review (address-class hits)
+
+A second evidence review found the reverse gap: every one of the 25 `al` = 1
+rows above queried a documentation address (192.0.2.10, 192.0.2.20,
+198.51.100.7, 203.0.113.9), and every loopback, 0.0.0.0 and 10.x query was a
+miss. Edits that never match an address class therefore passed:
+`!peer.is_loopback() && ...`, `peer != Ipv4Addr::LOCALHOST && ...`,
+`*ip == peer && !ip.is_unspecified()`, `!peer.is_private() && ...` and
+`peer.is_documentation() && ...`. Reproduced with `rust_controls.py --check`
+over the 58 rows (raw output retained in `rust-controls-58-rows.log`): those
+five SURVIVED, and so did the link-local, broadcast and multicast variants
+added with them. The run first needed
+`src/net-utils/src/ip_semaphore/tests.rs` to compile without the
+`tokio-permits` feature: the test reading the feature-gated
+`PerIp::profile` field now carries the same `cfg` as the field.
+
+`verify.py` now appends 9 cases on each timing path and form: the table holds
+192.0.2.10 and then the queried value, for 127.0.0.2, 127.0.0.1, 0.0.0.0,
+10.0.0.2, 192.168.1.1, 169.254.1.1, 255.255.255.255, 224.0.0.1 and 8.8.8.8
+(ring slot 1 behind a non-matching slot 0, or the tree's second value). The
+closure answers AL 1 on all 36 rows, on both paths; the scan continues past
+the miss and compares the value as stored, whatever its class. The first 58
+rows are unchanged (`head -59 vectors.tsv` equals `vectors.tsv` at commit
+`98067e4252`). The eight edits are in `rust_controls.py` and all seventeen
+mutants are killed.
+
 ## Results and limitations
 
 | Metric | Value |
 | --- | --- |
-| Closure vectors (path A / B / lock and flag rows) | 26 / 26 / 6 |
+| Closure vectors (path A / B / lock and flag rows) | 44 / 44 / 6 |
 | Static facts, censuses and route rows | 158 |
 | Byte-patch controls changing rows | 10 / 10 |
-| Rust model mutants killed | 9 / 9 |
+| Rust model mutants killed | 17 / 17 |
 
 Unresolved:
 
