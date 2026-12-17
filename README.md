@@ -174,7 +174,7 @@ These inventory counts describe available work, not completed components.
 | First-party .text bytes compared | 2,284,252/83,719,936 | 2.72844% |
 | Indexed unwind starts with a comparison window at the same address | 81,531/135,313 | 60.25363% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
-| Active `src/` Rust areas registered in `components.json` | 325/326 | 99.69% |
+| Active `src/` Rust areas registered in `components.json` | 326/326 | 100.00% |
 | Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 7,033/7,150 | 98.36% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
@@ -184,7 +184,7 @@ they do not measure whole-node completion or remaining engineering effort.
 Unwind starts (`make index`) are not a complete function census, and inventory/registration percentages do not claim component completion.
 
 Registered bounded Rust work occurs in **23/23 component work areas**
-(**328 implementation paths**, 100.00% of work areas). These are fragment registrations, not completed components.
+(**329 implementation paths**, 100.00% of work areas). These are fragment registrations, not completed components.
 Each fragment keeps its own #115 contract; an integrated node executable remains unaccepted.
 
 <details open>
