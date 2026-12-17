@@ -1848,3 +1848,33 @@ impl ReplayWire {
         }
     }
 }
+
+impl Decode for BlockHeaderWire {
+    fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
+        Self::decode_with_calendar(decoder, crate::calendar::packed_date)
+    }
+}
+
+impl Decode for BlockWire {
+    fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
+        Self::decode_with_calendar(decoder, crate::calendar::packed_date)
+    }
+}
+
+impl Decode for GossipResponseWire {
+    fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
+        Self::decode_with_calendar(decoder, crate::calendar::packed_date)
+    }
+}
+
+impl Decode for GossipResponse {
+    fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
+        Self::decode_with_calendar(decoder, crate::calendar::packed_date)
+    }
+}
+
+impl Decode for ReplayWire {
+    fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
+        Self::decode_with_calendar(decoder, crate::calendar::packed_date)
+    }
+}
