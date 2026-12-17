@@ -1,0 +1,203 @@
+{
+  "work_item": "RE-007-node115-margin-resolver",
+  "target": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2\n",
+  "build": [
+    "rustc",
+    "+1.95.0",
+    "--edition=2021",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "overflow-checks=on",
+    "-C",
+    "lto=thin",
+    "-C",
+    "save-temps",
+    "research/work-items/RE-007-node115-margin-resolver/probe.rs"
+  ],
+  "source_sha256": "060b98e4b92ea9ebc743bbbc22c959490dbf5e11700b0af9e6e593b3d1042502",
+  "initializer": {
+    "fde": {
+      "fde": 19003212,
+      "cie": 17028612,
+      "start": 59636560,
+      "end": 59638010,
+      "lsda": 2953088
+    },
+    "sha256": "4f490566d815fba8da0f6ed6b8a7bfa063db7139aa6e38d8edd2be8bb7ef8f38"
+  },
+  "tiers_sha256": "759ca2d0a0816ec0b7fb9762b5a647e5209d67f0de520c65e01ea750e97fb825",
+  "uncredited_search": {
+    "fde": {
+      "fde": 15533776,
+      "cie": 13266648,
+      "start": 72707152,
+      "end": 72707435,
+      "lsda": null
+    },
+    "target_sha256": "9df5403fa946c9fa02eb09214f1b45f887d1ed73e722e596e00f33e8539a41c2",
+    "source_sha256": "9fd0e5a79a9df350bd33b51f9f012647487bc65afea4a859d33f958310487422",
+    "source_bytes": 285,
+    "target_bytes": 283
+  },
+  "records": [
+    {
+      "start": 63189328,
+      "end": 63189748,
+      "fde": {
+        "fde": 15022396,
+        "cie": 13266648,
+        "start": 63189328,
+        "end": 63189748,
+        "lsda": null
+      },
+      "file_offset": 63185232,
+      "source_offset": 0,
+      "source_body_sha256": "a7b5ee528cabd7d44d0187464f436544bee7ac7705702e130797a8305c5d85c7",
+      "target_body_sha256": "a4854157cc006779c4207eacafc063d1b2364e74928449ec793974f7ba3abc1f",
+      "relocations": [
+        {
+          "offset": 27,
+          "kind": 2,
+          "width": 4,
+          "addend": 8188
+        },
+        {
+          "offset": 46,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 221,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 337,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 359,
+          "kind": 2,
+          "width": 4,
+          "addend": 8188
+        },
+        {
+          "offset": 366,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 373,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 395,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 410,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 416,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "linked_operands": [
+        "0x64fd8f0",
+        "0x64fb8f0",
+        "0x4556c50",
+        "0x64fb8f0",
+        "0x64fd8f0",
+        "0x646ea10",
+        "0x646ea38",
+        "0x64df9f0",
+        "0x64768c0",
+        "0x64df830"
+      ],
+      "locations": [
+        [
+          "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+          219,
+          20
+        ],
+        [
+          "l1/src/perp_meta.rs",
+          247,
+          72
+        ]
+      ],
+      "rejected": [
+        "short source",
+        "id threshold",
+        "wrong search",
+        "missing relocation"
+      ],
+      "bytes": 420,
+      "raw_equal_bytes": 381,
+      "relocation_bytes": 40,
+      "non_relocation_bytes": 380,
+      "equal_non_relocation_bytes": 380,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        27,
+        28,
+        29,
+        30,
+        46,
+        47,
+        48,
+        49,
+        221,
+        222,
+        223,
+        337,
+        338,
+        339,
+        340,
+        359,
+        360,
+        361,
+        362,
+        366,
+        367,
+        368,
+        369,
+        373,
+        374,
+        375,
+        376,
+        395,
+        396,
+        397,
+        398,
+        410,
+        411,
+        412,
+        413,
+        416,
+        417,
+        418,
+        419
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  ]
+}
