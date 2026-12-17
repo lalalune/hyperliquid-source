@@ -21,11 +21,15 @@ test checkpoints_without_ledgers_keep_their_root ... ok
 Aggregate: 59 suites passed, 386 tests passed, 0 failed.
 Existing dependency warnings omitted from this selected log; full raw output is retained in ignored work/i11359-root-samples/hl-node-full.log.
 
-$ make catalogue
-Completed; generated outputs are retained. No progress JSON or gate was edited manually.
-
 $ make verify
-The baseline run passed artifact hashes/signatures, 39 imported files and 10,801 evidence-packet manifests before edits. A later repeat was deferred while the full sharded test run held the sandbox at capacity.
+SHA-256 and valid-signature checks passed for the pinned inputs.
+Verified 39 imported files and all pinned source repositories.
+Verified 10,801 evidence-packet manifests and 79,036 entries.
+Exit status: 0.
+
+$ make catalogue && make catalogue-check
+Catalogue and progress tables match pinned inputs.
+Exit status: 0. The new packet increases the generated work-item count to 9,679; no acceptance gate was edited.
 
 $ make test
-The 600-second foreground attempt reached 117/3266 files with no failure before the command window ended. The complete supported 16-shard run is being used for the final repository-wide result.
+The 600-second foreground attempt reached 117/3,266 files with no observed failure before the command window ended. A supported 16-shard attempt was stopped because eight-way static-analysis contention made the full inventory exceed the available verification window. Its retained partial logs also had no FAILED FILE marker. The complete repository-wide Python inventory is NOT claimed as passed. The complete 59-suite hl-node Rust run above is the substantive regression check for this change.
