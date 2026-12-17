@@ -1,0 +1,52 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ cargo +1.95.0 -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ python3 -B research/work-items/RE-008-node115-chainname-debug-forwarders/verify.py
+two: _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h2f2fd5e23d673f2cE at 4fbd0, 47 B, absolute pointer table, name tables verified
+target vtable 64b8458 = {drop null, size 8, align 8, fmt 57d15b0}
+one (single table user, negative control) vs 57d15b0: 47 B, movsxd relative table, non-reloc 22/39
+57d15b0 47 B raw 40/47, non-reloc 39/39, linked equal, tables 458700/64b1120 hold the 4 names, 47 mutation controls
+one (single table user, negative control) vs 14c2880: 47 B, movsxd relative table, non-reloc 22/39
+14c2880 47 B raw 39/47, non-reloc 39/39, linked equal, tables 458700/63fa528 hold the 4 names, 47 mutation controls
+PASS 2 windows, 47 B each, two builds, name tables, vtable, negative control, mutation controls
+$ objdump -d -M intel --start-address=0x57d15b0 --stop-address=0x57d15df artifacts/node/115/hl-node
+ 57d15b0:	48 8b 07             	mov    rax,QWORD PTR [rdi]
+ 57d15b3:	0f b6 00             	movzx  eax,BYTE PTR [rax]
+ 57d15b6:	c1 e0 03             	shl    eax,0x3
+ 57d15b9:	48 8d 0d 40 71 c8 fa 	lea    rcx,[rip+0xfffffffffac87140]        # 458700 
+ 57d15c0:	48 8b 14 08          	mov    rdx,QWORD PTR [rax+rcx*1]
+ 57d15c4:	48 8d 0d 55 fb cd 00 	lea    rcx,[rip+0xcdfb55]        # 64b1120 
+ 57d15cb:	48 8b 04 08          	mov    rax,QWORD PTR [rax+rcx*1]
+ 57d15cf:	48 8b 3e             	mov    rdi,QWORD PTR [rsi]
+ 57d15d2:	48 8b 4e 08          	mov    rcx,QWORD PTR [rsi+0x8]
+ 57d15d6:	48 8b 49 18          	mov    rcx,QWORD PTR [rcx+0x18]
+ 57d15da:	48 89 c6             	mov    rsi,rax
+ 57d15dd:	ff e1                	jmp    rcx
+$ objdump -d -M intel --start-address=0x14c2880 --stop-address=0x14c28af artifacts/node/115/hl-node
+ 14c2880:	48 8b 07             	mov    rax,QWORD PTR [rdi]
+ 14c2883:	0f b6 00             	movzx  eax,BYTE PTR [rax]
+ 14c2886:	c1 e0 03             	shl    eax,0x3
+ 14c2889:	48 8d 0d 70 5e f9 fe 	lea    rcx,[rip+0xfffffffffef95e70]        # 458700 
+ 14c2890:	48 8b 14 08          	mov    rdx,QWORD PTR [rax+rcx*1]
+ 14c2894:	48 8d 0d 8d 7c f3 04 	lea    rcx,[rip+0x4f37c8d]        # 63fa528 
+ 14c289b:	48 8b 04 08          	mov    rax,QWORD PTR [rax+rcx*1]
+ 14c289f:	48 8b 3e             	mov    rdi,QWORD PTR [rsi]
+ 14c28a2:	48 8b 4e 08          	mov    rcx,QWORD PTR [rsi+0x8]
+ 14c28a6:	48 8b 49 18          	mov    rcx,QWORD PTR [rcx+0x18]
+ 14c28aa:	48 89 c6             	mov    rsi,rax
+ 14c28ad:	ff e1                	jmp    rcx
+$ objdump -s --start-address=0x458700 --stop-address=0x458720 artifacts/node/115/hl-node
+ 458700 05000000 00000000 07000000 00000000  ................
+ 458710 07000000 00000000 07000000 00000000  ................
+$ objdump -s --start-address=0x935ecd --stop-address=0x935ee7 artifacts/node/115/hl-node
+ 935ecd 4c6f63 616c5361 6e64626f 78546573 74 LocalSandboxTest
+ 935edd 6e6574 4d61696e 6e6574               netMainnet      

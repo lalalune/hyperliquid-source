@@ -39,6 +39,8 @@ class ConstantsCguOrder115(unittest.TestCase):
         s = self.v.check_committed()
         self.assertEqual(s["positional_equal"], "40/40")
         self.assertEqual(s["intra_cgu_refs_consistent"], "85/85")
+        self.assertEqual((s["relative_offsets_equal"], s["padding_gaps_equal"]), ("40/40", "39/39"))
+        self.assertEqual(s["padding_bytes"] + 23050, 0x1778AD7 - 0x1772F80)
         self.assertEqual(self.rec["positional"]["harness_fdes_in_region"], 40)
 
     def test_positional_swap_is_rejected(self):

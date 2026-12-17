@@ -1,2 +1,11 @@
 DOUBLE-BUILD DETERMINISM PASS: bodies.bin sha256=8eb9c991af01fdc0a0388b68367669f7f51d194958470cdbe8fa0947c4017e99
 PASS (SELF-TEST): 9/9 first-party evm-rpc lock-scoped handlers, 21432 B, 18404/21432 = 85.87% raw-equal, 720 relocs (72 GOTTPOFF IE->LE), 0 non-reloc diffs, controls={'opcode_bit_flips_rejected': 9, 'truncations_rejected': 9, 'tls_relaxation_corruptions_rejected': 9, 'method_literal_redirects_rejected': 9, 'broken_payload_pairs_rejected': 9}
+
+== 2026-12-17 independent replay before byte-windows registration (evm-rpc worker, #3922) ==
+$ CARGO_TARGET_DIR=/tmp/i3922replay_rate cargo +1.95.0 build --release --locked --manifest-path research/work-items/RE-001-node115-foundation-occurrences/Cargo.toml
+$ CARGO_TARGET_DIR=/tmp/i3922replay_rayon cargo +1.95.0 build --release --locked --manifest-path research/work-items/RE-001-node115-foundation-pool/Cargo.toml
+$ python3 research/work-items/RE-011-i3922-lock-scoped-rpc-handlers/verify.py --double-build --self-test --rate-deps /tmp/i3922replay_rate/release/deps --rayon-deps /tmp/i3922replay_rayon/release/deps
+DOUBLE-BUILD DETERMINISM PASS: bodies.bin sha256=8eb9c991af01fdc0a0388b68367669f7f51d194958470cdbe8fa0947c4017e99
+PASS (SELF-TEST): 9/9 first-party evm-rpc lock-scoped handlers, 21432 B, 18404/21432 = 85.87% raw-equal, 720 relocs (72 GOTTPOFF IE->LE), 0 non-reloc diffs, controls={'opcode_bit_flips_rejected': 9, 'truncations_rejected': 9, 'tls_relaxation_corruptions_rejected': 9, 'method_literal_redirects_rejected': 9, 'broken_payload_pairs_rejected': 9}
+$ sha256sum research/work-items/RE-011-i3922-lock-scoped-rpc-handlers/bodies.bin
+8eb9c991af01fdc0a0388b68367669f7f51d194958470cdbe8fa0947c4017e99  research/work-items/RE-011-i3922-lock-scoped-rpc-handlers/bodies.bin

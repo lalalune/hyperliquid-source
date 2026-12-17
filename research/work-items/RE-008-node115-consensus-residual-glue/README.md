@@ -54,9 +54,11 @@ the enum Display table function at 0x57d15b0 and the format helper at 0x5966e00 
 
 ## Credit
 
-Five newly registered, relocation-qualified windows (130 B), attributed to foundation/rust-alloc.
-No consensus byte credit. This moves 130 B out of the residual ledger `first-party:consensus`
-neighbourhood bucket. No gate change.
+Four newly registered, relocation-qualified windows (110 B), attributed to foundation/rust-alloc.
+0x57d1590 was **already registered** by 56576ff20 (RE-001-node115-upper-twins-2, masked twin of
+0x16a22a0) before this packet landed. This packet first registered it a second time, which made the
+registry overlap; the duplicate registration is removed. Its comparison is kept as corroboration only.
+No consensus byte credit. No gate change.
 
 ## Reproduce from repository root
 

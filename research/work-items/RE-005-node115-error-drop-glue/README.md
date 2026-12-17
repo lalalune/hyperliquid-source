@@ -1,66 +1,57 @@
-# RE-005 · #3912 · Error drop glue at 0x36dae30 (partial)
+# RE-005 · #3912 · Error drop glue 0x36dae30 and nested drop 0x36dfe60
 
 Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
-Static analysis and an independent Rust layout model only. **Partial: this packet
-localizes the drop glue and narrows its payload types; it does not match it.**
-No byte window is registered.
+Static analysis and an independent Rust layout model only.
 
-0x36dae30..0x36db17a (842 B, one FDE) is the drop glue called by the signer
-recovery collector 0x3713300 for its error value (PLT32 at collector +0x205, see
-RE-010-i3912-recovery-collector-match). It calls 0x36db3e0 (io::Error drop) and
-0x36dfe60 (226 B, drop of a nested 38-variant enum, called "T" here).
+0x36dae30..0x36db17a (842 B) drops the error value of the signer recovery
+collector 0x3713300 (its PLT32 at +0x205, see RE-010-i3912-recovery-collector-match).
+It calls 0x36db3e0 (std io::Error drop) and 0x36dfe60..0x36dff42 (226 B), the drop of
+a nested 38-variant enum, called `T` here. Both are complete #115 FDEs.
 
-## Observations ([offline.log](offline.log), produced by [check.py](check.py))
+**Result: both functions match the candidate's rustc drop glue byte-for-byte outside
+relocation fields** (Error 778/778 non-relocation bytes, 16 relocations; T 210/210,
+4 relocations). Every relocation destination, all 225 jump-table entries, the CFI rows
+and the LSDA bytes are equal. Two windows are newly registered:
+`node115-aw-error-drop-36dae30` (842 B) and `node115-aw-error-drop-36dfe60` (226 B).
+Neither extent was registered before this packet.
 
-* The outer tag is a u16 at +0x0 (`movzwl (%rdi)`). Decoding the compare tree and the
-  jump tables 0x79b9c0 / 0x79bc30 for every tag 0..417 shows that only 22 tags drop
-  anything; 395 tag values (including the out-of-range 418) reach the plain return 0x36dafea.
-* Per-block actions (from the disassembly):
-  * 126, 137: `*(e+8)` is a pointer whose first word is a vtable; tail call of vtable[0].
-  * 62, 82, 104, 134, 135, 189, 199, 240, 263, 265, 367, 381: cap +0x8, ptr +0x10, dealloc.
-  * 61, 200, 392: same, but skipped when cap is negative (`test; js; jne`).
-  * 215, 216: cap +0x10, ptr +0x18.
-  * 261: cap/ptr +0x8/+0x10, then cap +0x20 / ptr +0x28 freed with size `cap << 4`, flags 0.
-  * 192: u8 tag at +0x8, 7-entry table 0x79bd28: 0-1 -> io::Error drop of `*(e+0x10)`; 5-6 -> cap/ptr +0x10/+0x18; 2-4 and out-of-range: nothing.
-  * 193: niche word at +0x8 with base 0x8000000000000000 (materialized as 0x8000000000000002 - 2); niche value 0 -> io::Error at +0x18; 1-3 nothing; dataful -> cap/ptr +0x8/+0x10.
-  * 194: Box at +0x8, size 0x28: tag 1 -> io::Error drop, tag 0 -> ptr/len +0x8/+0x10.
-  * 352: u8 tag at +0x10, 36-entry table 0x79bc98, out-of-range -> Box<dyn> at +0x18/+0x20.
-* T drop 0x36dfe60: u64 tag at +0x0, `bt` mask 0x1fff3fffff: tag 22 calls `vtable(+0x8)[4](&data(+0x20), ptr(+0x10), len(+0x18))` when the vtable is non-null; tag 23 is the `test; js; je` string pattern; tags above 0x24 drop a Box<dyn> at +0x8/+0x10.
-* Every dealloc is a GOT call (0x64df4a0) with `edx` flags computed by `tzcnt` of the alignment, the inlined tikv-jemallocator `sdallocx` path.
+## Observations ([offline.log](offline.log), from [check.py](check.py))
 
-## Inferences (tested only by the layout model below)
+* Outer u16 tag at +0x0: of tags 0..417 only 22 drop anything; 395 values reach the plain return.
+  The decoded tag map, the nested tables 0x79bd28 (tag 192, 7 entries) and 0x79bc98
+  (tag 352, 36 entries) and the T `bt` mask 0x1fff3fffff are printed in offline.log.
+* Deallocation is always the GOT slot 0x64df4a0 (`_rjem_sdallocx` in the candidate) with
+  jemalloc flags from `tzcnt` of the alignment; landing pads end in `_Unwind_Resume` PLT 0x63f0a50.
 
-* 192 = rmp_serde 1.3 `decode::Error` (two io::Error variants, three plain, two String),
-  193 = rmp_serde `encode::Error` (ValueWriteError, UnknownLength, InvalidDataModel, DepthLimitExceeded, Syntax(String)),
-  194 = serde_json `Error`, 126/137 = anyhow `Error`, 0x36db3e0 = std io::Error drop by value.
-* T tag 22 is `Option<bytes::Bytes>` from bytes <= 1.11 (bytes 1.12.2 passes the data word by value, not `&mut data`).
-* The `test; js` string slot (61, 200, 392 and T 23) behaves like an enum with a String dataful variant first and two unit variants;
-  `Option<String>`, `Option<Option<String>>` and `Cow<str>` gave different checks in local probes (not retained as evidence).
-* Variant 352 holds an 8-byte word and a u8-tagged 37-variant enum whose variant 34 is reproduced by a struct
-  `{ Option<String>, Option<X> }` plus two words, with `X { X0(u64), X1(Box<str>) }`.
+## Inferences (what the matching model establishes, and what it does not)
 
-## Candidate model
+The model in [gen.py](gen.py) / [candidate/src/tags.rs](candidate/src/tags.rs) reproduces the
+layouts and drop code; its names are placeholders and non-dropping payloads are fillers that only
+force the observed tagged layouts. It shows that these payload types are consistent with #115:
 
-[gen.py](gen.py) writes [candidate/src/tags.rs](candidate/src/tags.rs); [candidate](candidate) builds with
-cargo +1.95.0, opt-level 3, ThinLTO, 16 CGUs and tikv-jemallocator 0.6.0. Names are placeholders.
-
-| Function | Target | Candidate | Equal normalized instructions |
-| --- | ---: | ---: | --- |
-| Error drop 0x36dae30 | 842 B / 235 ins | 802 B / 225 ins | 164 (relative jump targets), 198 (jump targets masked) |
-| T drop 0x36dfe60 | 226 B / 74 ins | 195 B / 65 ins | 57 |
-
-The remaining differences in offline.log are (a) unwind cleanup: the target inlines the Box<dyn> dealloc
-into the landing pads, the candidate calls `<Box<T,A> as Drop>::drop`, which also swaps rbx/r14/r15;
-(b) the hoisted 0x8000000000000002 base used at +0xfb and +0x23f in the target (candidate: plain
-0x8000000000000000 and a `neg; jo` check for variant 34's Option<String>).
+* tags 126, 137: anyhow 1.0.105 `Error`; 192: rmp_serde 1.3.0 `decode::Error`; 193: rmp_serde `encode::Error`;
+  194: serde_json 1.0.154 `Error`; 0x36db3e0 is the std io::Error drop.
+* 12 tags hold a `String` at +0x8, 215/216 a String after one word, 261 `(String, Vec<16-byte, align<=8>)`.
+* Tags 61, 200, 392 and T tag 23 hold a String-carrying enum with three dataless variants and the String
+  variant at index 2 (`{U0, U1, A(String), U3}`). This exact shape is required: `Option<String>`,
+  `Option<Option<String>>`, `Cow<str>` and other index/count combinations change the code (local probes,
+  not retained as evidence).
+* Tag 352 holds a word and a u8-tagged 37-variant enum; its variant 34 is a struct
+  `{ Option<String>, Option<X> }` plus two words with `X { X0([u64; 2]), X1(Box<str>) }`;
+  its variants 3 and 15 hold `T` (directly or inside a 14-variant enum with a Box<dyn Error> variant).
+* T tag 22 is `Option<bytes::Bytes>` from bytes 1.11.1 (1.12.2 passes the data word by value).
+* The global allocator must live in a different codegen unit from the drop glue. With it in the same CGU
+  the cleanup dealloc is not inlined into the landing pads (an earlier version of this packet stopped at
+  802 B for that reason).
 
 ## Unknowns
 
-* The real names, the payloads of the 395 non-dropping tags and the exact source types of 352, T, X and the string slot.
-* Why the target inlines the cleanup dealloc and hoists the constant. Codegen-unit counts 1, 8 and 256 and a
-  distinct trait object for T did not remove (a) in local probes (not retained as evidence).
+* The real names of the enums and variants, and the payloads of the 395 non-dropping tags.
+* Which crates define T, the tag-352 enum and the String-carrying slot type.
+* The callee 0x36db3e0 (206 B) is not claimed here.
 
 ```sh
-python3 research/work-items/RE-005-node115-error-drop-glue/check.py
+python3 research/work-items/RE-005-node115-error-drop-glue/check.py          # proof + offline.log content
+python3 research/work-items/RE-005-node115-error-drop-glue/check.py --write  # regenerate records.json/bodies.bin
 ```

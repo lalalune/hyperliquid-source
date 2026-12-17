@@ -1,0 +1,1956 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-001-i3913-fees-relocations-wave2",
+  "issue": "#3913",
+  "component": "fees",
+  "target_path": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "got_witnesses": {
+    "_rjem_sdallocx": {
+      "id": "node115-native-w3-tls-0320",
+      "component": "foundation",
+      "start": 104193584,
+      "end": 104193749
+    },
+    "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed": {
+      "id": "node115-std-1680c10",
+      "component": "foundation",
+      "start": 23596048,
+      "end": 23596073
+    },
+    "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call": {
+      "id": "node115-std-5c87d50",
+      "component": "foundation",
+      "start": 97025360,
+      "end": 97025900
+    },
+    "_ZN10fees_probe12reward_claim6Prices11denominator": {
+      "id": "node115-fp-w7-assets-3c49360",
+      "component": "assets",
+      "start": 63214432,
+      "end": 63214643
+    }
+  },
+  "text_witnesses": {
+    ".text._ZN11volume_fold9perp_user": {
+      "id": "node115-w20-vendored-deps-4716be0",
+      "component": "foundation",
+      "start": 74542048,
+      "end": 74542262
+    },
+    ".text._ZN11volume_fold9spot_user": {
+      "id": "node115-w20-vendored-deps-4716cc0",
+      "component": "foundation",
+      "start": 74542272,
+      "end": 74542477
+    },
+    ".text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash": {
+      "id": "node115-dep-action-dispatch-hash-address-4717440",
+      "component": "action-dispatch",
+      "start": 74544192,
+      "end": 74544555
+    },
+    ".text._ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find": {
+      "id": "node115-w20-vendored-deps-3ee6280",
+      "component": "foundation",
+      "start": 65954432,
+      "end": 65954748
+    },
+    "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next": {
+      "id": "node115-w20-sysroot-mono-37c6220",
+      "component": "foundation",
+      "start": 58483232,
+      "end": 58483784
+    },
+    ".text._ZN12cached_state6lookup": {
+      "id": "node115-w20-vendored-deps-4716f00",
+      "component": "foundation",
+      "start": 74542848,
+      "end": 74543059
+    },
+    ".text._ZN10fees_probe11stake_delta6lookup": {
+      "id": "node115-w20-vendored-deps-4716f00",
+      "component": "foundation",
+      "start": 74542848,
+      "end": 74543059
+    },
+    ".text._ZN10fees_probe15referral_volume6lookup": {
+      "id": "node115-w20-vendored-deps-4716f00",
+      "component": "foundation",
+      "start": 74542848,
+      "end": 74543059
+    },
+    ".text._ZN26node115_indexed_fee_credit8user_row": {
+      "id": "node115-w21-ihb-4717c50",
+      "component": "foundation",
+      "start": 74546256,
+      "end": 74546476
+    }
+  },
+  "targets": [
+    {
+      "id": "node115-fp-w3-exp-233-tuple-struct-feeratemapserde-2772fb0",
+      "label": "serde Visitor::expecting (tuple struct FeeRateMapSerde) (0x2772fb0)",
+      "component": "fees",
+      "start": 41365424,
+      "end": 41365449,
+      "target_body_sha256": "7e7a6df3bffad288172c4a71e0a460d3a6435cc0175551865d835f667cc6600f",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 136424,
+        "body_sha256": "ce0df1ca71daae4ccdc91ad396f64f2dbb2e066a98a76e9122bad0d3274bb636"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild",
+      "evidence": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+      "relocations_ref": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+        "pointer": [
+          "records",
+          927,
+          "relocations"
+        ]
+      },
+      "relocations": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-233-tuple-struct-feeratemapserde-36cd3f0",
+      "label": "serde Visitor::expecting (tuple struct FeeRateMapSerde) (0x36cd3f0)",
+      "component": "fees",
+      "start": 57463792,
+      "end": 57463817,
+      "target_body_sha256": "02e6ae5c7f91da2e2f8aaac0346f490d971ac5c1ab803ea49eec626699d75e3c",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 136449,
+        "body_sha256": "ce0df1ca71daae4ccdc91ad396f64f2dbb2e066a98a76e9122bad0d3274bb636"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild",
+      "evidence": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+      "relocations_ref": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+        "pointer": [
+          "records",
+          928,
+          "relocations"
+        ]
+      },
+      "relocations": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-233-tuple-struct-feeratemapserde-5616890",
+      "label": "serde Visitor::expecting (tuple struct FeeRateMapSerde) (0x5616890)",
+      "component": "fees",
+      "start": 90269840,
+      "end": 90269865,
+      "target_body_sha256": "715a4238d5a0e22b08e56ede98891d3b4e6249e841b0887fc41678d3d22d5732",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 136474,
+        "body_sha256": "ce0df1ca71daae4ccdc91ad396f64f2dbb2e066a98a76e9122bad0d3274bb636"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild",
+      "evidence": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+      "relocations_ref": {
+        "path": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+        "pointer": [
+          "records",
+          929,
+          "relocations"
+        ]
+      },
+      "relocations": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fees-user-fee-state-3c18260",
+      "label": "FeeTracker cached user fee state",
+      "component": "fees",
+      "start": 63013472,
+      "end": 63013769,
+      "target_body_sha256": "fa9ca98ce159283d3c22178f3f5da9ea5d93d21130473f695adebaa4cdf4638e",
+      "source": {
+        "path": "research/work-items/RE-004-node115-cached-fee-state/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 0,
+        "length": 297,
+        "body_sha256": "c3b917dba3615c433b954c9ae88b35bb637d1e56daffe6454d5fe3d5ef9083b8"
+      },
+      "source_kind": "Rust 1.95.0 first-party cached fee state selector",
+      "boundary_basis": "Full #115 .text FDE and complete ET_REL STT_FUNC for FeeStateCache::user_fee_state",
+      "evidence": "research/work-items/RE-004-node115-cached-fee-state/records.json",
+      "relocations_ref": {
+        "path": "research/work-items/RE-004-node115-cached-fee-state/records.json",
+        "pointer": [
+          "relocations"
+        ]
+      },
+      "relocations": [
+        {
+          "offset": 24,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI1_0",
+          "target_va": "0x453b70"
+        },
+        {
+          "offset": 60,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI1_1",
+          "target_va": "0x455bb0"
+        },
+        {
+          "offset": 68,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI1_2",
+          "target_va": "0x4543c0"
+        },
+        {
+          "offset": 101,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN12cached_state6lookup17haf04c985872b0573E",
+          "target_va": "0x4716f00"
+        }
+      ]
+    },
+    {
+      "id": "node115-fees-credit-extra-3c1a3f0",
+      "label": "FeeTracker indexed credit extra",
+      "component": "fees",
+      "start": 63022064,
+      "end": 63022347,
+      "target_body_sha256": "4463ce58001f52c4ec141b4000e279717d4a59510e91635dda112aca6f9db72d",
+      "source": {
+        "path": "research/work-items/RE-004-node115-indexed-fee-credit/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 0,
+        "length": 283,
+        "body_sha256": "96e695f4f0595fee947d33612fb08cc59f762bc614adcc8720841f81cb9e47f4"
+      },
+      "source_kind": "Rust 1.95.0 first-party indexed fee credit",
+      "boundary_basis": "Full #115 .text FDE and complete ET_REL STT_FUNC for IndexedLedger::credit_extra",
+      "evidence": "research/work-items/RE-004-node115-indexed-fee-credit/records.json",
+      "relocations_ref": {
+        "path": "research/work-items/RE-004-node115-indexed-fee-credit/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "relocations": [
+        {
+          "offset": 51,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17hf795452f5f75c1ddE",
+          "source_section_bytes": 403,
+          "destination": 74544192,
+          "callee_bytes": 363
+        },
+        {
+          "offset": 115,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find17h92e70551a6489573E",
+          "source_section_bytes": 316,
+          "destination": 65954432,
+          "callee_bytes": 316
+        },
+        {
+          "offset": 182,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN26node115_indexed_fee_credit8user_row17h13696d6d73dda059E",
+          "source_section_bytes": 1185,
+          "destination": 74546256,
+          "callee_bytes": 220
+        },
+        {
+          "offset": 205,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN26node115_indexed_fee_credit5entry17h4a8c57a46d89377bE",
+          "source_section_bytes": 5346,
+          "destination": 63797920,
+          "callee_bytes": 985
+        },
+        {
+          "offset": 213,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN26node115_indexed_fee_credit6ensure17h6281f84cb4f46807E",
+          "source_section_bytes": 3549,
+          "destination": 66145216,
+          "callee_bytes": 265
+        },
+        {
+          "offset": 249,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.345a439060b434087ddc59c0c33861e4.5",
+          "source_section_bytes": 24,
+          "destination": 105462088
+        },
+        {
+          "offset": 260,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN26node115_indexed_fee_credit15report_overflow17h037ddca5207fac7aE",
+          "source_section_bytes": 260,
+          "destination": 105795240,
+          "callee_bytes": 369
+        }
+      ]
+    },
+    {
+      "id": "node115-fees-credit-secondary-3c1a250",
+      "label": "FeeTracker indexed credit secondary",
+      "component": "fees",
+      "start": 63021648,
+      "end": 63022059,
+      "target_body_sha256": "e97595f8962805c456b22e47be682ab367ffa4c0074d086eb04d3b0963b53f89",
+      "source": {
+        "path": "research/work-items/RE-004-node115-indexed-fee-credit/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 283,
+        "length": 411,
+        "body_sha256": "498667789ae4f84b9b21c3e1ae78c62ca20e146f4085f631960964bf20a7b1b2"
+      },
+      "source_kind": "Rust 1.95.0 first-party indexed fee credit",
+      "boundary_basis": "Full #115 .text FDE and complete ET_REL STT_FUNC for IndexedLedger::credit_secondary",
+      "evidence": "research/work-items/RE-004-node115-indexed-fee-credit/records.json",
+      "relocations_ref": {
+        "path": "research/work-items/RE-004-node115-indexed-fee-credit/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      },
+      "relocations": [
+        {
+          "offset": 54,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17hf795452f5f75c1ddE",
+          "source_section_bytes": 403,
+          "destination": 74544192,
+          "callee_bytes": 363
+        },
+        {
+          "offset": 119,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find17h92e70551a6489573E",
+          "source_section_bytes": 316,
+          "destination": 65954432,
+          "callee_bytes": 316
+        },
+        {
+          "offset": 193,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN26node115_indexed_fee_credit8user_row17h13696d6d73dda059E",
+          "source_section_bytes": 1185,
+          "destination": 74546256,
+          "callee_bytes": 220
+        },
+        {
+          "offset": 216,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN26node115_indexed_fee_credit5entry17h4a8c57a46d89377bE",
+          "source_section_bytes": 5346,
+          "destination": 63797920,
+          "callee_bytes": 985
+        },
+        {
+          "offset": 224,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN26node115_indexed_fee_credit6ensure17h6281f84cb4f46807E",
+          "source_section_bytes": 3549,
+          "destination": 66145216,
+          "callee_bytes": 265
+        },
+        {
+          "offset": 266,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN26node115_indexed_fee_credit5entry17hedd9ea3a3e88477cE",
+          "source_section_bytes": 7369,
+          "destination": 63789120,
+          "callee_bytes": 984
+        },
+        {
+          "offset": 274,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN26node115_indexed_fee_credit6ensure17h4d8bd069212cb146E",
+          "source_section_bytes": 4774,
+          "destination": 66154960,
+          "callee_bytes": 332
+        },
+        {
+          "offset": 293,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN26node115_indexed_fee_credit5entry17h244c6a7725fa4d7dE",
+          "source_section_bytes": 4386,
+          "destination": 63770016,
+          "callee_bytes": 995
+        },
+        {
+          "offset": 301,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN26node115_indexed_fee_credit6ensure17hc78939029145fa3aE",
+          "source_section_bytes": 2911,
+          "destination": 66146080,
+          "callee_bytes": 206
+        },
+        {
+          "offset": 337,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.345a439060b434087ddc59c0c33861e4.6",
+          "source_section_bytes": 24,
+          "destination": 105411680
+        },
+        {
+          "offset": 348,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN26node115_indexed_fee_credit15report_overflow17h037ddca5207fac7aE",
+          "source_section_bytes": 260,
+          "destination": 105795240,
+          "callee_bytes": 369
+        },
+        {
+          "offset": 377,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.345a439060b434087ddc59c0c33861e4.7",
+          "source_section_bytes": 24,
+          "destination": 105411680
+        },
+        {
+          "offset": 388,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN26node115_indexed_fee_credit15report_overflow17h037ddca5207fac7aE",
+          "source_section_bytes": 260,
+          "destination": 105795240,
+          "callee_bytes": 369
+        }
+      ]
+    },
+    {
+      "id": "node115-fees-fold-compact-2a8ae60",
+      "label": "Seeded user volumes fold compact",
+      "component": "fees",
+      "start": 44609120,
+      "end": 44609685,
+      "target_body_sha256": "a127b76dbf13fe80a57ee4b43e61e94ff965bb53c380918add469e8efb14c976",
+      "source": {
+        "path": "research/work-items/RE-004-node115-volume-folds/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 0,
+        "length": 565,
+        "body_sha256": "9f442683e916cd59c6be6d7b08cc80bd088d5f5ec4e748788c13535fe6a8a302"
+      },
+      "source_kind": "Rust 1.95.0 first-party user volume fold",
+      "boundary_basis": "Full #115 .text FDE and complete ET_REL STT_FUNC for volume_fold::fold_compact",
+      "evidence": "research/work-items/RE-004-node115-volume-folds/records.json",
+      "relocations_ref": {
+        "path": "research/work-items/RE-004-node115-volume-folds/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "relocations": [
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN11volume_fold9perp_user17hfbb344b64abf93deE",
+          "symbol_va": 74542048,
+          "source_section_bytes": 603
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "kind": 2,
+          "addend": 116,
+          "symbol": ".data._ZN11volume_fold10EMPTY_PERP17hc82f8f9c8e968a08E",
+          "symbol_va": 105896576,
+          "source_section_bytes": 128
+        },
+        {
+          "offset": 116,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data._ZN11volume_fold10EMPTY_PERP17hc82f8f9c8e968a08E",
+          "symbol_va": 105896576,
+          "source_section_bytes": 128
+        },
+        {
+          "offset": 182,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data._ZN11volume_fold10EMPTY_PERP17hc82f8f9c8e968a08E",
+          "symbol_va": 105896576,
+          "source_section_bytes": 128
+        },
+        {
+          "offset": 203,
+          "width": 4,
+          "kind": 2,
+          "addend": 116,
+          "symbol": ".data._ZN11volume_fold10EMPTY_PERP17hc82f8f9c8e968a08E",
+          "symbol_va": 105896576,
+          "source_section_bytes": 128
+        },
+        {
+          "offset": 218,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.0b9ec115d7e739869de0429c5c70cc60.10",
+          "symbol_va": 105432216,
+          "source_section_bytes": 40
+        },
+        {
+          "offset": 225,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.0b9ec115d7e739869de0429c5c70cc60.9",
+          "symbol_va": 105432256,
+          "source_section_bytes": 24
+        },
+        {
+          "offset": 231,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+          "symbol_va": 105773552,
+          "source_section_bytes": 0
+        },
+        {
+          "offset": 247,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.0b9ec115d7e739869de0429c5c70cc60.4",
+          "symbol_va": 105462088,
+          "source_section_bytes": 24
+        },
+        {
+          "offset": 253,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11volume_fold15report_overflow17h838ff54f3acceb83E",
+          "symbol_va": 105795240,
+          "source_section_bytes": 260
+        },
+        {
+          "offset": 294,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.0b9ec115d7e739869de0429c5c70cc60.4",
+          "symbol_va": 105462088,
+          "source_section_bytes": 24
+        },
+        {
+          "offset": 303,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11volume_fold15report_overflow17h838ff54f3acceb83E",
+          "symbol_va": 105795240,
+          "source_section_bytes": 260
+        },
+        {
+          "offset": 357,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN11volume_fold9spot_user17h1df50060a952a539E",
+          "symbol_va": 74542272,
+          "source_section_bytes": 5
+        },
+        {
+          "offset": 363,
+          "width": 4,
+          "kind": 2,
+          "addend": 76,
+          "symbol": ".data._ZN11volume_fold10EMPTY_SPOT17hf02a606336cbdc22E",
+          "symbol_va": 105896280,
+          "source_section_bytes": 88
+        },
+        {
+          "offset": 377,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data._ZN11volume_fold10EMPTY_SPOT17hf02a606336cbdc22E",
+          "symbol_va": 105896280,
+          "source_section_bytes": 88
+        },
+        {
+          "offset": 427,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data._ZN11volume_fold10EMPTY_SPOT17hf02a606336cbdc22E",
+          "symbol_va": 105896280,
+          "source_section_bytes": 88
+        },
+        {
+          "offset": 446,
+          "width": 4,
+          "kind": 2,
+          "addend": 76,
+          "symbol": ".data._ZN11volume_fold10EMPTY_SPOT17hf02a606336cbdc22E",
+          "symbol_va": 105896280,
+          "source_section_bytes": 88
+        },
+        {
+          "offset": 453,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.0b9ec115d7e739869de0429c5c70cc60.7",
+          "symbol_va": 105343776,
+          "source_section_bytes": 40
+        },
+        {
+          "offset": 460,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.0b9ec115d7e739869de0429c5c70cc60.9",
+          "symbol_va": 105343816,
+          "source_section_bytes": 24
+        },
+        {
+          "offset": 479,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+          "symbol_va": 105773552,
+          "source_section_bytes": 0
+        },
+        {
+          "offset": 491,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.0b9ec115d7e739869de0429c5c70cc60.5",
+          "symbol_va": 105459304,
+          "source_section_bytes": 24
+        },
+        {
+          "offset": 499,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11volume_fold15report_overflow17h838ff54f3acceb83E",
+          "symbol_va": 105795240,
+          "source_section_bytes": 260
+        },
+        {
+          "offset": 528,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.0b9ec115d7e739869de0429c5c70cc60.6",
+          "symbol_va": 105398240,
+          "source_section_bytes": 24
+        },
+        {
+          "offset": 539,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11volume_fold15report_overflow17h838ff54f3acceb83E",
+          "symbol_va": 105795240,
+          "source_section_bytes": 260
+        }
+      ]
+    },
+    {
+      "id": "node115-fees-fold-extended-2a8b0a0",
+      "label": "Seeded user volumes fold extended",
+      "component": "fees",
+      "start": 44609696,
+      "end": 44610261,
+      "target_body_sha256": "2dd2aac131b0c026bba12e9732c188159ac35720546795442257189890476e6f",
+      "source": {
+        "path": "research/work-items/RE-004-node115-volume-folds/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 565,
+        "length": 565,
+        "body_sha256": "af10229b51b305e190093c459b7f74f3afd2a955144e68f1260c09a580846416"
+      },
+      "source_kind": "Rust 1.95.0 first-party user volume fold",
+      "boundary_basis": "Full #115 .text FDE and complete ET_REL STT_FUNC for volume_fold::fold_extended",
+      "evidence": "research/work-items/RE-004-node115-volume-folds/records.json",
+      "relocations_ref": {
+        "path": "research/work-items/RE-004-node115-volume-folds/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      },
+      "relocations": [
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN11volume_fold9perp_user17hfbb344b64abf93deE",
+          "symbol_va": 74542048,
+          "source_section_bytes": 603
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "kind": 2,
+          "addend": 116,
+          "symbol": ".data._ZN11volume_fold10EMPTY_PERP17hc82f8f9c8e968a08E",
+          "symbol_va": 105896576,
+          "source_section_bytes": 128
+        },
+        {
+          "offset": 116,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data._ZN11volume_fold10EMPTY_PERP17hc82f8f9c8e968a08E",
+          "symbol_va": 105896576,
+          "source_section_bytes": 128
+        },
+        {
+          "offset": 182,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data._ZN11volume_fold10EMPTY_PERP17hc82f8f9c8e968a08E",
+          "symbol_va": 105896576,
+          "source_section_bytes": 128
+        },
+        {
+          "offset": 203,
+          "width": 4,
+          "kind": 2,
+          "addend": 116,
+          "symbol": ".data._ZN11volume_fold10EMPTY_PERP17hc82f8f9c8e968a08E",
+          "symbol_va": 105896576,
+          "source_section_bytes": 128
+        },
+        {
+          "offset": 218,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.0b9ec115d7e739869de0429c5c70cc60.10",
+          "symbol_va": 105432216,
+          "source_section_bytes": 40
+        },
+        {
+          "offset": 225,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.0b9ec115d7e739869de0429c5c70cc60.9",
+          "symbol_va": 105432256,
+          "source_section_bytes": 24
+        },
+        {
+          "offset": 231,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+          "symbol_va": 105773552,
+          "source_section_bytes": 0
+        },
+        {
+          "offset": 247,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.0b9ec115d7e739869de0429c5c70cc60.4",
+          "symbol_va": 105462088,
+          "source_section_bytes": 24
+        },
+        {
+          "offset": 253,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11volume_fold15report_overflow17h838ff54f3acceb83E",
+          "symbol_va": 105795240,
+          "source_section_bytes": 260
+        },
+        {
+          "offset": 294,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.0b9ec115d7e739869de0429c5c70cc60.4",
+          "symbol_va": 105462088,
+          "source_section_bytes": 24
+        },
+        {
+          "offset": 303,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11volume_fold15report_overflow17h838ff54f3acceb83E",
+          "symbol_va": 105795240,
+          "source_section_bytes": 260
+        },
+        {
+          "offset": 357,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN11volume_fold9spot_user17h1df50060a952a539E",
+          "symbol_va": 74542272,
+          "source_section_bytes": 5
+        },
+        {
+          "offset": 363,
+          "width": 4,
+          "kind": 2,
+          "addend": 76,
+          "symbol": ".data._ZN11volume_fold10EMPTY_SPOT17hf02a606336cbdc22E",
+          "symbol_va": 105896280,
+          "source_section_bytes": 88
+        },
+        {
+          "offset": 377,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data._ZN11volume_fold10EMPTY_SPOT17hf02a606336cbdc22E",
+          "symbol_va": 105896280,
+          "source_section_bytes": 88
+        },
+        {
+          "offset": 427,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data._ZN11volume_fold10EMPTY_SPOT17hf02a606336cbdc22E",
+          "symbol_va": 105896280,
+          "source_section_bytes": 88
+        },
+        {
+          "offset": 446,
+          "width": 4,
+          "kind": 2,
+          "addend": 76,
+          "symbol": ".data._ZN11volume_fold10EMPTY_SPOT17hf02a606336cbdc22E",
+          "symbol_va": 105896280,
+          "source_section_bytes": 88
+        },
+        {
+          "offset": 453,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.0b9ec115d7e739869de0429c5c70cc60.7",
+          "symbol_va": 105343776,
+          "source_section_bytes": 40
+        },
+        {
+          "offset": 460,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.0b9ec115d7e739869de0429c5c70cc60.9",
+          "symbol_va": 105343816,
+          "source_section_bytes": 24
+        },
+        {
+          "offset": 479,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+          "symbol_va": 105773552,
+          "source_section_bytes": 0
+        },
+        {
+          "offset": 491,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.0b9ec115d7e739869de0429c5c70cc60.5",
+          "symbol_va": 105459304,
+          "source_section_bytes": 24
+        },
+        {
+          "offset": 499,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11volume_fold15report_overflow17h838ff54f3acceb83E",
+          "symbol_va": 105795240,
+          "source_section_bytes": 260
+        },
+        {
+          "offset": 528,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.0b9ec115d7e739869de0429c5c70cc60.6",
+          "symbol_va": 105398240,
+          "source_section_bytes": 24
+        },
+        {
+          "offset": 539,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11volume_fold15report_overflow17h838ff54f3acceb83E",
+          "symbol_va": 105795240,
+          "source_section_bytes": 260
+        }
+      ]
+    },
+    {
+      "id": "node115-fees-accumulate-extended-56195a0",
+      "label": "Seeded user volumes accumulate extended",
+      "component": "fees",
+      "start": 90281376,
+      "end": 90282039,
+      "target_body_sha256": "bf74ef6f029c0d2986a6d0adddbf86c4a3401e21a906fb62d0fa0f5d79bf450a",
+      "source": {
+        "path": "research/work-items/RE-004-node115-volume-folds/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 1130,
+        "length": 663,
+        "body_sha256": "bf279dcaf85bf07e8282f1f0d5d90352a284b1dfe0729ac693ba3a223f854f02"
+      },
+      "source_kind": "Rust 1.95.0 first-party user volume fold",
+      "boundary_basis": "Full #115 .text FDE and complete ET_REL STT_FUNC for volume_fold::accumulate_extended",
+      "evidence": "research/work-items/RE-004-node115-volume-folds/records.json",
+      "relocations_ref": {
+        "path": "research/work-items/RE-004-node115-volume-folds/records.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      },
+      "relocations": [
+        {
+          "offset": 125,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN11volume_fold9perp_user17hfbb344b64abf93deE",
+          "symbol_va": 74542048,
+          "source_section_bytes": 603
+        },
+        {
+          "offset": 134,
+          "width": 4,
+          "kind": 2,
+          "addend": 116,
+          "symbol": ".data._ZN11volume_fold10EMPTY_PERP17hc82f8f9c8e968a08E",
+          "symbol_va": 105896576,
+          "source_section_bytes": 128
+        },
+        {
+          "offset": 148,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data._ZN11volume_fold10EMPTY_PERP17hc82f8f9c8e968a08E",
+          "symbol_va": 105896576,
+          "source_section_bytes": 128
+        },
+        {
+          "offset": 214,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data._ZN11volume_fold10EMPTY_PERP17hc82f8f9c8e968a08E",
+          "symbol_va": 105896576,
+          "source_section_bytes": 128
+        },
+        {
+          "offset": 236,
+          "width": 4,
+          "kind": 2,
+          "addend": 116,
+          "symbol": ".data._ZN11volume_fold10EMPTY_PERP17hc82f8f9c8e968a08E",
+          "symbol_va": 105896576,
+          "source_section_bytes": 128
+        },
+        {
+          "offset": 253,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.0b9ec115d7e739869de0429c5c70cc60.10",
+          "symbol_va": 105432216,
+          "source_section_bytes": 40
+        },
+        {
+          "offset": 260,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.0b9ec115d7e739869de0429c5c70cc60.9",
+          "symbol_va": 105432256,
+          "source_section_bytes": 24
+        },
+        {
+          "offset": 266,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+          "symbol_va": 105773552,
+          "source_section_bytes": 0
+        },
+        {
+          "offset": 285,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.0b9ec115d7e739869de0429c5c70cc60.4",
+          "symbol_va": 105462088,
+          "source_section_bytes": 24
+        },
+        {
+          "offset": 291,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11volume_fold15report_overflow17h838ff54f3acceb83E",
+          "symbol_va": 105795240,
+          "source_section_bytes": 260
+        },
+        {
+          "offset": 332,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.0b9ec115d7e739869de0429c5c70cc60.4",
+          "symbol_va": 105462088,
+          "source_section_bytes": 24
+        },
+        {
+          "offset": 341,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11volume_fold15report_overflow17h838ff54f3acceb83E",
+          "symbol_va": 105795240,
+          "source_section_bytes": 260
+        },
+        {
+          "offset": 404,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN11volume_fold9spot_user17h1e34ed6ff12365c9E",
+          "symbol_va": 74542272,
+          "source_section_bytes": 5
+        },
+        {
+          "offset": 410,
+          "width": 4,
+          "kind": 2,
+          "addend": 76,
+          "symbol": ".data._ZN11volume_fold10EMPTY_SPOT17hf02a606336cbdc22E",
+          "symbol_va": 105896280,
+          "source_section_bytes": 88
+        },
+        {
+          "offset": 424,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data._ZN11volume_fold10EMPTY_SPOT17hf02a606336cbdc22E",
+          "symbol_va": 105896280,
+          "source_section_bytes": 88
+        },
+        {
+          "offset": 492,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data._ZN11volume_fold10EMPTY_SPOT17hf02a606336cbdc22E",
+          "symbol_va": 105896280,
+          "source_section_bytes": 88
+        },
+        {
+          "offset": 514,
+          "width": 4,
+          "kind": 2,
+          "addend": 76,
+          "symbol": ".data._ZN11volume_fold10EMPTY_SPOT17hf02a606336cbdc22E",
+          "symbol_va": 105896280,
+          "source_section_bytes": 88
+        },
+        {
+          "offset": 521,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.0b9ec115d7e739869de0429c5c70cc60.7",
+          "symbol_va": 105343776,
+          "source_section_bytes": 40
+        },
+        {
+          "offset": 528,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.0b9ec115d7e739869de0429c5c70cc60.9",
+          "symbol_va": 105343816,
+          "source_section_bytes": 24
+        },
+        {
+          "offset": 547,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+          "symbol_va": 105773552,
+          "source_section_bytes": 0
+        },
+        {
+          "offset": 562,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.0b9ec115d7e739869de0429c5c70cc60.5",
+          "symbol_va": 105459304,
+          "source_section_bytes": 24
+        },
+        {
+          "offset": 570,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11volume_fold15report_overflow17h838ff54f3acceb83E",
+          "symbol_va": 105795240,
+          "source_section_bytes": 260
+        },
+        {
+          "offset": 600,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.0b9ec115d7e739869de0429c5c70cc60.6",
+          "symbol_va": 105398240,
+          "source_section_bytes": 24
+        },
+        {
+          "offset": 608,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11volume_fold15report_overflow17h838ff54f3acceb83E",
+          "symbol_va": 105795240,
+          "source_section_bytes": 260
+        },
+        {
+          "offset": 632,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.0b9ec115d7e739869de0429c5c70cc60.2",
+          "symbol_va": 105554888,
+          "source_section_bytes": 24
+        },
+        {
+          "offset": 640,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11volume_fold15report_overflow17h838ff54f3acceb83E",
+          "symbol_va": 105795240,
+          "source_section_bytes": 260
+        }
+      ]
+    },
+    {
+      "id": "node115-fees-accumulate-compact-561dba0",
+      "label": "Seeded user volumes accumulate compact",
+      "component": "fees",
+      "start": 90299296,
+      "end": 90299959,
+      "target_body_sha256": "d3c5e457442c13f8e393f0e4b7923d02a88f3b497aa95f4aad11da294f1602d7",
+      "source": {
+        "path": "research/work-items/RE-004-node115-volume-folds/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 1793,
+        "length": 663,
+        "body_sha256": "73a00b5d7791dc7d806f2e7ba285d6ed3394807ad812342f71680903f7b1ca58"
+      },
+      "source_kind": "Rust 1.95.0 first-party user volume fold",
+      "boundary_basis": "Full #115 .text FDE and complete ET_REL STT_FUNC for volume_fold::accumulate_compact",
+      "evidence": "research/work-items/RE-004-node115-volume-folds/records.json",
+      "relocations_ref": {
+        "path": "research/work-items/RE-004-node115-volume-folds/records.json",
+        "pointer": [
+          "records",
+          3,
+          "relocations"
+        ]
+      },
+      "relocations": [
+        {
+          "offset": 125,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN11volume_fold9perp_user17hfbb344b64abf93deE",
+          "symbol_va": 74542048,
+          "source_section_bytes": 603
+        },
+        {
+          "offset": 134,
+          "width": 4,
+          "kind": 2,
+          "addend": 116,
+          "symbol": ".data._ZN11volume_fold10EMPTY_PERP17hc82f8f9c8e968a08E",
+          "symbol_va": 105896576,
+          "source_section_bytes": 128
+        },
+        {
+          "offset": 148,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data._ZN11volume_fold10EMPTY_PERP17hc82f8f9c8e968a08E",
+          "symbol_va": 105896576,
+          "source_section_bytes": 128
+        },
+        {
+          "offset": 214,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data._ZN11volume_fold10EMPTY_PERP17hc82f8f9c8e968a08E",
+          "symbol_va": 105896576,
+          "source_section_bytes": 128
+        },
+        {
+          "offset": 236,
+          "width": 4,
+          "kind": 2,
+          "addend": 116,
+          "symbol": ".data._ZN11volume_fold10EMPTY_PERP17hc82f8f9c8e968a08E",
+          "symbol_va": 105896576,
+          "source_section_bytes": 128
+        },
+        {
+          "offset": 253,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.0b9ec115d7e739869de0429c5c70cc60.10",
+          "symbol_va": 105432216,
+          "source_section_bytes": 40
+        },
+        {
+          "offset": 260,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.0b9ec115d7e739869de0429c5c70cc60.9",
+          "symbol_va": 105432256,
+          "source_section_bytes": 24
+        },
+        {
+          "offset": 266,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+          "symbol_va": 105773552,
+          "source_section_bytes": 0
+        },
+        {
+          "offset": 285,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.0b9ec115d7e739869de0429c5c70cc60.4",
+          "symbol_va": 105462088,
+          "source_section_bytes": 24
+        },
+        {
+          "offset": 291,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11volume_fold15report_overflow17h838ff54f3acceb83E",
+          "symbol_va": 105795240,
+          "source_section_bytes": 260
+        },
+        {
+          "offset": 332,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.0b9ec115d7e739869de0429c5c70cc60.4",
+          "symbol_va": 105462088,
+          "source_section_bytes": 24
+        },
+        {
+          "offset": 341,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11volume_fold15report_overflow17h838ff54f3acceb83E",
+          "symbol_va": 105795240,
+          "source_section_bytes": 260
+        },
+        {
+          "offset": 404,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN11volume_fold9spot_user17h1e34ed6ff12365c9E",
+          "symbol_va": 74542272,
+          "source_section_bytes": 5
+        },
+        {
+          "offset": 410,
+          "width": 4,
+          "kind": 2,
+          "addend": 76,
+          "symbol": ".data._ZN11volume_fold10EMPTY_SPOT17hf02a606336cbdc22E",
+          "symbol_va": 105896280,
+          "source_section_bytes": 88
+        },
+        {
+          "offset": 424,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data._ZN11volume_fold10EMPTY_SPOT17hf02a606336cbdc22E",
+          "symbol_va": 105896280,
+          "source_section_bytes": 88
+        },
+        {
+          "offset": 492,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data._ZN11volume_fold10EMPTY_SPOT17hf02a606336cbdc22E",
+          "symbol_va": 105896280,
+          "source_section_bytes": 88
+        },
+        {
+          "offset": 514,
+          "width": 4,
+          "kind": 2,
+          "addend": 76,
+          "symbol": ".data._ZN11volume_fold10EMPTY_SPOT17hf02a606336cbdc22E",
+          "symbol_va": 105896280,
+          "source_section_bytes": 88
+        },
+        {
+          "offset": 521,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.0b9ec115d7e739869de0429c5c70cc60.7",
+          "symbol_va": 105343776,
+          "source_section_bytes": 40
+        },
+        {
+          "offset": 528,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.0b9ec115d7e739869de0429c5c70cc60.9",
+          "symbol_va": 105343816,
+          "source_section_bytes": 24
+        },
+        {
+          "offset": 547,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+          "symbol_va": 105773552,
+          "source_section_bytes": 0
+        },
+        {
+          "offset": 562,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.0b9ec115d7e739869de0429c5c70cc60.5",
+          "symbol_va": 105459304,
+          "source_section_bytes": 24
+        },
+        {
+          "offset": 570,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11volume_fold15report_overflow17h838ff54f3acceb83E",
+          "symbol_va": 105795240,
+          "source_section_bytes": 260
+        },
+        {
+          "offset": 600,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.0b9ec115d7e739869de0429c5c70cc60.6",
+          "symbol_va": 105398240,
+          "source_section_bytes": 24
+        },
+        {
+          "offset": 608,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11volume_fold15report_overflow17h838ff54f3acceb83E",
+          "symbol_va": 105795240,
+          "source_section_bytes": 260
+        },
+        {
+          "offset": 632,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.0b9ec115d7e739869de0429c5c70cc60.2",
+          "symbol_va": 105554888,
+          "source_section_bytes": 24
+        },
+        {
+          "offset": 640,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN11volume_fold15report_overflow17h838ff54f3acceb83E",
+          "symbol_va": 105795240,
+          "source_section_bytes": 260
+        }
+      ]
+    },
+    {
+      "id": "node115-fees-owned-scale-46a6860",
+      "label": "Owned fill fee scaling and unwind",
+      "component": "fees",
+      "start": 74082400,
+      "end": 74082767,
+      "target_body_sha256": "ea647157dfc7257d39c667f7693e568897c1fe8c9f71b2dd1390a0fbe309fc0e",
+      "source": {
+        "path": "research/work-items/RE-004-node115-owned-fee-scaling/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 0,
+        "length": 367,
+        "body_sha256": "fda6325a798a1f5893160811c0755a5def8cf53e777c89deed3d0b8982973b3e"
+      },
+      "source_kind": "Rust 1.95.0 first-party owned fee scaling ThinLTO",
+      "boundary_basis": "Full #115 .text FDE and complete ET_REL STT_FUNC for owned::scale_x100",
+      "evidence": "research/work-items/RE-004-node115-owned-fee-scaling/records.json",
+      "relocations_ref": {
+        "path": "research/work-items/RE-004-node115-owned-fee-scaling/records.json",
+        "pointer": [
+          "relocations"
+        ]
+      },
+      "relocations": [
+        {
+          "offset": 271,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.3ec780eb6049ab8e7cc8b56ad81f9e8a.1",
+          "target_va": "0x6493610"
+        },
+        {
+          "offset": 277,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          "target_va": "0x64df830"
+        },
+        {
+          "offset": 286,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.3ec780eb6049ab8e7cc8b56ad81f9e8a.1",
+          "target_va": "0x6493610"
+        },
+        {
+          "offset": 292,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          "target_va": "0x64df830"
+        },
+        {
+          "offset": 301,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.3ec780eb6049ab8e7cc8b56ad81f9e8a.1",
+          "target_va": "0x6493610"
+        },
+        {
+          "offset": 307,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          "target_va": "0x64df830"
+        },
+        {
+          "offset": 352,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "target_va": "0x64df4a0"
+        },
+        {
+          "offset": 363,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "target_va": "0x63f0a50"
+        }
+      ]
+    },
+    {
+      "id": "node115-fees-reward-rows-4506370",
+      "label": "Claim rewards mutable token iterator",
+      "component": "fees",
+      "start": 72377200,
+      "end": 72377792,
+      "target_body_sha256": "858357acc6cb0d4fb15b775c282881cdf458a0246d36b44752ae7d8d06eed9da",
+      "source": {
+        "path": "research/work-items/RE-004-node115-reward-rows/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 0,
+        "length": 592,
+        "body_sha256": "85595497c3d37644a5d33e1726ec10a2d500fc70bb33d119ff2e09746e7b4be8"
+      },
+      "source_kind": "Rust 1.95.0 first-party mutable fee ledger iterator",
+      "boundary_basis": "Full #115 .text FDE and complete ET_REL STT_FUNC for RewardsMut::next",
+      "evidence": "research/work-items/RE-004-node115-reward-rows/records.json",
+      "relocations_ref": {
+        "path": "research/work-items/RE-004-node115-reward-rows/records.json",
+        "pointer": [
+          "relocations"
+        ]
+      },
+      "relocations": [
+        {
+          "offset": 565,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.88c4778ab306e979da8673f7ab384b8a.1",
+          "target_va": "0x648f338"
+        },
+        {
+          "offset": 571,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          "target_va": "0x64df830"
+        },
+        {
+          "offset": 580,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.88c4778ab306e979da8673f7ab384b8a.2",
+          "target_va": "0x648f350"
+        },
+        {
+          "offset": 586,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          "target_va": "0x64df830"
+        }
+      ]
+    },
+    {
+      "id": "node115-fees-referral-volume-3c17390",
+      "label": "Active referral discount over two token ledger layouts",
+      "component": "fees",
+      "start": 63009680,
+      "end": 63010192,
+      "target_body_sha256": "8be743ee86ee3da2fbad319bdb8bdf8c6a13a6243b528887528a0b8d195bd016",
+      "source": {
+        "path": "research/work-items/RE-004-node115-referral-volume/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 0,
+        "length": 512,
+        "body_sha256": "bf24e52cb53cbde1aae189026346e4827cb4f9d2cb1c8d5aef75f50290e6d906"
+      },
+      "source_kind": "Rust 1.95.0 first-party fee ledger traversal",
+      "boundary_basis": "Full #115 .text FDE and complete ET_REL STT_FUNC for ReferralTracker::active_discount",
+      "evidence": "research/work-items/RE-004-node115-referral-volume/matched.json",
+      "relocations_ref": {
+        "path": "research/work-items/RE-004-node115-referral-volume/matched.json",
+        "pointer": [
+          "relocations"
+        ]
+      },
+      "relocations": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 4,
+          "symbol": ".text._ZN10fees_probe15referral_volume6lookup17h42cbb44bbf37bd94E",
+          "addend": -4,
+          "target_va": "0x4716f00"
+        },
+        {
+          "offset": 388,
+          "width": 4,
+          "kind": 4,
+          "symbol": "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h49cc5a5b07a15ca8E",
+          "addend": -4,
+          "target_va": "0x37c6220"
+        },
+        {
+          "offset": 442,
+          "width": 4,
+          "kind": 2,
+          "symbol": ".data.rel.ro..Lanon.3b568d3b66f0e3ee1fc13565c0597e28.1",
+          "addend": -4,
+          "target_va": "0x646e990"
+        },
+        {
+          "offset": 448,
+          "width": 4,
+          "kind": 9,
+          "symbol": "_ZN10fees_probe11volume_fold15report_overflow17h7bb9e86aba1a8fa1E",
+          "addend": -4,
+          "target_va": "0x64e4ea8"
+        }
+      ]
+    },
+    {
+      "id": "node115-fees-reward-writer-3c17fc0",
+      "label": "Mutable per-token reward claim writer",
+      "component": "fees",
+      "start": 63012800,
+      "end": 63013458,
+      "target_body_sha256": "6528d9fb3971ddc349726ba95a7c2c8d430a11bfc1ee401b8e6cd6cca64dc157",
+      "source": {
+        "path": "research/work-items/RE-004-node115-reward-writer/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 0,
+        "length": 658,
+        "body_sha256": "338c2df2d1ffff364c5518b7eb5f8e3dfeae353f740fa7deb0749da7c2b63ffb"
+      },
+      "source_kind": "Rust 1.95.0 first-party fee ledger traversal",
+      "boundary_basis": "Full #115 .text FDE and complete ET_REL STT_FUNC for Tracker::claim_rewards",
+      "evidence": "research/work-items/RE-004-node115-reward-writer/records.json",
+      "relocations_ref": {
+        "path": "research/work-items/RE-004-node115-reward-writer/records.json",
+        "pointer": [
+          "relocations"
+        ]
+      },
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN10fees_probe12reward_claim6lookup17h0d34342706d443ccE",
+          "target_va": "0x4717930"
+        },
+        {
+          "offset": 308,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN10fees_probe12reward_claim10next_token17hb427db8304061ac4E",
+          "target_va": "0x4506370"
+        },
+        {
+          "offset": 346,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN10fees_probe12reward_claim6Prices11denominator17h6f86e4b7abe1a2a1E",
+          "target_va": "0x64e7168"
+        },
+        {
+          "offset": 369,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN10fees_probe12reward_claim5scale17h3389589c2907627dE",
+          "target_va": "0x4217e60"
+        },
+        {
+          "offset": 437,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17hbc54ee61e2a44030E",
+          "target_va": "0x64e64d8"
+        },
+        {
+          "offset": 480,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.1c2a8793472efa4e51cd636537cb46a2.9",
+          "target_va": "0x6487460"
+        },
+        {
+          "offset": 486,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN10fees_probe11volume_fold15report_overflow17h7bb9e86aba1a8fa1E",
+          "target_va": "0x64e4ea8"
+        },
+        {
+          "offset": 596,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "target_va": "0x64df4a0"
+        },
+        {
+          "offset": 646,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "target_va": "0x64df4a0"
+        },
+        {
+          "offset": 654,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "target_va": "0x63f0a50"
+        }
+      ]
+    },
+    {
+      "id": "node115-fees-stake-delta-3c154d0",
+      "label": "Incremental staking discount between two addresses",
+      "component": "fees",
+      "start": 63001808,
+      "end": 63002626,
+      "target_body_sha256": "c9cc27b677740202b19fab5902b0547ce9870cd467ab9f7fc2c6d4eb32bc5037",
+      "source": {
+        "path": "research/work-items/RE-004-node115-stake-delta/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 0,
+        "length": 818,
+        "body_sha256": "360d964c87a07f8560e1f8d8c8aebfd46025a14753c25776cb922b1057b068ed"
+      },
+      "source_kind": "Rust 1.95.0 first-party fee ledger traversal",
+      "boundary_basis": "Full #115 .text FDE and complete ET_REL STT_FUNC for StakeTracker::incremental_discount",
+      "evidence": "research/work-items/RE-004-node115-stake-delta/records.json",
+      "relocations_ref": {
+        "path": "research/work-items/RE-004-node115-stake-delta/records.json",
+        "pointer": [
+          "relocations"
+        ]
+      },
+      "relocations": [
+        {
+          "offset": 42,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata.cst16",
+          "target_va": "0x453b70"
+        },
+        {
+          "offset": 78,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata.cst16",
+          "target_va": "0x455bb0"
+        },
+        {
+          "offset": 86,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata.cst16",
+          "target_va": "0x4543c0"
+        },
+        {
+          "offset": 119,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN10fees_probe11stake_delta6lookup17h504c5328d56d2123E",
+          "target_va": "0x4716f00"
+        },
+        {
+          "offset": 281,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN10fees_probe11stake_delta6lookup17h504c5328d56d2123E",
+          "target_va": "0x4716f00"
+        },
+        {
+          "offset": 289,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata.cst8",
+          "target_va": "0x4592b0"
+        },
+        {
+          "offset": 418,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$4iter17h490b12fc5260ea1bE",
+          "target_va": "0x4561f70"
+        },
+        {
+          "offset": 426,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata.cst8",
+          "target_va": "0x4592b0"
+        },
+        {
+          "offset": 596,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h49cc5a5b07a15ca8E",
+          "target_va": "0x37c6220"
+        },
+        {
+          "offset": 604,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata.cst8",
+          "target_va": "0x4592b0"
+        },
+        {
+          "offset": 649,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.77659ddaab63d3c09f2df34c8e2d42f6.3",
+          "target_va": "0x646e990"
+        },
+        {
+          "offset": 655,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN10fees_probe11volume_fold15report_overflow17h7bb9e86aba1a8fa1E",
+          "target_va": "0x64e4ea8"
+        },
+        {
+          "offset": 663,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata.cst8",
+          "target_va": "0x4592b0"
+        }
+      ]
+    }
+  ]
+}

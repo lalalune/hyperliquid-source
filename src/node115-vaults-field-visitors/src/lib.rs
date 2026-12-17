@@ -172,3 +172,11 @@ field_visitor! {
         "s" / b"s" => S,
     }
 }
+
+field_visitor! {
+    /// `SubAccountTracker`: `user_to_sub_accounts` (0), `sub_account_to_master` (1).
+    sub_account_tracker [UserToSubAccounts, SubAccountToMaster] {
+        "user_to_sub_accounts" / b"user_to_sub_accounts" => UserToSubAccounts,
+        "sub_account_to_master" / b"sub_account_to_master" => SubAccountToMaster,
+    }
+}

@@ -4,6 +4,7 @@
 
 use std::fs;
 use std::path::PathBuf;
+use std::process::Command;
 
 use action_wire::Address;
 use action_wire::eip712::ChainSelector;
@@ -19,7 +20,12 @@ use global_constants::ChainName;
 use hl_node::block_actions::{ActionResult, encode_payload};
 use hl_node::engine::{EngineError, NodeBlock, NodeEngine};
 use hl_node::perp_ledger::PerpMarket;
+use node115_assets::Side;
+use node115_assets::qtys::{NoopOverflowSink, Px, Sz};
 use node115_consensus::verification_primitives;
+use node115_orderbook::matching::{InsertOrderRequest, UnboundedRiskOracle};
+use node115_orderbook::tif_name_codec::Tif;
+use node115_orderbook::trigger::{Tpsl, TriggerCondition, TriggerOrder};
 
 const NOW: u64 = 1_735_689_600_000;
 
@@ -297,4 +303,157 @@ fn restarts_between_blocks_do_not_change_the_results() {
     let held = [users[0], users[3]].map(|user| restarted.perps().reserved_margin(&user));
     assert_eq!(held, [2_979_900, 2_940_000]);
     assert_eq!(resting(&restarted), [100, 101, 102, 103]);
+}
+
+/// Run the binary on the checkpoint of `dir`. Gives its exit code, its errors
+/// and the content of the output file, which does not exist before.
+fn snapshot(dir: &Dir, flags: &[&str], out: &str) -> (Option<i32>, String, Option<String>) {
+    let out = dir.0.join(out);
+    let _ = fs::remove_file(&out);
+    let run = Command::new(env!("CARGO_BIN_EXE_hl-node"))
+        .args(["--chain", "Testnet", "compute-l4-snapshots", "--abci-state-fln"])
+        .arg(&dir.0)
+        .arg("--out-fln")
+        .arg(&out)
+        .args(flags)
+        .output()
+        .unwrap();
+    let errors = String::from_utf8(run.stderr).unwrap();
+    (run.status.code(), errors, fs::read_to_string(out).ok())
+}
+
+/// The lines are those of the #115 writers, not output of this code.
+#[test]
+fn a_snapshot_of_a_checkpoint_has_the_json_of_node_115() {
+    let dir = Dir::new("snapshot");
+    let mut engine = dir.open();
+    list_market(&mut engine);
+    let second = PerpMarket { name: "AAA".into(), ..engine.perps().markets[0].clone() };
+    engine.perps_mut().markets.push(second);
+    let ask = Order { cloid: Some([0xAB; 16]), ..order(false, 10_100, 1_050) };
+    let (seller, result) = run(&mut engine, &orders(vec![tif(ask, TimeInForce::Alo)]), NOW, 10_000_000);
+    assert_eq!(result, ActionResult::Placed(vec![Ok(100)]));
+    let bids = vec![order(true, 9_900, 2_000), order(true, 10_000, 1_000), order(true, 9_900, 3_000)];
+    let (buyer, _) = run(&mut engine, &orders(bids), NOW + 1, 10_000_000);
+    // Fill 0.5 of the ask. Blocks cannot trade yet, so the book does it here.
+    let take = InsertOrderRequest {
+        oid: 999,
+        user: [9; 20],
+        side: Side::Bid,
+        limit_px: Px(10_100),
+        sz: Sz(50),
+        tif: Tif::Ioc,
+        reduce_only: false,
+        timestamp: NOW,
+        cloid: None,
+    };
+    engine
+        .books_mut()
+        .insert_order(0, take, &mut UnboundedRiskOracle::default(), &mut NoopOverflowSink)
+        .unwrap();
+    engine.persist_checkpoint().unwrap();
+    drop(engine);
+
+    let order = |side: &str, px: &str, sz: &str, oid: u64, orig: &str, tif: &str, cloid: &str, pad: &str| {
+        [
+            "{".to_owned(),
+            "  \"coin\": \"ABC\",".into(),
+            format!("  \"side\": \"{side}\","),
+            format!("  \"limitPx\": \"{px}\","),
+            format!("  \"sz\": \"{sz}\","),
+            format!("  \"oid\": {oid},"),
+            "  \"timestamp\": 1735689600000,".into(),
+            "  \"triggerCondition\": \"N/A\",".into(),
+            "  \"isTrigger\": false,".into(),
+            "  \"triggerPx\": \"0.0\",".into(),
+            "  \"children\": [],".into(),
+            "  \"isPositionTpsl\": false,".into(),
+            "  \"reduceOnly\": false,".into(),
+            "  \"orderType\": \"Limit\",".into(),
+            format!("  \"origSz\": \"{orig}\","),
+            format!("  \"tif\": \"{tif}\","),
+            format!("  \"cloid\": {cloid}"),
+            "}".into(),
+        ]
+        .join(&format!("\n{pad}"))
+    };
+    let all = |pad: &str| {
+        [
+            order("B", "1.0", "10.0", 102, "10.0", "Gtc", "null", pad),
+            order("B", "0.99", "20.0", 101, "20.0", "Gtc", "null", pad),
+            order("B", "0.99", "30.0", 103, "30.0", "Gtc", "null", pad),
+            order("A", "1.01", "10.0", 100, "10.5", "Alo", "\"0xabababababababababababababababab\"", pad),
+        ]
+    };
+    let [a, b, c, d] = all("        ");
+    let bare = format!(
+        "[\n  [\n    \"AAA\",\n    [\n      [],\n      []\n    ]\n  ],\n  [\n    \"ABC\",\n    [\n      [\n        \
+         {a},\n        {b},\n        {c}\n      ],\n      [\n        {d}\n      ]\n    ]\n  ]\n]"
+    );
+    assert_eq!(snapshot(&dir, &[], "l4.json"), (Some(0), String::new(), Some(bare)));
+
+    let hex = |user: Address| user.iter().map(|b| format!("{b:02x}")).collect::<String>();
+    let (seller, buyer) = (hex(seller), hex(buyer));
+    let pad = "            ";
+    let [a, b, c, d] = all(pad);
+    let row = |user: &str, order: String| format!("          [\n{pad}\"0x{user}\",\n{pad}{order}\n          ]");
+    let full = format!(
+        "[\n  [\n    \"AAA\",\n    {{\n      \"book_orders\": [\n        [],\n        []\n      ],\n      \
+         \"untriggered_orders\": []\n    }}\n  ],\n  [\n    \"ABC\",\n    {{\n      \"book_orders\": [\n        [\n\
+         {},\n{},\n{}\n        ],\n        [\n{}\n        ]\n      ],\n      \
+         \"untriggered_orders\": []\n    }}\n  ]\n]",
+        row(&buyer, a),
+        row(&buyer, b),
+        row(&buyer, c),
+        row(&seller, d),
+    );
+    let flags = ["--include-users", "--include-trigger-orders"];
+    assert_eq!(snapshot(&dir, &flags, "l4.json"), (Some(0), String::new(), Some(full)));
+}
+
+#[test]
+fn a_snapshot_that_would_be_wrong_is_not_written() {
+    let dir = Dir::new("no-snapshot");
+    let mut engine = dir.open();
+    engine.persist_checkpoint().unwrap();
+    assert_eq!(snapshot(&dir, &[], "l4.json"), (Some(0), String::new(), Some("[]".into())));
+
+    list_market(&mut engine);
+    run(&mut engine, &orders(vec![order(true, 10_000, 1_000)]), NOW, 10_000_000);
+    let trigger = TriggerOrder {
+        oid: 7,
+        user: [1; 20],
+        side: Side::Ask,
+        limit_px: Px(9_000),
+        sz: Sz(100),
+        reduce_only: true,
+        is_position_tpsl: false,
+        trigger: TriggerCondition { is_market: true, trigger_px: Px(9_500), tpsl: Tpsl::Sl },
+        timestamp: NOW,
+        cloid: None,
+        peer_oid: None,
+    };
+    engine.trigger_book_mut().insert(trigger);
+    engine.persist_checkpoint().unwrap();
+    let fails = |flags: &[&str], out: &str, reason: &str| {
+        let error = format!("error: compute-l4-snapshots failed: {reason}\n");
+        assert_eq!(snapshot(&dir, flags, out), (Some(4), error, None));
+    };
+    assert_eq!(snapshot(&dir, &[], "l4.json").0, Some(0));
+    fails(&["--include-trigger-orders"], "l4.json", "local trigger orders do not record their market");
+    fails(&[], "l4.RMP", "MessagePack output is not implemented");
+
+    engine.perps_mut().markets[0].sz_decimals = 7;
+    engine.persist_checkpoint().unwrap();
+    fails(&[], "l4.json", "ABC has more than 6 size decimals");
+    engine.perps_mut().markets.clear();
+    let path = engine.persist_checkpoint().unwrap().join("ledgers.bin");
+    fails(&[], "l4.json", "the book of asset 0 has no market name");
+
+    // One changed byte of the stored ledgers.
+    let mut bytes = fs::read(&path).unwrap();
+    bytes[0] ^= 1;
+    fs::write(&path, bytes).unwrap();
+    let (code, errors, file) = snapshot(&dir, &[], "l4.json");
+    assert_eq!((code, file), (Some(4), None), "{errors}");
 }
