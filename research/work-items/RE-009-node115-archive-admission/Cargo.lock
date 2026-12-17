@@ -1858,6 +1858,14 @@ name = "node115-byte-prefix-step-projection"
 version = "0.1.0"
 
 [[package]]
+name = "node115-checkpoint-clock-text"
+version = "0.1.0"
+dependencies = [
+ "node115-date-time-display",
+ "node115-time-producer",
+]
+
+[[package]]
 name = "node115-checkpoint-discovery"
 version = "0.1.0"
 dependencies = [
@@ -1900,6 +1908,8 @@ dependencies = [
  "node115-replica-end-height",
  "node115-restore-copy",
  "node115-storage-value-decode",
+ "snap",
+ "twox-hash",
 ]
 
 [[package]]
@@ -1945,6 +1955,10 @@ version = "0.1.0"
 [[package]]
 name = "node115-latency-ema-projection"
 version = "0.1.0"
+dependencies = [
+ "node115-checkpoint-clock-text",
+ "zmij 1.0.23",
+]
 
 [[package]]
 name = "node115-newline-requests"
@@ -2781,7 +2795,7 @@ dependencies = [
  "memchr",
  "serde",
  "serde_core",
- "zmij",
+ "zmij 1.0.23 (registry+https://github.com/rust-lang/crates.io-index)",
 ]
 
 [[package]]
@@ -2895,6 +2909,10 @@ checksum = "3244542535d5de959d90ec55d1b5ff0fd2bb7b1310223907d5f11932847f7b59"
 dependencies = [
  "serde",
 ]
+
+[[package]]
+name = "snap"
+version = "1.1.1"
 
 [[package]]
 name = "spki"
@@ -3109,6 +3127,10 @@ checksum = "db97caf9d906fbde555dd62fa95ddba9eecfd14cb388e4f491a66d74cd5fb79a"
 dependencies = [
  "once_cell",
 ]
+
+[[package]]
+name = "twox-hash"
+version = "2.1.5"
 
 [[package]]
 name = "typenum"
@@ -3366,6 +3388,10 @@ dependencies = [
  "quote",
  "syn 2.0.119",
 ]
+
+[[package]]
+name = "zmij"
+version = "1.0.23"
 
 [[package]]
 name = "zmij"
