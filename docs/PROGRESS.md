@@ -29,7 +29,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 530,276 | 519 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 216,213 | 376 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 174,591 | 430 |
-| [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 81,741 | 75 |
+| [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 97,881 | 88 |
 | [Global configuration](COMPONENTS.md#constants) | 4/4 | 100% | 37,372 | 50 |
 
 Accepted full-scope gates: **70/92**.
@@ -48,13 +48,13 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 58,160,468/83,719,936 | 69.47027% |
-| Target .text bytes raw-equal | 55,945,249/83,719,936 | 66.82429% |
-| Target .text bytes relocation-qualified | 57,999,893/83,719,936 | 69.27847% |
-| Whole-ELF bytes compared | 58,160,468/105,896,032 | 54.92224% |
-| Whole-ELF bytes raw-equal | 55,945,249/105,896,032 | 52.83035% |
-| First-party .text bytes compared | 14,923,511/83,719,936 | 17.82552% |
-| Indexed unwind starts with a comparison window at the same address | 115,803/135,313 | 85.58158% |
+| Target .text bytes compared | 58,178,355/83,719,936 | 69.49164% |
+| Target .text bytes raw-equal | 55,961,784/83,719,936 | 66.84404% |
+| Target .text bytes relocation-qualified | 58,017,780/83,719,936 | 69.29984% |
+| Whole-ELF bytes compared | 58,178,355/105,896,032 | 54.93913% |
+| Whole-ELF bytes raw-equal | 55,961,784/105,896,032 | 52.84597% |
+| First-party .text bytes compared | 14,939,651/83,719,936 | 17.84480% |
+| Indexed unwind starts with a comparison window at the same address | 115,819/135,313 | 85.59340% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 366/366 | 100.00% |
 | Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 9,165/9,281 | 98.75% |
@@ -83,7 +83,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 6,249,226/6,393,067 (97.75%) | 9,638/17,194 (56.05%) | 17,029/17,194 (99.04%) |
 | node115 | rust-std | 492,167/511,408 (96.24%) | 605/1,472 (41.10%) | 1,463/1,472 (99.39%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 22,167,976/23,281,706 (95.22%) | 36,487/56,339 (64.76%) | 56,076/56,339 (99.53%) |
+| node115 | vendored-crates | 22,169,572/23,283,453 (95.22%) | 36,487/56,342 (64.76%) | 56,079/56,342 (99.53%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -107,9 +107,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 58,160,468/83,719,936 bytes (69.47027%). Raw-equal positions: 55,945,249/83,719,936 (66.82429%). Whole ELF reproduced: no.
+Compared .text: 58,178,355/83,719,936 bytes (69.49164%). Raw-equal positions: 55,961,784/83,719,936 (66.84404%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 115,803 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 115,819 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -100970,6 +100970,22 @@ Of 135,313 node #115 unwind-index entries, 115,803 start at the address of a com
 | [evm-rpc eth_getBlockReceipts request poll (0x2d0d290)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-11/records.json) | `0x2d0d290..0x2d0dfca` | first-party clean-room rebuild | 3,107/3,386 (91.76%) |
 | [evm-rpc evm_store.rs:258 block view poll (0x2a0b330)](../research/work-items/RE-011-i3922-store-projections/records.json) | `0x2a0b330..0x2a0b969` | first-party clean-room rebuild | 1,447/1,593 (90.83%) |
 | [evm-rpc evm_store.rs:322 transaction by index poll (0x2a0c920)](../research/work-items/RE-011-i3922-store-projections/records.json) | `0x2a0c920..0x2a0ced9` | first-party clean-room rebuild | 1,321/1,465 (90.17%) |
+| [evm-rpc eth_feeHistory request poll (register_async_method closure) (0x2d0bee0)](../research/work-items/RE-011-i3922-jsonrpsee-server-glue/records.json) | `0x2d0bee0..0x2d0d282` | clean-room jsonrpsee 0.26.1 server harness (model handlers) | 4,658/5,026 (92.68%) |
+| [evm-rpc eth_usingBigBlocks method closure (0x2cff780)](../research/work-items/RE-011-i3922-jsonrpsee-server-glue/records.json) | `0x2cff780..0x2cffb34` | clean-room jsonrpsee 0.26.1 server harness (model handlers) | 875/948 (92.30%) |
+| [evm-rpc net_version method closure (chain id to decimal string) (0x2cffb40)](../research/work-items/RE-011-i3922-jsonrpsee-server-glue/records.json) | `0x2cffb40..0x2cffd4c` | clean-room jsonrpsee 0.26.1 server harness (model handlers) | 463/524 (88.36%) |
+| [evm-rpc eth_getTransactionCount method closure (0x2cffd50)](../research/work-items/RE-011-i3922-jsonrpsee-server-glue/records.json) | `0x2cffd50..0x2d0028b` | clean-room jsonrpsee 0.26.1 server harness (model handlers) | 1,246/1,339 (93.05%) |
+| [evm-rpc eth_getCode method closure (0x2d00290)](../research/work-items/RE-011-i3922-jsonrpsee-server-glue/records.json) | `0x2d00290..0x2d00804` | clean-room jsonrpsee 0.26.1 server harness (model handlers) | 1,303/1,396 (93.34%) |
+| [evm-rpc U64 method closure without params (eth_blockNumber, eth_gasPrice or eth_bigBlockGasPrice) (0x2d00810)](../research/work-items/RE-011-i3922-jsonrpsee-server-glue/records.json) | `0x2d00810..0x2d009ef` | clean-room jsonrpsee 0.26.1 server harness (model handlers) | 436/479 (91.02%) |
+| [evm-rpc eth_getBalance method closure (0x2d009f0)](../research/work-items/RE-011-i3922-jsonrpsee-server-glue/records.json) | `0x2d009f0..0x2d00f79` | clean-room jsonrpsee 0.26.1 server harness (model handlers) | 1,324/1,417 (93.44%) |
+| [evm-rpc eth_syncing method closure (Ok(false)) (0x2d00f80)](../research/work-items/RE-011-i3922-jsonrpsee-server-glue/records.json) | `0x2d00f80..0x2d0108c` | clean-room jsonrpsee 0.26.1 server harness (model handlers) | 234/268 (87.31%) |
+| [evm-rpc eth_maxPriorityFeePerGas method closure (Ok(U256::ZERO)) (0x2d01090)](../research/work-items/RE-011-i3922-jsonrpsee-server-glue/records.json) | `0x2d01090..0x2d011ae` | clean-room jsonrpsee 0.26.1 server harness (model handlers) | 252/286 (88.11%) |
+| [evm-rpc U64 method closure without params (eth_blockNumber, eth_gasPrice or eth_bigBlockGasPrice) (0x2d011b0)](../research/work-items/RE-011-i3922-jsonrpsee-server-glue/records.json) | `0x2d011b0..0x2d0138f` | clean-room jsonrpsee 0.26.1 server harness (model handlers) | 434/479 (90.61%) |
+| [evm-rpc eth_chainId method closure (0x2d01390)](../research/work-items/RE-011-i3922-jsonrpsee-server-glue/records.json) | `0x2d01390..0x2d01516` | clean-room jsonrpsee 0.26.1 server harness (model handlers) | 345/390 (88.46%) |
+| [evm-rpc U64 method closure without params (eth_blockNumber, eth_gasPrice or eth_bigBlockGasPrice) (0x2d016d0)](../research/work-items/RE-011-i3922-jsonrpsee-server-glue/records.json) | `0x2d016d0..0x2d018af` | clean-room jsonrpsee 0.26.1 server harness (model handlers) | 434/479 (90.61%) |
+| [evm-rpc eth_getStorageAt method closure (0x2d018b0)](../research/work-items/RE-011-i3922-jsonrpsee-server-glue/records.json) | `0x2d018b0..0x2d024d5` | clean-room jsonrpsee 0.26.1 server harness (model handlers) | 2,935/3,109 (94.40%) |
+| [evm-rpc jsonrpsee RpcModule::new for an 8-byte context (Net or Web3) (0x2d0e8b0)](../research/work-items/RE-011-i3922-jsonrpsee-server-glue/records.json) | `0x2d0e8b0..0x2d0e97c` | clean-room jsonrpsee 0.26.1 server harness (model handlers) | 168/204 (82.35%) |
+| [evm-rpc jsonrpsee ParamsSequence::next_inner (0x2d0f2e0)](../research/work-items/RE-011-i3922-jsonrpsee-server-glue/records.json) | `0x2d0f2e0..0x2d0f597` | clean-room jsonrpsee 0.26.1 server harness (model handlers) | 644/695 (92.66%) |
+| [evm-rpc jsonrpsee ParamsSequence::optional_next (0x2d0f5a0)](../research/work-items/RE-011-i3922-jsonrpsee-server-glue/records.json) | `0x2d0f5a0..0x2d0f8f0` | clean-room jsonrpsee 0.26.1 server harness (model handlers) | 784/848 (92.45%) |
 | [l1/evm EvmTxType RMP visit_str (0x22dc290)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x22dc290..0x22dc345` | first-party clean-room rebuild | 181/181 (100.00%) |
 | [l1/evm EvmTxType RMP visit_str (0x44458a0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x44458a0..0x4445955` | first-party clean-room rebuild | 181/181 (100.00%) |
 | [l1/evm EvmTxType RMP visit_str (0x5ae3fc0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x5ae3fc0..0x5ae4075` | first-party clean-room rebuild | 181/181 (100.00%) |

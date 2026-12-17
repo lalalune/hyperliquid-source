@@ -1,0 +1,32 @@
+[package]
+name = "evm_rpc_probe"
+version = "0.0.0"
+edition = "2024"
+[lib]
+path = "src/lib.rs"
+[[bin]]
+name = "app"
+path = "src/main.rs"
+[dependencies]
+jsonrpsee = { version = "=0.26.1", features = ["server", "macros"] }
+jsonrpsee-core = { version = "=0.26.1", features = ["server"] }
+jsonrpsee-types = "=0.26.1"
+alloy-primitives = { version = "=1.6.1", features = ["serde"] }
+alloy-eips = { version = "=2.1.1", features = ["serde"] }
+alloy-rpc-types-eth = { version = "=2.1.1", features = ["serde"] }
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = { version = "=1.0.154", features = ["raw_value", "unbounded_depth"] }
+alloy-serde = "=2.6.1"
+async-trait = "0.1"
+tokio = { version = "1", features = ["sync", "rt"] }
+itoa = "=1.0.11"
+bytes = "=1.11.1"
+indexmap = "=2.10.0"
+tikv-jemallocator = "=0.6.0"
+[profile.release.package.evm_rpc_probe]
+codegen-units = 18
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"

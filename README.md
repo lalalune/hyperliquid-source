@@ -81,7 +81,7 @@ masking linked addresses. Another 17.9 MB is not yet assigned to a module or a m
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **57%** | 740 of 873 | 541 KB |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **55%** | 809 of 1,001 | 1,408 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **53%** | 376 of 440 | 406 KB |
-| [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **43%** | 75 of 99 | 188 KB |
+| [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **49%** | 88 of 111 | 200 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **36%** | 430 of 580 | 488 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **36%** | 623 of 751 | 533 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **28%** | 528 of 876 | 1,895 KB |
