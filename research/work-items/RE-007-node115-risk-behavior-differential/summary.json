@@ -1,0 +1,161 @@
+{
+  "work_item": "RE-007-node115-risk-behavior-differential",
+  "task": "RE-007",
+  "component": "risk",
+  "issue": 3916,
+  "target_binary": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "vectors_tsv_sha256": "dacdf1564688e5884b4f437db0cd6a10cf019f6d40970ea459da60aba4847c67",
+  "total_vectors": 240,
+  "entrypoints_count": 13,
+  "executed_live_fdes_count": 22,
+  "executed_live_fdes": [
+    "0x37c0890",
+    "0x37c0bf0",
+    "0x37c0de0",
+    "0x37c1b60",
+    "0x38b4e20",
+    "0x38b5300",
+    "0x38b54b0",
+    "0x38b5600",
+    "0x3beb700",
+    "0x3beb980",
+    "0x3bebd70",
+    "0x3bfa810",
+    "0x3c43150",
+    "0x3cd80d0",
+    "0x44831a0",
+    "0x4485840",
+    "0x448b800",
+    "0x44dcf80",
+    "0x4550ee0",
+    "0x45547e0",
+    "0x4556c50",
+    "0x455cb20"
+  ],
+  "vectors_by_entrypoint": {
+    "avail_margin": 18,
+    "backstop_liq": 20,
+    "backstop_margin": 22,
+    "compare_lev": 14,
+    "cross_totals": 16,
+    "first_tier": 12,
+    "lev_agg_upd": 22,
+    "maint_margin": 22,
+    "oracle_notional": 16,
+    "pos_summary": 28,
+    "resolve": 16,
+    "shortfall": 22,
+    "spot_before_gen": 12
+  },
+  "total_emulated_instructions": 41807,
+  "mutation_controls_count": 13,
+  "mutation_controls": [
+    {
+      "name": "resolve_builtin_limit_50_to_5",
+      "patch_va": "0x3c4315f",
+      "orig_hex": "32",
+      "patch_hex": "05",
+      "baseline": "ok:builtin=1:meta=777:ft_ded=0:ft_lev=10",
+      "mutated": "exc:TypeError:'bytes' object cannot be interpreted as an integer"
+    },
+    {
+      "name": "first_tier_add_8_to_0",
+      "patch_va": "0x38b4f10",
+      "orig_hex": "08",
+      "patch_hex": "00",
+      "baseline": "ok:0:20",
+      "mutated": "exc:TypeError:'bytes' object cannot be interpreted as an integer"
+    },
+    {
+      "name": "maint_margin_tag_cmp_1_to_9",
+      "patch_va": "0x38b54ea",
+      "orig_hex": "01",
+      "patch_hex": "09",
+      "baseline": "ok:75000:sat=0",
+      "mutated": "exc:TypeError:'bytes' object cannot be interpreted as an integer"
+    },
+    {
+      "name": "backstop_margin_tag_cmp_1_to_9",
+      "patch_va": "0x38b5339",
+      "orig_hex": "01",
+      "patch_hex": "09",
+      "baseline": "ok:50000:sat=0",
+      "mutated": "exc:TypeError:'bytes' object cannot be interpreted as an integer"
+    },
+    {
+      "name": "compare_lev_mixed_ret_2_to_1",
+      "patch_va": "0x38b5908",
+      "orig_hex": "02",
+      "patch_hex": "01",
+      "baseline": "ok:2",
+      "mutated": "exc:TypeError:'bytes' object cannot be interpreted as an integer"
+    },
+    {
+      "name": "pos_summary_neg_mark_js_to_jns",
+      "patch_va": "0x448b810",
+      "orig_hex": "0f88",
+      "patch_hex": "0f89",
+      "baseline": "ok:cross:100000:10000:100000:sat=0",
+      "mutated": "exc:TypeError:'bytes' object cannot be interpreted as an integer"
+    },
+    {
+      "name": "cross_totals_iter_tag_2_to_9",
+      "patch_va": "0x3bebaa4",
+      "orig_hex": "02",
+      "patch_hex": "09",
+      "baseline": "ok:150000:5000:50000:100000:sat=0",
+      "mutated": "exc:TypeError:'bytes' object cannot be interpreted as an integer"
+    },
+    {
+      "name": "avail_margin_isolated_tag_1_to_2",
+      "patch_va": "0x3beb71f",
+      "orig_hex": "01",
+      "patch_hex": "02",
+      "baseline": "ok:-15:sat=0",
+      "mutated": "exc:TypeError:'bytes' object cannot be interpreted as an integer"
+    },
+    {
+      "name": "shortfall_iso_cmp_jge_to_jl",
+      "patch_va": "0x3bebf86",
+      "orig_hex": "0f8d",
+      "patch_hex": "0f8c",
+      "baseline": "ok:1400:sat=0",
+      "mutated": "exc:TypeError:'bytes' object cannot be interpreted as an integer"
+    },
+    {
+      "name": "oracle_notional_mod_10000_to_9999",
+      "patch_va": "0x4485866",
+      "orig_hex": "1027",
+      "patch_hex": "0f27",
+      "baseline": "some:-900",
+      "mutated": "exc:TypeError:'bytes' object cannot be interpreted as an integer"
+    },
+    {
+      "name": "backstop_liq_zero_total_je_to_jne",
+      "patch_va": "0x44dcff6",
+      "orig_hex": "0f84",
+      "patch_hex": "0f85",
+      "baseline": "some:0:10:-750:1000:rem=250:sat=0",
+      "mutated": "exc:TypeError:'bytes' object cannot be interpreted as an integer"
+    },
+    {
+      "name": "spot_before_gen_oob_tag_fa_to_fb",
+      "patch_va": "0x3bfa8b0",
+      "orig_hex": "fa",
+      "patch_hex": "fb",
+      "baseline": "err:oob",
+      "mutated": "exc:TypeError:'bytes' object cannot be interpreted as an integer"
+    },
+    {
+      "name": "lev_agg_upd_same_lev_jne_to_je",
+      "patch_va": "0x44831f3",
+      "orig_hex": "75",
+      "patch_hex": "74",
+      "baseline": "ok:lev=10:agg=950:sat=0",
+      "mutated": "exc:TypeError:'bytes' object cannot be interpreted as an integer"
+    }
+  ]
+}
