@@ -1,0 +1,71 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+6d4b11ca00d2fac6f1d79052c10a33afc7738101b51e1fb4e2f50302824d4e24  src/action-wire/Cargo.lock
+e888fb174850cd7387b70a7698b3b77adcc1709efe17140b36ee18c84d622487  src/action-wire/src/user.rs
+3697ba520bcdde7a9119e97960b7e96e0cde5f47760469cf87ea06ef48692d47  src/action-wire/src/user/msgpack.rs
+f9c25a7090631e1ed019a31bbea953d853277cefe05cf891835936f814a2d1e1  src/action-wire/tests/raw_tx_growth.rs
+   Compiling action-wire v0.1.0 (/home/user/project/src/action-wire)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.46s
+     Running tests/broadcaster_growth.rs (src/action-wire/target/debug/deps/broadcaster_growth-980d0fedf3d1fd5f)
+
+running 1 test
+test borrowed_growth_failure_keeps_only_completed_chunks ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/raw_tx_growth.rs (src/action-wire/target/debug/deps/raw_tx_growth-ca20d483506ca75e)
+
+running 1 test
+test raw_tx_preserves_prefix_across_length_transitions ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/signed_envelopes.rs (src/action-wire/target/debug/deps/signed_envelopes-4b2028f3f976ea9e)
+
+running 5 tests
+test evm_human_form_cannot_enter_named_recovery_even_in_a_multisig ... ok
+test malformed_envelopes_reject_ambiguous_and_noncanonical_fields ... ok
+test arrays_preserve_order_and_recovery_continues_after_errors ... ok
+test both_serializers_cover_every_index_and_the_recovery_loop ... ok
+test evm_raw_transaction_signs_a_binary_map_for_every_wire_representation ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.10s
+
+   Compiling action-wire v0.1.0 (/home/user/project/src/action-wire)
+    Finished `release` profile [optimized] target(s) in 0.95s
+     Running tests/broadcaster_growth.rs (src/action-wire/target/release/deps/broadcaster_growth-6f5e18be4f3c15a1)
+
+running 1 test
+test borrowed_growth_failure_keeps_only_completed_chunks ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/raw_tx_growth.rs (src/action-wire/target/release/deps/raw_tx_growth-38241dbfb491c98b)
+
+running 1 test
+test raw_tx_preserves_prefix_across_length_transitions ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/signed_envelopes.rs (src/action-wire/target/release/deps/signed_envelopes-f0aa69163365d749)
+
+running 5 tests
+test evm_human_form_cannot_enter_named_recovery_even_in_a_multisig ... ok
+test arrays_preserve_order_and_recovery_continues_after_errors ... ok
+test malformed_envelopes_reject_ambiguous_and_noncanonical_fields ... ok
+test evm_raw_transaction_signs_a_binary_map_for_every_wire_representation ... ok
+test both_serializers_cover_every_index_and_the_recovery_loop ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+    Finished `release` profile [optimized] target(s) in 0.01s
+assertion `left == right` failed
+data-as-marker mutation rejected
