@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "baseline": "node115",
-  "reviewed_on": "2026-11-27",
+  "reviewed_on": "2026-12-17",
   "metric": "Four acceptance gates per component; completed gates / 4. Not an estimate of effort or binary window coverage.",
   "gates": {
     "mapped": "Target-bound function/data inventory and entrypoints reviewed for the full component scope.",
@@ -26,10 +26,16 @@
         "research/work-items/RE-001-node115-foundation-l1-map-byte-matches/records.json",
         "tests/test_foundation_closure_115.py",
         "tests/test_foundation_byte_matches_115.py",
-        "tests/test_foundation_l1_map_byte_matches_115.py"
+        "tests/test_foundation_l1_map_byte_matches_115.py",
+        "research/work-items/RE-001-node115-component-denominators/README.md",
+        "research/work-items/RE-001-node115-identity-readiness/readiness.json",
+        "research/work-items/RE-001-i3906-foundation-core-logic-wave1/README.md",
+        "research/work-items/RE-001-i3906-foundation-core-logic-wave2/README.md",
+        "research/work-items/RE-001-i3906-foundation-relocations/README.md",
+        "research/work-items/RE-001-i3906-foundation-relocations-wave2/README.md"
       ],
-      "raw_equal_bodies": 2,
-      "normalized_only_bodies": 278,
+      "raw_equal_bodies": 172,
+      "normalized_only_bodies": 1353,
       "total_function_windows": null
     },
     "serialization": {
@@ -72,10 +78,28 @@
         "tests/test_serialization_vec_u8_decode_232bd60_115.py",
         "research/work-items/RE-005-node115-serialization-addr20-u64-decode/README.md",
         "research/work-items/RE-005-node115-serialization-addr20-u64-decode/records.json",
-        "tests/test_serialization_addr20_u64_decode_115.py"
+        "tests/test_serialization_addr20_u64_decode_115.py",
+        "research/work-items/RE-001-node115-component-denominators/README.md",
+        "research/work-items/RE-001-node115-identity-readiness/readiness.json",
+        "research/work-items/RE-005-i3907-serialization-drop-and-vec-decode-wave1/README.md",
+        "research/work-items/RE-005-node115-serialization-key32-arc-vec-decode/README.md",
+        "research/work-items/RE-005-node115-serialization-key32-arc-vec-decode/records.json",
+        "tests/test_serialization_key32_arc_vec_decode_115.py",
+        "research/work-items/RE-005-node115-serialization-vec-t96-decode/README.md",
+        "research/work-items/RE-005-node115-serialization-vec-t96-decode/records.json",
+        "tests/test_serialization_vec_t96_decode_115.py",
+        "research/work-items/RE-005-i3929-serialization-vec-decode/README.md",
+        "research/work-items/RE-005-i3929-serialization-vec-decode/records.json",
+        "tests/test_serialization_i3929_vec_decode_115.py",
+        "research/work-items/RE-005-i3929-serialization-encode-to-vec-and-u8x20/README.md",
+        "research/work-items/RE-005-i3929-serialization-encode-to-vec-and-u8x20/records.json",
+        "tests/test_serialization_i3929_encode_to_vec_115.py",
+        "research/work-items/RE-005-node115-serialization-enum3-size-encode/README.md",
+        "research/work-items/RE-005-node115-serialization-enum3-size-encode/records.json",
+        "tests/test_serialization_enum3_size_encode_115.py"
       ],
-      "raw_equal_bodies": 64,
-      "normalized_only_bodies": 9,
+      "raw_equal_bodies": 74,
+      "normalized_only_bodies": 31,
       "total_function_windows": null
     },
     "storage": {
@@ -95,10 +119,20 @@
         "research/work-items/RE-009-node115-storage-db-closure/records.json",
         "research/work-items/RE-009-node115-storage-abci-byte-matches/records.json",
         "research/work-items/RE-009-node115-storage-abci-debug-byte-matches/records.json",
-        "tests/test_storage_db_closure_115.py"
+        "tests/test_storage_db_closure_115.py",
+        "research/work-items/RE-001-node115-component-denominators/README.md",
+        "research/work-items/RE-001-node115-identity-readiness/readiness.json",
+        "research/work-items/RE-009-i3910-prefix-db-and-tar-complete/README.md",
+        "research/work-items/RE-009-i3910-rocksdb-crate-census/README.md",
+        "research/work-items/RE-009-i3910-route-release-shape/README.md",
+        "research/work-items/RE-009-i3910-storage-btreeset-debug-wave1/README.md",
+        "research/work-items/RE-009-i3910-storage-relocations-raw-equal/README.md",
+        "research/work-items/RE-009-i3910-storage-relocations-wave2/README.md",
+        "research/work-items/RE-009-i3910-storage-residual-fdes/README.md",
+        "research/work-items/RE-009-i3910-storage-residual-rebuilds/README.md"
       ],
-      "raw_equal_bodies": 0,
-      "normalized_only_bodies": 30,
+      "raw_equal_bodies": 54,
+      "normalized_only_bodies": 37,
       "total_function_windows": null
     },
     "transport": {
@@ -114,10 +148,24 @@
         "research/work-items/RE-012-node115-transport-net-utils-closure/README.md",
         "research/work-items/RE-012-node115-transport-net-utils-closure/records.json",
         "research/work-items/RE-012-node115-stream-c-byte-matches/records.json",
-        "tests/test_transport_net_utils_closure_115.py"
+        "tests/test_transport_net_utils_closure_115.py",
+        "research/work-items/RE-001-node115-component-denominators/README.md",
+        "research/work-items/RE-001-node115-identity-readiness/readiness.json",
+        "research/work-items/RE-012-i3911-greeting-codec-extents/README.md",
+        "research/work-items/RE-012-i3911-lz4-error-and-limited-display/README.md",
+        "research/work-items/RE-012-i3911-rwlock-delay-entry/README.md",
+        "research/work-items/RE-012-i3911-rwlock-maybe-block-in-place/README.md",
+        "research/work-items/RE-012-i3911-stream-connect-and-drops/README.md",
+        "research/work-items/RE-012-i3911-transport-bound-relocations/README.md",
+        "research/work-items/RE-012-i3911-transport-fp-bound-relocations/README.md",
+        "research/work-items/RE-012-i3911-transport-fp-relocations/README.md",
+        "research/work-items/RE-012-i3911-transport-fp-relocations-wave2/README.md",
+        "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/README.md",
+        "research/work-items/RE-012-i3911-transport-fp-relocations-wave4/README.md",
+        "research/work-items/RE-012-i3911-wire-signature-bincode-encoders/README.md"
       ],
-      "raw_equal_bodies": 0,
-      "normalized_only_bodies": 44,
+      "raw_equal_bodies": 77,
+      "normalized_only_bodies": 29,
       "total_function_windows": null
     },
     "consensus": {
@@ -132,10 +180,19 @@
         "research/work-items/RE-008-node115-consensus-closure/records.json",
         "research/work-items/RE-008-node115-consensus-staking-byte-matches/records.json",
         "research/work-items/RE-008-node115-consensus-staking-debug-byte-matches/records.json",
-        "tests/test_consensus_closure_115.py"
+        "tests/test_consensus_closure_115.py",
+        "research/work-items/RE-001-node115-component-denominators/README.md",
+        "research/work-items/RE-001-node115-identity-readiness/readiness.json",
+        "research/work-items/RE-008-i3926-consensus-bincode-vec-decoders-115/README.md",
+        "research/work-items/RE-008-i3926-consensus-bound-relocations/README.md",
+        "research/work-items/RE-008-i3926-consensus-peer-relocations/README.md",
+        "research/work-items/RE-008-i3926-consensus-relocations-wave2/README.md",
+        "research/work-items/RE-008-i3926-consensus-serialize-relocations/README.md",
+        "research/work-items/RE-008-i3926-core-logic-wave1/README.md",
+        "research/work-items/RE-008-i3926-signing-admit-timer-115/README.md"
       ],
-      "raw_equal_bodies": 0,
-      "normalized_only_bodies": 249,
+      "raw_equal_bodies": 116,
+      "normalized_only_bodies": 235,
       "total_function_windows": null
     },
     "node-runtime": {
@@ -153,10 +210,22 @@
         "research/work-items/RE-012-node115-stream-c-byte-matches/records.json",
         "research/work-items/RE-001-node115-first-party-serde-thinlto-census/census.json",
         "tests/test_node_runtime_closure_115.py",
-        "tests/test_hl_node_workspace_115.py"
+        "tests/test_hl_node_workspace_115.py",
+        "research/work-items/RE-001-node115-component-denominators/README.md",
+        "research/work-items/RE-001-node115-identity-readiness/readiness.json",
+        "research/work-items/RE-012-i3929-hl-node-docker-delivery/README.md",
+        "research/work-items/RE-012-i3927-hl-node-cli-validators-and-opts/README.md",
+        "research/work-items/RE-012-i3927-node-runtime-bound-relocations/README.md",
+        "research/work-items/RE-012-i3927-node-runtime-expecting-refs/README.md",
+        "research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave4/README.md",
+        "research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave5/README.md",
+        "research/work-items/RE-012-i3927-node-runtime-peer-relocations/README.md",
+        "research/work-items/RE-012-i3927-node-runtime-relocations-wave2/README.md",
+        "research/work-items/RE-012-i3927-node-runtime-relocations-wave3/README.md",
+        "research/work-items/RE-012-i3927-node-runtime-serialize-relocations/README.md"
       ],
-      "raw_equal_bodies": 0,
-      "normalized_only_bodies": 96,
+      "raw_equal_bodies": 34,
+      "normalized_only_bodies": 120,
       "total_function_windows": null
     },
     "abci": {
@@ -174,10 +243,20 @@
         "research/work-items/RE-009-node115-abci-closure/records.json",
         "research/work-items/RE-009-node115-storage-abci-byte-matches/records.json",
         "research/work-items/RE-009-node115-storage-abci-debug-byte-matches/records.json",
-        "tests/test_abci_closure_115.py"
+        "tests/test_abci_closure_115.py",
+        "research/work-items/RE-001-node115-component-denominators/README.md",
+        "research/work-items/RE-001-node115-identity-readiness/readiness.json",
+        "research/work-items/RE-009-i3923-abci-field-serializers-wave1/README.md",
+        "research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/README.md",
+        "research/work-items/RE-009-i3923-abci-relocations/README.md",
+        "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/README.md",
+        "research/work-items/RE-009-i3923-abci-struct-serializers-wave4/README.md",
+        "research/work-items/RE-009-i3923-state-restore-height-verify/README.md",
+        "research/work-items/RE-009-i3923-state-save-and-link/README.md",
+        "research/work-items/RE-009-i3923-state-serialize-dev-null-live/README.md"
       ],
-      "raw_equal_bodies": 0,
-      "normalized_only_bodies": 100,
+      "raw_equal_bodies": 470,
+      "normalized_only_bodies": 1146,
       "total_function_windows": null
     },
     "action-wire": {
@@ -191,10 +270,35 @@
         "research/work-items/RE-010-node115-action-wire-closure/README.md",
         "research/work-items/RE-010-node115-action-wire-closure/records.json",
         "research/work-items/RE-007-node115-stream-e2-debug-byte-matches/records.json",
-        "tests/test_action_wire_closure_115.py"
+        "tests/test_action_wire_closure_115.py",
+        "research/work-items/RE-001-node115-component-denominators/README.md",
+        "research/work-items/RE-001-node115-identity-readiness/readiness.json",
+        "research/work-items/RE-005-i3912-action-wire-peer-relocations/README.md",
+        "research/work-items/RE-005-i3912-multisig-rmp-serializers/README.md",
+        "research/work-items/RE-005-i3912-multisig-tagged-rmp/README.md",
+        "research/work-items/RE-005-i3912-tagged-arm-abstraction/README.md",
+        "research/work-items/RE-005-i3912-tagged-arm-bridge-deposit/README.md",
+        "research/work-items/RE-005-i3912-tagged-arm-l1stream/README.md",
+        "research/work-items/RE-005-i3912-tagged-arm-newtype-fields/README.md",
+        "research/work-items/RE-005-i3912-tagged-arm-order/README.md",
+        "research/work-items/RE-005-i3912-tagged-arm-serializers/README.md",
+        "research/work-items/RE-005-i3912-tagged-arm-serializers-o2/README.md",
+        "research/work-items/RE-010-i3912-action-serializer-match/README.md",
+        "research/work-items/RE-010-i3912-action-wire-entrypoint-bindings/README.md",
+        "research/work-items/RE-010-i3912-action-wire-remaining-relocations/README.md",
+        "research/work-items/RE-010-i3912-error-display-match/README.md",
+        "research/work-items/RE-010-i3912-multisig-payload-match/README.md",
+        "research/work-items/RE-010-i3912-payload-fixed-checks/README.md",
+        "research/work-items/RE-010-i3912-recovery-collector-match/README.md",
+        "research/work-items/RE-010-i3912-standalone-signer-match/README.md",
+        "research/work-items/RE-010-i3912-standalone-typed-checks/README.md",
+        "research/work-items/RE-010-i3912-user-outcome-fields/README.md",
+        "research/work-items/RE-010-i3912-user-outcome-match/README.md",
+        "research/work-items/RE-010-i3912-user-outcome-merge-amount/README.md",
+        "research/work-items/RE-010-i3912-user-outcome-vault-lookup/README.md"
       ],
-      "raw_equal_bodies": 0,
-      "normalized_only_bodies": 643,
+      "raw_equal_bodies": 448,
+      "normalized_only_bodies": 1781,
       "total_function_windows": null
     },
     "action-dispatch": {
@@ -207,10 +311,16 @@
       "evidence": [
         "research/work-items/RE-010-node115-action-dispatch-closure/README.md",
         "research/work-items/RE-010-node115-action-dispatch-closure/records.json",
-        "tests/test_action_dispatch_closure_115.py"
+        "tests/test_action_dispatch_closure_115.py",
+        "research/work-items/RE-001-node115-component-denominators/README.md",
+        "research/work-items/RE-001-node115-identity-readiness/readiness.json",
+        "research/work-items/RE-010-i3924-action-dispatch-admission-keys-wave1/README.md",
+        "research/work-items/RE-010-i3924-action-dispatch-dex-name-keys-wave2/README.md",
+        "research/work-items/RE-010-i3924-action-dispatch-got-peer-placements/README.md",
+        "research/work-items/RE-010-i3924-action-dispatch-peer-relocations/README.md"
       ],
-      "raw_equal_bodies": 0,
-      "normalized_only_bodies": 53,
+      "raw_equal_bodies": 17,
+      "normalized_only_bodies": 227,
       "total_function_windows": null
     },
     "exchange": {
@@ -224,10 +334,22 @@
         "research/work-items/RE-010-node115-exchange-closure/README.md",
         "research/work-items/RE-010-node115-exchange-closure/records.json",
         "research/work-items/RE-007-node115-stream-e2-debug-byte-matches/records.json",
-        "tests/test_exchange_closure_115.py"
+        "tests/test_exchange_closure_115.py",
+        "research/work-items/RE-001-node115-component-denominators/README.md",
+        "research/work-items/RE-001-node115-identity-readiness/readiness.json",
+        "research/work-items/RE-010-i3919-exchange-begin-block-drops-wave2/README.md",
+        "research/work-items/RE-010-i3919-exchange-btree-collect-235b5b0/README.md",
+        "research/work-items/RE-010-i3919-exchange-cooldown-max-fallback/README.md",
+        "research/work-items/RE-010-i3919-exchange-drops-and-clones-wave1/README.md",
+        "research/work-items/RE-010-i3919-exchange-from-iter-and-clone-wave2/README.md",
+        "research/work-items/RE-010-i3919-exchange-prune-retain-callees/README.md",
+        "research/work-items/RE-010-i3919-exchange-remaining-relocations/README.md",
+        "research/work-items/RE-010-i3919-exchange-rodata-got-placements/README.md",
+        "research/work-items/RE-010-i3919-exchange-serialize-relocations/README.md",
+        "research/work-items/RE-010-i3919-exchange-smallmap-from-iter-wave3/README.md"
       ],
-      "raw_equal_bodies": 0,
-      "normalized_only_bodies": 265,
+      "raw_equal_bodies": 133,
+      "normalized_only_bodies": 187,
       "total_function_windows": null
     },
     "orderbook": {
@@ -241,10 +363,18 @@
         "research/work-items/RE-006-node115-orderbook-closure/README.md",
         "research/work-items/RE-006-node115-orderbook-closure/records.json",
         "research/work-items/RE-006-node115-stream-e1-thinlto-byte-matches/records.json",
-        "tests/test_orderbook_closure_115.py"
+        "tests/test_orderbook_closure_115.py",
+        "research/work-items/RE-001-node115-component-denominators/README.md",
+        "research/work-items/RE-001-node115-identity-readiness/readiness.json",
+        "research/work-items/RE-006-i3915-books-order-eval-and-pair-wave2/README.md",
+        "research/work-items/RE-006-i3915-orderbook-core-drops-and-lookup/README.md",
+        "research/work-items/RE-006-i3915-orderbook-into-iter-drop-wave1/README.md",
+        "research/work-items/RE-006-i3915-orderbook-relocations-raw-equal/README.md",
+        "research/work-items/RE-006-i3915-orderbook-serialize-relocations/README.md",
+        "research/work-items/RE-006-i3915-orderbook-vec-retain-wave2/README.md"
       ],
-      "raw_equal_bodies": 0,
-      "normalized_only_bodies": 416,
+      "raw_equal_bodies": 166,
+      "normalized_only_bodies": 298,
       "total_function_windows": null
     },
     "risk": {
@@ -260,10 +390,16 @@
         "research/work-items/RE-007-node115-spot-clearinghouse-accounting/README.md",
         "research/work-items/RE-007-node115-spot-clearinghouse-accounting/evidence.json",
         "research/work-items/RE-007-node115-stream-e2-debug-byte-matches/records.json",
-        "tests/test_risk_closure_115.py"
+        "tests/test_risk_closure_115.py",
+        "research/work-items/RE-001-node115-component-denominators/README.md",
+        "research/work-items/RE-001-node115-identity-readiness/readiness.json",
+        "research/work-items/RE-007-i3916-clearinghouse-logic-wave1/README.md",
+        "research/work-items/RE-007-i3916-risk-drops-and-push-wave1/README.md",
+        "research/work-items/RE-007-i3916-risk-relocations/README.md",
+        "research/work-items/RE-007-i3916-risk-serialize-relocations/README.md"
       ],
-      "raw_equal_bodies": 0,
-      "normalized_only_bodies": 508,
+      "raw_equal_bodies": 360,
+      "normalized_only_bodies": 210,
       "total_function_windows": null
     },
     "assets": {
@@ -278,10 +414,25 @@
         "research/work-items/RE-004-node115-assets-closure/records.json",
         "research/work-items/RE-004-node115-stream-e1-byte-matches/records.json",
         "research/work-items/RE-006-node115-stream-e1-thinlto-byte-matches/records.json",
-        "tests/test_assets_closure_115.py"
+        "tests/test_assets_closure_115.py",
+        "research/work-items/RE-001-node115-component-denominators/README.md",
+        "research/work-items/RE-001-node115-identity-readiness/readiness.json",
+        "research/work-items/RE-004-i3908-assets-relocations/README.md",
+        "research/work-items/RE-004-i3908-assets-relocations-wave2/README.md",
+        "research/work-items/RE-004-i3908-assets-token-info-serializers-wave1/README.md",
+        "research/work-items/RE-004-i3908-b2-asset-lookups/README.md",
+        "research/work-items/RE-004-i3908-b3-balance-and-spend-values/README.md",
+        "research/work-items/RE-004-i3908-b4-order-and-position-values/README.md",
+        "research/work-items/RE-004-i3908-b5-prices-at-precision/README.md",
+        "research/work-items/RE-004-i3908-b6-user-totals/README.md",
+        "research/work-items/RE-004-i3908-b7-withdraw-and-burn/README.md",
+        "research/work-items/RE-004-i3908-b8-conversions-and-errors/README.md",
+        "research/work-items/RE-004-i3908-b9-price-band-and-average/README.md",
+        "research/work-items/RE-004-i3908-perp-and-spot-meta-wave2/README.md",
+        "research/work-items/RE-004-i3908-spot-meta-and-px-diff/README.md"
       ],
       "raw_equal_bodies": 3,
-      "normalized_only_bodies": 232,
+      "normalized_only_bodies": 338,
       "total_function_windows": null
     },
     "fees": {
@@ -307,10 +458,16 @@
         "research/work-items/RE-001-node115-first-party-serde-thinlto-census/census.json",
         "tests/test_fees_closure_115.py",
         "tests/test_fee_trial_referral_rewards_115.py",
-        "research/work-items/RE-004-node115-fee-credit-identity/README.md"
+        "research/work-items/RE-004-node115-fee-credit-identity/README.md",
+        "research/work-items/RE-001-node115-component-denominators/README.md",
+        "research/work-items/RE-001-node115-identity-readiness/readiness.json",
+        "research/work-items/RE-001-i3913-fees-expecting-and-business-refs/README.md",
+        "research/work-items/RE-001-i3913-fees-relocations-wave2/README.md",
+        "research/work-items/RE-001-i3913-fees-serde-debug-refs/README.md",
+        "research/work-items/RE-004-i3913-fees-credit-logic-wave1/README.md"
       ],
-      "raw_equal_bodies": 0,
-      "normalized_only_bodies": 152,
+      "raw_equal_bodies": 76,
+      "normalized_only_bodies": 89,
       "total_function_windows": null
     },
     "vaults": {
@@ -324,10 +481,21 @@
         "research/work-items/RE-007-node115-vaults-closure/README.md",
         "research/work-items/RE-007-node115-vaults-closure/records.json",
         "research/work-items/RE-007-node115-stream-e2-debug-byte-matches/records.json",
-        "tests/test_vaults_closure_115.py"
+        "tests/test_vaults_closure_115.py",
+        "research/work-items/RE-001-node115-component-denominators/README.md",
+        "research/work-items/RE-001-node115-identity-readiness/readiness.json",
+        "research/work-items/RE-001-i3925-sub-account-lookup-relocations/README.md",
+        "research/work-items/RE-001-i3925-vaults-action-and-subaccount-serialize/README.md",
+        "research/work-items/RE-001-i3925-vaults-debug-literals/README.md",
+        "research/work-items/RE-001-i3925-vaults-perp-dex-state-json/README.md",
+        "research/work-items/RE-001-i3925-vaults-relocations/README.md",
+        "research/work-items/RE-001-i3925-vaults-remaining-relocations/README.md",
+        "research/work-items/RE-001-i3925-vaults-ser5-relocations/README.md",
+        "research/work-items/RE-008-i3925-alt-vaults-field-placement/README.md",
+        "research/work-items/RE-008-i3925-vaults-field-visitors/README.md"
       ],
-      "raw_equal_bodies": 0,
-      "normalized_only_bodies": 129,
+      "raw_equal_bodies": 126,
+      "normalized_only_bodies": 26,
       "total_function_windows": null
     },
     "bridge": {
@@ -341,10 +509,31 @@
         "research/work-items/RE-011-node115-bridge-closure/README.md",
         "research/work-items/RE-011-node115-bridge-closure/records.json",
         "research/work-items/RE-011-node115-stream-f-logic-byte-matches/records.json",
-        "tests/test_bridge_closure_115.py"
+        "tests/test_bridge_closure_115.py",
+        "research/work-items/RE-001-node115-component-denominators/README.md",
+        "research/work-items/RE-001-node115-identity-readiness/readiness.json",
+        "research/work-items/RE-001-i3917-bridge-abi-and-state-serialize/README.md",
+        "research/work-items/RE-001-i3917-bridge-bridge2-pretty-serialize-raw-equal/README.md",
+        "research/work-items/RE-001-i3917-bridge-bridge2-serialize-raw-equal/README.md",
+        "research/work-items/RE-001-i3917-bridge-ethdeposit-serialize-raw-equal/README.md",
+        "research/work-items/RE-001-i3917-bridge-ethida-serialize-raw-equal/README.md",
+        "research/work-items/RE-001-i3917-bridge-fam34-serialize-raw-equal/README.md",
+        "research/work-items/RE-001-i3917-bridge-quorum-engine-115/README.md",
+        "research/work-items/RE-001-i3917-bridge-relocations-raw-equal/README.md",
+        "research/work-items/RE-001-i3917-bridge-request-dispatcher/README.md",
+        "research/work-items/RE-001-i3917-bridge-serde-raw-equal/README.md",
+        "research/work-items/RE-001-i3917-bridge-serialize-and-seq-raw-equal/README.md",
+        "research/work-items/RE-001-i3917-bridge-tag6-unlock-encoder/README.md",
+        "research/work-items/RE-001-i3917-bridge-visit-seq-raw-equal/README.md",
+        "research/work-items/RE-001-i3917-bridge2-rmp-state-serialize/README.md",
+        "research/work-items/RE-011-i3917-bridge-fde-wave1/README.md",
+        "research/work-items/RE-011-i3917-bridge-fde-wave2/README.md",
+        "research/work-items/RE-011-i3917-bridge-fde-wave4/README.md",
+        "research/work-items/RE-011-i3917-bridge-remaining-serializer-relocations/README.md",
+        "research/work-items/RE-011-i3917-bridge2-state-machine-115/README.md"
       ],
-      "raw_equal_bodies": 0,
-      "normalized_only_bodies": 136,
+      "raw_equal_bodies": 150,
+      "normalized_only_bodies": 10,
       "total_function_windows": null
     },
     "evm": {
@@ -358,10 +547,21 @@
         "research/work-items/RE-011-node115-evm-closure/README.md",
         "research/work-items/RE-011-node115-evm-closure/records.json",
         "research/work-items/RE-011-node115-stream-f-logic-byte-matches/records.json",
-        "tests/test_evm_closure_115.py"
+        "tests/test_evm_closure_115.py",
+        "research/work-items/RE-001-node115-component-denominators/README.md",
+        "research/work-items/RE-001-node115-identity-readiness/readiness.json",
+        "research/work-items/RE-011-i3918-evm-destination-call-write-serializers-115/README.md",
+        "research/work-items/RE-011-i3918-evm-gas-to-hype-wei-115/README.md",
+        "research/work-items/RE-011-i3918-evm-l1-to-evm-erc20-serializers-115/README.md",
+        "research/work-items/RE-011-i3918-evm-l1-to-evm-native-serializers-115/README.md",
+        "research/work-items/RE-011-i3918-evm-logdata-drops-raw-equal-115/README.md",
+        "research/work-items/RE-011-i3918-evm-relocations-raw-equal/README.md",
+        "research/work-items/RE-011-i3918-evm-remaining-relocations/README.md",
+        "research/work-items/RE-011-i3918-evm-state-and-fork-boundaries-115/README.md",
+        "research/work-items/RE-011-i3918-precompile-routing/README.md"
       ],
-      "raw_equal_bodies": 0,
-      "normalized_only_bodies": 149,
+      "raw_equal_bodies": 144,
+      "normalized_only_bodies": 58,
       "total_function_windows": null
     },
     "staking": {
@@ -379,10 +579,17 @@
         "research/work-items/RE-008-node115-consensus-staking-byte-matches/records.json",
         "research/work-items/RE-008-node115-consensus-staking-debug-byte-matches/records.json",
         "tests/test_staking_closure_115.py",
-        "tests/test_node115_staking_governance_and_requirements.py"
+        "tests/test_node115_staking_governance_and_requirements.py",
+        "research/work-items/RE-001-node115-component-denominators/README.md",
+        "research/work-items/RE-001-node115-identity-readiness/readiness.json",
+        "research/work-items/RE-001-i3928-core-logic-wave1/README.md",
+        "research/work-items/RE-001-i3928-core-logic-wave2/README.md",
+        "research/work-items/RE-001-i3928-core-logic-wave3/README.md",
+        "research/work-items/RE-001-i3928-staking-relocations/README.md",
+        "research/work-items/RE-001-i3928-staking-serialize-relocations/README.md"
       ],
-      "raw_equal_bodies": 0,
-      "normalized_only_bodies": 357,
+      "raw_equal_bodies": 372,
+      "normalized_only_bodies": 113,
       "total_function_windows": null
     },
     "dex-registry": {
@@ -396,10 +603,17 @@
         "research/work-items/RE-007-node115-dex-registry-closure/README.md",
         "research/work-items/RE-007-node115-dex-registry-closure/records.json",
         "research/work-items/RE-001-node115-first-party-serde-thinlto-census/census.json",
-        "tests/test_dex_registry_closure_115.py"
+        "tests/test_dex_registry_closure_115.py",
+        "research/work-items/RE-001-node115-component-denominators/README.md",
+        "research/work-items/RE-001-node115-identity-readiness/readiness.json",
+        "research/work-items/RE-001-i3920-dex-registry-relocations/README.md",
+        "research/work-items/RE-001-i3920-dex-registry-relocations-wave2/README.md",
+        "research/work-items/RE-001-i3920-dex-registry-serialize-relocations/README.md",
+        "research/work-items/RE-001-i3920-hip3-check-and-subdeployers/README.md",
+        "research/work-items/RE-007-i3920-dex-registry-clearinghouses-wave1/README.md"
       ],
-      "raw_equal_bodies": 0,
-      "normalized_only_bodies": 289,
+      "raw_equal_bodies": 10,
+      "normalized_only_bodies": 365,
       "total_function_windows": null
     },
     "l1-shared": {
@@ -418,10 +632,15 @@
         "research/work-items/RE-010-node115-l1-shared-nonce-set-byte-matches/README.md",
         "research/work-items/RE-010-node115-l1-shared-hard-link-byte-match/README.md",
         "research/work-items/RE-010-node115-l1-shared-decimal-fallback-byte-match/README.md",
-        "research/work-items/RE-010-node115-l1-shared-decimal-scaler-byte-match/README.md"
+        "research/work-items/RE-010-node115-l1-shared-decimal-scaler-byte-match/README.md",
+        "research/work-items/RE-001-node115-component-denominators/README.md",
+        "research/work-items/RE-001-node115-identity-readiness/readiness.json",
+        "research/work-items/RE-001-i3914-l1-shared-drops-and-cmp-wave1/README.md",
+        "research/work-items/RE-001-i3914-l1-shared-relocations/README.md",
+        "research/work-items/RE-001-i3914-utils-rmp-hash/README.md"
       ],
-      "raw_equal_bodies": 2,
-      "normalized_only_bodies": 94,
+      "raw_equal_bodies": 5,
+      "normalized_only_bodies": 99,
       "total_function_windows": null
     },
     "info-api": {
@@ -436,10 +655,19 @@
         "research/work-items/RE-015-node115-info-api-closure/records.json",
         "research/work-items/RE-015-node115-info-api-crate/README.md",
         "research/work-items/RE-015-node115-stream-f-byte-matches/records.json",
-        "tests/test_info_api_closure_115.py"
+        "tests/test_info_api_closure_115.py",
+        "research/work-items/RE-001-node115-component-denominators/README.md",
+        "research/work-items/RE-001-node115-identity-readiness/readiness.json",
+        "research/work-items/RE-011-i3921-info-api-json-serializers-wave1-115/README.md",
+        "research/work-items/RE-012-i3921-abci-info-handler-async-triplet/README.md",
+        "research/work-items/RE-012-i3921-info-api-enum-and-ctx-raw-equal/README.md",
+        "research/work-items/RE-012-i3921-info-api-handlers-and-ownership-115/README.md",
+        "research/work-items/RE-012-i3921-info-api-reference-placements/README.md",
+        "research/work-items/RE-012-i3921-save-l4-snapshot-dispatch-twins/README.md",
+        "research/work-items/RE-012-i3921-save-l4-wrappers-and-ctor/README.md"
       ],
-      "raw_equal_bodies": 0,
-      "normalized_only_bodies": 168,
+      "raw_equal_bodies": 56,
+      "normalized_only_bodies": 250,
       "total_function_windows": null
     },
     "evm-rpc": {
@@ -453,10 +681,23 @@
         "research/work-items/RE-011-node115-evm-rpc-closure/README.md",
         "research/work-items/RE-011-node115-evm-rpc-closure/records.json",
         "research/work-items/RE-011-node115-stream-f-logic-byte-matches/records.json",
-        "tests/test_evm_rpc_closure_115.py"
+        "tests/test_evm_rpc_closure_115.py",
+        "research/work-items/RE-001-node115-component-denominators/README.md",
+        "research/work-items/RE-001-node115-identity-readiness/readiness.json",
+        "research/work-items/RE-011-i3922-api-error-message/README.md",
+        "research/work-items/RE-011-i3922-async-rpc-polls/README.md",
+        "research/work-items/RE-011-i3922-evm-rpc-expecting-and-visitors-raw-equal/README.md",
+        "research/work-items/RE-011-i3922-evm-rpc-handlers-and-errors-115/README.md",
+        "research/work-items/RE-011-i3922-evm-rpc-result-and-pair-drops-115/README.md",
+        "research/work-items/RE-011-i3922-evm-rpc-serde-json-f64-raw-equal-115/README.md",
+        "research/work-items/RE-011-i3922-evm-rpc-vec-vec-drop-raw-equal-115/README.md",
+        "research/work-items/RE-011-i3922-forward-error-message/README.md",
+        "research/work-items/RE-011-i3922-lock-scoped-rpc-handlers/README.md",
+        "research/work-items/RE-011-i3922-store-block-at-partial/README.md",
+        "research/work-items/RE-011-i3922-store-block-x-partial/README.md"
       ],
-      "raw_equal_bodies": 0,
-      "normalized_only_bodies": 12,
+      "raw_equal_bodies": 6,
+      "normalized_only_bodies": 41,
       "total_function_windows": null
     },
     "constants": {
@@ -482,10 +723,16 @@
         "tests/test_constants_json_default_order_115.py",
         "research/work-items/RE-015-node115-constants-lazy-selectors/README.md",
         "research/work-items/RE-015-node115-constants-lazy-selectors/records.json",
-        "tests/test_constants_lazy_selectors_115.py"
+        "tests/test_constants_lazy_selectors_115.py",
+        "research/work-items/RE-001-node115-component-denominators/README.md",
+        "research/work-items/RE-001-node115-identity-readiness/readiness.json",
+        "research/work-items/RE-015-i3909-cgu-reloc-placements/README.md",
+        "research/work-items/RE-015-i3909-cross-cgu-codec-placements/README.md",
+        "research/work-items/RE-015-i3909-data-init-unwind-closure/README.md",
+        "research/work-items/RE-015-i3909-static-config-factor-and-predicates/README.md"
       ],
-      "raw_equal_bodies": 24,
-      "normalized_only_bodies": 29,
+      "raw_equal_bodies": 25,
+      "normalized_only_bodies": 34,
       "total_function_windows": null
     }
   },

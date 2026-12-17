@@ -3,20 +3,24 @@ a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node
 $ rustc +1.95.0 --version
 rustc 1.95.0 (59807616e 2026-04-14)
 $ (cd research/work-items/RE-009-i3910-storage-residual-rebuilds/harness) CARGO_TARGET_DIR=<fresh> RUSTFLAGS=-C save-temps cargo +1.95.0 build --release --offline --locked
-    Finished `release` profile [optimized] target(s) in 16.20s
+    Finished `release` profile [optimized] target(s) in 15.44s
 $ python3 research/work-items/RE-009-i3910-storage-residual-rebuilds/census.py --generate <fresh>/release/deps
-Generated 5 residual FDEs (153 B, 122 raw-equal, 0 raw-equal FDEs, 0 TLS-relaxed, 0 Location-proven, rejected_1p=0, rejected_small_unbound=2)
+Generated 7 residual FDEs (781 B, 655 raw-equal, 0 raw-equal FDEs, 1 TLS-relaxed, 0 Location-proven, rejected_1p=0, rejected_small_unbound=2)
+  alloc               :    1 FDEs,      370 B
   anyhow              :    1 FDEs,      100 B
   core                :    4 FDEs,       53 B
+  tokio               :    1 FDEs,      258 B
 $ python3 research/work-items/RE-009-i3910-storage-residual-rebuilds/census.py --verify
-bindings: 8 checked, statuses {'label-bound': 4, 'consistent': 3, 'section-local': 1}
-VERIFIED: 5 FDEs, 153 B (122 raw-equal), 0 overlaps, 0 first-party leaks.
+bindings: 31 checked, statuses {'label-bound': 4, 'consistent': 24, 'section-local': 3}
+VERIFIED: 7 FDEs, 781 B (655 raw-equal), 0 overlaps, 0 first-party leaks.
 $ per-window records (start, end, bytes, raw_equal_bytes, locations, symbol)
-0x1695cd0 0x1695cdc 12 8 - _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h8803075e6f9201d7E
-0x1696120 0x1696184 100 84 - _ZN6anyhow4kind5Adhoc3new17hec33b426c632f2adE
-0x1698d10 0x1698d27 23 19 - _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h087f23490bd8c6a3E
-0x46dcf90 0x46dcf99 9 5 - _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h331f4c830ab301fbE
-0x56161a0 0x56161a9 9 6 - _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h331f4c830ab301fbE
+0x1695cd0 0x1695cdc 12 8 - _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h5078e6f825f71e6aE
+0x1696120 0x1696184 100 84 - _ZN6anyhow4kind5Adhoc3new17hd36d761732ac251bE
+0x1698d10 0x1698d27 23 19 - _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h5f32b06051e205aeE
+0x2ab9190 0x2ab9292 258 207 - _ZN4core3ptr271drop_in_place$LT$tokio..runtime..task..harness..poll_future..$u7b$$u7b$closure$u7d$$u7d$..Guard$LT$tokio..runtime..blocking..task..BlockingTask$LT$hl_resid_probe..blocking_out..$u7b$$u7b$closure$u7d$$u7d$$GT$$C$tokio..runtime..blocking..schedule..BlockingSchedule$GT$$GT$17he802c97e042575deE
+0x46dcf90 0x46dcf99 9 5 - _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h8f31e94a640699c4E
+0x5165970 0x5165ae2 370 326 - _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17hc264479690afc32eE
+0x56161a0 0x56161a9 9 6 - _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h8f31e94a640699c4E
 $ binding destinations resolved through .rela.dyn GOT slots to registered labels
 0x1695cd0 8 _ZN6anyhow3fmt42_$LT$impl$u20$anyhow..error..ErrorImpl$GT$5d 0x64dfc18 0x14566a0 anyhow (1.0.86) _ZN6anyhow3fmt42_$LT$impl$u20$anyhow..error..ErrorImpl$GT$5debug17hb4600b1
 0x1696120 17 _RNvMs2_NtCsjrHSEGnQ3l9_3std9backtraceNtB5_9Backtrace7captur 0x64e00b8 0x5c8afb0 std (rustc-1.95.0-sysroot) _RNvMs2_NtCsjrHSEGnQ3l9_3std9backtraceNtB5_9Backtrace7capture
@@ -24,8 +28,33 @@ $ binding destinations resolved through .rela.dyn GOT slots to registered labels
 0x1696120 88 _rjem_sdallocx 0x64df4a0 0x635de30 tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx
 0x1696120 96 _Unwind_Resume 0x63f0a50 0x63f0a50 -
 0x1698d10 19 _RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter3pad 0x64df720 0x167fa70 rustc 1.95.0 _RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter3pad
+0x2ab9190 74 _ZN3std3sys12thread_local6native5eager7destroy17h3e1d875e24d 0x5cdf410 0x5cdf410 Tokio context thread-local destructor (0x5cdf410)
+0x2ab9190 83 _RNvNtNtNtNtCsjrHSEGnQ3l9_3std3sys12thread_local11destructor 0x64e0510 0x5ca0d20 _RNvNtNtNtNtCsjrHSEGnQ3l9_3std3sys12thread_local11destructors10linux_like8register
+0x2ab9190 115 (section-local) 0x2ab3c40 0x2ab3c40 -
+0x2ab9190 134 memcpy 0x64df508 0x0 -
+0x2ab9190 157 _ZN3std3sys12thread_local6native5eager7destroy17h3e1d875e24d 0x5cdf410 0x5cdf410 Tokio context thread-local destructor (0x5cdf410)
+0x2ab9190 166 _RNvNtNtNtNtCsjrHSEGnQ3l9_3std3sys12thread_local11destructor 0x64e0510 0x5ca0d20 _RNvNtNtNtNtCsjrHSEGnQ3l9_3std3sys12thread_local11destructors10linux_like8register
+0x2ab9190 207 (section-local) 0x2ab3c40 0x2ab3c40 -
+0x2ab9190 231 memcpy 0x64df508 0x0 -
+0x2ab9190 240 _ZN81_$LT$tokio..runtime..task..core..TaskIdGuard$u20$as$u20 0x64e18e0 0x5cf6e20 tokio (1.44.2,1.45.1,1.54.1) _ZN81_$LT$tokio..runtime..task..core..TaskIdGuard$u20$as$u20$
+0x2ab9190 248 _Unwind_Resume 0x63f0a50 0x63f0a50 -
+0x2ab9190 254 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x64df4c0 0x1680cab rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
 0x46dcf90 5 _RNvXs6_NtNtCsjrHSEGnQ3l9_3std2io5errorNtNtB5_14repr_bitpack 0x64e1878 0x5ca7ea0 std (rustc-1.95.0-sysroot) _RNvXs6_NtNtCsjrHSEGnQ3l9_3std2io5errorNtNtB5_14repr_bitpacked4
+0x5165970 20 _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..sp 0x5b77f30 0x5b77f30 Storage _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFrom
+0x5165970 85 _rjem_malloc 0x64df480 0x6355830 tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_malloc
+0x5165970 182 _ZN5alloc11collections5btree6append178_$LT$impl$u20$alloc..c 0x4ce0120 0x4ce0120 Storage _ZN5alloc11collections5btree6append178_$LT$impl$u20$alloc..collections..btree..nod
+0x5165970 243 _rjem_sdallocx 0x64df4a0 0x635de30 tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx
+0x5165970 279 _ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_l 0x53ea0e0 0x53ea0e0 core (rustc-1.95.0-sysroot) _ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_lef
+0x5165970 300 _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error 0x64df490 0x141e251 alloc::alloc::handle_alloc_error
+0x5165970 313 _ZN4core5slice4sort6stable14driftsort_main17h33f45a75725ed1d 0x64eba90 0x4f3d760 core (rustc-1.95.0-sysroot) _ZN4core5slice4sort6stable14driftsort_main17h1bd20f4dddd163d4E
+0x5165970 331 _ZN4core3ptr123drop_in_place$LT$alloc..vec..Vec$LT$$LP$hl_re 0x51b2290 0x51b2290 core (rustc-1.95.0-sysroot) _ZN4core3ptr78drop_in_place$LT$alloc..vec..Vec$LT$hl_w20_unb_p
+0x5165970 339 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x64df4c0 0x1680cab rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+0x5165970 352 _ZN4core3ptr123drop_in_place$LT$alloc..vec..Vec$LT$$LP$hl_re 0x51b2290 0x51b2290 core (rustc-1.95.0-sysroot) _ZN4core3ptr78drop_in_place$LT$alloc..vec..Vec$LT$hl_w20_unb_p
+0x5165970 360 _Unwind_Resume 0x63f0a50 0x63f0a50 -
+0x5165970 366 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x64df4c0 0x1680cab rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
 0x56161a0 5 _RNvXs6_NtNtCsjrHSEGnQ3l9_3std2io5errorNtNtB5_14repr_bitpack 0x64e1878 0x5ca7ea0 std (rustc-1.95.0-sysroot) _RNvXs6_NtNtCsjrHSEGnQ3l9_3std2io5errorNtNtB5_14repr_bitpacked4
 $ small-tier candidates rejected by the label gate (start, bytes, template symbol, relocation symbols)
-0x46dcf90 9 _ZN6anyhow5error60_$LT$impl$u20$core..fmt..Debug$u20$for$u20$anyhow..Error$GT$3f ['_ZN6anyhow3fmt42_$LT$impl$u20$anyhow..error..ErrorImpl$GT$5debug17h21d6571d75f7f302E']
-0x56161a0 9 _ZN6anyhow5error60_$LT$impl$u20$core..fmt..Debug$u20$for$u20$anyhow..Error$GT$3f ['_ZN6anyhow3fmt42_$LT$impl$u20$anyhow..error..ErrorImpl$GT$5debug17h21d6571d75f7f302E']
+0x46dcf90 9 _ZN6anyhow5error60_$LT$impl$u20$core..fmt..Debug$u20$for$u20$anyhow..Error$GT$3f ['_ZN6anyhow3fmt42_$LT$impl$u20$anyhow..error..ErrorImpl$GT$5debug17hf26aa1bada1f7244E']
+0x56161a0 9 _ZN6anyhow5error60_$LT$impl$u20$core..fmt..Debug$u20$for$u20$anyhow..Error$GT$3f ['_ZN6anyhow3fmt42_$LT$impl$u20$anyhow..error..ErrorImpl$GT$5debug17hf26aa1bada1f7244E']
+$ python3 research/work-items/RE-009-i3910-storage-residual-fdes/residual.py --check
+CHECKED: 31 residual storage FDEs (28,099 B); 15 of them are covered by windows registered since generation

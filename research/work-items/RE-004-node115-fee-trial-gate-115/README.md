@@ -23,7 +23,10 @@ Coordinates are ELF virtual addresses. The FDE range is an unwind extent, not a 
 
 This packet answers review finding 1 on commit `2cabc5964`: the rewritten `0x14b` gate in
 `src/node115-fees/src/lifecycle.rs` (`current.rates[i] - adjusted[i] > 0.0`) was correct but not
-pinned at the equality boundary, so the mutant `>= 0.0` passed every fees suite.
+pinned at the equality boundary, so the mutant `>= 0.0` passed every fees suite. Review finding 1
+on `b844c3a77` then found lane 1 unpinned: no case improved lane 1 alone, so `shufps` immediate
+`0x80` (lane 1 dropped) changed no output and a Rust gate over lanes 0, 2 and 3 passed every
+test. The case "lane 1 one ulp above passes" and that mutation as a control close it.
 
 ## Reproduce
 
@@ -39,8 +42,8 @@ cargo test --offline --locked --manifest-path src/node115-fees/Cargo.toml --test
 checks the FDE, 14 gate instructions byte for byte, the two date slots through `.rela.dyn`, the
 chrono overflow message and its Location record, and that the linked-user store run equals the
 caller's. It then interprets `start_fee_trial` with the shared offline interpreter
-`tools/x86_115.py` (SHA-256 `9bcfa733...346a0f`) on 22 cases, compares each status, hook trace
-and written value with the claims below, requires 14 single-byte code mutations to change an
+`tools/x86_115.py` (SHA-256 `9bcfa733...346a0f`) on 23 cases, compares each status, hook trace
+and written value with the claims below, requires 15 single-byte code mutations to change an
 output, and requires `cases.tsv` to equal the regenerated text (`--write` regenerates it). The
 shared decoder lacks `cmpltpd`, `cmpneqpd`, `cmpunordpd`, `shufps`, `movmskps` and `minpd`; those
 register forms are decoded and executed locally and the ten sites that used one are listed in the
@@ -98,17 +101,20 @@ is byte-identical (107 B), so each linked user receives the same value.
 | status | cases |
 |---|---|
 | `0x14b` | 5: equal rates at level 0; lane 1 one ulp below; all-NaN current rates; level 10 holding the discounted request; the all-`fe` user (its stored record ignored) with an all-positive request |
-| `0x1a2` | 10: one ulp above in lane 0; in lane 3; a NaN current lane (takes the adjusted rate); level 10 with the raw request (NaN row passed, discount 0.07); level 100 (equal last threshold kept, 0.1); no value; an inactive value; a 90-day cooldown; the MM fallback tuple; the all-`ff` user (zero state, rebate lanes pass) |
+| `0x1a2` | 11: one ulp above in lane 0; in lane 1; in lane 3; a NaN current lane (takes the adjusted rate); level 10 with the raw request (NaN row passed, discount 0.07); level 100 (equal last threshold kept, 0.1); no value; an inactive value; a 90-day cooldown; the MM fallback tuple; the all-`ff` user (zero state, rebate lanes pass) |
 | `0x14c` | 2: a cooldown one day short; an inactive value's `+0xc0` date |
 | `0x149` | 1: a trial date in the value |
 | `0x14d` | 2: disabled with a trial date; disabled without a value |
 | `0x14a` | 2: a request outside every row; an MM fallback whose cross lane matches no VIP row |
 
-Every one of the 14 mutations changes some output: both `cmpneqpd` predicates made `nlt`,
+Every one of the 15 mutations changes some output: both `cmpneqpd` predicates made `nlt`,
 `maxpd` made `minpd`, `cmove` inverted, the `0x14b` branch inverted, the first stake test made
 inclusive, the stake loop made to stop on equality, the positive mask inverted, the NaN blend test
 made `eq`, the stored factor read from the level slot, the trial flag inverted, the cooldown made
-inclusive, the active-byte test inverted and the VIP cross-pair flag never set.
+inclusive, the active-byte test inverted, the VIP cross-pair flag never set, and the `shufps`
+immediate at `0x3c187dc` made `0x80`. That last one changes only the lane-1 case (`0x1a2` becomes
+`0x14b`); immediates `0x08`, `0x8a` and `0xa8` change the lane-3, lane-0 and NaN-lane (lane 2)
+cases instead, so each lane of the gate has a case where it alone passes.
 
 ### Inferences
 
@@ -125,16 +131,17 @@ already followed these semantics. The new test
 `src/node115-fees/tests/tier_selection.rs` reads `cases.tsv` with `include_str!`, builds the
 schedule from its `base`/`vip`/`mm`/`stake` rows, runs every case and compares the status word
 (and `FeeTrialRatesAlreadyMet` for `0x14b`), the unchanged state for refusals, and the written
-rates, level, eight words, end day and factor bit for bit. It also requires the five boundary
-labels (equal rates, one ulp above in lanes 0 and 3, one ulp below in lane 1, NaN) with their
+rates, level, eight words, end day and factor bit for bit. It also requires the six boundary
+labels (equal rates, one ulp above in lanes 0, 1 and 3, one ulp below in lane 1, NaN) with their
 statuses. Mutants run on the box: `current.rates[i] - adjusted[i] >= 0.0` and
 `!(current.rates[i] - adjusted[i] <= 0.0)` each fail this test, while `tests/integration.rs`
-(11 tests) still passes both.
+(11 tests) still passes both. The gate over lanes `[0, 2, 3]` only (lane 1 dropped) also fails
+it (107 of 108 crate tests pass; this one fails with an assertion).
 
 ## Results and limitations
 
-- Metrics: 1 function, 382 instructions decoded, 285 interpreted, 22 cases, 14/14 controls,
-  10 locally decoded sites; Rust `tier_selection` 14/14 pass.
+- Metrics: 1 function, 382 instructions decoded, 285 interpreted, 23 cases, 15/15 controls,
+  10 locally decoded sites; Rust `tier_selection` 15/15 pass.
 - Not covered: the linked-user loop (`r9` non-null: SipHash `0x4717440`, lookup `0x3ee6280`), the
   converter and its error copy, the date helper bodies, the overflow panic, and disabled bytes
   other than 0 and 1 (native `0x149 + 4 * byte`; the lifecycle model keeps a `bool`).

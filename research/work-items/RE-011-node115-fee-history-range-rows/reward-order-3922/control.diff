@@ -1,0 +1,25 @@
+--- a/src/evm-rpc/src/handlers.rs
++++ b/src/evm-rpc/src/handlers.rs
+@@ -863,11 +863,8 @@
+             let rows: Vec<&RpcBlock> = (range.oldest_block..=range.newest_block)
+                 .filter_map(|h| self.backend.blocks_by_number.get(&h))
+                 .collect();
+-            if rows.len() as u64 != range.count {
+-                return Err(fee_history_error(FeeHistoryError::InvalidBlockRange));
+-            }
+             let mut last = None;
+-            for blk in rows {
++            for &blk in &rows {
+                 // Per-block body 0x2a20b22..0x2a20d0f, then the reward window.
+                 let header = blk.fee_fields();
+                 let entry = block_fee_entry(&header);
+@@ -880,6 +877,9 @@
+                 }
+                 last = Some((header, blk.timestamp));
+             }
++            if rows.len() as u64 != range.count {
++                return Err(fee_history_error(FeeHistoryError::InvalidBlockRange));
++            }
+             // Chain-spec lookup 0x2a212d6..0x2a21414 at the last block's timestamp (row
+             // +0x238), then the tail 0x2a21414..0x2a21574. The native code panics where
+             // `next_block_fees` returns an error; that outcome is reported as an internal

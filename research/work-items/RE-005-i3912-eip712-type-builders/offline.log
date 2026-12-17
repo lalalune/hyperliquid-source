@@ -1,0 +1,28 @@
+$ date -u; uname -m
+Thu Dec 17 07:53:53 AM UTC 2026
+x86_64
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ bash research/work-items/RE-005-i3912-eip712-type-builders/build.sh work/i3912/eip712-type-builders-build
+rustc 1.95.0 (59807616e 2026-04-14)
+    Finished `release` profile [optimized] target(s) in 0.17s
+40
+40
+Both offline builds ran under work/i3912/eip712-type-builders-build/{1,2}.
+$ python3 research/work-items/RE-005-i3912-eip712-type-builders/verify.py --generate work/i3912/eip712-type-builders-build --count work/i3912/eip712-type-builders-build/1 --self-test
+build 1: 40/40 printed type hashes equal keccak256(encode_type)
+build 2: 40/40 printed type hashes equal keccak256(encode_type)
+generated 40 records
+work/i3912/eip712-type-builders-build/1: 40/40 relocation-qualified
+PASS: 40/40 FDEs relocation-qualified (37952 B total, 33280/33280 non-reloc B, 1168 relocations bound)
+cross-check: 40/40 field lists equal action-wire-typed-data-structs-115/eip712.tsv
+controls: 40/40 single-byte mutations rejected, 40/40 shifted relocation maps rejected
+$ sha256sum records.json rebuilt.bin (before regenerate: 0312b268b0ac77d92b876c821dc289453861d1d5ad5dc4abdf9e0c2107598119 cbb3da666c2006865e9c274118ae2c5c2b45517dcaafc4a31a62f54ea51e2a10 )
+0312b268b0ac77d92b876c821dc289453861d1d5ad5dc4abdf9e0c2107598119  research/work-items/RE-005-i3912-eip712-type-builders/records.json
+cbb3da666c2006865e9c274118ae2c5c2b45517dcaafc4a31a62f54ea51e2a10  research/work-items/RE-005-i3912-eip712-type-builders/rebuilt.bin
+$ python3 research/work-items/RE-005-i3912-eip712-type-builders/controls.py work/i3912/eip712-controls
+control pub-key-helper: 0/40 relocation-qualified
+control gov-vote-id-uint64: 38/40 relocation-qualified
+control system-allocator: 0/40 relocation-qualified
+$ overlaps.py (node115 window overlap scan; empty output = none)
+(end of overlap scan)

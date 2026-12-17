@@ -13,8 +13,9 @@
 use std::collections::HashMap;
 
 use bridge::finalized_withdrawal::{
-    vote_eth_finalized_withdrawal, BlockLine, Clock, ExchangeView, LedgerDelta, LedgerRecord,
-    LedgerRecorder, LedgerSink, LineWriter, RecorderMode, RecordingLedger, WITHDRAW_DELTA_TAG,
+    vote_eth_finalized_withdrawal, BlockLine, Clock, EventsLine, ExchangeView, LedgerDelta,
+    LedgerRecord, LedgerRecorder, LedgerSink, LineWriter, RecorderMode, RecordingLedger,
+    WITHDRAW_DELTA_TAG,
 };
 
 const ORACLE: &str = include_str!(
@@ -22,6 +23,12 @@ const ORACLE: &str = include_str!(
 );
 const DELTAS: &str = include_str!(
     "../../../research/work-items/RE-005-node115-bridge-request-mutation/finalized-withdrawal-emulation/oracle.tsv"
+);
+/// The `decide` row in the `block_line_shift` state rerun with clock 2 set
+/// to each reading of a grid: sub-second bounds, the last day(s) of every
+/// year class 2000..2399 and the year limits. Only `local_time` differs.
+const SWEEP: &str = include_str!(
+    "../../../research/work-items/RE-005-node115-bridge-request-mutation/ledger-recorder-emulation/clock_sweep.tsv"
 );
 const NONE_WORD: &str = "0x8000000000000000";
 
@@ -108,6 +115,10 @@ impl LineWriter for Lines {
             hex(&line.block_time),
             lanes(line.record)
         ));
+    }
+
+    fn events_line(&mut self, _local_time: &Clock, _line: &EventsLine<'_>) {
+        panic!("the recorder rows never drain");
     }
 }
 
@@ -286,9 +297,33 @@ fn shifted_local_time_follows_the_clock_rows() {
         .filter(|row| row["delta_row"] == "decide" && row["state"].starts_with("block_line_shift"))
         .collect();
     assert_eq!(shifted.len(), 8);
-    for row in shifted {
+    for row in &shifted {
         assert_eq!(model(row)[2], row["block_line"], "{}", row["state"]);
     }
+    // The sweep: the same row with clock 2 replaced. The native block line
+    // differs from the base row only in local_time.
+    let base = shifted
+        .iter()
+        .find(|row| row["state"] == "block_line_shift")
+        .unwrap();
+    let first = base["clocks"].split(',').next().unwrap();
+    let rest = base["block_line"].split_once(';').unwrap().1;
+    let sweep = table(SWEEP);
+    let mut classes = HashMap::new();
+    for case in &sweep {
+        let clocks = format!("{first},{}", case["clock"]);
+        let mut row: HashMap<&str, &str> = base.iter().map(|(k, v)| (*k, *v)).collect();
+        row.insert("clocks", &clocks);
+        let expected = format!("local_time={};{rest}", case["local_time"]);
+        assert_eq!(model(&row)[2], expected, "{}", case["case"]);
+        *classes
+            .entry(case["case"].split(':').next().unwrap())
+            .or_insert(0) += 1;
+    }
+    assert_eq!(
+        (classes["subsec"], classes["year_class"], classes["limit"]),
+        (136, 497, 20)
+    );
 }
 
 #[test]

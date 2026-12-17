@@ -3,13 +3,11 @@ Python 3.12.3
 $ python3 -c "import capstone; print(capstone.__version__)"
 5.0.7
 $ git rev-parse --short HEAD
-f520e679d
+db7779397
 $ sha256sum artifacts/node/115/hl-node
 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
 $ time python3 research/work-items/RE-008-node115-panic-window-readers/verify.py
-ok: writer guard released by cleanup pad 0x4fcb086; 8 slow-runner layout functions; 36 reference sets; 7 controls detected
-
-real	0m29.349s
-user	0m24.369s
-sys	0m5.905s
+ok: writer guard released by cleanup pad 0x4fcb086; 8 slow-runner layout functions; 36 reference sets; snapshot read of [runner+0xb00] via 0x5444fa0 (83 witness instructions, 3 copied ranges); 10 controls detected
+35.69user 6.50system 0:41.19elapsed 102%CPU (0avgtext+0avgdata 7363976maxresident)k
+792inputs+8outputs (5major+2890820minor)pagefaults 0swaps
 exit 0

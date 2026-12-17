@@ -1,0 +1,26 @@
+# Clean-room harness for node 115 0x4487db0; see research/work-items/RE-007-node115-risk-user-pos-apply. MIT.
+[package]
+name = "recon"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "recon"
+path = "src/main.rs"
+
+[workspace]
+
+[dependencies]
+indexmap = { version = "=2.7.1", features = ["rayon"] }
+rayon = "=1.10.0"
+rayon-core = "=1.12.1"
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+debug = false
+codegen-units = 16

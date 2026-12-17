@@ -23,7 +23,7 @@
     "types.rs": "8143baafd838d441a709a6cfd30bcdd2cd648c13c74255b7e95599e35e289b45",
     "user.rs": "277a360c25112253b5314e67641122b7bfdd46f4af8c10ade300bc466864571f",
     "other.rs": "9e4282c1b944d92c379f6529b412b8a280a90f935ca44fd28ee86eb60d027157",
-    "variants.json": "730e466999b18be259b293a47546fbef3285f2af53dfeee0073fab7a3881ebcb"
+    "variants.json": "6c9fd37c057d8d61e0ee903fb70484022edfc53cee704f5250415561cb5d60ae"
   },
   "probe": {
     "bytes": 1475,
@@ -249,6 +249,76 @@
       "target_frame": "0x3f8",
       "source_body_sha256": "3a5d1d802bba0665c05f0ad6d443df5e395d8fc7ee3c5762f51941063a862a83",
       "low_bit_tests": 2,
+      "target_low_bit_tests": 1
+    },
+    {
+      "name": "process_inline_hint",
+      "bytes": 1475,
+      "target_bytes": 1455,
+      "instructions": 299,
+      "target_instructions": 299,
+      "unmatched": 202,
+      "unmatched_registers_masked": 143,
+      "frame": "0x418",
+      "target_frame": "0x3f8",
+      "source_body_sha256": "e04437c02f9285c8163656384ccae4501d2fd73a9ee19b71a16aee2d96589fa1",
+      "low_bit_tests": 1,
+      "target_low_bit_tests": 1
+    },
+    {
+      "name": "process_outlined",
+      "bytes": 258,
+      "target_bytes": 1455,
+      "instructions": 65,
+      "target_instructions": 299,
+      "unmatched": 283,
+      "unmatched_registers_masked": 272,
+      "frame": "0x2d8",
+      "target_frame": "0x3f8",
+      "source_body_sha256": "5ddf2146f2d2b0e53bec1ab0c6bb05405116b89d96125905de8607f0870e9150",
+      "low_bit_tests": 0,
+      "target_low_bit_tests": 1
+    },
+    {
+      "name": "receipt_user_from_key",
+      "bytes": 1475,
+      "target_bytes": 1455,
+      "instructions": 299,
+      "target_instructions": 299,
+      "unmatched": 202,
+      "unmatched_registers_masked": 143,
+      "frame": "0x418",
+      "target_frame": "0x3f8",
+      "source_body_sha256": "e04437c02f9285c8163656384ccae4501d2fd73a9ee19b71a16aee2d96589fa1",
+      "low_bit_tests": 1,
+      "target_low_bit_tests": 1
+    },
+    {
+      "name": "row_user_as_key",
+      "bytes": 1475,
+      "target_bytes": 1455,
+      "instructions": 299,
+      "target_instructions": 299,
+      "unmatched": 203,
+      "unmatched_registers_masked": 136,
+      "frame": "0x418",
+      "target_frame": "0x3f8",
+      "source_body_sha256": "3f10c6ad248e30907315e9360913b4dcd4a2f237840210fe96aaed15f651d562",
+      "low_bit_tests": 1,
+      "target_low_bit_tests": 1
+    },
+    {
+      "name": "row_user_as_key_receipt_user",
+      "bytes": 1475,
+      "target_bytes": 1455,
+      "instructions": 299,
+      "target_instructions": 299,
+      "unmatched": 207,
+      "unmatched_registers_masked": 142,
+      "frame": "0x418",
+      "target_frame": "0x3f8",
+      "source_body_sha256": "f756260bc0f296faee3a8e130ce53c7d2c1d9ca2ec57bed2246dcfc0a43b1c5e",
+      "low_bit_tests": 1,
       "target_low_bit_tests": 1
     }
   ]

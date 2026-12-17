@@ -11,7 +11,7 @@ use std::time::{Duration, Instant};
 use global_constants::ChainName;
 use hl_node::engine::{NodeBlock, NodeEngine};
 use hl_node::http_server::{
-    HttpServerConfig, LocalHttpServer, MAX_CONNECTIONS, MAX_HTTP_BODY_BYTES, http_get, http_post,
+    HttpServerConfig, LocalHttpServer, MAX_CONNECTIONS, MAX_HTTP_BODY_BYTES, http_get,
 };
 
 struct Node {

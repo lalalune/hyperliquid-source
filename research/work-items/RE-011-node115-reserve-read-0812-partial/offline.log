@@ -1,0 +1,73 @@
+Offline log for research/work-items/RE-011-node115-reserve-read-0812-partial (node 115, sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301).
+Generated 2026-12-17 with cargo 1.95.0 (f2d3ce0bd 2026-03-21), rustc 1.95.0 (59807616e 2026-04-14).
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ readelf -wf artifacts/node/115/hl-node | grep -m1 pc=00000000038e64b0
+00578d0c 0000000000000050 001e25e4 FDE cie=0039672c pc=00000000038e64b0..00000000038e6d3f
+
+$ python3 -B research/work-items/RE-011-node115-reserve-read-0812-partial/verify.py --rebuild
+rebuild: identical to builds.json
+{
+ "built_size": 2139,
+ "byte_match": false,
+ "calls": {
+  "built": 34,
+  "target": 34
+ },
+ "calls_only_in_build": [],
+ "calls_only_in_target": [],
+ "instructions": {
+  "built": 424,
+  "target": 437
+ },
+ "same_call_order": false,
+ "shape_diff_lines": 277,
+ "target": {
+  "size": 2191,
+  "start": "0x38e64b0"
+ }
+}
+
+Inliner replay on the ThinLTO after-import bitcode of the same k=2 build (callback and spot_px of batch 3):
+$ rm -rf /tmp/pk2; CARGO_TARGET_DIR=/tmp/pk2 cargo +1.95.0 rustc --release --offline --locked --quiet --manifest-path research/work-items/RE-011-node115-reserve-read-0812-partial/harness/Cargo.toml --bin evm_reserve_read_0812 -- -Csave-temps -Ccodegen-units=2
+
+$ opt -passes=cgscc(inline) -pass-remarks=inline -pass-remarks-missed=inline <evm_reserve_read_0812-H.evm_reserve_read_0812.H-cgu.0.rcgu.thin-lto-after-import.bc> | grep From<NodeError> into spot_px|reserve
+$ opt -passes=cgscc(inline) -pass-remarks=inline -pass-remarks-missed=inline <evm_reserve_read_0812-H.evm_reserve_read_0812.H-cgu.1.rcgu.thin-lto-after-import.bc> | grep From<NodeError> into spot_px|reserve
+remark: <unknown>:0:0: 'From<NodeError>' inlined into '_ZN21evm_reserve_read_08127reserve' with (cost=130, threshold=225)
+remark: <unknown>:0:0: 'From<NodeError>' inlined into '_ZN21evm_reserve_read_08127reserve' with (cost=130, threshold=225)
+remark: <unknown>:0:0: 'From<NodeError>' not inlined into '_ZN21evm_reserve_read_08127reserve' because too costly to inline (cost=130, threshold=45)
+remark: <unknown>:0:0: 'From<NodeError>' not inlined into '_ZN21evm_reserve_read_08127reserve' because too costly to inline (cost=130, threshold=45)
+remark: <unknown>:0:0: 'From<NodeError>' not inlined into '_ZN21evm_reserve_read_08127reserve' because too costly to inline (cost=130, threshold=45)
+remark: <unknown>:0:0: 'From<NodeError>' inlined into '_ZN21evm_reserve_read_08127spot_px' with (cost=130, threshold=225)
+remark: <unknown>:0:0: 'From<NodeError>' inlined into '_ZN21evm_reserve_read_08127spot_px' with (cost=130, threshold=225)
+remark: <unknown>:0:0: 'From<NodeError>' not inlined into '_ZN21evm_reserve_read_08127spot_px' because too costly to inline (cost=130, threshold=45)
+
+Target call sites in 0x38e64b0..0x38e6d3f (callee or GOT slot):
+$ objdump -d -Mintel --no-show-raw-insn --start-address=0x38e64b0 --stop-address=0x38e6d3f artifacts/node/115/hl-node | grep -E "call" | sed -E "s/<[^>]*>//" | awk "{print \$1, \$NF}" | tr "\n" ";"
+38e6524: 3897200;38e664c: 38f9750;38e6656: 64df480;38e66b4: 46de430;38e66c4: 4556410;38e66e9: 46de430;38e6713: 3d57b80;38e67f4: 64dfaf8;38e6823: 64dfaf8;38e6830: 36a0b30;38e6845: 36a08b0;38e686a: 64e8d50;38e6918: 4556410;38e6968: 64e9570;38e6a64: 64df480;38e6a7b: 64df480;38e6b8a: 64df4a0;38e6bbd: 64df948;38e6c13: [rax+0x20];38e6c48: 64df498;38e6c58: 64df498;38e6c68: 64df498;38e6c7d: 64df4a0;38e6c86: 63f0a50;38e6c93: 3d57b80;38e6c9a: 64df4c0;38e6ca8: 3d57b80;38e6cb0: 63f0a50;38e6cb5: 64df4c0;38e6cbe: 64dfe88;38e6ce7: 64e0b20;38e6cfb: 452a890;38e6d1b: 64df4a0;38e6d2f: 38fec20;38e6d39: 64df4c0;
+
+Gas on the reply length is saturating in the target (mul; jo -> all ones; add; cmovae):
+$ objdump -d -Mintel --no-show-raw-insn --start-address=0x38e6bc3 --stop-address=0x38e6be8 artifacts/node/115/hl-node | tail -n +8
+ 38e6bc3:	mov    rcx,QWORD PTR [rsp+0x20]
+ 38e6bc8:	mov    edx,0x21
+ 38e6bcd:	mov    rax,rcx
+ 38e6bd0:	mul    rdx
+ 38e6bd3:	jo     38e6c35 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x24617fb>
+ 38e6bd5:	add    r13,rax
+ 38e6bd8:	mov    rax,0xffffffffffffffff
+ 38e6bdf:	cmovae rax,r13
+ 38e6be3:	cmovae rax,r13
+ 38e6be7:	rex.WR
+
+Frame size (target, then build body):
+$ objdump ... --start-address=0x38e64ba --stop-address=0x38e64c1 artifacts/node/115/hl-node
+ 38e64ba:	sub    rsp,0x128
+$ python3 -B -c (capstone listing of builds.json k2, instruction 7)
+(10, 7, 'sub', 'rsp, 0x148')
+
+Attributes of the binary_search_by declaration in the callback module (after import, cgu.1 of the k=2 build):
+$ llvm-dis <cgu.1 after-import> | grep declare.*binary_search_by ; grep attributes
+declare hidden fastcc { i64, i64 } @"_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h68bd376bef3dc409E.llvm.1466528597222643543"(...) #29
+attributes #29 = { nofree norecurse nosync nounwind nonlazybind memory(read, inaccessiblemem: readwrite, target_mem0: none, target_mem1: none) uwtable "probe-stack"="inline-asm" "target-cpu"="x86-64" }

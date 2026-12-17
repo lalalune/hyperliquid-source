@@ -70,7 +70,7 @@ def main():
                             except ValueError as e: errs.add(str(e))
                     bp.require(hits, f'{start:#x} no match: {errs}')
                     bp.require(len({h[3] for h in hits}) == 1, f'{start:#x} ambiguous')
-                    name, o, sx, src, rels, stats = min(hits, key=lambda h: h[0])
+                    name, o, sx, src, rels, stats = min(hits, key=b4.order)
                     for n, j in [(size + 1, None), (size, 0)] + [(size, r['offset']) for r in rels]:
                         d = bytearray(body)
                         if j is not None: d[j] ^= 1
@@ -90,7 +90,7 @@ def main():
         bp.require(r['start'] in linked or r['helper_callers'], f"{r['va']} has no matched dex-registry caller")
     own = [r for r in rows if 'dependency' not in r]
     result = dict(work_item=HERE.name, target_sha256=b4.SHA, records=rows, totals=bp.summarize(rows), first_party=bp.summarize(own))
-    for path, data in [(HERE / 'records.json', (json.dumps(result, indent=1) + '\n').encode()), (HERE / 'bodies.bin', bytes(blob))]:
+    for path, data in [(HERE / 'records.json', b4.stable(json.dumps(result, indent=1) + '\n').encode()), (HERE / 'bodies.bin', bytes(blob))]:
         if '--write' in sys.argv: path.write_bytes(data)
         else: bp.require(path.read_bytes() == data, 'stale ' + path.name)
     print(HERE.name, 'all', result['totals'], 'first-party', result['first_party'], controls, 'controls rejected')

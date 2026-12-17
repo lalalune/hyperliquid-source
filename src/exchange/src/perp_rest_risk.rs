@@ -121,6 +121,18 @@ struct RestDelta {
     lots: Sz,
 }
 
+impl RestDelta {
+    fn reservation(asset: PerpAsset, order: &OrderRecord) -> Self {
+        Self {
+            user: order.user,
+            asset,
+            side: order.side,
+            price: order.limit_px,
+            lots: order.orig_sz,
+        }
+    }
+}
+
 impl Exchange {
     /// Reach the first maker, or reserve the non-crossing order's margin.
     /// A late risk rejection consumes the additional rejection ID.
@@ -256,8 +268,12 @@ impl Exchange {
 
         // A slice bounded by the FIFO head cannot rest or sweep a second
         // maker. Keep its original reservation across the book unlink.
-        let complete = fill.sz == maker.sz;
-        let original = maker.orig_sz;
+        let removal = (fill.sz == maker.sz).then(|| {
+            (
+                RestDelta::reservation(asset, maker),
+                book.open_order_count(&maker.user),
+            )
+        });
         let slice = InsertOrderRequest {
             oid: fill.taker_oid,
             user: fill.taker,
@@ -274,16 +290,10 @@ impl Exchange {
             .map_err(PerpFillError::Book)?;
         debug_assert_eq!(outcome.fills, [fill]);
         // 0x23ed5d3 queues only zero remainders for 0x23edc8e.
-        if complete {
-            self.finish_perp_removal(
-                asset,
-                fill.maker,
-                fill.taker_side.opposite(),
-                fill.px,
-                original,
-                report,
-            )
-            .map_err(PerpFillError::AfterUnlink)?;
+        if let Some((delta, before)) = removal {
+            let after = book.open_order_count(&fill.maker);
+            self.finish_perp_removal(delta, before, after, report)
+                .map_err(PerpFillError::AfterUnlink)?;
         }
         Ok(())
     }
@@ -299,36 +309,43 @@ impl Exchange {
         sink: &mut impl OverflowSink,
         report: impl FnMut(RestOverflow),
     ) -> Result<OrderRecord, RestCancelError> {
-        let removed = self
+        let book = self
             .perp_books
-            .cancel_order(&asset, user, oid, sink)
+            .get_mut(&asset)
+            .ok_or(RestCancelError::Book(CancelError::NotFound))?;
+        let before = book.open_order_count(user);
+        let removed = book
+            .cancel_order(user, oid, sink)
             .map_err(RestCancelError::Book)?;
-        self.finish_perp_removal(
-            asset,
-            removed.user,
-            removed.side,
-            removed.limit_px,
-            removed.orig_sz,
-            report,
-        )
-        .map_err(RestCancelError::AfterUnlink)?;
+        let after = book.open_order_count(user);
+        let delta = RestDelta::reservation(asset, &removed);
+        self.finish_perp_removal(delta, before, after, report)
+            .map_err(RestCancelError::AfterUnlink)?;
         Ok(removed)
     }
 
     fn finish_perp_removal(
         &mut self,
-        asset: PerpAsset,
-        user: crate::Address,
-        side: Side,
-        price: Px,
-        original: Sz,
+        delta: RestDelta,
+        slots_before: u64,
+        slots_after: u64,
         report: impl FnMut(RestOverflow),
     ) -> Result<(), OrderError> {
-        // 0x23d025e precedes the release, even with zero live lots.
-        let count = self.open_orders.counts.entry(user).or_default();
-        *count = count.saturating_sub(1);
+        // A cancel or single-head IOC can remove only the selected slot.
+        // Both misses at 0x23d01a0/0x23d01f0 skip 0x23d025e but join release.
+        if slots_after < slots_before {
+            let count = self.open_orders.counts.entry(delta.user).or_default();
+            *count = count.saturating_sub(1);
+        }
         // 0x23cfea8 saves +0xe8 for R9 at 0x23d029c.
-        self.release_perp_rest(asset, user, side, price, original, report)
+        self.release_perp_rest(
+            delta.asset,
+            delta.user,
+            delta.side,
+            delta.price,
+            delta.lots,
+            report,
+        )
     }
 
     /// Release the specified resting quantity (0x4487db0). The caller

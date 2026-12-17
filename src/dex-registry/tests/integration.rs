@@ -103,7 +103,7 @@ fn main_and_hip3_envelope_dynamic_field_counts_and_visitor() {
             oi_sz_cap_per_perp: 500_000,
             max_transfer_ntl2: 250_000,
             max_under_initial_margin_transfer_ntl2: 100_000,
-            daily_px_range: 50,
+            daily_px_range: std::num::NonZeroU64::new(50).unwrap(),
             max_n_users_with_positions: 10_000,
         },
         schema: Box::new(Hip3Schema {
@@ -162,7 +162,7 @@ fn registry_pdi_lookup_name_index_and_deployer_authorization() {
             oi_sz_cap_per_perp: 2,
             max_transfer_ntl2: 3,
             max_under_initial_margin_transfer_ntl2: 4,
-            daily_px_range: 5,
+            daily_px_range: std::num::NonZeroU64::new(5).unwrap(),
             max_n_users_with_positions: 6,
         },
         schema: Box::new(Hip3Schema {

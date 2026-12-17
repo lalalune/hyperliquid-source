@@ -340,7 +340,7 @@ quote_off!(ExL, ob_quote_off_t55c49c0);
 quote_off!(ExM, ob_quote_off_t55c46c0);
 quote_off!(ExM, ob_quote_off_t2c53550);
 
-/// Price context read by 0x3c11b90 (and siblings 0x3c11290 / 0x3c11570, not matched yet). Layouts are
+/// Price context read by 0x3c11b90 (and siblings 0x3c11290 / 0x3c11570). Layouts are
 /// inferred from field offsets: a 0x20-B record vector at +0x10 (first word = key), two IndexMaps
 /// (indexmap 2 shape: entries Vec, raw table, two-word hasher; len-1 fast path; non-inlined hash
 /// 0x47172c0 and probes 0x3ed2180 / 0x3ed2280) at +0x58 and +0xe8, and a BTreeSet<u64> at +0x210.
@@ -543,6 +543,54 @@ pub mod pxctx {
             None => unsafe { fallback(&books[idx]) },
         }
     }
+    #[inline(never)]
+    pub fn best3(b: &[u64; (0x120 - 0xa8) / 8]) -> [u64; 3] {
+        black_box(b);
+        black_box([0; 3])
+    }
+
+    #[inline]
+    pub fn mid2(a: u64, b: u64) -> u64 {
+        if a == 0 || b == 0 { 0 } else { a.midpoint(b) }
+    }
+
+    /// 0x3c11290: book mid price. Same key / halted / IndexMap chain as 0x3c11b90, but the three
+    /// outcomes stay apart: key unknown to the first map -> midpoint of the two words 0x46dfb90
+    /// returns for books[idx] (side +0xa8, by sret), 0 when either is 0; halted, or mapped value
+    /// absent from the second map -> 0x46dfb90 is still called and 0 is returned; otherwise the
+    /// GOT validator (slot 0x64e9620) Ok px midpoint (0 on Err or a zero side). The one shared
+    /// books[idx] panic site and the slot sharing of the mapped value with the call buffers fix
+    /// the closure and the scoped match; best3's third word is an inferred placeholder that only
+    /// forces the sret return.
+    #[inline(never)]
+    pub fn ob_ctx_mid_t3c11290(ex: &Cx, idx: usize, books: &Vec<Bk>) -> u64 {
+        let bk = || &books[idx];
+        let key = ex.metas[idx].0;
+        if !ex.halted.contains(&key) {
+            let oracle = match ex.m1.get(&key) {
+                None => None,
+                Some(&v) => Some(ex.m2.get(&v).is_some()),
+            };
+            match oracle {
+                None => {
+                    let o = best3(&bk().b);
+                    return mid2(o[0], o[1]);
+                }
+                Some(true) => {
+                    return (|| -> Option<u64> {
+                        let (_, px) = unsafe { validate(&ex.metas, idx, books) }.ok()?;
+                        let a = core::num::NonZeroU64::new(px.0[0])?;
+                        let b = core::num::NonZeroU64::new(px.0[1])?;
+                        Some(a.get().midpoint(b.get()))
+                    })()
+                    .unwrap_or(0);
+                }
+                Some(false) => {}
+            }
+        }
+        best3(&bk().b);
+        0
+    }
 }
 
 /// `l1/src/books.rs:14:16` (0x2360700): a list of book indices collected into
@@ -564,6 +612,148 @@ pub mod bookrefs {
     }
 }
 
+/// `l1/src/books.rs:14:16` closure 0x3d987f0 (834 B): per-asset sweep step. Reads the u64
+/// value for the asset from a SmallMap at Sx+0xf0 (Small: out-of-line VecDeque search 0x45547e0;
+/// Large: std BTreeMap search_tree 0x35bd660 kept out of line, modelled as an opaque
+/// `search_tree` whose GoDown arm is tested first), the book value at books[asset % 10000]+0x118
+/// (0 without books), then calls the producer 0x447c620 (track_caller, two stack args). On Some(s)
+/// it pushes s and a formatted line (tag, asset id as u32, flag) to the output Vec and returns
+/// false; on None it returns true. Inferred: field names, the producer signature and the
+/// placeholder bodies. Observed spellings that fix the bytes: `let Some(s) = .. else` (the result
+/// slot then shares the search buffer), an inline `line` helper (gives the String lifetime
+/// markers; parameter order fixes the byte slots) and `a / 10000 == 0` in the asset id.
+
+pub mod sweep {
+    use core::hint::black_box;
+    use std::collections::VecDeque;
+
+    #[inline(never)]
+    pub fn dq_search2(d: &VecDeque<(u64, u64)>, k: &u64) -> Result<usize, usize> {
+        black_box((d, k));
+        black_box(Ok(0))
+    }
+
+    #[repr(C)]
+    pub struct Leaf {
+        pub parent: *const Leaf,
+        pub keys: [u64; 11],
+        pub vals: [u64; 11],
+        pub parent_idx: u16,
+        pub len: u16,
+    }
+
+    pub struct Tree {
+        pub root: Option<core::ptr::NonNull<Leaf>>,
+        pub height: usize,
+        pub len: usize,
+    }
+
+    pub enum Map {
+        Small(VecDeque<(u64, u64)>),
+        Large(Tree),
+    }
+
+    pub struct Handle {
+        pub node: core::ptr::NonNull<Leaf>,
+        pub height: usize,
+        pub idx: usize,
+    }
+
+    pub enum Search {
+        Found(Handle),
+        GoDown(Handle),
+    }
+
+    #[inline(never)]
+    pub fn search_tree(root: core::ptr::NonNull<Leaf>, height: usize, key: &u64) -> Search {
+        black_box((height, key));
+        black_box(Search::GoDown(Handle { node: root, height: 0, idx: 0 }))
+    }
+
+    impl Map {
+        #[inline]
+        pub fn get(&self, k: &u64) -> Option<&u64> {
+            match self {
+                Map::Small(d) => match dq_search2(d, k) {
+                    Ok(i) => d.get(i).map(|e| &e.1),
+                    Err(_) => None,
+                },
+                Map::Large(t) => {
+                    let root = t.root?;
+                    let r = search_tree(root, t.height, k);
+                    if let Search::GoDown(..) = r {
+                        return None;
+                    }
+                    match r {
+                        Search::Found(h) => Some(unsafe { &*(*h.node.as_ptr()).vals.as_ptr().add(h.idx) }),
+                        _ => None,
+                    }
+                }
+            }
+        }
+    }
+
+    #[repr(C)]
+    pub struct Sx {
+        pub _p0: [u8; 0xf0],
+        pub m: Map,
+    }
+
+    #[repr(C)]
+    pub struct Bk {
+        pub _p0: [u64; 0x118 / 8],
+        pub v: u64,
+    }
+
+    #[inline(never)]
+    #[track_caller]
+    pub fn produce(sx: &Sx, asset: usize, flag: u8, a: u64, mv: u64, bv: u64) -> Option<String> {
+        if black_box(a) == 7 {
+            panic!()
+        }
+        black_box((sx, asset, flag, mv, bv, core::panic::Location::caller()));
+        black_box(None)
+    }
+
+    #[inline]
+    fn asset_u32(a: usize) -> u32 {
+        if a / 10000 == 0 { a as u32 } else if a > 99_899_999 { u32::MAX } else { (a + 100000) as u32 }
+    }
+
+    #[inline]
+    fn line(f: u8, a: usize, t: bool) -> String {
+        format!("{}{}{}", t, asset_u32(a), f)
+    }
+
+    pub struct Env<'a> {
+        pub ctx: &'a (&'a Sx, &'a Option<&'a Vec<Bk>>),
+        pub flag: &'a u8,
+        pub out: &'a mut Vec<String>,
+        pub tag: &'a bool,
+    }
+
+    #[inline(never)]
+    pub fn ob_sweep_t3d987f0(env: &mut Env, asset: usize, a: u64) -> bool {
+        let flag = *env.flag;
+        let (sx, books) = *env.ctx;
+        let mv = sx.m.get(&(asset as u64)).copied().unwrap_or(0);
+        let bv = match books {
+            Some(b) => b[asset % 10000].v,
+            None => 0,
+        };
+        let Some(s) = produce(sx, asset, flag, a, mv, bv) else {
+            return true;
+        };
+        let out = &mut *env.out;
+        let tag = env.tag;
+        out.push(s);
+        let f = *env.flag;
+        let t = *tag;
+        out.push(line(f, asset, t));
+        false
+    }
+}
+
 /// Keeps the entry points reachable from the throwaway bin.
 pub static KEEP: (
     fn(&ExL, usize, &[u8; 20], bool) -> Result<(), L1Err>,
@@ -574,7 +764,9 @@ pub static KEEP: (
     fn(&mut ExM, u64) -> Result<(), L1Err>,
     fn(&pxctx::Cx, usize, &Vec<pxctx::Bk>) -> pxctx::Out,
     fn(&pxctx::Cx, usize, &Vec<pxctx::Bk>) -> u64,
+    fn(&pxctx::Cx, usize, &Vec<pxctx::Bk>) -> u64,
     for<'a> fn(&'a [usize], &'a Vec<Book>) -> Vec<(usize, &'a Book)>,
+    fn(&mut sweep::Env, usize, u64) -> bool,
 ) = (
     ExL::ob_cancel_user_books_t55c7b00,
     ExM::ob_cancel_user_books_t55c7e10,
@@ -584,5 +776,7 @@ pub static KEEP: (
     ExM::ob_quote_off_t2c53550,
     pxctx::ob_ctx_px_t3c11b90,
     pxctx::ob_ctx_lv_t3c11570,
+    pxctx::ob_ctx_mid_t3c11290,
     bookrefs::book_refs,
+    sweep::ob_sweep_t3d987f0,
 );

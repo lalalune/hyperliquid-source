@@ -210,9 +210,15 @@ def build_and_verify(write: bool = False, double_build: bool = False, test_rust:
     check(REMOVE_KV_WINDOW_ID in by_id, f"Missing witness {REMOVE_KV_WINDOW_ID} in byte-windows registry")
     remove_kv_va = by_id[REMOVE_KV_WINDOW_ID]["start"]
 
-    # Confirm zero overlap with every registered window
+    # Confirm zero partial overlap with every registered window (exact-span post-promotion safe)
     for wid, _, va, sz in SPECS:
-        overlaps = [w["id"] for w in windows if not (w["end"] <= va or w["start"] >= va + sz)]
+        overlaps = [
+            w["id"]
+            for w in windows
+            if w.get("target") == "node115"
+            and (w["start"], w["end"]) != (va, va + sz)
+            and not (w["end"] <= va or w["start"] >= va + sz)
+        ]
         check(len(overlaps) == 0, f"{wid} overlaps existing byte-windows: {overlaps}")
 
     rustc_cmd = find_rustc_195()
@@ -334,13 +340,15 @@ def build_and_verify(write: bool = False, double_build: bool = False, test_rust:
         check((PACKET_DIR / "placed.bin").read_bytes() == placed_blob, "placed.bin mismatch")
         check((PACKET_DIR / "comparison.json").read_bytes() == comp_bytes, "comparison.json mismatch")
 
-    # Verify zero overlap against every non-self registered node115 window in the sharded registry (post-promotion safe)
+    # Verify zero partial overlap against every registered node115 window in the sharded registry (exact-span post-promotion safe)
     for rec in records:
         rs, re_ = rec["start"], rec["end"]
         for w in windows:
             if w.get("target") != "node115" or w["id"].startswith("node115-i3917-bridge-w1-"):
                 continue
             ws, we = w["start"], w["end"]
+            if (ws, we) == (rs, re_):
+                continue
             check(re_ <= ws or rs >= we, f"Wave 1 window {rec['id']} overlaps {w['id']} ({ws:#x}..{we:#x})")
 
     # Staged byte_progress.load_coverage verification inside ignored work/

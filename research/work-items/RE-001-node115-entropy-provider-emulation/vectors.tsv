@@ -15,6 +15,9 @@ g-overcount	32	1	UNINIT	{"syscall":[33]}	0x80000002	1	UNINIT	5a61686f767d848b929
 g-split-overcount	32	1	UNINIT	{"syscall":[31,2]}	0x80000002	1	UNINIT	5a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c33	syscall(318,+0,32,0,al=0)=31 syscall(318,+31,1,0,al=0)=2
 g-cache-2	32	2	UNINIT	{"syscall":[32]}	0x0	2	UNINIT	5a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c33	syscall(318,+0,32,0,al=0)=32
 g-len0	0	1	UNINIT	{}	0x0	1	UNINIT	-	
+g-fd-cached	32	1	7	{"syscall":[32]}	0x0	1	7	5a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c33	syscall(318,+0,32,0,al=0)=32
+g-above-u32	32	1	UNINIT	{"syscall":[4294967328]}	0x80000002	1	UNINIT	5a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c33	syscall(318,+0,32,0,al=0)=4294967328
+g-below-i32	32	1	UNINIT	{"syscall":[-4294967297]}	0x80000002	1	UNINIT	0000000000000000000000000000000000000000000000000000000000000000	syscall(318,+0,32,0,al=0)=-4294967297
 p-ok	32	UNINIT	UNINIT	{"syscall":[0,32]}	0x0	1	UNINIT	5a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c33	syscall(318,0x1,0,0,al=0)=0 HAS:=1 syscall(318,+0,32,0,al=0)=32
 p-enosys	32	UNINIT	UNINIT	{"syscall":[[-1,38]],"open":[3,4],"poll":[1],"read":[32]}	0x0	0	4	5a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c33	syscall(318,0x1,0,0,al=0)=-1 errno=38 HAS:=0 lock open(/dev/random,0x80000,al=0)=3 poll({fd=3,events=1,revents=0},1,-1)=1 close(3) open(/dev/urandom,0x80000,al=0)=4 FD:=4 unlock read(4,+0,32)=32
 p-eperm	32	UNINIT	5	{"syscall":[[-1,1]],"read":[32]}	0x0	0	5	5a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c33	syscall(318,0x1,0,0,al=0)=-1 errno=1 HAS:=0 read(5,+0,32)=32
@@ -23,6 +26,13 @@ p-errno0	32	UNINIT	UNINIT	{"syscall":[[-1,0],32]}	0x0	1	UNINIT	5a61686f767d848b9
 p-positive	32	UNINIT	UNINIT	{"syscall":[5,32]}	0x0	1	UNINIT	5a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c33	syscall(318,0x1,0,0,al=0)=5 HAS:=1 syscall(318,+0,32,0,al=0)=32
 p-len0	0	UNINIT	UNINIT	{"syscall":[0]}	0x0	1	UNINIT	-	syscall(318,0x1,0,0,al=0)=0 HAS:=1
 p-len0-enosys	0	UNINIT	UNINIT	{"syscall":[[-1,38]],"open":[3,4],"poll":[1]}	0x0	0	4	-	syscall(318,0x1,0,0,al=0)=-1 errno=38 HAS:=0 lock open(/dev/random,0x80000,al=0)=3 poll({fd=3,events=1,revents=0},1,-1)=1 close(3) open(/dev/urandom,0x80000,al=0)=4 FD:=4 unlock
+p-below-i32-enosys	32	UNINIT	7	{"syscall":[[-4294967296,38]],"read":[32]}	0x0	0	7	5a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c33	syscall(318,0x1,0,0,al=0)=-4294967296 errno=38 HAS:=0 read(7,+0,32)=32
+p-above-i32	32	UNINIT	UNINIT	{"syscall":[2147483648,32]}	0x0	1	UNINIT	5a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c33	syscall(318,0x1,0,0,al=0)=2147483648 HAS:=1 syscall(318,+0,32,0,al=0)=32
+p-eintr	32	UNINIT	UNINIT	{"syscall":[[-1,4],32]}	0x0	1	UNINIT	5a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c33	syscall(318,0x1,0,0,al=0)=-1 errno=4 HAS:=1 syscall(318,+0,32,0,al=0)=32
+p-eagain	32	UNINIT	UNINIT	{"syscall":[[-1,11],32]}	0x0	1	UNINIT	5a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c33	syscall(318,0x1,0,0,al=0)=-1 errno=11 HAS:=1 syscall(318,+0,32,0,al=0)=32
+p-eacces	32	UNINIT	UNINIT	{"syscall":[[-1,13],32]}	0x0	1	UNINIT	5a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c33	syscall(318,0x1,0,0,al=0)=-1 errno=13 HAS:=1 syscall(318,+0,32,0,al=0)=32
+p-errno-minus1	32	UNINIT	UNINIT	{"syscall":[[-1,-1],32]}	0x0	1	UNINIT	5a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c33	syscall(318,0x1,0,0,al=0)=-1 errno=-1 HAS:=1 syscall(318,+0,32,0,al=0)=32
+p-ok-fd-cached	32	UNINIT	7	{"syscall":[0,32]}	0x0	1	7	5a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c33	syscall(318,0x1,0,0,al=0)=0 HAS:=1 syscall(318,+0,32,0,al=0)=32
 f-cached	32	0	7	{"read":[32]}	0x0	0	7	5a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c33	read(7,+0,32)=32
 f-split	32	0	7	{"read":[8,24]}	0x0	0	7	5a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c33	read(7,+0,32)=8 read(7,+8,24)=24
 f-eintr	32	0	7	{"read":[[-1,4],32]}	0x0	0	7	5a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c33	read(7,+0,32)=-1 errno=4 read(7,+0,32)=32
@@ -32,11 +42,14 @@ f-overcount	32	0	7	{"read":[40]}	0x80000002	0	7	5a61686f767d848b9299a0a7aeb5bcc3
 f-errno0	32	0	7	{"read":[[-1,0]]}	0x80000001	0	7	0000000000000000000000000000000000000000000000000000000000000000	read(7,+0,32)=-1 errno=0
 f-fd-upper-bits	32	0	4294967303	{"read":[32]}	0x0	0	4294967303	5a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c33	read(7,+0,32)=32
 f-len0	0	0	7	{}	0x0	0	7	-	
+f-above-u32	32	0	7	{"read":[4294967328]}	0x80000002	0	7	5a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c33	read(7,+0,32)=4294967328
+f-below-i32	32	0	7	{"read":[-4294967297]}	0x80000002	0	7	0000000000000000000000000000000000000000000000000000000000000000	read(7,+0,32)=-4294967297
 i-ok	32	0	UNINIT	{"open":[3,4],"poll":[1],"read":[32]}	0x0	0	4	5a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c33	lock open(/dev/random,0x80000,al=0)=3 poll({fd=3,events=1,revents=0},1,-1)=1 close(3) open(/dev/urandom,0x80000,al=0)=4 FD:=4 unlock read(4,+0,32)=32
 i-race	32	0	UNINIT	{"read":[32]}	0x0	0	9	5a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c33	lock other-thread:FD=9 unlock read(9,+0,32)=32
 i-open-eintr	32	0	UNINIT	{"open":[[-1,4],3,[-1,4],4],"poll":[1],"read":[32]}	0x0	0	4	5a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c33	lock open(/dev/random,0x80000,al=0)=-1 errno=4 open(/dev/random,0x80000,al=0)=3 poll({fd=3,events=1,revents=0},1,-1)=1 close(3) open(/dev/urandom,0x80000,al=0)=-1 errno=4 open(/dev/urandom,0x80000,al=0)=4 FD:=4 unlock read(4,+0,32)=32
 i-random-enoent	32	0	UNINIT	{"open":[[-1,2]]}	0x2	0	UNINIT	0000000000000000000000000000000000000000000000000000000000000000	lock open(/dev/random,0x80000,al=0)=-1 errno=2 unlock
 i-random-errno0	32	0	UNINIT	{"open":[[-1,0]]}	0x80000001	0	UNINIT	0000000000000000000000000000000000000000000000000000000000000000	lock open(/dev/random,0x80000,al=0)=-1 errno=0 unlock
+i-random-eagain	32	0	UNINIT	{"open":[[-1,11]]}	0xb	0	UNINIT	0000000000000000000000000000000000000000000000000000000000000000	lock open(/dev/random,0x80000,al=0)=-1 errno=11 unlock
 i-poll-eintr	32	0	UNINIT	{"open":[3,4],"poll":[[-1,4],1],"read":[32]}	0x0	0	4	5a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c33	lock open(/dev/random,0x80000,al=0)=3 poll({fd=3,events=1,revents=0},1,-1)=-1 errno=4 poll({fd=3,events=1,revents=0},1,-1)=1 close(3) open(/dev/urandom,0x80000,al=0)=4 FD:=4 unlock read(4,+0,32)=32
 i-poll-eagain	32	0	UNINIT	{"open":[3,4],"poll":[[-1,11],1],"read":[32]}	0x0	0	4	5a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c33	lock open(/dev/random,0x80000,al=0)=3 poll({fd=3,events=1,revents=0},1,-1)=-1 errno=11 poll({fd=3,events=1,revents=0},1,-1)=1 close(3) open(/dev/urandom,0x80000,al=0)=4 FD:=4 unlock read(4,+0,32)=32
 i-poll-enomem	32	0	UNINIT	{"open":[3],"poll":[[-1,12]]}	0xc	0	UNINIT	0000000000000000000000000000000000000000000000000000000000000000	lock open(/dev/random,0x80000,al=0)=3 poll({fd=3,events=1,revents=0},1,-1)=-1 errno=12 close(3) unlock
@@ -44,5 +57,6 @@ i-poll-errno0	32	0	UNINIT	{"open":[3],"poll":[[-1,0]]}	0x80000001	0	UNINIT	00000
 i-poll-zero	32	0	UNINIT	{"open":[3,4],"poll":[0],"read":[32]}	0x0	0	4	5a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c33	lock open(/dev/random,0x80000,al=0)=3 poll({fd=3,events=1,revents=0},1,-1)=0 close(3) open(/dev/urandom,0x80000,al=0)=4 FD:=4 unlock read(4,+0,32)=32
 i-urandom-eacces	32	0	UNINIT	{"open":[3,[-1,13]],"poll":[1]}	0xd	0	UNINIT	0000000000000000000000000000000000000000000000000000000000000000	lock open(/dev/random,0x80000,al=0)=3 poll({fd=3,events=1,revents=0},1,-1)=1 close(3) open(/dev/urandom,0x80000,al=0)=-1 errno=13 unlock
 i-urandom-errno0	32	0	UNINIT	{"open":[3,[-1,0]],"poll":[1]}	0x80000001	0	UNINIT	0000000000000000000000000000000000000000000000000000000000000000	lock open(/dev/random,0x80000,al=0)=3 poll({fd=3,events=1,revents=0},1,-1)=1 close(3) open(/dev/urandom,0x80000,al=0)=-1 errno=0 unlock
+i-urandom-eagain	32	0	UNINIT	{"open":[3,[-1,11]],"poll":[1]}	0xb	0	UNINIT	0000000000000000000000000000000000000000000000000000000000000000	lock open(/dev/random,0x80000,al=0)=3 poll({fd=3,events=1,revents=0},1,-1)=1 close(3) open(/dev/urandom,0x80000,al=0)=-1 errno=11 unlock
 i-fd0	32	0	UNINIT	{"open":[0,0],"poll":[1],"read":[32]}	0x0	0	0	5a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c33	lock open(/dev/random,0x80000,al=0)=0 poll({fd=0,events=1,revents=0},1,-1)=1 close(0) open(/dev/urandom,0x80000,al=0)=0 FD:=0 unlock read(0,+0,32)=32
 i-read-eio	32	0	UNINIT	{"open":[3,4],"poll":[1],"read":[[-1,5]]}	0x5	0	4	0000000000000000000000000000000000000000000000000000000000000000	lock open(/dev/random,0x80000,al=0)=3 poll({fd=3,events=1,revents=0},1,-1)=1 close(3) open(/dev/urandom,0x80000,al=0)=4 FD:=4 unlock read(4,+0,32)=-1 errno=5

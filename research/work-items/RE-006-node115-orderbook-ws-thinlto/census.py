@@ -31,14 +31,15 @@ TARGET_SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b530
 CLOSURE = 'research/work-items/RE-006-node115-orderbook-closure/records.json'
 PREFIX = 'node115-re006-obws-'
 COMPONENT = 'orderbook'
-CRATE = 'hl_re006_ob_l1'
+CRATES = ('hl_re006_ob_l1', 'hl_re006_ob_book')
 TOOLCHAIN = 'rustc 1.95.0 (59807616e 2026-04-14)'
 TRIPLE = 'x86_64-unknown-linux-gnu'
 KINDS = {2, 4, 9, 41, 42}  # PC32, PLT32, GOTPCREL, GOTPCRELX, REX_GOTPCRELX
 MIN_BYTES, MIN_UNMASKED = 64, 48
 PINNED = ('README.md', 'windows.json', 'bodies.bin')
 
-# target FDE -> (symbol pattern, label, sysroot dependency or None)
+# target FDE -> symbol pattern, label, sysroot dependency or None, and for a helper that is not
+# itself a closure FDE the closure FDE that calls it and the address of that call
 TARGETS = json.loads((HERE / 'targets.json').read_text())
 
 
@@ -66,6 +67,17 @@ def closure_fdes():
         raise SystemExit('closure digest mismatch')
     rows = doc['core_book_slab_fdes'] + doc['books_rs_caller_fdes'] + doc['extra_business_fdes']
     return {int(r['start'], 16): int(r['end'], 16) for r in rows}
+
+
+def in_scope(data, text, closure, t, s, e):
+    """A closure FDE, or the target of a verified direct call inside the named closure FDE."""
+    if 'caller' not in t:
+        return closure.get(s) == e
+    fde, site = (int(x, 16) for x in t['caller'])
+    if not fde <= site <= closure.get(fde, 0) - 5:
+        return False
+    ins = tbytes(data, text, site, site + 5)
+    return ins[0] == 0xe8 and site + 5 + struct.unpack('<i', ins[1:])[0] == s
 
 
 def occupied():
@@ -106,7 +118,7 @@ def object_functions(obj):
 
 
 def build(target_dir):
-    """Build harness/; return [(symbol, body, relocations)] of the post-ThinLTO l1 objects."""
+    """Build harness/; return [(symbol, body, relocations)] of the post-ThinLTO harness objects."""
     ver = subprocess.run(['rustc', '+1.95.0', '--version'], capture_output=True, text=True, check=True).stdout
     if ver.strip() != TOOLCHAIN:
         raise SystemExit(f'unexpected toolchain: {ver}')
@@ -117,11 +129,12 @@ def build(target_dir):
     if r.returncode:
         raise SystemExit(r.stderr[-4000:])
     out = []
-    for p in sorted((Path(target_dir) / TRIPLE / 'release/deps').glob(f'hl_re006_ob_bin-*.{CRATE}-*.rcgu.o')):
+    deps = Path(target_dir) / TRIPLE / 'release/deps'
+    for p in sorted(p for c in CRATES for p in deps.glob(f'hl_re006_ob_bin-*.{c}-*.rcgu.o')):
         for syms, body, rels in object_functions(p.read_bytes()):
             out += [(s, body, rels) for s in syms]
     if not out:
-        raise SystemExit('no post-ThinLTO l1 objects found')
+        raise SystemExit('no post-ThinLTO harness objects found')
     return out
 
 
@@ -154,8 +167,8 @@ def generate():
     for key in sorted(TARGETS, key=lambda k: int(k, 16)):
         s, t = int(key, 16), TARGETS[key]
         e = ends.get(s)
-        if e is None or closure.get(s) != e or overlaps(occ, s, e):
-            raise SystemExit(f'{key}: not an uncovered complete closure FDE')
+        if e is None or not in_scope(data, text, closure, t, s, e) or overlaps(occ, s, e):
+            raise SystemExit(f'{key}: not an uncovered complete FDE in scope')
         tgt = tbytes(data, text, s, e)
         hit = pick(fns, t['symbol'], tgt)
         if hit is None:
@@ -222,8 +235,8 @@ def verify(rebuild=False, doc=None, bodies=None, quiet=False):
             raise ValueError(f'{wid}: bad ownership')
         if not re.search(t['symbol'], rec['compiled_symbol']):
             raise ValueError(f'{wid}: compiled symbol does not belong to this target')
-        if ends.get(s) != e or closure.get(s) != e or overlaps(occ, s, e):
-            raise ValueError(f'{wid}: not an otherwise uncovered complete closure FDE')
+        if ends.get(s) != e or not in_scope(data, text, closure, t, s, e) or overlaps(occ, s, e):
+            raise ValueError(f'{wid}: not an otherwise uncovered complete FDE in scope')
         if w['relocations'] != {'path': f'{REL}/windows.json', 'pointer': ['relocations', i]}:
             raise ValueError(f'{wid}: relocation pointer mismatch')
         o = w['source']['offset']

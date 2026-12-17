@@ -42,7 +42,7 @@ class StorageResidualRebuilds115Tests(unittest.TestCase):
             self.assertEqual(_sha((PACKET / rel).read_bytes()), digest, rel)
 
     def test_records_and_restriction(self):
-        self.assertEqual((self.doc["window_count"], self.doc["total_bytes"], self.doc["raw_equal_bytes"]), (5, 153, 122))
+        self.assertEqual((self.doc["window_count"], self.doc["total_bytes"], self.doc["raw_equal_bytes"]), (7, 781, 655))
         r = next(x for x in self.doc["records"] if x["start"] == 0x1696120)
         self.assertEqual((r["start"], r["end"]), (0x1696120, 0x1696184))
         self.assertIn("anyhow4kind5Adhoc3new", r["source_symbol"])
@@ -57,8 +57,37 @@ class StorageResidualRebuilds115Tests(unittest.TestCase):
         self.assertNotIn("unsafe ", src)
         self.assertEqual(json.loads((PACKET / "licenses.json").read_text())["anyhow 1.0.86"], "MIT OR Apache-2.0")
         log = (PACKET / "offline.log").read_text()
-        self.assertIn("VERIFIED: 5 FDEs, 153 B (122 raw-equal)", log)
+        self.assertIn("VERIFIED: 7 FDEs, 781 B (655 raw-equal)", log)
         self.assertIn("0x5c8afb0 std (rustc-1.95.0-sysroot) _RNvMs2_NtCsjrHSEGnQ3l9_3std9backtraceNtB5_9Backtrace7capture", log)
+
+    def test_btreemap_from_iter(self):
+        r = next(x for x in self.doc["records"] if x["start"] == 0x5165970)
+        self.assertEqual((r["end"], r["bytes"], r["raw_equal_bytes"], r["tier"]), (0x5165ae2, 370, 326, "standard"))
+        self.assertEqual((r["crate"], r["dependency"]), ("alloc", "rust-alloc"))
+        self.assertIn("FromIterator", r["source_symbol"])
+        t_va, t_off = self.text["address"], self.text["offset"]
+        body = self.bodies[r["source_offset"]:r["source_offset"] + r["source_body_len"]]
+        tgt = self.target[t_off + (r["start"] - t_va):t_off + (r["end"] - t_va)]
+        self.assertEqual(len(body), len(tgt))
+        self.assertTrue(byte_progress.compare(body, tgt, r["relocations"])["relocation_qualified"])
+        dests = set(b["destination"] for b in r["bindings"])
+        self.assertTrue(set([0x5b77f30, 0x4ce0120, 0x53ea0e0, 0x51b2290]) <= dests)
+
+    def test_tokio_guard_drop(self):
+        r = next(x for x in self.doc["records"] if x["start"] == 0x2ab9190)
+        self.assertEqual((r["end"], r["bytes"], r["tier"]), (0x2ab9292, 258, "standard"))
+        self.assertEqual((r["crate"], r["crate_version"], r["dependency"]), ("tokio", "1.53.1", "vendored-crates"))
+        self.assertTrue(r["source_symbol"].startswith(self.mod.TOKIO_GUARD_PREFIX))
+        self.assertIsNotNone(self.mod.classify_symbol(r["source_symbol"]))
+        self.assertIsNone(self.mod.classify_symbol("_ZN4core3ptr40drop_in_place$LT$hl_resid_probe..Out$GT$17h0000000000000000E"))
+        t_va, t_off = self.text["address"], self.text["offset"]
+        body = self.bodies[r["source_offset"]:r["source_offset"] + r["source_body_len"]]
+        tgt = self.target[t_off + (r["start"] - t_va):t_off + (r["end"] - t_va)]
+        self.assertEqual(len(body), len(tgt))
+        self.assertTrue(byte_progress.compare(body, tgt, r["relocations"])["relocation_qualified"])
+        self.assertIn(bytes.fromhex("c7442408020000004d8b6f10")[:8], tgt)
+        self.assertIn(bytes.fromhex("bae8030000"), tgt)
+        self.assertEqual(sum(1 for b in r["bindings"] if b["destination"] == 0x2ab3c40), 2)
 
     def test_negative_byte_flip(self):
         t_va, t_off = self.text["address"], self.text["offset"]
@@ -110,7 +139,7 @@ class StorageResidualRebuilds115Tests(unittest.TestCase):
         finally:
             tmp_path.unlink(missing_ok=True)
         rows = [r for r in cov["windows"] if r["id"].startswith(prefix)]
-        self.assertEqual((len(rows), sum(r["bytes"] for r in rows)), (5, 153))
+        self.assertEqual((len(rows), sum(r["bytes"] for r in rows)), (7, 781))
         self.assertTrue(all(r["relocation_qualified"] and r["component"] == "storage" for r in rows))
 
 

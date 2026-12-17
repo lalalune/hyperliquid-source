@@ -1,0 +1,18 @@
+819d4e40f2c16c96a1f63240cc05a43833f1a165
+src/exchange/src/perp_pretrade.rs:228:                |exchange, entry| exchange.perp_trade_limits(TradeRequest::resting(entry)),
+src/exchange/src/perp_trade_limits.rs:321:    pub fn perp_trade_limits(&self, order: TradeRequest) -> Result<TradeLimits, OrderError> {
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+cargo 1.97.1 (c980f4866 2026-06-30)
+running 1 test
+test fees::quote_tests::netting_fee_records_match_the_interpreted_no_builder_path ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.03s
+running 2 tests
+test trade_limits_distinguish_closing_lots_and_reservations ... ok
+test trade_limits_losing_close_checks_maintenance_and_backstop ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 22 filtered out; finished in 0.00s
+running 4 tests
+test early_stops_precede_both_limits ... ok
+test maker_capacity_overrides_reduction_and_zero_skips_taker ... ok
+test reduction_requires_the_opposite_position_and_two_strict_bounds ... ok
+test taker_reason_uses_the_post_maker_candidate_even_on_partial_fills ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""RE-012 #3911: Rust corruption controls for net_utils::tcp::admission::server_is_node_ip.
+
+Each control rewrites the predicate's body in src/net-utils/src/tcp/admission.rs, runs the
+target-vector test tcp::admission::node_ip_vectors (which reads vectors.tsv of this packet) and
+must make it fail. The unmodified source must pass first. The file is restored after every
+control, also on error. Writes rust-controls.log; --check compares the fresh result with the
+retained log instead.
+"""
+from __future__ import annotations
+
+import argparse
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+CRATE = ROOT / "src" / "net-utils"
+SOURCE = CRATE / "src" / "tcp" / "admission.rs"
+COMMAND = ["cargo", "test", "--offline", "--features", "async-tcp", "--lib", "tcp::admission::node_ip_vectors"]
+
+BODY = "table.into_iter().any(|(_, ip)| *ip == peer)"
+CONTROLS = [
+    ("compares_key_tail", "table.into_iter().any(|(key, _)| key[16..] == peer.octets())"),
+    ("reversed_octets", "table.into_iter().any(|(_, ip)| u32::from(*ip).swap_bytes() == u32::from(peer))"),
+    ("all_instead_of_any", "table.into_iter().all(|(_, ip)| *ip == peer)"),
+    ("first_entry_only", "table.into_iter().take(1).any(|(_, ip)| *ip == peer)"),
+    # Round-2 review: the first two survived the original 40 rows (no loopback query, no live
+    # 0.0.0.0 value). Arm 1 exempts only exactly 127.0.0.1 before the call (0x2afa760), so the
+    # predicate itself must treat every other address, loopback or unspecified, as a plain value.
+    ("loopback_peer_trusted", "peer.is_loopback() || table.into_iter().any(|(_, ip)| *ip == peer)"),
+    ("unspecified_value_matches", "table.into_iter().any(|(_, ip)| *ip == peer || ip.is_unspecified())"),
+    ("localhost_exempt_in_predicate", "peer == Ipv4Addr::LOCALHOST || table.into_iter().any(|(_, ip)| *ip == peer)"),
+    ("unspecified_peer_matches", "peer.is_unspecified() || table.into_iter().any(|(_, ip)| *ip == peer)"),
+    ("exactly_one_match", "table.into_iter().filter(|(_, ip)| *ip == peer).count() == 1"),
+]
+
+
+def run_tests():
+    done = subprocess.run(COMMAND, cwd=CRATE, capture_output=True, text=True)
+    output = done.stdout + done.stderr
+    failed = sorted(set(re.findall(r"^test (\S+) \.\.\. FAILED$", output, re.M)))
+    passed = sorted(set(re.findall(r"^test (\S+) \.\.\. ok$", output, re.M)))
+    return done.returncode, failed, passed, output
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--check", action="store_true")
+    args = ap.parse_args()
+    original = SOURCE.read_text()
+    if original.count(BODY) != 1:
+        raise SystemExit("predicate body occurs %d times" % original.count(BODY))
+    lines = []
+    code, failed, passed, output = run_tests()
+    if code != 0 or failed or len(passed) != 1:
+        sys.stderr.write(output[-4000:])
+        raise SystemExit("baseline must pass the target-vector test")
+    lines.append("baseline\tpass\t" + ",".join(passed))
+    status = 0
+    try:
+        for name, new in CONTROLS:
+            SOURCE.write_text(original.replace(BODY, new))
+            code, failed, _, output = run_tests()
+            if code == 0:
+                status = 1
+                lines.append("%s\tSURVIVED\t-" % name)
+            elif not failed:
+                status = 1
+                lines.append("%s\tBUILD-ERROR\t-" % name)
+                sys.stderr.write(output[-2000:])
+            else:
+                lines.append("%s\tkilled\t%s" % (name, ",".join(failed)))
+            SOURCE.write_text(original)
+    finally:
+        SOURCE.write_text(original)
+    text = "\n".join(lines) + "\n"
+    log = HERE / "rust-controls.log"
+    if args.check:
+        if not log.exists() or log.read_text() != text:
+            print("DIFF rust-controls.log")
+            status = 1
+    else:
+        log.write_text(text)
+    sys.stdout.write(text)
+    print("FAIL" if status else "PASS")
+    return status
+
+
+if __name__ == "__main__":
+    sys.exit(main())

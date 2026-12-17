@@ -1,0 +1,157 @@
+# RE-008: #115 vote path `0x2e07a00`: pacing gate, drift and earliest vote time, emulated
+
+- Component ID: `consensus` (acceptance issue #3926), task RE-008.
+- Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
+  `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
+- Base commits: `13d77f4c8` (emulation), `600a93835d` (vectors V43..V46, Rust comparison).
+- Claim status: observations from interpreting the target bytes with stubbed callees. Helper
+  names (chrono `signed_duration_since`, time addition) and the packed date encoding are
+  inferences that the executed helpers and the `.rodata` table support.
+- Scope: `0x2e07a00..0x2e08745` (3,397 B, FDE-exact) from entry, with the drift helper
+  `0x1567ba0` and `0x162a290`, the time addition `0x1570f30` with `0x15ed960`, `0x162a9a0` and
+  `0x16290d0`, the vote data builder `0x59608b0`, the block clone `0x2e32e60`, the ancestor
+  walk `0x2e20b00`, the signed vote wrapper `0x2786530` and the queue push `0x2e223f0`
+  executed. Recording stubs stand in for hashing (`0x57e8d40`), signing (`0x1588750`), the
+  stake set lookup (`0x595e5c0`), membership (`0x4d3e310`), proposer selection
+  (`0x595cb30`), the lazy read `0x1560a40`, drops, `free` and `memcpy`. Blocks carry no
+  transactions and a zero parent hash, so the batch loops, parent lookups and requests are
+  not exercised (other packets cover them).
+
+## Reproduce
+
+Python 3.12.3, Capstone 5.0.7 (decoder in `tools/x86_115.py`), rustc/cargo 1.95.0.
+
+```sh
+p=research/work-items/RE-008-node115-vote-time-emulation
+python3 $p/verify.py            # re-derives facts.tsv, vote.tsv, controls.tsv; fails on drift
+python3 $p/verify.py --print    # the vote table only
+cargo +1.95.0 test --offline --locked --manifest-path src/node115-consensus/Cargo.toml \
+  --test vote_time_vectors
+python3 $p/rust_controls.py     # 13 model mutations, each must fail the replay
+(cd $p && sha256sum -c MANIFEST.sha256)
+```
+
+`verify.py --write` regenerates the three TSV files. The binary is only read. The shared
+decoder stops at `shld r/m64, r64, cl` in `0x15ed960` and `movmskps r32, xmm` (`0f 50 c1`) in
+`0x2e20b00`, and the shared machine refuses the 32-bit `cvtsi2sd` (`f2 0f 2a c6`) at
+`0x1567bcd`. `verify.py` handles exactly these three sites locally and lists them in
+`facts.tsv`; `tools/x86_115.py` is unchanged (RE-003 pins its digest). `rust-controls.log`
+is the retained output of `rust_controls.py`.
+
+## Evidence
+
+The state starts from the constructor values of `0x2e1b6b0`
+(`RE-008-node115-certified-fifo-emulation`): earliest vote time `+0xb90` and clock `+0xb9c`
+at 1970-01-01 00:00:00 (`0xf6401a:0:0`). V01, V02, V15 and V16 keep both; the other vectors
+move the clock (default 2026-12-16 00:01:40), and V03..V10 and V46 also the earliest vote
+time. The last voted round `+0xae8`, current round `+0xae0`, committed round `+0x380`,
+zero-hash round `+0x388` and the pacing byte `+0xbd4` are inputs. The block is a ring element
+of `+0x2c0` (key, then a 0x178-byte block: QC tag `0x8000000000000001` at `+0x18`, QC at
+`+0x20` with round `+0x50`, `f38` `+0x58`, `f40` `+0x60` and parent hash `+0x68`, time at
+`+0x110`). Every changed byte of a 0x1000-byte state window must be `+0xae8`, `+0xb90` or the
+queue length `+0x3d0`.
+
+1. Pacing gate `0x2e07a14..0x2e07a4b`: the vote stops, with no call and no write, when the
+   clock is earlier than the earliest vote time, compared as (date `setl` signed, second
+   `setb` unsigned, nanosecond `jae` unsigned). Equal times pass (V01, V06, V46). A later
+   field rejects (V03..V05, V09 inside leap seconds). A negative date (year -1) is earlier
+   than 1970 (V08; C01 makes it unsigned and fails V08); an out-of-range second `0x80000000`
+   compares unsigned (V10; C02).
+2. `+0xae0 <= +0xae8` (V11, V12) or `<= +0x380` (V13) stops the vote. A block whose QC round
+   plus one is not the current round is not a candidate (V14).
+3. With a zero parent hash the block time must exceed 1970-01-01 00:00:00 (`0xf6401a`,
+   `0x2e07e86..0x2e07f31`): equal is rejected after the block hash (V15), one nanosecond later
+   passes (V16). `0x2e20b00` then needs `+0x388 == +0x380` (V17 drops the set and stops).
+4. A stake lookup error (V18) is released and stops the vote; non-membership (V19) and the
+   timeout byte `+0x8d0` (V20) stop it too. All three call the lazy read `0x1560a40`
+   (`0x2e08569`), which the drift exit skips.
+5. Drift: `0x1567ba0` returns `|0x162a290(block time, clock)|` as f64 seconds (`secs +
+   nanos / 1e9`, `.rodata 0x458d50`, abs mask `0x450180`, non-finite gives 0.0), and
+   `ucomisd 0x459518 (3.5); ja` rejects. Exactly 3.5 s passes in both directions, across
+   midnight and across a year end (V21, V23, V25, V27); 3.500000001 s is rejected (V22, V24,
+   V26, V28), as is one day in the past (V29, 86400.0). `0x162a290` follows chrono: years
+   split by floor division by 400 (`imul 0x51eb851f`, sign corrections), days as 146,097
+   (`0x23ab1`) per cycle plus `365 * y`, the leap-day table entry for `y` (`lea` of `0x46bcaa`
+   at `0x162a2e0`, `movzx` at `0x162a2e7` and `0x162a33f`; 401 bytes equal to
+   `(y+3)/4-(y+99)/100+(y+399)/400`) and the ordinal, times 86,400 (`0x15180`), then seconds of
+   the day, plus one second when the block has the later second and the clock is inside a
+   leap second (`0x162a352..0x162a386`). A clock at `59 s + 1.5e9 ns` is therefore 3.5 s
+   before `63 s` (V30, passes) and 3.500000001 s before `63 s + 1 ns` (V31, rejected); without
+   that rule (C11) both would be 1 s smaller. Across midnight from `86399 s + 1.5e9 ns` the
+   rule does not apply (V32 2.5 s, V33 rejected). Day counts: one day across the end of the
+   leap year 2024 and of the common year 2100 (V43, V44, 86400.0), 157,054 days from 1970 to
+   2400 (V45, 13569465600.0) and 719,893 days from the clock in year -1 to 1970 (V46,
+   62198755200.0). Reading the table one entry later (C12) changes V43 and V45.
+6. Vote: the vote data from `0x59608b0` carries the block round (QC round plus one,
+   saturating), the QC round and the set round (`f38` when `f38 + 1 == f30`, else `f40`; V39,
+   V40). The stake lookup and the proposer query receive the set round; the proposer round
+   is the QC round plus two, saturating (V40: `u64::MAX`). On a proposer error (V41) the error
+   is released and nothing is written. Otherwise `+0xae8` becomes the block round
+   (`0x2e08523`) and `+0xb90` becomes the clock plus the f64 at `0x459038` (0.05) when
+   `+0xbd4` is set, or plus 0.0 (`0x2e08546..0x2e08672`, helper `0x1570f30`). The results
+   equal the arithmetic of `0x2e19920`: `00:01:40.05` (V06), unchanged without pacing (V34),
+   the next day `00:00:00.04` (V35), staying in a leap second `59 s + 1.55e9` (V36), leaving
+   it to `60 s + 0.01e9` (V37) and `NaiveDateTime::MAX` past `+262142-12-31` (V38). The vote
+   message (tag `0x8000000000000001`, `0x178` bytes) is pushed to the queue at `+0x3c0`.
+
+`controls.tsv`: twelve single-instruction mutations each change 1 to 33 vector outcomes:
+signed and unsigned comparisons of the pacing gate, the equal-time pass, the last voted
+bound, the genesis time bound, the inclusive 3.5 s bound, the pacing byte sense, the timeout
+byte, the next leader offset, the non-finite branch of `0x1567ba0`, the leap-second rule and
+the leap-day table address of `0x162a290`.
+
+## Implementation and comparison
+
+`HotStuffVoteState::try_vote` (`src/node115-consensus/src/voting.rs`), with
+`try_vote_from_store` and `try_vote_with_requests`, now takes `&mut RoundState` and no
+`now_nanos`: the pacing gate compares `RoundState::clock` (`+0xb9c`) with
+`RoundState::min_vote_time` (`+0xb90`) as packed tuples, the round gate reads
+`RoundState::last_voted_round` (`+0xae8`), and a vote writes `last_voted_round` and
+`min_vote_time = packed_add_subsecond(clock, pacing ? 50 ms : 0)`, the function
+`advance_round` (`0x2e19920`) uses, so the earliest vote time one path writes is the value
+the other reads. `HotStuffVoteState` no longer has `last_voted_round`, `min_vote_time_nanos`
+or `vote_pacing_enabled`, and `VoteEmitted` reports `new_min_vote_time` as a packed time. The
+drift is `unix_duration_since(block time, clock)` in `round_progression.rs`:
+`packed_day_number` (the cycle, table formula and ordinal of `0x162a290`) and chrono's
+leap-second rule in exact nanoseconds, rejected above 3.5e9. `drift_nanos` saturates at
+`u64::MAX`. `packed_from_unix_nanos` converts Unix nanoseconds to the packed form with
+chrono's year flags; it is not a target routine.
+
+`tests/vote_time_vectors.rs` replays `vote.tsv`: for 45 of the 46 vectors it builds the
+block with `PendingBlockHeader::from_block`, runs `try_vote` and requires the exit, the whole
+`RoundState` afterwards (only `last_voted_round` and `min_vote_time` may change), the stake
+and proposer call rounds in order, and the vote's block, QC and set rounds, hash byte and
+recipient. Wherever the target reached `0x2e0849c` it also requires the f64 rebuilt from the
+model's duration to have the emulated bits. V38's block time (`+262142-12-31`) does not fit
+`timestamp_nanos`, so for V38 only the write and the drift are checked through the helpers.
+A second test shows the f64 and nanosecond comparisons agree within 1,000 ns of both
+boundaries. A third test round-trips every representable packed time of the vectors and the
+year ends 2027, 2029, 2031, 2099 and 2399 that `0x16290d0` produced in the advance packet
+(A45..A49) through `packed_from_unix_nanos`. `rust_controls.py` applies 13 single-statement
+mutations of the model (pacing comparison, date and second signedness, last voted bound,
+genesis time, 3.5 s bound, leap-second rule, leap days, set round, next leader, both writes,
+pacing byte) and each fails the replay (`rust-controls.log`).
+
+Existing tests were moved to the joined API: `vote_batches.rs`, `vote_stakes.rs`,
+`vote_order.rs`, `vote_certificate.rs`, `vote_drift.rs` (now with a packed clock and a
+leap-second case) and the unit test in `voting.rs`.
+
+## Results and limitations
+
+- 46/46 vectors run to a classified exit; 12/12 target mutations are detected.
+- Rust: 45/46 vectors replayed through `try_vote` with matching exits, round state, calls and
+  votes (20 votes, 19 earliest vote time writes); V38's write through the helper; all 32
+  emulated drift values match bit for bit; 13/13 model mutations are detected; `cargo test`
+  for `node115-consensus` passes (127 tests).
+- `PendingBlockHeader::timestamp_nanos` remains Unix nanoseconds, so block times before 1970,
+  inside a leap second or after 2554 cannot reach `try_vote`; the target reads a packed
+  `NaiveDateTime` at block `+0x110`. The vote message is returned in `VoteEmitted`, not
+  queued in `RoundState::outbound`.
+- Stubs stand in for hashing, signing, the stake set, membership and proposer selection, so
+  their own semantics are not checked here. Batches, parent lookups (`0x24c5ba0`), requests
+  (`0x2e20050`) and the tree form of the pending map are not exercised. No byte-window
+  registration or progress gate is claimed.
+
+Next question: should `PendingBlockHeader` carry the packed block time from `+0x110`, so the
+parent time order at `0x2e07eeb..0x2e07f39` can be emulated and replayed with leap-second and
+pre-1970 block times?

@@ -27,6 +27,7 @@ BODY_A, BODY_44, BODY_B = 0x5594F60, 0x2C3F5E0, 0x55988F0
 SINK, RECORDER, SERIALIZER = 0x51FB310, 0x51CA4E0, 0x53D2FF0
 SLOT_RECORD, SLOT_DISCARD, SLOT_MOVE, SLOT_SPLIT, SLOT_LIST = 0x64EBC18, 0x64E6AD0, 0x64E7BB0, 0x64E7BD8, 0x64E6AD8
 SLOT_ALLOC, SLOT_MEMCPY, SLOT_FREE, SLOT_CLOCK, SLOT_GROW = 0x64DF480, 0x64DF508, 0x64DF4A0, 0x64E0990, 0x64EBBD8
+SLOT_REALLOC = 0x64DF588                             # finish_grow 0x43bd5cb: (old ptr, new size)
 LOOKUP, HASH, ALLOC_KEY = 0x4DE3AD0, 0x421DC00, 0x543BF40
 DROP_DELTA, DROP_RECORD, MODE0_WRITER, MODE2_WRITER = 0x51C1890, 0x51C15A0, 0x4E3C5A0, 0x4E3BE20
 FIELD_HELPERS = {0x509A2B0: "tag", 0x506D150: "address", 0x507EFC0: "f64", 0x5079EE0: "u64", 0x5B2C010: "close"}
@@ -257,18 +258,178 @@ def variant_names(image):
     return rows
 
 
+# ---------------------------------------------------------------- 0x421dc00 (event context bytes), real bytes
+def context_id(image, rsi, rdx, rcx, r8, patches=None):
+    """Run the real 0x421dc00 with the call site's argument registers.
+
+    RE-005-node115-event-context-id reads the arguments as rdi out, sil mode, rdx a, rcx b, r8 c. Mode and a
+    select the branch: the arithmetic one calls nothing; the MessagePack (0x38d3100 -> 0x41d4eb0 -> Keccak
+    0x5cda910/0x5cdad40) and ABI (0x44e6af0, 0x169e350) ones run their real callees here too. Every direct call
+    and every slot whose R_X86_64_RELATIVE target lies in .text runs the real bytes; only the allocator slots
+    (malloc 0x64df480, realloc 0x64df588, free 0x64df4a0) and memcpy are hooked. The overlay then writes len(a),
+    a, len(b), b, len(c), c from byte 10.
+    """
+    m = Machine(image, patches)
+    m.memory.reset()
+    m.memory.statics.clear()
+    text = image.named[".text"]
+    lo, hi = text["address"], text["address"] + text["size"]
+
+    class Text:
+        def __contains__(self, va):
+            return lo <= va < hi and va not in m.calls
+    m.real = Text()
+    for slot, target in image.relative().items():
+        if lo <= target < hi:
+            m.memory.statics[slot] = target
+    heap, sizes = [HEAP_BASE + 0x200000], {}
+
+    def bump(n):
+        at = heap[0]
+        heap[0] += (n + 0x3F) & ~0x3F
+        sizes[at] = n
+        return at
+
+    def memcpy(mm):
+        r = mm.regs
+        mm.memory.copy(r[RDI], r[RSI], r[RDX])
+        r[RAX] = r[RDI]
+
+    def malloc(mm):
+        mm.regs[RAX] = bump(mm.regs[RDI])
+
+    def realloc(mm):
+        r = mm.regs
+        at = bump(r[RSI])
+        mm.memory.copy(at, r[RDI], min(sizes.pop(r[RDI]), r[RSI]))
+        r[RAX] = at
+
+    def free(mm):
+        sizes.pop(mm.regs[RDI])
+    for slot, fn in ((SLOT_MEMCPY, memcpy), (SLOT_ALLOC, malloc), (SLOT_REALLOC, realloc), (SLOT_FREE, free)):
+        m.memory.statics[slot] = MARK_BASE + slot
+        m.slots[MARK_BASE + slot] = fn
+    out = HEAP_BASE + 0x100
+    m.memory.put_bytes(out, b"\x5a" * 32)
+    m.run(HASH, {RDI: out, RSI: rsi, RDX: rdx, RCX: rcx, R8: r8})
+    require(not sizes, "0x421dc00 frees every allocation it makes")
+    if patches is None:
+        SEEN["hash"].update(m.seen)
+    return m.memory.bytes_at(out, 32)
+
+
+CONTEXT_K = 0xF1357AEA2E62A9C5
+CONTEXT_SEEDS = (0x89ABD75173154E28, 0xEA62407FF1EA5BB8, 0xB1825C50E63CE358, 0x78C3727A71762F98)
+
+
+def re005_arithmetic_context(a, b, c):
+    """RE-005-node115-event-context-id's reading of 0x421dc00 for the arithmetic branch (mode < 2, or mode 2
+    with a > 0x19067a34): words rotl20((seed*K + c + s)*K) big-endian with s = (a*K + b)*K, then the overlay
+    len||a, len||b from byte 10 and len||c only when it fits. Used only to cross-check the real bytes."""
+    s = (((a * CONTEXT_K) + b) * CONTEXT_K) & TOP
+    out = bytearray()
+    for seed in CONTEXT_SEEDS:
+        w = ((((seed * CONTEXT_K) + c + s) & TOP) * CONTEXT_K) & TOP
+        out += (((w << 20) | (w >> 44)) & TOP).to_bytes(8, "big")
+    zeros = [(64 - v.bit_length()) // 8 for v in (a, b, c)]
+
+    def put(at, value, z):
+        out[at] = 8 - z
+        out[at + 1:at + 9 - z] = value.to_bytes(8, "big")[z:]
+        return at + 9 - z
+    at = put(put(10, a, zeros[0]), b, zeros[1])
+    if zeros[0] + zeros[1] + 4 >= 9 - zeros[2]:
+        put(at, c, zeros[2])
+    return bytes(out)
+
+
+def keccak256(data):
+    """Keccak-256 (rate 136, delimiter 0x01), written from the Keccak reference description."""
+    rc = [0x0000000000000001, 0x0000000000008082, 0x800000000000808A, 0x8000000080008000, 0x000000000000808B,
+          0x0000000080000001, 0x8000000080008081, 0x8000000000008009, 0x000000000000008A, 0x0000000000000088,
+          0x0000000080008009, 0x000000008000000A, 0x000000008000808B, 0x800000000000008B, 0x8000000000008089,
+          0x8000000000008003, 0x8000000000008002, 0x8000000000000080, 0x000000000000800A, 0x800000008000000A,
+          0x8000000080008081, 0x8000000000008080, 0x0000000080000001, 0x8000000080008008]
+    rot = [[0, 36, 3, 41, 18], [1, 44, 10, 45, 2], [62, 6, 43, 15, 61], [28, 55, 25, 21, 56], [27, 20, 39, 8, 14]]
+
+    def rol(v, n):
+        return ((v << n) | (v >> (64 - n))) & TOP if n else v
+
+    def permute(a):
+        for r in rc:
+            c = [a[x][0] ^ a[x][1] ^ a[x][2] ^ a[x][3] ^ a[x][4] for x in range(5)]
+            d = [c[(x - 1) % 5] ^ rol(c[(x + 1) % 5], 1) for x in range(5)]
+            a = [[a[x][y] ^ d[x] for y in range(5)] for x in range(5)]
+            b = [[0] * 5 for _ in range(5)]
+            for x in range(5):
+                for y in range(5):
+                    b[y][(2 * x + 3 * y) % 5] = rol(a[x][y], rot[x][y])
+            a = [[b[x][y] ^ (~b[(x + 1) % 5][y] & b[(x + 2) % 5][y]) for y in range(5)] for x in range(5)]
+            a[0][0] ^= r
+        return a
+    pad = bytearray(data) + b"\x01"
+    pad += b"\x00" * (-len(pad) % 136)
+    pad[-1] |= 0x80
+    state = [[0] * 5 for _ in range(5)]
+    for at in range(0, len(pad), 136):
+        for i in range(17):
+            state[i % 5][i // 5] ^= int.from_bytes(pad[at + 8 * i:at + 8 * i + 8], "little")
+        state = permute(state)
+    return b"".join(state[i % 5][i // 5].to_bytes(8, "little") for i in range(4))
+
+
+def msgpack_uint(v):
+    if v < 0x80:
+        return bytes([v])
+    for limit, head, width in ((0x100, 0xCC, 1), (0x10000, 0xCD, 2), (1 << 32, 0xCE, 4)):
+        if v < limit:
+            return bytes([head]) + v.to_bytes(width, "big")
+    return b"\xcf" + v.to_bytes(8, "big")
+
+
+def re005_overlay(base, a, b, c):
+    out = bytearray(base)
+    zeros = [(64 - v.bit_length()) // 8 for v in (a, b, c)]
+
+    def put(at, value, z):
+        out[at] = 8 - z
+        out[at + 1:at + 9 - z] = value.to_bytes(8, "big")[z:]
+        return at + 9 - z
+    at = put(put(10, a, zeros[0]), b, zeros[1])
+    if zeros[0] + zeros[1] + 4 >= 9 - zeros[2]:
+        put(at, c, zeros[2])
+    return bytes(out)
+
+
+def re005_branch(mode, a):
+    """RE-005's branch rule for 0x421dc00 (0x421dc17, 0x421dcd2, 0x421de1b)."""
+    if mode < 2:
+        return "arithmetic"
+    if mode == 2:
+        return "arithmetic" if a > 0x19067A34 else "msgpack" if a >= 0xDF59BC0 else "abi"
+    return "arithmetic" if a > 0x2A166DE8 else "abi" if a <= 0xD377BE0 else "msgpack"
+
+
+def re005_msgpack_context(a, b, c):
+    """RE-005's reading of the MessagePack branch: Keccak-256 of the array [a, b, c], then the overlay."""
+    return re005_overlay(keccak256(b"\x93" + msgpack_uint(a) + msgpack_uint(b) + msgpack_uint(c)), a, b, c)
+
+
 # ---------------------------------------------------------------- inner body A (recording vault transfer)
 class InnerA:
     """Runs the real bytes of 0x5594f60 from a mid-body point with a synthesized frame; callees are hooked."""
 
-    def __init__(self, image, patches=None, hash_mode=1, lookup_hit=True):
+    def __init__(self, image, patches=None, hash_mode=1, lookup_hit=True, word_28=None, mode=0x02):
         self.rig = rig = Rig(image, patches=patches)
+        self.patches = patches
         self.sinks, self.calls = [], []
         # state, vault object, list element, payload copy and depositor bytes
         rig.put(BASE, pattern("state-head", 0x80))
         rig.q(BASE, hash_mode)                           # word tested by `cmp dword [r12], 1`
+        if word_28 is not None:
+            rig.q(BASE + 0x28, word_28)                  # a = [state+0x28], the branch selector with the mode
         rig.put(BASE + 0x60, TIME)
-        rig.m.memory.write(BASE + 0x170A, 1, 0x02)       # mode byte at +0x170a (0xb9a + 0xb70)
+        rig.m.memory.write(BASE + 0x170A, 1, mode)       # mode byte at +0x170a (0xb9a + 0xb70)
         rig.put(VAULT_OBJ, pattern("vault-object", 0x100))
         rig.put(VAULT_OBJ + 0x8C, VAULT)
         rig.put(VAULT_OBJ + 0xA0, LEADER)
@@ -303,10 +464,11 @@ class InnerA:
         r[RAX] = LIST0
 
     def on_hash(self, m):
+        # SysV order: rdi out (frame offset), sil mode, rdx a, rcx b, r8 c. The 32 bytes come from the real
+        # 0x421dc00 bytes run with these argument registers (context_id below), not from a stand-in pattern.
         r = m.regs
-        args = [r[RSI] & 0xFF, h(r[RCX]), h(r[RDX]), r[R8] & 0xFFFFFFFF]
-        self.calls.append(["hash"] + args)
-        self.rig.put(r[RDI], pattern("hash:%r" % (args,), 32))
+        self.calls.append(["hash", h(r[RDI] - FRAME), r[RSI] & 0xFF, h(r[RDX]), h(r[RCX]), r[R8]])
+        self.rig.put(r[RDI], context_id(self.rig.image, r[RSI], r[RDX], r[RCX], r[R8], self.patches))
 
     def on_alloc(self, m):
         r = m.regs
@@ -438,7 +600,7 @@ def split_result(commission):
     return body
 
 
-SEEN = {"inner_a": set(), "sink": set()}
+SEEN = {"inner_a": set(), "sink": set(), "hash": set()}
 
 
 def inner_a_cases(image, patches=None):
@@ -458,7 +620,23 @@ def inner_a_cases(image, patches=None):
     a = InnerA(image, patches)
     end = a.withdraw(struct.pack("<Q", NONE) + pattern("empty", 0x160))
     rows["withdraw_empty"] = {"end": h(end), "sinks": a.sinks, "calls": a.calls}
+    # The gate compares the whole dword with 1; the mode byte only matters for some a (review finding 2).
+    for name, hash_mode, word_28, mode in GATE_AND_MODE_CASES:
+        a = InnerA(image, patches, hash_mode, word_28=word_28, mode=mode)
+        end = a.deposit(move_success())
+        rows[name] = {"end": h(end), "sinks": a.sinks, "calls": a.calls}
     return rows
+
+
+# (name, state dword, [state+0x28] or None for the fixture's word, mode byte at +0x170a)
+GATE_AND_MODE_CASES = (
+    ("deposit_state_3", 3, None, 2),
+    ("deposit_state_0x101", 0x101, None, 2),
+    ("deposit_a_0x10000000_mode_0", 1, 0x10000000, 0),
+    ("deposit_a_0x10000000_mode_2", 1, 0x10000000, 2),
+    ("deposit_a_0x20000000_mode_2", 1, 0x20000000, 2),
+    ("deposit_a_0x20000000_mode_3", 1, 0x20000000, 3),
+)
 
 
 def check_inner_a(rows):
@@ -475,10 +653,15 @@ def check_inner_a(rows):
                                                [h(LIST0), h(BASE + 0x80), h(BASE + 0x670)], TIME.hex()],
             "move core: result buffer, vault object, depositor, amount, block time, r9b 0, context words")
     head = pattern("state-head", 0x80)
-    want_hash = [2, h(struct.unpack_from("<Q", head, 8)[0]), h(struct.unpack_from("<Q", head, 0x28)[0]), 0]
+    word_28, word_08 = struct.unpack_from("<Q", head, 0x28)[0], struct.unpack_from("<Q", head, 8)[0]
+    want_hash = [2, h(word_28), h(word_08), 0]                # sil, rdx, rcx, r8
     hashes = [c[1:] for c in dep["calls"] if c[0] == "hash"]
-    require(hashes == [want_hash] and s["hash"] == pattern("hash:%r" % (want_hash,), 32).hex(),
-            "state word 1: 0x421dc00(out, mode byte +0x170a, [+8], [+0x28], 0) fills the 32-byte hash")
+    require(hashes == [["0x150"] + want_hash],
+            "state word 1: 0x421dc00(out rsp+0x150, mode=byte +0x170a, a=[+0x28] (rdx), b=[+8] (rcx), c=0)")
+    # RE-005-node115-event-context-id overlay: byte 10 len(a), a big-endian, len(b), b, len(c)=0 for c=0.
+    overlay = "08" + "%016x" % word_28 + "08" + "%016x" % word_08 + "00"
+    require(s["hash"][20:58] == overlay and s["hash"] == re005_arithmetic_context(word_28, word_08, 0).hex(),
+            "the real 0x421dc00 bytes overlay a=[+0x28] before b=[+8] and equal RE-005's arithmetic reading")
     require([c for c in dep["calls"] if c[0] == "lookup"][0][1] == VAULT.hex(), "lookup key is the vault")
     zero = rows["deposit_zero_hash"]["sinks"][0]
     require(zero["hash"] == "00" * 32 and not [c for c in rows["deposit_zero_hash"]["calls"] if c[0] == "hash"],
@@ -495,7 +678,9 @@ def check_inner_a(rows):
             "split call arguments")
     require([c for c in wc["calls"] if c[0] in ("alloc_key", "memcpy")] == [["memcpy", 0xA8], ["alloc_key", 1, 0x14]],
             "leader event copies 0xa8 delta bytes and allocates one 20-byte key")
-    require(lead["hash"] == main["hash"] != "00" * 32, "both withdrawal events carry the same hash")
+    require([c[1:] for c in wc["calls"] if c[0] == "hash"] == [["0x60"] + want_hash, ["0x150"] + want_hash]
+            and lead["hash"] == main["hash"] == s["hash"],
+            "both withdrawal events carry the same hash: 0x421dc00 into rsp+0x60, then rsp+0x150, same arguments")
     full = result + pattern("split-result-stack", 0x168)[len(result):]
     require(lead["users"] == {"cap": 1, "len": 1, "keys": [LEADER.hex()]} and lead["delta"] == full[0xB8:0x168].hex(),
             "leader event: users [leader], delta = split result +0xb8")
@@ -505,6 +690,25 @@ def check_inner_a(rows):
             "no leader record: only the withdrawal event")
     require(rows["withdraw_empty"]["sinks"] == [] and rows["withdraw_empty"]["end"] == "0x5596e22",
             "empty split result records nothing")
+    for name, hash_mode, a, mode in GATE_AND_MODE_CASES:
+        row = rows[name]
+        require(row["end"] == "0x5595fd2" and len(row["sinks"]) == 1 and row["sinks"][0]["delta"] == s["delta"],
+                name + ": the same vaultDeposit sink call")
+        got, hashes = row["sinks"][0]["hash"], [c[1:] for c in row["calls"] if c[0] == "hash"]
+        if hash_mode != 1:
+            require(not hashes and got == "00" * 32, name + ": a state dword other than 1 skips 0x421dc00 (zero bytes)")
+            continue
+        require(hashes == [["0x150", mode, h(a), h(word_08), 0]], name + ": 0x421dc00(mode, a, [+8], 0)")
+        branch = re005_branch(mode, a)
+        want = (re005_arithmetic_context(a, word_08, 0) if branch == "arithmetic"
+                else re005_msgpack_context(a, word_08, 0))
+        require(branch in ("arithmetic", "msgpack") and got == want.hex(),
+                name + ": the real 0x421dc00 bytes equal RE-005's %s reading" % branch)
+    pairs = (("deposit_a_0x10000000_mode_0", "deposit_a_0x10000000_mode_2"),
+             ("deposit_a_0x20000000_mode_2", "deposit_a_0x20000000_mode_3"))
+    for one, two in pairs:
+        require(rows[one]["sinks"][0]["hash"] != rows[two]["sinks"][0]["hash"],
+                "%s and %s: the mode byte changes the 32 bytes" % (one, two))
 
 
 # ---------------------------------------------------------------- the sink and its recorder
@@ -652,7 +856,7 @@ def controls(image, names, rows, sinks):
             return str(err)[:120] or type(err).__name__
         return None
     originals = {0x53D3F82: 0x10, 0x5595FAB: 0xC0, 0x5595F41: 0x02, 0x5595F66: 0x01, 0x5596C9A: 0xA0,
-                 0x51FB3FB: 0xB0, 0x51CA544: 0xF8, 0x51FB370: 0x71}
+                 0x51FB3FB: 0xB0, 0x51CA544: 0xF8, 0x51FB370: 0x71, 0x5595F75: 0x28, 0x421DC1A: 0x02}
     for va, byte in originals.items():
         require(image.blob[image.offset(va)] == byte, "control patch site %#x holds %#x" % (va, byte))
     results = []
@@ -663,7 +867,9 @@ def controls(image, names, rows, sinks):
     for label, patch in (("receiver base+0x7c0 -> +0x7c8", {0x5595FAB: 0xC8}),
                          ("users length 2 -> 1 at 0x5595f3c", {0x5595F41: 0x01}),
                          ("hash gate cmp [r12],1 -> 2", {0x5595F66: 0x02}),
-                         ("withdraw leader key +0xa0 -> +0xa4", {0x5596C9A: 0xA4})):
+                         ("hash a = [r12+0x28] -> [r12+0x08] (rdx load at 0x5595f71)", {0x5595F75: 0x08}),
+                         ("withdraw leader key +0xa0 -> +0xa4", {0x5596C9A: 0xA4}),
+                         ("0x421dc00 mode split cmp sil,2 -> 3 (mode 2 then stays arithmetic)", {0x421DC1A: 0x03})):
         results.append([label, detected(lambda p=patch: check_inner_a(inner_a_cases(image, p)))])
     # sink: delta copy length 0xb0 -> 0xa8 in the recorded path (0x51fb3fa mov edx,0xb0)
     results.append(["sink record delta copy 0xb0 -> 0xa8", detected(
@@ -712,7 +918,7 @@ def run(write):
     sinks = sink_cases(image, rows)
     check_sinks(sinks)
     coverage = {}
-    for label, starts in (("inner_a", (BODY_A,)), ("sink", (SINK, RECORDER))):
+    for label, starts in (("inner_a", (BODY_A,)), ("sink", (SINK, RECORDER)), ("hash", (HASH,))):
         for start in starts:
             s0, e0, body = insns(image, start)
             ran = sorted(i.address for i in body if i.address in SEEN[label])

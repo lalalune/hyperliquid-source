@@ -71,8 +71,8 @@ impl Drop for LockId {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub struct LockLocation<Id = LockIdentity> {
-    pub id: Id,
+pub struct LockLocation {
+    pub id: LockIdentity,
     pub call_location: CodeLocation,
 }
 
@@ -83,11 +83,11 @@ pub struct LockOrderWitness {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct LockOrderingViolation<Id = LockIdentity> {
-    pub reverse_edge: (Id, Id),
+pub struct LockOrderingViolation {
+    pub reverse_edge: (LockIdentity, LockIdentity),
     pub reverse_witness: LockOrderWitness,
-    pub lock_a: LockLocation<Id>,
-    pub lock_b: LockLocation<Id>,
+    pub lock_a: LockLocation,
+    pub lock_b: LockLocation,
 }
 
 type Edges = HashMap<(LockIdentity, LockIdentity), LockOrderWitness>;
@@ -405,8 +405,25 @@ mod tests {
 }
 
 /// The Debug vtables select the representation of the identity in each diagnostic.
+/// The tracked records above stay concrete. A derive on a generic type loses the
+/// trivial copy that 0x15d3400 uses to clone the stack.
 pub mod diagnostic {
-    pub use super::LockLocation;
+    use super::{CodeLocation, LockOrderWitness};
+
+    /// Acquisition paired with a lookup key for the name registry (`0x15440e0`).
+    #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+    pub struct LockLocation<Id> {
+        pub id: Id,
+        pub call_location: CodeLocation,
+    }
+
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    pub struct LockOrderingViolation<Id> {
+        pub reverse_edge: (Id, Id),
+        pub reverse_witness: LockOrderWitness,
+        pub lock_a: LockLocation<Id>,
+        pub lock_b: LockLocation<Id>,
+    }
 
     /// Lock identifier with deadlock-detection toggle (`0x1544000`).
     #[derive(Clone, Debug, PartialEq, Eq, Hash)]

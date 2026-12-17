@@ -1,0 +1,129 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+[exit 0]
+$ objdump -d --no-show-raw-insn --start-address=0x38d8100 --stop-address=0x38d823b artifacts/node/115/hl-node
+artifacts/node/115/hl-node:     file format elf64-x86-64
+Disassembly of section .text:
+00000000038d8100 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2470330>:
+ 38d8100:	push   %r15
+ 38d8102:	push   %r14
+ 38d8104:	push   %r12
+ 38d8106:	push   %rbx
+ 38d8107:	sub    $0x58,%rsp
+ 38d810b:	mov    %rdi,%rbx
+ 38d810e:	mov    %rsi,0x50(%rsp)
+ 38d8113:	mov    %edx,0x4(%rsp)
+ 38d8117:	mov    0x2c087fa(%rip),%r14        # 64e0918 <__register_atfork@plt+0xeed88>
+ 38d811e:	mov    0x50(%r14),%eax
+ 38d8122:	test   %eax,%eax
+ 38d8124:	jne    38d81e3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x247024d>
+ 38d812a:	add    $0x18,%r14
+ 38d812e:	mov    %r14,0x20(%rsp)
+ 38d8133:	lea    -0x119a4a(%rip),%r15        # 37be6f0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2589d40>
+ 38d813a:	mov    %r15,0x28(%rsp)
+ 38d813f:	lea    0x2b968aa(%rip),%rax        # 646e9f0 <__register_atfork@plt+0x7ce60>
+ 38d8146:	mov    %rax,0x30(%rsp)
+ 38d814b:	lea    0xe0569e(%rip),%rax        # 46dd7f0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x166ac40>
+ 38d8152:	mov    %rax,0x38(%rsp)
+ 38d8157:	lea    -0x348f5e7(%rip),%rsi        # 448b77 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58ff8b9>
+ 38d815e:	mov    0x2c07583(%rip),%r12        # 64df6e8 <__register_atfork@plt+0xedb58>
+ 38d8165:	lea    0x8(%rsp),%r14
+ 38d816a:	lea    0x20(%rsp),%rdx
+ 38d816f:	mov    %r14,%rdi
+ 38d8172:	call   *%r12
+ 38d8175:	mov    %r14,0x20(%rsp)
+ 38d817a:	mov    %r15,0x28(%rsp)
+ 38d817f:	lea    0x4(%rsp),%rax
+ 38d8184:	mov    %rax,0x30(%rsp)
+ 38d8189:	mov    0x2c089d8(%rip),%rax        # 64e0b68 <__register_atfork@plt+0xeefd8>
+ 38d8190:	mov    %rax,0x38(%rsp)
+ 38d8195:	lea    0x50(%rsp),%rax
+ 38d819a:	mov    %rax,0x40(%rsp)
+ 38d819f:	mov    0x2c088f2(%rip),%rax        # 64e0a98 <__register_atfork@plt+0xeef08>
+ 38d81a6:	mov    %rax,0x48(%rsp)
+ 38d81ab:	lea    -0x34a5498(%rip),%rsi        # 432d1a <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x5915716>
+ 38d81b2:	lea    0x20(%rsp),%rdx
+ 38d81b7:	mov    %rbx,%rdi
+ 38d81ba:	call   *%r12
+ 38d81bd:	mov    0x8(%rsp),%rsi
+ 38d81c2:	test   %rsi,%rsi
+ 38d81c5:	je     38d81d4 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x247025c>
+ 38d81c7:	mov    0x10(%rsp),%rdi
+ 38d81cc:	xor    %edx,%edx
+ 38d81ce:	call   *0x2c072cc(%rip)        # 64df4a0 <__register_atfork@plt+0xed910>
+ 38d81d4:	mov    %rbx,%rax
+ 38d81d7:	add    $0x58,%rsp
+ 38d81db:	pop    %rbx
+ 38d81dc:	pop    %r12
+ 38d81de:	pop    %r14
+ 38d81e0:	pop    %r15
+ 38d81e2:	ret
+ 38d81e3:	mov    %r14,0x8(%rsp)
+ 38d81e8:	lea    0x8(%rsp),%rax
+ 38d81ed:	mov    %rax,0x20(%rsp)
+ 38d81f2:	lea    0x50(%r14),%rdi
+ 38d81f6:	lea    0x2b96853(%rip),%rcx        # 646ea50 <__register_atfork@plt+0x7cec0>
+ 38d81fd:	lea    0x2b96834(%rip),%r8        # 646ea38 <__register_atfork@plt+0x7cea8>
+ 38d8204:	lea    0x20(%rsp),%rdx
+ 38d8209:	mov    $0x1,%esi
+ 38d820e:	call   *0x2c077dc(%rip)        # 64df9f0 <__register_atfork@plt+0xede60>
+ 38d8214:	jmp    38d812a <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2470306>
+ 38d8219:	mov    %rax,%rbx
+ 38d821c:	mov    0x8(%rsp),%rsi
+ 38d8221:	test   %rsi,%rsi
+ 38d8224:	je     38d8233 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x24701fd>
+ 38d8226:	mov    0x10(%rsp),%rdi
+ 38d822b:	xor    %edx,%edx
+ 38d822d:	call   *0x2c0726d(%rip)        # 64df4a0 <__register_atfork@plt+0xed910>
+ 38d8233:	mov    %rbx,%rdi
+ 38d8236:	call   63f0a50 <_Unwind_Resume@plt>
+[exit 0]
+$ python3 research/work-items/RE-015-node115-periodic-abci-state-path/verify.py --build
+   --> src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+build: fn _ZN10abci_paths24periodic_abci_state_path17hcfb501aadfc97406E 315 B sha256 9cdc2acaa450928975d2495b8d92e058df3e4ae885c0979f0bdb08a92874c444
+build: caller _ZN3app25periodic_abci_state_paths17he89bee39adb5862cE 501 B sha256 cace143e345cde93f9bc8baf16d0ee1b3569f5788143b8a73677ea1ea74ff185
+fn 0x38d8100..0x38d823b 315 B masked_equal=True operands=17 linked_equals_node=True
+  +23 mov got: GOT 0x64e0918 -> STATIC_CONFIG 0x64f06c0 (anchor shared with RE-015 freeze-abci-height-path)
+  +36 jne internal: internal branch to +227
+  +51 lea text: local helper 0x37be6f0 (20 B) equal to ours modulo 1 rip field(s); tail targets 0x167fa70
+  +63 lea data: data .data.rel.ro 0x646e9f0: 16 B equal with 1 pointer slot(s) matched
+  +75 lea text: local helper 0x46dd7f0 (19 B) equal to ours modulo 1 rip field(s); tail targets 0x167fa70
+  +87 lea data: data .rodata 0x448b77: 10 B equal with 0 pointer slot(s) matched
+  +94 mov got: GOT 0x64df6e8 -> 0x141e3a0, registered window label contains 'format12format_inner'
+  +137 mov got: GOT 0x64e0b68 -> 0x150ce90, registered window label contains 'foundation day display'
+  +159 mov got: GOT 0x64e0a98 -> 0x1689420, registered window label contains '3impyNtB9_7Display3fmt'
+  +171 lea data: data .rodata 0x432d1a: 13 B equal with 0 pointer slot(s) matched
+  +206 call got: GOT 0x64df4a0 -> 0x635de30, registered window label contains '_rjem_sdallocx'
+  +246 lea data: data .data.rel.ro 0x646ea50: 40 B equal with 2 pointer slot(s) matched; vtable listed in RE-015 static-config-force-instances records
+  +253 lea data: data .data.rel.ro 0x646ea38: 24 B equal with 1 pointer slot(s) matched
+  +270 call got: GOT 0x64df9f0 -> 0x5c87d50, registered window label contains '4Once4call'
+  +276 jmp internal: internal branch to +42
+  +301 call got: GOT 0x64df4a0 -> 0x635de30, registered window label contains '_rjem_sdallocx'
+  +310 call plt: PLT 0x63f0a50 -> _Unwind_Resume
+caller 0x38d8240 node 470 B ours 501 B positional masked-equal 221 (not matched)
+[exit 0]
+$ python3 research/work-items/RE-015-node115-periodic-abci-state-path/verify.py --check
+check: records.json and linked.bin reproduce
+fn 0x38d8100..0x38d823b 315 B masked_equal=True operands=17 linked_equals_node=True
+  +23 mov got: GOT 0x64e0918 -> STATIC_CONFIG 0x64f06c0 (anchor shared with RE-015 freeze-abci-height-path)
+  +36 jne internal: internal branch to +227
+  +51 lea text: local helper 0x37be6f0 (20 B) equal to ours modulo 1 rip field(s); tail targets 0x167fa70
+  +63 lea data: data .data.rel.ro 0x646e9f0: 16 B equal with 1 pointer slot(s) matched
+  +75 lea text: local helper 0x46dd7f0 (19 B) equal to ours modulo 1 rip field(s); tail targets 0x167fa70
+  +87 lea data: data .rodata 0x448b77: 10 B equal with 0 pointer slot(s) matched
+  +94 mov got: GOT 0x64df6e8 -> 0x141e3a0, registered window label contains 'format12format_inner'
+  +137 mov got: GOT 0x64e0b68 -> 0x150ce90, registered window label contains 'foundation day display'
+  +159 mov got: GOT 0x64e0a98 -> 0x1689420, registered window label contains '3impyNtB9_7Display3fmt'
+  +171 lea data: data .rodata 0x432d1a: 13 B equal with 0 pointer slot(s) matched
+  +206 call got: GOT 0x64df4a0 -> 0x635de30, registered window label contains '_rjem_sdallocx'
+  +246 lea data: data .data.rel.ro 0x646ea50: 40 B equal with 2 pointer slot(s) matched; vtable listed in RE-015 static-config-force-instances records
+  +253 lea data: data .data.rel.ro 0x646ea38: 24 B equal with 1 pointer slot(s) matched
+  +270 call got: GOT 0x64df9f0 -> 0x5c87d50, registered window label contains '4Once4call'
+  +276 jmp internal: internal branch to +42
+  +301 call got: GOT 0x64df4a0 -> 0x635de30, registered window label contains '_rjem_sdallocx'
+  +310 call plt: PLT 0x63f0a50 -> _Unwind_Resume
+caller 0x38d8240 node 470 B ours 501 B positional masked-equal 221 (not matched)
+[exit 0]
+$ overlaps.py
+[exit 0]

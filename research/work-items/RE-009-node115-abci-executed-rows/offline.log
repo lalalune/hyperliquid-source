@@ -1,0 +1,26 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+map_drop tree node offsets ['0xb0', '0x194', '0x196', '0x198'] in the probe and in ['0x246e590', '0x392e6b0', '0x5242a80']
+map_next_back tree node offsets ['0x160', '0x1c0', '0x1c2', '0x1c8'] in the probe and in ['0x239a3d0', '0x514dc20']
+batch_drop 226 bytes, 4 copies, 6 relocations bound in each; excluded []
+    0x29e6a60 0x2de8030* 0x57db900 0x5a45510*
+slot_drain_drop 257 bytes, 1 copies, 6 relocations bound in each; excluded []
+    0x5820980*
+row_drop 513 bytes, 4 copies, 12 relocations bound in each; excluded []
+    0x2932490 0x2c9b9d0 0x53db880 0x56374e0
+row_result_drop 19 bytes, 2 copies, 2 relocations bound in each; excluded []
+    0x2c820a0 0x5620aa0
+row_result_drop_inline 224 bytes, 1 copies, 5 relocations bound in each; excluded []
+    0x22f99b0*
+map_drop 43 bytes, 25 copies, 2 relocations bound in each; excluded ['0x1588b00', '0x3004fd0', '0x34a3b80', '0x36cf4a0', '0x38ec440', '0x3cefe60', '0x3d54620', '0x3d83c50', '0x3f1f650', '0x452c940', '0x4e4db50', '0x5a412f0']
+    0x187a4d0 0x1881060 0x18870b0 0x1d93570 0x1d99ec0 0x1d9f410 0x2779400* 0x29e3460 0x2a9c160 0x2c890d0 0x2ddc780 0x300d940 0x3cef2f0 0x3cf4600 0x3f28370 0x484f200 0x4855b20 0x485b8e0 0x4dea8b0 0x50ef140 0x51af200 0x5625280 0x5625db0 0x5628f00 0x5a3fd50
+map_next_back 74 bytes, 4 copies, 1 relocations bound in each; excluded []
+    0x2666c80* 0x2666cd0* 0x4e2a4e0 0x4e2a530
+box_discard 62 bytes, 7 copies, 4 relocations bound in each; excluded ['0x300e900', '0x30291b0', '0x3f29440', '0x3f3be70']
+    0x1887460 0x18a1190 0x1d9f780 0x1daea40 0x2c86fc0 0x485bc90 0x4875640
+48 bodies 5280 bytes; * = every direct caller is an abci body
+rejected {'control': '8-byte aligned error', 'start': '0x5820980', 'native_bytes': 257, 'body_bytes': [257], 'bytes_equal': False, 'jump_table_equal': None}
+rejected {'control': 'one code fewer', 'start': '0x2de8030', 'native_bytes': 226, 'body_bytes': [226], 'bytes_equal': False, 'jump_table_equal': None}
+rejected {'control': '24-byte map value', 'start': '0x2779400', 'native_bytes': 43, 'body_bytes': [43], 'bytes_equal': False, 'jump_table_equal': None}
+rejected {'control': 'row arms D and M swapped', 'start': '0x56374e0', 'native_bytes': 513, 'body_bytes': [513], 'bytes_equal': False, 'jump_table_equal': None}
+bodies.bin 44028e5b7f3d26f9f96967a7527af0f44e5585c82221ebe548ce3316bc292ede
+compiled.json 3e35c098320cff7cf88599c94e484d47e102978d88f18a7f7a27a008004bfdb8

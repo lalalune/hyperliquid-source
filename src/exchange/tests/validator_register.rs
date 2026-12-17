@@ -11,8 +11,9 @@ use exchange::validator_register::{
 };
 use exchange::Address;
 use node115_staking::{
-    add_secs_saturating, ActiveValidatorStake, DelegationState, EpochMinStake, JailingTime,
-    StakingChain, ValidatorDelegationInfo, ValidatorLifecycleState, ValidatorProfileInput,
+    add_secs_saturating, ActiveValidatorStake, DelegationMode, DelegationState, EpochMinStake,
+    JailingTime, StakingChain, ValidatorDelegationInfo, ValidatorLifecycleState,
+    ValidatorProfileInput,
 };
 
 const VECTORS: &str = include_str!(
@@ -508,8 +509,9 @@ fn models() -> (ValidatorLifecycleState, DelegationState) {
 /// The rows the register arm of 0x3c3d480 leaves for 0x3c34fd0, as observed in
 /// research/work-items/RE-010-node115-validator-registration-rows/rows.tsv:
 /// the +0x10 row holds two zero words and the +0x288 row carries `now` with its
-/// flag clear; the +0xd0 profile keeps the action's disable flag.
-fn assert_registration_rows(delegation: &DelegationState, current_stake: u64) {
+/// flag clear; the +0xd0 profile row keeps the action's disable byte +0x50
+/// (RE-010-node115-registration-profile-flag/flag.tsv).
+fn assert_registration_rows(delegation: &DelegationState, current_stake: u64, disabled: bool) {
     assert_eq!(
         delegation.active_stakes[&USER],
         ActiveValidatorStake {
@@ -520,7 +522,7 @@ fn assert_registration_rows(delegation: &DelegationState, current_stake: u64) {
     assert_eq!(
         delegation.validators[&USER],
         ValidatorDelegationInfo {
-            profile_disabled: false,
+            profile_disabled: disabled,
             delegations_disabled: false,
             registered_at: NOW,
         }
@@ -573,7 +575,7 @@ fn self_delegation_is_the_first_ledger_mutation() {
         RegisterOutcome::Registered(SelfDelegation::Applied)
     );
     assert!(lifecycle.validators.contains_key(&USER));
-    assert_registration_rows(&delegation, 100_000);
+    assert_registration_rows(&delegation, 100_000, false);
     assert_eq!(delegation.user_balances[&USER], 50_000);
     assert_eq!(delegation.available_to_delegate(&USER), 30_000);
     let row = delegation.user_delegations[&USER][&USER];
@@ -604,7 +606,7 @@ fn a_failed_self_delegation_keeps_registration_and_writes_no_ledger_row() {
     assert_eq!(outcome.native_tag(), 0x1a2);
     assert!(lifecycle.validators.contains_key(&USER));
     // The registration rows survive the dropped refusal; no ledger row moves.
-    assert_registration_rows(&delegation, 0);
+    assert_registration_rows(&delegation, 0, false);
     assert_eq!(ledger(&delegation), before);
 }
 
@@ -626,7 +628,8 @@ fn registration_replaces_a_runtime_row_and_clears_its_flag() {
         outcome,
         RegisterOutcome::Registered(SelfDelegation::Applied)
     );
-    assert_registration_rows(&delegation, 100_000);
+    // The action's clear byte replaces the stale profile flag as well.
+    assert_registration_rows(&delegation, 100_000, false);
 
     // Without the registration rows 0x3c34fd0 refuses 0x95 (the earlier
     // premise); registration now creates them, so the refusal needs a row
@@ -652,6 +655,75 @@ fn registration_replaces_a_runtime_row_and_clears_its_flag() {
     };
     assert_eq!(staking.delegate(&call), Err(0x95));
     assert_eq!(ledger(staking.delegation), before);
+}
+
+/// research/work-items/RE-010-node115-registration-profile-flag/flag.tsv: the
+/// action byte +0x50 is cloned (0x2cd8598), copied by 0x469b540 (0x469b65a) and
+/// stored in the user's +0xd0 profile row by 0x3cdd700. 0x3c34fd0 then refuses
+/// a lockup delegation to the new validator with 0x10c (0x3c35487) and lets a
+/// no-lockup one past that check (0x3c35189). With the requirement and the
+/// initial amount zero the owner does not test the byte, so a registration with
+/// delegations disabled succeeds.
+#[test]
+fn registration_keeps_the_action_disable_flag_that_later_delegations_meet() {
+    for disabled in [false, true] {
+        let (mut lifecycle, mut delegation) = models();
+        lifecycle.self_delegation_requirement = 0;
+        delegation.self_delegation_requirement = 0;
+        delegation.user_balances.insert(USER2, 1_000);
+        let mut staking = StakingModels {
+            lifecycle: &mut lifecycle,
+            delegation: &mut delegation,
+            // The opposite flag: registration must take it from the action.
+            profile: profile(!disabled),
+            skip_jail: true,
+        };
+        let request = RegisterRequest {
+            self_delegation_requirement: 0,
+            disable_delegations: disabled,
+            ..request(0)
+        };
+        assert_eq!(
+            register_validator(&mut staking, &BTreeSet::new(), &request),
+            RegisterOutcome::Registered(SelfDelegation::NotAttempted)
+        );
+        assert_eq!(
+            staking.lifecycle.validators[&USER]
+                .profile
+                .disable_delegations,
+            disabled
+        );
+        assert_registration_rows(staking.delegation, 0, disabled);
+
+        let delegation = staking.delegation;
+        let before = ledger(delegation);
+        if disabled {
+            assert_eq!(delegate_500(delegation, false), Err(0x10c));
+            assert_eq!(ledger(delegation), before);
+        } else {
+            assert_eq!(delegate_500(delegation, false), Ok(()));
+        }
+        // The +0x288 flag registration cleared does not refuse either mode.
+        assert_eq!(delegate_500(delegation, true), Ok(()));
+        assert_eq!(
+            delegation.validator_total_delegated[&USER],
+            if disabled { 500 } else { 1_000 }
+        );
+    }
+}
+
+/// A second delegator's delegation of 500 to the registered validator.
+fn delegate_500(delegation: &mut DelegationState, no_lockup: bool) -> Result<(), u16> {
+    delegation
+        .delegate_or_undelegate(
+            StakingChain::Mainnet,
+            NOW,
+            USER2,
+            USER,
+            500,
+            DelegationMode::Delegate { no_lockup },
+        )
+        .map_err(|error| error.native_tag())
 }
 
 #[test]

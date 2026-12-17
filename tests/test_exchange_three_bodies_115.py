@@ -34,6 +34,24 @@ class ExchangeThreeBodies(unittest.TestCase):
     def test_begin_block_drops_wave2(self):
         self.check("RE-010-i3919-exchange-begin-block-drops-wave2", [0x24fee80, 0x2c87230, 0x2c8b060, 0x2c8c860, 0x2ca2d10], 418)
 
+    def test_begin_block_drops_wave3(self):
+        self.check("RE-010-i3919-exchange-begin-block-drops-wave3", [0x22fd6f0, 0x22ff180, 0x2300e30, 0x23025c0, 0x2c8bf50, 0x2c8daa0], 880)
+
+    def test_begin_block_drops_wave4(self):
+        self.check("RE-010-i3919-exchange-begin-block-drops-wave4", [0x2c9ff60, 0x2ca0220], 321)
+
+    def test_begin_block_drops_wave5(self):
+        self.check("RE-010-i3919-exchange-begin-block-drops-wave5", [0x2c8e550], 227)
+
+    def test_begin_block_drops_wave6(self):
+        self.check("RE-010-i3919-exchange-begin-block-drops-wave6", [0x247f880, 0x2c87980], 328)
+
+    def test_begin_block_l1map_collect(self):
+        self.check("RE-010-i3919-exchange-begin-block-l1map-collect", [0x2cfc3e0], 354)
+
+    def test_begin_block_keyset_collect(self):
+        self.check("RE-010-i3919-exchange-begin-block-keyset-collect", [0x22c06b0, 0x26d2df0, 0x294c650], 983)
+
     def check(self, name, starts, size):
         packet = ITEMS / name
         image = load_image(expected="a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")

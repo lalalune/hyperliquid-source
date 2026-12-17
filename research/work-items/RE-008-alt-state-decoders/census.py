@@ -229,7 +229,7 @@ def candidates(t, objdir, crate):
 def attribution(symbol, plan, text):
     """(component, dependency). First-party credit needs the record's own names in the operands."""
     for item in plan['records']:
-        if re.search(r'\b' + item['type'] + r'(<_>)? as serde_core::de::Deserialize>', symbol) \
+        if re.search(r'\b' + item['type'] + r'(<_(, _)*>)? as serde_core::de::Deserialize>', symbol) \
                 and any(n.encode() in x or (len(x) == 16 and x.rstrip(b'\0') and x.rstrip(b'\0') in n.encode())
                         for n in item['names'] for x in text):
             return item['component'], None

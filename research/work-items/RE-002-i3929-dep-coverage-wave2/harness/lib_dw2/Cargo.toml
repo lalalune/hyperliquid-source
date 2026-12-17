@@ -1,0 +1,10 @@
+[package]
+name = "hl_i3929_dw2_lib"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+tokio = { version = "=1.53.1", default-features = false, features = ["rt-multi-thread", "rt", "sync", "time"] }
+memchr = "=2.8.4"

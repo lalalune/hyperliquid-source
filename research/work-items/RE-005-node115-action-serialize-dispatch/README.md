@@ -14,10 +14,12 @@
   pinned by
   `research/work-items/RE-005-node115-wave20-rmp-serde-a-census/harness/Cargo.lock`.
 - Claim status: **observation** for the byte comparisons, arm table,
-  relocation bindings, call sites, codegen-unit placements and noop vectors.
-  **Inference** for the payload type shapes and for the reading of the
-  `0x41b1ac0` and `0x46d72c0` build contexts, all noted below. **Unresolved** for the 86
-  payload serializers and `0x46d72c0`.
+  relocation bindings, call sites, the rebuilds' codegen-unit placements and
+  build profiles, and noop vectors. **Inference** for the payload type shapes
+  and for the reading of the `0x41b1ac0` and `0x46d72c0` build contexts, all
+  noted below. **Unresolved** for the 86 payload serializers. `0x46d72c0` is
+  not reproduced here; `RE-005-i3912-tagged-arm-reassess-fees` matches and
+  registers it.
 - Scope included: the complete FDEs `0x36b1600..0x36b3f7d` (10,621 B),
   `0x36ab7f0..0x36ab90c` (284 B), `0x471c040..0x471c15b` (283 B, with its
   LSDA) and `0x41b1ac0..0x41b1b9b` (219 B), plus the 92-entry jump table at
@@ -36,6 +38,7 @@ bash research/work-items/RE-005-node115-action-serialize-dispatch/build.sh work/
 python3 research/work-items/RE-005-node115-action-serialize-dispatch/verify.py --build-dir work/re005-action-serialize/build
 python3 research/work-items/RE-005-node115-action-serialize-dispatch/verify.py   # committed packet only, about 4 s
 python3 research/work-items/RE-005-node115-action-serialize-dispatch/crosscheck.py   # tables on main, about 5 s
+bash research/work-items/RE-005-node115-action-serialize-dispatch/cgu_sweep.sh work/re005-action-serialize/build   # diagnostic, about 15 min
 ```
 
 `build.sh` checks that `render(arms.tsv)` equals `action_serialize.rs`. It
@@ -58,9 +61,10 @@ the build and verification output, with the clone path removed.
 
 Coordinates are virtual addresses. `.text` file offset = VA - 0x1000.
 `.rodata` file offset = VA. All four bodies are complete `.eh_frame` FDEs.
-None was in `research/byte-windows.json` before this packet. Since then
-`RE-005-i3912-tagged-arm-l1stream` registered `0x36ab7f0` with the same
-extent and digest.
+None was in `research/byte-windows.json` when this packet was first
+written. Since then `RE-005-i3912-tagged-arm-l1stream` registered
+`0x36ab7f0` and the RE-001 FDE-twin census registered `0x36b1600`, each
+with the same extent and digest; this packet registers the other two.
 
 Selector at `0x36b1605`: `mov rax,[rsi]; sub rax,0x86; mov ecx,0x14;
 cmovae rcx,rax; lea rax,[rip-0x2f176c5]` (= `0x799f5c`), then
@@ -190,45 +194,111 @@ static: a second caller of `serialize_entry::<str, str>` and a caller of
 `rmp::encode::write_str::<Vec<u8>>`. Node #115 has 47 and several hundred
 direct callers of those two. Compiled after `action_serialize.rs` with five
 codegen units, both builds emit the 219 B body. The other three FDEs are
-taken only from the 16-CGU builds.
+taken only from the 16-CGU builds. The 5-CGU entry context is a codegen
+configuration that reproduces this one body. It is not shown to be node
+#115's build context, and it does not reproduce the functions around
+`0x41b1ac0` (next table).
 
-`verify.py --build-dir` prints where rustc put the relevant functions. In
-the 16-CGU build `serialize_entry` is in `cgu.07`, both `write_str`
+Build profiles (observation). `records.json` `build_profiles` lists every
+compiled instance, with its size and codegen unit, of ten functions in each
+committed build: the four FDEs above, the rest of the noop path and
+`0x46d72c0`. `verify.py --build-dir` re-derives the profiles from all four
+builds. "match" means relocation-qualified against node #115.
+
+| Function | Node #115 | 16 CGUs (`1`, `2`) | 5 CGUs (`ctx-1`, `ctx-2`) |
+| --- | ---: | --- | --- |
+| `0x36b1600` `Action::serialize` | 10,621 B | match | match |
+| `0x36ab7f0` `ValidatorL1StreamAction::serialize` | 284 B | match | 575 B |
+| `0x471c040` `serialize_unit_struct` (caller of `0x41b1ac0`) | 283 B | match | 241 B |
+| `0x41b1ac0` `serialize_entry::<str, str>` | 219 B | 222 B | match |
+| `0x41c6110` `write_str` on the serializer (callee) | 1,270 B | match | 1,271 B |
+| `0x41c6610` `write_str` on the `Vec<u8>` buffer (callee) | 532 B | match | 536 B |
+| `0x3d4f6d0` `write_map_len` | 713 B | match | 672 B |
+| `0x41aba50` `MaybeUnknownLengthCompound::end` | 438 B | match | 457 B |
+| `0x43bd910` `do_reserve_and_handle` | 142 B | match | match |
+| `0x46d72c0` `ReassessFeesAction::serialize` | 201 B | 198 B | 198 B |
+
+So `0x41b1ac0` comes from a build that reproduces neither its caller
+`0x471c040` nor either `write_str` callee. The other three FDEs come from
+builds that give 222 B for `0x41b1ac0`. The two committed builds are not
+consistent with each other, and neither is shown to be node #115's
+arrangement.
+
+`verify.py --build-dir` also prints where rustc put the relevant functions.
+In the 16-CGU build `serialize_entry` is in `cgu.07`, both `write_str`
 instances in `cgu.03` and `do_reserve_and_handle` in `cgu.04`. In the
 entry-context build `serialize_entry` and both `write_str` instances are in
-`cgu.2`, with `do_reserve_and_handle` in `cgu.1`. Node #115 groups them
-the same way. Registry windows from `0x41a8190` to `0x41c6830` carry symbol
-labels in mangled-name order:
+`cgu.2`, with `do_reserve_and_handle` in `cgu.1`.
 
-- `_ZN102_…rmp_serde..encode..Serializer` (`0x41a8190`);
-- `_ZN108_…MaybeUnknownLengthCompound` (`0x41aba50`);
-- then `serialize_entry` (`0x41b1ac0`, `_ZN10serde_core…`);
-- `_ZN3rmp6encode3bin13write_bin_len` (`0x41c5b90`);
-- both `_ZN3rmp6encode3str9write_str` (`0x41c6110`, `0x41c6610`);
-- `_ZN3std2io5Write9write_fmt` (`0x41c6830`).
+Node #115 does not show this grouping. An earlier version of this README
+said it did, citing six registry labels. That list left out the window that
+contradicts it (review correction):
 
-`0x41c6610` calls `do_reserve_and_handle` `0x43bd910`. That function sits
-with `finish_grow` `0x43bd550` in a separate `alloc::raw_vec` run.
-Inference: rustc emits a codegen unit's upstream generic items in
-symbol-name order, so each run is one codegen unit.
+- Observation, rebuilds: each codegen unit lays out all its functions,
+  first-party and upstream, in mangled-name order. The 16 objects of the
+  16-CGU build have 0 descending adjacent pairs out of 132; the 5 objects of
+  the entry-context build have 0 out of 143 (`records.json`
+  `cgu_name_order`, re-derived by `verify.py --build-dir`).
+- Observation, node #115: `0x41c5410..0x41c5489` (121 B) is serde's
+  default `Visitor::visit_u8`. It widens the `u8` (`movzx eax, sil`), builds
+  `Unexpected::Unsigned` (tag 1 at `rsp+0x38`, value at `rsp+0x40`), formats
+  it with the `invalid type: {}, expected {}` template at `0x44f07a` and
+  calls `<rmp_serde::decode::Error as de::Error>::custom` `0x3046740`. It
+  then stores the `Err` tag. The verifier checks this pattern and rejects it
+  on both neighbouring FDEs. Registry window `node115-rmp-json-w13-41c5410`
+  labels it `_ZN10serde_core2de7Visitor8visit_u8`.
+- In address order, the named windows are: `0x41b1ac0` and `0x41b5dd0`
+  `_ZN10serde_core3ser12SerializeMap15serialize_entry`, then
+  `_ZN10serde_core3ser5impls…` up to `0x41c3b90..0x41c3dd3`, then
+  `0x41c5410` `_ZN10serde_core2de7Visitor8visit_u8`, then
+  `_ZN3rmp6encode3bin13write_bin_len` (`0x41c5b90`), then both
+  `_ZN3rmp6encode3str9write_str` (`0x41c6110`, `0x41c6610`). `…2de…` sorts
+  before `…3ser…`, so the step from `0x41c3b90` to `0x41c5410` descends.
+  `verify.py` re-reads the seven labels (this packet's compiled symbol for
+  `0x41b1ac0`) and finds that this is the only descending step.
 
-A diagnostic sweep compiled the same composed source with other CGU counts.
-Those builds are not committed evidence:
+Inference: a codegen-unit boundary lies between `0x41c3dd3` and
+`0x41c5410`, among the 10 FDEs `0x41c3de0..0x41c540a`. None of them
+carries a symbol label in the registry at `origin/main` `79f31e1d70`. So in node #115
+`0x41b1ac0` is not in the codegen unit of the two `write_str` instances,
+unlike in the 5-CGU entry-context build. This assumes that node #115 was
+built with rustc's default legacy mangling and that the linker kept each
+codegen unit's sections together, as its default script does. The 5-CGU
+grouping is therefore not evidence about node #115's layout. A build that
+reproduces `0x41b1ac0` the way node #115 is laid out would keep
+`serialize_entry` and `write_str` in different codegen units and still drop
+the reload. Every tested split of that kind (4, 6-16 and 32 units) gives
+222 B, so how node #115 drops the reload remains open.
 
-| CGUs | `serialize_entry` | Placement |
-| ---: | ---: | --- |
-| 2 | 198 B | with `write_str` and `do_reserve_and_handle` |
-| 3 | 188 B | with `write_str` (562 B and 1,146 B, not the target's 532 B and 1,270 B) |
-| 4, 6, 7, 8, 9, 12, 16 | 222 B | apart from `write_str` |
-| 5 | 219 B, relocation-qualified | with `write_str`, apart from `do_reserve_and_handle` |
+`cgu_sweep.sh` compiles the same composed source with the entry-context
+flags at 1-16 and 32 codegen units and writes the same ten-function profile
+to `cgu_sweep.tsv`. The sweep builds are deleted after profiling, so the
+table is diagnostic; the verifier checks that the 5-unit rows equal the
+committed `ctx` profile. Sizes are node #115's where a build matches:
+
+| CGUs | `serialize_entry` (219 B) | caller `0x471c040` (283 B) | `write_str` (1,270 B, 532 B) | `serialize_entry` shares a CGU with both `write_str` |
+| ---: | --- | --- | --- | --- |
+| 1 | 200 B | 384 B | 789 B, 384 B | yes (one CGU) |
+| 2 | 198 B | 372 B | 783 B, 384 B | yes |
+| 3 | 188 B | 415 B | 1,146 B, 562 B | yes |
+| 4 | 222 B | match | 1,184 B, 650 B | no |
+| 5 | match | 241 B | 1,271 B, 536 B | yes |
+| 6 | 222 B | 456 B | match, match | no |
+| 7, 8 | 222 B | 456 B, 437 B | 1,271 B, match | no |
+| 9-16, 32 | 222 B | match | match, match | no |
+
+`serialize_entry` is reproduced only at 5 codegen units, and no tested
+build reproduces it together with its caller `0x471c040` or either
+`write_str` callee. At 10-16 and 32 units every other profiled function
+except `0x46d72c0` matches.
 
 Inference: the reload goes away when the optimizer treats the `write_str`
 callee as not capturing the compound. In 16-CGU IR dumps
 (`-print-after=function-attrs`), `write_str::<Vec<u8>>` gains
 `captures(none)` on its writer only in its own module after the thin link.
 `serialize_entry`'s module imports it without that attribute. Sharing the
-codegen unit is necessary in this sweep but not sufficient, as the 3-CGU
-build shows.
+codegen unit is necessary in this sweep but not sufficient: 1, 2 and 3
+units share it and give 200, 198 and 188 B.
 
 Exploratory builds of an earlier rendering of this source showed that
 `-Ccodegen-units` 16, 32, 64 and 256 reproduce all three FDEs, while 1, 2,
@@ -328,23 +398,44 @@ sharing per copy.
 
 - 4/4 FDEs are relocation-qualified: 11,407 B, with 9,483/9,483
   non-relocation bytes equal and 481/481 relocations bound.
-- `windows.json` holds pending `research/byte-windows.json` entries for one
-  first-party `action-wire` window (`0x36b1600`, 10,621 B) and two
-  `vendored-crates` `foundation` windows (`0x471c040`, 283 B; `0x41b1ac0`,
-  219 B). Appended to a scratch copy of the registry on `origin/main`
-  `88a9e0b58`, `byte_progress.load_coverage` accepted all three, and none
-  overlaps a registered window. `0x36ab7f0` is listed under
-  `already_registered`: `node115-fp-i3912-tagged-arm-validator-l1-stream-36ab7f0`
-  holds the same extent and digest, which the verifier checks. This packet
-  does not edit the registry.
+- Registry: this packet registers two `vendored-crates` `foundation`
+  windows inline in `research/byte-windows.json`, `0x471c040` (283 B) and
+  `0x41b1ac0` (219 B), 502 B in all, and pins `records.json` and
+  `rebuilt.bin`. They were held back earlier because the unsharded registry
+  exceeded the relay's 8 MB file limit. `byte_progress.load_coverage`
+  accepts both on a scratch registry, and neither overlaps a registered
+  window. The verifier requires each registry entry to equal its
+  `windows.json` row and checks both pins. The other two FDEs were
+  registered meanwhile by other packets and are listed under
+  `already_registered`, with the same extent and target digest (checked):
+  - `0x36b1600` is `node115-fde-comptwin-36b1600` (07da3260d3), registered
+    as an FDE twin of `0x36b3f80` with its relocation destinations marked
+    unverified. Its source body equals this packet's compiled body, which
+    the verifier checks, and this packet binds all 462 of its relocations
+    to node #115 addresses.
+  - `0x36ab7f0` is `node115-fp-i3912-tagged-arm-validator-l1-stream-36ab7f0`.
 - Raw linked identity is not claimed: relocation fields are masked and
   bound instead.
-- Not reproduced: `0x46d72c0` (201 B target, 198 B from the empty-struct
-  stand-in). The two bodies are the same up to the epilogue. Node #115
-  stores the result tag separately on the Ok and Err paths, and stores it
-  before the error payload. The rebuild merges the two tag stores into one.
-  `records.json` keeps this negative result. It also keeps the 222 B
-  16-CGU `0x41b1ac0`.
+- Not reproduced here: `0x46d72c0` (201 B target, 198 B from the
+  empty-struct stand-in). Node #115 stores the result tag separately on the
+  Ok and Err paths, and stores it before the error payload. The rebuild
+  merges the two tag stores into one. `records.json` keeps this negative
+  result. It also keeps the 222 B 16-CGU `0x41b1ac0`.
+- `RE-005-i3912-tagged-arm-reassess-fees` (8e9083383b) matches `0x46d72c0`
+  (201 B) with a different driver at 7 codegen units, using the same
+  payload type, `ReassessFeesAction {}`. Validation of that packet in this
+  clone: its `build.sh` with a fresh cargo target directory, `verify.py
+  --self-test --build-dir` and `controls.py` reproduce 201 B,
+  relocation-qualified (185/185 non-relocation bytes, 4 relocations). The
+  verifier compares that packet's registered 201 B rebuild with this
+  packet's 198 B body. Both have calls at offsets 55, 91, 133 and 153, the
+  same first 76 bytes and the same last 18 bytes. The 201 B body has
+  exactly the same instructions plus one more `mov qword ptr [rbx], rbp`:
+  the tag store is duplicated into the Ok path (`add rbp, 4; mov [rbx],
+  rbp; jmp`) and the Err path (`mov [rbx], rbp` before the two payload
+  stores). The verifier rejects this relation for the 198 B body against
+  itself and for a 201 B body with one flipped byte. Only block layout
+  separates the two bodies.
 - The 198 B stand-in body does occur in node #115. Outside its four call
   fields it equals `0x2917f90..0x2918056` and `0x53cd190..0x53cd256`, and no
   other FDE. Both are index-64 (`reassessFees`) payload serializers of other
@@ -356,29 +447,35 @@ sharing per copy.
   (`0x25e7670`, `0x25e7940`, `0x25e8750`; `0x57ce100`, `0x57ceba0`,
   `0x57cf860`). The verifier recomputes this list
   from the committed 198 B body, and a single flipped byte matches no FDE.
-  Inference: the empty-struct payload is right, and the 201 B form at
-  `0x46d72c0` comes from its build context, as with `0x41b1ac0`. These two
-  FDEs are not claimed here; they belong with the per-variant serializer
-  work. No diagnostic build gave 201 B. The entry-context source at 2-9,
-  12 and 16 codegen units gave 80, 177 or 198 B. With the payload moved to
-  its own module or into `action`, 8, 16 and 32 units gave 195, 198 or
-  341 B.
-- For noop, every function on the path to the Keccak helper is now
-  byte-matched: `0x36aa9a0 -> 0x36b1600 -> 0x471c040 -> {0x3d4f6d0,
-  0x41b1ac0 -> 0x41c6110, 0x41aba50}`. `0x41c6110`, `0x3d4f6d0` and
-  `0x41aba50` are matched by other packets.
+  So node #115 itself holds both layouts of the same payload serializer:
+  198 B in two copies and 201 B at `0x46d72c0`. The empty-struct payload is
+  right, and the layout depends on the build context. The two 198 B FDEs
+  are not claimed here; they belong with the per-variant serializer work.
+  None of this packet's diagnostic builds gave 201 B: the entry-context
+  source at 1-16 and 32 codegen units gave 80, 177 or 198 B, or no separate
+  function (`cgu_sweep.tsv`).
+- For noop, every function on the path to the Keccak helper is
+  byte-matched by some build: `0x36aa9a0 -> 0x36b1600 -> 0x471c040 ->
+  {0x3d4f6d0, 0x41b1ac0 -> 0x41c6110, 0x41aba50}`. No single tested build
+  reproduces them all: `0x41b1ac0` comes only from the 5-CGU entry-context
+  build, which gives 241 B for `0x471c040` and 1,271 B for `0x41c6110`.
+  `0x41c6110`, `0x3d4f6d0` and `0x41aba50` are also matched by other
+  packets.
 - Payload side: two of the 86 `call` targets are matched by other packets.
   `MultiSig` (arm 52, `0x3c26bf0`) is in `RE-005-i3912-multisig-tagged-rmp`;
   `ScheduleCancel` (arm 18, `0x44c4360`) is in
   `RE-005-i3912-tagged-arm-serializers`. `arms.tsv` names the variant behind
   every other callee.
 - Unknown: the remaining payload schemas; the `VoteGlobal` payload type beyond
-  its niche range; the `ReassessFees` payload beyond zero size; why three
-  serializer pairs share a body.
+  its niche range; why three serializer pairs share a body; how node #115
+  compiles `0x41b1ac0` without the reload while keeping it in a different
+  codegen unit from `write_str`.
 - No progress gate is requested. The action-wire identity gate stays false.
 
-Next question: which codegen-unit context makes `0x46d72c0` copy the
-error result whole (tag first) instead of building it in place, so that
-the two tag stores stay separate (201 B)? Comparing the IR of its
-`serialize_struct`/`serialize_field` inlining with the 198 B build should
-show where the store order is fixed.
+Next question: `0x41b1ac0` drops the compound-state reload only when
+`write_str` shares its codegen unit in every tested build. Node #115 keeps
+them apart. Does ThinLTO's import of `write_str::<Vec<u8>>` into
+`serialize_entry`'s module carry `captures(none)` under some other import
+or inlining arrangement? Check by diffing the post-import IR of the
+16-CGU and 5-CGU builds (`-Csave-temps` `.thin-lto-after-import.bc`) for
+that declaration.

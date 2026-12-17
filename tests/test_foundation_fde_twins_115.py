@@ -44,9 +44,28 @@ class FoundationFdeTwins(unittest.TestCase):
         b = w['source'].get('offset', 0)
         return data[b:b + w['end'] - w['start']]
 
+    def chain(self, w):
+        # Sources of w and of every earlier record of the same window (same id and extent).
+        out = [w['source']]
+        while 'prior_candidate' in w:
+            prior = w['prior_candidate']
+            if 'path' in prior:
+                old = json.loads((ROOT / prior['path']).read_bytes())
+                for key in prior['pointer']:
+                    old = old[key]
+            else:
+                old = {k: v for k, v in w.items() if k != 'prior_candidate'} | prior
+            if any(old.get(key) != w[key] for key in ('id', 'start', 'end', 'target_body_sha256')):
+                break
+            w = old
+            out.append(w['source'])
+        return out
+
     def unlinked(self, w, source):
         # A later placement may promote the canonical row; twins reuse its archived compiler bytes.
-        while w['source'] != source and 'prior_candidate' in w:
+        # A later placement may also promote the twin row itself; its prior_candidate keeps the twin record.
+        accept = source if callable(source) else (lambda s: s == source)
+        while not accept(w['source']) and 'prior_candidate' in w:
             prior = w['prior_candidate']
             if 'path' in prior:
                 path = prior['path']
@@ -88,7 +107,8 @@ class FoundationFdeTwins(unittest.TestCase):
         self.assertEqual(len(self.doc['records']), self.doc['summary']['twins'])
         total = 0
         for i, r in enumerate(self.doc['records']):
-            w = self.reg[r['id']]
+            canon = self.chain(self.reg[r['canonical']])
+            w = self.unlinked(self.reg[r['id']], lambda src: src in canon)
             c = self.unlinked(self.reg[r['canonical']], w['source'])
             self.assertEqual(w['source'], c['source'])
             if r['relocations']:
@@ -124,6 +144,22 @@ class DependencyFdeTwins(FoundationFdeTwins):
             self.assertIn('dependency', c)
             self.assertEqual(self.reg[r['id']]['dependency'], c['dependency'])
             self.assertEqual(self.reg[r['id']]['component'], c['component'])
+
+
+class ComponentFdeTwins(FoundationFdeTwins):
+    RECORDS, PREFIX = 'windows-component.json', 'node115-fde-comptwin-'
+
+    def test_first_party_component_canonicals_lower_half(self):
+        self.assertGreater(len(self.doc['records']), 0)
+        for r in self.doc['records']:
+            c = self.reg[r['canonical']]
+            self.assertLess(r['start'], 0x3c04e80, r['id'])
+            self.assertNotEqual(c['component'], 'foundation')
+            self.assertNotIn('dependency', c)
+            self.assertNotIn('twin', c['id'])
+            self.assertNotIn('dependency', self.reg[r['id']])
+            self.assertEqual(self.reg[r['id']]['component'], c['component'])
+            self.assertIn('relocation destinations unverified', self.reg[r['id']]['label'])
 
 
 if __name__ == '__main__':

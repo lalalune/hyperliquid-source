@@ -1,0 +1,46 @@
+{
+ "task": "RE-007",
+ "component": "risk",
+ "crate": "src/node115-risk-question-rmp",
+ "windows": [
+  {
+   "id": "node115-risk-question-rmp-3c03730",
+   "function": "..QuestionSpec$GT$9serialize",
+   "start": "0x3c03730",
+   "role": "serde-derived rmp-serde Serialize into &mut rmp_serde::Serializer<&mut Vec<u8>>: runtime struct-map flag at +0xb selects write_map_len 0x3d4f6d0 or write_array_len 0x3d50270, then per field the key through write_str 0x41c6110 when named; fields N (String +0x0 via write_str), D (String +0x18), u (+0x30 via serialize_u64 0x3d517e0, read after the key write), o (+0x38 collect_seq)",
+   "attribution": "Same keys N/D/u/o and offsets as the registered pretty-JSON serializer 0x3c03c10 (RE-007-node115-risk-question-json); QuestionSpec is a candidate name only.",
+   "instance_bytes": 449
+  },
+  {
+   "id": "node115-risk-question-rmp-3c03900",
+   "function": "..QuestionSpec$GT$9serialize",
+   "instance_bytes": 781,
+   "start": "0x3c03900",
+   "role": "serde-derived Serialize of the 4-key struct (QuestionSpec) into the buffering rmp_serde::Serializer<Vec<u8>> that rmp-serde MaybeUnknownLengthCompound keeps per element: fixmap/fixarray header byte from the flag at +0x1b, one-byte keys inlined as 0xa1 + letter, String fields through write_str 0x41c6610 (Vec<u8> writer), the +0x30 field through write_uint 0x3d51450, o through collect_seq 0x4138f30",
+   "attribution": "Same keys and field offsets as 0x3c03730/0x3c03c10; called next to 0x3c03730 from 0x413e790."
+  },
+  {
+   "id": "node115-risk-question-rmp-3c057a0",
+   "function": "..TaggedName$GT$9serialize",
+   "start": "0x3c057a0",
+   "role": "serde-derived rmp-serde Serialize of a 0x20-byte 2-field struct (rebuilt as TaggedName): array or map length 2, then key t with the +0x18 u64-like field (write_uint 0x3d517e0, read after the key write) and key n with the String at +0x0 (write_str 0x41c6110)",
+   "attribution": "Placement inside the risk question-book serializer cluster (0x3c03730..0x3c0c1db) and the same late +0x18 load pattern as the question serializers. Its only caller 0x41a2f00 serializes two consecutive 0x20-byte values inside an rmp-serde serialize_newtype_struct. The type name is unknown."
+  },
+  {
+   "id": "node115-risk-question-rmp-3c0bfe0",
+   "function": "..Question$GT$9serialize",
+   "start": "0x3c0bfe0",
+   "role": "serde-derived rmp-serde Serialize into &mut rmp_serde::Serializer<&mut Vec<u8>>: runtime struct-map flag at +0xb selects write_map_len 0x3d4f6d0 or write_array_len 0x3d50270, then per field the key through write_str 0x41c6110 when named; fields N, D, u, o (+0x38 collect_seq 0x417c7e0), so (+0x50 collect_seq 0x4175b60)",
+   "attribution": "Same keys N/D/u/o/so and offsets as the registered Question pretty-JSON serializer 0x3c0c1e0 and the Question layout of the question-settle/add packets.",
+   "instance_bytes": 507
+  },
+  {
+   "id": "node115-risk-question-rmp-3c0c360",
+   "function": "..Question$GT$9serialize",
+   "instance_bytes": 843,
+   "start": "0x3c0c360",
+   "role": "serde-derived Serialize of Question into the buffering rmp_serde::Serializer<Vec<u8>> that rmp-serde MaybeUnknownLengthCompound keeps per element: fixmap/fixarray header byte from the flag at +0x1b, one-byte keys inlined as 0xa1 + letter, String fields through write_str 0x41c6610 (Vec<u8> writer), the +0x30 field through write_uint 0x3d51450, o through collect_seq 0x4151ca0 and so through 0x4138f30",
+   "attribution": "Same keys and field offsets as 0x3c0bfe0/0x3c0c1e0; called next to 0x3c0bfe0 from 0x415e620."
+  }
+ ]
+}

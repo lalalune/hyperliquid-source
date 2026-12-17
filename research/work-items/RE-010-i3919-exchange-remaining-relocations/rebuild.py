@@ -410,9 +410,12 @@ def classify_serde_err_helper(blob: bytes, text: dict, rodata: dict, va: int) ->
 
 def unwrap_original_census_window(w: dict) -> dict:
     """Return the underlying unlinked census candidate (unwrapping any prior_candidate chain)."""
-    cur = w
-    while "prior_candidate" in cur:
-        cur = cur["prior_candidate"]
+    cur = dict(w)
+    while isinstance(cur.get("prior_candidate"), dict):
+        pc = cur["prior_candidate"]
+        if "path" in pc and "pointer" in pc and "source" not in pc:
+            break
+        cur = {**{k: v for k, v in cur.items() if k != "prior_candidate"}, **pc}
     return cur
 
 
@@ -580,9 +583,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
             continue
         if w.get("evidence", "").startswith(BATCH1_REL):
             continue
-        cur = w
-        while "prior_candidate" in cur and cur.get("evidence", "").startswith(PACKET_REL):
-            cur = cur["prior_candidate"]
+        cur = unwrap_original_census_window(w)
         if cur.get("evidence", "").startswith(BATCH1_REL):
             continue
         ev_name = cur.get("evidence", "").split("/")[-2]

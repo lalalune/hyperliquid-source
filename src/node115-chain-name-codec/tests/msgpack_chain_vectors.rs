@@ -2,6 +2,8 @@
 //! (`research/work-items/RE-015-node115-chain-decode-emulation/emulate.py`, shared interpreter
 //! `tools/x86_115.py`). Every row is compared field by field: result tag, chain tag, consumed
 //! bytes and the error payload. Mutant decoders and corrupted vector files must be rejected.
+//! The joined thread's own copy `0x478c610`
+//! (`research/work-items/RE-015-node115-join-chain-decode/verify.py`) is checked on the same corpus.
 
 use node115_chain_name_codec::msgpack::{
     byte_payload_chain, decode_chain_msgpack, marker_parts, ChainDecodeError, Eof, Unexpected,
@@ -11,6 +13,10 @@ use node115_chain_name_codec::ChainName;
 const VECTORS: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../../research/work-items/RE-015-node115-chain-decode-emulation/vectors.tsv"
+));
+const JOIN_VECTORS: &str = include_str!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../research/work-items/RE-015-node115-join-chain-decode/vectors.tsv"
 ));
 const EOF_MESSAGE: &str = "io kind 37 \"failed to fill whole buffer\"";
 const MSGPACK_ROWS: usize = 128;
@@ -204,4 +210,61 @@ fn corrupted_vector_files_are_rejected() {
     }
     let dropped: String = VECTORS.lines().filter(|line| !line.contains("\tbin16 Mainnet\t")).map(|line| format!("{line}\n")).collect();
     assert!(!problems(&dropped, &decode_chain_msgpack, &byte_payload_chain).is_empty(), "accepted a dropped row");
+}
+
+/// Disagreements between the `0x478c610` rows of `text` and `decode`; the rows must use the
+/// `0x2f35c20` corpus of `VECTORS` in the same order.
+fn join_problems(text: &str, decode: Decode<'_>) -> Vec<String> {
+    let mut problems = Vec::new();
+    let mut rows = Vec::new();
+    for line in text.lines().filter(|line| !line.starts_with('#')) {
+        let fields: Vec<&str> = line.split('\t').collect();
+        let [decoder, case, input, tag, value, consumed, note] = fields[..] else {
+            problems.push(format!("malformed row: {line}"));
+            continue;
+        };
+        if decoder != "0x478c610" {
+            problems.push(format!("{case}: unknown decoder row"));
+            continue;
+        }
+        let Some(bytes) = unhex(input) else {
+            problems.push(format!("{case}: bad input hex"));
+            continue;
+        };
+        let (result, got_consumed) = decode(&bytes);
+        let got = render(&result);
+        let want = (tag.to_string(), value.to_string(), note.to_string());
+        if got != want || got_consumed.to_string() != consumed {
+            problems.push(format!("0x478c610 {case}: model {got:?} consumed {got_consumed}, target {want:?} consumed {consumed}"));
+        }
+        rows.push((case.to_string(), input.to_string()));
+    }
+    let corpus: Vec<(String, String)> = VECTORS
+        .lines()
+        .map(|line| line.split('\t').collect::<Vec<_>>())
+        .filter(|fields| fields.first() == Some(&"0x2f35c20") && fields.len() > 2)
+        .map(|fields| (fields[1].to_string(), fields[2].to_string()))
+        .collect();
+    if rows != corpus {
+        problems.push(format!("0x478c610 rows ({}) must follow the {} corpus rows in order", rows.len(), corpus.len()));
+    }
+    problems
+}
+
+#[test]
+fn joined_thread_decoder_vectors_match_the_model() {
+    let problems = join_problems(JOIN_VECTORS, &decode_chain_msgpack);
+    assert!(problems.is_empty(), "{problems:#?}");
+    let swap_testnet: Decode<'_> = &|input| match decode_chain_msgpack(input) {
+        (Ok(ChainName::Testnet), consumed) => (Ok(ChainName::Mainnet), consumed),
+        other => other,
+    };
+    assert!(!join_problems(JOIN_VECTORS, swap_testnet).is_empty(), "mutant not rejected");
+    let anchor = "fixstr Mainnet\ta74d61696e6e6574\t9\t3";
+    assert_eq!(JOIN_VECTORS.matches(anchor).count(), 1, "corruption anchor");
+    let corrupted = JOIN_VECTORS.replacen(anchor, "fixstr Mainnet\ta74d61696e6e6574\t9\t2", 1);
+    assert!(!join_problems(&corrupted, &decode_chain_msgpack).is_empty(), "accepted a corrupted row");
+    let dropped: String =
+        JOIN_VECTORS.lines().filter(|line| !line.contains("\tbin16 Mainnet\t")).map(|line| format!("{line}\n")).collect();
+    assert!(!join_problems(&dropped, &decode_chain_msgpack).is_empty(), "accepted a dropped row");
 }

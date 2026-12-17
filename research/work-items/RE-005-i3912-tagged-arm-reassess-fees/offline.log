@@ -1,0 +1,17 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ CARGO_TARGET_DIR=<fresh> bash research/work-items/RE-005-i3912-tagged-arm-reassess-fees/build.sh work/i3912/arms-reassess-fees-build
+ok
+Both offline builds and behavioral checks passed under work/i3912/arms-reassess-fees-build/{1,2}.
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-005-i3912-tagged-arm-reassess-fees/verify.py --self-test --build-dir work/i3912/arms-reassess-fees-build
+PASS: 1/1 FDEs relocation-qualified (201 B total, 185/185 non-reloc B, 4 relocations verified); negative controls rejected: 185 non-reloc byte flips, 4 +8B relocation shifts, 1 extent truncations, 0 rodata literal mutations.
+
+NEGATIVE CONTROLS (ReassessFeesAction serialize body vs node 0x46d72c0, 201 B; build3 = same rustc flags as build.sh, one build):
+$ RE-005-i3912-tagged-arm-newtype-fields/driver.rs (arms pad 400 steps), default codegen units
+198 B vs 201 B: differs
+$ this driver.rs (arms pad empty), default codegen units
+198 B vs 201 B: differs
+$ this driver.rs, -Ccodegen-units=6
+201 B vs 201 B: differs
+$ this driver.rs, -Ccodegen-units=8
+201 B vs 201 B: relocation-qualified

@@ -26,6 +26,10 @@ NODE = ROOT / 'artifacts/node/115/hl-node'
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 SHARD = ROOT / 'research/byte-windows/fp-action-wire.json'
 CRATE = 'node115_alt_trading'
+# hex.rs stands in for impl-serde 0.4.0 and compiles to that crate's code. The target's copies
+# cite z_vendor/impl-serde/src/serialize.rs, so they are compared here but registered as the
+# vendored dependency by RE-002 and RE-008, never as payload code.
+VENDORED = '_ZN36node115_alt_trading_action_serialize3hex'
 PC32, PLT32 = 2, 4
 BASIS = {'literals': 'its string literals and jump tables agree', 'code': 'library generic, identified by code alone'}
 
@@ -104,6 +108,8 @@ def read_object(path):
 
 
 def build(target):
+    # Objects left by another source version would be searched too and count as matches.
+    require(not target.exists() or not any(target.iterdir()), f'{target} must be a new or empty directory')
     environment = dict(os.environ, RUSTFLAGS='-C save-temps', CARGO_TARGET_DIR=str(target))
     subprocess.run(['cargo', '+1.95.0', 'build', '--release', '--offline', '--locked', '--manifest-path',
                     str(HERE / 'harness/Cargo.toml')], check=True, env=environment)
@@ -256,6 +262,8 @@ def register(image, stored):
     import bisect
     added = []
     for index, record in enumerate(stored):
+        if record['symbol'].startswith(VENDORED):
+            continue
         at = bisect.bisect_left(taken, (record['end'],))
         if not any(end > record['start'] for _, end in taken[max(0, at - 4):at]):
             added.append(window(index, record, image))
