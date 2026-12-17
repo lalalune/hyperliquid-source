@@ -43,7 +43,30 @@ class FirstPartyWave4Consolidation115Tests(unittest.TestCase):
         self.assertEqual(len(entries), 22)
         deps = [r for r in rows if 'dependency' in r]
         expected = {i for i, r in entries.items() if r['dependency']}
-        self.assertEqual({r['id'] for r in deps}, expected | {'node115-fp-w4-1609960'})
+        # RE-015-node115-constants-cgu-order identified these additional library
+        # instances by symbol. Its third Expected::fmt (0x17785d0) is Wave 3.
+        owners = {
+            0x1772f80: 'rust-alloc', 0x1777fb0: 'rust-alloc',
+            0x1774bf0: 'rust-std', 0x1774c80: 'rust-std',
+            0x1778590: 'rust-core', 0x1778840: 'rust-core',
+            0x1774c60: 'vendored-crates', 0x17785b0: 'vendored-crates',
+            0x1774e40: 'vendored-crates',
+        }
+        cgu = [r for r in deps if r['start'] in owners]
+        self.assertEqual({r['start']: r['dependency'] for r in cgu}, owners)
+        self.assertEqual((len(cgu), sum(r['bytes'] for r in cgu)), (9, 1001))
+        census = {r['start']: r for r in self.census['records']}
+        for row in cgu:
+            source = census[row['start']]
+            self.assertEqual(row['id'], f"node115-fp-w4-{row['start']:x}")
+            self.assertEqual(row['component'], 'constants')
+            self.assertEqual(row['end'], source['end'])
+            self.assertEqual(row['target_body_sha256'], source['target_body_sha256'])
+            self.assertEqual(row['prior_candidate']['source']['body_sha256'], source['source_body_sha256'])
+            self.assertTrue(row['raw_equal'])
+            self.assertIsNone(row['relocations'])
+        original_deps = [r for r in deps if r['start'] not in owners]
+        self.assertEqual({r['id'] for r in original_deps}, expected | {'node115-fp-w4-1609960'})
         drop, = [r for r in deps if r['id'] == 'node115-fp-w4-1609960']
         self.assertEqual((drop['component'], drop['dependency'], drop['bytes']), ('serialization', 'rust-core', 209))
         packet = PACKET.parent / 'RE-002-node115-bincode-io-error-link'
@@ -51,10 +74,10 @@ class FirstPartyWave4Consolidation115Tests(unittest.TestCase):
         self.assertEqual(rec['source_sha256'], drop['prior_candidate']['source']['body_sha256'])
         self.assertEqual(rec['sha256'], drop['target_body_sha256'])
         self.assertNotIn('dependency', drop['prior_candidate'])
-        self.assertEqual((len(deps), sum(r['bytes'] for r in deps)), (18, 9332))
-        self.assertEqual(sum(r['raw_equal'] for r in deps), 18)
-        self.assertEqual(sum(r['dependency'] == 'rust-core' for r in deps), 6)
-        self.assertEqual(sum(r['dependency'] == 'vendored-crates' for r in deps), 12)
+        self.assertEqual((len(original_deps), sum(r['bytes'] for r in original_deps)), (18, 9332))
+        self.assertEqual(sum(r['raw_equal'] for r in original_deps), 18)
+        self.assertEqual(sum(r['dependency'] == 'rust-core' for r in original_deps), 6)
+        self.assertEqual(sum(r['dependency'] == 'vendored-crates' for r in original_deps), 12)
         for row in rows:
             if row['id'] not in entries:
                 continue
