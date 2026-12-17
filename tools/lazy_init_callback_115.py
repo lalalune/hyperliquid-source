@@ -10,7 +10,8 @@ from the holder through the flag gate to the callback's store.
 State shapes (all plain dicts, no binary layout):
 
 - A holder is ``{"inner": inner_or_None, "cb_arg": value,
-  "flag10": int}``: ``inner`` mirrors [holder], ``cb_arg`` the qword
+  "flag10": int}``: ``inner`` mirrors [holder] (None stands for the
+  qword 0), ``cb_arg`` the qword
   at holder + 0x08, ``flag10`` the byte at holder + 0x10.
 - An inner object is ``{"first": value_or_None, "field20": int,
   "field18": int}``: ``first`` mirrors [inner] (None stands for the
@@ -39,13 +40,13 @@ def _qword(value, name):
     return value & MASK64
 
 
-def _is_null_first(value):
-    """True when [inner] reads as the null qword.
+def _is_null_qword(value):
+    """True when a modelled qword pointer reads as null.
 
-    ``first`` mirrors the qword at [inner], so a plain integer 0
-    (or a wide spelling wrapping to it) is the same null the
-    binary tests, not only ``None``; opaque non-integer tokens
-    stay live.
+    The holder's ``inner`` mirrors [holder] and the inner's
+    ``first`` mirrors [inner], so a plain integer 0 (or a wide
+    spelling wrapping to it) is the same null the binary tests,
+    not only ``None``; opaque non-integer tokens stay live.
     """
     return value is None or (type(value) is int
                              and value & MASK64 == 0)
@@ -58,7 +59,7 @@ def callback(inner, amount):
     atomically subtracts ``amount`` from [inner + 0x18] (64-bit
     wrapping, the ``lock sub``). Returns void either way.
     """
-    if _is_null_first(inner["first"]):
+    if _is_null_qword(inner["first"]):
         return
     # field18/amount are read only on the subtract arm.
     field18 = _qword(inner["field18"], "field18")
@@ -77,7 +78,7 @@ def lazy_init(holder):
     [inner] and returns without storing.
     """
     inner = holder["inner"]
-    if inner is None:
+    if _is_null_qword(inner):
         return
     if _flag_byte(holder["flag10"], "flag10") != 0:
         return
@@ -86,6 +87,6 @@ def lazy_init(holder):
     # the callback returns without reading its amount, so a
     # malformed cb_arg there must stay unread (and the flag still
     # set); the callback validates it on the subtract arm.
-    if not _is_null_first(inner["first"]) or _qword(inner["field20"], "field20") != 0:
+    if not _is_null_qword(inner["first"]) or _qword(inner["field20"], "field20") != 0:
         callback(inner, holder["cb_arg"])
     holder["flag10"] = 1
