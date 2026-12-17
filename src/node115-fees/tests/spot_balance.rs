@@ -1,5 +1,6 @@
 use node115_assets::qtys::RecordingOverflowSink;
 use node115_fees::{
+    solvency::{TagFourFailure, TagFourTables},
     spot_balance::SpotValuation,
     spot_exclusion::Exclusions,
     spot_index::SpotIndex,
@@ -22,6 +23,12 @@ fn physical_account() {
     row[8] = 7;
     row[16] = 3;
     row[24] = 2;
+    row[64] = 7;
+    let mut dex = [0; 0x510 * 3];
+    for (i, scale) in [0.5f64, 1.5].into_iter().enumerate() {
+        dex[i * 0x510] = i as u8 + 1;
+        put(&mut dex, i * 0x510 + 0x4e0, scale.to_bits());
+    }
     let map = VolumeMap {
         header: &header,
         rows: &[row],
@@ -95,6 +102,7 @@ fn physical_account() {
                             match p {
                                 1..=4 => Some(&backing[p as usize - 1]),
                                 7 => Some(&physical),
+                                10 => Some(&dex),
                                 9 => Some(&leaf),
                                 8 => Some(if hype { b"HYPE!" } else { b"HYPx!" }),
                                 _ => panic!(),
@@ -190,6 +198,68 @@ fn physical_account() {
                             0
                         );
                         assert!(reads.borrow().is_empty());
+                        let perps = std::array::from_fn::<_, 2, _>(|_| VolumeMap {
+                            header: &[0; 72],
+                            rows: &[],
+                            index_storage: &[],
+                        });
+                        let mut state = [0; 0x7d8];
+                        put(&mut state, 0x7c8, 10);
+                        for (count, volume, floor) in [
+                            (0, 8, 131),
+                            (2, 8, 136),
+                            (2, 8, 137),
+                            (2, 7, 138),
+                            (2, 8, -1),
+                        ] {
+                            put(&mut state, 0x790, volume);
+                            put(&mut state, 0x798, floor as u64);
+                            put(&mut state, 0x7d0, count);
+                            let tables = TagFourTables {
+                                batches: VolumeMap {
+                                    header: &[0; 72],
+                                    rows: &[],
+                                    index_storage: &[],
+                                },
+                                perps: &perps[..count as usize],
+                                spot: VolumeMap {
+                                    rows: &[entry],
+                                    ..map
+                                },
+                            };
+                            reads.borrow_mut().clear();
+                            let mut calls = 0;
+                            let result = tables.check_physical(
+                                &[0; 20],
+                                &state,
+                                &pricing,
+                                |user, record| {
+                                    assert_eq!(user, &[0; 20]);
+                                    calls += 1;
+                                    assert_eq!(record[0], calls);
+                                    if calls == 1 { -5 } else { 5 }
+                                },
+                                &mut RecordingOverflowSink::default(),
+                            );
+                            assert_eq!(calls as u64, count);
+                            assert_eq!(reads.borrow().contains(&10), count > 0);
+                            let status = match result {
+                                Ok(()) => 0,
+                                Err(TagFourFailure::Rejected(r)) => {
+                                    assert_eq!(r.volume_threshold, volume as f64 / 100.0);
+                                    assert_eq!(r.signed_threshold, floor as f64 / 1_000_000.0);
+                                    r.code
+                                }
+                                Err(e) => panic!("{e:?}"),
+                            };
+                            if amount == 199 && mode == 0 && volume == 8 && floor > 0 {
+                                assert_eq!(status, if floor == 137 { 0x187 } else { 0 });
+                            }
+                            println!(
+                                "G {storage} {mode} {length} {} {amount} {count} {volume} {floor} {status}",
+                                hype as u8
+                            );
+                        }
                     }
                 }
             }

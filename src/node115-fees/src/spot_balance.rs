@@ -91,3 +91,50 @@ impl SpotValuation<'_> {
         )
     }
 }
+
+impl crate::solvency::TagFourTables<'_> {
+    /// #115 0x560f1fd..0x560f50e. State starts at R12. The resolved maps
+    /// must belong to this same snapshot in DEX order. As in physical_account_base,
+    /// selected allocations must be valid. The remaining summary callback
+    /// supplies the first signed word returned via 0x64e6d20 for this user.
+    pub fn check_physical(
+        &self,
+        leading: &UserAddress,
+        state: &[u8],
+        pricing: &SpotValuation<'_>,
+        mut summary: impl FnMut(&UserAddress, &[u8; 0x510]) -> i64,
+        sink: &mut impl OverflowSink,
+    ) -> Result<(), crate::solvency::TagFourFailure> {
+        let word = |at: usize| u64::from_le_bytes(state[at..at + 8].try_into().unwrap());
+        let resolve = pricing.reader.books.resolve;
+        // Defer the allocation read until after the signed base check.
+        let dexes = std::iter::once_with(|| {
+            let count = word(0x7d0) as usize;
+            assert_eq!(count, self.perps.len());
+            if count == 0 {
+                return &[][..];
+            }
+            let records = resolve(word(0x7c8)).expect("missing DEX allocation");
+            &records.as_chunks::<0x510>().0[..count]
+        })
+        .flatten()
+        .map(|row| {
+            let amount = summary(leading, row);
+            let scale = f64::from_le_bytes(row[0x4e0..0x4e8].try_into().unwrap());
+            (amount, scale)
+        });
+        self.check_with_dex(
+            leading,
+            |p| {
+                resolve(p)
+                    .expect("missing batch allocation")
+                    .as_chunks::<64>()
+                    .0
+            },
+            |user, reports| pricing.physical_account_base(&self.spot, user, reports),
+            dexes,
+            (crate::ScaledVlm(word(0x790)), word(0x798) as i64),
+            sink,
+        )
+    }
+}
