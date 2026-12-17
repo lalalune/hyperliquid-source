@@ -5,8 +5,9 @@ use action_dispatch::{
     callers::{CallerState, StreamAction},
     checks::{DexState, TradingState},
     reply::{
-        error_reply, error_reply_class, public_error_code, static_error_reply, ErrorReply,
-        ErrorReplyClass, SuccessReply, DEFAULT_REPLY_TAG, MASKED_PREFIX,
+        error_reply, error_reply_class, public_error_code, response_json, static_error_reply,
+        ErrorReply, ErrorReplyClass, OrderStatusReply, SuccessReply, DEFAULT_REPLY_TAG,
+        MASKED_PREFIX, ORDER_STATUS_NAMES, SUCCESS_TYPE_NAMES,
     },
     selection::{
         ActionView, Admission,
@@ -21,6 +22,11 @@ const CLASSES: &str =
     include_str!("../../../research/work-items/RE-010-node115-action-error-replies/classes.tsv");
 const SUCCESS_ARMS: &str = include_str!(
     "../../../research/work-items/RE-010-node115-action-error-replies/success-arms.tsv"
+);
+const WIRE: &str =
+    include_str!("../../../research/work-items/RE-010-node115-order-cancel-replies/wire.tsv");
+const VECTORS: &str = include_str!(
+    "../../../research/work-items/RE-010-node115-order-cancel-replies/json-vectors.tsv"
 );
 const USER: Address = [1; 20];
 const ALIAS: Address = [2; 20];
@@ -137,6 +143,7 @@ fn modelled_handler_results_use_their_success_arms() {
         ),
         (HandlerResult::DigestVote { selected: true }, "copy_1_at_1"),
         (HandlerResult::ProposalCreated([6; 32]), "copy_32_at_1"),
+        (HandlerResult::OrderRejected(0xa6), "vec_0x70_via_0x3d72170"),
     ];
     for (result, shape) in cases {
         let converted = SuccessReply::from_result(&result, 1).unwrap();
@@ -150,10 +157,15 @@ fn modelled_handler_results_use_their_success_arms() {
             forces_static_config: true,
         })))
     );
-    // Order statuses and TWAP orders use callees outside this model.
+    // One failed item, converted with the converter's flag byte.
     assert_eq!(
-        SuccessReply::from_result(&HandlerResult::<()>::OrderRejected(0xa6), 0),
-        None
+        SuccessReply::from_result(&HandlerResult::<()>::OrderRejected(0x158), 1),
+        Some(SuccessReply::Order(vec![OrderStatusReply::Error(
+            ErrorReply {
+                text: "Invalid input length".into(),
+                forces_static_config: true,
+            }
+        )]))
     );
     assert_eq!(
         SuccessReply::from_result(&HandlerResult::Forwarded(()), 0),
@@ -230,6 +242,14 @@ fn error(text: &str, forced: bool) -> Reply {
         text: text.into(),
         forces_static_config: forced,
     })
+}
+
+fn json(reply: &Reply) -> String {
+    match reply {
+        Reply::Success(success) => response_json(Ok(success)),
+        Reply::Error(error) => response_json(Err(error)),
+    }
+    .unwrap()
 }
 
 #[test]
@@ -316,6 +336,7 @@ fn set_referrer_outcomes_reach_the_stream_receipts() {
             error("Invalid input length", true),
         ),
     ];
+    let mut wire = vec![];
     for (user, text, period, flag, expected) in steps {
         gate.accounts.referral_period_ms = period;
         let data = text_action(SET_REFERRER, text.len());
@@ -340,7 +361,22 @@ fn set_referrer_outcomes_reach_the_stream_receipts() {
         );
         assert_eq!(out.len(), 1);
         assert_eq!((out[0].user, &out[0].reply), (user, &expected));
+        wire.push(json(&out[0].reply));
     }
+    let err = |text: &str| format!(r#"{{"status":"err","response":"{text}"}}"#);
+    assert_eq!(
+        wire,
+        [
+            err("Cannot self-refer"),
+            err("Referral code not registered"),
+            err("Referral code has no more referrals left until next referral refresh."),
+            err("Invalid input length"),
+            err("Invalid input length"),
+            r#"{"status":"ok","response":{"type":"default"}}"#.to_owned(),
+            err("Referrer already set"),
+            err("Invalid input length"),
+        ]
+    );
     assert_eq!((caller.sequence, caller.dispatch_count), (Some(8), 8));
     assert_eq!(gate.accounts.referred[&OTHER].referrer, Some(USER));
     // A restricted alias on the original key fails before the length check.
@@ -371,5 +407,108 @@ fn set_referrer_outcomes_reach_the_stream_receipts() {
         convert,
     );
     assert_eq!(out[0].reply, error("Action already expired", false));
+    assert_eq!(
+        json(&out[0].reply),
+        r#"{"status":"err","response":"Action already expired"}"#
+    );
     assert_eq!((caller.sequence, caller.dispatch_count), (Some(9), 8));
+}
+
+#[test]
+fn reply_names_follow_the_json_records() {
+    let (mut envelope, mut success, mut order, mut cancel) = (vec![], vec![], vec![], vec![]);
+    for line in WIRE.lines().skip(1) {
+        let v: Vec<_> = line.split('\t').collect();
+        match v[0] {
+            "envelope" => envelope.push((v[1], v[2])),
+            "success" => {
+                assert_eq!(v[1].parse::<usize>().unwrap(), success.len());
+                success.push(v[2]);
+            }
+            "order_status" => {
+                assert_eq!(v[1].parse::<usize>().unwrap(), order.len());
+                order.push(v[2]);
+            }
+            "cancel_status" => cancel.push((v[1], v[2])),
+            other => panic!("unexpected row kind {other}"),
+        }
+    }
+    assert_eq!(envelope, [("0", "ok"), ("1", "err")]);
+    assert_eq!(success, SUCCESS_TYPE_NAMES);
+    assert_eq!(order, ORDER_STATUS_NAMES);
+    assert_eq!(cancel, [("none", "success"), ("some", "error")]);
+    let items = [
+        OrderStatusReply::WaitingForFill,
+        OrderStatusReply::WaitingForTrigger,
+        OrderStatusReply::Error(static_error_reply(0x158, 0).unwrap()),
+    ];
+    for item in &items {
+        let name = ORDER_STATUS_NAMES[item.tag() as usize];
+        assert!(json(&Reply::Success(SuccessReply::Order(vec![item.clone()]))).contains(name));
+    }
+    let replies = [
+        SuccessReply::Order(vec![]),
+        SuccessReply::Cancel(vec![]),
+        SuccessReply::Default,
+    ];
+    for success in &replies {
+        let text = json(&Reply::Success(success.clone()));
+        let label = format!(
+            r#"{{"status":"ok","response":{{"type":"{}""#,
+            success.type_name()
+        );
+        assert!(text.starts_with(&label), "{text}");
+    }
+}
+
+#[test]
+fn json_replies_match_the_emulated_writer() {
+    let vectors: BTreeMap<&str, &str> = VECTORS
+        .lines()
+        .skip(1)
+        .map(|line| line.split_once('\t').unwrap())
+        .collect();
+    let plain = static_error_reply(0xa3, 0).unwrap();
+    let length = static_error_reply(0x158, 0).unwrap();
+    let escapes = ErrorReply {
+        text: "quote \" back \\ nl \n tab \t bell \u{7} del \u{7f} utf8 \u{e9}".into(),
+        forces_static_config: false,
+    };
+    let rejected = HandlerResult::<()>::OrderRejected(0x158);
+    let cases: [(&str, Result<SuccessReply, ErrorReply>); 9] = [
+        ("error", Err(plain.clone())),
+        ("error_masked", Err(static_error_reply(0x81, 0).unwrap())),
+        ("error_escapes", Err(escapes)),
+        ("default", Ok(SuccessReply::Default)),
+        (
+            "order",
+            Ok(SuccessReply::Order(vec![
+                OrderStatusReply::Error(length),
+                OrderStatusReply::WaitingForFill,
+                OrderStatusReply::WaitingForTrigger,
+            ])),
+        ),
+        (
+            "order_one_error",
+            Ok(SuccessReply::from_result(&rejected, 0).unwrap()),
+        ),
+        ("order_empty", Ok(SuccessReply::Order(vec![]))),
+        ("cancel", Ok(SuccessReply::Cancel(vec![None, Some(plain)]))),
+        ("cancel_empty", Ok(SuccessReply::Cancel(vec![]))),
+    ];
+    assert_eq!(vectors.len(), cases.len());
+    for (name, reply) in cases {
+        let json = response_json(reply.as_ref());
+        assert_eq!(json.as_deref(), Some(vectors[name]), "{name}");
+    }
+    // The data writers of tags 2, 5, 7, 10 and 11 are not modelled.
+    for success in [
+        SuccessReply::VaultCreated([4; 20]),
+        SuccessReply::SubAccountCreated([5; 20]),
+        SuccessReply::TwapCancel(None),
+        SuccessReply::DigestVote { selected: true },
+        SuccessReply::ProposalCreated([6; 32]),
+    ] {
+        assert_eq!(response_json(Ok(&success)), None);
+    }
 }
