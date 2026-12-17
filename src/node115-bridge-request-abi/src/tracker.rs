@@ -246,3 +246,29 @@ impl WithdrawalTracker {
         Some(result)
     }
 }
+
+impl WithdrawalTracker {
+    /// Agent return at 0x14ceb60 from the type helper's initialized reply.
+    /// The source is the pointed-to slice, not its native descriptor.
+    /// Error padding is synthetic. Neither digest runs on a type error.
+    pub fn withdrawal_structure(
+        type_reply: &[u8; 33],
+        source: &[u8],
+        connection: &[u8; 32],
+        mut digest: impl FnMut(&[u8]) -> [u8; 32],
+    ) -> [u8; 33] {
+        let mut reply = [0; 33];
+        if type_reply[0] == 1 {
+            reply[0] = 1;
+            reply[8..32].copy_from_slice(&type_reply[8..32]);
+            return reply;
+        }
+        // Each tag-four token's limb reversal cancels in the ABI encoder.
+        let mut words = [0; 96];
+        words[..32].copy_from_slice(&type_reply[1..]);
+        words[32..64].copy_from_slice(&digest(source));
+        words[64..].copy_from_slice(connection);
+        reply[1..].copy_from_slice(&digest(&words));
+        reply
+    }
+}
