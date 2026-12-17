@@ -2,6 +2,8 @@
 //! selector (`0x2cdca20`) and saturating timeout counter (`0x2e098e0` arm
 //! `0x8000000000000006`), from `RE-008-consensus-timeout-flow-115`.
 
+pub mod timer;
+
 /// Selector tags observed in `0x2cdca20`.
 pub const TAG_FIRST_TIMER: u64 = 0x8000_0000_0000_0006;
 pub const TAG_SECOND_TIMER: u64 = 0x8000_0000_0000_0007;
