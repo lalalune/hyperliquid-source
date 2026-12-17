@@ -1,21 +1,28 @@
 #!/usr/bin/env python3
-"""RE-015 node #115: the Locus `chn` field deserializer (0x2fc21d0) and the +0x72 gated-set gate.
+"""RE-015 node #115: the Locus `chn` decode paths and the +0x72 gated-set gate.
 
 Re-derives every claim in this packet's README from the pinned ELF only. Never executes the capture;
 reads it as data and decodes with Capstone. Authenticates the full SHA-256 before parsing.
 
 Facts established here (observations):
-  * 0x2fc21d0 is the serde sequence visitor that builds `struct Locus with 16 elements`
-    (Expected record 0x6464530 -> "struct Locus with 16 elements", loaded at 0x2fc2201).
-  * Its 6th element (index 5) is the `chn` field: the element read path's empty-sequence exit is the
-    `invalid_length(5, ..)` block at 0x2fc2939 (`mov esi, 5`); the prior element uses `esi, 4`.
-    The element decoder is 0x467f840, whose Expected is `enum Chain` (text 0x482104, len 10, emitted
-    by vtable 0x6491330 +0x18 -> 0x46ddb50). The decoded byte is stored to output +0xb9a at 0x2fc32ad.
+  * 0x2fc21d0 is the `struct Locus with 16 elements` sequence visitor that 0x332c430 runs over a raw
+    byte payload (u16 big-endian length read at 0x332dd35, byte iterator {start, end, 0} at rsp+0x1c70,
+    call at 0x332dd91, the only call to 0x2fc21d0 binary-wide). It never yields a Locus: an empty
+    payload exits through invalid_length(0); element 0's decoder 0x421da60 and element 5's (`chn`)
+    decoder 0x467f840 are straight-line invalid_type(Unexpected::Unsigned(byte), ..) builders whose
+    only returning path goes through 0x3046740, which stores error tag 6. The final assembly
+    (0x2fc302f..0x2fc32b3, incl. the +0xb9a store 0x2fc32ad) is reachable only through element 0's
+    and element 5's success edges, neither of which can be taken.
+  * The live MessagePack Locus decoder 0x332c430 decodes `chn` through 0x2f35c20 in its named-map arm
+    (0x332d195 -> [rsp+0xf] -> 0x3330c3e) and its positional element 5 (0x332f373 -> r14b -> 0x3331687),
+    both storing stack +0x280a = Locus base rsp+0x1c70 + 0xb9a; 0xba0 bytes are copied at 0x333170b
+    (array path) and to the output at 0x332e02a, both through the memcpy GLOB_DAT slot 0x64df508.
   * Twin node-run poll futures 0x2aeaef0 and 0x2cb6500 copy a discriminant byte +0x70 -> +0x72 at the
-    init arm, then read the gated address set 0x64fdbb0 only under `cmp byte [rbx+0x72], 3`.
+    init arm, then read the gated address set 0x64fdbb0 under `cmp byte [rbx+0x72], 3`.
 """
 import bisect
 import hashlib
+import re
 import struct
 import sys
 from pathlib import Path
@@ -26,7 +33,8 @@ from capstone import x86
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections  # noqa: E402
-from fde_extents import fde_extents  # noqa: E402
+from fde_extents import eh_frame_records, fde_extents  # noqa: E402
+from foundation_lsda_call_site import decode_lsda  # noqa: E402
 
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 BIN = ROOT / 'artifacts/node/115/hl-node'
@@ -40,19 +48,38 @@ def load():
 
 
 class Image:
-    def __init__(self, data):
+    """Section, FDE, LSDA and relocation views. `base` reuses the metadata of an authenticated image
+    for an in-memory mutated copy (mutations only touch .text/.rodata bytes, never the tables)."""
+
+    def __init__(self, data, base=None):
         self.data = data
+        if base is not None:
+            for k in ('secs', 'rows', 'starts', 'rel', 'glob', 'lsda'):
+                setattr(self, k, getattr(base, k))
+            return
         self.secs = sections(data)
         _, ordered, _ = fde_extents(data)
-        rows = [(f['start'], f['end']) for f in ordered if f['section'] == '.text']
+        rows = sorted({(f['start'], f['end']) for f in ordered if f['section'] == '.text'})
         self.rows = rows
         self.starts = [r[0] for r in rows]
-        self.rel = {}
-        s = next(x for x in self.secs if x['name'] == '.rela.dyn')
+        _, fdes = eh_frame_records(data, self.secs)
+        self.lsda = {f['start']: f['lsda'] for f in fdes if f['lsda']}
+        self.rel, self.glob = {}, {}
+        dynsym = self.sec('.dynsym')
+        dynstr = self.sec('.dynstr')
+        s = self.sec('.rela.dyn')
         for i in range(s['size'] // 24):
             o, info, add = struct.unpack_from('<QQq', data, s['offset'] + 24 * i)
-            if info & 0xffffffff == 8:
+            kind, sym = info & 0xffffffff, info >> 32
+            if kind == 8:
                 self.rel[o] = add
+            elif kind == 6:
+                name_off = struct.unpack_from('<I', data, dynsym['offset'] + 24 * sym)[0]
+                end = data.index(b'\0', dynstr['offset'] + name_off)
+                self.glob[o] = data[dynstr['offset'] + name_off:end].decode()
+
+    def sec(self, name):
+        return next(x for x in self.secs if x['name'] == name)
 
     def sec_of(self, va):
         for s in self.secs:
@@ -92,12 +119,149 @@ class Image:
     def insns(self, fde):
         return {i.address: i for i in self.dis(*fde)}
 
+    def landing_pads(self, fde):
+        lsda = self.lsda.get(fde[0])
+        if lsda is None:
+            return []
+        g = self.sec('.gcc_except_table')
+        blob = self.data[g['offset']:g['offset'] + g['size']]
+        rec = decode_lsda(blob, lsda, g['address'])
+        if rec['header']['lpstart_encoding'] != 0xff:
+            raise ValueError('LPStart present; not modelled')
+        pads = {fde[0] + int(s['landing_pad'], 16) for s in rec['call_sites']
+                if s['landing_pad'] is not None and int(s['landing_pad'], 16)}
+        return sorted(pads)
+
     @staticmethod
     def ript(i):
         for op in i.operands:
             if op.type == x86.X86_OP_MEM and op.mem.base == x86.X86_REG_RIP:
                 return i.address + i.size + op.mem.disp
         return None
+
+    def call_census(self, target):
+        """Every E8/E9 rel32 in .text that lands on `target`, plus RELATIVE relocations naming it."""
+        t = self.sec('.text')
+        tb = self.data[t['offset']:t['offset'] + t['size']]
+        hits = []
+        for m in re.finditer(rb'[\xe8\xe9]', tb):
+            p = m.start()
+            if p + 5 > len(tb):
+                break
+            if t['address'] + p + 5 + struct.unpack_from('<i', tb, p + 1)[0] == target:
+                hits.append(t['address'] + p)
+        return hits, sorted(o for o, a in self.rel.items() if a == target)
+
+
+def jump_table(img, fde, ins, order, a):
+    """Resolve `lea B,[rip+T]; movsxd R,[B+X*4]; add R,B; jmp R` and return (T, targets).
+    Entries are read while they land on an instruction start inside the FDE (cap 512), which can only
+    over-approximate the real table: extra edges make every unreachability check stricter."""
+    j = ins[a]
+    reg = j.operands[0].reg
+    k = order.index(a)
+    base = table = None
+    for i in reversed(order[max(0, k - 12):k]):
+        x = ins[i]
+        ops = x.operands
+        if x.mnemonic == 'add' and ops[0].type == x86.X86_OP_REG and ops[0].reg == reg and ops[1].type == x86.X86_OP_REG:
+            base = ops[1].reg
+        elif (x.mnemonic == 'lea' and base is not None and ops[0].type == x86.X86_OP_REG and ops[0].reg == base
+              and img.ript(x) is not None):
+            table = img.ript(x)
+            break
+    if table is None:
+        raise ValueError(f'unresolved indirect jump at {a:#x}')
+    out = []
+    for n in range(512):
+        t = table + struct.unpack_from('<i', img.data, img.off(table) + 4 * n)[0]
+        if not (fde[0] <= t < fde[1]) or t not in ins:
+            break
+        out.append(t)
+    if not out:
+        raise ValueError(f'empty jump table {table:#x} at {a:#x}')
+    return table, out
+
+
+def cfg(img, fde, ins=None):
+    """Instruction-level successor map of one FDE (direct edges, resolved jump tables; calls fall through)."""
+    ins = ins or img.insns(fde)
+    order = sorted(ins)
+    succ = {}
+    for a, i in ins.items():
+        nxt = a + i.size
+        m = i.mnemonic
+        if m in ('ret', 'ud2', 'hlt', 'int3'):
+            succ[a] = []
+        elif m == 'jmp':
+            op = i.operands[0]
+            if op.type == x86.X86_OP_IMM:
+                succ[a] = [op.imm]
+            elif op.type == x86.X86_OP_REG:
+                succ[a] = jump_table(img, fde, ins, order, a)[1]
+            else:
+                raise ValueError(f'unresolved indirect jump at {a:#x}')
+        elif m.startswith('j'):
+            succ[a] = [i.operands[0].imm, nxt]
+        else:
+            succ[a] = [nxt]
+    return ins, succ
+
+
+def cannot_return(img, target, cache):
+    """True when `target` is a function start whose FDE holds no `ret`, no indirect jump and no jump
+    that leaves the FDE: such a callee cannot return to its caller."""
+    if target in cache:
+        return cache[target]
+    fde = img.fde_of(target)
+    ok = False
+    if fde is not None and fde[0] == target:
+        ok = True
+        for i in img.dis(*fde):
+            if i.mnemonic == 'ret':
+                ok = False
+            elif i.mnemonic.startswith('j'):
+                op = i.operands[0]
+                if op.type != x86.X86_OP_IMM or not (fde[0] <= op.imm < fde[1]):
+                    ok = False
+            if not ok:
+                break
+    cache[target] = ok
+    return ok
+
+
+def call_target(img, i):
+    op = i.operands[0]
+    if op.type == x86.X86_OP_IMM:
+        return op.imm
+    slot = img.ript(i)
+    return img.rel.get(slot) if slot is not None else None
+
+
+def cut_noreturn(img, ins, succ):
+    """Drop the fall-through edge of every call whose resolved callee cannot return."""
+    cache, cut = {}, []
+    for a, i in ins.items():
+        if i.mnemonic == 'call':
+            t = call_target(img, i)
+            if t is not None and cannot_return(img, t, cache):
+                succ[a] = []
+                cut.append(a)
+    return cut
+
+
+def reach(succ, roots, cut_edges=(), cut_nodes=()):
+    seen, todo = set(), [r for r in roots if r not in cut_nodes]
+    cut_edges = set(cut_edges)
+    while todo:
+        a = todo.pop()
+        if a in seen or a not in succ:
+            continue
+        seen.add(a)
+        for b in succ[a]:
+            if (a, b) not in cut_edges and b not in cut_nodes and b not in seen:
+                todo.append(b)
+    return seen
 
 
 RESULTS = []
@@ -108,58 +272,164 @@ def check(name, cond, detail=''):
 
 
 def norm(i):
-    return f'{i.mnemonic} {i.op_str}'
+    return f'{i.mnemonic} {i.op_str}' if i is not None else 'missing'
 
 
-def main():
-    img = Image(load())
+def at(ins, va, text):
+    i = ins.get(va)
+    return i is not None and norm(i) == text
 
-    # --- Locus sequence visitor 0x2fc21d0 ---
-    fde = img.fde_of(0x2fc21d0)
-    check('locus.fde', fde == (0x2fc21d0, 0x2fc35b6), str(fde))
+
+def writes_reg(i, regs):
+    _, written = i.regs_access()
+    return any(r in regs for r in written)
+
+
+RBX = {x86.X86_REG_RBX, x86.X86_REG_EBX, x86.X86_REG_BX, x86.X86_REG_BL, x86.X86_REG_BH}
+R14 = {x86.X86_REG_R14, x86.X86_REG_R14D, x86.X86_REG_R14W, x86.X86_REG_R14B}
+TEMPLATE = b'\x0einvalid type: \xc0\x0b, expected \xc0\x00'
+
+
+def check_invalid_type_builder(img, tag, start, end, expected_vt, post_call):
+    """A straight-line invalid_type(Unexpected::Unsigned(sil), &Expected) builder that calls 0x3046740."""
+    fde = img.fde_of(start)
+    check(f'{tag}.fde', fde == (start, end), str(fde))
     ins = img.insns(fde)
+    branches = [a for a, i in ins.items() if i.mnemonic.startswith('j')]
+    calls = [i for i in ins.values() if i.mnemonic == 'call']
+    check(f'{tag}.straight_line', not branches and len(calls) == 1
+          and calls[0].operands[0].type == x86.X86_OP_IMM and calls[0].operands[0].imm == 0x3046740,
+          f'branches={branches} calls={[norm(c) for c in calls]}')
+    body = list(ins.values())
+    check(f'{tag}.rbx_is_out', norm(body[2]) == 'mov rbx, rdi' and
+          not any(writes_reg(i, RBX) for i in body[3:] if i.mnemonic not in ('pop',)), norm(body[2]))
+    check(f'{tag}.unexpected_unsigned',
+          any(norm(i) == 'movzx eax, sil' for i in body) and any(norm(i) == 'mov byte ptr [rsp + 0x38], 1' for i in body)
+          and any(norm(i) == 'mov qword ptr [rsp + 0x40], rax' for i in body))
+    vt = [img.ript(i) for i in body if i.mnemonic == 'lea' and img.ript(i) == expected_vt]
+    check(f'{tag}.expected_vtable', len(vt) == 1, hex(expected_vt))
+    tmpl = [i for i in body if i.mnemonic == 'lea' and img.ript(i) == 0x44f07a and i.op_str.startswith('rsi')]
+    check(f'{tag}.template', len(tmpl) == 1 and img.cstr(0x44f07a, len(TEMPLATE)) == TEMPLATE)
+    after = [norm(i) for i in body if i.address > calls[0].address]
+    check(f'{tag}.after_call', after == post_call, str(after))
 
-    check('chn.store', 0x2fc32ad in ins and norm(ins[0x2fc32ad]) == 'mov byte ptr [rbx + 0xb9a], al')
-    check('chn.store.src', 0x2fc32a8 in ins and norm(ins[0x2fc32a8]) == 'movzx eax, byte ptr [rsp + 7]')
-    check('chn.save7', 0x2fc288d in ins and norm(ins[0x2fc288d]) == 'mov byte ptr [rsp + 7], cl')
-    check('chn.save7.src', 0x2fc2885 in ins and norm(ins[0x2fc2885]) == 'movzx ecx, byte ptr [rsp + 0x331]')
-    call = ins.get(0x2fc2878)
-    check('chn.decode.call', call is not None and call.mnemonic == 'call' and call.operands[0].imm == 0x467f840,
-          norm(call) if call else 'missing')
 
-    # Expected record "struct Locus with 16 elements" loaded at 0x2fc2201
-    rec = ins.get(0x2fc2201)
-    check('locus.record.load', rec is not None and img.ript(rec) == 0x6464530, norm(rec) if rec else 'missing')
-    check('locus.record.text',
-          img.q(0x6464530) == 0x794eba and img.q(0x6464538) == 29
-          and img.cstr(0x794eba, 29) == b'struct Locus with 16 elements')
+def locus_checks(img):
+    # --- the error constructor 0x3046740: every returning path stores tag 6 at [rdi] ---
+    efde = img.fde_of(0x3046740)
+    check('err6.fde', efde == (0x3046740, 0x30467da), str(efde))
+    eins, esucc = cfg(img, efde)
+    check('err6.store', at(eins, 0x30467bd, 'mov byte ptr [rbx], 6'))
+    check('err6.rbx', at(eins, 0x304674e, 'mov rbx, rdi')
+          and [a for a, i in eins.items() if writes_reg(i, RBX)] == [0x304674e, 0x30467c4])
+    rets = [a for a, i in eins.items() if i.mnemonic == 'ret']
+    no6 = reach(esucc, [efde[0]], cut_nodes={0x30467bd})
+    check('err6.every_ret_after_store', rets == [0x30467cb] and 0x30467cb in reach(esucc, [efde[0]])
+          and not (set(rets) & no6), f'rets={[hex(r) for r in rets]}')
+    tail = eins[max(eins)]
+    check('err6.other_exit_noreturn', norm(tail).startswith('call qword ptr [rip') and img.ript(tail) == 0x64df498
+          and tail.address + tail.size == efde[1], norm(tail))
 
-    # element index 5: the chn block's empty-seq exit is invalid_length(5) at 0x2fc2939
-    chn_block = img.dis(0x2fc283b, 0x2fc2880)
-    jes = [i for i in chn_block if i.mnemonic == 'je' and i.operands[0].imm == 0x2fc2939]
-    check('chn.index5.exit', len(jes) >= 1, f'{len(jes)} je -> 0x2fc2939')
-    il = img.dis(0x2fc2939, 0x2fc2959)
-    esi5 = [i for i in il if i.mnemonic == 'mov' and i.op_str == 'esi, 5']
-    helper = [i for i in il if i.mnemonic == 'call' and i.operands[0].type == x86.X86_OP_IMM and i.operands[0].imm == 0x2f7fe90]
-    check('chn.index5.esi', len(esi5) == 1 and len(helper) == 1)
-    # the element read immediately before chn uses invalid_length(4)
-    pre = img.dis(0x2fc2792, 0x2fc2878)
-    last_esi = [i.op_str for i in pre if i.mnemonic == 'mov' and i.op_str.startswith('esi, ')]
-    check('chn.prior.index4', last_esi and last_esi[-1] == 'esi, 4', str(last_esi[-1:]))
-
-    # element decoder Expected = "enum Chain"
-    dfde = img.insns(img.fde_of(0x467f840))
-    lea = dfde.get(0x467f860)
-    check('chn.decoder.vtable', lea is not None and img.ript(lea) == 0x6491330, norm(lea) if lea else 'missing')
+    # --- element decoders of the byte-payload visitor ---
+    check_invalid_type_builder(img, 'elem0.0x421da60', 0x421da60, 0x421dadd, 0x64834f8,
+                               ['mov qword ptr [rbx], 2', 'mov rax, rbx', 'add rsp, 0x50', 'pop rbx', 'ret '])
+    check_invalid_type_builder(img, 'chn.0x467f840', 0x467f840, 0x467f8b2, 0x6491330,
+                               ['mov rax, rbx', 'add rsp, 0x50', 'pop rbx', 'ret '])
     check('chn.decoder.vt18', img.q(0x6491330 + 0x18) == 0x46ddb50)
-    efde = img.insns(img.fde_of(0x46ddb50))
-    el = efde.get(0x46ddb5b)
-    ed = efde.get(0x46ddb62)
-    check('chn.expected.lea', el is not None and img.ript(el) == 0x482104, norm(el) if el else 'missing')
-    check('chn.expected.len', ed is not None and ed.operands[1].imm == 0xa, norm(ed) if ed else 'missing')
-    check('chn.expected.text', img.cstr(0x482104, 10) == b'enum Chain')
+    xins = img.insns(img.fde_of(0x46ddb50))
+    el, ed = xins.get(0x46ddb5b), xins.get(0x46ddb62)
+    check('chn.expected.text', el is not None and img.ript(el) == 0x482104 and ed is not None
+          and ed.operands[1].imm == 0xa and img.cstr(0x482104, 10) == b'enum Chain')
 
-    # --- +0x72 gated-set gate (twin node-run poll futures) ---
+    # --- the byte-payload Locus visitor 0x2fc21d0 ---
+    fde = img.fde_of(0x2fc21d0)
+    check('locus_seq.fde', fde == (0x2fc21d0, 0x2fc35b6), str(fde))
+    ins, succ = cfg(img, fde)
+    rec = ins.get(0x2fc2201)
+    check('locus_seq.record', rec is not None and img.ript(rec) == 0x6464530 and img.q(0x6464530) == 0x794eba
+          and img.q(0x6464538) == 29 and img.cstr(0x794eba, 29) == b'struct Locus with 16 elements')
+    check('locus_seq.empty_exit', at(ins, 0x2fc21f9, 'je 0x2fc2201') and at(ins, 0x2fc21ff, 'jne 0x2fc2230')
+          and at(ins, 0x2fc2217, 'xor esi, esi') and at(ins, 0x2fc2219, 'call 0x2f7fe90'))
+    check('locus_seq.elem0', at(ins, 0x2fc2248, 'movzx eax, byte ptr [rax]') and at(ins, 0x2fc225c, 'call 0x421da60')
+          and at(ins, 0x2fc2289, 'cmp r13, 2') and at(ins, 0x2fc228d, 'jne 0x2fc22d0')
+          and at(ins, 0x2fc22b7, 'mov qword ptr [rbx], 2'))
+    check('locus_seq.elem5', at(ins, 0x2fc2869, 'movzx esi, byte ptr [rax]') and at(ins, 0x2fc2878, 'call 0x467f840')
+          and at(ins, 0x2fc287d, 'movzx eax, byte ptr [rsp + 0x330]') and at(ins, 0x2fc2891, 'cmp al, 9')
+          and at(ins, 0x2fc2893, 'jne 0x2fc2980'))
+    il = img.dis(0x2fc2939, 0x2fc2959)
+    check('locus_seq.elem5.index', any(norm(i) == 'mov esi, 5' for i in il)
+          and any(norm(i) == 'call 0x2f7fe90' for i in il))
+    check('locus_seq.store_b9a', at(ins, 0x2fc32ad, 'mov byte ptr [rbx + 0xb9a], al')
+          and at(ins, 0x2fc32a8, 'movzx eax, byte ptr [rsp + 7]') and at(ins, 0x2fc288d, 'mov byte ptr [rsp + 7], cl'))
+    roots = [fde[0]] + img.landing_pads(fde)
+    final = [a for a in ins if 0x2fc302f <= a <= 0x2fc32b3]
+    full = reach(succ, roots)
+    no0 = reach(succ, roots, cut_edges={(0x2fc228d, 0x2fc22d0)})
+    no5 = reach(succ, roots, cut_edges={(0x2fc2893, 0x2fc2899)})
+    check('locus_seq.final_reachable', 0x2fc32ad in full and final and all(a in full for a in final),
+          f'{len(final)} final-assembly instructions, {len(roots) - 1} landing pads')
+    check('locus_seq.final_needs_elem0_success', not any(a in no0 for a in final))
+    check('locus_seq.final_needs_elem5_success', not any(a in no5 for a in final))
+    calls, relocs = img.call_census(0x2fc21d0)
+    check('locus_seq.only_caller', calls == [0x332dd91] and relocs == [], f'{[hex(c) for c in calls]} {relocs}')
+
+    # --- the live MessagePack Locus decoder 0x332c430 ---
+    mfde = img.fde_of(0x332c430)
+    check('locus_map.fde', mfde == (0x332c430, 0x333208d), str(mfde))
+    mins, msucc = cfg(img, mfde)
+    check('locus_map.bin16_block',
+          at(mins, 0x332dd35, 'movzx eax, word ptr [rsi]') and at(mins, 0x332dd38, 'rol ax, 8')
+          and at(mins, 0x332dd4d, 'sub rcx, rax') and at(mins, 0x332dd50, 'jb 0x332ddd7')
+          and at(mins, 0x332dd56, 'lea rdi, [rsi + rax]')
+          and at(mins, 0x332dd6a, 'mov qword ptr [rsp + 0x1c70], rsi')
+          and at(mins, 0x332dd72, 'mov qword ptr [rsp + 0x1c78], rdi')
+          and at(mins, 0x332dd7a, 'mov qword ptr [rsp + 0x1c80], 0')
+          and at(mins, 0x332dd86, 'lea rsi, [rsp + 0x1c70]') and at(mins, 0x332dd8e, 'mov rdi, rbx')
+          and at(mins, 0x332dd91, 'call 0x2fc21d0'))
+    check('locus_map.chn_map_arm',
+          at(mins, 0x332d17f, 'cmp byte ptr [rsp + 0xf], 4') and at(mins, 0x332d195, 'call 0x2f35c20')
+          and at(mins, 0x332d1a2, 'movzx ecx, byte ptr [rsp + 0xc71]') and at(mins, 0x332d1aa, 'mov byte ptr [rsp + 0xf], cl')
+          and at(mins, 0x3330c39, 'movzx eax, byte ptr [rsp + 0xf]') and at(mins, 0x3330c3e, 'mov byte ptr [rsp + 0x280a], al'))
+    check('locus_map.chn_array_elem5',
+          at(mins, 0x332f373, 'call 0x2f35c20') and at(mins, 0x332f380, 'movzx r14d, byte ptr [rsp + 0x601]')
+          and at(mins, 0x332f389, 'cmp al, 9') and at(mins, 0x332f391, 'cmp r14b, 4') and at(mins, 0x332f395, 'je 0x332f30c')
+          and at(mins, 0x332f322, 'mov esi, 5') and at(mins, 0x332f327, 'call 0x2f7fe90')
+          and at(mins, 0x3331687, 'mov byte ptr [rsp + 0x280a], r14b'))
+    # r14 reaching definition: 0x332f380 dominates 0x3331687 once calls into bodies that cannot return
+    # lose their fall-through edge, and no instruction on a path between the two writes r14
+    mroots = [mfde[0]] + img.landing_pads(mfde)
+    nsucc = dict(msucc)
+    cut = cut_noreturn(img, mins, nsucc)
+    dom = 0x3331687 not in reach(nsucc, mroots, cut_nodes={0x332f380}) and 0x3331687 in reach(nsucc, mroots)
+    check('locus_map.noreturn_calls', len(cut) > 0, f'{len(cut)} calls into bodies without ret')
+    msucc = nsucc
+    fwd = reach(msucc, [0x332f380])
+    pred = {}
+    for a, bs in msucc.items():
+        for b in bs:
+            pred.setdefault(b, []).append(a)
+    back, todo = set(), [0x3331687]
+    while todo:
+        a = todo.pop()
+        if a in back:
+            continue
+        back.add(a)
+        todo.extend(p for p in pred.get(a, []) if p != 0x332f380)
+    between = (fwd & back) - {0x332f380, 0x3331687}
+    clob = sorted(a for a in between if writes_reg(mins[a], R14))
+    check('locus_map.chn_array_r14_flow', dom and not clob, f'{len(between)} insns between, r14 writers {clob[:4]}')
+    check('locus_map.b9a_offset', 0x280a - 0x1c70 == 0xb9a)
+    check('locus_map.copy_array', at(mins, 0x33316f6, 'lea rdi, [rsp + 0xc70]') and at(mins, 0x33316fe, 'lea rsi, [rsp + 0x1c70]')
+          and at(mins, 0x3331706, 'mov edx, 0xba0') and mins.get(0x333170b) is not None
+          and img.ript(mins[0x333170b]) == 0x64df508 and at(mins, 0x3331727, 'lea rsi, [rsp + 0xc70]')
+          and at(mins, 0x333172f, 'jmp 0x332e022'))
+    check('locus_map.copy_out', at(mins, 0x332e01a, 'lea rsi, [rsp + 0x1c70]') and at(mins, 0x332e022, 'mov edx, 0xba0')
+          and at(mins, 0x332e027, 'mov rdi, rbx') and mins.get(0x332e02a) is not None
+          and img.ript(mins[0x332e02a]) == 0x64df508)
+    check('locus_map.memcpy_slot', img.glob.get(0x64df508) == 'memcpy', img.glob.get(0x64df508))
+
+
+def gate_checks(img):
     twins = {
         0x2aeaef0: dict(copy_from=0x2aeaf5e, copy_to=0x2aeaf62, cmp=0x2aeb90a),
         0x2cb6500: dict(copy_from=0x2cb656e, copy_to=0x2cb6572, cmp=0x2cb6f2a),
@@ -168,31 +438,27 @@ def main():
         fb = img.fde_of(start)
         gi = img.insns(fb)
         tag = hex(start)
-        cf, ct = gi.get(a['copy_from']), gi.get(a['copy_to'])
-        check(f'gate.{tag}.copy_from', cf is not None and norm(cf) == 'movzx eax, byte ptr [rbx + 0x70]',
-              norm(cf) if cf else 'missing')
-        check(f'gate.{tag}.copy_to', ct is not None and norm(ct) == 'mov byte ptr [rbx + 0x72], al',
-              norm(ct) if ct else 'missing')
-        cmpi = gi.get(a['cmp'])
-        is_cmp = (cmpi is not None and cmpi.mnemonic == 'cmp'
-                  and cmpi.operands[0].type == x86.X86_OP_MEM and cmpi.operands[0].mem.disp == 0x72
-                  and cmpi.operands[0].size == 1
-                  and cmpi.operands[1].type == x86.X86_OP_IMM and cmpi.operands[1].imm == 3)
-        check(f'gate.{tag}.cmp3', is_cmp, norm(cmpi) if cmpi else 'missing')
-        # the gated static 0x64fdbb0 is referenced in this FDE (only on the ==3 path)
-        refs = [i.address for i in img.dis(*fb) if img.ript(i) == 0x64fdbb0]
+        check(f'gate.{tag}.copy_from', at(gi, a['copy_from'], 'movzx eax, byte ptr [rbx + 0x70]'))
+        check(f'gate.{tag}.copy_to', at(gi, a['copy_to'], 'mov byte ptr [rbx + 0x72], al'))
+        check(f'gate.{tag}.cmp3', at(gi, a['cmp'], 'cmp byte ptr [rbx + 0x72], 3'), norm(gi.get(a['cmp'])))
+        refs = [i.address for i in gi.values() if img.ript(i) == 0x64fdbb0]
         check(f'gate.{tag}.reads_64fdbb0', len(refs) >= 1, f'{len(refs)} refs')
 
-    # --- corruption control: the cmp-3 immediate must be exactly 3 (flip detection) ---
-    cmp_off = img.off(0x2aeb90a)
-    raw = img.data[cmp_off:cmp_off + 4]
-    # cmp byte ptr [rbx+0x72],3 encodes (disp8 form) as 80 7b 72 03
-    check('control.cmp3.bytes', raw == bytes.fromhex('807b7203'), raw.hex())
 
-    ok = all(c for _, c, _ in RESULTS)
-    for name, c, detail in RESULTS:
+def run_checks(img):
+    RESULTS.clear()
+    locus_checks(img)
+    gate_checks(img)
+    return list(RESULTS)
+
+
+def main():
+    img = Image(load())
+    results = run_checks(img)
+    ok = all(c for _, c, _ in results)
+    for name, c, detail in results:
         print(f'{"PASS" if c else "FAIL"}  {name}  {detail}')
-    print(f'\n{sum(c for _, c, _ in RESULTS)}/{len(RESULTS)} checks passed')
+    print(f'\n{sum(c for _, c, _ in results)}/{len(results)} checks passed')
     sys.exit(0 if ok else 1)
 
 
