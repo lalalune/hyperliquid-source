@@ -928,6 +928,28 @@ pub const fn unzigzag_i128(u: u128) -> i128 {
 /// Wire decoding trait mirroring `bincode::Decode`.
 pub trait Decode: Sized {
     fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError>;
+
+    /// Decode a length-prefixed sequence. Only octets use the blob path.
+    fn decode_vec<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Vec<Self>, DecodeError> {
+        decode_elements(decoder)
+    }
+}
+
+fn decode_elements<T: Decode, R: Reader>(
+    decoder: &mut DecoderImpl<R>,
+) -> Result<Vec<T>, DecodeError> {
+    let len = decoder.read_vector_len()?;
+    decoder.claim_container_read::<T>(len)?;
+    let elem_size = core::mem::size_of::<T>();
+    let cap = MAX_PREALLOCATION_SIZE
+        .checked_div(elem_size)
+        .map_or(0, |max_items| len.min(max_items));
+    let mut vec = Vec::with_capacity(cap);
+    for _ in 0..len {
+        decoder.unclaim_bytes_read(elem_size);
+        vec.push(T::decode(decoder)?);
+    }
+    Ok(vec)
 }
 
 impl Decode for () {
@@ -949,6 +971,16 @@ impl Decode for bool {
 impl Decode for u8 {
     fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
         decoder.read_u8()
+    }
+
+    fn decode_vec<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Vec<Self>, DecodeError> {
+        // #115 0x5821b64 checks the complete payload before allocation.
+        // Keep bounded incremental reads when the available length is unknown.
+        if decoder.reader().remaining_len().is_some() {
+            decoder.decode_byte_vec()
+        } else {
+            decode_elements(decoder)
+        }
     }
 }
 
@@ -1093,18 +1125,7 @@ impl Decode for String {
 
 impl<T: Decode> Decode for Vec<T> {
     fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
-        let len = decoder.read_vector_len()?;
-        decoder.claim_container_read::<T>(len)?;
-        let elem_size = core::mem::size_of::<T>();
-        let cap = MAX_PREALLOCATION_SIZE
-            .checked_div(elem_size)
-            .map_or(0, |max_items| len.min(max_items));
-        let mut vec = Vec::with_capacity(cap);
-        for _ in 0..len {
-            decoder.unclaim_bytes_read(elem_size);
-            vec.push(T::decode(decoder)?);
-        }
-        Ok(vec)
+        T::decode_vec(decoder)
     }
 }
 
