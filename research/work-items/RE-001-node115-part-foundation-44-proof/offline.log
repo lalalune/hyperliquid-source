@@ -1,0 +1,53 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 dispatch.rs d03b4fa8df39010be3fcd2192c8bde4375e149a26160f40235cb9db7197725c7
+RELATIVE 64dfa60 -> 6500098
+RELATIVE 64dfa68 -> 5cadd50
+RELATIVE 64e0980 -> 5bba800
+FDE fd7a70 5bb9a60..5bba11a
+FDE fd7a8c 5bba120..5bba7fe
+FDE fd7aa8 5bba800..5bbb030
+FDE fd7b30 5bbb030..5bbb62a
+FDE fd7b4c 5bbb630..5bbb994
+FDE fe3804 5cadd50..5cae3da
+0x15013e7 call qword ptr [rip + 0x4fdf593]
+5bba80d 488b1d4c529200 mov rbx, qword ptr [rip + 0x92524c]
+5bba814 488b03 mov rax, qword ptr [rbx]
+5bba817 4885c0 test rax, rax
+5bba81a 0f8446070000 je 0x5bbaf66
+5bba820 6685c0 test ax, ax
+5bba823 0f885c070000 js 0x5bbaf85
+5bba829 488b03 mov rax, qword ptr [rbx]
+5bba82c 4885c0 test rax, rax
+5bba82f 0f8462070000 je 0x5bbaf97
+5bba835 a900400000 test eax, 0x4000
+5bba83a 0f8578070000 jne 0x5bbafb8
+5bba840 488b03 mov rax, qword ptr [rbx]
+5bba843 4885c0 test rax, rax
+5bba846 0f847e070000 je 0x5bbafca
+5bba84c a900040000 test eax, 0x400
+5bba851 0f8594070000 jne 0x5bbafeb
+5bba857 488b03 mov rax, qword ptr [rbx]
+5bba85a 4885c0 test rax, rax
+5bba85d 0f849a070000 je 0x5bbaffd
+5bba863 a900020000 test eax, 0x200
+5bba868 0f85b0070000 jne 0x5bbb01e
+5bbaf6e ff15f44a9200 call qword ptr [rip + 0x924af4]
+5bbaf7c 6685c0 test ax, ax
+5bbaf7f 0f89a4f8ffff jns 0x5bba829
+5bbaf92 e999060000 jmp 0x5bbb630
+5bbaf9f ff15c34a9200 call qword ptr [rip + 0x924ac3]
+5bbafad a900400000 test eax, 0x4000
+5bbafb2 0f8488f8ffff je 0x5bba840
+5bbafc5 e966000000 jmp 0x5bbb030
+5bbafd2 ff15904a9200 call qword ptr [rip + 0x924a90]
+5bbafe0 a900040000 test eax, 0x400
+5bbafe5 0f846cf8ffff je 0x5bba857
+5bbaff8 e963eaffff jmp 0x5bb9a60
+5bbb005 ff155d4a9200 call qword ptr [rip + 0x924a5d]
+5bbb013 a900020000 test eax, 0x200
+5bbb018 0f8450f8ffff je 0x5bba86e
+5bbb02b e9f0f0ffff jmp 0x5bba120
+instructions 86 cases 65792 distinct traces 46
+destinations [('5bb9a60', 8224), ('5bba120', 4112), ('5bba86e', 4112), ('5bbb030', 16448), ('5bbb630', 32896)]
+Rust paths and ordered callbacks matched 65792
+rejected 5bba817 48->40 {'events only': 28, 'route': 36}
+rejected 5bba869 85->84 {'route': 8207}

@@ -5,7 +5,7 @@
   - `std_bincode/`: zero external crates.io dependencies (`-C relocation-model=pie -C lto=off -C codegen-units=1 --emit=obj`) — **7 FDEs = `3,003 B`** (`2,644/3,003 = 88.05%` raw-equal)
   - `jem_serde/`: offline locked Cargo ThinLTO + `tikv-jemallocator = "=0.6.0"` + `serde = "=1.0.229"` + `serde_json = "=1.0.140"` (`licenses.json` permissive SPDX audited) — **1 FDE = `890 B`** (`794/890 = 89.21%` raw-equal)
 - **Source kind**: `first-party clean-room rebuild` (zero `core::`/`alloc::`/`std::` or third-party dependency attribution)
-- **Matched coverage**: **8 strictly disjoint exact `.eh_frame` FDEs = `3,893 B`** (`3,438 / 3,893 = 88.31%` raw-equal bytes; 100.00% strict `tools/byte_progress.py::compare` relocation-qualified identity, 0 non-relocation byte differences, 0 overlaps against `research/byte-windows.json` and all sibling packets)
+- **Matched coverage**: **8 strictly disjoint exact `.eh_frame` FDEs = `3,893 B`** (`3,438 / 3,893 = 88.31%` raw-equal bytes; 100.00% strict `tools/byte_progress.py::compare` relocation-qualified identity, 0 non-relocation byte differences, each held by exactly one first-party window of the sharded registry)
   - **`node-runtime`**: **8 FDEs = `3,893 B`** (`node/src/gossip_rpc.rs` wire protocol encoders & serializer)
 
 ## Verified FDE Windows (`8/8` strict relocation-qualified matches)

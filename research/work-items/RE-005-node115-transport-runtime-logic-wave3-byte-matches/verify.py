@@ -22,8 +22,6 @@ PACKET_DIR = Path(__file__).resolve().parent
 REPO_ROOT = PACKET_DIR.parents[2]
 BINARY_PATH = REPO_ROOT / "artifacts" / "node" / "115" / "hl-node"
 FDE_TSV = REPO_ROOT / "work" / "index" / "node-115-fde.tsv"
-BYTE_WINDOWS_JSON = REPO_ROOT / "research" / "byte-windows.json"
-WORK_ITEMS_DIR = REPO_ROOT / "research" / "work-items"
 STD_BINCODE_DIR = PACKET_DIR / "std_bincode"
 JEM_SERDE_DIR = PACKET_DIR / "jem_serde"
 LICENSES_PATH = PACKET_DIR / "licenses.json"
@@ -32,7 +30,7 @@ BODIES_PATH = PACKET_DIR / "bodies.bin"
 
 sys.path.insert(0, str(REPO_ROOT / "tools"))
 sys.path.insert(0, str(REPO_ROOT / "research" / "work-items" / "RE-002-node115-std-census"))
-from byte_progress import compare  # noqa: E402
+from byte_progress import compare, load_registry  # noqa: E402
 from census import object_functions  # noqa: E402
 from elf_index import sections  # noqa: E402
 
@@ -155,10 +153,6 @@ TARGET_WINDOWS = [
 ]
 
 
-def _to_int(v) -> int:
-    return int(v, 16) if isinstance(v, str) else int(v)
-
-
 def check_forbid_unsafe_and_licenses() -> None:
     for rs in RUST_SOURCES:
         txt = rs.read_text(encoding="utf-8")
@@ -225,59 +219,23 @@ def check_rodata_anchors(
 
 
 def check_disjoint_against_repo(records: list[dict]) -> None:
-    intervals = sorted((r["start"], r["end"], r["id"]) for r in records)
-    for i in range(1, len(intervals)):
-        if intervals[i][0] < intervals[i - 1][1]:
-            raise AssertionError(f"Internal overlap: {intervals[i - 1]} vs {intervals[i]}")
+    """Records must not overlap each other, and the registry must hold each one exactly once.
 
-    own_ids = {r["id"] for r in records}
-    claimed: list[tuple[int, int, str]] = []
+    research/byte-windows.json and its shards are the only place where coverage is claimed. Other
+    packets may describe or re-place the same function, so their JSON files are not scanned. A window
+    with another extent, or one tagged as a dependency, contradicts this packet and is rejected.
+    """
+    ours = sorted((r["start"], r["end"], r["id"]) for r in records)
+    for (s1, e1, id1), (s2, e2, id2) in zip(ours, ours[1:]):
+        if e1 > s2:
+            raise AssertionError(f"Internal overlap: {id1} ({hex(s1)}..{hex(e1)}) vs {id2} ({hex(s2)}..{hex(e2)})")
 
-    if BYTE_WINDOWS_JSON.exists():
-        bw = json.loads(BYTE_WINDOWS_JSON.read_text(encoding="utf-8"))
-        for w in bw if isinstance(bw, list) else bw.get("windows", []):
-            wid = w.get("id", "")
-            if wid in own_ids:
-                continue
-            is_fp = "dependency" not in w
-            tag = f"byte-windows.json:fp:{wid}" if is_fp else f"byte-windows.json:dep:{wid}"
-            claimed.append((_to_int(w["start"]), _to_int(w["end"]), tag))
-
-    for pat in ("records.json", "census.json"):
-        for p in sorted(WORK_ITEMS_DIR.glob(f"*/{pat}")):
-            if p.parent.resolve() == PACKET_DIR.resolve():
-                continue
-            if "consolidation" in p.parent.name:
-                continue
-            obj = json.loads(p.read_text(encoding="utf-8"))
-            items = obj if isinstance(obj, list) else obj.get("windows", obj.get("records", []))
-            if isinstance(items, int) and "records" in obj:
-                if not isinstance(obj["records"], list) or len(obj["records"]) != items:
-                    raise ValueError(f"Window count disagrees with records in {p}")
-                items = obj["records"]
-            for w in items:
-                if not isinstance(w, dict):
-                    continue
-                if "start" in w and "end" in w:
-                    s, e = _to_int(w["start"]), _to_int(w["end"])
-                elif "start_va" in w and "end_va" in w:
-                    s, e = _to_int(w["start_va"]), _to_int(w["end_va"])
-                elif "va" in w and "size" in w:
-                    s = _to_int(w["va"])
-                    e = s + _to_int(w["size"])
-                else:
-                    continue
-                claimed.append((s, e, f"{p.parent.name}/{pat}"))
-
-    for r in records:
-        s, e = r["start"], r["end"]
-        for cs, ce, src in claimed:
-            if cs < e and s < ce:
-                if src.startswith("byte-windows.json:fp:") and (s, e) == (cs, ce):
-                    continue
-                raise AssertionError(
-                    f"Overlap for {r['id']} ({hex(s)}..{hex(e)}) with {src} ({hex(cs)}..{hex(ce)})"
-                )
+    windows = [w for w in load_registry(REPO_ROOT)["windows"] if w["target"] == "node115"]
+    for s, e, wid in ours:
+        hits = [w for w in windows if w["start"] < e and s < w["end"]]
+        if len(hits) != 1 or (hits[0]["start"], hits[0]["end"]) != (s, e) or "dependency" in hits[0]:
+            found = [(w["id"], hex(w["start"]), hex(w["end"]), w.get("dependency")) for w in hits]
+            raise AssertionError(f"{wid} ({hex(s)}..{hex(e)}) is not held by one first-party window: {found}")
 
 
 def _compile_std_bincode(rs_path: Path, td: Path) -> list[tuple[list[str], bytes, list[tuple[int, int, int]]]]:

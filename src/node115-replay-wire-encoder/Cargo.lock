@@ -13,6 +13,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "node115-client-blocks-error"
+version = "0.1.0"
+dependencies = [
+ "node115-u64-reader-state",
+]
+
+[[package]]
 name = "node115-daycount-date"
 version = "0.1.0"
 
@@ -21,6 +28,7 @@ name = "node115-replay-wire-encoder"
 version = "0.1.0"
 dependencies = [
  "node115-client-block-success",
+ "node115-client-blocks-error",
  "node115-varint-buffer-writer",
 ]
 

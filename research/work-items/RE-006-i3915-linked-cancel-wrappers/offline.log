@@ -1,0 +1,51 @@
+python3 research/work-items/RE-006-i3915-linked-cancel-wrappers/verify.py --register
+RE-006-i3915-linked-cancel-wrappers a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 0.33 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+   Compiling linked-cancel v0.1.0 (research/work-items/RE-006-i3915-linked-cancel-wrappers)
+    Finished `release` profile [optimized] target(s) in 3.09s
+   Compiling linked-cancel v0.1.0 (research/work-items/RE-006-i3915-linked-cancel-wrappers)
+    Finished `release` profile [optimized] target(s) in 2.72s
+two fresh offline locked builds identical for both sections and RELA
+GOT 0x64df4a0 -> FDE 0x635de30, PLT 0x63f0a50 -> 0x64ee178 _Unwind_Resume
+0x555ea27 -> 0x58ed660 copied -> 0x58e06e0 -> 0x58e1f40 309 bytes 287 raw equal, 7/7 bindings, 10/10 controls
+0x555e1f0 -> 0x58ed7a0 borrowed -> 0x58e0280 -> 0x58e2a80 286 bytes 264 raw equal, 7/7 bindings, 10/10 controls
+0x555fe80 -> 0x58ed8c0 borrowed -> 0x58e0fa0 -> 0x58e36c0 286 bytes 264 raw equal, 7/7 bindings, 10/10 controls
+0x55606b7 -> 0x58ed9e0 copied -> 0x58e0b40 -> 0x58e1400 309 bytes 287 raw equal, 7/7 bindings, 10/10 controls
+registry overlap check passed before
+registry overlap check passed after
+cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-006-i3915-linked-cancel-wrappers/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running unittests linked.rs (research/work-items/RE-006-i3915-linked-cancel-wrappers/target/debug/deps/linked-f5fb77f6cd4ca768)
+
+running 2 tests
+test tests::copied_record_layout ... ok
+test tests::calls_use_length_and_forward_reason_two ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+python3 research/work-items/RE-006-i3915-linked-cancel-wrappers/verify.py
+RE-006-i3915-linked-cancel-wrappers a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 0.33 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+   Compiling linked-cancel v0.1.0 (research/work-items/RE-006-i3915-linked-cancel-wrappers)
+    Finished `release` profile [optimized] target(s) in 2.40s
+   Compiling linked-cancel v0.1.0 (research/work-items/RE-006-i3915-linked-cancel-wrappers)
+    Finished `release` profile [optimized] target(s) in 2.29s
+two fresh offline locked builds identical for both sections and RELA
+GOT 0x64df4a0 -> FDE 0x635de30, PLT 0x63f0a50 -> 0x64ee178 _Unwind_Resume
+0x555ea27 -> 0x58ed660 copied -> 0x58e06e0 -> 0x58e1f40 309 bytes 287 raw equal, 7/7 bindings, 10/10 controls
+0x555e1f0 -> 0x58ed7a0 borrowed -> 0x58e0280 -> 0x58e2a80 286 bytes 264 raw equal, 7/7 bindings, 10/10 controls
+0x555fe80 -> 0x58ed8c0 borrowed -> 0x58e0fa0 -> 0x58e36c0 286 bytes 264 raw equal, 7/7 bindings, 10/10 controls
+0x55606b7 -> 0x58ed9e0 copied -> 0x58e0b40 -> 0x58e1400 309 bytes 287 raw equal, 7/7 bindings, 10/10 controls
+registry overlap check passed after

@@ -1,0 +1,26 @@
+RE-004 #3913 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 Capstone 5.0.7
+FDE 1213dd4 37c6220..37c6448 552B
+FDE e511d4 3c154d0..3c15802 818B
+FDE e51234 3c15810..3c15b93 899B
+FDE e51284 3c17390..3c17590 512B
+FDE 12435c0 3c193d0..3c1a24b 3707B
+FDE e5134c 3c1a250..3c1a3eb 411B
+FDE e513ac 3c1a3f0..3c1a50b 283B
+FDE e72cf8 3f14bc0..3f14cc9 265B
+writer 3c1a40a:488dafb0000000 3c1a4a5:e8a6d7af00 3c1a4bc:e8dfd50b00 3c1a4c4:e8f7a62f00 3c1a4c9:4c8b30 3c1a4d4:488908
+writer 3c1a2f9:498d8c24b0000000 3c1a310:e83bd9af00 3c1a327:e874d70b00 3c1a32f:e88ca82f00 3c1a334:4c8b6808 3c1a340:48894808
+deque writer 3f14c8f stride=56 bias=8 tree writer 3f14c3b reader 37c63fb stride=48 bias=0
+unsigned cutoffs 1000000 2500000000
+reader 3c155de:4881c7b0000000 3c155e8:e81319b000 3c15603:483b86a0000000 3c1560f:7154 3c1570f:488d4838 3c15723:e8f80abbff 3c15735:488b1a
+rejected 3c15718 got lea rdx, [rax + 0x10], expected lea rdx, [rax + 8]
+reader 3c15826:4881c7b0000000 3c15830:e8cb16b000 3c1583d:488b80a0000000 3c15852:7142 3c1596d:488d4838 3c15993:e88808bbff 3c1599d:4c8b32
+rejected 3c15976 got lea rdx, [rax + 0x10], expected lea rdx, [rax + 8]
+reader 3c173a1:4881c7b0000000 3c173a8:e853fbaf00 3c173cc:488b88a0000000 3c173d9:712e 3c174f0:488d4838 3c17513:e808edbaff 3c1751d:4c8b32
+rejected 3c174f9 got lea rdx, [rax + 0x10], expected lea rdx, [rax + 8]
+reader 3c19464:488dbeb0000000 3c1946e:e88ddaaf00 3c1947c:488b88a0000000 3c19499:712e 3c195be:488d4838 3c19573:e8a8ccbaff 3c195d0:4c8b2a
+rejected 3c195c7 got lea rdx, [rax + 0x10], expected lea rdx, [rax + 8]
+rustc 1.95.0 (59807616e 2026-04-14)
+keys=2 before final insertion: secondary-only=0 extra=999999,1000000,2499999999,2500000000 sum overflow saturated
+keys=64 before final insertion: secondary-only=0 extra=999999,1000000,2499999999,2500000000 sum overflow saturated
+keys=65 before final insertion: secondary-only=0 extra=999999,1000000,2499999999,2500000000 sum overflow saturated
+keys=129 before final insertion: secondary-only=0 extra=999999,1000000,2499999999,2500000000 sum overflow saturated

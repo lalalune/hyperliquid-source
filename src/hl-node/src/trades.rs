@@ -13,6 +13,7 @@ use std::num::NonZeroU64;
 use std::ops::{Deref, DerefMut};
 
 use action_wire::Address;
+use chrono::{Datelike, NaiveDate};
 use dex_registry::registry::Pdi;
 use exchange::action_dispatch::accounts::AccountState;
 use exchange::action_dispatch::schedule_cancel::Volume;
@@ -31,15 +32,17 @@ use node115_assets::qtys::NoopOverflowSink;
 use node115_base::bucket_guard::BucketGuard;
 use node115_fees::credit::compute_fill_fee_triple;
 use node115_staking::EpochSnapshot;
+use node115_staking::jailing::JailingTime;
 use node115_position_transition::{Fill, Origin, Row, select_side};
 
+use crate::fee_tiers::{self, FeeTiers};
 use crate::funding::Funding;
 use crate::ledgers::{put, take};
 
 /// What #115 reads from its state for a trade. Nothing here changes them.
 #[derive(Clone, Debug, PartialEq)]
 pub struct TradeTerms {
-    /// Fractions that the taker and the maker pay.
+    /// Fractions that the taker and the maker pay, if [`FeeTiers`] selects no others.
     pub fee_rates: [f64; 2],
     /// Price of the collateral token in USD, at +0x4e0 of the main DEX.
     pub quote_price: f64,
@@ -73,6 +76,9 @@ pub struct Trading {
     /// Stored in a section of its own. Without it, a block that would pay
     /// funding for a position is refused.
     pub funding: Option<Funding>,
+    /// Stored in a section of its own. Without it, all users have the same rates,
+    /// as with a schedule of #115 that has no rows.
+    pub fee_tiers: Option<FeeTiers>,
     positions: BTreeMap<(Address, u64), Held>,
     /// Recent change of the open interest by market.
     recent_oi: BTreeMap<u64, i64>,
@@ -108,6 +114,7 @@ impl Trading {
             recent_oi_guard,
             funding_guard,
             funding: None,
+            fee_tiers: None,
             positions: BTreeMap::new(),
             recent_oi: BTreeMap::new(),
             volumes: BTreeMap::new(),
@@ -214,6 +221,27 @@ impl Trading {
         Ok(Due { payments, sample: advance(&mut funding.sample_guard, time_ms) })
     }
 
+    /// The fees of the schedule at +0x68 of the fee state.
+    fn base_rates(&self) -> [f64; 4] {
+        let [taker, maker] = self.terms.fee_rates;
+        let [spot_taker, spot_maker] = self.fee_tiers.as_ref().map_or([0.0; 2], |tiers| tiers.spot_rates);
+        [taker, maker, spot_taker, spot_maker]
+    }
+
+    /// Select the fees of `users` for the day of `time_ms`.
+    pub(crate) fn select_fees(
+        &mut self,
+        users: &BTreeSet<Address>,
+        level: impl Fn(&Address) -> f64,
+        time_ms: u64,
+    ) -> Result<(), String> {
+        let base = self.base_rates();
+        match &mut self.fee_tiers {
+            Some(tiers) => tiers.select(base, users, level, fee_tiers::day(time_ms)),
+            None => Ok(()),
+        }
+    }
+
     /// Put this state where the order path reads it. The accounts must already
     /// have their positions of size 0.
     pub(crate) fn load(&self, ex: &mut Exchange, house: &mut PerpDexClearinghouse) -> Result<Live, String> {
@@ -240,8 +268,8 @@ impl Trading {
         let volume = |(&user, &(scaled, raw)): (&Address, &(u64, u64))| (user, Volume { scaled, raw });
         ex.open_orders.volumes.perpetual = vec![self.volumes.iter().map(volume).collect()];
 
-        let [taker, maker] = self.terms.fee_rates;
-        live.accounts.sub_accounts.default_rates = [taker, maker, 0.0, 0.0];
+        live.accounts.sub_accounts.default_rates = self.base_rates();
+        live.accounts.sub_accounts.settings = self.fee_tiers.as_ref().map_or_else(BTreeMap::new, FeeTiers::settings);
         let vaults = &mut live.accounts.vaults;
         vaults.price = Some(self.terms.quote_price);
         vaults.fee_routes = Some(FeeRoutes {
@@ -255,6 +283,11 @@ impl Trading {
     /// The reverse of `load`.
     pub(crate) fn store(&mut self, venue: &mut Venue) -> Result<(), String> {
         let Venue { ex, live } = venue;
+        if let Some(tiers) = &mut self.fee_tiers {
+            for credit in live.credits.drain(..) {
+                tiers.add_volume(credit.user, credit.day, credit.side, credit.taker_side, credit.amount);
+            }
+        }
         self.volumes = match ex.open_orders.volumes.perpetual.first() {
             Some(volumes) => volumes.iter().map(|(user, v)| (*user, (v.scaled, v.raw))).collect(),
             None => BTreeMap::new(),
@@ -297,8 +330,20 @@ pub(crate) struct Live {
     accounts: AccountState,
     /// Entry values of positions by account and market.
     entries: BTreeMap<(Address, u64), u64>,
+    /// The volume of each side of each fill, in order.
+    credits: Vec<Credit>,
     /// Accounts with a position that closed or changed its sign.
     pub closed: BTreeSet<Address>,
+}
+
+#[derive(Debug)]
+struct Credit {
+    user: Address,
+    /// Days since 1970.
+    day: i32,
+    side: u8,
+    taker_side: u8,
+    amount: u64,
 }
 
 impl PlacementState for Live {
@@ -412,6 +457,11 @@ impl Live {
         let volume = volumes[0].entry(user).or_default();
         volume.scaled = volume.scaled.saturating_add(scaled);
         volume.raw = volume.raw.saturating_add(raw);
+        let [date, ..] = fill.time.words();
+        let date = NaiveDate::from_yo_opt(date as i32 >> 13, date >> 4 & 0x1ff).ok_or("no date of a fill")?;
+        let day = date.num_days_from_ce() - JailingTime::EPOCH.major;
+        let taker_side = fill.taker_side.as_u8();
+        self.credits.push(Credit { user, day, side: side as u8, taker_side, amount: scaled });
 
         let account = main_dex(ex)?.funding.accounts.get(&user);
         let position = account.and_then(|account| account.positions.get(&fill.asset.0));
@@ -456,6 +506,7 @@ impl Trading {
             recent_oi_guard: guard(108, 109),
             funding_guard: guard(110, 111),
             funding: Some(Funding::sample_state()),
+            fee_tiers: Some(FeeTiers::sample()),
             positions: [
                 (([93; 20], 0), Held { size: -112, isolated_balance: 113, funding: [114, -115, 116], entry_value: 117 }),
                 // Closed, with the funding of all time.
@@ -491,8 +542,8 @@ mod tests {
     fn a_stored_position_is_not_empty() {
         let mut trading = Trading::sample();
         let decode = |t: &Trading| Trading::decode(&mut &Trading::encode(Some(t))[..]);
-        // Its terms of funding have a section of their own.
-        trading.funding = None;
+        // Its terms of funding and its daily volumes have sections of their own.
+        (trading.funding, trading.fee_tiers) = (None, None);
         assert_eq!(decode(&trading), Ok(Some(trading.clone())));
         trading.positions.insert(([1; 20], 0), Held::default());
         assert!(decode(&trading).is_err());

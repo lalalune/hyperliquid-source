@@ -62,3 +62,37 @@ fn extreme_raw_u32_domain_and_nanos_truncation() {
     assert_eq!(convert(pack_date(2026, 101, 0), 10, 0).raw - base, 86_400_000);
     assert_eq!(convert(pack_date(2026, 100, 0), 11, 0).raw - base, 1_000);
 }
+
+#[test]
+fn restart_overflow_then_same_bucket_then_fallback() {
+    use node115_packed_millis::restart::RestartState;
+    let mut state = RestartState {
+        amount: Some(u64::MAX),
+        period: 1.try_into().unwrap(),
+        last_bucket: 0,
+        multiplier: 2,
+        value: 117,
+        asset_index: 0,
+        fallback: 88,
+        pending: [1, 0x32, 0x54, 0x76, 0x98],
+        previous: [0xaa; 5],
+    };
+    let epoch = pack_date(1970, 1, 0);
+    let mut out = [0xcc; 32];
+    // Differential replay row 24, including the original amount at scale 255.
+    let old = state.pending;
+    state.restart([epoch, 0, 1_000_000], 42, &[255], &mut out);
+    assert_eq!(state.value, 117);
+    assert_eq!(state.amount, None);
+    assert_eq!(state.previous, old);
+    assert_eq!(&out[8..13], &old);
+    assert_eq!(&out[24..], &0x0efe07b27dd78b14_u64.to_le_bytes());
+    let after = state.clone();
+    state.restart([epoch, 0, 1_999_999], 43, &[], &mut out);
+    assert_eq!(state, after);
+    assert_eq!(&out[16..24], &2_u64.to_le_bytes());
+    state.restart([epoch, 0, 2_000_000], 44, &[], &mut out);
+    assert_eq!(state.value, 88);
+    assert_eq!(state.previous, [0, 0x32, 0x54, 0x76, 0x98]);
+    assert_eq!(&out[16..24], &[0; 8]);
+}

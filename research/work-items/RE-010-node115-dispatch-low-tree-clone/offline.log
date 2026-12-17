@@ -1,0 +1,27 @@
+p=research/work-items/RE-010-node115-dispatch-low-tree-clone
+python3 -B "$p/verify.py" --rebuild
+Two fresh offline builds agree on the function, fields and callee hashes.
+RE-010-node115-dispatch-low-tree-clone a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+raw equal 192 / 228 non-relocation equal 192 / 192
+Rejected mutations: 19
+CARGO_HOME=$(mktemp -d) CARGO_TARGET_DIR="$PWD/work/spot-build" cargo test --offline --locked --manifest-path "$p/Cargo.toml"
+
+running 2 tests
+test tests::layout ... ok
+test tests::independent_sets ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+python3 -B -m unittest -v tests.test_dispatch_low_tree_clone_115
+test_panic_location_is_content_checked (tests.test_dispatch_low_tree_clone_115.TreeClone.test_panic_location_is_content_checked) ... ok
+test_reject_substitutions (tests.test_dispatch_low_tree_clone_115.TreeClone.test_reject_substitutions) ... ok
+test_replay (tests.test_dispatch_low_tree_clone_115.TreeClone.test_replay) ... RE-010-node115-dispatch-low-tree-clone a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+raw equal 192 / 228 non-relocation equal 192 / 192
+Rejected mutations: 19
+ok
+test_wrong_specialization (tests.test_dispatch_low_tree_clone_115.TreeClone.test_wrong_specialization) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.604s
+
+OK

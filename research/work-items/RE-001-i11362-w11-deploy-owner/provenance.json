@@ -1,0 +1,22 @@
+{
+  "head": "66b3e2bb79d933d5cc99a5e6f502f47ec9e2f889",
+  "origin_main_reviewed": "55710c1d70090f32f07ae1040f0c28e1297a34e4",
+  "parser_sha256": {
+    "tools/x86_115.py": "9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f",
+    "tools/fde_extents.py": "d0e245719151e784a0eba1c7dfe3e424362610797ce3b3c71516fc517da47bb2",
+    "tools/elf_index.py": "3d780f5cc46ff30bd643ca117c6185855b3367f718b4329a8e30adf8d13fea03"
+  },
+  "source_owner": null,
+  "source_owner_status": "unresolved",
+  "instantiated_role": "first-party HIP-3 deploy dispatcher, timed-stack copy (role name inferred)",
+  "requested_exact_owner_gate": false,
+  "checks": {
+    "make -j2 doctor": 0,
+    "make -j2 verify": 0,
+    "make -j2 reproduce": 0,
+    "focused replay": 0,
+    "final make -j2 verify": 0
+  },
+  "no_execution": true,
+  "final_verify_summary": "9661 manifests, 70602 entries; 1 grandfathered row references no committed file"
+}

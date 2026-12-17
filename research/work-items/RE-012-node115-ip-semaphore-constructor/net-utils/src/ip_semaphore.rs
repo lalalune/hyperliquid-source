@@ -281,7 +281,7 @@ impl PerIp {
                     PROFILE_THRESHOLD,
                     &format!("profiled_mutex/{name}/acquire_all"),
                 )
-                .with_alert(ACQUIRE_ALERT),
+                .with_secondary(ACQUIRE_ALERT).alerting_on(),
                 Box::new(move |action: String| {
                     let name = format!("profiled_mutex/{name}/compute/{action}");
                     Observer::create(PROFILE_THRESHOLD, &name).with_alert(COMPUTE_ALERT)
@@ -544,3 +544,18 @@ mod cadence_tests;
 
 #[cfg(test)]
 mod lock_tests;
+
+// The constructor chains two by-value steps (secondary, then flag); one
+// combined step leaves the two 608-byte frame slots swapped (README).
+#[cfg(not(node115_observer_layout))]
+impl observer::Observer {
+    pub(crate) fn with_secondary(mut self, secondary: f64) -> Self {
+        self.secondary = Some(secondary);
+        self
+    }
+
+    pub(crate) fn alerting_on(mut self) -> Self {
+        self.alert = true;
+        self
+    }
+}

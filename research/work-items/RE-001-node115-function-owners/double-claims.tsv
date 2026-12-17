@@ -1,0 +1,634 @@
+start_va	end_va	size	inventories	state	owner	rule	evidence
+0x14c3370	0x14c34e5	373	foundation abci	open		none	listed by several inventories: foundation, abci
+0x14c4020	0x14c4567	1351	exchange node-runtime	open		none	listed by several inventories: exchange, node-runtime
+0x14c4570	0x14c4741	465	exchange node-runtime	open		none	listed by several inventories: exchange, node-runtime
+0x14cd400	0x14cdb33	1843	foundation node-runtime	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x1500e50	0x150128b	1083	foundation storage	open	sysroot:std	library-location	Locations of sysroot:std
+0x15024a0	0x15026d1	561	storage node-runtime	open		none	listed by several inventories: storage, node-runtime
+0x15028f0	0x1502b78	648	foundation storage	open		none	listed by several inventories: foundation, storage
+0x1502b80	0x1502d92	530	foundation storage	open	sysroot:std	library-location	Locations of sysroot:std
+0x1502f90	0x1503323	915	storage transport	open	sysroot:std	library-location	Locations of sysroot:std
+0x1505a50	0x1505b69	281	foundation storage	open		none	listed by several inventories: foundation, storage
+0x150b310	0x150baaf	1951	foundation bridge	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x150d640	0x150d941	769	foundation node-runtime	open		none	listed by several inventories: foundation, node-runtime
+0x1535fd0	0x153661e	1614	foundation storage	open	sysroot:std	library-location	Locations of sysroot:std
+0x1546000	0x1546373	883	foundation bridge	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x1546700	0x1546a6a	874	foundation bridge	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x1547530	0x1548ba3	5747	foundation abci transport	open		none	listed by several inventories: foundation, abci, transport
+0x1548bb0	0x1548f3d	909	foundation transport	open	crate:chrono	library-location	Locations of crate:chrono
+0x154c700	0x154cd0b	1547	foundation transport	open	sysroot:std	library-location	Locations of sysroot:std
+0x1568de0	0x156971c	2364	foundation abci	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x15880c0	0x158853a	1146	foundation node-runtime	open	sysroot:std	library-location	Locations of sysroot:std
+0x15a20a0	0x15a37fe	5982	abci node-runtime	open	sysroot:std	library-location	Locations of sysroot:std
+0x1ed1180	0x1ed3f0e	11662	foundation l1-shared	settled	component:l1-shared	own-type	AgentTracker (file)
+0x22dc350	0x22dc41b	203	storage evm	open	crate:rmp_serde	callers-dependency	all 1 callers
+0x22e7ad0	0x22e7f7e	1198	risk exchange	settled	component:risk	own-location	l1/src/spot_clearinghouse/cl_trait.rs:626
+0x22ec540	0x22ec62a	234	abci action-wire	open	crate:rmp_serde	callers-dependency	all 1 callers
+0x22ec9b0	0x22ed1ec	2108	abci exchange	settled	component:abci	own-location	l1/src/abci/state.rs:460
+0x232d8b0	0x232d9db	299	serialization node-runtime	lead	component:node-runtime	registered-claim	component of the window; its label names no type or path that agrees
+0x235a050	0x235a26e	542	staking exchange	settled	component:exchange	registered-component	label
+0x23cdb30	0x23cdf69	1081	orderbook exchange	open	crate:indexmap	library-location	Locations of crate:indexmap
+0x23cdf70	0x23ce3d6	1126	orderbook exchange	open	crate:indexmap	library-location	Locations of crate:indexmap
+0x23ce3e0	0x23d05fa	8730	orderbook exchange	lead	component:orderbook	inlined-location	most Locations; they can be inlined
+0x23d0600	0x23d278a	8586	orderbook exchange	lead	component:orderbook	inlined-location	most Locations; they can be inlined
+0x23d2790	0x23d2e4d	1725	orderbook exchange	open	crate:indexmap	library-location	Locations of crate:indexmap
+0x23d2e50	0x23d350d	1725	orderbook exchange	open	crate:indexmap	library-location	Locations of crate:indexmap
+0x23d3510	0x23d37fd	749	orderbook exchange	open	component:dex-registry	callers-first-party	all 1 callers
+0x23d3800	0x23d3aed	749	orderbook exchange	open	component:dex-registry	callers-first-party	all 1 callers
+0x23d3af0	0x23d4134	1604	orderbook exchange	open	crate:indexmap	library-location	Locations of crate:indexmap
+0x23d4140	0x23d4784	1604	orderbook exchange	open	crate:indexmap	library-location	Locations of crate:indexmap
+0x23d4790	0x23d76bc	12076	orderbook exchange	settled	component:orderbook	own-location	l1/src/book/book/mod.rs:1153
+0x23d76c0	0x23da5ec	12076	orderbook exchange	settled	component:orderbook	own-location	l1/src/book/book/mod.rs:1153
+0x23da5f0	0x23dafcc	2524	orderbook exchange	open		none	listed by several inventories: orderbook, exchange
+0x23dafd0	0x23db9ac	2524	orderbook exchange	open		none	listed by several inventories: orderbook, exchange
+0x23db9b0	0x23dbe85	1237	orderbook exchange node-runtime	open	component:assets	inlined-location	most Locations; they can be inlined
+0x23dbe90	0x23dc4db	1611	orderbook exchange	open	component:assets	inlined-location	most Locations; they can be inlined
+0x23dc4e0	0x23dcd7d	2205	orderbook exchange	open	sysroot:alloc	library-location	Locations of sysroot:alloc
+0x23dcd80	0x23dd654	2260	orderbook exchange	open	sysroot:alloc	library-location	Locations of sysroot:alloc
+0x23dd660	0x23dd986	806	orderbook exchange	open	crate:indexmap	library-location	Locations of crate:indexmap
+0x23dd990	0x23ddcb6	806	orderbook exchange	open	crate:indexmap	library-location	Locations of crate:indexmap
+0x23ddcc0	0x23ddd8d	205	orderbook exchange	open	crate:indexmap	library-location	Locations of crate:indexmap
+0x23ddd90	0x23de35b	1483	orderbook exchange	open	component:assets	inlined-location	most Locations; they can be inlined
+0x23de360	0x23de9e7	1671	orderbook exchange	open	component:assets	inlined-location	most Locations; they can be inlined
+0x23de9f0	0x23def69	1401	orderbook exchange	open	component:assets	inlined-location	most Locations; they can be inlined
+0x23def70	0x23df06a	250	orderbook exchange	lead	component:exchange	callers-first-party	all 1 callers
+0x23df070	0x23df17f	271	orderbook exchange	lead	component:exchange	callers-first-party	all 1 callers
+0x23df180	0x23dfa16	2198	orderbook exchange	open	crate:indexmap	library-location	Locations of crate:indexmap
+0x23dfa20	0x23e02b6	2198	orderbook exchange	open	crate:indexmap	library-location	Locations of crate:indexmap
+0x23e02c0	0x23e0a22	1890	orderbook exchange	open	component:assets	inlined-location	most Locations; they can be inlined
+0x23e0a30	0x23e0c89	601	orderbook exchange	lead	component:exchange	callers-first-party	all 1 callers
+0x23e0c90	0x23e0ee9	601	orderbook exchange	open	component:assets	callers-first-party	all 1 callers
+0x23e0ef0	0x23e33aa	9402	orderbook exchange	open	component:dex-registry	inlined-location	most Locations; they can be inlined
+0x23e33b0	0x23e3674	708	orderbook exchange	open		none	listed by several inventories: orderbook, exchange
+0x23e3680	0x23e3b31	1201	orderbook exchange	open		none	listed by several inventories: orderbook, exchange
+0x23e3b40	0x23e3f33	1011	orderbook exchange	open	component:dex-registry	inlined-location	most Locations; they can be inlined
+0x23e3f40	0x23e4333	1011	orderbook exchange	open	component:dex-registry	inlined-location	most Locations; they can be inlined
+0x23e4340	0x23e47d3	1171	orderbook exchange	open	crate:indexmap	library-location	Locations of crate:indexmap, sysroot:std
+0x23e47e0	0x23e4c73	1171	orderbook exchange	open	crate:indexmap	library-location	Locations of crate:indexmap, sysroot:std
+0x23e4c80	0x23e58e5	3173	orderbook exchange	lead	component:exchange	callers-first-party	all 1 callers
+0x23e58f0	0x23e5e3e	1358	orderbook exchange	open	crate:indexmap	library-location	Locations of crate:indexmap
+0x23e5e40	0x23e638e	1358	orderbook exchange	open	crate:indexmap	library-location	Locations of crate:indexmap
+0x23e6390	0x23e656d	477	orderbook exchange	open	component:assets	callers-first-party	all 1 callers
+0x23e6570	0x23e6734	452	orderbook exchange	lead	component:exchange	callers-first-party	all 1 callers
+0x23e6740	0x23e6cda	1434	orderbook exchange	open	crate:indexmap	library-location	Locations of crate:indexmap
+0x23e6ce0	0x23e727a	1434	orderbook exchange	open	crate:indexmap	library-location	Locations of crate:indexmap
+0x23e7280	0x23e793e	1726	orderbook exchange	open	crate:indexmap	library-location	Locations of crate:indexmap
+0x23e7940	0x23e7ffe	1726	orderbook exchange	open	crate:indexmap	library-location	Locations of crate:indexmap
+0x23e8000	0x23e8446	1094	orderbook exchange	open	sysroot:alloc	library-location	Locations of sysroot:alloc
+0x23e8450	0x23e8896	1094	orderbook exchange	open	sysroot:alloc	library-location	Locations of sysroot:alloc
+0x23e88a0	0x23ea307	6759	orderbook exchange	open	sysroot:alloc	library-location	Locations of sysroot:alloc
+0x23ea310	0x23ebe9f	7055	orderbook exchange	open	component:dex-registry	inlined-location	most Locations; they can be inlined
+0x23ebea0	0x23f0a75	19413	orderbook exchange	lead	component:orderbook	inlined-location	most Locations; they can be inlined
+0x23f0a80	0x23f5453	18899	orderbook exchange	lead	component:orderbook	inlined-location	most Locations; they can be inlined
+0x23f5460	0x23f64bc	4188	orderbook exchange	lead	component:orderbook	callers-first-party	all 1 callers
+0x23f6680	0x23f6a2b	939	foundation exchange	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x23fcb20	0x23fcd41	545	foundation exchange	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x23fcd50	0x23fd47e	1838	foundation exchange	open	component:dex-registry	inlined-location	most Locations; they can be inlined
+0x23fd480	0x23fdb51	1745	foundation exchange	open	component:dex-registry	callers-first-party	all 1 callers
+0x23fdb60	0x23fea14	3764	foundation exchange	open	component:dex-registry	callers-first-party	all 1 callers
+0x23fea20	0x23ff508	2792	foundation orderbook exchange	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x246cd10	0x246cdc8	184	action-dispatch action-wire	settled	component:action-wire	own-location	l1/src/action/withdraw3.rs:17
+0x26a4970	0x26a4e0d	1181	abci info-api	lead	component:info-api	callers-first-party	all 2 callers
+0x26a5100	0x26a559d	1181	abci storage	open	component:info-api	callers-first-party	all 2 callers
+0x26a5890	0x26a5f68	1752	abci storage	open	crate:serde_json	library-location	Locations of crate:serde_json
+0x26a5f70	0x26a6648	1752	abci storage	open	crate:serde_json	library-location	Locations of crate:serde_json
+0x26a6650	0x26a6aed	1181	abci storage	open	component:info-api	callers-first-party	all 2 callers
+0x26fe940	0x26ff205	2245	serialization transport	lead	component:transport	registered-claim	component of the window; its label names no type or path that agrees
+0x26ff210	0x26ff830	1568	serialization transport	lead	component:transport	registered-claim	component of the window; its label names no type or path that agrees
+0x26ff830	0x270000c	2012	serialization transport	lead	component:transport	registered-claim	component of the window; its label names no type or path that agrees
+0x2700010	0x27005d1	1473	serialization transport	lead	component:transport	registered-claim	component of the window; its label names no type or path that agrees
+0x27005e0	0x2700cb6	1750	serialization transport	lead	component:transport	registered-claim	component of the window; its label names no type or path that agrees
+0x273ebc0	0x273f3ad	2029	node-runtime info-api	open	crate:axum	callers-dependency	all 1 callers
+0x274b760	0x274b889	297	action-wire l1-shared	open	component:action-dispatch	callers-first-party	all 1 callers
+0x276d0f0	0x276d1cf	223	assets exchange	lead	component:assets	callers-first-party	all 1 callers
+0x276d4d0	0x276dff9	2857	risk exchange	lead	component:risk	inlined-location	most Locations; they can be inlined
+0x283b5b0	0x283bf9d	2541	action-dispatch action-wire	settled	component:action-wire	own-location	l1/src/action/user_outcome.rs:55
+0x283c6b0	0x283c768	184	action-dispatch action-wire	settled	component:action-wire	registered-component	label
+0x283cc50	0x283cf7c	812	action-dispatch bridge node-runtime	lead	component:action-dispatch	callers-first-party	all 2 callers
+0x2891f50	0x289214b	507	assets orderbook	lead	component:assets	inlined-location	most Locations; they can be inlined
+0x28946b0	0x2894f94	2276	assets exchange	lead	component:assets	inlined-location	most Locations; they can be inlined
+0x28cd7a0	0x28d8ac4	45860	orderbook staking action-wire exchange	open	component:dex-registry	inlined-location	most Locations; they can be inlined
+0x294a930	0x294ab3d	525	node-runtime info-api	open	sysroot:std	callers-dependency	all 1 callers
+0x294ceb0	0x294cfbe	270	staking exchange	settled	component:exchange	registered-component	label
+0x297c430	0x297c65c	556	risk info-api	lead	component:info-api	callers-first-party	all 1 callers
+0x29a6b90	0x29a9e57	12999	exchange evm	lead	component:evm	inlined-location	most Locations; they can be inlined
+0x29b09f0	0x29b1358	2408	foundation info-api	settled	component:foundation	registered-component	label
+0x29b1360	0x29b1d1d	2493	foundation info-api	settled	component:foundation	registered-component	label
+0x29b26f0	0x29b30bd	2509	foundation info-api	settled	component:foundation	registered-component	label
+0x29b39f0	0x29b4358	2408	foundation info-api	settled	component:foundation	registered-component	label
+0x29b5660	0x29b601d	2493	foundation info-api	settled	component:foundation	registered-component	label
+0x29b6020	0x29b69ed	2509	foundation info-api	settled	component:foundation	registered-component	label
+0x29b69f0	0x29b73ad	2493	foundation info-api	settled	component:foundation	registered-component	label
+0x29b73b0	0x29b7d6d	2493	foundation info-api	settled	component:foundation	registered-component	label
+0x29b7d70	0x29b873d	2509	foundation info-api	settled	component:foundation	registered-component	label
+0x29b90c0	0x29b9a8d	2509	foundation info-api	settled	component:foundation	registered-component	label
+0x29bad40	0x29bb679	2361	foundation info-api	settled	component:foundation	registered-component	label
+0x29bbff0	0x29bc9ad	2493	foundation info-api	settled	component:foundation	registered-component	label
+0x29bc9b0	0x29bd318	2408	foundation info-api	settled	component:foundation	registered-component	label
+0x29bd320	0x29bdc88	2408	foundation info-api	settled	component:foundation	registered-component	label
+0x29bef40	0x29bf8a8	2408	foundation info-api	settled	component:foundation	registered-component	label
+0x29bf8b0	0x29c027d	2509	foundation info-api	settled	component:foundation	registered-component	label
+0x29c2890	0x29c324d	2493	foundation info-api	settled	component:foundation	registered-component	label
+0x29c3250	0x29c3bb8	2408	foundation info-api	settled	component:foundation	registered-component	label
+0x29c4ef0	0x29c5858	2408	foundation info-api	settled	component:foundation	registered-component	label
+0x29c6b90	0x29c74f8	2408	foundation info-api	settled	component:foundation	registered-component	label
+0x29c7500	0x29c7e37	2359	foundation info-api	settled	component:foundation	registered-component	label
+0x29c9160	0x29c9b2d	2509	foundation info-api	settled	component:foundation	registered-component	label
+0x29c9b30	0x29ca498	2408	foundation info-api	settled	component:foundation	registered-component	label
+0x29ca4a0	0x29cae6d	2509	foundation info-api	settled	component:foundation	registered-component	label
+0x29cb7b0	0x29cc118	2408	foundation info-api	settled	component:foundation	registered-component	label
+0x29cca90	0x29cd44d	2493	foundation info-api	settled	component:foundation	registered-component	label
+0x29cddc0	0x29ce77d	2493	foundation info-api	settled	component:foundation	registered-component	label
+0x29ce780	0x29cf14d	2509	foundation info-api	settled	component:foundation	registered-component	label
+0x29cf150	0x29cfa89	2361	foundation info-api	settled	component:foundation	registered-component	label
+0x29cfa90	0x29d03f8	2408	foundation info-api	settled	component:foundation	registered-component	label
+0x29d0400	0x29d0dcd	2509	foundation info-api	settled	component:foundation	registered-component	label
+0x29d17a0	0x29d2108	2408	foundation info-api	settled	component:foundation	registered-component	label
+0x29d2110	0x29d2ae7	2519	foundation info-api	lead	component:foundation	registered-claim	component of the window; its label names no type or path that agrees
+0x29d2af0	0x29d3462	2418	foundation info-api	settled	component:foundation	registered-component	label
+0x29d3470	0x29d3dd8	2408	foundation info-api	settled	component:foundation	registered-component	label
+0x29d47b0	0x29d5118	2408	foundation info-api	settled	component:foundation	registered-component	label
+0x29d6490	0x29d6df8	2408	foundation info-api	settled	component:foundation	registered-component	label
+0x29d6e00	0x29d7768	2408	foundation info-api	settled	component:foundation	registered-component	label
+0x29d8a30	0x29d93fd	2509	foundation info-api	settled	component:foundation	registered-component	label
+0x29d9400	0x29d9d68	2408	foundation info-api	settled	component:foundation	registered-component	label
+0x29d9d70	0x29da6d8	2408	foundation info-api	settled	component:foundation	registered-component	label
+0x29db9c0	0x29dc328	2408	foundation info-api	settled	component:foundation	registered-component	label
+0x29dc330	0x29dcc67	2359	foundation info-api	settled	component:foundation	registered-component	label
+0x29dcc70	0x29dd5d8	2408	foundation info-api	settled	component:foundation	registered-component	label
+0x29ddf70	0x29de8d8	2408	foundation info-api	settled	component:foundation	registered-component	label
+0x2a01180	0x2a012f6	374	foundation serialization	lead	component:serialization	registered-claim	component of the window; its label names no type or path that agrees
+0x2a0acc0	0x2a0b327	1639	storage evm-rpc	lead	component:evm-rpc	callers-first-party	all 2 callers
+0x2a1fd20	0x2a21c6d	8013	evm evm-rpc	settled	component:evm-rpc	own-location	evm_rpc/src/evm_rpc.rs:421
+0x2a2cb70	0x2a2f0c7	9559	evm-rpc node-runtime	settled	component:evm-rpc	own-location	evm_rpc/src/evm_rpc.rs:280
+0x2a45950	0x2a4677c	3628	node-runtime info-api	settled	component:node-runtime	own-location	node/src/startup.rs:111
+0x2a46780	0x2a46de7	1639	node-runtime info-api	open	sysroot:std	library-location	Locations of sysroot:std
+0x2a46df0	0x2a47701	2321	node-runtime info-api	open	sysroot:std	library-location	Locations of sysroot:std
+0x2a47710	0x2a47da3	1683	node-runtime info-api	open	sysroot:std	library-location	Locations of sysroot:std
+0x2a47db0	0x2a4854b	1947	node-runtime info-api	open	sysroot:std	library-location	Locations of sysroot:std
+0x2a48550	0x2a48e74	2340	node-runtime info-api	open	sysroot:std	library-location	Locations of sysroot:std
+0x2a48e80	0x2a4960a	1930	node-runtime info-api	open	sysroot:std	library-location	Locations of sysroot:std
+0x2a49610	0x2a49ce0	1744	node-runtime info-api	open	sysroot:std	library-location	Locations of sysroot:std
+0x2a49ce0	0x2a4a55f	2175	node-runtime info-api	open	sysroot:std	library-location	Locations of sysroot:std
+0x2a4a560	0x2a4ac50	1776	node-runtime info-api	open	sysroot:std	library-location	Locations of sysroot:std
+0x2a4ac50	0x2a4b584	2356	node-runtime info-api	open	sysroot:std	library-location	Locations of sysroot:std
+0x2a4b590	0x2a4bec4	2356	node-runtime info-api	open	sysroot:std	library-location	Locations of sysroot:std
+0x2a4bed0	0x2a4c477	1447	node-runtime info-api	open	sysroot:std	library-location	Locations of sysroot:std
+0x2a4c480	0x2a4d0da	3162	node-runtime info-api	open	crate:bytes	library-location	Locations of crate:bytes, sysroot:std
+0x2a4d0e0	0x2a4dc17	2871	node-runtime info-api	open	component:foundation	callers-first-party	all 1 callers
+0x2a4dc20	0x2a4e38e	1902	node-runtime info-api	open	sysroot:std	library-location	Locations of sysroot:std
+0x2a4e390	0x2a4ea1b	1675	node-runtime info-api	open	sysroot:std	library-location	Locations of sysroot:std
+0x2a4ea20	0x2a4f576	2902	node-runtime info-api	open	sysroot:std	library-location	Locations of sysroot:std
+0x2a4f580	0x2a4fc4b	1739	node-runtime info-api	open	sysroot:std	library-location	Locations of sysroot:std
+0x2a4fc50	0x2a5031f	1743	consensus node-runtime info-api	settled	component:consensus	own-location	node/src/consensus/server.rs:221
+0x2a50320	0x2a5092b	1547	node-runtime info-api	open	sysroot:std	library-location	Locations of sysroot:std
+0x2a50930	0x2a51457	2855	node-runtime info-api	open	sysroot:std	library-location	Locations of sysroot:std
+0x2a51460	0x2a51d06	2214	node-runtime info-api	open	component:foundation	callers-first-party	all 1 callers
+0x2a8a600	0x2a8a76f	367	fees info-api	lead	component:fees	registered-claim	component of the window; its label names no type or path that agrees
+0x2ad5280	0x2ad55fa	890	foundation node-runtime	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x2ad5600	0x2ad5973	883	foundation node-runtime	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x2adce40	0x2ae00f8	12984	exchange node-runtime	lead	component:node-runtime	inlined-location	most Locations; they can be inlined
+0x2ae41e0	0x2ae6d66	11142	abci node-runtime	lead	component:node-runtime	inlined-location	most Locations; they can be inlined
+0x2aeaef0	0x2af0654	22372	action-wire node-runtime info-api	lead	component:node-runtime	inlined-location	most Locations; they can be inlined
+0x2af0660	0x2af45e1	16257	consensus node-runtime	lead	component:node-runtime	inlined-location	most Locations; they can be inlined
+0x2af6580	0x2af714c	3020	consensus node-runtime	open		none	listed by several inventories: consensus, node-runtime
+0x2af7150	0x2af77ee	1694	consensus node-runtime	settled	component:consensus	own-location	node/src/consensus/execution_state.rs:128
+0x2af77f0	0x2af8bd3	5091	consensus node-runtime	settled	component:consensus	own-location	node/src/consensus/state.rs:210
+0x2af8be0	0x2af9c09	4137	consensus node-runtime	settled	component:consensus	own-location	node/src/consensus/server.rs:530
+0x2af9c10	0x2afa13f	1327	consensus node-runtime	settled	component:consensus	own-location	node/src/consensus/server.rs:605
+0x2afa140	0x2afae1e	3294	consensus node-runtime	settled	component:consensus	own-location	node/src/consensus/server.rs:238
+0x2b7c4b0	0x2b7c649	409	node-runtime info-api	lead	component:info-api	callers-first-party	all 2 callers
+0x2b7c650	0x2b7c756	262	node-runtime info-api	open	sysroot:std	callers-dependency	all 1 callers
+0x2b7c760	0x2b7ca26	710	node-runtime info-api	lead	component:info-api	callers-first-party	all 1 callers
+0x2b91990	0x2b91da2	1042	fees info-api	settled	component:fees	own-location	l1/src/scaled_vlm.rs:16
+0x2b91f90	0x2b92582	1522	node-runtime info-api	open	sysroot:std	library-location	Locations of sysroot:std
+0x2bb52a0	0x2bb68d6	5686	exchange l1-shared	settled	component:l1-shared	own-location	l1/src/bole/user_state.rs:239
+0x2bb68e0	0x2bb7263	2435	exchange l1-shared	open	component:assets	inlined-location	most Locations; they can be inlined
+0x2bb7270	0x2bb9893	9763	exchange l1-shared	settled	component:l1-shared	own-location	l1/src/bole/user_state.rs:239
+0x2bb98a0	0x2bba0f5	2133	action-wire exchange l1-shared	settled	component:l1-shared	own-location	l1/src/bole/user_state.rs:239
+0x2bdd3b0	0x2bddab2	1794	vaults action-wire	open	component:dex-registry	inlined-location	most Locations; they can be inlined
+0x2bdf8f0	0x2beafa1	46769	exchange node-runtime	lead	component:exchange	inlined-location	most Locations; they can be inlined
+0x2bf9910	0x2bf9e1a	1290	exchange node-runtime	open	component:dex-registry	inlined-location	most Locations; they can be inlined
+0x2bfb830	0x2bfbe1a	1514	action-dispatch node-runtime	open	component:assets	inlined-location	most Locations; they can be inlined
+0x2c2cb40	0x2c2cf4a	1034	fees orderbook node-runtime	open	component:action-dispatch	callers-first-party	all 2 callers
+0x2c2cf50	0x2c2d6e6	1942	orderbook exchange	open	component:dex-registry	inlined-location	most Locations; they can be inlined
+0x2c2d6f0	0x2c2de60	1904	orderbook exchange	open	component:dex-registry	inlined-location	most Locations; they can be inlined
+0x2c2e060	0x2c2e230	464	orderbook exchange	open	crate:indexmap	library-location	Locations of crate:indexmap
+0x2c2e230	0x2c2e7d2	1442	orderbook exchange	open	component:dex-registry	inlined-location	most Locations; they can be inlined
+0x2c2e7e0	0x2c2ebbc	988	orderbook exchange	open	component:assets	inlined-location	most Locations; they can be inlined
+0x2c2ebc0	0x2c2f012	1106	orderbook exchange	open	component:dex-registry	inlined-location	most Locations; they can be inlined
+0x2c2f020	0x2c2f7c2	1954	orderbook exchange	open	component:dex-registry	inlined-location	most Locations; they can be inlined
+0x2c2f7d0	0x2c2f927	343	orderbook exchange	open	component:action-dispatch	callers-first-party	all 2 callers
+0x2c2f930	0x2c30093	1891	orderbook exchange	open	component:dex-registry	inlined-location	most Locations; they can be inlined
+0x2c300a0	0x2c3190e	6254	orderbook exchange	open	component:dex-registry	inlined-location	most Locations; they can be inlined
+0x2c3c800	0x2c3cb7b	891	vaults action-wire exchange	open	component:dex-registry	callers-first-party	all 1 callers
+0x2c3d2e0	0x2c3d692	946	exchange node-runtime	open	component:assets	inlined-location	most Locations; they can be inlined
+0x2c3d6a0	0x2c3e8ae	4622	exchange node-runtime	open	component:dex-registry	inlined-location	most Locations; they can be inlined
+0x2c3edb0	0x2c3f38a	1498	bridge node-runtime	open	component:assets	inlined-location	most Locations; they can be inlined
+0x2c58c70	0x2c59351	1761	staking exchange	settled	component:exchange	own-location	l1/src/exchange/stake_requirement.rs:64
+0x2c59480	0x2c5995b	1243	fees exchange	open	component:assets	inlined-location	most Locations; they can be inlined
+0x2c65980	0x2c66554	3028	node-runtime info-api	open	component:dex-registry	inlined-location	most Locations; they can be inlined
+0x2c68bb0	0x2c68e80	720	staking node-runtime	open	component:action-dispatch	callers-first-party	all 2 callers
+0x2c697a0	0x2c69b6a	970	action-dispatch node-runtime	open	component:assets	inlined-location	most Locations; they can be inlined
+0x2c6bbf0	0x2c6bed9	745	action-dispatch exchange	lead	component:exchange	registered-claim	component of the window; its label names no type or path that agrees
+0x2c6f290	0x2c6f2f4	100	assets exchange	open		none	listed by several inventories: assets, exchange
+0x2c6fa00	0x2c6fdac	940	storage exchange	open	component:info-api	callers-first-party	all 2 callers
+0x2c6fdb0	0x2c7015c	940	storage exchange	open	component:info-api	callers-first-party	all 2 callers
+0x2c71250	0x2c71ea5	3157	action-dispatch exchange evm	lead	component:action-dispatch	registered-claim	component of the window; its label names no type or path that agrees
+0x2c71eb0	0x2c74a69	11193	exchange l1-shared evm	open	sysroot:std	callers-dependency	all 1 callers
+0x2c75620	0x2c7637b	3419	exchange l1-shared node-runtime	open	component:action-dispatch	callers-first-party	all 1 callers
+0x2c77640	0x2c77ba5	1381	staking action-dispatch exchange	settled	component:exchange	own-location	l1/src/exchange/impl_user.rs:195
+0x2c7fd80	0x2c80666	2278	node-runtime info-api	open	component:assets	inlined-location	most Locations; they can be inlined
+0x2cacdb0	0x2cad026	630	foundation consensus	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x2cad030	0x2cad32e	766	foundation consensus	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x2cad330	0x2cad58a	602	foundation consensus	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x2cad590	0x2cad803	627	foundation consensus	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x2cad810	0x2cad9a8	408	consensus node-runtime	lead	component:node-runtime	registered-claim	component of the window; its label names no type or path that agrees
+0x2cad9b0	0x2cb1dff	17487	consensus node-runtime	lead	component:node-runtime	inlined-location	most Locations; they can be inlined
+0x2cb1e00	0x2cb1ea1	161	consensus node-runtime	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees
+0x2cb1eb0	0x2cb2563	1715	consensus node-runtime	lead	component:node-runtime	inlined-location	most Locations; they can be inlined
+0x2cb2570	0x2cb37c4	4692	consensus node-runtime	settled	component:node-runtime	own-location	node/src/hl_node.rs:359
+0x2cb37d0	0x2cb64f1	11553	consensus node-runtime	settled	component:node-runtime	own-location	node/src/hl_node.rs:350
+0x2cb6500	0x2cbbbdf	22239	consensus action-wire node-runtime info-api	lead	component:node-runtime	inlined-location	most Locations; they can be inlined
+0x2cbbbe0	0x2cbfc3f	16479	consensus node-runtime	lead	component:node-runtime	inlined-location	most Locations; they can be inlined
+0x2cc1120	0x2cc971b	34299	abci exchange node-runtime	lead	component:node-runtime	inlined-location	most Locations; they can be inlined
+0x2cde430	0x2ce0dd1	10657	abci node-runtime	lead	component:node-runtime	inlined-location	most Locations; they can be inlined
+0x2ce1dc0	0x2ce2a32	3186	serialization transport	lead	component:serialization	callers-first-party	all 1 callers
+0x2ceaf00	0x2ceb298	920	serialization transport	lead	component:serialization	registered-claim	component of the window; its label names no type or path that agrees
+0x2ceb570	0x2ceb8f5	901	action-dispatch node-runtime	lead	component:action-dispatch	callers-first-party	all 2 callers
+0x2d23610	0x2d2561c	8204	abci exchange	lead	component:abci	inlined-location	most Locations; they can be inlined
+0x2d25620	0x2d275c3	8099	abci exchange	open		none	first-party: equally many Locations of several components
+0x2d2d960	0x2d2e169	2057	foundation assets	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x2d2e170	0x2d2e979	2057	foundation assets	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x2d2e980	0x2d2ec8e	782	foundation assets	open	component:dex-registry	callers-first-party	all 1 callers
+0x2d2ec90	0x2d2ef9e	782	foundation assets	open	component:dex-registry	callers-first-party	all 1 callers
+0x2d2efa0	0x2d2f50b	1387	foundation assets	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x2d2f510	0x2d2fa7b	1387	foundation assets	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x2d2fa80	0x2d301ac	1836	foundation assets	open	component:dex-registry	inlined-location	most Locations; they can be inlined
+0x2d301b0	0x2d3082e	1662	foundation assets	lead	component:assets	inlined-location	most Locations; they can be inlined
+0x2d30830	0x2d30eae	1662	foundation assets	open	component:dex-registry	callers-first-party	all 2 callers
+0x2d30eb0	0x2d3152e	1662	foundation assets	lead	component:assets	callers-first-party	all 2 callers
+0x2d31530	0x2d319bd	1165	foundation assets	open	component:exchange	callers-first-party	all 1 callers
+0x2d319c0	0x2d31e4d	1165	foundation assets	open	component:dex-registry	callers-first-party	all 1 callers
+0x2d31e50	0x2d32498	1608	foundation assets	open	component:dex-registry	callers-first-party	all 1 callers
+0x2d324a0	0x2d32ae8	1608	foundation assets	open		none	listed by several inventories: foundation, assets
+0x2d32af0	0x2d32dde	750	foundation assets	open		none	listed by several inventories: foundation, assets
+0x2d32de0	0x2d3319b	955	foundation orderbook	open	component:dex-registry	inlined-location	most Locations; they can be inlined
+0x2d331a0	0x2d33e4c	3244	foundation orderbook	open	component:dex-registry	inlined-location	most Locations; they can be inlined
+0x2d33e50	0x2d34a56	3078	foundation orderbook	open	component:exchange	callers-first-party	all 1 callers
+0x2d34a60	0x2d34fba	1370	foundation orderbook	lead	component:orderbook	callers-first-party	all 2 callers
+0x2d34fc0	0x2d3551a	1370	foundation orderbook	lead	component:orderbook	callers-first-party	all 1 callers
+0x2d357d0	0x2d35a74	676	foundation risk	open		none	listed by several inventories: foundation, risk
+0x2d35a80	0x2d3685c	3548	foundation risk	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x2d40ae0	0x2d417bf	3295	action-wire exchange	open	component:action-dispatch	callers-first-party	all 1 callers
+0x2d417c0	0x2d42645	3717	action-wire exchange	open	crate:indexmap	library-location	Locations of crate:indexmap
+0x2dabca0	0x2dabe77	471	foundation storage	lead	component:foundation	callers-first-party	all 3 callers
+0x2dc2a60	0x2dc31b0	1872	foundation storage info-api	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x2dc31b0	0x2dc3900	1872	foundation storage	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x2dd2980	0x2dd2bd7	599	node-runtime transport	lead	component:transport	callers-first-party	all 1 callers
+0x2e08b90	0x2e098d2	3394	foundation consensus	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x2e157c0	0x2e197f5	16437	consensus node-runtime	settled	component:consensus	own-location	node/src/consensus/mempool.rs:516
+0x2e1da10	0x2e1f73c	7468	consensus node-runtime	settled	component:consensus	own-location	node/src/consensus/mempool.rs:809
+0x2ed62e0	0x2ed642f	335	exchange info-api	lead	component:exchange	registered-claim	component of the window; its label names no type or path that agrees
+0x2ed6f70	0x2ed7202	658	fees info-api	lead	component:fees	registered-claim	component of the window; its label names no type or path that agrees
+0x2ed8270	0x2ed83bf	335	staking info-api	lead	component:staking	registered-claim	component of the window; its label names no type or path that agrees
+0x2ede720	0x2ede8f8	472	exchange info-api	settled	component:exchange	registered-component	label
+0x2edf980	0x2edfa63	227	node-runtime info-api	open		none	listed by several inventories: node-runtime, info-api
+0x2f06da0	0x2f06ebc	284	exchange info-api	lead	component:exchange	registered-claim	component of the window; its label names no type or path that agrees
+0x2f0fd90	0x2f0fed3	323	risk info-api	lead	component:risk	registered-claim	component of the window; its label names no type or path that agrees
+0x2f13b90	0x2f13cac	284	risk info-api	lead	component:risk	registered-claim	component of the window; its label names no type or path that agrees
+0x2f13fb0	0x2f14148	408	risk info-api	lead	component:risk	registered-claim	component of the window; its label names no type or path that agrees
+0x2f190f0	0x2f1920c	284	assets info-api	lead	component:assets	registered-claim	component of the window; its label names no type or path that agrees
+0x2f19210	0x2f1932c	284	exchange info-api	lead	component:exchange	registered-claim	component of the window; its label names no type or path that agrees
+0x2fc8920	0x2fc8c60	832	staking action-wire	lead	component:action-wire	type-unsettled	ActionTracker (split)
+0x364cc80	0x364cee6	614	abci bridge	lead	component:bridge	registered-claim	component of the window; its label names no type or path that agrees
+0x3688f90	0x368914d	445	foundation bridge node-runtime	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x3689150	0x3689382	562	foundation bridge	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x368a570	0x368accc	1884	staking bridge	lead	component:bridge	callers-first-party	all 1 callers
+0x368acd0	0x368b9c4	3316	staking l1-shared bridge	settled	component:l1-shared	own-location	l1/src/raw_signature_tracker.rs:231
+0x368b9d0	0x368c5ab	3035	staking l1-shared bridge	settled	component:l1-shared	own-location	l1/src/raw_signature_tracker.rs:231
+0x368c5b0	0x368d379	3529	l1-shared bridge	settled	component:l1-shared	own-location	l1/src/raw_signature_tracker.rs:231
+0x368d380	0x368e2dd	3933	l1-shared bridge	settled	component:l1-shared	own-location	l1/src/raw_signature_tracker.rs:231
+0x368e2e0	0x368eeac	3020	l1-shared bridge	settled	component:l1-shared	own-location	l1/src/raw_signature_tracker.rs:231
+0x3694920	0x3694ba9	649	vaults exchange	lead	component:vaults	callers-first-party	all 1 callers
+0x369a210	0x369a3c2	434	vaults exchange	open	sysroot:std	library-location	Locations of sysroot:std
+0x369a480	0x369b35d	3805	risk exchange	open		none	first-party: equally many Locations of several components
+0x369f950	0x369ff0e	1470	orderbook exchange	open	component:foundation	callers-first-party	all 1 callers
+0x36a08b0	0x36a09e8	312	exchange evm	lead	component:exchange	registered-claim	component of the window; its label names no type or path that agrees
+0x36a09f0	0x36a0b25	309	exchange evm	lead	component:exchange	registered-claim	component of the window; its label names no type or path that agrees
+0x36a0b30	0x36a0d72	578	exchange evm	settled	component:exchange	registered-component	label
+0x36a1330	0x36a1c1b	2283	foundation orderbook	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x36abb10	0x36ac1f4	1764	action-wire node-runtime	open		none	listed by several inventories: action-wire, node-runtime
+0x36c2030	0x36c204e	30	staking action-wire	lead	component:action-wire	registered-claim	component of the window; its label names no type or path that agrees
+0x36c8a10	0x36c93b5	2469	staking action-dispatch	open		none	listed by several inventories: staking, action-dispatch
+0x3714110	0x3714141	49	vaults abci	open		none	listed by several inventories: vaults, abci
+0x38b4f80	0x38b52ff	895	risk exchange	open	sysroot:alloc	library-location	Locations of sysroot:alloc
+0x38bc000	0x38bca91	2705	action-wire l1-shared	settled	component:l1-shared	own-location	l1/src/hyperliquidity.rs:360
+0x38bcaa0	0x38bcb74	212	action-wire l1-shared	open	sysroot:std	library-location	Locations of sysroot:std
+0x38c2580	0x38c268f	271	storage evm	settled	component:evm	own-location	l1/src/evm/hash.rs:68
+0x38c51f0	0x38c56e4	1268	abci storage	open	sysroot:std	library-location	Locations of sysroot:std
+0x38d2790	0x38d2878	232	exchange evm	open		none	listed by several inventories: exchange, evm
+0x38dfb50	0x38e00fa	1450	risk evm	open	sysroot:alloc	library-location	Locations of sysroot:alloc
+0x3915d30	0x391601f	751	storage evm	settled	component:evm	own-location	l1/src/evm/evm_db.rs:91
+0x3be7fc0	0x3be8654	1684	l1-shared node-runtime	open	crate:indexmap	library-location	Locations of crate:indexmap
+0x3be8660	0x3be8984	804	l1-shared node-runtime	open		none	listed by several inventories: l1-shared, node-runtime
+0x3bf0630	0x3bf09b3	899	orderbook action-wire	open		none	listed by several inventories: orderbook, action-wire
+0x3bf2be0	0x3bf442e	6222	risk exchange	settled	component:risk	own-location	l1/src/spot_clearinghouse/impl_outcome.rs:555
+0x3bf4cb0	0x3bf4f9f	751	fees risk	open	component:assets	inlined-location	most Locations; they can be inlined
+0x3bf5120	0x3bf5fb3	3731	risk node-runtime	settled, none of the claimants	component:assets	own-location	l1/src/spot_meta.rs:1206
+0x3bf5fc0	0x3bf61ca	522	risk node-runtime	open	sysroot:alloc	library-location	Locations of sysroot:alloc
+0x3bf61d0	0x3bf6514	836	fees risk node-runtime	open	component:assets	inlined-location	most Locations; they can be inlined
+0x3bf6950	0x3bf9359	10761	foundation risk	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x3bf9360	0x3bf958b	555	foundation risk	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x3bfaec0	0x3bfb644	1924	assets risk	settled	component:risk	own-location	l1/src/spot_clearinghouse/types.rs:159
+0x3bfb650	0x3bfbeee	2206	assets risk	open	sysroot:alloc	library-location	Locations of sysroot:alloc
+0x3bfbef0	0x3bfc0f5	517	foundation assets	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x3c06980	0x3c06b46	454	risk evm	lead	component:risk	registered-claim	component of the window; its label names no type or path that agrees
+0x3c087b0	0x3c08902	338	risk evm	lead	component:risk	registered-claim	component of the window; its label names no type or path that agrees
+0x3c090e0	0x3c093c6	742	risk exchange	open	component:assets	inlined-location	most Locations; they can be inlined
+0x3c0c8b0	0x3c0daee	4670	risk exchange	settled	component:risk	own-location	l1/src/spot_clearinghouse/cl_trait.rs:376
+0x3c0e500	0x3c0f56d	4205	fees risk exchange	settled	component:risk	own-location	l1/src/spot_clearinghouse/cl_trait.rs:717
+0x3c10000	0x3c1128e	4750	assets fees exchange	lead	component:assets	inlined-location	most Locations; they can be inlined
+0x3c11570	0x3c118d7	871	orderbook evm	settled	component:orderbook	registered-component	label
+0x3c15ba0	0x3c16675	2773	fees exchange	open	component:assets	inlined-location	most Locations; they can be inlined
+0x3c17590	0x3c17fb9	2601	foundation fees	lead	component:fees	registered-claim	component of the window; its label names no type or path that agrees
+0x3c1a510	0x3c1ae41	2353	foundation fees node-runtime	lead	component:fees	registered-claim	component of the window; its label names no type or path that agrees
+0x3c201e0	0x3c20385	421	assets fees	settled	component:assets	registered-component	label
+0x3c287d0	0x3c28a81	689	abci node-runtime	open		none	listed by several inventories: abci, node-runtime
+0x3c36ba0	0x3c374dd	2365	foundation staking	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x3c374e0	0x3c377a2	706	staking abci	open	sysroot:std	library-location	Locations of sysroot:std
+0x3c3b8e0	0x3c3bbc9	745	staking exchange	lead	component:staking	registered-claim	component of the window; its label names no type or path that agrees
+0x3c3d480	0x3c3f412	8082	foundation staking exchange	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x3c3f420	0x3c3f599	377	staking action-dispatch	lead	component:staking	registered-claim	component of the window; its label names no type or path that agrees
+0x3c3f5a0	0x3c3f77d	477	staking node-runtime	open		none	listed by several inventories: staking, node-runtime
+0x3c42880	0x3c43141	2241	foundation risk	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x3c453f0	0x3c45544	340	action-wire l1-shared	lead	component:action-wire	registered-claim	component of the window; its label names no type or path that agrees
+0x3cc5bd0	0x3cc5cf6	294	foundation risk	open		none	listed by several inventories: foundation, risk
+0x3cc5d00	0x3cc5ee1	481	foundation risk	lead	component:risk	callers-first-party	all 1 callers
+0x3cd80d0	0x3cd8292	450	foundation risk	open	sysroot:core	library-location	Locations of sysroot:core
+0x3cdba10	0x3cdbf0f	1279	foundation staking	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x3cdd700	0x3cddd4a	1610	foundation exchange	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x3ce0ac0	0x3ce1074	1460	foundation bridge	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x3ce7650	0x3ce793b	747	foundation risk	lead	component:risk	callers-first-party	all 3 callers
+0x3cea1d0	0x3cea53a	874	foundation bridge	lead	component:bridge	registered-claim	component of the window; its label names no type or path that agrees
+0x3cea540	0x3cea8fa	954	foundation bridge	lead	component:bridge	registered-claim	component of the window; its label names no type or path that agrees
+0x3cec4e0	0x3cecbe7	1799	staking node-runtime	open	sysroot:alloc	library-location	Locations of sysroot:alloc
+0x3d25c00	0x3d25c32	50	fees abci	lead	component:fees	registered-claim	component of the window; its label names no type or path that agrees
+0x3d4e560	0x3d4e8ff	927	risk exchange	settled	component:risk	own-location	l1/src/spot_clearinghouse/cl_trait.rs:940
+0x3d517e0	0x3d51a52	626	action-wire l1-shared	open		none	listed by several inventories: action-wire, l1-shared
+0x3d5c5d0	0x3d5c67a	170	staking node-runtime	lead	component:staking	registered-claim	component of the window; its label names no type or path that agrees
+0x3d5dfb0	0x3d5e1f8	584	staking abci	lead	component:staking	callers-first-party	all 1 callers
+0x3dbfff0	0x3dc0732	1858	staking node-runtime	lead	component:staking	callers-first-party	all 1 callers
+0x3ebfdb0	0x3ec0251	1185	fees action-wire	open	crate:rayon	library-location	Locations of crate:rayon
+0x3f19f10	0x3f19f9d	141	foundation l1-shared	lead	component:l1-shared	callers-first-party	all 1 callers
+0x41d4b30	0x41d4c61	305	action-wire l1-shared	lead	component:l1-shared	callers-first-party	all 1 callers
+0x41d4c70	0x41d4eae	574	vaults action-wire	open	component:l1-shared	callers-first-party	all 1 callers
+0x41f7c40	0x41f8034	1012	abci bridge	lead	component:bridge	registered-claim	component of the window; its label names no type or path that agrees
+0x4200a50	0x4200d89	825	action-dispatch evm	lead	component:action-dispatch	registered-claim	component of the window; its label names no type or path that agrees
+0x4205370	0x4205dde	2670	risk exchange	settled	component:risk	own-location	l1/src/clearinghouse/position_map.rs:274
+0x421dc00	0x421e171	1393	vaults l1-shared	open		none	listed by several inventories: vaults, l1-shared
+0x4224b30	0x42258c8	3480	staking node-runtime	open		none	listed by several inventories: staking, node-runtime
+0x422e0f0	0x422e273	387	staking bridge	lead	component:bridge	registered-claim	component of the window; its label names no type or path that agrees
+0x433dc40	0x433e79c	2908	evm node-runtime	open	crate:alloy_evm	library-location	Locations of crate:alloy_evm
+0x434f660	0x434f789	297	assets exchange	settled	component:assets	own-location	l1/src/spot_meta.rs:1206
+0x434f790	0x434f901	369	assets exchange	settled	component:assets	own-location	l1/src/spot_meta.rs:1206
+0x434f910	0x434fad5	453	assets exchange	lead	component:assets	registered-claim	component of the window; its label names no type or path that agrees
+0x4351f60	0x43523ce	1134	staking bridge	open	sysroot:core	library-location	Locations of sysroot:core
+0x43523d0	0x435284e	1150	staking bridge	open	sysroot:core	library-location	Locations of sysroot:core
+0x4352850	0x4352bc9	889	staking bridge	open	sysroot:core	library-location	Locations of sysroot:core
+0x4352bd0	0x435310e	1342	staking bridge	open	sysroot:core	library-location	Locations of sysroot:core
+0x4353110	0x4353286	374	staking bridge	lead	component:bridge	registered-claim	component of the window; its label names no type or path that agrees
+0x4353290	0x4353609	889	staking bridge	open	sysroot:core	library-location	Locations of sysroot:core
+0x446bf60	0x446c1fa	666	assets risk	settled	component:risk	own-location	l1/src/clearinghouse/oracle/oracle.rs:110
+0x446c200	0x4472001	24065	assets risk	settled	component:risk	own-location	l1/src/clearinghouse/clearinghouse.rs:1832
+0x4472010	0x4472b92	2946	assets risk	settled	component:risk	own-location	l1/src/clearinghouse/clearinghouse.rs:1545
+0x4472ea0	0x447329a	1018	vaults assets	lead	component:assets	inlined-location	most Locations; they can be inlined
+0x4473440	0x4473d07	2247	assets risk exchange	settled	component:risk	own-location	l1/src/clearinghouse/clearinghouse.rs:1639
+0x4473d10	0x44770e5	13269	assets risk exchange	settled	component:risk	own-location	l1/src/clearinghouse/clearinghouse.rs:214
+0x44770f0	0x4477927	2103	assets exchange	lead	component:assets	inlined-location	most Locations; they can be inlined
+0x4477930	0x4477cf4	964	assets exchange	lead	component:assets	inlined-location	most Locations; they can be inlined
+0x4479590	0x4479a1e	1166	assets exchange node-runtime	lead	component:assets	inlined-location	most Locations; they can be inlined
+0x4479a20	0x4479c89	617	assets exchange	open		none	listed by several inventories: assets, exchange
+0x4479c90	0x447ab79	3817	assets exchange	open	component:orderbook	inlined-location	most Locations; they can be inlined
+0x447ab80	0x447aded	621	assets exchange	lead	component:assets	inlined-location	most Locations; they can be inlined
+0x447adf0	0x447c3a4	5556	assets risk exchange	open		none	first-party: equally many Locations of several components
+0x447c3b0	0x447c612	610	assets risk exchange info-api	lead	component:assets	inlined-location	most Locations; they can be inlined
+0x447c7d0	0x447d1cc	2556	risk node-runtime	open		none	first-party: equally many Locations of several components
+0x447d1d0	0x447d75b	1419	risk node-runtime	open	component:assets	inlined-location	most Locations; they can be inlined
+0x447fe90	0x44810cf	4671	risk exchange node-runtime	settled	component:risk	own-location	l1/src/clearinghouse/clearinghouse.rs:1224
+0x44811d0	0x44812b0	224	risk exchange	settled	component:risk	registered-component	label
+0x4482950	0x44830f3	1955	risk node-runtime	settled	component:risk	own-location	l1/src/clearinghouse/impl_first_dex.rs:57
+0x4483500	0x4483860	864	assets exchange	lead	component:assets	inlined-location	most Locations; they can be inlined
+0x44859a0	0x448678d	3565	fees risk exchange node-runtime	settled	component:risk	own-location	l1/src/clearinghouse/cl_trait.rs:287
+0x44868f0	0x4487597	3239	risk exchange	lead	component:risk	inlined-location	most Locations; they can be inlined
+0x4487910	0x4487da8	1176	risk node-runtime	open		none	listed by several inventories: risk, node-runtime
+0x4487fa0	0x44881ad	525	risk exchange	open	crate:indexmap	library-location	Locations of crate:indexmap
+0x4488e00	0x44895ee	2030	risk exchange	lead	component:risk	inlined-location	most Locations; they can be inlined
+0x44896f0	0x448a362	3186	fees risk node-runtime	open	component:assets	inlined-location	most Locations; they can be inlined
+0x44a61d0	0x44a6312	322	node-runtime info-api	open		none	listed by several inventories: node-runtime, info-api
+0x44d7210	0x44d7860	1616	action-dispatch bridge node-runtime	open		none	listed by several inventories: action-dispatch, bridge, node-runtime
+0x44d9060	0x44d9504	1188	orderbook risk	open	component:assets	inlined-location	most Locations; they can be inlined
+0x44e0810	0x44e0b5a	842	risk bridge	settled, none of the claimants	sysroot:core	drop-slot	first slot of a vtable
+0x44e99a0	0x44e99da	58	abci node-runtime	lead	component:node-runtime	registered-claim	component of the window; its label names no type or path that agrees
+0x44e9f40	0x44e9f8d	77	fees abci info-api	lead	component:fees	registered-claim	component of the window; its label names no type or path that agrees
+0x469b990	0x469bc9f	783	risk exchange	settled	component:risk	own-location	l1/src/clearinghouse/position.rs:204
+0x469f430	0x469f80f	991	exchange evm	open	component:assets	callers-first-party	all 2 callers
+0x46a6370	0x46a685c	1260	orderbook node-runtime	open	component:assets	inlined-location	most Locations; they can be inlined
+0x46aa250	0x46aa2d8	136	action-wire l1-shared	lead	component:l1-shared	registered-claim	component of the window; its label names no type or path that agrees
+0x46aac00	0x46aae2e	558	assets evm	settled	component:assets	registered-component	label
+0x46c9450	0x46c9638	488	vaults action-wire	lead	component:action-wire	registered-claim	component of the window; its label names no type or path that agrees
+0x46dba10	0x46dbb9f	399	vaults action-wire	open		none	listed by several inventories: vaults, action-wire
+0x46dbba0	0x46dc0ac	1292	exchange node-runtime	settled	component:exchange	own-location	l1/src/exchange/impl_ledger.rs:1812
+0x46de430	0x46de67a	586	action-wire evm	lead	component:action-wire	registered-claim	component of the window; its label names no type or path that agrees
+0x46deb90	0x46decad	285	orderbook evm	settled	component:orderbook	registered-component	label
+0x46e7ec0	0x46e7fd5	277	action-wire l1-shared	lead	component:l1-shared	registered-claim	component of the window; its label names no type or path that agrees
+0x46e8b90	0x46e90c7	1335	action-wire l1-shared	settled	component:l1-shared	registered-component	label
+0x46f40b0	0x46f411d	109	staking action-wire l1-shared node-runtime	lead	component:staking	registered-claim	component of the window; its label names no type or path that agrees
+0x4d6d890	0x4d6dbcc	828	consensus node-runtime	lead	component:node-runtime	callers-first-party	all 1 callers
+0x4da6910	0x4da6aaf	415	foundation l1-shared	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x4dbe910	0x4dbedcf	1215	foundation orderbook	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x4dce480	0x4dce577	247	foundation consensus	open	sysroot:core	library-location	Locations of sysroot:core
+0x4dce580	0x4dce7aa	554	foundation orderbook	open	sysroot:core	library-location	Locations of sysroot:core
+0x4dd0ad0	0x4dd0eb4	996	foundation l1-shared	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x4de4a60	0x4de509a	1594	foundation abci	open	sysroot:alloc	library-location	Locations of sysroot:alloc
+0x4dfe6d0	0x4dff979	4777	consensus node-runtime	settled	component:consensus	own-location	node/src/consensus/execution_state.rs:128
+0x4dff980	0x4dffb62	482	consensus node-runtime	open		none	listed by several inventories: consensus, node-runtime
+0x4dffb70	0x4dffc35	197	consensus node-runtime	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees
+0x4dffc40	0x4e00154	1300	consensus node-runtime	lead	component:consensus	callers-first-party	all 1 callers
+0x4e00160	0x4e00690	1328	consensus node-runtime	lead	component:consensus	callers-first-party	all 1 callers
+0x4e05490	0x4e05550	192	serialization consensus	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees
+0x4e05550	0x4e055cf	127	serialization consensus	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees
+0x4e05940	0x4e059c3	131	serialization consensus	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees
+0x4e059d0	0x4e05ac2	242	serialization consensus	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees
+0x4e465a0	0x4e46b47	1447	serialization transport	lead	component:transport	registered-claim	component of the window; its label names no type or path that agrees
+0x4e48760	0x4e48cb4	1364	serialization transport	lead	component:transport	registered-claim	component of the window; its label names no type or path that agrees
+0x4e49490	0x4e49960	1232	serialization transport	lead	component:transport	registered-claim	component of the window; its label names no type or path that agrees
+0x4e4a1e0	0x4e4a738	1368	serialization transport	lead	component:transport	registered-claim	component of the window; its label names no type or path that agrees
+0x4fac470	0x4fac699	553	node-runtime transport	open		none	listed by several inventories: node-runtime, transport
+0x4fadcc0	0x4fae0fb	1083	consensus node-runtime	lead	component:consensus	callers-first-party	all 1 callers
+0x4fae100	0x4fae2e6	486	consensus node-runtime	open	sysroot:std	library-location	Locations of sysroot:std
+0x4fb52e0	0x4fb5435	341	foundation action-wire node-runtime	lead	component:node-runtime	registered-claim	component of the window; its label names no type or path that agrees
+0x4fb7760	0x4fb7b56	1014	serialization action-wire	lead	component:serialization	registered-claim	component of the window; its label names no type or path that agrees
+0x4fb7b60	0x4fb8981	3617	action-dispatch action-wire	lead	component:action-dispatch	callers-first-party	all 2 callers
+0x4fb8990	0x4fb97b1	3617	action-dispatch action-wire	lead	component:action-dispatch	callers-first-party	all 2 callers
+0x4fbb630	0x4fbba00	976	consensus node-runtime	settled	component:node-runtime	own-location	node/src/connections.rs:169
+0x4fc08b0	0x4fc1156	2214	foundation node-runtime	lead	component:foundation	callers-first-party	all 1 callers
+0x4fc1160	0x4fc165c	1276	foundation node-runtime	open	sysroot:std	library-location	Locations of sysroot:std
+0x4fc1660	0x4fc1c58	1528	foundation node-runtime	open	sysroot:std	library-location	Locations of sysroot:std
+0x4fc1c60	0x4fc2328	1736	foundation node-runtime	open	sysroot:std	library-location	Locations of sysroot:std
+0x4fc2330	0x4fc2961	1585	foundation node-runtime	lead	component:foundation	callers-first-party	all 1 callers
+0x4fc2970	0x4fc2f29	1465	foundation node-runtime	open	sysroot:std	library-location	Locations of sysroot:std
+0x4fc2f30	0x4fc348d	1373	foundation node-runtime	lead	component:foundation	callers-first-party	all 1 callers
+0x4fc3490	0x4fc3dbb	2347	foundation node-runtime	lead	component:foundation	callers-first-party	all 1 callers
+0x4fc3dc0	0x4fc4766	2470	foundation node-runtime	open	sysroot:std	library-location	Locations of sysroot:std
+0x4fc4770	0x4fc4e56	1766	foundation node-runtime	lead	component:foundation	callers-first-party	all 1 callers
+0x4fc4e60	0x4fc577f	2335	foundation node-runtime transport	open	sysroot:std	library-location	Locations of sysroot:std
+0x4fc5780	0x4fc5d64	1508	foundation node-runtime	open	sysroot:std	library-location	Locations of sysroot:std
+0x4fc5d70	0x4fc62d9	1385	foundation node-runtime	open	sysroot:std	library-location	Locations of sysroot:std
+0x4fc62e0	0x4fc6ac1	2017	foundation node-runtime	open	sysroot:std	library-location	Locations of sysroot:std
+0x4fc6ad0	0x4fc7291	1985	foundation node-runtime	open	sysroot:std	library-location	Locations of sysroot:std
+0x4fc72a0	0x4fc7978	1752	foundation node-runtime	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x4fcb590	0x4fcbe58	2248	exchange node-runtime	lead	component:exchange	inlined-location	most Locations; they can be inlined
+0x50b3780	0x50b3908	392	assets action-wire	lead	component:assets	registered-claim	component of the window; its label names no type or path that agrees
+0x50b3910	0x50b3a98	392	assets action-wire	lead	component:assets	registered-claim	component of the window; its label names no type or path that agrees
+0x50de520	0x50deb26	1542	abci node-runtime	open	crate:serde_json	library-location	Locations of crate:serde_json
+0x517a670	0x517af4d	2269	assets orderbook exchange	lead	component:assets	inlined-location	most Locations; they can be inlined
+0x517af50	0x517b75d	2061	assets orderbook exchange	open		none	listed by several inventories: assets, orderbook, exchange
+0x517b760	0x517c03d	2269	assets orderbook exchange	lead	component:assets	inlined-location	most Locations; they can be inlined
+0x5182640	0x5182b58	1304	orderbook risk	open	component:assets	inlined-location	most Locations; they can be inlined
+0x5182b60	0x5183012	1202	orderbook risk	open	component:assets	inlined-location	most Locations; they can be inlined
+0x51ca4e0	0x51ca7c4	740	vaults bridge	open		none	listed by several inventories: vaults, bridge
+0x51cf360	0x51d0f70	7184	bridge node-runtime	settled	component:node-runtime	own-location	node/src/aux.rs:262
+0x51fb310	0x51fb49a	394	vaults bridge	open		none	listed by several inventories: vaults, bridge
+0x5200e60	0x5201147	743	serialization consensus	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees
+0x5261d90	0x52633b6	5670	foundation node-runtime	settled	component:node-runtime	own-type	GossipConfigInner (file)
+0x532f980	0x532fa38	184	action-dispatch action-wire	settled	component:action-wire	registered-component	label
+0x532fa40	0x532faf8	184	action-dispatch action-wire	settled	component:action-wire	registered-component	label
+0x5373ab0	0x5373e34	900	abci l1-shared	lead	component:l1-shared	callers-first-party	all 1 callers
+0x5373e40	0x5374b63	3363	abci l1-shared	lead	component:abci	callers-first-party	all 1 callers
+0x5374b70	0x5375893	3363	abci l1-shared	lead	component:abci	callers-first-party	all 1 callers
+0x53758a0	0x5375f9c	1788	abci l1-shared	open	component:bridge	callers-first-party	all 2 callers
+0x5375fa0	0x5376539	1433	abci l1-shared	open	component:exchange	callers-first-party	all 3 callers
+0x5376540	0x5376f7b	2619	abci l1-shared	lead	component:abci	callers-first-party	all 2 callers
+0x5376f80	0x53779bb	2619	abci l1-shared	lead	component:abci	callers-first-party	all 2 callers
+0x53779c0	0x5377de4	1060	abci l1-shared	lead	component:l1-shared	registered-claim	component of the window; its label names no type or path that agrees
+0x5377df0	0x5378214	1060	abci l1-shared	lead	component:l1-shared	registered-claim	component of the window; its label names no type or path that agrees
+0x5378220	0x537aa59	10297	abci l1-shared	settled	component:l1-shared	own-location	l1/src/raw_signature_tracker.rs:231
+0x537aa60	0x537b867	3591	abci l1-shared	settled	component:l1-shared	own-location	l1/src/raw_signature_tracker.rs:231
+0x537b870	0x537c677	3591	abci l1-shared	settled	component:l1-shared	own-location	l1/src/raw_signature_tracker.rs:231
+0x538cd30	0x5397b4d	44573	orderbook staking action-wire exchange	open	component:dex-registry	inlined-location	most Locations; they can be inlined
+0x5397b50	0x53a296d	44573	orderbook staking action-wire exchange	open	component:dex-registry	inlined-location	most Locations; they can be inlined
+0x53d2ff0	0x53d486c	6268	vaults bridge	open	crate:serde_core	callers-dependency	all 1 callers
+0x542c500	0x542c7cf	719	serialization consensus	settled	component:serialization	registered-symbol	label
+0x542cfc0	0x542d2ba	762	serialization consensus	lead	component:serialization	registered-claim	component of the window; its label names no type or path that agrees
+0x542d860	0x542db04	676	serialization consensus	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees
+0x543ef80	0x543f08b	267	staking exchange	settled	component:exchange	registered-component	label
+0x543ffc0	0x54400cb	267	staking exchange	settled	component:exchange	registered-component	label
+0x5443930	0x5444cb0	4992	exchange node-runtime	settled	component:node-runtime	own-location	node/src/node.rs:659
+0x5483f50	0x5484663	1811	l1-shared bridge	lead	component:l1-shared	inlined-location	most Locations; they can be inlined
+0x54848e0	0x548519f	2239	abci action-wire node-runtime	settled	component:abci	own-location	l1/src/abci/state.rs:460
+0x54851a0	0x5485a5f	2239	abci action-wire	settled	component:abci	own-location	l1/src/abci/state.rs:460
+0x5486720	0x54897e0	12480	abci exchange l1-shared bridge evm	lead	component:abci	callers-first-party	all 1 callers
+0x54897e0	0x548c8e0	12544	abci exchange l1-shared evm	lead	component:abci	callers-first-party	all 1 callers
+0x54a3a00	0x54a4468	2664	abci action-dispatch	lead	component:action-dispatch	registered-claim	component of the window; its label names no type or path that agrees
+0x54c6f10	0x54c7b0b	3067	fees action-dispatch	open	component:assets	inlined-location	most Locations; they can be inlined
+0x54c7b10	0x54c870b	3067	fees action-dispatch	open	component:assets	inlined-location	most Locations; they can be inlined
+0x54e2920	0x54e3026	1798	assets action-dispatch	lead	component:assets	inlined-location	most Locations; they can be inlined
+0x54e3030	0x54e3736	1798	assets action-dispatch	lead	component:assets	inlined-location	most Locations; they can be inlined
+0x5533140	0x5533a0a	2250	action-dispatch node-runtime	open	crate:indexmap	library-location	Locations of crate:indexmap
+0x5570660	0x5571e6f	6159	orderbook exchange	open	component:dex-registry	inlined-location	most Locations; they can be inlined
+0x5571e70	0x557367a	6154	orderbook exchange	open	component:dex-registry	inlined-location	most Locations; they can be inlined
+0x5591630	0x5591cd3	1699	exchange node-runtime	open	component:dex-registry	inlined-location	most Locations; they can be inlined
+0x5594f60	0x5597261	8961	vaults orderbook exchange	lead	component:exchange	inlined-location	most Locations; they can be inlined
+0x5597270	0x5597696	1062	vaults orderbook exchange	open	component:assets	inlined-location	most Locations; they can be inlined
+0x55976a0	0x5597a52	946	vaults orderbook exchange	open	component:assets	inlined-location	most Locations; they can be inlined
+0x5597a60	0x559803a	1498	vaults orderbook exchange	open	component:assets	inlined-location	most Locations; they can be inlined
+0x5598040	0x55983e8	936	vaults orderbook exchange	open	component:dex-registry	callers-first-party	all 1 callers
+0x55983f0	0x55988e8	1272	vaults orderbook exchange	open	sysroot:std	callers-dependency	all 1 callers
+0x55988f0	0x559ac09	8985	vaults orderbook exchange	lead	component:exchange	inlined-location	most Locations; they can be inlined
+0x559ac10	0x559c260	5712	vaults orderbook exchange	open	component:dex-registry	inlined-location	most Locations; they can be inlined
+0x55defd0	0x55e16ca	9978	exchange l1-shared	settled	component:l1-shared	own-location	l1/src/bole/user_state.rs:239
+0x55e16d0	0x55e3762	8338	exchange l1-shared	settled	component:l1-shared	own-location	l1/src/bole/user_state.rs:239
+0x55f7e00	0x55f852a	1834	orderbook exchange	open		none	first-party: equally many Locations of several components
+0x55ff970	0x55ff9d4	100	assets orderbook	open		none	listed by several inventories: assets, orderbook
+0x5601e50	0x5605ed6	16518	action-dispatch exchange evm	open	component:abci	callers-first-party	all 1 callers
+0x5605ee0	0x5609de8	16136	action-dispatch exchange evm	open	component:abci	callers-first-party	all 1 callers
+0x560fa10	0x560ff75	1381	action-dispatch exchange	settled	component:exchange	own-location	l1/src/exchange/impl_user.rs:195
+0x560ff80	0x56104fd	1405	action-dispatch exchange	settled	component:exchange	own-location	l1/src/exchange/impl_user.rs:195
+0x5647720	0x5647d98	1656	foundation node-runtime	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x5647da0	0x56483fe	1630	foundation node-runtime	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x5648400	0x5648a26	1574	foundation node-runtime	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x5648a30	0x5649054	1572	foundation node-runtime	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x5649060	0x5649678	1560	foundation node-runtime	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x5649680	0x5649deb	1899	foundation node-runtime transport	settled	component:transport	own-location	net_utils/src/rw_lock.rs:110
+0x5649df0	0x564a40d	1565	foundation node-runtime	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x564a680	0x564a6e5	101	abci node-runtime	lead	component:abci	registered-claim	component of the window; its label names no type or path that agrees
+0x567c830	0x567d21d	2541	action-dispatch action-wire	settled	component:action-wire	own-location	l1/src/action/user_outcome.rs:55
+0x567d220	0x567dc0d	2541	action-dispatch action-wire	settled	component:action-wire	own-location	l1/src/action/user_outcome.rs:55
+0x57c70c0	0x57c71e9	297	action-wire l1-shared	open	component:action-dispatch	callers-first-party	all 2 callers
+0x57d25e0	0x57d27c8	488	foundation node-runtime	open	sysroot:std	library-location	Locations of sysroot:std
+0x57d27d0	0x57d2c87	1207	foundation node-runtime	open	sysroot:std	library-location	Locations of sysroot:std
+0x57d2c90	0x57d2f7c	748	foundation node-runtime	open	sysroot:std	library-location	Locations of sysroot:std
+0x57f8ff0	0x57f91cd	477	action-dispatch action-wire	settled, none of the claimants	sysroot:alloc	registered-symbol	registry
+0x5824840	0x5824b5b	795	serialization consensus	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees
+0x5824c60	0x5824f18	696	serialization consensus	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees
+0x58267a0	0x5826989	489	serialization consensus	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees
+0x5826b20	0x5826c6f	335	serialization consensus	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees
+0x5826c70	0x5826dbf	335	serialization consensus	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees
+0x5826f50	0x5827110	448	serialization node-runtime	settled	component:serialization	registered-symbol	label
+0x5827400	0x58275a6	422	serialization consensus	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees
+0x58275b0	0x5827755	421	serialization consensus	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees
+0x5827c90	0x5827e70	480	serialization consensus	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees
+0x5828000	0x5828154	340	serialization consensus	settled	component:serialization	registered-symbol	label
+0x58f9900	0x58f9f88	1672	orderbook node-runtime	open	crate:indexmap	library-location	Locations of crate:indexmap
+0x5921480	0x5921e12	2450	abci action-wire	lead	component:abci	callers-first-party	all 1 callers
+0x5921e20	0x59227b2	2450	abci action-wire	lead	component:abci	callers-first-party	all 1 callers
+0x59227c0	0x5922998	472	action-wire node-runtime info-api	open	crate:serde_core	callers-dependency	all 1 callers
+0x59229a0	0x5922bc3	547	action-wire node-runtime	open	crate:rmp_serde	callers-dependency	all 1 callers
+0x5922bd0	0x59230c3	1267	action-wire node-runtime	open	crate:rmp_serde	callers-dependency	all 1 callers
+0x59230d0	0x5923341	625	action-wire node-runtime	lead	component:action-wire	callers-first-party	all 1 callers
+0x5923350	0x592350d	445	action-wire node-runtime	open	crate:serde_json	callers-dependency	all 2 callers
+0x59316a0	0x5932485	3557	orderbook action-wire	open	crate:indexmap	library-location	Locations of crate:indexmap
+0x5932490	0x5933007	2935	orderbook action-wire	open	component:action-dispatch	callers-first-party	all 1 callers
+0x595aff0	0x595b1a0	432	foundation abci	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x595b1a0	0x595b512	882	abci node-runtime	settled	component:node-runtime	own-location	node/src/startup.rs:364
+0x595c600	0x595cb29	1321	consensus node-runtime	open		none	listed by several inventories: consensus, node-runtime
+0x595ec00	0x595f2d7	1751	foundation consensus	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x5966e40	0x5967054	532	serialization consensus	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees
+0x5967f70	0x596809e	302	serialization consensus	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees
+0x59680a0	0x59681cb	299	serialization consensus	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees
+0x59da3e0	0x59da498	184	action-dispatch action-wire	settled	component:action-wire	own-location	l1/src/action/withdraw3.rs:17
+0x59da4a0	0x59da558	184	action-dispatch action-wire	settled	component:action-wire	own-location	l1/src/action/withdraw3.rs:17
+0x59ec200	0x59ed8e5	5861	exchange node-runtime	settled	component:node-runtime	own-location	node/src/node.rs:659
+0x5a00b00	0x5a00cb4	436	action-wire l1-shared	open	component:assets	masked-twin	same masked body as 0x2891af0
+0x5a00cc0	0x5a00e67	423	action-wire l1-shared	open	component:assets	masked-twin	same masked body as 0x3be28a0
+0x5a01110	0x5a0130b	507	assets orderbook	lead	component:assets	inlined-location	most Locations; they can be inlined
+0x5a04e40	0x5a065f8	6072	abci exchange	lead	component:abci	inlined-location	most Locations; they can be inlined
+0x5a06600	0x5a07eb6	6326	abci exchange	lead	component:abci	inlined-location	most Locations; they can be inlined
+0x5a07ec0	0x5a0871c	2140	abci exchange	open		none	first-party: equally many Locations of several components
+0x5a08720	0x5a08f7c	2140	abci exchange	open		none	first-party: equally many Locations of several components
+0x5a11970	0x5a11b7a	522	foundation risk	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x5a11b80	0x5a11d8a	522	foundation risk	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x5a62220	0x5a628c8	1704	foundation node-runtime	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x5a72360	0x5a72578	536	foundation consensus	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x5a72580	0x5a728ce	846	foundation consensus	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x5a7c7d0	0x5a7d380	2992	foundation consensus node-runtime	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x5a7d380	0x5a7dcdb	2395	foundation consensus	settled	component:consensus	own-location	node/src/consensus/server.rs:167
+0x5a7dce0	0x5a7e357	1655	foundation consensus	settled	component:consensus	own-location	node/src/consensus/server.rs:193
+0x5a7e360	0x5a7e539	473	foundation consensus	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x5aa9710	0x5aa9848	312	serialization node-runtime	settled	component:node-runtime	registered-component	label
+0x5aaac40	0x5aaaf54	788	serialization node-runtime	settled	component:node-runtime	registered-component	label
+0x5aabd20	0x5aabf7a	602	serialization node-runtime transport	lead	component:serialization	registered-claim	component of the window; its label names no type or path that agrees
+0x5aac7c0	0x5aacc22	1122	serialization transport	lead	component:serialization	registered-claim	component of the window; its label names no type or path that agrees
+0x5ab6df0	0x5ab72b5	1221	node-runtime transport	settled	component:transport	own-location	net_utils/src/channel.rs:117
+0x5acfd40	0x5ad0109	969	foundation node-runtime	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x5ad0110	0x5ad0626	1302	foundation node-runtime	lead	component:foundation	inlined-location	most Locations; they can be inlined
+0x5af0760	0x5af0bd1	1137	orderbook risk	settled	component:risk	own-location	l1/src/spot_clearinghouse/cl_trait.rs:626
+0x5af0be0	0x5af1051	1137	orderbook risk	settled	component:risk	own-location	l1/src/spot_clearinghouse/cl_trait.rs:626
+0x5af1060	0x5af14d1	1137	orderbook risk	settled	component:risk	own-location	l1/src/spot_clearinghouse/cl_trait.rs:626
+0x5af14e0	0x5af1951	1137	orderbook risk	settled	component:risk	own-location	l1/src/spot_clearinghouse/cl_trait.rs:626
+0x5b00f70	0x5b0104f	223	assets orderbook	lead	component:assets	callers-first-party	all 2 callers
+0x5b56070	0x5b561db	363	serialization consensus	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees
+0x5b5c1c0	0x5b5c2c3	259	serialization consensus	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees
+0x5b7a610	0x5b7a82e	542	staking exchange	settled	component:exchange	registered-component	label
+0x5b9c890	0x5b9caae	542	staking exchange	settled	component:exchange	registered-component	label

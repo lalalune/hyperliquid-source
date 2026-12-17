@@ -41,6 +41,25 @@ pub fn fine_scale(input: f64) -> ScaleProjection {
     }
 }
 
+/// Project the product fields for the two fine-weight rows, assuming each
+/// row reaches its write path. Each factor comes from its own helper result.
+/// This does not decide whether either row is emitted.
+pub fn fine_products(input: f64, first_factor: u64, second_factor: u64) -> [u64; 2] {
+    let weights = fine_scale(input);
+    [
+        row_product(weights.value, first_factor),
+        row_product(weights.complement, second_factor),
+    ]
+}
+
+fn row_product(weight: u64, factor: u64) -> u64 {
+    // Both native paths exclude even i64::MAX, and discard a nonzero high word.
+    weight
+        .checked_mul(factor)
+        .filter(|&product| product < i64::MAX as u64)
+        .unwrap_or(0)
+}
+
 fn scaled_u64(product: f64) -> u64 {
     if !product.is_finite() || product <= 0.0 {
         0
@@ -54,6 +73,29 @@ fn scaled_u64(product: f64) -> u64 {
 #[cfg(test)]
 mod tests {
     use super::{CoarseOutOfRange, ScaleProjection, coarse_scale, fine_scale};
+
+    #[test]
+    fn fine_rows_exclude_the_signed_maximum_on_both_sides() {
+        let limit = i64::MAX as u64 - 1;
+        for (factor, expected) in [(limit, limit), (limit + 1, 0), (limit + 2, 0)] {
+            assert_eq!(
+                super::fine_products(0.00000001, factor, 3),
+                [expected, 299_999_997]
+            );
+            assert_eq!(
+                super::fine_products(0.99999999, 2, factor),
+                [199_999_998, expected]
+            );
+        }
+    }
+
+    #[test]
+    fn fine_rows_discard_overflow_even_with_a_small_low_word() {
+        let factor = (1 << 63) + 1;
+        assert_eq!(super::fine_products(0.00000002, factor, 1), [0, 99_999_998]);
+        assert_eq!(super::fine_products(0.99999998, 1, factor), [99_999_998, 0]);
+        assert_eq!(super::fine_products(1.0005, 2, factor), [200_100_000, 0]);
+    }
 
     #[test]
     fn matches_the_packet_binary64_examples() {

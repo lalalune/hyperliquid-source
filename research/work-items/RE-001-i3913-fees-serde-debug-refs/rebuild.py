@@ -41,15 +41,6 @@ from elf_index import sections  # noqa: E402
 BINARY_PATH = REPO_ROOT / "artifacts" / "node" / "115" / "hl-node"
 BYTE_WINDOWS_JSON = REPO_ROOT / "research" / "byte-windows.json"
 COMPONENTS_JSON = REPO_ROOT / "research" / "components.json"
-# Later packets that took over evidence for identity windows (they carry their own
-# relocation records); they stay outside this batch of 73 windows.
-LATER_PACKET_PREFIXES = (
-    "research/work-items/RE-004-node115-",
-    "research/work-items/RE-004-i3913-",
-    "research/work-items/RE-001-i3913-fees-relocations-wave2/",
-    "research/work-items/RE-008-alt-exchange-book-records/",
-    "research/work-items/RE-008-alt-top-state-trackers/",
-)
 
 EXPECTED_BINARY_SHA256 = (
     "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -841,6 +832,12 @@ def derive_and_build(
     rel_packet_dir = PACKET_DIR.relative_to(REPO_ROOT).as_posix()
     own_evidence = f"{rel_packet_dir}/comparison.json"
 
+    # This batch is the 73 windows archived in previous.json. Windows registered later
+    # carry their own complete relocation records.
+    batch_ids = {
+        w["id"]
+        for w in json.loads((PACKET_DIR / "previous.json").read_text(encoding="utf-8"))["windows"]
+    }
     # Select all non-expecting first-party `fees` windows (strictly disjoint from Batch 1:
     # Batch 1 owns 71 unique expecting + 2 business-logic windows 0x36e1b10 & 0x294bcd0).
     batch1_business_starts = {0x36E1B10, 0x294BCD0}
@@ -848,16 +845,14 @@ def derive_and_build(
     for w in registry["windows"]:
         if w.get("component") != "fees" or w.get("target") != "node115":
             continue
+        if w["id"] not in batch_ids:
+            continue
         # Dependency-tagged windows (e.g. alloc FDE twins filed under fees) are not first-party.
         if w.get("dependency"):
             continue
         if "expecting" in w["label"].lower():
             continue
         if w["start"] in batch1_business_starts:
-            continue
-        # Later identity packets carry their own complete relocation records and are
-        # outside this batch (nothing to place); keep the batch at its 73 windows.
-        if w.get("evidence", "").startswith(LATER_PACKET_PREFIXES):
             continue
         if w.get("evidence") == own_evidence and isinstance(w.get("prior_candidate"), dict):
             target_windows.append(w["prior_candidate"])

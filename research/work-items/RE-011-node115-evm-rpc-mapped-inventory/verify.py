@@ -457,13 +457,11 @@ def main() -> int:
     fde_map = dict(own.load_fdes(raw))
     committed_vas = {int(r["start_va"], 16) for r in csv.DictReader(committed_tsv.splitlines(), delimiter="\t")}
     live_vas = {int(r["start_va"], 16) for r in csv.DictReader(live_tsv.splitlines(), delimiter="\t")}
-    required = live_vas
+    # The registry may legitimately grow after this packet; committed rows must stay a subset.
+    if not committed_vas <= live_vas:
+        raise ValueError("committed inventory contains FDEs no longer derived")
+    required = committed_vas
     validate_records(committed_rec, committed_tsv, fde_map, image, required)
-    if committed_vas != live_vas:
-        # The registry may legitimately grow after this packet; committed rows must stay a subset.
-        if not committed_vas <= live_vas:
-            raise ValueError("committed inventory contains FDEs no longer derived")
-        required = committed_vas
     controls = run_negative_controls(committed_rec, committed_tsv, fde_map, image, required)
     sc = committed_rec["source_counts"]
     print(
