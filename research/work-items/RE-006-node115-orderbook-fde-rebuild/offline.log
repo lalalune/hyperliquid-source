@@ -405,3 +405,26 @@ NEGATIVE RESULTS on the 623 B / 65 base:
   niche kind Kind { S(Two), C([u8; 6]) }, Two { A, B }: 590-661 B / 106-163
 REMAINING (65 lines): c/d loaded after the arm join (target loads them inside both arms: c,d then d,c), out pointer spill
   placement, entry stores user before the Vec/None fields in the target, callee-saved register choice.
+
+$ add vwap module, near miss for 0x46a6370, to lib_jem.rs; KEEP gains vwap::ob_vwap_t46a6370
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --generate
+GENERATED 20 windows / 11903 B (10886 raw-equal), 17 unique bodies, 4 unmatched attempts
+CONFIRM 0x5573bb0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x2c31ae0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x5573680 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
+PASS: 20/20 complete-FDE windows relocation-qualified, 11903 B (10886/11903 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --diff 0x46a6370 | head -1
+0x46a6370 target 1260 B, built _ZN6ob_jem4vwap16ob_vwap_t46a637017h2abd40cf0235f66cE 1290 B, 337 changed lines
+NEGATIVE RESULTS, scratch, built size / non-relocation differing bytes / changed normalized lines vs target 0x46a6370 1260 B:
+  plain &Bk / &u64 params, Option<Order> slots: 1251 B / 1109; slab ptr/len and budget hoisted out of the loop (target reloads them)
+  Cell fields in Bk and Req, repr(C, u32) slot enum, overflowing_mul with | : 1229 B / 1010 / 546 lines
+  per-level &book.orders[..] slice: 1278 B / 1092 / 391; slice ptr/len kept across the inner loop as in the target (kept)
+  next index read before the size add, while-let or a Chain iterator: 1291 B / 1063 / 457, next tag/index loaded as qwords as in the target (kept)
+  Iter::next yielding (&K, &V), unsigned_abs in the caller: 1293 B / 1062 / 356, null re-test after the VecDeque path as in the target (kept); key read in next: 457
+  final quotient as checked_div + and_then / if b == 0 / NonZeroU64::new(if ..): 1293 B / 356 each, no a < b test
+  explicit q == 0 / match guard / b == 0 || a < b: 1295 B / 1058 / 338, b-1 >= a test as in the target (kept)
+  mul check as a shared Option helper, let-else, || : 1295 B / 338 each, still split in the loop (IR has the same or i1 in both places)
+  inner fn returning Option<u64> with and_then(NonZeroU64::new) or unwrap_or(0): 338 each
+  empty-level force moved into the level-sum helper returning Option: 1290 B / 963 / 327 (kept)
+  loop + let-else instead of for: 1327 B / 400; alert kind as bool: 327; budget <= sum: 446; ntl/filled declaration order: 327
