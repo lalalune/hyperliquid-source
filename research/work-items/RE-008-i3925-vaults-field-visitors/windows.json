@@ -8,7 +8,7 @@
  },
  "source": {
   "path": "src/node115-vaults-field-visitors/src/lib.rs",
-  "sha256": "540219f9d9fdb932f157603ccbd193653ad33fe51797bfba08786fcd32030d8e"
+  "sha256": "31e769a6754df512ebc11f23f402ec52c5ba4b4e5115448757a3724226df5f15"
  },
  "toolchain": {
   "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
@@ -29,20 +29,20 @@
  },
  "bodies": {
   "path": "bodies.bin",
-  "bytes": 2817,
-  "sha256": "3532afa8bcf48ca1e1ccb169ce6096411ed5f9a366aa8b0dd6843e5047b7fe55"
+  "bytes": 3180,
+  "sha256": "d08bbc39944dc86275dfa41719012d6222d82f3cb1f3edee457ae0906b24ec1c"
  },
  "totals": {
-  "windows": 8,
-  "bytes": 7842,
-  "raw_equal_bytes": 7730,
-  "raw_equal_windows": 0,
-  "relocation_qualified_windows": 8,
+  "windows": 11,
+  "bytes": 8931,
+  "raw_equal_bytes": 8819,
+  "raw_equal_windows": 3,
+  "relocation_qualified_windows": 11,
   "data_references": 28,
   "data_references_equal": 28,
-  "windows_with_named_direct_caller": 8,
-  "unique_source_functions": 3,
-  "record_types": 1
+  "windows_with_named_direct_caller": 11,
+  "unique_source_functions": 4,
+  "record_types": 2
  },
  "records": [
   {
@@ -1073,6 +1073,90 @@
      "start": 77122048,
      "struct_names": [
       "struct Vault with 13 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-vaults-fv-sub-account-tracker-local-bytes-rmp-1828160",
+   "label": "vaults SubAccountTracker field visitor, raw-bytes key, MessagePack error layout (0x1828160)",
+   "component": "vaults",
+   "record_type": "SubAccountTracker",
+   "source_function": "sub_account_tracker::local_bytes_rmp",
+   "start": 25330016,
+   "end": 25330379,
+   "bytes": 363,
+   "target_body_sha256": "c3d12a6fa4676d0606dcb5447898c70ee6de82f548f2816ac45dfe4d2dccd530",
+   "source_offset": 2817,
+   "source_body_sha256": "c3d12a6fa4676d0606dcb5447898c70ee6de82f548f2816ac45dfe4d2dccd530",
+   "raw_equal": true,
+   "raw_equal_bytes": 363,
+   "relocation_bytes": 0,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [],
+   "data_references": [],
+   "direct_callers": [
+    {
+     "start": 25960064,
+     "struct_names": [
+      "struct SubAccountTracker with 2 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-vaults-fv-sub-account-tracker-local-bytes-rmp-2fadfe0",
+   "label": "vaults SubAccountTracker field visitor, raw-bytes key, MessagePack error layout (0x2fadfe0)",
+   "component": "vaults",
+   "record_type": "SubAccountTracker",
+   "source_function": "sub_account_tracker::local_bytes_rmp",
+   "start": 49995744,
+   "end": 49996107,
+   "bytes": 363,
+   "target_body_sha256": "c3d12a6fa4676d0606dcb5447898c70ee6de82f548f2816ac45dfe4d2dccd530",
+   "source_offset": 2817,
+   "source_body_sha256": "c3d12a6fa4676d0606dcb5447898c70ee6de82f548f2816ac45dfe4d2dccd530",
+   "raw_equal": true,
+   "raw_equal_bytes": 363,
+   "relocation_bytes": 0,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [],
+   "data_references": [],
+   "direct_callers": [
+    {
+     "start": 51960672,
+     "struct_names": [
+      "struct SubAccountTracker with 2 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-vaults-fv-sub-account-tracker-local-bytes-rmp-4801510",
+   "label": "vaults SubAccountTracker field visitor, raw-bytes key, MessagePack error layout (0x4801510)",
+   "component": "vaults",
+   "record_type": "SubAccountTracker",
+   "source_function": "sub_account_tracker::local_bytes_rmp",
+   "start": 75502864,
+   "end": 75503227,
+   "bytes": 363,
+   "target_body_sha256": "c3d12a6fa4676d0606dcb5447898c70ee6de82f548f2816ac45dfe4d2dccd530",
+   "source_offset": 2817,
+   "source_body_sha256": "c3d12a6fa4676d0606dcb5447898c70ee6de82f548f2816ac45dfe4d2dccd530",
+   "raw_equal": true,
+   "raw_equal_bytes": 363,
+   "relocation_bytes": 0,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [],
+   "data_references": [],
+   "direct_callers": [
+    {
+     "start": 79737840,
+     "struct_names": [
+      "struct SubAccountTracker with 2 elements"
      ]
     }
    ]
