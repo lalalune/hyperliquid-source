@@ -243,7 +243,7 @@ def attribution(symbol, plan, text):
     if re.match(r'(rmp_serde|serde_core|serde|rmp)::', head) or ' as serde_core::de::Visitor>::visit_' in symbol \
             and re.search(r'deserialize::__(Field)?Visitor as serde_core::de::Visitor>::visit_(?!seq|map)', symbol):
         return 'foundation', 'vendored-crates'
-    if re.search(r'^<+' + plan['crate'] + r'::L1Map<', symbol) \
+    if re.search(r'^<+' + plan['crate'] + r'::([a-z_]+::)*L1Map<', symbol) \
             and any(b'duplicate key' in x or x.startswith(b'duplicate') for x in text):
         return 'foundation', None
     return None, None

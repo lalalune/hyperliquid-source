@@ -122,6 +122,17 @@ def caption(name):
     return re.sub(r"(anon\.)[0-9a-f]{32}\.", r"\1", re.sub(r"\.llvm\.\d+$", "", name))
 
 
+def stable(name):
+    # Cargo hashes the absolute path of path dependencies outside a packet's
+    # workspace into -C metadata, so legacy 17h<16 hex>E symbol hashes change
+    # with the clone directory, and so does the index of an anonymous constant
+    # (anon.N, .Lanon.N), which follows the order of those symbol names.
+    # Records drop both; the bytes, Location or vtable recorded with an
+    # anonymous reference still identify it.
+    name = re.sub(r"anon\.\d+", "anon", caption(name))
+    return re.sub(r"17h[0-9a-f]{16}E", "E", name)
+
+
 def rebuild(image, directory, creation):
     exports, symbols, data_symbols = objects(directory)
     slots = image.relative()
@@ -196,7 +207,7 @@ def rebuild(image, directory, creation):
         bindings = []
         for pos, kind, add, ref in obj.edges(sec):
             label, key, index = ref
-            binding = dict(offset=pos, symbol=caption(label))
+            binding = dict(offset=pos, symbol=stable(label))
             bindings.append(binding)
             if not matched:
                 continue
@@ -246,7 +257,7 @@ def rebuild(image, directory, creation):
             changed[0] ^= 1
             require(not compare(changed, target, masks)["relocation_qualified"], "entry mutation")
         records.append(dict(codegen_units=4 if va in (0x1697060, 0x1696e00) else 12,
-                            start=va, end=end, symbol=caption(name), source_size=len(code), target_hex=target.hex(),
+                            start=va, end=end, symbol=stable(name), source_size=len(code), target_hex=target.hex(),
                             target_body_sha256=sha(target), source_offset=len(rebuilt),
                             source_body_sha256=sha(code), comparison=result, bindings=bindings, relocations=masks))
         rebuilt.extend(code)

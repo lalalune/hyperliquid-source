@@ -119,3 +119,9 @@ fall back to the global lock?
   0x5f0b5e0 is called on the shard-lock slot and/or the
   global-lock slot per the held flags, the stack canary is
   checked, and unwinding resumes with the exception in rbp.
+
+- The LSDA at 0x414bf8, decoded after the original packet, sends
+  0x5f11a55..0x5f11b68 to 0x5f11c24, so a raise from either refill
+  allocation releases the global and the shard lock. 0x5f11b70, the
+  post-direct call, has no call-site entry: a raise there terminates.
+  tests/test_shard_allocate_115.py decodes the table from the target.

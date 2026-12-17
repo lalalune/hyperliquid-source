@@ -1,0 +1,165 @@
+# offline.log: ledger-recorder-constructor (RE-005, #3917)
+date (UTC): 2026-12-17T08:47:20Z
+repository base: 98067e4252f721dc6abcc230f19db6389f0742fb
+host: Linux x86_64; Python 3.12.3; rustc 1.95.0 (59807616e 2026-04-14)
+tools/x86_115.py sha256: 9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f
+target: 105896032 bytes, sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Static interpretation and offline tests only. The node binary was read as bytes and never executed.
+
+## python3 research/work-items/RE-005-node115-bridge-request-mutation/ledger-recorder-constructor/verify.py
+control flush_je_to_jne              {'0x51cf3de': '0x74->0x75'}: 464 rows changed
+control conflict_jne_to_je           {'0x51cf3fc': '0x85->0x84'}: 134 rows changed
+control stream_mode_add_to_or        {'0x51cf4ac': '0x00->0x08'}: 129 rows changed
+control trades_block_word_plus_1     {'0x51cf5ea': '0x02->0x01'}: 65 rows changed
+control trades_buffer_pointer_0x10   {'0x51cf45b': '0x08->0x10'}: 65 rows changed
+control trades_template_plus_1       {'0x51cf48d': '0x38->0x39'}: 65 rows changed
+control misc_events_name_byte        {'0x51d0139': '0x6d->0x4e'}: 136 rows changed
+control misc_events_stream_cmp_1     {'0x51cfc3c': '0x02->0x01'}: 132 rows changed
+control gather_raw_book_from_twap    {'0x51d077f': '0x48->0x80', '0x51d0780': '0x12->0x11'}: 362 rows changed
+control rbp_fills_off_min_plus_1     {'0x51cf72a': '0x00->0x01'}: 194 rows changed
+control rbp_fills_on_min_plus_1      {'0x51cfde8': '0x00->0x01'}: 266 rows changed
+control shift_setne_to_sete          {'0x51d0a85': '0x95->0x94'}: 460 rows changed
+control date_word_1                  {'0x51d0a7c': '0x00->0x01'}: 460 rows changed
+control option_none_rbp_plus_2       {'0x51d08bf': '0x01->0x02'}: 420 rows changed
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rows 464 rbp at 0x51d0a80 ['0x8000000000000000'] in 460 rows
+sweep_1111111_--               ok flush=0 rbp=0x8000000000000000 rbx=0x8000000000000000
+    slots=node_trades(aa1)/event;node_fills(aa1)/event;node_raw_book_diffs(aa1)/event;node_twap_statuses(aa1)/event;node_order_statuses(aa1)/event;misc_events(aa1)/event;hip3_oracle_updates(aa1)/event;system_and_core_writer_actions(aa1)/event
+    evm=file:evm_block_and_receipts(aa1) uch=-
+    options=none,none tail=vec398=(0,0x8,0);date=0;shift=0
+    order=node_trades,node_fills,node_twap_statuses,node_raw_book_diffs,node_order_statuses,misc_events,hip3_oracle_updates,system_and_core_writer_actions,evm_block_and_receipts
+    frees=node_trades:0xb,node_fills:0xa,node_twap_statuses:0x12,node_raw_book_diffs:0x13,node_order_statuses:0x13,misc_events:0xb,hip3_oracle_updates:0x13,system_and_core_writer_actions:0x1e
+sweep_1111111_b-               ok flush=0 rbp=0x8000000000000000 rbx=0x8000000000000000
+    slots=node_trades_by_block(aa1)/buf(0,0x8,0);node_fills_by_block(aa1)/buf(0,0x8,0);node_raw_book_diffs_by_block(aa1)/buf(0,0x8,0);node_twap_statuses_by_block(aa1)/buf(0,0x8,0);node_order_statuses_by_block(aa1)/buf(0,0x8,0);misc_events_by_block(aa1)/buf(0,0x8,0);hip3_oracle_updates_by_block(aa1)/buf(0,0x8,0);system_and_core_writer_actions_by_block(aa1)/buf(0,0x8,0)
+    evm=file:evm_block_and_receipts(aa1) uch=-
+    options=none,none tail=vec398=(0,0x8,0);date=0;shift=0
+    order=node_trades_by_block,node_fills_by_block,node_twap_statuses_by_block,node_raw_book_diffs_by_block,node_order_statuses_by_block,misc_events_by_block,hip3_oracle_updates_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts
+    frees=node_trades_by_block:0x14,node_fills_by_block:0x13,node_twap_statuses_by_block:0x1b,node_raw_book_diffs_by_block:0x1c,node_order_statuses_by_block:0x1c,misc_events_by_block:0x14,hip3_oracle_updates_by_block:0x1c,system_and_core_writer_actions_by_block:0x27
+sweep_1111111_-s               ok flush=0 rbp=0x8000000000000000 rbx=0x8000000000000000
+    slots=node_trades_streaming(aa1)/block;node_fills_streaming(aa1)/block;node_raw_book_diffs_streaming(aa1)/block;node_twap_statuses_streaming(aa1)/block;node_order_statuses_streaming(aa1)/block;misc_events_streaming(aa1)/block;hip3_oracle_updates_streaming(aa1)/block;system_and_core_writer_actions_streaming(aa1)/block
+    evm=file:evm_block_and_receipts(aa1) uch=-
+    options=none,none tail=vec398=(0,0x8,0);date=0;shift=0
+    order=node_trades_streaming,node_fills_streaming,node_twap_statuses_streaming,node_raw_book_diffs_streaming,node_order_statuses_streaming,misc_events_streaming,hip3_oracle_updates_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts
+    frees=node_trades_streaming:0x15,node_fills_streaming:0x14,node_twap_statuses_streaming:0x1c,node_raw_book_diffs_streaming:0x1d,node_order_statuses_streaming:0x1d,misc_events_streaming:0x15,hip3_oracle_updates_streaming:0x1d,system_and_core_writer_actions_streaming:0x28
+sweep_0000100_--               ok flush=0 rbp=0x8000000000000000 rbx=0x8000000000000000
+    slots=-;-;-;-;-;misc_events(aa1)/event;-;-
+    evm=file:evm_block_and_receipts(aa1) uch=-
+    options=none,none tail=vec398=(0,0x8,0);date=0;shift=0
+    order=misc_events,evm_block_and_receipts
+    frees=misc_events:0xb
+conflict_all_buf1              panic:cannot set both batch_by_block and stream_with_block_info@node/src/aux.rs:262:13 flush=1 rbp=- rbx=-
+    slots=-
+    evm=- uch=-
+    options=- tail=-
+    order=-
+    frees=-
+knobs_buf_off=1_evm_rpc=1_uch=abc_b18=1_replica=bucket ok flush=1 rbp=0x8000000000000000 rbx=0x8
+    slots=node_trades(aa1)/event;node_fills(aa1)/event;node_raw_book_diffs(aa1)/event;node_twap_statuses(aa1)/event;node_order_statuses(aa1)/event;misc_events(aa1)/event;hip3_oracle_updates(aa1)/event;system_and_core_writer_actions(aa1)/event
+    evm=rpc:tag=0xe0e58d0;writer@+0x2e8=evm_block_and_receipts(aa1);+0xf8=0xe0e6110;+0x1f0=0xe0e5cf0 uch=str='abc';cap=3;writer=dex_user_clearinghouse_states(aa0);vec=(0,0x8,0);w=0;b=1
+    options=some(0,0x8,0,0,15.0,0),some(0,0x8,0,0,15.0,0) tail=vec398=(0,0x8,0);date=0;shift=1
+    order=node_trades,node_fills,node_twap_statuses,node_raw_book_diffs,node_order_statuses,misc_events,hip3_oracle_updates,system_and_core_writer_actions,evm_block_and_receipts,dex_user_clearinghouse_states
+    frees=node_trades:0xb,node_fills:0xa,node_twap_statuses:0x12,node_raw_book_diffs:0x13,node_order_statuses:0x13,misc_events:0xb,hip3_oracle_updates:0x13,system_and_core_writer_actions:0x1e,bucket-a:0x8
+unwritten all_by_block_uch_b18_replica: +0xb50..+0xb58, +0xb5c..+0xb68, +0xb69..+0xb70
+unwritten none_default: +0xb50..+0xb58, +0xb5c..+0xb68, +0xb69..+0xb70
+unwritten all_event_evm_rpc: +0xb50..+0xb58, +0xb5c..+0xb68, +0xb69..+0xb70
+scenarios 464, controls detected 14/14
+oracle.tsv matches
+PASS
+exit 0 (23 s)
+
+## cargo test --offline --locked  --manifest-path src/bridge/Cargo.toml --test ledger_recorder_constructor_emulated --test ledger_recorder_drain_emulated --test ledger_recorder_emulated
+running 3 tests
+test misc_events_rows_cover_every_mode_and_the_absent_recorder ... ok
+test recording_ledger_new_matches_the_misc_events_slot_and_shift ... ok
+test recorder_slots_match_the_interpreted_constructor ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 2 tests
+test drained_records_are_the_collector_rows_in_order ... ok
+test drain_block_matches_the_interpreted_drain ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test composed_with_the_action_body_the_recorder_receives_the_withdraw_record ... ok
+test model_matches_the_interpreted_collector_and_recorder ... ok
+test shifted_local_time_follows_the_clock_rows ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+exit 0
+
+## cargo test --offline --locked --release --manifest-path src/bridge/Cargo.toml --test ledger_recorder_constructor_emulated --test ledger_recorder_drain_emulated --test ledger_recorder_emulated
+running 3 tests
+test misc_events_rows_cover_every_mode_and_the_absent_recorder ... ok
+test recording_ledger_new_matches_the_misc_events_slot_and_shift ... ok
+test recorder_slots_match_the_interpreted_constructor ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test drained_records_are_the_collector_rows_in_order ... ok
+test drain_block_matches_the_interpreted_drain ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test composed_with_the_action_body_the_recorder_receives_the_withdraw_record ... ok
+test model_matches_the_interpreted_collector_and_recorder ... ok
+test shifted_local_time_follows_the_clock_rows ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+
+## cargo test --offline --locked --manifest-path src/bridge/Cargo.toml (whole crate, result lines)
+      2 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      6 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+      8 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      4 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+      1 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+      1 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+      1 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.69s
+      1 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+      3 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      2 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+exit 0
+
+## python3 research/work-items/RE-005-node115-bridge-request-mutation/ledger-recorder-constructor/rust_mutants.py
+mutant both flags select by-block (0x51cf3fb): killed by recorder_slots_match_the_interpreted_constructor, recording_ledger_new_matches_the_misc_events_slot_and_shift
+mutant both flags select streaming (0x51cf3fb): killed by recording_ledger_new_matches_the_misc_events_slot_and_shift, recorder_slots_match_the_interpreted_constructor
+mutant by-block suffix _batch (template 0x44aec9): killed by recorder_slots_match_the_interpreted_constructor, recording_ledger_new_matches_the_misc_events_slot_and_shift
+mutant streaming suffix _stream (template 0x4415a7): killed by recorder_slots_match_the_interpreted_constructor, recording_ledger_new_matches_the_misc_events_slot_and_shift
+mutant by-block mode word i64::MIN (0x51cf447): killed by recording_ledger_new_matches_the_misc_events_slot_and_shift
+mutant streaming mode word a vector (0x51cf5dd): killed by recording_ledger_new_matches_the_misc_events_slot_and_shift
+mutant TWAP enabled by the raw-book byte (0x51cf4cf): killed by recorder_slots_match_the_interpreted_constructor
+mutant slots in construction order (0x51d0788, 0x51d07a0): killed by recorder_slots_match_the_interpreted_constructor
+mutant misc events always built (0x51cfc14): killed by recorder_slots_match_the_interpreted_constructor, recording_ledger_new_matches_the_misc_events_slot_and_shift
+mutant withdraw recorder at slot 6 (self+0x860): killed by misc_events_rows_cover_every_mode_and_the_absent_recorder
+mutant shift only for a nonempty bucket (0x51d0a80): killed by recording_ledger_new_matches_the_misc_events_slot_and_shift
+mutant constructor sets a block time (0x51d0a75): killed by recording_ledger_new_matches_the_misc_events_slot_and_shift
+12/12 mutants killed
+exit 0
+
+## sibling mutant scripts after the model change (they mutate the same source file)
+## ledger-recorder-drain
+8/8 mutants killed
+exit 0
+## ledger-recorder-emulation
+22/22 mutants killed
+exit 0
+## finalized-withdrawal-ledger-event
+13/13 mutants killed
+exit 0
+## finalized-withdrawal-emulation
+15/15 mutants killed
+exit 0
+finalized_withdrawal.rs after the runs: 20784c7604ac8fda1d548a5b6fe1b7d8aa5d1c8796f1a401f94bbea088961358
+
+## sibling packet verify.py scripts (they import or pin the same source and binary)
+## ledger-recorder-drain
+PASS
+exit 0
+## ledger-recorder-emulation
+PASS
+exit 0
+
+## rustfmt --edition 2021 --check (the two changed Rust files)
+exit 0
+
+## cargo clippy --offline --locked --manifest-path src/bridge/Cargo.toml --tests (warning lines naming the changed files)
+0
