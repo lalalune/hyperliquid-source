@@ -1259,6 +1259,212 @@
     470
    ],
    "non_relocation_difference_offsets": []
+  },
+  {
+   "start": 57517344,
+   "end": 57517799,
+   "va": "0x36da520",
+   "symbol": "_ZN4core3ptr342drop_in_place$LT$rayon_core..job..JobResult$LT$$LP$rayon..iter..collect..consumer..CollectResult$LT$core..result..Result$LT$$u5b$u8$u3b$$u20$20$u5d$$C$node115_collector_rayon..Error$GT$$GT$$C$rayon..iter..collect..consumer..CollectResult$LT$core..result..Result$LT$$u5b$u8$u3b$$u20$20$u5d$$C$node115_collector_rayon..Error$GT$$GT$$RP$$GT$$GT$17hd309258c509c1d67E",
+   "source_offset": 2628,
+   "source_body_sha256": "254e0b6326e07fc70d2643462bdb996f32f476d09ff0eba6709bcdd3ec93dd28",
+   "target_body_sha256": "53f03deafefbf672324f738f9be50e59339226f9c4ea2e7f48c1d9d790c3c040",
+   "relocations": [
+    {
+     "offset": 89,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 165,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 233,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 300,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 357,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 365,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 386,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 394,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 437,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 445,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 451,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    }
+   ],
+   "destinations": [
+    {
+     "offset": 89,
+     "type": "R_X86_64_PLT32",
+     "target": "0x36dae30",
+     "symbol": ".text._ZN23node115_collector_rayon10drop_error17h21fd609b628c4649E"
+    },
+    {
+     "offset": 165,
+     "type": "R_X86_64_GOTPCREL",
+     "target": "0x64df4a0",
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 233,
+     "type": "R_X86_64_PLT32",
+     "target": "0x36dae30",
+     "symbol": ".text._ZN23node115_collector_rayon10drop_error17h21fd609b628c4649E"
+    },
+    {
+     "offset": 292,
+     "type": "R_X86_64_GOTPCREL",
+     "target": "0x64df4a0",
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 300,
+     "type": "R_X86_64_PLT32",
+     "target": "0x63f0a50",
+     "symbol": "_Unwind_Resume"
+    },
+    {
+     "offset": 357,
+     "type": "R_X86_64_PLT32",
+     "target": "0x36dae30",
+     "symbol": ".text._ZN23node115_collector_rayon10drop_error17h21fd609b628c4649E"
+    },
+    {
+     "offset": 365,
+     "type": "R_X86_64_GOTPCREL",
+     "target": "0x64df4c0",
+     "symbol": "core[c1f1a4ba060b9bfa]::panicking::panic_in_cleanup"
+    },
+    {
+     "offset": 386,
+     "type": "R_X86_64_PLT32",
+     "target": "0x36d1860",
+     "symbol": ".text._ZN4core3ptr159drop_in_place$LT$rayon..iter..collect..consumer..CollectResult$LT$core..result..Result$LT$$u5b$u8$u"
+    },
+    {
+     "offset": 394,
+     "type": "R_X86_64_PLT32",
+     "target": "0x63f0a50",
+     "symbol": "_Unwind_Resume"
+    },
+    {
+     "offset": 437,
+     "type": "R_X86_64_PLT32",
+     "target": "0x36dae30",
+     "symbol": ".text._ZN23node115_collector_rayon10drop_error17h21fd609b628c4649E"
+    },
+    {
+     "offset": 445,
+     "type": "R_X86_64_GOTPCREL",
+     "target": "0x64df4c0",
+     "symbol": "core[c1f1a4ba060b9bfa]::panicking::panic_in_cleanup"
+    },
+    {
+     "offset": 451,
+     "type": "R_X86_64_GOTPCREL",
+     "target": "0x64df4c0",
+     "symbol": "core[c1f1a4ba060b9bfa]::panicking::panic_in_cleanup"
+    }
+   ],
+   "bytes": 455,
+   "raw_equal_bytes": 416,
+   "relocation_bytes": 48,
+   "non_relocation_bytes": 407,
+   "equal_non_relocation_bytes": 407,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "raw_difference_offsets": [
+    89,
+    90,
+    165,
+    166,
+    167,
+    168,
+    233,
+    234,
+    292,
+    293,
+    294,
+    295,
+    301,
+    302,
+    303,
+    357,
+    358,
+    365,
+    366,
+    367,
+    368,
+    386,
+    387,
+    388,
+    389,
+    394,
+    395,
+    396,
+    397,
+    437,
+    438,
+    445,
+    446,
+    447,
+    448,
+    451,
+    452,
+    453,
+    454
+   ],
+   "non_relocation_difference_offsets": []
   }
  ]
 }

@@ -13,7 +13,10 @@ pub(super) async fn connect<T>(
     seconds: f64,
     label: &str,
 ) -> Result<T> {
-    measure(operation, seconds, label, false).await?.0
+    // Binding the future first builds it in place: 0x5ab2680 copies the
+    // 0x270-byte image once into its state (frame 0x8f8), not twice.
+    let measured = measure(operation, seconds, label, false);
+    measured.await?.0
 }
 
 // The write at 0x5ab3174 and the read at 0x59f829b set it to one
