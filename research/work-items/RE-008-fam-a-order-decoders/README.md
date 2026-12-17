@@ -8,24 +8,26 @@ Issues: orderbook #3915, action-wire #3912, evm #3918, exchange #3919.
 
 ## Result
 
-76 complete functions, 241,237 bytes, 225,832 raw-equal, from 25 compiled bodies.
+126 complete functions, 501,015 bytes, 469,023 raw-equal, from 36 compiled bodies.
 
 | Component | Record | Functions | Bytes |
 |---|---|---:|---:|
-| orderbook | OrderWireSerde | 5 of 5 | 42,432 |
-| orderbook | TriggerOrder | 14 of 16 | 42,990 |
-| orderbook | TwapWireSerde | 5 of 5 | 32,117 |
-| orderbook | PerpData | 6 of 8 | 20,711 |
-| orderbook | ModifyWire | 4 of 5 | 14,883 |
-| orderbook | OrderCore | 6 of 16 | 11,754 |
-| orderbook | BookOrder | 6 of 16 | 9,894 |
-| orderbook | TrailingStopOrder | 6 of 16 | 5,490 |
-| orderbook | TwapSchedule | 5 of 16 | 5,325 |
-| orderbook | Slab | 6 of 16 | 4,194 |
 | action-wire | TwapOrderAction | 5 of 5 | 20,557 |
 | action-wire | ModifyAction | 4 of 5 | 18,566 |
 | evm | ReadPrecompileInput | 2 of 2 | 6,594 |
-| evm | ReadPrecompileResult (`Ok` fields) | 2 of 2 | 5,730 |
+| evm | ReadPrecompileResult | 2 of 2 | 5,730 |
+| orderbook | BookOrder | 14 of 16 | 79,188 |
+| orderbook | OrderCore | 12 of 16 | 64,452 |
+| orderbook | WaitingTwap | 14 of 16 | 49,862 |
+| orderbook | TrailingStopOrder | 14 of 16 | 49,774 |
+| orderbook | TriggerOrder | 14 of 16 | 42,990 |
+| orderbook | OrderWireSerde | 5 of 5 | 42,432 |
+| orderbook | TwapSchedule | 13 of 16 | 41,861 |
+| orderbook | TwapWireSerde | 5 of 5 | 32,117 |
+| orderbook | PerpData | 6 of 8 | 20,711 |
+| orderbook | ModifyWire | 4 of 5 | 14,883 |
+| orderbook | TwapState | 6 of 16 | 7,104 |
+| orderbook | Slab | 6 of 16 | 4,194 |
 
 ## What the target shows
 
@@ -38,6 +40,9 @@ Issues: orderbook #3915, action-wire #3912, evm #3918, exchange #3919.
 - A priority rate in the grouping is refused above 100,000,000 (0x241c160).
 - Resting orders: `priority_rate` is an optional `PriorityRate`; `tif` must be
   present in sequences. Both side maps of `PerpData` have defaults.
+- The market's asset, size and price types are `Copy`. Without that bound the
+  compiler treats their locals as possibly droppable, and the JSON and map
+  decoders differ from the target in field order and size.
 - A duration is accepted in `0.0..infinity` (0x2787b70 and inline in 0x184a3e0).
 
 ## Method and limits
@@ -59,8 +64,7 @@ the text parser in `wires/` only fix call shapes and are not credited.
 Not matched: the rest of the 210 functions, counted in `census.json`.
 `Locus` and `Exchange` are not attempted. The 0x3f..0x41 JSON copies need the
 second build profile described in RE-010. OrderCore JSON is two
-bytes off (0x1da8, target 0x1da6) when the price wrapper is inlined;
-codegen-unit counts 1, 4, 64 and 256 and 18 field spellings did not change that.
+bytes off (0x1da8, target 0x1da6).
 The JSON-RPC `Request` (0x1f1ce50) belongs to a dependency and is not in the plan;
 the draft in `state/l/src/family.rs` is 28 bytes short.
 

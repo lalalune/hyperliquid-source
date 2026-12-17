@@ -1,0 +1,8 @@
+[package]
+name = "alt_evm_primitives"
+version = "0.0.0"
+edition = "2021"
+
+[dependencies]
+serde = { version = "=1.0.229", features = ["derive"] }
+ruint = { version = "=1.21.1", default-features = false, features = ["std", "serde"] }

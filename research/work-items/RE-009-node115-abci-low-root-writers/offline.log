@@ -1,0 +1,157 @@
+$ python3 research/work-items/RE-009-node115-abci-low-root-writers/verify.py --write
+RE-009-node115-abci-low-root-writers a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+cargo +1.95.0 rustc --release --offline --locked --bin root-writers -- -Clink-arg=-Wl,--emit-relocs,--no-relax
+   Compiling find-msvc-tools v0.1.18 (<repo>/src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling shlex v2.0.1 (<repo>/src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling libc v0.2.191 (<repo>/src/net-utils/vendor/libc-0.2.191)
+   Compiling node115-abci-blake3 v0.1.0 (<repo>/src/node115-abci-blake3)
+   Compiling cc v1.14.0 (<repo>/src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (<repo>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling tikv-jemallocator v0.6.0 (<repo>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> <repo>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> <repo>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+   Compiling root-writers v0.1.0 (<repo>/research/work-items/RE-009-node115-abci-low-root-writers)
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 1m 16s
+cargo +1.95.0 rustc --release --offline --locked --bin root-writers -- -Clink-arg=-Wl,--emit-relocs,--no-relax
+   Compiling shlex v2.0.1 (<repo>/src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling find-msvc-tools v0.1.18 (<repo>/src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling libc v0.2.191 (<repo>/src/net-utils/vendor/libc-0.2.191)
+   Compiling node115-abci-blake3 v0.1.0 (<repo>/src/node115-abci-blake3)
+   Compiling cc v1.14.0 (<repo>/src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (<repo>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling tikv-jemallocator v0.6.0 (<repo>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> <repo>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> <repo>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+   Compiling root-writers v0.1.0 (<repo>/research/work-items/RE-009-node115-abci-low-root-writers)
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 1m 05s
+two build hashes e1c9d88ce6be9b81ded96ccbe938f00cd69ec2e6fe315c06ee35275140f20919 e1c9d88ce6be9b81ded96ccbe938f00cd69ec2e6fe315c06ee35275140f20919
+0x1419620 fixed 1 171 bytes, 146 raw, 139 unmasked equal, 8 bound, 19 rejected
+0x1419d40 fixed 1 171 bytes, 144 raw, 139 unmasked equal, 8 bound, 19 rejected
+0x141b650 fixed 1 171 bytes, 141 raw, 139 unmasked equal, 8 bound, 19 rejected
+0x141b700 fixed 1 171 bytes, 140 raw, 139 unmasked equal, 8 bound, 19 rejected
+0x1419c90 fixed 4 166 bytes, 139 raw, 134 unmasked equal, 8 bound, 19 rejected
+0x141b470 fixed 4 166 bytes, 137 raw, 134 unmasked equal, 8 bound, 19 rejected
+0x141bd00 fixed 4 166 bytes, 137 raw, 134 unmasked equal, 8 bound, 19 rejected
+0x14199b0 fixed 8 169 bytes, 142 raw, 137 unmasked equal, 8 bound, 19 rejected
+0x141b3c0 fixed 8 169 bytes, 138 raw, 137 unmasked equal, 8 bound, 19 rejected
+0x141ba80 fixed 16 180 bytes, 149 raw, 148 unmasked equal, 8 bound, 19 rejected
+0x141b9b0 fixed 20 194 bytes, 163 raw, 162 unmasked equal, 8 bound, 19 rejected
+0x141b530 fixed 32 198 bytes, 167 raw, 166 unmasked equal, 8 bound, 19 rejected
+0x141b7c0 fixed 32 198 bytes, 167 raw, 166 unmasked equal, 8 bound, 19 rejected
+0x141bb50 fixed 32 198 bytes, 167 raw, 166 unmasked equal, 8 bound, 19 rejected
+0x141bc20 fixed 32 198 bytes, 167 raw, 166 unmasked equal, 8 bound, 19 rejected
+0x1419900 float 8 172 bytes, 146 raw, 140 unmasked equal, 8 bound, 19 rejected
+0x141a8c0 write_bytes  311 bytes, 257 raw, 247 unmasked equal, 16 bound, 35 rejected
+0x141b610 name  35 bytes, 33 raw, 31 unmasked equal, 1 bound, 5 rejected
+0x141bed0 name  35 bytes, 33 raw, 31 unmasked equal, 1 bound, 5 rejected
+0x141adb0 write_all_cold  432 bytes, 372 raw, 372 unmasked equal, 15 bound, 33 rejected
+verified 19 first-party windows and one unregistered fallback
+exit=0
+$ python3 -m unittest -v tests/test_abci_low_root_writers_115.py
+test_complete_fields_and_destinations (tests.test_abci_low_root_writers_115.RootWriters.test_complete_fields_and_destinations) ... ok
+test_reject_masked_redirects_and_format_corruption (tests.test_abci_low_root_writers_115.RootWriters.test_reject_masked_redirects_and_format_corruption) ... ok
+test_replay_rejects_rebinding_and_non_relocation_change (tests.test_abci_low_root_writers_115.RootWriters.test_replay_rejects_rebinding_and_non_relocation_change) ... ok
+test_scoped_windows (tests.test_abci_low_root_writers_115.RootWriters.test_scoped_windows) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.917s
+
+OK
+recorded raw bodies identical: True destination-qualified replay passed
+exit=0
+$ cd research/work-items/RE-009-node115-abci-low-root-writers
+$ CARGO_HOME=<empty-temporary-directory> CARGO_TARGET_DIR=<repo>/work/probe cargo test --offline --locked
+warning: unexpected `cfg` condition value: `mipsel`
+  --> <repo>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> <repo>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling node115-abci-blake3 v0.1.0 (<repo>/src/node115-abci-blake3)
+   Compiling root-writers v0.1.0 (<repo>/research/work-items/RE-009-node115-abci-low-root-writers)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.14s
+     Running unittests digest.rs (<repo>/work/probe/debug/deps/root_writers-e5403f43e9fa4771)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests writers.rs (<repo>/work/probe/debug/deps/root_writers-58b91ec716399b4a)
+
+running 4 tests
+test tests::prefix_counts_utf8_bytes_even_across_flush ... ok
+test tests::branch_rejects_both_shapes ... ok
+test tests::fixed_width_and_float_preserve_bits ... ok
+test tests::exact_fit_then_flush ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests root_writers
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit=0
