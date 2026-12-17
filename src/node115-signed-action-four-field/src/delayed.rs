@@ -4,6 +4,73 @@ use super::{
     write_str, write_u64, ContainerMode, FourFieldAction,
 };
 
+fn write_array_len(out: &mut Vec<u8>, len: u32) {
+    match len {
+        0..=15 => out.push(0x90 | len as u8),
+        16..=65535 => {
+            out.push(0xdc);
+            out.extend_from_slice(&(len as u16).to_be_bytes());
+        }
+        _ => {
+            out.push(0xdd);
+            out.extend_from_slice(&len.to_be_bytes());
+        }
+    }
+}
+
+fn cancel_batch(
+    prefix: &[u8],
+    mode: ContainerMode,
+    record: &[u8],
+    snapshot_base: u64,
+    snapshot: &[u8],
+) -> Option<Vec<u8>> {
+    // Vec capacity is not consulted by 0x2271a40. The next byte after
+    // the descriptor selects whether the trailing f field exists.
+    let flag = *record.get(32)?;
+    if flag > 1 {
+        return None;
+    }
+    let count = u32::try_from(u64::from_le_bytes(record[24..32].try_into().ok()?)).ok()?;
+    let stride = 16;
+    let entries = if count == 0 {
+        &[][..]
+    } else {
+        let ptr = u64::from_le_bytes(record[16..24].try_into().ok()?);
+        let bytes = (count as usize).checked_mul(stride)?;
+        ptr.checked_add(bytes as u64)?;
+        let offset = usize::try_from(ptr.checked_sub(snapshot_base)?).ok()?;
+        snapshot.get(offset..)?.get(..bytes)?
+    };
+    let map = mode == ContainerMode::Map;
+    let pair = if map { 0x82 } else { 0x92 };
+    let mut out = prefix.to_vec();
+    out.push(pair + flag);
+    field_str(&mut out, mode, "type", b"cancel");
+    if map {
+        write_str(&mut out, b"cancels");
+    }
+    write_array_len(&mut out, count);
+    for item in entries.chunks_exact(stride) {
+        out.push(pair);
+        let asset = u32::from_le_bytes(item[8..12].try_into().ok()?);
+        field_u64(&mut out, mode, "a", asset.into());
+        field_u64(
+            &mut out,
+            mode,
+            "o",
+            u64::from_le_bytes(item[..8].try_into().ok()?),
+        );
+    }
+    if flag != 0 {
+        if map {
+            write_str(&mut out, b"f");
+        }
+        out.push(0xc3);
+    }
+    Some(out)
+}
+
 /// Serialize one supported native action, preserving the caller's output prefix.
 /// The full tag word is required. Only initialized fields need to be supplied.
 /// Snapshot bounds and selector checks are adapter policy.
@@ -18,6 +85,7 @@ pub fn encode_action_record(
     let tag = word(0)?;
     let name: &[u8] = match tag {
         0x86 => b"noop",
+        0x89 => return cancel_batch(prefix, mode, record, snapshot_base, snapshot),
         0x8b => b"claimRewards",
         0x98 => b"scheduleCancel",
         0xa9 => {
@@ -146,6 +214,28 @@ pub fn encode_delayed_record(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn cancellation_lengths_and_last_initialized_byte() {
+        for (n, marker) in [
+            (15, vec![0x9f]),
+            (16, vec![0xdc, 0, 16]),
+            (65535, vec![0xdc, 255, 255]),
+            (65536, vec![0xdd, 0, 1, 0, 0]),
+        ] {
+            let mut out = vec![];
+            write_array_len(&mut out, n);
+            assert_eq!(out, marker);
+        }
+        let mut r = [0u8; 33];
+        r[0] = 0x89;
+        r[24] = 1;
+        let encode =
+            |end, pool: &[u8]| encode_action_record(&[], ContainerMode::Array, &r[..end], 0, pool);
+        assert_eq!(encode(32, &[0; 16]), None);
+        assert_eq!(encode(33, &[0; 15]), None);
+        assert_eq!(encode(33, &[0; 16]).unwrap(), b"\x92\xa6cancel\x91\x92\0\0");
+    }
 
     #[test]
     fn twap_cancel_uses_only_twenty_bytes_and_keeps_the_high_id_bits() {
