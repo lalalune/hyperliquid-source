@@ -1,0 +1,81 @@
+Packet RE-001-i3925-vaults-subaccount-modify-narrow, offline log (2026-12-17T11:25Z). Commands run from the repository root.
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+$ cargo +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+
+$ python3 -B research/work-items/RE-001-i3925-vaults-subaccount-modify-narrow/narrow.py --rebuild --control
+node sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+target 0x366b0d0 640 B, 157 insns
+target 0x158 sites payload offsets: [['0x18', '0x8'], ['0x8']]
+target FDE size 640 LSDA call sites (start, len, pad): [('0x366b0f8', 11, '0x366b329'), ('0x366b1dc', 16, '0x366b324'), ('0x366b1ec', 356, 0)]
+target distinct landing pads: 2 ['0x366b324', '0x366b329']
+target 0x23784b1 collect residual site: ['cmp[r13+0x18],0x2711', 'jb X', 'cmp[r14],0x1a2', 'je X', 'mov rdi,r14', 'call X', 'mov[r14],0x158', 'mov[r14+0x8],r13']
+$ RUSTFLAGS="-C save-temps" CARGO_TARGET_DIR=<fresh temp> cargo +1.95.0 build --locked --offline --release --target x86_64-unknown-linux-gnu --manifest-path <packet>/harness/Cargo.toml 
+rebuilt insns 139, target insns 157, equal normalized insns 96
+rebuilt 0x158 sites payload offsets: [['0x18', '0x8'], ['0x8']]
+non-equal opcode groups: 23
+  replace ['mov rbx,rdi', 'mov r14,[rcx]', 'mov rax,r14'] || ['mov r14,rdi', 'mov rbx,[rcx]', 'mov rax,rbx']
+  replace ['mov rax,r14'] || ['mov rax,rbx']
+  replace ['test r14,r14'] || ['test rbx,rbx']
+  replace ['mov rsi,r14'] || ['mov rsi,rbx']
+  replace ['mov[rbx+0x8],r14', 'mov[rbx+0x18],r15', 'mov[rbx],0x158'] || ['mov[r14+0x8],rbx', 'mov[r14+0x18],r15', 'mov[r14],0x158']
+  replace ['mov[rbx],0x158', 'mov[rbx+0x8],r15', 'test r14,r14'] || ['mov[r14],0x158', 'mov[r14+0x8],r15', 'test rbx,rbx']
+  insert [] || ['mov rcx,[r15+0x8]']
+  delete ['mov rcx,[r15+0x8]'] || []
+  replace ['lea rax,[r15+0x18]', 'mov rcx,r14'] || ['mov rax,rbx', 'neg rax', 'mov eax,[r15+0x28]', 'mov[r14+0x26],eax', 'movups xmm0,[r15+0x18]', 'movups[r14+0x16],xmm0']
+  replace ['mov[rbx+0x26],ecx'] || ['mov[r14+0x26],ecx']
+  replace ['movups[rbx+0x16],xmm0'] || ['movups[r14+0x16],xmm0']
+  replace ['movdqu[rbx+0x2],xmm0'] || ['movdqu[r14+0x2],xmm0']
+  replace ['mov[rbx+0x12],eax', 'mov[rbx],0xeb'] || ['mov[r14+0x12],eax', 'mov[r14],0xeb']
+  replace ['test r14,r14', 'je X', 'mov rdi,[r15+0x8]', 'mov rsi,r14', 'xor edx,edx', 'call[rip]'] || ['jb X']
+  replace ['movaps[rbx+0x60],xmm0'] || ['movaps[r14+0x60],xmm0']
+  replace ['movaps[rbx+0x50],xmm0'] || ['movaps[r14+0x50],xmm0']
+  replace ['movaps[rbx+0x40],xmm0'] || ['movaps[r14+0x40],xmm0']
+  replace ['movaps[rbx+0x30],xmm3', 'movdqa[rbx+0x20],xmm2', 'movdqa[rbx+0x10],xmm1', 'movdqa[rbx],xmm0', 'test r14,r14', 'jne X'] || ['movaps[r14+0x30],xmm3', 'movdqa[r14+0x20],xmm2', 'movdqa[r14+0x10],xmm1', 'movdqa[r14],xmm0', 'test rbx,rbx', 'je X']
+  replace ['mov[r13-0x58],r14'] || ['mov[r13-0x58],rbx']
+  replace ['mov[rbx],0x1a2', 'mov rax,rbx'] || ['mov[r14],0x1a2', 'mov rax,r14']
+  replace ['mov rbx,rax', 'test r14,r14', 'jle X'] || ['mov r14,rax', 'jmp X', 'mov r14,rax', 'mov rax,rbx', 'neg rax', 'jo X']
+  replace ['mov rsi,r14'] || ['mov rsi,rbx']
+  replace ['mov rdi,rbx'] || ['mov rdi,r14']
+$ RUSTFLAGS="-C save-temps" CARGO_TARGET_DIR=<fresh temp> cargo +1.95.0 build --locked --offline --release --target x86_64-unknown-linux-gnu --manifest-path <packet>/harness/Cargo.toml (control: check_len takes err by value)
+rebuilt insns 137, target insns 157, equal normalized insns 96
+rebuilt 0x158 sites payload offsets: [[], ['0x8']]
+non-equal opcode groups: 23
+  replace ['mov rbx,rdi', 'mov r14,[rcx]', 'mov rax,r14'] || ['mov r14,rdi', 'mov rbx,[rcx]', 'mov rax,rbx']
+  replace ['mov rax,r14'] || ['mov rax,rbx']
+  replace ['test r14,r14'] || ['test rbx,rbx']
+  replace ['mov rsi,r14'] || ['mov rsi,rbx']
+  replace ['mov[rbx],0x158'] || ['mov[r14+0x8],rbx', 'mov[r14+0x18],r15', 'mov[r14],0x158']
+  replace ['mov[rbx],0x158', 'mov[rbx+0x8],r15', 'test r14,r14'] || ['mov[r14],0x158', 'mov[r14+0x8],r15', 'test rbx,rbx']
+  insert [] || ['mov rcx,[r15+0x8]']
+  delete ['mov rcx,[r15+0x8]'] || []
+  replace ['lea rax,[r15+0x18]', 'mov rcx,r14'] || ['mov rax,rbx', 'neg rax', 'mov eax,[r15+0x28]', 'mov[r14+0x26],eax', 'movups xmm0,[r15+0x18]', 'movups[r14+0x16],xmm0']
+  replace ['mov[rbx+0x26],ecx'] || ['mov[r14+0x26],ecx']
+  replace ['movups[rbx+0x16],xmm0'] || ['movups[r14+0x16],xmm0']
+  replace ['movdqu[rbx+0x2],xmm0'] || ['movdqu[r14+0x2],xmm0']
+  replace ['mov[rbx+0x12],eax', 'mov[rbx],0xeb'] || ['mov[r14+0x12],eax', 'mov[r14],0xeb']
+  replace ['test r14,r14', 'je X', 'mov rdi,[r15+0x8]', 'mov rsi,r14', 'xor edx,edx', 'call[rip]'] || ['jb X']
+  replace ['movaps[rbx+0x60],xmm0'] || ['movaps[r14+0x60],xmm0']
+  replace ['movaps[rbx+0x50],xmm0'] || ['movaps[r14+0x50],xmm0']
+  replace ['movaps[rbx+0x40],xmm0'] || ['movaps[r14+0x40],xmm0']
+  replace ['movaps[rbx+0x30],xmm3', 'movdqa[rbx+0x20],xmm2', 'movdqa[rbx+0x10],xmm1', 'movdqa[rbx],xmm0', 'test r14,r14', 'jne X'] || ['movaps[r14+0x30],xmm3', 'movdqa[r14+0x20],xmm2', 'movdqa[r14+0x10],xmm1', 'movdqa[r14],xmm0', 'test rbx,rbx', 'je X']
+  replace ['mov[r13-0x58],r14'] || ['mov[r13-0x58],rbx']
+  replace ['mov[rbx],0x1a2', 'mov rax,rbx'] || ['mov[r14],0x1a2', 'mov rax,r14']
+  replace ['mov rbx,rax', 'test r14,r14', 'jle X'] || ['mov r14,rax', 'jmp X', 'mov r14,rax', 'mov rax,rbx', 'neg rax', 'jo X']
+  replace ['mov rsi,r14'] || ['mov rsi,rbx']
+  replace ['mov rdi,rbx'] || ['mov rdi,r14']
+
+$ registry check (tools/vaults_registry_i3925.load(), node115 windows overlapping 0x366b0d0..0x366b350)
+registry windows overlapping 0x366b0d0..0x366b350: []
