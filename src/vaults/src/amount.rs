@@ -261,6 +261,57 @@ pub fn packed_amount_reporting(
     ))
 }
 
+/// Returning diagnostic calls made while preparing a weight change.
+/// The address identifies the amount lookup active at each nested call.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WeightDiagnostic {
+    Weight(crate::weight_update::OverflowSite),
+    Conversion(crate::Address, BaseOverflow),
+    Settlement(crate::Address, AmountOverflow),
+}
+
+/// Prepare the snapshot inputs at 0x44add10. A failed conversion prevents
+/// later child lookups and leaves no change available for write_back.
+/// Children must be supplied in tree order. The running amount only
+/// affects diagnostics and is discarded at the snapshot join.
+pub fn prepare_packed_weight(
+    initial: i64,
+    delta: i64,
+    owner: crate::weight_update::AmountOwner<'_>,
+    amounts: &IndexedAmounts<'_>,
+    values: &[[u64; 12]],
+    mut report: impl FnMut(WeightDiagnostic),
+) -> Result<crate::weight_update::WeightChange, (crate::Address, BaseStop)> {
+    use crate::weight_update::{OverflowSite, WeightChange};
+
+    let change = WeightChange::prepare(initial, delta, || {
+        report(WeightDiagnostic::Weight(OverflowSite::Total))
+    });
+    if delta <= 0 {
+        return Ok(change);
+    }
+    let children = if owner.mode == 2 {
+        owner.children.unwrap_or_default()
+    } else {
+        &[]
+    };
+    let mut aggregate = 0i64;
+    for &key in std::iter::once(&owner.key).chain(children) {
+        let (amount, _) = packed_amount_reporting(&key, amounts, values, |event| {
+            report(WeightDiagnostic::Conversion(key, event))
+        })
+        .map_err(|stop| (key, stop))?;
+        for event in amount.overflows {
+            report(WeightDiagnostic::Settlement(key, event));
+        }
+        aggregate = aggregate.checked_add(amount.value).unwrap_or_else(|| {
+            report(WeightDiagnostic::Weight(OverflowSite::ChildAmount));
+            aggregate.saturating_add(amount.value)
+        });
+    }
+    Ok(change)
+}
+
 /// Direct-mode call at 0x44a949d. Each payload excludes the ring key.
 /// Values are 96-byte records in little-endian target word order.
 pub fn convert_base_store(
