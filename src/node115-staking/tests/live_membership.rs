@@ -225,3 +225,76 @@ fn registration_resolves_history_after_publication_without_epoch_fallback() {
         }
     }
 }
+
+#[test]
+fn profile_changes_gate_new_stake_without_revoking_eligible_owners() {
+    let mut state = ValidatorLifecycleState {
+        permissionless: true,
+        ..Default::default()
+    };
+    let mut live = DelegationState {
+        native_token_exists: true,
+        min_self_delegation_for_delegations: 100,
+        ..Default::default()
+    };
+    let chain = StakingChain::Testnet;
+    live.user_balances.insert(OWNER, 101);
+    state
+        .register_live(&mut live, chain, NOW, OWNER, profile(), 0, true)
+        .unwrap();
+    let mut h = history();
+    h.capture(1, Some(1), &live, 1);
+    let delegate = |live: &mut DelegationState, amount| {
+        live.handle_token_delegate_at(chain, NOW, OWNER, OWNER, amount, 0, Some((&h, 1)))
+    };
+    let eligible = |state: &ValidatorLifecycleState, live: &DelegationState| {
+        let (_, row) = h.resolve(1).unwrap();
+        state
+            .select_epoch_owners(&row.active, row.limit, live)
+            .0
+            .contains_key(&OWNER)
+    };
+    let change = |state: &mut ValidatorLifecycleState, live: &mut DelegationState, disabled| {
+        let patch = ValidatorProfilePatch {
+            disable_delegations: Some(disabled),
+            ..Default::default()
+        };
+        state
+            .submit_profile_change_live(live, chain, NOW, OWNER, patch, true, &h)
+            .unwrap();
+    };
+
+    delegate(&mut live, 99).unwrap();
+    change(&mut state, &mut live, true);
+    let denied = Err(DelegationError::ValidatorDelegationsDisabled);
+    assert_eq!(delegate(&mut live, 1), denied);
+    assert!(!eligible(&state, &live));
+    change(&mut state, &mut live, false);
+    delegate(&mut live, 1).unwrap();
+    assert!(eligible(&state, &live));
+    change(&mut state, &mut live, true);
+    assert_eq!(delegate(&mut live, 1), denied);
+    assert!(eligible(&state, &live));
+    assert_eq!(live.user_balances[&OWNER], 1);
+
+    let invalid = ValidatorProfilePatch {
+        name: Some(String::new()),
+        disable_delegations: Some(false),
+        ..Default::default()
+    };
+    let before = live.clone();
+    assert_eq!(
+        state.submit_profile_change_live(&mut live, chain, NOW, OWNER, invalid, true, &h),
+        Err(ValidatorLifecycleError::NameLengthOutOfRange { len: 0 })
+    );
+    assert_eq!(live, before);
+
+    // Clearing the profile flag must not clear the separate runtime block.
+    live.validators
+        .get_mut(&OWNER)
+        .unwrap()
+        .delegations_disabled = true;
+    change(&mut state, &mut live, false);
+    assert!(!live.validators[&OWNER].profile_disabled);
+    assert_eq!(delegate(&mut live, 1), denied);
+}

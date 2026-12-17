@@ -35,6 +35,8 @@ pub enum SelectorOutcome {
 
 /// Polls the two timer arms (`0x2cdca20`) given their ready bytes (`0` = ready,
 /// non-zero = pending) and whether any non-timer arm is pending.
+/// At 0x2cdcd54 and 0x2cdcd91 an unmasked arm sets the pending bit before
+/// checking whether the timer is enabled. Disabled timers skip the poll.
 pub fn poll_timer_arms(
     first: &mut TimerState,
     second: &mut TimerState,
@@ -44,8 +46,8 @@ pub fn poll_timer_arms(
 ) -> SelectorOutcome {
     let mut any_pending = other_arm_pending;
 
-    if !first.done && first.enabled {
-        if first_poll_byte == 0 {
+    if !first.done {
+        if first.enabled && first_poll_byte == 0 {
             first.enabled = false;
             first.done = true;
             return SelectorOutcome::Fired(TimerArm::First, TAG_FIRST_TIMER);
@@ -53,8 +55,8 @@ pub fn poll_timer_arms(
         any_pending = true;
     }
 
-    if !second.done && second.enabled {
-        if second_poll_byte == 0 {
+    if !second.done {
+        if second.enabled && second_poll_byte == 0 {
             second.enabled = false;
             second.done = true;
             return SelectorOutcome::Fired(TimerArm::Second, TAG_SECOND_TIMER);
@@ -89,6 +91,49 @@ pub fn saturating_timeout_tick(current: u64) -> TimeoutCounterOutcome {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // RE-008-consensus-timeout-flow-115/cases.tsv, start 5, other arms masked.
+    #[test]
+    fn disabled_timers_remain_pending_until_masked() {
+        let off = TimerState {
+            enabled: false,
+            done: false,
+        };
+        let masked = TimerState {
+            enabled: true,
+            done: true,
+        };
+        for (mut first, mut second, expected) in [
+            (off, masked, SelectorOutcome::Pending),
+            (masked, off, SelectorOutcome::Pending),
+            (off, off, SelectorOutcome::Pending),
+            (masked, masked, SelectorOutcome::AllComplete),
+        ] {
+            let before = (first, second);
+            // Even a zero poll byte cannot fire a disabled or masked arm.
+            let outcome = poll_timer_arms(&mut first, &mut second, 0, 0, false);
+            assert_eq!(outcome, expected, "{before:?}");
+            assert_eq!((first, second), before);
+        }
+    }
+
+    #[test]
+    fn disabled_first_timer_still_allows_ready_second_timer() {
+        let mut first = TimerState {
+            enabled: false,
+            done: false,
+        };
+        let mut second = TimerState {
+            enabled: true,
+            done: false,
+        };
+        assert_eq!(
+            poll_timer_arms(&mut first, &mut second, 0, 0, false),
+            SelectorOutcome::Fired(TimerArm::Second, TAG_SECOND_TIMER)
+        );
+        assert!(!first.enabled && !first.done);
+        assert!(!second.enabled && second.done);
+    }
 
     #[test]
     fn timer_selector_clears_enabled_sets_done_and_reports_pending_or_complete() {
