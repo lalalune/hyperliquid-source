@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import subprocess
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -70,6 +71,39 @@ class TestNode115StakingFieldVisitors(unittest.TestCase):
         self.assertIn("PASS: 60/60 relocation-qualified, 37422 B", proc.stdout)
         self.assertIn("189/189 data references equal", proc.stdout)
         self.assertIn("6/6 negative controls rejected", proc.stdout)
+
+
+
+class Node115StakingFieldVisitorsExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-008-node115-staking-state-field-visitors', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _B(bytes):
+            pass
+        class _D(dict):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.sha256(_B(b'abcd'))
+        with self.assertRaises(ValueError):
+            tool.Elf(_B(bytes(64)))
+        with self.assertRaisesRegex(ValueError, 'must be an exact Path'):
+            tool.build('source')
+        with self.assertRaisesRegex(ValueError, 'must be an exact object'):
+            tool.data_checks(1, {}, object(), 0, b'')
+        with self.assertRaisesRegex(ValueError, 'must be an exact dict'):
+            tool.data_checks(object(), _D(), object(), 0, b'')
+        with self.assertRaisesRegex(ValueError, 'must be an exact bool'):
+            tool.run(1, 0)
+        with self.assertRaisesRegex(ValueError, 'must be an exact object'):
+            tool.controls(1, object())
+        self.assertEqual(tool.sha256(b'abcd'), tool.sha256(b'abcd'))
+
 
 
 if __name__ == "__main__":
