@@ -178,7 +178,10 @@ pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
     let idx = subcmd_idx.ok_or_else(|| NodeError::Cli("missing subcommand".into()))?;
     let subcmd = args[idx].as_ref();
     let rest: Vec<&str> = args[idx + 1..].iter().map(AsRef::as_ref).collect();
-    let (flags, values) = parse_flags(&rest)?;
+    let (flags, values) = parse_flags(
+        &rest,
+        matches!(subcmd, "run-validator" | "run-non-validator"),
+    )?;
     // The root chain is required, but is not a global child option.
     if flags.contains_key("chain") {
         return Err(NodeError::Cli("--chain must precede the subcommand".into()));
@@ -186,13 +189,6 @@ pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
 
     let command = match subcmd {
         "run-non-validator" | "run-validator" => {
-            // Hidden alias observed at 0x5658d67 / 0x5658dc6 (`serve-eth-rpc` -> `serve-evm-rpc`).
-            if let Some(flag) = ["serve-evm-rpc", "serve-eth-rpc"]
-                .into_iter()
-                .find(|flag| values.contains_key(*flag))
-            {
-                return Err(NodeError::Cli(format!("--{flag} does not take a value")));
-            }
             // A pending value reaches validation before the settings reader.
             // An explicit empty value, unlike a bare option, has a map entry.
             for key in ["replica-cmds-style", "write-user-clearinghouse-states"] {
@@ -201,10 +197,7 @@ pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
                 }
             }
             let output = OutputSettings::read(
-                |name| {
-                    flags.contains_key(name)
-                        || (name == "serve-evm-rpc" && flags.contains_key("serve-eth-rpc"))
-                },
+                |name| flags.contains_key(name),
                 |name| {
                     values
                         .get(name)
@@ -285,9 +278,38 @@ pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
     Ok(CliArgs { chain, command })
 }
 
+pub const RUN_SWITCHES: &[&str] = &[
+    "write-trades",
+    "write-fills",
+    "write-raw-book-diffs",
+    "write-order-statuses",
+    "write-misc-events",
+    "write-hip3-oracle-updates",
+    "write-system-and-core-writer-actions",
+    "disable-output-file-buffering",
+    "batch-by-block",
+    "stream-with-block-info",
+    "serve-evm-rpc",
+    "serve-info",
+];
+
+/// Both name comparisons converge at 0x1631df5. The count uses the
+/// matched record's key at +0x78, even for the hidden RPC spelling.
+pub fn run_switch(name: &str) -> Option<&'static str> {
+    let key = if name == "serve-eth-rpc" {
+        "serve-evm-rpc"
+    } else {
+        name
+    };
+    RUN_SWITCHES
+        .iter()
+        .copied()
+        .find(|&candidate| candidate == key)
+}
+
 type ParsedFlags = (HashMap<String, bool>, HashMap<String, String>);
 
-fn parse_flags(rest: &[&str]) -> Result<ParsedFlags, NodeError> {
+fn parse_flags(rest: &[&str], run: bool) -> Result<ParsedFlags, NodeError> {
     let mut flags = HashMap::new();
     let mut values = HashMap::new();
     let mut i = 0;
@@ -296,7 +318,14 @@ fn parse_flags(rest: &[&str]) -> Result<ParsedFlags, NodeError> {
         let Some(key) = tok.strip_prefix("--") else {
             return Err(NodeError::Cli(format!("unexpected positional arg: {tok}")));
         };
-        if let Some((k, v)) = key.split_once('=') {
+        if run && let Some(name) = run_switch(key.split_once('=').map_or(key, |(k, _)| k)) {
+            if flags.insert(name.to_string(), true).is_some() {
+                return Err(NodeError::Cli(format!(
+                    "The argument '--{name}' was provided more than once, but cannot be used multiple times"
+                )));
+            }
+            i += 1;
+        } else if let Some((k, v)) = key.split_once('=') {
             flags.insert(k.to_string(), true);
             values.insert(k.to_string(), v.to_string());
             i += 1;

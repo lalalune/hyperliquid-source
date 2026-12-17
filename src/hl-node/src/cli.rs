@@ -195,22 +195,6 @@ impl std::fmt::Display for CliError {
     }
 }
 
-const COMMON_FLAGS: &[&str] = &[
-    "write-trades",
-    "write-fills",
-    "write-raw-book-diffs",
-    "write-order-statuses",
-    "write-misc-events",
-    "write-hip3-oracle-updates",
-    "write-system-and-core-writer-actions",
-    "disable-output-file-buffering",
-    "batch-by-block",
-    "stream-with-block-info",
-    "serve-evm-rpc",
-    "serve-info",
-    "dry-run",
-];
-
 const COMMON_VALUES: &[&str] = &[
     "write-user-clearinghouse-states",
     "replica-cmds-style",
@@ -230,7 +214,7 @@ fn parse_chain(s: &str) -> Option<ChainName> {
 
 fn flags_for(sub: Subcommand) -> &'static [&'static str] {
     match sub {
-        Subcommand::RunNonValidator | Subcommand::RunValidator => COMMON_FLAGS,
+        Subcommand::RunNonValidator | Subcommand::RunValidator => node_runtime::cli::RUN_SWITCHES,
         Subcommand::Delegate => &["undelegate"],
         Subcommand::ComputeL4Snapshots => &["include-users", "include-trigger-orders"],
         Subcommand::ChangeValidatorProfile => &["unjailed"],
@@ -344,18 +328,19 @@ where
             Some((k, v)) => (k, Some(v.to_string())),
             None => (rest, None),
         };
-        // Hidden alias observed at 0x5658d67 / 0x5658dc6 (`serve-eth-rpc` -> `serve-evm-rpc`).
-        let name = if raw_name == "serve-eth-rpc" {
-            "serve-evm-rpc"
+        // Keep local --dry-run outside the twelve captured switches.
+        if sub.uses_common_run_options() && raw_name == "dry-run" && inline_val.is_none() {
+            flags.insert(raw_name.to_string());
+            idx += 1;
+            continue;
+        }
+        let name = if sub.uses_common_run_options() {
+            node_runtime::cli::run_switch(raw_name).unwrap_or(raw_name)
         } else {
             raw_name
         };
-
-        // 0x1631e47 records presence using only the prefix before '='.
-        // The four command-specific switches share the writers' 0x404 flags.
-        let presence_only = !sub.uses_common_run_options() || name.starts_with("write-");
-        if flags_for(sub).contains(&name) && (inline_val.is_none() || presence_only) {
-            if !flags.insert(name.to_string()) && !sub.uses_common_run_options() {
+        if flags_for(sub).contains(&name) {
+            if !flags.insert(name.to_string()) {
                 repeated_flag.get_or_insert(name);
             }
             idx += 1;
@@ -553,6 +538,9 @@ pub fn command_help_text(sub: Subcommand) -> String {
     out.push_str(" [OPTIONS]\n\nOPTIONS:\n    -h, --help\n    -V, --version\n");
     for flag in flags_for(sub) {
         writeln!(out, "    --{flag}").unwrap();
+    }
+    if sub.uses_common_run_options() {
+        out.push_str("    --dry-run\n");
     }
     for arg in required_options_for(sub) {
         writeln!(out, "    --{arg} <VALUE> (required)").unwrap();
