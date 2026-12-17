@@ -207,6 +207,41 @@ def test_node_and_object_pointers_at_qword_width():
     except ValueError:
         pass
 
+def test_null_pointers_fault_instead_of_reading_null_records():
+    # _ptr reads 0 / 2**64 as the null qword, but the walk then used
+    # None as an ordinary map key: a record filed under address 0
+    # was walked and summed as if the binary could dereference a
+    # null head/next/entry object. It has no null guard -- each of
+    # those reads faults, mirroring a missing node/object.
+    cases = []
+    for null in (None, 0, 1 << 64):
+        # Null head, with a null-address node whose chain sums 72.
+        cases.append((null,
+                      {0: {"next": 0x1000, "entries": []},
+                       0x1000: {"next": 0,
+                                "entries": [{"obj": 0x3000}]}},
+                      {0x3000: {"key": 7, "field10": 10}}))
+        # Null next: only returning to head ends the walk.
+        cases.append((0x1000,
+                      {0x1000: {"next": null, "entries": []},
+                       0: {"next": 0x1000,
+                           "entries": [{"obj": 0x3000}]}},
+                      {0x3000: {"key": 7, "field10": 10}}))
+        # Null entry object, with an object filed under address 0.
+        cases.append((0x1000,
+                      {0x1000: {"next": 0x2000, "entries": []},
+                       0x2000: {"next": 0x1000,
+                                "entries": [{"obj": null}]}},
+                      {0: {"key": 7, "field10": 10}}))
+    for head, nodes, objects in cases:
+        try:
+            distinct_key_sum(head, nodes, objects)
+        except KeyError:
+            continue
+        raise AssertionError(
+            "expected KeyError for null pointer, head=%r" % (head,))
+
+
 TESTS = [
     test_self_loop_head_returns_zero,
     test_single_entry_adds_field_plus_62,
@@ -226,6 +261,7 @@ TESTS = [
     test_packet_records_match_model,
     test_packet_excerpts_present,
     test_node_and_object_pointers_at_qword_width,
+    test_null_pointers_fault_instead_of_reading_null_records,
 ]
 
 
