@@ -63,3 +63,33 @@ python3 research/work-items/RE-010-node115-chain-ext-address-sets/verify.py
 
 `--write` regenerates `records.json` and `body.bin`; without it the run fails on drift. `offline.log` is one run,
 plus the opt-level 3 negative control.
+
+## Replay of the two linked layouts
+
+The offline run in `replay.log` reproduced three 968-byte bodies twice with
+Rust 1.95.0. The original verifier stopped at the source digests in
+`records.json`. The new link differed from `body.bin` in 25 bytes, all in
+declared displacement fields. In each body the three key displacements
+decreased by 19, and the three memcmp loads, resume call and cleanup slot
+displacements decreased by 16. The other five call displacements were
+identical. The cause of the layout difference remains open.
+
+The verifier checks both builds, all destinations and all original controls.
+It accepts only the archived bytes and this exact second link, identified by
+its complete body and report digests. Each layout is compared separately
+against the authenticated target. The original registry source, packet
+bytes, comparison and masks remain unchanged. Neither layout earns new
+coverage.
+
+The same run checks the five original L1 packets for decimal fallback,
+decimal scaling, hard link, hash and nonce-set code. Their registry tests
+expected 11 direct owners. Eight moved to the
+[Wave 1 placement](../RE-010-i3914-l1-shared-relocations-wave1/README.md).
+The checks now bind the exact Wave 1 records and original candidates,
+including both relocation pointers, source offsets and body hashes, and
+still require three direct owners. From the repository root run
+
+```sh
+python3 -B -m unittest discover -s tests -p 'test_l1_shared_address_sets_115.py'
+python3 -B -m unittest discover -s tests -p 'test_l1_shared_*byte_match*_115.py'
+```
