@@ -71,6 +71,44 @@ impl<E, C, N> PreparedFamilies<E, C, N> {
     }
 }
 
+/// Outcome at the boundary before the handle map and DB pointer checks.
+/// Values are opaque address words. No native resource is released here.
+#[derive(Debug, PartialEq, Eq)]
+pub enum FamilyCall<T> {
+    Plain,
+    NativeError(T),
+    MissingHandle(String),
+    Collected {
+        database: usize,
+        handles: Vec<usize>,
+    },
+}
+
+impl<E, C> PreparedFamilies<E, C, usize> {
+    /// The callback supplies base options and path via its environment.
+    /// Name pointers are valid only during this call. An error from the
+    /// callback takes precedence over unwritten or null output handles.
+    pub fn call_families<T>(
+        &self,
+        open: impl FnOnce(i32, &[*const core::ffi::c_char], &[usize], &mut [usize]) -> Result<usize, T>,
+    ) -> FamilyCall<T> {
+        if self.descriptors.is_empty() {
+            return FamilyCall::Plain;
+        }
+        let names = self.c_names();
+        let pointers: Vec<_> = names.iter().map(|name| name.as_ptr()).collect();
+        let mut handles = alloc::vec![0; self.descriptors.len()];
+        let options: Vec<_> = self.descriptors.iter().map(|d| d.native).collect();
+        match open(handles.len() as i32, &pointers, &options, &mut handles) {
+            Err(error) => FamilyCall::NativeError(error),
+            Ok(_) if handles.contains(&0) => FamilyCall::MissingHandle(String::from(
+                "Received null column family handle from DB.",
+            )),
+            Ok(database) => FamilyCall::Collected { database, handles },
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
