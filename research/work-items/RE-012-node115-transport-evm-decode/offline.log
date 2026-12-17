@@ -1,0 +1,25 @@
+# Offline log. Linux x86-64, rustc 1.95.0 (59807616e 2026-04-14), Python 3.12.3. Base fa6c05f8e93229a2e76f042e2290e175dcb0b030. Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ rebuild.py --target-dir work/t3911/evm-final-a
+RE-012-node115-transport-evm-decode a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x26ff830 0x270000c
+object raw 1755 placed {'bytes': 2012, 'raw_equal_bytes': 2012, 'relocation_bytes': 0, 'non_relocation_bytes': 2012, 'equal_non_relocation_bytes': 2012, 'raw_equal': True, 'relocation_qualified': True, 'raw_difference_offsets': [], 'non_relocation_difference_offsets': []}
+0x26ae7c0 140 equal 132 of 132 outside relocations
+$ rebuild.py --target-dir work/t3911/evm-final-b
+RE-012-node115-transport-evm-decode a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x26ff830 0x270000c
+object raw 1755 placed {'bytes': 2012, 'raw_equal_bytes': 2012, 'relocation_bytes': 0, 'non_relocation_bytes': 2012, 'equal_non_relocation_bytes': 2012, 'raw_equal': True, 'relocation_qualified': True, 'raw_difference_offsets': [], 'non_relocation_difference_offsets': []}
+0x26ae7c0 140 equal 132 of 132 outside relocations
+$ cargo +1.95.0 test --offline --locked
+test tests::layout ... ok
+test tests::direct_matches_net_utils ... ok
+test tests::blocking_outside_a_runtime_matches ... ok
+test tests::blocking_on_a_worker_matches ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ python3 -B -m unittest -v tests.test_transport_evm_decode_115
+test_every_operand_matters (tests.test_transport_evm_decode_115.EvmDecode.test_every_operand_matters) ... ok
+test_page_destructor_corruption (tests.test_transport_evm_decode_115.EvmDecode.test_page_destructor_corruption) ... ok
+test_replay_without_reading_the_wrapper (tests.test_transport_evm_decode_115.EvmDecode.test_replay_without_reading_the_wrapper) ... ok
+test_wrapper_corruption (tests.test_transport_evm_decode_115.EvmDecode.test_wrapper_corruption) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 5.242s
+
+OK

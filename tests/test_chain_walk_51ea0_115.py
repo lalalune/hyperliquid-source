@@ -85,8 +85,58 @@ def native_width_exactness():
           == "returned")
 
 
+def malformed_shapes_refused_before_mutation():
+    # A short dest would be half-zeroed before IndexError and a
+    # non-list events would raise only after zeroing; a non-callable
+    # virtual was discovered only after both setup calls ran.
+    dest = bytearray(b"\xaa" * 10)
+    try:
+        run(dest, source_with(chain([1]), 0, 0))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("short dest not refused")
+    check("short dest untouched", dest == bytearray(b"\xaa" * 10))
+
+    dest = bytearray(b"\xaa" * 16)
+    try:
+        chain_walk(dest, source_with(chain([1]), 0, 0), SENTINEL,
+                   lambda a, s: "v",
+                   lambda a, s: TempString("p", 7, False),
+                   lambda d, n, t: None, ())
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-list events not refused")
+    check("dest untouched on bad events",
+          dest == bytearray(b"\xaa" * 16))
+
+    calls = []
+    events = []
+    try:
+        chain_walk(bytearray(16), source_with(chain([9])), SENTINEL,
+                   lambda a, s: calls.append("setup1"),
+                   lambda a, s: calls.append("setup2"),
+                   None, events)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-callable virtual not refused")
+    check("no setup ran on bad virtual", calls == [] and events == [])
+
+    # The zero gate makes no calls, so non-callable callees stay
+    # unread there.
+    dest = bytearray(b"\xaa" * 16)
+    events = []
+    chain_walk(dest, source_with(chain([1]), 0, 0), SENTINEL,
+               None, None, None, events)
+    check("zero gate ignores unread callees",
+          events == ["zero path: destination bytes 0-5, 8-15 zeroed"])
+
+
 def main():
     native_width_exactness()
+    malformed_shapes_refused_before_mutation()
     check("sentinel address constant", SENTINEL_ADDRESS == 0x64ED1B8)
     check("max nodes constant", MAX_NODES == 5)
 

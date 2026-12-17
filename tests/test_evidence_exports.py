@@ -51,6 +51,18 @@ class ExportComparisonTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'escapes its directory'):
             comparable_export(manifest)
 
+    def test_manifest_entry_cannot_be_duplicated_or_malformed(self):
+        body = self.write('packet/body.txt', b'evidence')
+        digest = hashlib.sha256(body.read_bytes()).hexdigest()
+        row = digest + '  body.txt\n'
+        manifest = self.write('packet/MANIFEST.sha256', (row + row).encode())
+        with self.assertRaisesRegex(ValueError, 'duplicated'):
+            comparable_export(manifest)
+        for malformed in [digest + ' body.txt\n', '\n', digest + '  \n']:
+            manifest.write_bytes(malformed.encode())
+            with self.assertRaisesRegex(ValueError, 'malformed'):
+                comparable_export(manifest)
+
     def test_non_disassembly_exports_remain_byte_exact(self):
         a = self.write('a.txt', b'/a: file format elf64-x86-64\n')
         self.assertEqual(comparable_export(a), a.read_bytes())

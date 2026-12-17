@@ -48,16 +48,23 @@ macro_rules! sat_sub {
 }
 macro_rules! sat_add {
     ($t:ident) => {
+        impl std::ops::Add for $t {
+            type Output = $t;
+            #[inline]
+            fn add(self, rhs: $t) -> $t {
+                match self.0.checked_add(rhs.0) {
+                    Some(v) => $t(v),
+                    None => {
+                        leverage_update_sink::quantity_alert(0, std::panic::Location::caller());
+                        $t(self.0.saturating_add(rhs.0))
+                    }
+                }
+            }
+        }
         impl std::ops::AddAssign for $t {
             #[inline]
             fn add_assign(&mut self, rhs: $t) {
-                self.0 = match self.0.checked_add(rhs.0) {
-                    Some(v) => v,
-                    None => {
-                        leverage_update_sink::quantity_alert(0, std::panic::Location::caller());
-                        u64::MAX
-                    }
-                };
+                *self = *self + rhs;
             }
         }
     };

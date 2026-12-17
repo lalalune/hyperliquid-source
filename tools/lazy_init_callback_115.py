@@ -39,13 +39,10 @@ def _qword(value, name):
     return value & MASK64
 
 
-def _is_null_first(value):
-    """True when [inner] reads as the null qword.
+def _is_null_qword(value):
+    """[holder] and [inner] both test the low 64 bits for zero.
 
-    ``first`` mirrors the qword at [inner], so a plain integer 0
-    (or a wide spelling wrapping to it) is the same null the
-    binary tests, not only ``None``; opaque non-integer tokens
-    stay live.
+    None also represents a null pointer. Opaque object tokens stay live.
     """
     return value is None or (type(value) is int
                              and value & MASK64 == 0)
@@ -58,7 +55,7 @@ def callback(inner, amount):
     atomically subtracts ``amount`` from [inner + 0x18] (64-bit
     wrapping, the ``lock sub``). Returns void either way.
     """
-    if _is_null_first(inner["first"]):
+    if _is_null_qword(inner["first"]):
         return
     # field18/amount are read only on the subtract arm.
     field18 = _qword(inner["field18"], "field18")
@@ -77,7 +74,7 @@ def lazy_init(holder):
     [inner] and returns without storing.
     """
     inner = holder["inner"]
-    if inner is None:
+    if _is_null_qword(inner):
         return
     if _flag_byte(holder["flag10"], "flag10") != 0:
         return
@@ -86,6 +83,6 @@ def lazy_init(holder):
     # the callback returns without reading its amount, so a
     # malformed cb_arg there must stay unread (and the flag still
     # set); the callback validates it on the subtract arm.
-    if not _is_null_first(inner["first"]) or _qword(inner["field20"], "field20") != 0:
+    if not _is_null_qword(inner["first"]) or _qword(inner["field20"], "field20") != 0:
         callback(inner, holder["cb_arg"])
     holder["flag10"] = 1
