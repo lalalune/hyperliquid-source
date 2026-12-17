@@ -11,7 +11,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 705,088 | 1,177 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 16,881 | 84 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 31,689 | 82 |
-| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 29,345 | 98 |
+| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 29,943 | 99 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 114,396 | 306 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 27,935 | 126 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 279,746 | 1,029 |
@@ -29,7 +29,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 186,479 | 363 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 21,623 | 95 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 55,031 | 174 |
-| [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 14,404 | 24 |
+| [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 14,779 | 25 |
 | [Global configuration](COMPONENTS.md#constants) | 3/4 | 75% | 34,143 | 57 |
 
 Accepted full-scope gates: **69/92**.
@@ -60,7 +60,6 @@ Both complete source and target extents are authenticated. These candidates have
 | node115: Listener bind poll (0x2a64130) | node-runtime | 2,727 | 2,550 | Unmatched; no aligned-byte comparison |
 | node115: Listener bind poll (0x2b905a0) | node-runtime | 2,722 | 2,550 | Unmatched; no aligned-byte comparison |
 | node115: Per-IP lock and acquisition (0x47849c0) | transport | 825 | 1,289 | Unmatched; no aligned-byte comparison |
-| node115: IP multiplier refresh (0x57d32a0) | transport | 598 | 421 | Unmatched; no aligned-byte comparison |
 | node115: TcpClient connect poll (0x5ab2680) | transport | 2,009 | 1,602 | Unmatched; no aligned-byte comparison |
 | node115: TcpClient write poll (0x5ab2e60) | transport | 3,053 | 2,968 | Unmatched; no aligned-byte comparison |
 | node115: TCP traffic reporter poll (0x4781880) | transport | 1,673 | 587 | Unmatched; no aligned-byte comparison |
@@ -77,9 +76,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 32,276,329/83,719,936 bytes (38.55274%). Raw-equal positions: 31,676,070/83,719,936 (37.83576%). Whole ELF reproduced: no.
+Compared .text: 32,277,302/83,719,936 bytes (38.55390%). Raw-equal positions: 31,676,991/83,719,936 (37.83686%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 83,296 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 83,298 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -3620,6 +3619,7 @@ Of 135,313 node #115 unwind-index entries, 83,296 start at the address of a comp
 | [evm-rpc transaction_by_block_hash poll (0x2a29760)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-1/records.json) | `0x2a29760..0x2a29d22` | first-party clean-room rebuild | 1,350/1,474 (91.59%) |
 | [evm-rpc expensive_call_limiter init (0x175ceb0)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-2/records.json) | `0x175ceb0..0x175d24e` | first-party clean-room rebuild | 790/926 (85.31%) |
 | [evm-rpc expensive_call_limiter select (0x175d250)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-2/records.json) | `0x175d250..0x175d4f2` | first-party clean-room rebuild | 578/674 (85.76%) |
+| [evm-rpc evm_write_forwarder error message builder (0x174c7b0)](../research/work-items/RE-011-i3922-forward-error-message/records.json) | `0x174c7b0..0x174c927` | first-party clean-room rebuild | 323/375 (86.13%) |
 | [l1/exchange AbstractionKind RMP visit_str (0x23c65f0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x23c65f0..0x23c6716` | first-party clean-room rebuild | 266/294 (90.48%) |
 | [l1/exchange AbstractionKind RMP visit_str (0x3bdd720)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x3bdd720..0x3bdd846` | first-party clean-room rebuild | 266/294 (90.48%) |
 | [l1/exchange AbstractionKind RMP visit_str (0x4d6b5d0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x4d6b5d0..0x4d6b6f6` | first-party clean-room rebuild | 266/294 (90.48%) |
@@ -6886,6 +6886,7 @@ Of 135,313 node #115 unwind-index entries, 83,296 start at the address of a comp
 | [TCP greeting TcpId Debug (0x2c7bc50)](../research/work-items/RE-012-node115-transport-greeting-formatters/records.json) | `0x2c7bc50..0x2c7bc69` | Rust transport formatter placement | 25/25 (100.00%) |
 | [IP rate-bucket reset (0x59db990)](../research/work-items/RE-012-node115-rate-buckets/records.json) | `0x59db990..0x59dbc1d` | first-party rebuild | 622/653 (95.25%) |
 | [20-byte key rate-bucket reset (0x59db700)](../research/work-items/RE-012-node115-rate-buckets/records.json) | `0x59db700..0x59db98d` | first-party rebuild | 622/653 (95.25%) |
+| [IP multiplier refresh (0x57d32a0)](../research/work-items/RE-012-node115-rate-reload/records.json) | `0x57d32a0..0x57d34f6` | first-party clean-room rebuild (relocations placed) | 598/598 (100.00%) |
 | [Outbound Stream connect poll (0x5ab3b90)](../research/work-items/RE-012-node115-client-deadlines/connector-resume/results.json) | `0x5ab3b90..0x5ab4386` | first-party rebuild | 2,038/2,038 (100.00%) |
 | [Metered unbounded receive poll (0x2ced6b0)](../research/work-items/RE-012-node115-receive-select/records.json) | `0x2ced6b0..0x2ced915` | first-party rebuild | 504/613 (82.22%) |
 | [Profiled lock access formatter (0x4770c30)](../research/work-items/RE-012-node115-lock-profiles/records.json) | `0x4770c30..0x4770c8e` | first-party rebuild | 76/94 (80.85%) |
