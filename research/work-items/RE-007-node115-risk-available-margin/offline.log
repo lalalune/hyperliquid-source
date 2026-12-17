@@ -177,3 +177,22 @@ test_shortfall_is_extent_mismatch_not_credited (tests.test_risk_available_margin
 Ran 8 tests in 2.425s
 
 OK
+
+$ python3 research/work-items/RE-007-node115-risk-available-margin/experiments.py
+committed (cgu=16): available_margin btree search_tree call kept: False
+committed (cgu=16): cross_summary 1479 B, available_margin 626 B, margin_deficits 1384 B, initial_shortfall 1447 B, fold calls btree Iter::next: False, available_externally Iter::next in fold CGU before optimisation: True
+cgu=256: available_margin btree search_tree call kept: False
+cgu=256: cross_summary 1479 B, available_margin 626 B, margin_deficits 1384 B, initial_shortfall 1447 B, fold calls btree Iter::next: False
+-C lto=off: available_margin btree search_tree call kept: False
+-C lto=off: cross_summary 937 B, available_margin 522 B, margin_deficits 804 B, initial_shortfall 806 B, fold calls btree Iter::next: True
+filter loop: available_margin btree search_tree call kept: False
+filter loop: cross_summary 1588 B, available_margin 626 B, margin_deficits 1384 B, initial_shortfall 1447 B, fold calls btree Iter::next: False
+for_each loop: available_margin btree search_tree call kept: False
+for_each loop: cross_summary 1542 B, available_margin 626 B, margin_deficits 1384 B, initial_shortfall 1447 B, fold calls btree Iter::next: False
+import-instr-limit=58: available_margin btree search_tree call kept: True
+import-instr-limit=58: cross_summary 1001 B, available_margin 552 B, margin_deficits 902 B, initial_shortfall 870 B, fold calls btree Iter::next: True
+import-instr-limit=59: available_margin btree search_tree call kept: False
+import-instr-limit=59: cross_summary 1479 B, available_margin 626 B, margin_deficits 1384 B, initial_shortfall 1447 B, fold calls btree Iter::next: False
+target: 0x37c5ba0 FDE 548 B, 16 e8 call sites, inside fold 0x3beb980: ['0x3bebb05']
+target: e8 call sites to 0x37c5ba0 inside 0x3beb390..0x3beb700: ['0x3beb615']
+target: e8 call sites to 0x37c5ba0 inside 0x3bebd70..0x3bec0f2: ['0x3bebed5']
