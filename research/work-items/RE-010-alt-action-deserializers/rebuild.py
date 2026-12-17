@@ -1,0 +1,408 @@
+"""Match the compiled `Action` decoders with #115 and check what each one refers to.
+
+Without arguments: replay bodies.bin and comparison.json against the target.
+--build DIR compiles the harness and searches all target functions again.
+--write stores the result and registers the windows nobody else has registered.
+"""
+import argparse
+import bisect
+import collections
+from concurrent.futures import ThreadPoolExecutor
+import json
+import os
+from pathlib import Path
+import re
+import struct
+import subprocess
+import sys
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+REL = HERE.relative_to(ROOT).as_posix()
+sys.path.insert(0, str(ROOT / 'tools'))
+from byte_progress import compare, digest, load_registry, require  # noqa: E402
+from elf_index import sections  # noqa: E402
+from fde_extents import eh_frame_records  # noqa: E402
+
+NODE = ROOT / 'artifacts/node/115/hl-node'
+SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
+SHARD = ROOT / 'research/byte-windows/fp-action-wire.json'
+CRATE = 'node115_alt_trading'
+ABS64, PC32, PLT32, GOTPCREL = 1, 2, 4, 9
+TRIPLE = 'x86_64-unknown-linux-gnu'
+# Cargo hashes the absolute path of path dependencies into crate names, and rustc's merging of codegen
+# units depends on those names. Every checkout therefore builds through this one path.
+FIXED = Path('/tmp/node115-re010-action-deserializers')
+# The node holds these decoders in several crates with different codegen-unit merges.
+UNITS = (24, 16, 5, 4, 3)
+BASIS = {'literals': 'its string literals, type names and jump tables agree',
+         'code': 'library generic, identified by code alone'}
+NAMED = re.compile(rb'(?:tuple |unit )?(?:struct|enum|variant|tuple)(?: variant)? ([A-Z]\w*)')
+
+
+class Image:
+    def __init__(self, data):
+        require(digest(data) == SHA, 'wrong target')
+        self.data = data
+        table = sections(data)
+        self.sections = [s for s in table if s['address'] and s['type'] != 8]
+        self.ends = {r['start']: r['end'] for r in eh_frame_records(data)[1]}
+        rela = next(s for s in table if s['name'] == '.rela.dyn')
+        rows = struct.iter_unpack('<QQq', data[rela['offset']:rela['offset'] + rela['size']])
+        self.pointers = {at: addend for at, info, addend in rows if info & 0xffffffff == 8}
+
+    def at(self, address, size):
+        for s in self.sections:
+            if s['address'] <= address and address + size <= s['address'] + s['size']:
+                start = s['offset'] + address - s['address']
+                return self.data[start:start + size]
+        return b''
+
+    def body(self, start):
+        return self.at(start, self.ends[start] - start)
+
+    def operand(self, start, offset):
+        return start + offset + 4 + struct.unpack('<i', self.at(start + offset, 4))[0]
+
+
+def read_object(path):
+    """Functions of one ELF object and a resolver for its exported constants."""
+    data = path.read_bytes()
+    table = sections(data)
+    part = lambda s: b'' if s['type'] == 8 else data[s['offset']:s['offset'] + s['size']]
+    by_name = {s['name']: s for s in table}
+    strings, symbols = part(by_name['.strtab']), []
+    for name, info, _, shndx, value, size in struct.iter_unpack('<IBBHQQ', part(by_name['.symtab'])):
+        symbols.append((strings[name:strings.index(b'\0', name)].decode(), info & 15, shndx, value, size))
+    relocations = {}
+    for s in table:
+        if s['name'].startswith('.rela'):
+            relocations[s['name'][5:]] = sorted(struct.iter_unpack('<QQq', part(s)))
+
+    def text(index, addend, length):
+        """Bytes of a string constant that a pointer refers to."""
+        _, _, shndx, value, _ = symbols[index]
+        raw = part(table[shndx])[value + addend:value + addend + length] if 0 < shndx < len(table) else b''
+        return raw if len(raw) == length else None
+
+    def referent(index, addend):
+        """What an operand refers to, from the addressed byte on.
+
+        ('bytes', hex) | ('table', function offsets) | ('strings', [hex]) | ('data', None) | ('symbol', name)
+        """
+        name, kind, shndx, value, size = symbols[index]
+        if not 0 < shndx < len(table) or kind == 2:
+            return 'symbol', name
+        section = table[shndx]
+        if section['name'].startswith('.text.'):
+            return 'symbol', name or section['name'][len('.text.'):]
+        start = value + addend + 4
+        pool = re.search(r'\.cst(\d+)$', section['name'])
+        if pool:
+            end = (value // int(pool[1]) + 1) * int(pool[1]) if size == 0 and value else (start // int(pool[1]) + 1) * int(pool[1])
+        else:
+            end = value + size if size else section['size']
+        # An operand before the constant (an instruction with a trailing immediate) says nothing about its bytes.
+        if not 0 <= start < end:
+            return 'data', None
+        inner = [r for r in relocations.get(section['name'], []) if start <= r[0] < end]
+        raw = part(section)
+        if not inner:
+            return 'bytes', raw[start:end].hex()
+        if all(info & 0xffffffff == PC32 for _, info, _ in inner) and len(inner) * 4 == end - start:
+            return 'table', [a + symbols[info >> 32][3] - (at - start) for at, info, a in inner]
+        if (end - start == 16 * len(inner) and all(info & 0xffffffff == ABS64 for _, info, _ in inner)
+                and [at for at, _, _ in inner] == list(range(start, end, 16))):
+            found = [text(info >> 32, a, int.from_bytes(raw[at + 8:at + 16], 'little')) for at, info, a in inner]
+            if None not in found:
+                return 'strings', [t.hex() for t in found]
+        return 'data', None
+
+    functions, shared = [], {}
+    for index, (name, kind, shndx, value, size) in enumerate(symbols):
+        if not name or not 0 < shndx < len(table):
+            continue
+        if kind == 1:
+            shared[name] = lambda addend, index=index: referent(index, addend)
+        if kind == 2:
+            section, fields = table[shndx], []
+            for at, info, addend in relocations.get(section['name'], []):
+                if value <= at < value + size:
+                    what = referent(info >> 32, addend)
+                    if what[0] == 'table':
+                        what = 'table', [entry - value for entry in what[1]]
+                    fields.append((dict(offset=at - value, width=4, kind=info & 0xffffffff, addend=addend), what))
+            functions.append((name, part(section)[value:value + size], fields))
+    return functions, shared
+
+
+def build(target, units):
+    # Objects left by another source version would be searched too and count as matches.
+    require(not target.exists() or not any(target.iterdir()), f'{target} must be a new or empty directory')
+    environment = dict(os.environ, RUSTFLAGS='-C save-temps', CARGO_TARGET_DIR=str(target.resolve()),
+                       CARGO_PROFILE_RELEASE_CODEGEN_UNITS=str(units))
+    subprocess.run(['cargo', '+1.95.0', 'build', '--release', '--offline', '--locked', '--target', TRIPLE,
+                    '--manifest-path', str(FIXED / REL / 'harness/Cargo.toml')], check=True, env=environment)
+    return read_objects(target / TRIPLE / 'release/deps')
+
+
+def read_objects(directory):
+    functions, shared = {}, {}
+    for path in sorted(directory.glob('*.o')):
+        if path.read_bytes()[:4] == b'\x7fELF':
+            found, data = read_object(path)
+            shared.update(data)
+            for name, body, fields in found:
+                if re.search('serde|' + CRATE, name):
+                    functions.setdefault((name, body), (name, body, fields))
+    ordered = sorted(functions.values(), key=lambda f: (short(f[0]), f[1], f[0]))
+    return [(name, body, [(f, shared[w[1]](f['addend']) if w[0] == 'symbol' and f['kind'] == PC32 and w[1] in shared else w)
+                          for f, w in fields]) for name, body, fields in ordered]
+
+
+def build_all(directory):
+    FIXED.symlink_to(ROOT)  # fails if another build is using it
+    try:
+        with ThreadPoolExecutor(4) as pool:  # results keep the order of UNITS
+            return [f for found in pool.map(lambda n: build(directory / f'units-{n}', n), UNITS) for f in found]
+    finally:
+        FIXED.unlink()
+
+
+def short(symbol):
+    return re.sub(r'17h[0-9a-f]{16}E?(\.llvm\.\d+)?$', '', symbol)
+
+
+def refers(image, start, offset, what):
+    """Whether the target operand has the referent the source has; None if only recorded."""
+    kind, value = what
+    address = image.operand(start, offset)
+    if kind == 'bytes':
+        return image.at(address, len(value) // 2).hex() == value
+    if kind == 'table':
+        raw = image.at(address, 4 * len(value))
+        return [address + entry - start for entry, in struct.iter_unpack('<i', raw)] == value
+    if kind == 'strings':
+        return all(image.at(address + 16 * k + 8, 8) == struct.pack('<Q', len(text) // 2)
+                   and image.at(image.pointers.get(address + 16 * k, 0), len(text) // 2).hex() == text
+                   for k, text in enumerate(value))
+    return None
+
+
+def own(symbol):
+    return CRATE in symbol
+
+
+def type_names(fields):
+    """Rust type names that the checked expectation strings of a body spell out."""
+    texts = [bytes.fromhex(t) for _, w in fields if w[0] in ('bytes', 'strings') for t in ([w[1]] if w[0] == 'bytes' else w[1])]
+    return sorted({m[1].decode() for t in texts for m in [NAMED.match(t)] if m})
+
+
+def evidence(symbol, size, fields):
+    """Why a body that agrees everywhere is this function and not another of the same shape.
+
+    'literals': its keys and names have two characters or more, or it has a jump table.
+    'code': a library generic, which makes no claim about a type, with 128 bytes or more.
+    Otherwise None: it needs an accepted caller.
+    """
+    texts = {t for _, w in fields if w[0] in ('bytes', 'strings') for t in ([w[1]] if w[0] == 'bytes' else w[1])}
+    letters = {t for t in texts if re.fullmatch(rb'[A-Za-z_][A-Za-z0-9_]*', bytes.fromhex(t))}
+    if sum(len(t) // 2 for t in letters) >= 2 or type_names(fields) or any(w[0] == 'table' for _, w in fields):
+        return 'literals'
+    if not own(symbol) and size - 4 * len(fields) >= 128:
+        return 'code'
+    return None
+
+
+def search(image, functions):
+    by_size = collections.defaultdict(list)
+    for start, end in image.ends.items():
+        by_size[end - start].append(start)
+    matches = collections.defaultdict(list)
+    for name, body, fields in functions:
+        plain = [f for f, _ in fields]
+        if len(body) - 4 * len(plain) < 20 or any(f['kind'] not in (PC32, PLT32, GOTPCREL) for f in plain):
+            continue
+        masked = {f['offset'] + i for f in plain for i in range(4)}
+        fixed = [i for i in range(len(body)) if i not in masked]
+        head = fixed[:12]
+        for start in by_size[len(body)]:
+            target = image.body(start)
+            if (len(target) == len(body) and all(target[i] == body[i] for i in head)
+                    and all(target[i] == body[i] for i in fixed)
+                    and all(refers(image, start, f['offset'], w) is not False for f, w in fields)):
+                matches[start].append((name, body, fields))
+    accepted = {}
+    for start, found in matches.items():
+        for basis in ('literals', 'code'):
+            first = next((f for f in found if evidence(f[0], len(f[1]), f[2]) == basis), None)
+            if first and start not in accepted:
+                accepted[start] = first, basis
+    # The rest needs an accepted caller whose source calls exactly this function there.
+    queue = collections.deque(sorted(accepted))
+    while queue:
+        caller = queue.popleft()
+        for field, what in accepted[caller][0][2]:
+            if what[0] == 'symbol' and field['kind'] == PLT32:
+                callee = image.operand(caller, field['offset'])
+                for found in matches.get(callee, []):
+                    if found[0] == what[1] and callee not in accepted:
+                        accepted[callee] = found, caller
+                        queue.append(callee)
+    return accepted
+
+
+SOURCE = 'symbol', 'source_offset', 'source_body_sha256', 'relocations', 'refers'
+
+
+def records(image, accepted, data):
+    """Records of the accepted functions. New bodies go after `data`: other packets may use the stored ones by offset."""
+    result, offsets = [], {}
+    for start, ((name, body, fields), basis) in sorted(accepted.items()):
+        if body not in offsets:
+            at = data.find(body)
+            offsets[body] = len(data) if at < 0 else at
+            data += body if at < 0 else b''
+        linked = [[w[0], short(w[1]) if w[0] == 'symbol' else w[1]] for _, w in fields]
+        result.append(dict(start=start, end=start + len(body), symbol=short(name), basis=basis,
+                           source_offset=offsets[body], source_body_sha256=digest(body),
+                           relocations=[f for f, _ in fields], refers=linked))
+    return result, data
+
+
+def pack(records):
+    """The stored document: each compiled function once, and the target functions that use it."""
+    sources, index, short_records = [], {}, []
+    for r in records:
+        source = {k: r[k] for k in SOURCE}
+        key = json.dumps(source)
+        if key not in index:
+            index[key] = len(sources)
+            sources.append(source)
+        short_records.append(dict(start=r['start'], end=r['end'], basis=r['basis'], source=index[key]))
+    return dict(target_sha256=SHA, sources=sources, records=short_records)
+
+
+def unpack(document):
+    return [dict(document['sources'][r['source']], **r) for r in document['records']]
+
+
+def measure(image, stored, data):
+    """Recheck stored records from the bodies and the target; return the totals."""
+    starts = {r['start']: r for r in stored}
+    total = collections.Counter()
+    for r in stored:
+        start, size = r['start'], r['end'] - r['start']
+        require(image.ends.get(start) == r['end'], f'{start:#x} is not a whole function')
+        body, target = data[r['source_offset']:r['source_offset'] + size], image.body(start)
+        require(digest(body) == r['source_body_sha256'], 'source body')
+        require(compare(body, target, r['relocations'])['relocation_qualified'], f'{start:#x} differs')
+        require(len(r['relocations']) == len(r['refers']), 'referents')
+        for field, what in zip(r['relocations'], r['refers']):
+            checked = refers(image, start, field['offset'], what)
+            require(checked is not False, f'{start:#x} refers to something else')
+            total['checked_operands' if checked else 'recorded_operands'] += 1
+        if isinstance(r['basis'], str):
+            require(evidence(r['symbol'], size, list(zip(r['relocations'], r['refers']))) == r['basis'],
+                    f'{start:#x} lacks evidence')
+        else:
+            caller = starts[r['basis']]
+            require(any(f['kind'] == PLT32 and image.operand(caller['start'], f['offset']) == start
+                        and w == ['symbol', r['symbol']] for f, w in zip(caller['relocations'], caller['refers'])),
+                    f'{start:#x} has no accepted caller')
+        total['by_' + (r['basis'] if isinstance(r['basis'], str) else 'caller')] += 1
+        total['functions'] += 1
+        total['bytes'] += size
+        total['raw_equal'] += sum(a == b for a, b in zip(body, target))
+    return dict(total)
+
+
+def reached(image, stored):
+    """Starts that a first-party record, or a library record naming a type, reaches through matched calls."""
+    by_start = {r['start']: r for r in stored}
+    found, queue = set(), collections.deque(r['start'] for r in stored if own(r['symbol']) or types(r))
+    while queue:
+        caller = by_start[queue.popleft()]
+        for field, what in zip(caller['relocations'], caller['refers']):
+            if field['kind'] == PLT32 and what[0] == 'symbol':
+                callee = image.operand(caller['start'], field['offset'])
+                if callee in by_start and by_start[callee]['symbol'] == what[1] and callee not in found:
+                    found.add(callee)
+                    queue.append(callee)
+    return found
+
+
+def types(record):
+    return type_names(list(zip(record['relocations'], record['refers'])))
+
+
+def reused(stored):
+    """Starts of records whose compiled body an earlier record (by address) already uses."""
+    seen, out = set(), set()
+    for r in sorted(stored, key=lambda r: r['start']):
+        if r['source_offset'] in seen:
+            out.add(r['start'])
+        seen.add(r['source_offset'])
+    return out
+
+
+def window(record, image, called=frozenset(), reuse=frozenset()):
+    start, evidence = record['start'], f'{REL}/comparison.json'
+    mine, named = own(record['symbol']), types(record)
+    parent = re.findall(r'\.\.(\w+?)(?:\$GT\$|\$u20\$as)', record['symbol']) if mine else []
+    attributed = mine or bool(named) or start in called
+    what = (f'Deserialize for {parent[0]}' if parent else
+            f'Decoder of {", ".join(named[:4])} ({record["symbol"]})' if named else
+            f'Decoder generic reached from an Action payload ({record["symbol"]})' if attributed else
+            f'serde/rmp-serde/serde_json generic instance, caller not established ({record["symbol"]})')
+    extra = {} if mine else {'dependency': 'vendored-crates'}
+    return dict(id=f'node115-alt-action-deserialize-{start:x}', label=what,
+                component='action-wire' if attributed else 'foundation', **extra, target='node115',
+                start=start, end=record['end'], target_body_sha256=digest(image.body(start)),
+                source=dict(path=f'{REL}/bodies.bin', encoding='binary', offset=record['source_offset'],
+                            body_sha256=record['source_body_sha256']),
+                source_kind=('first-party clean-room rebuild' if mine else 'published-crate rebuild')
+                + (' (reused for an additional target copy of the same compiled body)' if start in reuse else ''),
+                boundary_basis='Complete #115 .text FDE; ' + BASIS.get(record['basis'], 'called from a matched caller'),
+                evidence=evidence, relocations=dict(path=evidence, pointer=['sources', record['source'], 'relocations']))
+
+
+def register(image, stored):
+    shard = json.loads(SHARD.read_text())
+    shard['windows'] = [w for w in shard['windows'] if not w['source']['path'].startswith(REL + '/')]
+    taken = sorted((w['start'], w['end']) for w in load_registry(ROOT)['windows']
+                   if w['target'] == 'node115' and not w['source']['path'].startswith(REL + '/'))
+    added, called, again = [], reached(image, stored), reused(stored)
+    for record in stored:
+        at = bisect.bisect_left(taken, (record['end'],))
+        if not any(end > record['start'] for _, end in taken[max(0, at - 4):at]):
+            added.append(window(record, image, called, again))
+    shard['windows'] += added
+    SHARD.write_text(json.dumps(shard, separators=(',', ':'), ensure_ascii=False) + '\n')
+    return len(added), sum(w['end'] - w['start'] for w in added)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--build', type=Path, metavar='DIR')
+    parser.add_argument('--write', action='store_true')
+    args = parser.parse_args()
+    image = Image(NODE.read_bytes())
+    document, bodies = HERE / 'comparison.json', HERE / 'bodies.bin'
+    if args.build:
+        found, data = records(image, search(image, build_all(args.build)), bodies.read_bytes() if bodies.exists() else b'')
+        text = json.dumps(pack(found), separators=(',', ':')) + '\n'
+        if args.write:
+            document.write_text(text)
+            bodies.write_bytes(data)
+        else:
+            require(document.read_text() == text and bodies.read_bytes() == data, 'build differs from stored result')
+    stored = unpack(json.loads(document.read_text()))
+    print(json.dumps(measure(image, stored, bodies.read_bytes())))
+    if args.write:
+        print('registered functions, bytes:', *register(image, stored))
+
+
+if __name__ == '__main__':
+    main()
