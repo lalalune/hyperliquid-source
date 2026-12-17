@@ -258,6 +258,7 @@ where
     let mut subcommand: Option<Subcommand> = None;
     let mut flags = BTreeSet::new();
     let mut values = BTreeMap::new();
+    let mut missing_value = None;
     let mut repeated_flag = None;
     let mut earlier_values = Vec::new();
 
@@ -341,14 +342,17 @@ where
                 Some(v) => v,
                 None => {
                     idx += 1;
-                    // At 0x162ce1d a new long option ends the pending value.
-                    let run_value = sub.uses_common_run_options()
-                        && matches!(name, "replica-cmds-style" | "write-user-clearinghouse-states");
-                    items
-                        .get(idx)
-                        .filter(|value| !run_value || !value.starts_with("--"))
-                        .ok_or_else(|| CliError::MissingOptionValue(name.to_string()))?
-                        .clone()
+                    // The classifier returns the next long name to the scanner
+                    // (0x162ce1d). Its error or action precedes finalization.
+                    let next = items.get(idx)
+                        .ok_or_else(|| CliError::MissingOptionValue(name.to_string()))?;
+                    let captured = !sub.uses_common_run_options()
+                        || matches!(name, "replica-cmds-style" | "write-user-clearinghouse-states");
+                    if captured && next.starts_with("--") {
+                        missing_value.get_or_insert(name);
+                        continue;
+                    }
+                    next.clone()
                 }
             };
             if let Some(previous) = values.insert(name.to_string(), val)
@@ -364,6 +368,10 @@ where
     }
 
     let sub = subcommand.ok_or(CliError::MissingSubcommand)?;
+
+    if let Some(name) = missing_value {
+        return Err(CliError::MissingOptionValue(name.to_string()));
+    }
 
     for req in required_options_for(sub) {
         if !values.contains_key(*req) {
