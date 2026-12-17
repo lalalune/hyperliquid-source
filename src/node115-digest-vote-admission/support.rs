@@ -54,3 +54,47 @@ pub fn replace_flat_hit(
     }
     exchange(row, value, incoming)
 }
+
+/// Search a retained tree and replace the first exact hit, including one
+/// in an internal node. The map resolves synthetic addresses to node images.
+/// Height is the number of edges to a leaf. Supply a valid ordered tree after
+/// representation selection. Missing keys and unreadable path fields return
+/// None without mutation. No insertion, allocation or rebalancing is modeled.
+pub fn replace_tree_hit(
+    nodes: &mut std::collections::BTreeMap<u64, Vec<u8>>,
+    mut address: u64,
+    mut height: usize,
+    voter: Voter,
+    incoming: SupportSlot,
+) -> Option<SupportSlot> {
+    use std::cmp::Ordering;
+    if height >= nodes.len() {
+        return None;
+    }
+    let (keys, values, count_offset, edges) = match voter {
+        Voter::Key20(_) => (0x320, 8, 0x3fe, 0x400),
+        Voter::Key32(_) => (0, 0x168, 0x482, 0x488),
+    };
+    let key = voter.key();
+    loop {
+        if address == 0 {
+            return None;
+        }
+        let node = nodes.get_mut(&address)?;
+        let count = u16::from_le_bytes(*node.get(count_offset..)?.first_chunk()?) as usize;
+        if count > 11 {
+            return None;
+        }
+        let mut rank = 0;
+        while rank < count {
+            let start = keys + rank * key.len();
+            match key.cmp(node.get(start..start + key.len())?) {
+                Ordering::Less => break,
+                Ordering::Equal => return exchange(node, values + rank * incoming.len(), incoming),
+                Ordering::Greater => rank += 1,
+            }
+        }
+        height = height.checked_sub(1)?;
+        address = u64::from_le_bytes(*node.get(edges + 8 * rank..)?.first_chunk()?);
+    }
+}

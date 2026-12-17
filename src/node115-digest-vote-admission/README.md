@@ -15,3 +15,5 @@ snapshot reflecting any first insertion; this API is not a batch transaction.
 The separate support module handles replacement after admission in physical
 support storage. It takes a checked flat hit and copies all 72 opaque bytes.
 It does not change the read-only admission query or verify the value.
+For retained trees, replace_tree_hit resolves child addresses through a
+caller-supplied map of node images. It handles exact internal and leaf hits.
