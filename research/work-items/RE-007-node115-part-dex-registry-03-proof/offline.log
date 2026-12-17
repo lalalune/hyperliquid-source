@@ -1,0 +1,44 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+rustc 1.95.0 (59807616e 2026-04-14)
+    Finished `release` profile [optimized] target(s) in 0.01s
+    Finished `release` profile [optimized] target(s) in 0.02s
+     Running unittests src/main.rs (work/d03/build/release/deps/guard115-f288532d2dbfc3b5)
+
+running 1 test
+test registry_matches_serde_at_width_transitions ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++0x09e write_uint -> 0x25e9f10
++0x10e write_uint -> 0x25e9f10
++0x159 do_reserve_and_handle -> 0x231e050
++0x17d do_reserve_and_handle -> 0x231e050
++0x1ab do_reserve_and_handle -> 0x231e050
++0x1d3 do_reserve_and_handle -> 0x231e050
++0x1f7 do_reserve_and_handle -> 0x231e050
+rejected unresolved first call before placement
+FDE 0xd87cf4 [0x2c7dea0,0x2c7e0a9)
+FDE 0xd841c4 [0x2bc2700,0x2bc2e34)
+witness node115-w20-rmp-serde-a-25e9f10
+witness node115-coll-w12-231e050
+reachable instructions 129
+2bc2806 498d7648 lea rsi, [r14 + 0x48]
+2bc2864 e837b60b00 call 0x2c7dea0
+2c7dee1 498b5708 mov rdx, qword ptr [r15 + 8]
+2c7df10 48b96c6173745f627563 movabs rcx, 0x6375625f7473616c
+2c7df2e 49bc0000000000000080 movabs r12, 0x8000000000000000
+2c7df3e e8cdbf96ff call 0x25e9f10
+2c7df80 48b9745f6d696c6c6973 movabs rcx, 0x73696c6c696d5f74
+2c7df8f 48b96275636b65745f6d movabs rcx, 0x6d5f74656b637562
+2c7dfa5 498b17 mov rdx, qword ptr [r15]
+2c7dfae e85dbf96ff call 0x25e9f10
+2c7dff9 e852006aff call 0x231e050
+2c7e01d e82e006aff call 0x231e050
+2c7e04b e800006aff call 0x231e050
+2c7e073 e8d8ff69ff call 0x231e050
+2c7e097 e8b4ff69ff call 0x231e050
+raw equal 497 of 521
+raw differences [160, 161, 272, 273, 346, 347, 348, 349, 382, 383, 384, 385, 428, 429, 430, 431, 468, 469, 470, 471, 504, 505, 506, 507]
+placed equal 521 7a8b5ccb114ef7ed3834544980b9d06b6226f466d6d77776eabe268b04420c48
+rejected mismatch at +0x44
+rejected mismatch at +0x9f

@@ -110,3 +110,82 @@ fn orders_match_the_target() {
     }
     assert_eq!((placed, none), (598, 282));
 }
+
+#[test]
+fn lot_conversion_rejects_invalid_metadata_before_sizing() {
+    use exchange::assets::MetaError;
+
+    let order = |token, amount, sz_decimals, wei_decimals| {
+        // The listing and the token table are separate inputs to SpotView.
+        let meta = SpotMeta::new(
+            vec![SpotPairMeta {
+                base: Token(1),
+                quote: Token(0),
+            }],
+            vec![
+                SpotTokenMeta {
+                    sz_decimals: 0,
+                    wei_decimals: 8,
+                },
+                SpotTokenMeta {
+                    sz_decimals,
+                    wei_decimals,
+                },
+            ],
+        );
+        let spot = SpotView {
+            meta: &meta,
+            token_spots: &[vec![], vec![0], vec![0]],
+            prices: &BTreeMap::new(),
+        };
+        backstop_order(
+            &BackstopRequest {
+                token,
+                sell: true,
+                amount,
+                interval_s: 1.0,
+            },
+            None,
+            &BTreeMap::new(),
+            &BTreeMap::from([(token, reserve(100))]),
+            &spot,
+            |_| PairMarket {
+                px: NonZeroU64::new(100).unwrap(),
+                min_value: 0,
+                fixed_tick: false,
+            },
+        )
+        .map(|order| order.map(|o| o.size))
+    };
+
+    let lot = 10_000_000_000_000_000_000;
+    assert_eq!(order(1, lot - 1, 0, 19), Ok(None));
+    assert_eq!(order(1, lot, 0, 19), Ok(Some(1)));
+    assert_eq!(order(1, 17, 2, 2), Ok(Some(17)));
+    assert_eq!(order(1, 0, 0, 20), Ok(None));
+    // At both market and limit price 100, each cap is 500 billion lots.
+    for difference in 0..20 {
+        let lots = u64::MAX / 10_u64.pow(u32::from(difference));
+        assert_eq!(
+            order(1, u64::MAX, 0, difference),
+            Ok(Some(lots.min(500_000_000_000)))
+        );
+    }
+    for difference in 20..=u8::MAX {
+        assert_eq!(
+            order(1, u64::MAX, 0, difference),
+            Err(MetaError::Pow10Overflow(difference))
+        );
+    }
+    assert_eq!(
+        order(1, 1, 2, 1),
+        Err(MetaError::TokenDecimalUnderflow {
+            wei_decimals: 1,
+            sz_decimals: 2
+        })
+    );
+    assert_eq!(
+        order(2, 1, 0, 0),
+        Err(MetaError::SpotTokenOutOfBounds { token: 2, len: 2 })
+    );
+}

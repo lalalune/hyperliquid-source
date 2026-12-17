@@ -1,0 +1,34 @@
+Authorized checkout: /home/user/jobs/3, Boat bx_b7jsrxny; static and offline analysis.
+Source base: fbb034bc5. Target SHA-256:
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+
+Tools: Python 3.12.3; Capstone 5.0.7; pyelftools 0.33;
+GNU objdump (GNU Binutils for Ubuntu) 2.42 (exploration only).
+
+make doctor > work/worker13/doctor.log 2>&1
+PASS (exit 0); this is analysis availability, not an exact rebuild result.
+make verify > work/worker13/verify.log 2>&1
+PASS (exit 0); authenticated artifact, 39 imports, all pinned source repositories,
+9666 evidence manifests / 70634 entries verified; one pre-existing grandfathered row.
+
+python3 -B research/work-items/RE-009-i3923-abci-ownership-unwind-staging/replay.py --record
+python3 -B research/work-items/RE-009-i3923-abci-ownership-unwind-staging/replay.py
+python3 -O -B research/work-items/RE-009-i3923-abci-ownership-unwind-staging/replay.py
+All PASS: 29 cleanup calls; 10 copied objects; 140 instruction mutations rejected;
+29 LSDA call-site byte mutations rejected; eight half-open boundary controls.
+32 other instruction mutations are explicitly outside the bounded claim,
+including unused guard/scalar staging and the separately bound terminal GOT call.
+Development refinement narrowed movq value annotations to their actual eight-byte
+argument widths and authenticated _Unwind_Resume through PLT/JUMP_SLOT metadata.
+No failed final check; no capture execution or Rust build attempted.
+
+git diff --check
+PASS (exit 0).
+
+git fetch origin main
+PASS: initial origin/main 42a0081a4; final 432bf79d6. The server reported a forced
+update to its main ref; this worker performed no reset/rebase/merge or force action.
+Latest-tree grep still finds only the RE-016 packet's explicit exclusion of this
+materializer landing pad; no new overlapping ownership packet found.
+Full suite and catalogue verification remain assigned to the coordinator.
+No inventory/literal interpretation changed; make reproduce was not needed.

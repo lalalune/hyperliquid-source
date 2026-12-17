@@ -37,6 +37,7 @@ def _stage_minimal_root(folder):
         'research/components.json',
         'research/progress.json',
         'research/imported/hl-node-115.inventory.json',
+        catalogue.SCORECARD,
     ):
         dest = root / rel
         dest.parent.mkdir(parents=True, exist_ok=True)

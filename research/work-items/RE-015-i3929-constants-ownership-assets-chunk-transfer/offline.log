@@ -1,0 +1,15 @@
+Python 3.12.3 Capstone 5.0.7
+PASS: 4 FDE bounds/hashes; 125 operand checks; 29 CFG edges; memcpy relocation; 15 semantic corruption rejections; 68 algebraic boundary cases
+Static only; no target execution, normalization, new comparison windows or gate credit.
+make doctor verify > work/worker45-doctor-verify.log 2>&1: PASS (exit 0)
+  Authenticated retained inputs; verified 39 imported files and pinned sources.
+  Verified 9656 evidence-packet manifests and 70568 entries before this increment.
+make -j2 reproduce > work/worker45-reproduce-next.log 2>&1: PASS (exit 0)
+  Reproduced hl-node-115 inventory and hl-visor inventory; no generated edits.
+git fetch origin main: PASS (exit 0), advanced 42a0081a4 to c3576bc3a.
+  Fetch was slow; a bounded retry was started before the first fetch returned.
+git grep -n -i -E '3d9c150|3ebda40|assets-chunk-transfer' origin/main -- 'research/work-items/*/README.md': no matches.
+git diff --check: PASS.
+timeout 60 git fetch origin main: PASS (exit 0); final main a9c19473ef9576689483f4613553c7abb11752a4
+Final-main README overlap search: no matches (git grep exit 1, no errors).
+Packet manifest SHA-256 checks: PASS, all four payload files.

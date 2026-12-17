@@ -1,7 +1,7 @@
 # RE-010 #3924: 68 Timed and Recording Action-Dispatch Entry Wrappers (Wave 2)
 
 Target: Linux x86-64 node `#115` (`artifacts/node/115/hl-node`), SHA-256
-`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Static parsing and offline `rustc 1.95.0` ThinLTO builds only (`0` `crates.io` registry entries).
+`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Static parsing and offline `rustc 1.95.0` ThinLTO builds only.
 
 ## Summary
 
@@ -16,6 +16,11 @@ Combined with Wave 1 (`52` FDEs / `102,748 B`), `120 / 184` timed/recording entr
 - **Per-family compiler flags:** Reuses the exact established central-wrapper LLVM/LTO profiles across 19 build groups covering actions `12, 14, 15, 16, 19, 20, 22, 23, 26, 29, 30, 31, 33, 35, 38, 40, 41, 46, 50, 56, 57, 58, 60, 63, 67, 68, 69, 70, 71, 75, 81, 82, 89, 90`.
 
 ## Verification
+
+The shared `ad_val_ref` harness needs the nine crates.io packages pinned in
+its lockfile. On a machine with an empty Cargo cache, prepare these once
+before the offline checks with
+`cargo +1.95.0 fetch --locked --manifest-path research/work-items/RE-010-node115-action-dispatch-logic-byte-matches/harness/Cargo.toml`.
 
 - `python3 research/work-items/RE-010-node115-timed-recording-wrappers-wave2/verify.py` (fresh offline `rustc +1.95.0` rebuild checked byte-for-byte against `rebuilt.hex` and `records.json`)
 - `python3 -m unittest tests/test_action_dispatch_timed_recording_wrappers_wave2_115.py` (MANIFEST SHA-256 check, fresh rebuild match, 3 negative corruption / Rule-H controls, and registry pin check)

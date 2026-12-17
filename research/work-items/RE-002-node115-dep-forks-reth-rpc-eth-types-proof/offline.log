@@ -1,0 +1,37 @@
+RE-002 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+FDE 0xcc3294 0x1681da0 25
+FDE 0x106ff18 0x16c1830 7093
+FDE 0x107ae8c 0x171f7e0 848
+FDE 0x10fb7d0 0x2355610 737
+FDE 0x115b460 0x294cfc0 1138
+FDE 0x116b71c 0x2a1fd20 8013
+FDE 0x116bba4 0x2a26d40 5568
+0x235589d -> 0x642d118 src/fee_history.rs 34 28
+0x23558ac -> 0x642d118 src/fee_history.rs 34 28
+0x2a217c3 -> 0x64438e0 src/fee_history.rs 70 43
+0x2a217b1 -> 0x64438f8 src/fee_history.rs 68 13
+0x171fa94 -> 0x640eb38 src/utils.rs 19 13
+call 0x294d1dd 0x64e2248 -> 0x171f7e0
+call 0x2a27cf5 0x64e2248 -> 0x171f7e0
+call 0x171fa9b 0x64df520 -> 0x1681da0
+rustc 1.95.0 (59807616e 2026-04-14)
+independent Rust bounds_and_borrow and checked_logs passed
+probe .text.prefix 110 98e01d4b49c7e6d7a7ddb9bfb3b7a0484cf4b6b78b7368db382bcd85823118d3
+0x171f960 add rax, qword ptr [r13 + rsi + 0x10] | 0x30 add rax, qword ptr [rdi + r8 + 0x10]
+0x171f965 jb 0x171fa94 | 0x35 jb 0x60
+0x171f96b lea rdi, [rsi + 0x28] | 0x37 lea r9, [r8 + 0x28]
+0x171f96f sub rcx, 1 | 0x3b sub rdx, 1
+0x171f973 jb 0x171f97d | 0x3f jb 0x49
+0x171f975 cmp rdx, rsi | 0x41 cmp rsi, r8
+0x171f978 mov rsi, rdi | 0x44 mov r8, r9
+0x171f97b jne 0x171f960 | 0x47 jne 0x30
+0x171f97d mov rcx, qword ptr [r13 + rdi - 0x10] | 0x49 mov r8, qword ptr [rdi + r9 - 0x10]
+role match 9 instructions, raw equal False
+0x171f9ac mov rdx, qword ptr [rbx + 0x18] | 0x52 mov rcx, qword ptr [rcx + 0x18]
+0x171f9b0 xor esi, esi | 0x56 xor edx, edx
+0x171f9b2 sub rdx, rcx | 0x58 sub rcx, r8
+0x171f9b5 cmovae rsi, rdx | 0x5b cmovae rdx, rcx
+role match 4 instructions, raw equal False
+rejected 0x171f964 0x171f960 add rax, qword ptr [r13 + rsi + 0x11] expected add rax, qword ptr [r13 + rsi + 0x10]
+rejected 0x171f967 0x171f965 jb 0x171fa93 expected jb 0x171fa94
+rejected 0x171f9b7 0x171f9b5 cmovb rsi, rdx expected cmovae rsi, rdx

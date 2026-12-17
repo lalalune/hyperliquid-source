@@ -1038,3 +1038,59 @@ impl Transfer<'_> {
         Ok(())
     }
 }
+
+/// Membership decision before the row write in #115 debit and credit.
+/// A vacant leaf identifies the insertion arguments to 0x3708fc0.
+#[derive(Debug, Eq, PartialEq)]
+pub enum MembershipSite {
+    Empty,
+    Present,
+    Vacant { leaf: u64, slot: usize },
+}
+
+impl Movement {
+    /// Search an admitted movement's packed membership tree at ledger+0x128.
+    /// The resolver maps captured node addresses to detached slices. Requires
+    /// sorted keys and a consistent height. None denotes missing/invalid storage.
+    pub fn membership_site<'a>(
+        self,
+        ledger: &[u8],
+        mut resolve: impl FnMut(u64) -> Option<&'a [u8]>,
+    ) -> Option<MembershipSite> {
+        fn word(bytes: &[u8], offset: usize) -> Option<u64> {
+            Some(u64::from_le_bytes(
+                bytes.get(offset..offset + 8)?.try_into().ok()?,
+            ))
+        }
+        let (Self::Debit(key, _) | Self::Credit(key, _)) = self;
+        let mut ptr = word(ledger, 0x128)?;
+        if ptr == 0 {
+            return Some(MembershipSite::Empty);
+        }
+        let mut height = word(ledger, 0x130)?;
+        loop {
+            let node = resolve(ptr)?;
+            let count = u16::from_le_bytes(node.get(0xe6..0xe8)?.try_into().ok()?) as usize;
+            // Eleven keys fit between the parent pointer and parent index.
+            if count > 11 {
+                return None;
+            }
+            let mut slot = 0;
+            for candidate in node[8..8 + count * 20].chunks_exact(20) {
+                match key.as_slice().cmp(candidate) {
+                    std::cmp::Ordering::Equal => return Some(MembershipSite::Present),
+                    std::cmp::Ordering::Less => break,
+                    std::cmp::Ordering::Greater => slot += 1,
+                }
+            }
+            if height == 0 {
+                return Some(MembershipSite::Vacant { leaf: ptr, slot });
+            }
+            ptr = word(node, 0xe8 + slot * 8)?;
+            if ptr == 0 {
+                return None;
+            }
+            height -= 1;
+        }
+    }
+}

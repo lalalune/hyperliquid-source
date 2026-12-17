@@ -1,0 +1,35 @@
+Base with initial regression test
+test lot_conversion_rejects_invalid_metadata_before_sizing ... FAILED
+test orders_match_the_target ... ok
+
+failures:
+
+---- lot_conversion_rejects_invalid_metadata_before_sizing stdout ----
+
+thread 'lot_conversion_rejects_invalid_metadata_before_sizing' (55784) panicked at /usr/local/rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/num/mod.rs:1274:5:
+attempt to multiply with overflow
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    lot_conversion_rejects_invalid_metadata_before_sizing
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--test backstop_order`
+Final debug and release
+     Running tests/backstop_order.rs (work/part-exchange-target/debug/deps/backstop_order-af2de582a814da0d)
+
+running 2 tests
+test lot_conversion_rejects_invalid_metadata_before_sizing ... ok
+test orders_match_the_target ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/backstop_order.rs (work/part-exchange-target/release/deps/backstop_order-254f93e9810b1fe5)
+
+running 2 tests
+test lot_conversion_rejects_invalid_metadata_before_sizing ... ok
+test orders_match_the_target ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

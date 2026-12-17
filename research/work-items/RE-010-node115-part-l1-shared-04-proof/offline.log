@@ -1,0 +1,165 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+rustc 1.95.0 (59807616e 2026-04-14)
+probe.rs a21f92d6775ae79427554ce6bfaf558bae5786adae6fcf8e522f23339930605e
+identifier_check.rs 784d3797ded3224473702cefccab5b7b063334b52bbeedf10bf10a6a4b5f4372
+006a0818 0000000000000050 0030a0f0 FDE cie=0039672c pc=0000000005373ab0..0000000005373e34 0x5372ab0 1f7ced3479160a43c78057acaf94cb9e5f323773bb69a801e93c1e1f8086c0b9
+006a0b0c 0000000000000050 0030a3e4 FDE cie=0039672c pc=0000000005378220..000000000537aa59 0x5377220 a3e072cdf8256e7299b1460d0f3219ff914069abade755e93d05b16a354f364f
+5378a52 e8b9dea2ff call 0x4da6910
+5378a66 4889ef mov rdi, rbp
+5378a81 e82ab0ffff call 0x5373ab0
+5378abd e84ee9a5ff call 0x4dd7410
+5378af2 e8d97fa5ff call 0x4dd0ad0
+5378aff 4889ef mov rdi, rbp
+5378b1a e891afffff call 0x5373ab0
+5373ab0 55 push rbp
+5373ab1 4157 push r15
+5373ab3 4156 push r14
+5373ab5 4155 push r13
+5373ab7 4154 push r12
+5373ab9 53 push rbx
+5373aba 4881ec88000000 sub rsp, 0x88
+5373ac1 4889cd mov rbp, rcx
+5373ac4 4989d7 mov r15, rdx
+5373ac7 4989f4 mov r12, rsi
+5373aca 4989fe mov r14, rdi
+5373acd 488b07 mov rax, qword ptr [rdi]
+5373ad0 4889c1 mov rcx, rax
+5373ad3 48f7d9 neg rcx
+5373ad6 7122 jno 0x5373afa
+5373ad8 498b4608 mov rax, qword ptr [r14 + 8]
+5373adc 31c9 xor ecx, ecx
+5373ade 4889c7 mov rdi, rax
+5373ae1 4885c0 test rax, rax
+5373ae4 0f95c2 setne dl
+5373ae7 7404 je 0x5373aed
+5373ae9 498b7e18 mov rdi, qword ptr [r14 + 0x18]
+5373aed 498b7610 mov rsi, qword ptr [r14 + 0x10]
+5373af1 88d1 mov cl, dl
+5373af3 31d2 xor edx, edx
+5373af5 4989c8 mov r8, rcx
+5373af8 eb56 jmp 0x5373b50
+5373afa 498b7618 mov rsi, qword ptr [r14 + 0x18]
+5373afe 4885f6 test rsi, rsi
+5373b01 7428 je 0x5373b2b
+5373b03 498b5610 mov rdx, qword ptr [r14 + 0x10]
+5373b07 31c9 xor ecx, ecx
+5373b09 4839c2 cmp rdx, rax
+5373b0c 480f43c8 cmovae rcx, rax
+5373b10 4829ca sub rdx, rcx
+5373b13 4889c7 mov rdi, rax
+5373b16 4829d7 sub rdi, rdx
+5373b19 4889f1 mov rcx, rsi
+5373b1c 4829f9 sub rcx, rdi
+5373b1f 7710 ja 0x5373b31
+5373b21 4801d6 add rsi, rdx
+5373b24 31c9 xor ecx, ecx
+5373b26 4889f0 mov rax, rsi
+5373b29 eb06 jmp 0x5373b31
+5373b2b 31d2 xor edx, edx
+5373b2d 31c0 xor eax, eax
+5373b2f 31c9 xor ecx, ecx
+5373b31 498b7608 mov rsi, qword ptr [r14 + 8]
+5373b35 48c1e205 shl rdx, 5
+5373b39 4801f2 add rdx, rsi
+5373b3c 48c1e005 shl rax, 5
+5373b40 4801f0 add rax, rsi
+5373b43 48c1e105 shl rcx, 5
+5373b47 4801f1 add rcx, rsi
+5373b4a 41b802000000 mov r8d, 2
+5373b50 4c89442408 mov qword ptr [rsp + 8], r8
+5373b55 4889542410 mov qword ptr [rsp + 0x10], rdx
+5373b5a 4889442418 mov qword ptr [rsp + 0x18], rax
+5373b5f 4889742420 mov qword ptr [rsp + 0x20], rsi
+5373b64 48894c2428 mov qword ptr [rsp + 0x28], rcx
+5373b69 48c744243000000000 mov qword ptr [rsp + 0x30], 0
+5373b72 4889442438 mov qword ptr [rsp + 0x38], rax
+5373b77 4889742440 mov qword ptr [rsp + 0x40], rsi
+5373b7c 48897c2448 mov qword ptr [rsp + 0x48], rdi
+5373b81 488d7c2450 lea rdi, [rsp + 0x50]
+5373b86 488d742408 lea rsi, [rsp + 8]
+5373b8b e890968000 call 0x5b7d220
+5373c7b 498b742458 mov rsi, qword ptr [r12 + 0x58]
+5373c80 488d542408 lea rdx, [rsp + 8]
+5373c85 4c89e7 mov rdi, r12
+5373c88 e8e34235fe call 0x36c7f70
+5373c8d 89c3 mov ebx, eax
+5373c8f 488d7c2408 lea rdi, [rsp + 8]
+5373c94 e8c72eedff call 0x5246b60
+5373c99 84db test bl, bl
+5373c9b 7437 je 0x5373cd4
+5373c9d 48b90000000000000080 movabs rcx, 0x8000000000000000
+5373ca7 498b4620 mov rax, qword ptr [r14 + 0x20]
+5373cab 4839c8 cmp rax, rcx
+5373cae 752b jne 0x5373cdb
+5373cb0 498b4628 mov rax, qword ptr [r14 + 0x28]
+5373cb4 31c9 xor ecx, ecx
+5373cb6 4889c6 mov rsi, rax
+5373cb9 4885c0 test rax, rax
+5373cbc 400f95c7 setne dil
+5373cc0 7404 je 0x5373cc6
+5373cc2 498b7638 mov rsi, qword ptr [r14 + 0x38]
+5373cc6 498b5630 mov rdx, qword ptr [r14 + 0x30]
+5373cca 4088f9 mov cl, dil
+5373ccd 31ff xor edi, edi
+5373ccf 4989c8 mov r8, rcx
+5373cd2 eb60 jmp 0x5373d34
+5373cd4 31c0 xor eax, eax
+5373cd6 e9b9000000 jmp 0x5373d94
+5373cdb 498b5638 mov rdx, qword ptr [r14 + 0x38]
+5373cdf 4885d2 test rdx, rdx
+5373ce2 7428 je 0x5373d0c
+5373ce4 498b4e30 mov rcx, qword ptr [r14 + 0x30]
+5373ce8 31f6 xor esi, esi
+5373cea 4839c1 cmp rcx, rax
+5373ced 480f43f0 cmovae rsi, rax
+5373cf1 4829f1 sub rcx, rsi
+5373cf4 4889c7 mov rdi, rax
+5373cf7 4829cf sub rdi, rcx
+5373cfa 4889d6 mov rsi, rdx
+5373cfd 4829fe sub rsi, rdi
+5373d00 7710 ja 0x5373d12
+5373d02 4801ca add rdx, rcx
+5373d05 31f6 xor esi, esi
+5373d07 4889d0 mov rax, rdx
+5373d0a eb06 jmp 0x5373d12
+5373d0c 31c9 xor ecx, ecx
+5373d0e 31c0 xor eax, eax
+5373d10 31f6 xor esi, esi
+5373d12 498b5628 mov rdx, qword ptr [r14 + 0x28]
+5373d16 488d0c89 lea rcx, [rcx + rcx*4]
+5373d1a 488d3c8a lea rdi, [rdx + rcx*4]
+5373d1e 488d0480 lea rax, [rax + rax*4]
+5373d22 488d0482 lea rax, [rdx + rax*4]
+5373d26 488d0cb6 lea rcx, [rsi + rsi*4]
+5373d2a 488d0c8a lea rcx, [rdx + rcx*4]
+5373d2e 41b802000000 mov r8d, 2
+5373d34 4c89442408 mov qword ptr [rsp + 8], r8
+5373d39 48897c2410 mov qword ptr [rsp + 0x10], rdi
+5373d3e 4889442418 mov qword ptr [rsp + 0x18], rax
+5373d43 4889542420 mov qword ptr [rsp + 0x20], rdx
+5373d48 48894c2428 mov qword ptr [rsp + 0x28], rcx
+5373d4d 48c744243000000000 mov qword ptr [rsp + 0x30], 0
+5373d56 4889442438 mov qword ptr [rsp + 0x38], rax
+5373d5b 4889542440 mov qword ptr [rsp + 0x40], rdx
+5373d60 4889742448 mov qword ptr [rsp + 0x48], rsi
+5373d65 488d5c2450 lea rbx, [rsp + 0x50]
+5373d6a 488d742408 lea rsi, [rsp + 8]
+5373d6f 4889df mov rdi, rbx
+5373d72 e8794ffdff call 0x5348cf0
+5373d77 4c89ff mov rdi, r15
+5373d7a 4889ee mov rsi, rbp
+5373d7d 4889da mov rdx, rbx
+5373d80 ff15dac31601 call qword ptr [rip + 0x116c3da]
+5373d86 89c3 mov ebx, eax
+5373d88 488d7c2450 lea rdi, [rsp + 0x50]
+5373d8d e87e39edff call 0x5247710
+5373d92 89d8 mov eax, ebx
+5373da5 c3 ret
+5373dcc 0f0b ud2
+decoded 233 direct jumps 26
+probe 0 matched 980 short reached 490 trace sha256 5a709524290a8c95751468b90cb056cfa648fba136dfec374ad8ba611d7c0b94
+probe 3 matched 980 short reached 490 trace sha256 5a709524290a8c95751468b90cb056cfa648fba136dfec374ad8ba611d7c0b94
+corrupted 0x5373b38 0x5 -> 0x4 diverged 676
+corrupted 0x5373c9b 0x74 -> 0x75 diverged 980
+corrupted 0x5373d00 0x77 -> 0x76 diverged 340

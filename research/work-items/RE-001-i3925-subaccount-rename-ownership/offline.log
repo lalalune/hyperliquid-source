@@ -1,0 +1,311 @@
+RE-001-i3925-subaccount-rename-ownership, Linux x86-64, base 51380396669285a5593aaed6525116922d3c9dec
+Python 3.12.3
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Base negative control, new test passing &input to old borrowed API
+$ cargo +1.95.0 test --offline --locked --release --manifest-path src/vaults/Cargo.toml --test rename_115
+assertion `left == right` failed: last-2
+  left: (<ptr1>, 5)
+ right: (<ptr2>, 16)
+$ python3 -Bu research/work-items/RE-001-i3925-subaccount-rename-ownership/verify.py
+RE-001-i3925-subaccount-rename-ownership a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2c03e05 -> [0x64e6a58] -> 0x366b0d0, 640 bytes
+0x366b0fe -> 0x4717a10 pad 0x366b329
+0x366b189 -> 0x64df4a0 pad 0x0
+0x366b1e7 -> 0x366b350 pad 0x366b324
+0x366b2e1 -> 0x64df4a0 pad 0x0
+0x366b2f8 -> 0x64df4a0 pad 0x0
+0x366b342 -> 0x64df4a0 pad 0x0
+0x366b34b -> 0x63f0a50 pad 0x0
+unwind-366b0fe-None -> resume, input releases 0
+unwind-366b0fe-'new' -> resume, input releases 1
+unwind-366b1e7-'' -> resume, input releases 0
+unwind-366b1e7-'new' -> resume, input releases 1
+74 rows. Unreached rename instructions: ['0x366b17c', '0x366b17f', '0x366b181', '0x366b184', '0x366b187', '0x366b189', '0x366b18f', '0x366b193', '0x366b197', '0x366b19d', '0x366b1bf', '0x366b243', '0x366b280']
+last-7 0x366b1a9 changed result: True
+last-2 0x366b175 changed result: True
+last-2 0x366b301 rejected: last-2 move
+last-2 0x366b305 rejected: last-2 move
+last-2 0x366b309 rejected: last-2 move
+last-2 0x366b2ec rejected: ('last-2', [(25769806208, 3)], [(25769806208, 22)])
+last-3 0x366b4be changed result: True
+missing-2 0x366b233 changed result: True
+byte-19 0x366b277 changed result: True
+last-0 0x366b30e changed result: True
+0x366b332 rejected missing input release
+0x366b337 rejected missing input release
+vector sha256 380e3c6e57d8640854fdc939253260d55918c9a7db333574a3a61b169fc7fa7e
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo +1.95.0 test --offline --locked --release --manifest-path src/vaults/Cargo.toml --test rename_115 (two fresh target directories)
+   Compiling node115-vault-address-permutation-adapter v0.1.0 (<repo>/src/node115-vault-address/permutation-adapter)
+   Compiling node115-event-context-permutation v0.1.0 (<repo>/src/node115-event-context-id/permutation-adapter)
+   Compiling node115-vault-weight-update v0.1.0 (<repo>/src/node115-vault-weight-update)
+   Compiling node115-vault-redistribution v0.1.0 (<repo>/src/node115-vault-redistribution)
+   Compiling node115-vault-address v0.1.0 (<repo>/src/node115-vault-address)
+   Compiling node115-event-context-id v0.1.0 (<repo>/src/node115-event-context-id)
+   Compiling node115-vault-create-context v0.1.0 (<repo>/src/node115-vault-create-context)
+   Compiling node115-vault-identity-guards v0.1.0 (<repo>/src/node115-vault-identity-guards)
+   Compiling vaults v0.1.0 (<repo>/src/vaults)
+    Finished `release` profile [optimized] target(s) in 1.38s
+     Running tests/rename_115.rs (<fresh>/release/deps/rename_115-eead9805fa23a574)
+
+running 1 test
+test action_31_moves_the_label_only_on_success ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-event-context-permutation v0.1.0 (<repo>/src/node115-event-context-id/permutation-adapter)
+   Compiling node115-vault-address-permutation-adapter v0.1.0 (<repo>/src/node115-vault-address/permutation-adapter)
+   Compiling node115-vault-weight-update v0.1.0 (<repo>/src/node115-vault-weight-update)
+   Compiling node115-vault-identity-guards v0.1.0 (<repo>/src/node115-vault-identity-guards)
+   Compiling node115-event-context-id v0.1.0 (<repo>/src/node115-event-context-id)
+   Compiling node115-vault-address v0.1.0 (<repo>/src/node115-vault-address)
+   Compiling node115-vault-redistribution v0.1.0 (<repo>/src/node115-vault-redistribution)
+   Compiling node115-vault-create-context v0.1.0 (<repo>/src/node115-vault-create-context)
+   Compiling vaults v0.1.0 (<repo>/src/vaults)
+    Finished `release` profile [optimized] target(s) in 1.17s
+     Running tests/rename_115.rs (<fresh>/release/deps/rename_115-eead9805fa23a574)
+
+running 1 test
+test action_31_moves_the_label_only_on_success ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/vaults/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running unittests src/lib.rs (work/vaultsuite/debug/deps/vaults-4543314685abdd00)
+
+running 7 tests
+test amount::index::tests::hashes_at_the_two_probe_entries ... ok
+test amount::index::tests::candidates_after_empty_and_deleted_controls ... ok
+test amount::tests::conversion_reads_dword_tags_and_divisors_and_byte_caps ... ok
+test amount::tests::missing_zero_does_not_retry_the_default_store ... ok
+test amount::tests::selected_cell_converts_tagged_rows_before_adding_held_amount ... ok
+test lifecycle::tests::signed_share_product_is_checked_after_multiplication ... ok
+test split::split_reweights_both_rows_before_settling_the_depositor ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial_115.rs (work/vaultsuite/debug/deps/adversarial_115-01b3e8756fa68d86)
+
+running 6 tests
+test checked_ratio_exact_node115_epsilon_and_nonfinite_boundaries ... ok
+test aggregate_vault_equity_tag_2_only_and_leader_reserve_cap ... ok
+test modify_sub_account_rejects_its_own_label ... ok
+test vault_amount_extra_flag_and_dual_overflow_recording ... ok
+test sub_account_cap_case_insensitive_dedup_and_modify ... ok
+test validate_new_vault_exact_error_tags_and_mainnet_lockup ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checked_ratio_115.rs (work/vaultsuite/debug/deps/checked_ratio_115-e9bdacc3ea4058a9)
+
+running 1 test
+test checked_ratio_matches_interpreted_binary_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/deposit_lock_115.rs (work/vaultsuite/debug/deps/deposit_lock_115-1d8509fd47d027a9)
+
+running 2 tests
+test lock_duration_rounding_and_both_saturation_steps ... ok
+test accepted_top_up_relocks_the_whole_position_but_a_rejection_does_not ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/deposit_move_core_115.rs (work/vaultsuite/debug/deps/deposit_move_core_115-6c62ffc57bf53c41)
+
+running 1 test
+test deposit_move_core_replays_node115_tsv_bit_for_bit ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/distribute_115.rs (work/vaultsuite/debug/deps/distribute_115-8a9991561626f6e6)
+
+running 1 test
+test distribute_matches_interpreted_binary_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/equity_walk_115.rs (work/vaultsuite/debug/deps/equity_walk_115-180406ca89ffd9f4)
+
+running 1 test
+test equity_looks_up_the_vault_then_every_stored_key ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/follower_equity_projection_115.rs (work/vaultsuite/debug/deps/follower_equity_projection_115-a2078db7c0ebf3a8)
+
+running 1 test
+test follower_equity_projection_matches_interpreted_binary_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/follower_state_summary_115.rs (work/vaultsuite/debug/deps/follower_state_summary_115-25b48f53cfc799ab)
+
+running 1 test
+test follower_state_summary_matches_interpreted_binary_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/indexed_amount_vectors_115.rs (work/vaultsuite/debug/deps/indexed_amount_vectors_115-287934abb53078d5)
+
+running 2 tests
+test vault_amount_with_third_matches_node115_0x44a9430_after_address_selection ... ok
+test packed_amount_matches_node115_0x44a9430_end_to_end ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/integration.rs (work/vaultsuite/debug/deps/integration-6862b6867c5058ea)
+
+running 17 tests
+test checked_ratio_matches_0x14ca350_boundaries ... ok
+test distribution_basis_rounding_at_binary64_integer_boundary ... ok
+test base_conversion_modes_bounds_and_saturation ... ok
+test share_split_cast_sends_nonfinite_products_to_zero_like_0x44af2f0 ... ok
+test protected_vault_sets_match_node115_binary_constants ... ok
+test end_to_end_vault_creation_handoff_and_reweight_pipeline ... ok
+test sub_account_admission_and_label_guard_match_0x366a620_and_0x366b350 ... ok
+test sub_account_modify_0x366b0d0_enforces_label_guard_and_membership ... ok
+test share_split_computes_leader_profit_commission_and_updates_state ... ok
+test share_split_infinite_commission_rate_pays_no_leader_commission ... ok
+test vault_aggregation_visits_every_stored_key ... ok
+test vault_distribute_0x44a97b0_enforces_gates_profit_share_and_residual ... ok
+test vault_move_core_enforces_identity_protected_sets_and_leader_5_percent ... ok
+test vault_amount_helper_handles_floor_div_100_and_overflows ... ok
+test vault_lifecycle_0x44ae320_0x44aad40_0x44abfb0_match_node115_constants ... ok
+test withdraw_gate_enforces_lockup_dust_leader_slack_and_kind_floor ... ok
+test distribution_stops_at_high_bit_basis_before_row_writes ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/ledger_events_115.rs (work/vaultsuite/debug/deps/ledger_events_115-cd74690ba7a99333)
+
+running 13 tests
+test recorder_dispatch_index ... ok
+test delta_offsets_are_the_serializers ... ok
+test deposit_err_records_nothing ... ok
+test context_hash_is_0x421dc00_of_word_28_then_word_08 ... ok
+test context_hash_mode_and_gate_follow_the_real_bytes ... ok
+test empty_or_failed_split_records_nothing ... ok
+test deposit_records_one_vault_deposit_for_depositor_and_vault ... ok
+test vault_create_fields_are_at_the_serializer_offsets ... ok
+test vault_creation_records_vault_create_not_the_move_core_deposit ... ok
+test sink_appends_rows_in_vector_mode_and_discards_without_a_recorder ... ok
+test vault_create_flag_domain_is_zero_on_every_entry ... ok
+test withdrawal_records_the_leader_commission_before_the_withdrawal ... ok
+test vault_create_images_match_both_fee_tails_of_all_three_bodies ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/lifecycle_limits_115.rs (work/vaultsuite/debug/deps/lifecycle_limits_115-b7352500d7863a6a)
+
+running 2 tests
+test deposit_bounds_precede_invalid_name_and_description ... ok
+test leader_reserve_increases_on_the_first_truncated_unit_above_the_floor ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/max_withdrawable_115.rs (work/vaultsuite/debug/deps/max_withdrawable_115-9b487ee097a5b3dd)
+
+running 1 test
+test max_withdrawable_matches_interpreted_binary_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/membership_115.rs (work/vaultsuite/debug/deps/membership_115-e41a1ca1859b0a83)
+
+running 2 tests
+test every_address_byte_matters_and_a_later_hit_skips_label_validation ... ok
+test missing_master_and_exhausted_rows_have_identical_ordered_payloads ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/protected_vault_sets_115.rs (work/vaultsuite/debug/deps/protected_vault_sets_115-d0f5c292d569b661)
+
+running 2 tests
+test protected_vault_set_a_matches_interpreted_binary_rows ... ok
+test protected_vault_set_b_matches_interpreted_binary_rows ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/relationship_equity_helper_115.rs (work/vaultsuite/debug/deps/relationship_equity_helper_115-2b5b2194b8c4bcaf)
+
+running 1 test
+test relationship_equity_helper_matches_interpreted_binary_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/rename_115.rs (work/vaultsuite/debug/deps/rename_115-cdc422886cb9b905)
+
+running 1 test
+test action_31_moves_the_label_only_on_success ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/share_split_115.rs (work/vaultsuite/debug/deps/share_split_115-696e1311d6de6ee0)
+
+running 1 test
+test share_split_matches_interpreted_binary_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/sub_account_derive_address_115.rs (work/vaultsuite/debug/deps/sub_account_derive_address_115-184659df02dacf71)
+
+running 1 test
+test derive_sub_account_address_matches_interpreted_binary_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/sub_account_is_sub_account_115.rs (work/vaultsuite/debug/deps/sub_account_is_sub_account_115-944fcd829d6a6fda)
+
+running 1 test
+test is_sub_account_matches_interpreted_binary_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sub_account_master_lookup_115.rs (work/vaultsuite/debug/deps/sub_account_master_lookup_115-141987acf75c2c90)
+
+running 1 test
+test master_lookup_matches_interpreted_binary_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vault_modify_115.rs (work/vaultsuite/debug/deps/vault_modify_115-7459eda9f8a844d9)
+
+running 1 test
+test vault_modify_replays_node115_tsv_bit_for_bit ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vault_new_115.rs (work/vaultsuite/debug/deps/vault_new_115-d20d9812a9eda3fd)
+
+running 1 test
+test vault_new_matches_interpreted_binary_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/withdraw_gate_115.rs (work/vaultsuite/debug/deps/withdraw_gate_115-0f3f7b61bab8455f)
+
+running 1 test
+test withdraw_gate_replays_node115_tsv_bit_for_bit ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests vaults
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ make index fde-index
+$ python3 -B -m unittest -v tests.test_vaults_closure_115 tests.test_vaults_behavior_subaccount_115
+test_manifest_matches_files (tests.test_vaults_closure_115.VaultsClosure115Test.test_manifest_matches_files) ... ok
+test_verify_self_test_passes (tests.test_vaults_closure_115.VaultsClosure115Test.test_verify_self_test_passes) ... ok
+test_manifest_sha256 (tests.test_vaults_behavior_subaccount_115.VaultsBehaviorSubAccount115Test.test_manifest_sha256) ... ok
+test_rows_rederive_and_controls_bite (tests.test_vaults_behavior_subaccount_115.VaultsBehaviorSubAccount115Test.test_rows_rederive_and_controls_bite) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 14.796s
+
+OK

@@ -1,0 +1,89 @@
+{
+  "component": "action-dispatch",
+  "issue": 3924,
+  "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "command": [
+    "rustc",
+    "+1.95.0",
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Ccodegen-units=16",
+    "-Clto=thin",
+    "-Clink-arg=-Wl,--emit-relocs",
+    "--crate-name",
+    "release",
+    "release.rs",
+    "-o",
+    "release"
+  ],
+  "source_sha256": "f67e96176543bfaa454632012a9dfc4350638f70ecb60678f0b754926ba04215",
+  "identical_builds": 2,
+  "start": 90334592,
+  "end": 90334619,
+  "target_sha256": "37fcdaf8ecec7780def4d1958d0830376c9e7a32524083665eb9ea46581b72ac",
+  "linked": {
+    "va": 107648,
+    "symbol": "_ZN4core3ptr116drop_in_place$LT$core..result..Result$LT$core..option..Option$LT$release..Success$GT$$C$release..ActionError$GT$$GT$17h6955d9016ea661e5E",
+    "elf_sha256": "9560df2a55a9a6bc326400de1948a0ce56680db52e73fbefc315a72d15e1001f",
+    "body": "0fb60783f80f741283f8100f850f0000004883c710e916000000c3",
+    "fields": [
+      {
+        "offset": 13,
+        "kind": 4,
+        "addend": 38428,
+        "width": 4,
+        "symbol_value": 69248,
+        "rebuilt_symbol": "_ZN58_$LT$release..Success$u20$as$u20$core..ops..drop..Drop$GT$4drop17h68a7573deec41303E",
+        "rebuilt_destination": 107680
+      },
+      {
+        "offset": 22,
+        "kind": 4,
+        "addend": 38444,
+        "width": 4,
+        "symbol_value": 69248,
+        "rebuilt_symbol": "_ZN62_$LT$release..ActionError$u20$as$u20$core..ops..drop..Drop$GT$4drop17h8b32936ccbbbda28E",
+        "rebuilt_destination": 107696
+      }
+    ]
+  },
+  "source_body_sha256": "aa5ae30bb566eb422364ed1bbfe97cda2fe2c05a86a80f595a4e35add8611d5c",
+  "differing_offsets": [
+    13,
+    14,
+    15,
+    22,
+    23
+  ],
+  "raw_equal": 22,
+  "non_relocation_equal": 19,
+  "relocations": [
+    {
+      "offset": 13,
+      "kind": 4,
+      "addend": 38428,
+      "width": 4,
+      "symbol_value": 69248,
+      "rebuilt_symbol": "_ZN58_$LT$release..Success$u20$as$u20$core..ops..drop..Drop$GT$4drop17h68a7573deec41303E",
+      "rebuilt_destination": 107680,
+      "destination": "0x56374e0"
+    },
+    {
+      "offset": 22,
+      "kind": 4,
+      "addend": 38444,
+      "width": 4,
+      "symbol_value": 69248,
+      "rebuilt_symbol": "_ZN62_$LT$release..ActionError$u20$as$u20$core..ops..drop..Drop$GT$4drop17h8b32936ccbbbda28E",
+      "rebuilt_destination": 107696,
+      "destination": "0x5630000"
+    }
+  ],
+  "controls": {
+    "rejected_target_mutations": 27,
+    "rejected_swapped_tails": true
+  },
+  "inverse_nesting_body": "0fb60783f80f740683f810750ac34883c710e919000000e904000000"
+}

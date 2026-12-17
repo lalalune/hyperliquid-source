@@ -1,0 +1,24 @@
+Command: make doctor verify > work/worker03-doctor-verify.log 2>&1
+Result: exit 0
+9fb65e5148fda40ea1ec0d2b06863aae26dc51934f628dadc4e2b3568ec6cdfa  work/worker03-doctor-verify.log
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9659 evidence-packet manifests and 70593 entries (1 grandfathered rows reference no committed file).
+Python 3.12.3
+Capstone 5.0.7 pyelftools 0.33
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+Command: python3 -B research/work-items/RE-005-i3929-serialization-ownership-vector-drop/replay.py
+PASS: full 256-byte destructor, 81 instructions, 3 LSDA rows, 2 exceptional edges; pending-element separation; 29 boundary cases; 10 rejected corruptions
+Final replay after adding header and prefix-copy instruction checks:
+PASS: full 256-byte destructor, 81 instructions, 3 LSDA rows, 2 exceptional edges; pending-element separation; 29 boundary cases; 10 rejected corruptions

@@ -1,0 +1,112 @@
+export CARGO_HOME=$PWD/work/storage-a/empty CARGO_TARGET_DIR=$PWD/work/storage-a/build
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+cargo +1.95.0 test --offline --locked --manifest-path src/node115-db/Cargo.toml -j4 -- --test-threads=1
+test snapshot::tests::snapshot_record_ownership_layout ... ok
+test snapshot_root::tests::release_drains_only_present_leaves_in_slot_order ... ok
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --offline --locked --manifest-path src/node115-abci-blake3/Cargo.toml -j4 -- --test-threads=1
+test layout::buffered_snapshot_leaf ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-009-i3910-a-root-release/Cargo.toml -j4 -- --test-threads=1
+test snapshot_root::tests::release_drains_only_present_leaves_in_slot_order ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+python3 research/work-items/RE-009-i3910-a-root-release/verify_root.py
+warning: unexpected `cfg` condition value: `mipsel`
+  --> src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 0.01s
+RE-009-i3910-a-root-release a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x26b16d0 {'bytes': 300, 'raw_equal_bytes': 265, 'relocation_bytes': 36, 'non_relocation_bytes': 264, 'equal_non_relocation_bytes': 264, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [30, 31, 32, 50, 51, 52, 53, 110, 111, 112, 113, 153, 154, 155, 156, 191, 192, 193, 194, 253, 254, 255, 256, 282, 283, 284, 285, 290, 291, 292, 293, 296, 297, 298, 299], 'non_relocation_difference_offsets': []}
+0x23128d0 {'bytes': 316, 'raw_equal_bytes': 288, 'relocation_bytes': 36, 'non_relocation_bytes': 280, 'equal_non_relocation_bytes': 280, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [61, 62, 63, 64, 81, 82, 83, 84, 185, 186, 187, 188, 208, 209, 210, 211, 298, 299, 300, 301, 306, 307, 308, 309, 312, 313, 314, 315], 'non_relocation_difference_offsets': []}
+BufWriter 350 vs 348, 14 references checked, no helper credit
+python3 -B -m unittest discover -s tests -p test_storage_a_*115.py -v
+test_both_extents_and_all_displacements (test_storage_a_root_release_115.RootRelease.test_both_extents_and_all_displacements) ... ok
+test_reject_wrong_helper_even_on_unwind_path (test_storage_a_root_release_115.RootRelease.test_reject_wrong_helper_even_on_unwind_path) ... ok
+test_update_layout_anchors (test_storage_a_root_release_115.RootRelease.test_update_layout_anchors) ... ok
+test_writer_references_including_diagnostics (test_storage_a_root_release_115.RootRelease.test_writer_references_including_diagnostics) ... ok
+test_census (test_storage_a_snapshot_vectors_115.SnapshotVectors.test_census) ... ok
+test_corrupt_each_byte_including_calls_and_got (test_storage_a_snapshot_vectors_115.SnapshotVectors.test_corrupt_each_byte_including_calls_and_got) ... ok
+test_wrong_got_pointee_and_lsda (test_storage_a_snapshot_vectors_115.SnapshotVectors.test_wrong_got_pointee_and_lsda) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 1.203s
+
+OK
+python3 -B -m unittest discover -s tests -p test_abci_i3923_relocations_wave2_115.py -v
+test_pinned_check_and_negative_controls (test_abci_i3923_relocations_wave2_115.AbciRelocationsWave2Test.test_pinned_check_and_negative_controls) ... ok
+test_post_promotion_inline_and_indirect_prior_candidate (test_abci_i3923_relocations_wave2_115.AbciRelocationsWave2Test.test_post_promotion_inline_and_indirect_prior_candidate) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 5.420s
+
+OK
+python3 tools/byte_window_overlaps.py
+exit 0

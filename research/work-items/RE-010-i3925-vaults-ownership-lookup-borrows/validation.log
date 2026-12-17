@@ -1,0 +1,18 @@
+Remote repository /home/user/jobs/5, bx_gtcsntpg; static/offline work only.
+Base 8f5a27498649834e20595395653e50b94b9c26bd; earlier commits unchanged.
+Initial git fetch origin main: 42a0081a4; checked git ls-tree and git show.
+make -j2 doctor verify: PASS, verbose output work/worker29/doctor-verify.log.
+No target execution, networking beyond authorized origin/main fetch, Rust build,
+registry edits or generated-file updates. Full suite/catalogue coordinator-owned.
+Two exploratory calls used nonexistent Image.disasm / Image.relative_relocs APIs;
+both failed with AttributeError. Replaced with Capstone disasm / Image.relative.
+No verifier assertion failures occurred; original and all corruption controls pass.
+Final git fetch origin main: PASS, 432bf79d6e7fe10a6a022f9ce7d14f1ed4486f55.
+Fetch reported upstream forced update; no force option, reset, merge or rebase used.
+Changed vault packet on main: dispatch-low-vault-scope, dispatch slice ownership;
+no creation lookup borrow/effect overlap. Existing generic lookup comparison retained.
+python3 -B research/work-items/RE-010-i3925-vaults-ownership-lookup-borrows/replay.py: PASS.
+19 in-memory byte corruptions rejected, including field/bounds boundary controls.
+make -j2 verify: PASS; work/worker29/final-verify.log.
+Verified 9668 packet manifests and 70644 entries; one pre-existing grandfathered row.
+(cd packet && sha256sum -c MANIFEST.sha256): PASS.
