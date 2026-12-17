@@ -2,6 +2,7 @@ import hashlib
 import json
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -21,9 +22,19 @@ class TestConsensusPeerRelocations115(unittest.TestCase):
             actual = hashlib.sha256((PACKET / fname).read_bytes()).hexdigest()
             self.assertEqual(actual, expected, f"SHA-256 mismatch for {fname}")
 
+    def _registry_path(self, registry: dict) -> Path:
+        # The packet comparator expects a single JSON file with all windows inline.
+        (REPO / "work").mkdir(exist_ok=True)
+        with tempfile.NamedTemporaryFile("w", suffix=".json", dir=REPO / "work", delete=False) as tmp:
+            path = Path(tmp.name)
+            self.addCleanup(path.unlink, missing_ok=True)
+            json.dump(registry, tmp)
+        return path
+
     def test_rebuild_self_test(self) -> None:
+        registry = self._registry_path(byte_progress.load_registry(REPO))
         proc = subprocess.run(
-            [sys.executable, str(PACKET / "rebuild.py"), "--self-test"],
+            [sys.executable, str(PACKET / "rebuild.py"), "--self-test", "--registry", str(registry)],
             cwd=REPO,
             capture_output=True,
             text=True,
@@ -40,14 +51,14 @@ class TestConsensusPeerRelocations115(unittest.TestCase):
         placed_sha = hashlib.sha256((PACKET / "placed.bin").read_bytes()).hexdigest()
         comp_sha = hashlib.sha256((PACKET / "comparison.json").read_bytes()).hexdigest()
 
-        reg = json.loads((REPO / "research/byte-windows.json").read_text())
+        reg = byte_progress.load_registry(REPO)
         components = json.loads((REPO / "research/components.json").read_text())["components"]
 
         # Build staged delta directly from committed comparison.json & current registry
         import runpy
 
         mod = runpy.run_path(str(PACKET / "rebuild.py"))
-        _, _, rebuilt_comp, previous = mod["run_reconstruction"](REPO / "research/byte-windows.json")
+        _, _, rebuilt_comp, previous = mod["run_reconstruction"](self._registry_path(reg))
         self.assertEqual(rebuilt_comp, comp)
         delta = mod["build_delta"](comp["records"], previous, placed_sha, comp_sha)
 
