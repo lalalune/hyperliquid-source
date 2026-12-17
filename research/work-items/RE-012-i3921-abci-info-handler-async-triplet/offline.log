@@ -433,3 +433,9 @@ differing diff lines: 18
 $ python3 research/work-items/RE-012-i3921-abci-info-handler-async-triplet/cmp.py 0x29832c0 0x298356a mybin <wa_s32_ro closure>   (inner, already registered window)
 _ZN5mylib20AbciStateInfoHandler9wa_s32_ro28_$u7b$$u7b$closure$u7d$$u7d$17hedd3d75157eb7eddE 161 161
 differing diff lines: 0
+$ python3 research/work-items/RE-012-i3921-abci-info-handler-async-triplet/cmp.py 0x2968b40 0x2968e6a mybin <ob_str closure from the outer_s32k build>   (sibling outer, other inner vtable)
+_ZN5mylib20AbciStateInfoHandler6ob_str28_$u7b$$u7b$closure$u7d$$u7d$17hb8753d431b8895dcE 194 194
+differing diff lines: 14
+$ python3 research/work-items/RE-012-i3921-abci-info-handler-async-triplet/cmp.py 0x2968e70 0x296919a mybin <ob_str closure from the outer_s32k build>   (sibling outer, other inner vtable)
+_ZN5mylib20AbciStateInfoHandler6ob_str28_$u7b$$u7b$closure$u7d$$u7d$17hb8753d431b8895dcE 194 194
+differing diff lines: 14
