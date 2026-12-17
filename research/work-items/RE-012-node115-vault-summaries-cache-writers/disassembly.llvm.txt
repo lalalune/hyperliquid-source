@@ -263,7 +263,17 @@
  250502a: eb df                        	jmp	0x250500b <.text+0x10ebd0b>
  250502c: ff 15 8e a4 fd 03            	call	qword ptr [rip + 0x3fda48e] # 0x64df4c0
 
-## init future 1: owner, boxed compute future, poll, constructor call [0x2aed829, 0x2aed99d)
+## init future 1: self-pointer spill at entry [0x2aeaf3d, 0x2aeaf5e)
+ 2aeaf3d: 48 89 74 24 18               	mov	qword ptr [rsp + 0x18], rsi
+ 2aeaf42: 48 89 fb                     	mov	rbx, rdi
+ 2aeaf45: 0f b6 47 71                  	movzx	eax, byte ptr [rdi + 0x71]
+ 2aeaf49: 48 8d 0d 9c 92 b1 fd         	lea	rcx, [rip - 0x24e6d64]  # 0x6041ec
+ 2aeaf50: 48 63 04 81                  	movsxd	rax, dword ptr [rcx + 4*rax]
+ 2aeaf54: 48 01 c8                     	add	rax, rcx
+ 2aeaf57: 48 89 7c 24 10               	mov	qword ptr [rsp + 0x10], rdi
+ 2aeaf5c: ff e0                        	jmp	rax
+
+## init future 1: user-role cache, boxed compute future, poll, constructor call [0x2aed829, 0x2aed99d)
  2aed829: 48 8d bb d8 0c 00 00         	lea	rdi, [rbx + 0xcd8]
  2aed830: 48 8d 15 86 76 b1 fd         	lea	rdx, [rip - 0x24e897a]  # 0x604ebd
  2aed837: 4c 8d 05 ea 8a 95 03         	lea	r8, [rip + 0x3958aea]   # 0x6446328
@@ -364,7 +374,62 @@
  2aee4f3: 48 8b 83 f0 13 00 00         	mov	rax, qword ptr [rbx + 0x13f0]
  2aee4fa: e9 c0 f3 ff ff               	jmp	0x2aed8bf <.text+0x16d45bf>
 
-## init future 2: owner, boxed compute future, poll, constructor call [0x2cb8e49, 0x2cb8fbd)
+## init future 1: X, ArcInner image, allocation and strong increment [0x2aedbdc, 0x2aedcb7)
+ 2aedbdc: 48 8d bc 24 e0 03 00 00      	lea	rdi, [rsp + 0x3e0]
+ 2aedbe4: b9 1f 00 00 00               	mov	ecx, 0x1f
+ 2aedbe9: 48 89 c6                     	mov	rsi, rax
+ 2aedbec: 48 8b 5c 24 10               	mov	rbx, qword ptr [rsp + 0x10]
+ 2aedbf1: e8 fa 58 a1 ff               	call	0x25034f0 <.text+0x10ea1f0>
+ 2aedbf6: 48 8d b3 d8 0c 00 00         	lea	rsi, [rbx + 0xcd8]
+ 2aedbfd: 4c 8d b4 24 10 32 00 00      	lea	r14, [rsp + 0x3210]
+ 2aedc05: 4c 8b 2d fc 18 9f 03         	mov	r13, qword ptr [rip + 0x39f18fc] # 0x64df508
+ 2aedc0c: ba f8 06 00 00               	mov	edx, 0x6f8
+ 2aedc11: 4c 89 f7                     	mov	rdi, r14
+ 2aedc14: 41 ff d5                     	call	r13
+ 2aedc17: 48 8d b3 e0 13 00 00         	lea	rsi, [rbx + 0x13e0]
+ 2aedc1e: 48 8d bc 24 08 39 00 00      	lea	rdi, [rsp + 0x3908]
+ 2aedc26: ba d0 06 00 00               	mov	edx, 0x6d0
+ 2aedc2b: 41 ff d5                     	call	r13
+ 2aedc2e: 48 8d bc 24 d8 3f 00 00      	lea	rdi, [rsp + 0x3fd8]
+ 2aedc36: 48 8d b4 24 e0 03 00 00      	lea	rsi, [rsp + 0x3e0]
+ 2aedc3e: ba c0 06 00 00               	mov	edx, 0x6c0
+ 2aedc43: 41 ff d5                     	call	r13
+ 2aedc46: 48 c7 84 24 e0 03 00 00 01 00 00 00  	mov	qword ptr [rsp + 0x3e0], 0x1
+ 2aedc52: 48 c7 84 24 e8 03 00 00 01 00 00 00  	mov	qword ptr [rsp + 0x3e8], 0x1
+ 2aedc5e: 48 8d bc 24 f0 03 00 00      	lea	rdi, [rsp + 0x3f0]
+ 2aedc66: ba 88 14 00 00               	mov	edx, 0x1488
+ 2aedc6b: 4c 89 f6                     	mov	rsi, r14
+ 2aedc6e: 41 ff d5                     	call	r13
+ 2aedc71: bf 98 14 00 00               	mov	edi, 0x1498
+ 2aedc76: ff 15 04 18 9f 03            	call	qword ptr [rip + 0x39f1804] # 0x64df480
+ 2aedc7c: 48 85 c0                     	test	rax, rax
+ 2aedc7f: 0f 84 16 0d 00 00            	je	0x2aee99b <.text+0x16d569b>
+ 2aedc85: 49 89 c6                     	mov	r14, rax
+ 2aedc88: 48 8d b4 24 e0 03 00 00      	lea	rsi, [rsp + 0x3e0]
+ 2aedc90: ba 98 14 00 00               	mov	edx, 0x1498
+ 2aedc95: 48 89 c7                     	mov	rdi, rax
+ 2aedc98: ff 15 6a 18 9f 03            	call	qword ptr [rip + 0x39f186a] # 0x64df508
+ 2aedc9e: 4c 89 b4 24 30 2f 00 00      	mov	qword ptr [rsp + 0x2f30], r14
+ 2aedca6: f0                           	lock
+ 2aedca7: 49 ff 06                     	inc	qword ptr [r14]
+ 2aedcaa: 0f 8e a4 0c 00 00            	jle	0x2aee954 <.text+0x16d5654>
+ 2aedcb0: c6 83 d8 13 00 00 00         	mov	byte ptr [rbx + 0x13d8], 0x0
+
+## init future 1: landing-pad drop of the ArcInner image [0x2aef351, 0x2aef35e)
+ 2aef351: 48 8d bc 24 e0 03 00 00      	lea	rdi, [rsp + 0x3e0]
+ 2aef359: e8 62 73 fa ff               	call	0x2a966c0 <.text+0x167d3c0>
+
+## init future 2: self-pointer spill at entry [0x2cb654d, 0x2cb656e)
+ 2cb654d: 48 89 74 24 08               	mov	qword ptr [rsp + 0x8], rsi
+ 2cb6552: 48 89 fb                     	mov	rbx, rdi
+ 2cb6555: 0f b6 47 71                  	movzx	eax, byte ptr [rdi + 0x71]
+ 2cb6559: 48 8d 0d e4 55 95 fd         	lea	rcx, [rip - 0x26aaa1c]  # 0x60bb44
+ 2cb6560: 48 63 04 81                  	movsxd	rax, dword ptr [rcx + 4*rax]
+ 2cb6564: 48 01 c8                     	add	rax, rcx
+ 2cb6567: 48 89 7c 24 10               	mov	qword ptr [rsp + 0x10], rdi
+ 2cb656c: ff e0                        	jmp	rax
+
+## init future 2: user-role cache, boxed compute future, poll, constructor call [0x2cb8e49, 0x2cb8fbd)
  2cb8e49: 48 8d bb d8 0c 00 00         	lea	rdi, [rbx + 0xcd8]
  2cb8e50: 48 8d 15 25 34 95 fd         	lea	rdx, [rip - 0x26acbdb]  # 0x60c27c
  2cb8e57: 4c 8d 05 72 3b 79 03         	lea	r8, [rip + 0x3793b72]   # 0x644c9d0
@@ -469,6 +534,110 @@
  2cb9a3e: 48 8b b3 e8 13 00 00         	mov	rsi, qword ptr [rbx + 0x13e8]
  2cb9a45: 48 8b 83 f0 13 00 00         	mov	rax, qword ptr [rbx + 0x13f0]
  2cb9a4c: e9 8e f4 ff ff               	jmp	0x2cb8edf <.text+0x189fbdf>
+
+## init future 2: X, ArcInner image, allocation and strong increment [0x2cb91c6, 0x2cb92a1)
+ 2cb91c6: 48 8d bc 24 30 07 00 00      	lea	rdi, [rsp + 0x730]
+ 2cb91ce: b9 1f 00 00 00               	mov	ecx, 0x1f
+ 2cb91d3: 48 89 c6                     	mov	rsi, rax
+ 2cb91d6: 48 8b 5c 24 10               	mov	rbx, qword ptr [rsp + 0x10]
+ 2cb91db: e8 10 a3 84 ff               	call	0x25034f0 <.text+0x10ea1f0>
+ 2cb91e0: 48 8d b3 d8 0c 00 00         	lea	rsi, [rbx + 0xcd8]
+ 2cb91e7: 4c 8d b4 24 10 32 00 00      	lea	r14, [rsp + 0x3210]
+ 2cb91ef: 4c 8b 2d 12 63 82 03         	mov	r13, qword ptr [rip + 0x3826312] # 0x64df508
+ 2cb91f6: ba f8 06 00 00               	mov	edx, 0x6f8
+ 2cb91fb: 4c 89 f7                     	mov	rdi, r14
+ 2cb91fe: 41 ff d5                     	call	r13
+ 2cb9201: 48 8d b3 e0 13 00 00         	lea	rsi, [rbx + 0x13e0]
+ 2cb9208: 48 8d bc 24 08 39 00 00      	lea	rdi, [rsp + 0x3908]
+ 2cb9210: ba d0 06 00 00               	mov	edx, 0x6d0
+ 2cb9215: 41 ff d5                     	call	r13
+ 2cb9218: 48 8d bc 24 d8 3f 00 00      	lea	rdi, [rsp + 0x3fd8]
+ 2cb9220: 48 8d b4 24 30 07 00 00      	lea	rsi, [rsp + 0x730]
+ 2cb9228: ba c0 06 00 00               	mov	edx, 0x6c0
+ 2cb922d: 41 ff d5                     	call	r13
+ 2cb9230: 48 c7 84 24 30 07 00 00 01 00 00 00  	mov	qword ptr [rsp + 0x730], 0x1
+ 2cb923c: 48 c7 84 24 38 07 00 00 01 00 00 00  	mov	qword ptr [rsp + 0x738], 0x1
+ 2cb9248: 48 8d bc 24 40 07 00 00      	lea	rdi, [rsp + 0x740]
+ 2cb9250: ba 88 14 00 00               	mov	edx, 0x1488
+ 2cb9255: 4c 89 f6                     	mov	rsi, r14
+ 2cb9258: 41 ff d5                     	call	r13
+ 2cb925b: bf 98 14 00 00               	mov	edi, 0x1498
+ 2cb9260: ff 15 1a 62 82 03            	call	qword ptr [rip + 0x382621a] # 0x64df480
+ 2cb9266: 48 85 c0                     	test	rax, rax
+ 2cb9269: 0f 84 7d 0c 00 00            	je	0x2cb9eec <.text+0x18a0bec>
+ 2cb926f: 49 89 c6                     	mov	r14, rax
+ 2cb9272: 48 8d b4 24 30 07 00 00      	lea	rsi, [rsp + 0x730]
+ 2cb927a: ba 98 14 00 00               	mov	edx, 0x1498
+ 2cb927f: 48 89 c7                     	mov	rdi, rax
+ 2cb9282: ff 15 80 62 82 03            	call	qword ptr [rip + 0x3826280] # 0x64df508
+ 2cb9288: 4c 89 b4 24 30 2f 00 00      	mov	qword ptr [rsp + 0x2f30], r14
+ 2cb9290: f0                           	lock
+ 2cb9291: 49 ff 06                     	inc	qword ptr [r14]
+ 2cb9294: 0f 8e 3e 0c 00 00            	jle	0x2cb9ed8 <.text+0x18a0bd8>
+ 2cb929a: c6 83 d8 13 00 00 00         	mov	byte ptr [rbx + 0x13d8], 0x0
+
+## init future 2: landing-pad drop of the ArcInner image [0x2cba915, 0x2cba922)
+ 2cba915: 48 8d bc 24 30 07 00 00      	lea	rdi, [rsp + 0x730]
+ 2cba91d: e8 ee 9f fc ff               	call	0x2c84910 <.text+0x186b610>
+
+## ArcInner drop 1 (whole FDE) [0x2a966c0, 0x2a96723)
+ 2a966c0: 41 56                        	push	r14
+ 2a966c2: 53                           	push	rbx
+ 2a966c3: 50                           	push	rax
+ 2a966c4: 48 89 fb                     	mov	rbx, rdi
+ 2a966c7: 48 83 c7 10                  	add	rdi, 0x10
+ 2a966cb: e8 10 b9 00 00               	call	0x2aa1fe0 <.text+0x1688ce0>
+ 2a966d0: 48 8d bb 08 07 00 00         	lea	rdi, [rbx + 0x708]
+ 2a966d7: e8 e4 6c 00 00               	call	0x2a9d3c0 <.text+0x16840c0>
+ 2a966dc: 48 81 c3 d8 0d 00 00         	add	rbx, 0xdd8
+ 2a966e3: 48 89 df                     	mov	rdi, rbx
+ 2a966e6: 48 83 c4 08                  	add	rsp, 0x8
+ 2a966ea: 5b                           	pop	rbx
+ 2a966eb: 41 5e                        	pop	r14
+ 2a966ed: e9 1e 73 00 00               	jmp	0x2a9da10 <.text+0x1684710>
+ 2a966f2: 49 89 c6                     	mov	r14, rax
+ 2a966f5: eb 0f                        	jmp	0x2a96706 <.text+0x167d406>
+ 2a966f7: 49 89 c6                     	mov	r14, rax
+ 2a966fa: 48 8d bb 08 07 00 00         	lea	rdi, [rbx + 0x708]
+ 2a96701: e8 ba 6c 00 00               	call	0x2a9d3c0 <.text+0x16840c0>
+ 2a96706: 48 81 c3 d8 0d 00 00         	add	rbx, 0xdd8
+ 2a9670d: 48 89 df                     	mov	rdi, rbx
+ 2a96710: e8 fb 72 00 00               	call	0x2a9da10 <.text+0x1684710>
+ 2a96715: 4c 89 f7                     	mov	rdi, r14
+ 2a96718: e8 33 a3 95 03               	call	0x63f0a50 <_Unwind_Resume@plt>
+ 2a9671d: ff 15 9d 8d a4 03            	call	qword ptr [rip + 0x3a48d9d] # 0x64df4c0
+
+## ArcInner drop 2 (whole FDE) [0x2c84910, 0x2c84973)
+ 2c84910: 41 56                        	push	r14
+ 2c84912: 53                           	push	rbx
+ 2c84913: 50                           	push	rax
+ 2c84914: 48 89 fb                     	mov	rbx, rdi
+ 2c84917: 48 83 c7 10                  	add	rdi, 0x10
+ 2c8491b: e8 c0 95 00 00               	call	0x2c8dee0 <.text+0x1874be0>
+ 2c84920: 48 8d bb 08 07 00 00         	lea	rdi, [rbx + 0x708]
+ 2c84927: e8 b4 5f 00 00               	call	0x2c8a8e0 <.text+0x18715e0>
+ 2c8492c: 48 81 c3 d8 0d 00 00         	add	rbx, 0xdd8
+ 2c84933: 48 89 df                     	mov	rdi, rbx
+ 2c84936: 48 83 c4 08                  	add	rsp, 0x8
+ 2c8493a: 5b                           	pop	rbx
+ 2c8493b: 41 5e                        	pop	r14
+ 2c8493d: e9 9e 62 00 00               	jmp	0x2c8abe0 <.text+0x18718e0>
+ 2c84942: 49 89 c6                     	mov	r14, rax
+ 2c84945: eb 0f                        	jmp	0x2c84956 <.text+0x186b656>
+ 2c84947: 49 89 c6                     	mov	r14, rax
+ 2c8494a: 48 8d bb 08 07 00 00         	lea	rdi, [rbx + 0x708]
+ 2c84951: e8 8a 5f 00 00               	call	0x2c8a8e0 <.text+0x18715e0>
+ 2c84956: 48 81 c3 d8 0d 00 00         	add	rbx, 0xdd8
+ 2c8495d: 48 89 df                     	mov	rdi, rbx
+ 2c84960: e8 7b 62 00 00               	call	0x2c8abe0 <.text+0x18718e0>
+ 2c84965: 4c 89 f7                     	mov	rdi, r14
+ 2c84968: e8 e3 c0 76 03               	call	0x63f0a50 <_Unwind_Resume@plt>
+ 2c8496d: ff 15 4d ab 85 03            	call	qword ptr [rip + 0x385ab4d] # 0x64df4c0
+
+## handler: O = [[future + 8] + 8] and C = O + 0x708 [0x29695c6, 0x29695d5)
+ 29695c6: 48 8b 43 08                  	mov	rax, qword ptr [rbx + 0x8]
+ 29695ca: 48 8b 78 08                  	mov	rdi, qword ptr [rax + 0x8]
+ 29695ce: 48 8d 87 08 07 00 00         	lea	rax, [rdi + 0x708]
 
 ## inner compute poll (whole FDE) [0x2979c10, 0x2979ca6)
  2979c10: 41 56                        	push	r14
