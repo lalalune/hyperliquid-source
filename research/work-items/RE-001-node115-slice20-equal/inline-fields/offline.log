@@ -1,0 +1,49 @@
+Python 3.12.3
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+RE-010 #3914 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+pc=0000000005378220..000000000537aa59
+conditional tags [61, 124, 126, 127, 130]
+0x53786c0 [] tags [38, 60, 99]
+0x53787aa [0] tags [2, 6, 7, 8, 11, 12, 29, 43, 49, 67, 73, 77, 78, 82, 83, 89, 93, 94, 96, 98, 102, 103, 111, 123, 131, 132]
+0x5378ea5 [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20] tags [45, 47, 48, 57, 68, 76]
+0x53790cf [0, 1, 2, 3, 4, 5, 6, 7, 8] tags [19, 75, 81, 125]
+0x53790de [0, 1, 2, 3, 4, 5, 6, 7] tags [13, 14, 15, 17, 21, 24, 31, 33, 35, 51, 64, 65, 66, 70, 71, 79, 80, 108, 128]
+0x5379241 [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] tags [92]
+0x53793de [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] tags [63]
+0x5379691 [0, 1, 2, 3, 4] tags [69]
+fixed tags 61 Rust field comparisons PASS 10309
+rejected file offset 0x92225c xor 1
+rejected file offset 0x922330 xor 1
+rejected file offset 0x5377eb9 xor 1
+rejected file offset 0x5378407 xor 1
+rejected file offset 0x5377f2b xor 1
+rejected file offset 0x5378735 xor 1
+e219f2a2d12a34abc3eede2fd7686061716459e681b18f1c1c40ee683f15ad24  inline_fields.rs
+
+running 8 tests
+........
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 8 tests
+........
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+clippy PASS
