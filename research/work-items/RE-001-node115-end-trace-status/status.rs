@@ -37,6 +37,17 @@ impl Status {
     }
 }
 
+// Called only after GetOptionsMap succeeds with an empty ID.
+// A reset clears the destination. A refused reset retains its old value.
+fn reset<T>(slot: &mut Option<T>, count: u64) -> Status {
+    if count == 0 {
+        *slot = None;
+        Status::default()
+    } else {
+        Status::error(3, b"Cannot reset object ", b"")
+    }
+}
+
 fn emit(bytes: &[u8]) {
     for byte in bytes {
         print!("{byte:02x}");
@@ -69,6 +80,11 @@ fn main() {
     let detail = b"a\0bc";
     observe(Status::error(5, trace, b""));
     observe(Status::error(4, stats, b""));
+    let mut clock = Some(7);
+    observe(reset(&mut clock, 1));
+    assert_eq!(clock, Some(7));
+    assert_eq!(reset(&mut clock, 0), Status::default());
+    assert_eq!(clock, None);
     observe(Status::error(5, trace, &detail[..0]));
     observe(Status::error(5, trace, &detail[..3]));
     observe(Status::error(5, &detail[..3], b""));

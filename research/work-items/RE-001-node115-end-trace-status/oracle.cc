@@ -34,6 +34,8 @@ int main() {
     const Slice stats("stats_iterator not preallocated.");
     observe(Status::IOError(message), message.size());
     observe(Status::InvalidArgument(stats), stats.size());
+    const Slice reset("Cannot reset object ");
+    observe(Status::NotSupported(reset), reset.size());
     const char bytes[] = {'a', 0, 'b', 'c', 0};
     observe(Status::IOError(message, Slice(bytes, 0)), message.size());
     observe(Status::IOError(message, Slice(bytes, 3)), message.size() + 2 + 3);

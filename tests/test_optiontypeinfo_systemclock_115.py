@@ -194,9 +194,9 @@ def _make_current(name_70=b"SystemClock", name_90=None, predicate=None,
     return m.SharedPtr(obj=clock, control=control)
 
 
-def _noop_translator(status=m.Status(), name=b"", error=None):
+def _noop_translator(status=m.Status(), name=b"", option_count=0):
     def tr(cfg, nm):
-        return status, name, error
+        return status, name, option_count
     return tr
 
 
@@ -309,20 +309,35 @@ def test_host_default_no_name_no_error_releases():
 
 
 def test_host_error_path_builds_status():
-    current = _make_current(name_70=b"Other")
-    dest = m.SharedPtr()
-    out = m.Status()
+    calls = []
 
-    def builder(code, message, name):
-        return m.Status(code=code, state=message + name)
+    def builder(code, message, detail):
+        calls.append((code, message, detail))
+        return m.Status(code=code, state=message + detail)
 
-    m.create_host(out, {"byte_1": False}, b"Unknown", dest, current,
-                  _noop_translator(error=b"Unknown"),
-                  _noop_factory(), _noop_second(),
-                  error_status_builder=builder)
-    check("error path code 3", out.code == 3)
-    check("error path message",
-          out.state == b"Cannot reset object Unknown")
+    for count in (1, (1 << 64) + 1, (1 << 64) - 1):
+        for hook in (None, builder):
+            calls.clear()
+            current = _make_current(name_70=b"Other")
+            old = m.CountedBase()
+            dest = m.SharedPtr("kept", old)
+            out = m.Status()
+            m.create_host(out, {"byte_1": True}, b"Unknown", dest, current,
+                          _noop_translator(option_count=count), _noop_factory(),
+                          _noop_second(), error_status_builder=hook)
+            check("empty ID with options is NotSupported",
+                  out.code == 3 and out.state == b"Cannot reset object ")
+            check("count never passed as detail", calls == (
+                [(3, b"Cannot reset object ", b"")] if hook else []))
+            check("refused reset keeps slot and balances reference",
+                  dest.obj == "kept" and dest.control is old and
+                  old.use == current.control.use == 1)
+    for status, name in ((m.Status(5), b""), (m.Status(), b"clock")):
+        out = m.Status()
+        m.create_host(out, {}, b"Unknown", m.SharedPtr(), _make_current(),
+                      _noop_translator(status, name, object()), _noop_factory(),
+                      _noop_second())
+        check("options unread outside empty ID success", out.code == (0 if name else 5))
 
 
 def test_default_predicate():
@@ -369,7 +384,7 @@ def test_null_qword_pointers():
     # Pointer qwords spelled 0 / 2**64 are the same null as None:
     # Status state, shared_ptr obj/control, std::function member and
     # manager, destination slot and its control, current/old control
-    # blocks, and the translator error pointer.
+    # blocks and a zero option count.
     check("shared ptr null qwords is null",
           m.SharedPtr(0, 2 ** 64).is_null())
     check("status null-qword state is empty",
@@ -409,9 +424,9 @@ def test_null_qword_pointers():
     dest = m.SharedPtr(obj="old", control=0)
     out_status = m.Status(code=9)
     m.create_host(out_status, {"byte_1": False}, b"Unknown", dest,
-                  current, _noop_translator(error=0), _noop_factory(),
+                  current, _noop_translator(option_count=0), _noop_factory(),
                   _noop_second())
-    check("null error clears both destination words",
+    check("zero option count clears both destination words",
           dest.obj is None and dest.control is None and out_status.is_empty())
 
 
@@ -463,7 +478,7 @@ def test_host_control_lifetime():
         for null in (None, 0, 1 << 64):
             dest = m.SharedPtr("stale", null)
             cur = _make_current()
-            status = run(cur, dest, b"", _noop_translator(error=null))
+            status = run(cur, dest, b"", _noop_translator(option_count=null))
             check("empty translation resets an unowned object",
                   status.is_empty() and dest.obj is None and dest.control is None
                   and cur.control.use == 1)
