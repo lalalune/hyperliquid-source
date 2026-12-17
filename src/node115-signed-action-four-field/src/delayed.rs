@@ -121,7 +121,7 @@ fn write_bytes(out: &mut Vec<u8>, data: &[u8], human: bool) -> Option<()> {
 
 /// Serialize one supported native action, preserving the caller's output prefix.
 /// The full tag word is required. Only initialized fields need to be supplied.
-/// Raw transaction data uses binary mode.
+/// Byte payloads use binary mode.
 /// Snapshot bounds and selector checks are adapter policy.
 pub fn encode_action_record(
     prefix: &[u8],
@@ -147,27 +147,62 @@ fn action_with_format(
         0x86 => b"noop",
         0x89 | 0x8a => return cancel_batch(prefix, mode, record, snapshot_base, snapshot),
         0x8b => b"claimRewards",
-        0x8e => {
-            let length = u32::try_from(word(24)?).ok()?;
-            let data = if length == 0 {
-                &[][..]
-            } else {
-                let ptr = word(16)?;
+        0x8e | 0xd1 => {
+            let span = |at: usize| {
+                let length = u32::try_from(word(at + 16)?).ok()?;
+                if length == 0 {
+                    return Some(&[][..]);
+                }
+                let ptr = word(at + 8)?;
                 ptr.checked_add(length.into())?;
                 let offset = usize::try_from(ptr.checked_sub(snapshot_base)?).ok()?;
-                snapshot.get(offset..)?.get(..length as usize)?
+                snapshot.get(offset..)?.get(..length as usize)
             };
             let mut out = prefix.to_vec();
-            out.push(if mode == ContainerMode::Map {
-                0x82
+            let map = mode == ContainerMode::Map;
+            let send = tag == 0xd1;
+            let fields = if send { 12 } else { 2 };
+            out.push(if map { 0x80 } else { 0x90 } | fields);
+            if send {
+                // 0x240f270 reads the chain and encoding from adjacent bytes
+                // after the destination id. The data descriptor precedes the U256.
+                let chain = super::HyperliquidChain::from_byte(*record.get(189)?)?;
+                let encoding: &[u8] = match *record.get(188)? {
+                    0 => b"hex",
+                    1 => b"base58",
+                    _ => return None,
+                };
+                let destination = u32::from_le_bytes(record.get(184..188)?.try_into().ok()?);
+                field_str(&mut out, mode, "type", b"sendToEvmWithData");
+                field_str(
+                    &mut out,
+                    mode,
+                    "signatureChainId",
+                    &super::u256_hex(record[136..168].try_into().ok()?),
+                );
+                field_str(
+                    &mut out,
+                    mode,
+                    "hyperliquidChain",
+                    chain.as_str().as_bytes(),
+                );
+                field_str(&mut out, mode, "token", span(8)?);
+                field_str(&mut out, mode, "amount", span(32)?);
+                field_str(&mut out, mode, "sourceDex", span(56)?);
+                field_str(&mut out, mode, "destinationRecipient", span(80)?);
+                field_str(&mut out, mode, "addressEncoding", encoding);
+                field_u64(&mut out, mode, "destinationChainId", destination.into());
+                field_u64(&mut out, mode, "gasLimit", word(168)?);
             } else {
-                0x92
-            });
-            field_str(&mut out, mode, "type", b"evmRawTx");
-            if mode == ContainerMode::Map {
+                field_str(&mut out, mode, "type", b"evmRawTx");
+            }
+            if map {
                 write_str(&mut out, b"data");
             }
-            write_bytes(&mut out, data, human)?;
+            write_bytes(&mut out, span(if send { 104 } else { 8 })?, human)?;
+            if send {
+                field_u64(&mut out, mode, "nonce", word(176)?);
+            }
             return Some(out);
         }
         0x98 => b"scheduleCancel",
@@ -309,6 +344,25 @@ pub fn encode_delayed_record(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn send_to_evm_data_precedes_nonce_in_tuple() {
+        let mut r = [0u8; 190];
+        r[0] = 0xd1;
+        r[120] = 2;
+        r[176] = 128;
+        r[188] = 1;
+        let encode = |record: &[u8]| {
+            action_with_format(&[], ContainerMode::Array, true, record, 0, &[0, 175])
+        };
+        assert_eq!(encode(&r[..189]), None);
+        assert_eq!(
+            encode(&r).unwrap(),
+            b"\x9c\xb1sendToEvmWithData\xa30x0\xa5Local\xa0\xa0\xa0\xa0\xa6base58\0\0\xa60x00af\xcc\x80"
+        );
+        r[188] = 2;
+        assert_eq!(encode(&r), None);
+    }
 
     #[test]
     fn raw_tx_length_and_format_are_independent_of_field_names() {
