@@ -71,9 +71,9 @@ point 5, and the number of perpetuals of the first DEX is that of the stored mar
 - The handlers run for a vault as for any account. Branches inside them that depend
   on the account being a vault were not checked.
 - `multiSig` is not run, so its class is never needed.
-- `0x5921e20` also gives `0x124` for an account in the set at `+0x4018` whose key is
-  not in `+0x3b80`, and `0x81` if `0x55ffa50` holds. Both come before the vault address,
-  apply to every action, and are not checked in `hl-node`, before or after this change.
+- `0x5921e20` also gives `0x124` and `0x81` before the vault address, for every action.
+  [`RE-010-i11358-signer-guards`](../RE-010-i11358-signer-guards/README.md) names what
+  they read. Neither is checked in `hl-node`.
 
 ## Evidence
 
