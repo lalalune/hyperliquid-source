@@ -1,0 +1,494 @@
+{
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "start": 70266064,
+  "end": 70266433,
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "bindings": {
+    "pair": "0x4302cd0",
+    "recursive": "0x3d8fae0",
+    "outer": "0x42328a0",
+    "vector": "0x4233c10",
+    "_Unwind_Resume": "0x63f0a50",
+    "_rjem_malloc": "0x64df480",
+    "_rjem_sdallocx": "0x64df4a0",
+    "encode_abi": "0x64e0140",
+    "handle_alloc_error": "0x64df490",
+    "handle_error": "0x64df498",
+    "panic_in_cleanup": "0x64df4c0"
+  },
+  "helpers": {
+    "recursive": {
+      "start": 64551648,
+      "end": 64552049,
+      "jumps": [
+        242,
+        40,
+        40,
+        242,
+        242,
+        242,
+        40,
+        62,
+        103
+      ],
+      "table": 8118196,
+      "relocations": [
+        {
+          "offset": 27,
+          "binding": "table",
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 94,
+          "binding": "recursive",
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 142,
+          "binding": "recursive",
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 190,
+          "binding": "recursive",
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 238,
+          "binding": "_rjem_sdallocx",
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 285,
+          "binding": "recursive",
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 296,
+          "binding": "panic_in_cleanup",
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 317,
+          "binding": "recursive",
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 328,
+          "binding": "panic_in_cleanup",
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 349,
+          "binding": "recursive",
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 383,
+          "binding": "_rjem_sdallocx",
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 391,
+          "binding": "_Unwind_Resume",
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 397,
+          "binding": "panic_in_cleanup",
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        }
+      ],
+      "placed_sha256": "b723bf7b8f34f2736176f2c1c9b746e3fc0956d19276687bc91397ceadb38b9a"
+    },
+    "outer": {
+      "start": 69413024,
+      "end": 69413425,
+      "jumps": [
+        242,
+        40,
+        40,
+        242,
+        242,
+        242,
+        40,
+        62,
+        103
+      ],
+      "table": 8158152,
+      "relocations": [
+        {
+          "offset": 27,
+          "binding": "table",
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 94,
+          "binding": "recursive",
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 142,
+          "binding": "recursive",
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 190,
+          "binding": "recursive",
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 238,
+          "binding": "_rjem_sdallocx",
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 285,
+          "binding": "recursive",
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 296,
+          "binding": "panic_in_cleanup",
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 317,
+          "binding": "recursive",
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 328,
+          "binding": "panic_in_cleanup",
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 349,
+          "binding": "recursive",
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 383,
+          "binding": "_rjem_sdallocx",
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 391,
+          "binding": "_Unwind_Resume",
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 397,
+          "binding": "panic_in_cleanup",
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        }
+      ],
+      "placed_sha256": "358f290dbae13d8292ec9251cce380e60dac06ad2a1df2d01235fb2e8c3a74ca"
+    },
+    "vector": {
+      "start": 69418000,
+      "end": 69418192,
+      "jumps": [],
+      "table": null,
+      "relocations": [
+        {
+          "offset": 46,
+          "binding": "recursive",
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 92,
+          "binding": "_rjem_sdallocx",
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 142,
+          "binding": "recursive",
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 174,
+          "binding": "_rjem_sdallocx",
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 182,
+          "binding": "_Unwind_Resume",
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 188,
+          "binding": "panic_in_cleanup",
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        }
+      ],
+      "placed_sha256": "d6aabfc139f44be6b3d1fb0d1ceb0ebb6643a22b69cc3e21963d6f07a56e60c8"
+    }
+  },
+  "source_sha256": "637d8dd8adf7fde4f1e8043ffb895ceffebf15d5ed37662b46ca3cca18fa5738",
+  "placed_sha256": "a3050583df31eedb58c42d4efeb36ce097d84e1e4d49baa291d8fe88fb967385",
+  "relocations": [
+    {
+      "offset": 22,
+      "binding": "_rjem_malloc",
+      "type": 9,
+      "addend": -4,
+      "width": 4
+    },
+    {
+      "offset": 67,
+      "binding": "_rjem_malloc",
+      "type": 9,
+      "addend": -4,
+      "width": 4
+    },
+    {
+      "offset": 183,
+      "binding": "encode_abi",
+      "type": 9,
+      "addend": -4,
+      "width": 4
+    },
+    {
+      "offset": 207,
+      "binding": "recursive",
+      "type": 4,
+      "addend": -4,
+      "width": 4
+    },
+    {
+      "offset": 225,
+      "binding": "_rjem_sdallocx",
+      "type": 9,
+      "addend": -4,
+      "width": 4
+    },
+    {
+      "offset": 254,
+      "binding": "handle_alloc_error",
+      "type": 9,
+      "addend": -4,
+      "width": 4
+    },
+    {
+      "offset": 270,
+      "binding": "handle_error",
+      "type": 9,
+      "addend": -4,
+      "width": 4
+    },
+    {
+      "offset": 285,
+      "binding": "vector",
+      "type": 4,
+      "addend": -4,
+      "width": 4
+    },
+    {
+      "offset": 293,
+      "binding": "panic_in_cleanup",
+      "type": 9,
+      "addend": -4,
+      "width": 4
+    },
+    {
+      "offset": 306,
+      "binding": "outer",
+      "type": 4,
+      "addend": -4,
+      "width": 4
+    },
+    {
+      "offset": 314,
+      "binding": "panic_in_cleanup",
+      "type": 9,
+      "addend": -4,
+      "width": 4
+    },
+    {
+      "offset": 335,
+      "binding": "recursive",
+      "type": 4,
+      "addend": -4,
+      "width": 4
+    },
+    {
+      "offset": 351,
+      "binding": "_rjem_sdallocx",
+      "type": 9,
+      "addend": -4,
+      "width": 4
+    },
+    {
+      "offset": 359,
+      "binding": "_Unwind_Resume",
+      "type": 4,
+      "addend": -4,
+      "width": 4
+    },
+    {
+      "offset": 365,
+      "binding": "panic_in_cleanup",
+      "type": 9,
+      "addend": -4,
+      "width": 4
+    }
+  ],
+  "object_comparison": {
+    "bytes": 369,
+    "raw_equal_bytes": 309,
+    "relocation_bytes": 60,
+    "non_relocation_bytes": 309,
+    "equal_non_relocation_bytes": 309,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+      22,
+      23,
+      24,
+      25,
+      67,
+      68,
+      69,
+      70,
+      183,
+      184,
+      185,
+      186,
+      207,
+      208,
+      209,
+      210,
+      225,
+      226,
+      227,
+      228,
+      254,
+      255,
+      256,
+      257,
+      270,
+      271,
+      272,
+      273,
+      285,
+      286,
+      287,
+      288,
+      293,
+      294,
+      295,
+      296,
+      306,
+      307,
+      308,
+      309,
+      314,
+      315,
+      316,
+      317,
+      335,
+      336,
+      337,
+      338,
+      351,
+      352,
+      353,
+      354,
+      359,
+      360,
+      361,
+      362,
+      365,
+      366,
+      367,
+      368
+    ],
+    "non_relocation_difference_offsets": []
+  },
+  "comparison": {
+    "bytes": 369,
+    "raw_equal_bytes": 369,
+    "relocation_bytes": 0,
+    "non_relocation_bytes": 369,
+    "equal_non_relocation_bytes": 369,
+    "raw_equal": true,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [],
+    "non_relocation_difference_offsets": []
+  },
+  "shifts_rejected": 15,
+  "mutations_rejected": [
+    16,
+    59,
+    61,
+    126,
+    171,
+    205
+  ],
+  "merged_drop_rejected": true
+}
