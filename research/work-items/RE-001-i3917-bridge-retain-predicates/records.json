@@ -589,7 +589,7 @@
      "offset": 169,
      "kind": 2,
      "addend": -4,
-     "symbol": ".LCPI20_0",
+     "symbol": ".LCPI39_0",
      "data": "0000000000c07240"
     },
     {
@@ -662,7 +662,7 @@
      "offset": 743,
      "kind": 2,
      "addend": -4,
-     "symbol": ".LCPI20_0",
+     "symbol": ".LCPI39_0",
      "data": "0000000000c07240"
     },
     {
@@ -831,7 +831,7 @@
      "offset": 168,
      "kind": 2,
      "addend": -4,
-     "symbol": ".LCPI10_0",
+     "symbol": ".LCPI15_0",
      "data": "0000000000c07240"
     },
     {
@@ -914,6 +914,319 @@
     },
     {
      "offset": 908,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call"
+    }
+   ]
+  },
+  {
+   "probe": "expire_by_closure",
+   "arm": "plain",
+   "offset": 11545,
+   "length": 484,
+   "body_sha256": "3e544aa7bff7135d65c24c0d90ffeddadb78cc0e983fdd6f45382184f2f72fb8",
+   "operands": [
+    {
+     "offset": 104,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$6retain28_$u7b$$u7b$closure$u7d$$u7d$17h"
+    },
+    {
+     "offset": 253,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$6retain28_$u7b$$u7b$closure$u7d$$u7d$17h"
+    },
+    {
+     "offset": 462,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon",
+     "data": "617373657274696f6e206661696c65643a2069203c2073656c662e6c656e2829"
+    },
+    {
+     "offset": 469,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon",
+     "data": "00000000000000005e00000000000000cb03000009000000",
+     "path": "alloc/src/collections/vec_deque/mod.rs"
+    },
+    {
+     "offset": 480,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic"
+    }
+   ]
+  },
+  {
+   "probe": "drop_listed_subscribers",
+   "arm": "deque",
+   "offset": 12029,
+   "length": 1248,
+   "body_sha256": "077d05481020fa72d4ea15e62998a9f2afa042bc439ff0f98b75ebd6d1b9e549",
+   "operands": [
+    {
+     "offset": 93,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcmp"
+    },
+    {
+     "offset": 645,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcmp"
+    },
+    {
+     "offset": 1163,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN4core3ptr81drop_in_place$LT$$u5b$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$ret..Subscriber$RP$$u5d$$GT$17h"
+    },
+    {
+     "offset": 1191,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN4core3ptr81drop_in_place$LT$$u5b$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$ret..Subscriber$RP$$u5d$$GT$17h"
+    },
+    {
+     "offset": 1198,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon",
+     "data": "617373657274696f6e206661696c65643a2069203c2073656c662e6c656e2829"
+    },
+    {
+     "offset": 1205,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon",
+     "data": "00000000000000005e00000000000000cb03000009000000",
+     "path": "alloc/src/collections/vec_deque/mod.rs"
+    },
+    {
+     "offset": 1216,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic"
+    },
+    {
+     "offset": 1230,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN4core3ptr81drop_in_place$LT$$u5b$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$ret..Subscriber$RP$$u5d$$GT$17h"
+    },
+    {
+     "offset": 1238,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    },
+    {
+     "offset": 1244,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+   ]
+  },
+  {
+   "probe": "drop_listed_subscribers",
+   "arm": "tree",
+   "offset": 13277,
+   "length": 752,
+   "body_sha256": "fd6f4436892ed2a2ddb3611ee9dd5387fbc1024ff10627a84987e57546d9f383",
+   "operands": [
+    {
+     "offset": 261,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcmp"
+    },
+    {
+     "offset": 655,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree6remove269_$LT$impl$u20$alloc..collections..btree..node..Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Mut$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$C$alloc..collections..btree..node..marker..KV$GT$$GT$18remove_kv_tracking17h"
+    }
+   ]
+  },
+  {
+   "probe": "expire_pending",
+   "arm": "deque",
+   "offset": 14029,
+   "length": 692,
+   "body_sha256": "e8d8487350cc1df6a6a1b95f020877dc85a298efd0a1fd2c4d1e620a73a0e3f8",
+   "operands": [
+    {
+     "offset": 98,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN3ret18L1Map$LT$K$C$V$GT$6retain28_$u7b$$u7b$closure$u7d$$u7d$17h"
+    },
+    {
+     "offset": 246,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN3ret18L1Map$LT$K$C$V$GT$6retain28_$u7b$$u7b$closure$u7d$$u7d$17h"
+    },
+    {
+     "offset": 610,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN4core3ptr57drop_in_place$LT$$u5b$$LP$u64$C$ret..Pending$RP$$u5d$$GT$17h"
+    },
+    {
+     "offset": 635,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN4core3ptr57drop_in_place$LT$$u5b$$LP$u64$C$ret..Pending$RP$$u5d$$GT$17h"
+    },
+    {
+     "offset": 642,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon",
+     "data": "617373657274696f6e206661696c65643a2069203c2073656c662e6c656e2829"
+    },
+    {
+     "offset": 649,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon",
+     "data": "00000000000000005e00000000000000cb03000009000000",
+     "path": "alloc/src/collections/vec_deque/mod.rs"
+    },
+    {
+     "offset": 660,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic"
+    },
+    {
+     "offset": 674,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN4core3ptr57drop_in_place$LT$$u5b$$LP$u64$C$ret..Pending$RP$$u5d$$GT$17h"
+    },
+    {
+     "offset": 682,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    },
+    {
+     "offset": 688,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+   ]
+  },
+  {
+   "probe": "expire_votes",
+   "arm": "tree",
+   "offset": 14721,
+   "length": 993,
+   "body_sha256": "a0f155a70ff97451bf94ec83db9dab30f7f894156e41f153f5c996b21ba52904",
+   "operands": [
+    {
+     "offset": 231,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".LCPI12_0",
+     "data": "000000000018f540"
+    },
+    {
+     "offset": 237,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base21duration_from_seconds17h"
+    },
+    {
+     "offset": 327,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN6chrono5naive4time9NaiveTime22overflowing_add_signed17h"
+    },
+    {
+     "offset": 440,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN6chrono5naive4date9NaiveDate8add_days17h"
+    },
+    {
+     "offset": 496,
+     "kind": 2,
+     "addend": 0,
+     "symbol": "anon",
+     "data": "ded6ff7f7f510100ffc99a3b"
+    },
+    {
+     "offset": 503,
+     "kind": 2,
+     "addend": 4,
+     "symbol": "anon",
+     "data": "ded6ff7f7f510100ffc99a3b"
+    },
+    {
+     "offset": 510,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon",
+     "data": "ded6ff7f7f510100ffc99a3b"
+    },
+    {
+     "offset": 801,
+     "kind": 2,
+     "addend": 20,
+     "symbol": "_ZN3ret4args4ARGS17h"
+    },
+    {
+     "offset": 857,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree6remove269_$LT$impl$u20$alloc..collections..btree..node..Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Mut$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$C$alloc..collections..btree..node..marker..KV$GT$$GT$18remove_kv_tracking17h"
+    },
+    {
+     "offset": 879,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 932,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "_ZN3ret4args4ARGS17h"
+    },
+    {
+     "offset": 954,
+     "kind": 2,
+     "addend": 20,
+     "symbol": "_ZN3ret4args4ARGS17h"
+    },
+    {
+     "offset": 961,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon",
+     "data": "00000000000000000800000000000000080000000000000000000000000000000000000000000000"
+    },
+    {
+     "offset": 968,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon",
+     "data": "00000000000000004c00000000000000db00000014000000",
+     "path": "std/src/sync/once.rs"
+    },
+    {
+     "offset": 984,
      "kind": 9,
      "addend": -4,
      "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call"
@@ -2747,10 +3060,586 @@
      "role": "0x5c87d50"
     }
    ]
+  },
+  {
+   "start": 38540944,
+   "end": 38541428,
+   "component": "l1-shared",
+   "probe": "expire_by_closure",
+   "arm": "plain",
+   "label": "VecDeque<(u64, time)>::retain calling an out-of-line deadline closure",
+   "source_offset": 11545,
+   "source_body_sha256": "3e544aa7bff7135d65c24c0d90ffeddadb78cc0e983fdd6f45382184f2f72fb8",
+   "target_body_sha256": "b1b00e0beb12bd2b308f0ad413fcbeab5ed5a1124236f218f5a55acd24d8d07e",
+   "bytes": 484,
+   "equal_outside_operands": 464,
+   "relocations": [
+    {
+     "offset": 104,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x24a8510",
+     "role": "0x24a8510"
+    },
+    {
+     "offset": 253,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x24a8510",
+     "role": "0x24a8510"
+    },
+    {
+     "offset": 462,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x457ee0",
+     "role": "assertion failed: i < self.len()"
+    },
+    {
+     "offset": 469,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64315c0",
+     "role": "alloc/src/collections/vec_deque/mod.rs:971:9"
+    },
+    {
+     "offset": 480,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df730",
+     "role": "0x1680e60"
+    }
+   ]
+  },
+  {
+   "start": 38550112,
+   "end": 38550596,
+   "component": "l1-shared",
+   "probe": "expire_by_closure",
+   "arm": "plain",
+   "label": "VecDeque<(u64, time)>::retain calling an out-of-line deadline closure",
+   "source_offset": 11545,
+   "source_body_sha256": "3e544aa7bff7135d65c24c0d90ffeddadb78cc0e983fdd6f45382184f2f72fb8",
+   "target_body_sha256": "aa1b1b4bee45cd33639ec92c402218ae28f162aebb29fa2e3fa78915a592f6ae",
+   "bytes": 484,
+   "equal_outside_operands": 464,
+   "relocations": [
+    {
+     "offset": 104,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x24a7ef0",
+     "role": "0x24a7ef0"
+    },
+    {
+     "offset": 253,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x24a7ef0",
+     "role": "0x24a7ef0"
+    },
+    {
+     "offset": 462,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x457ee0",
+     "role": "assertion failed: i < self.len()"
+    },
+    {
+     "offset": 469,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64315c0",
+     "role": "alloc/src/collections/vec_deque/mod.rs:971:9"
+    },
+    {
+     "offset": 480,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df730",
+     "role": "0x1680e60"
+    }
+   ]
+  },
+  {
+   "start": 92214432,
+   "end": 92214916,
+   "component": "l1-shared",
+   "probe": "expire_by_closure",
+   "arm": "plain",
+   "label": "VecDeque<(u64, time)>::retain calling an out-of-line deadline closure",
+   "source_offset": 11545,
+   "source_body_sha256": "3e544aa7bff7135d65c24c0d90ffeddadb78cc0e983fdd6f45382184f2f72fb8",
+   "target_body_sha256": "42c1224b6cf5e56f6aa3aee16a81bbabcf608200fe6e561bcdaaf8b07e4f9a42",
+   "bytes": 484,
+   "equal_outside_operands": 464,
+   "relocations": [
+    {
+     "offset": 104,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x57d3eb0",
+     "role": "0x57d3eb0"
+    },
+    {
+     "offset": 253,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x57d3eb0",
+     "role": "0x57d3eb0"
+    },
+    {
+     "offset": 462,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x457ee0",
+     "role": "assertion failed: i < self.len()"
+    },
+    {
+     "offset": 469,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64b0d08",
+     "role": "alloc/src/collections/vec_deque/mod.rs:971:9"
+    },
+    {
+     "offset": 480,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df730",
+     "role": "0x1680e60"
+    }
+   ]
+  },
+  {
+   "start": 92214928,
+   "end": 92215412,
+   "component": "l1-shared",
+   "probe": "expire_by_closure",
+   "arm": "plain",
+   "label": "VecDeque<(u64, time)>::retain calling an out-of-line deadline closure",
+   "source_offset": 11545,
+   "source_body_sha256": "3e544aa7bff7135d65c24c0d90ffeddadb78cc0e983fdd6f45382184f2f72fb8",
+   "target_body_sha256": "39e7db956acd03c521aed3311369a58cbf8878403a3df74a4991ac4f6679b2bf",
+   "bytes": 484,
+   "equal_outside_operands": 464,
+   "relocations": [
+    {
+     "offset": 104,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x57d44d0",
+     "role": "0x57d44d0"
+    },
+    {
+     "offset": 253,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x57d44d0",
+     "role": "0x57d44d0"
+    },
+    {
+     "offset": 462,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x457ee0",
+     "role": "assertion failed: i < self.len()"
+    },
+    {
+     "offset": 469,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64b0d08",
+     "role": "alloc/src/collections/vec_deque/mod.rs:971:9"
+    },
+    {
+     "offset": 480,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df730",
+     "role": "0x1680e60"
+    }
+   ]
+  },
+  {
+   "start": 92215424,
+   "end": 92216672,
+   "component": "foundation",
+   "probe": "drop_listed_subscribers",
+   "arm": "deque",
+   "label": "VecDeque<([u8; 20], sender handle, u64)>::retain_mut, !set.contains(k)",
+   "source_offset": 12029,
+   "source_body_sha256": "077d05481020fa72d4ea15e62998a9f2afa042bc439ff0f98b75ebd6d1b9e549",
+   "target_body_sha256": "86add13e985d5e9754551d34e8dd2600913f126435303d9b056aa700fba5a4fa",
+   "bytes": 1248,
+   "equal_outside_operands": 1208,
+   "relocations": [
+    {
+     "offset": 93,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64dfb50",
+     "role": "memcmp"
+    },
+    {
+     "offset": 645,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64dfb50",
+     "role": "memcmp"
+    },
+    {
+     "offset": 1163,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x57d8c40",
+     "role": "0x57d8c40"
+    },
+    {
+     "offset": 1191,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x57d8c40",
+     "role": "0x57d8c40"
+    },
+    {
+     "offset": 1198,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x457ee0",
+     "role": "assertion failed: i < self.len()"
+    },
+    {
+     "offset": 1205,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64b0d08",
+     "role": "alloc/src/collections/vec_deque/mod.rs:971:9"
+    },
+    {
+     "offset": 1216,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df730",
+     "role": "0x1680e60"
+    },
+    {
+     "offset": 1230,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x57d8c40",
+     "role": "0x57d8c40"
+    },
+    {
+     "offset": 1238,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x63f0a50",
+     "role": "0x63f0a50"
+    },
+    {
+     "offset": 1244,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df4c0",
+     "role": "0x1680cab"
+    }
+   ]
+  },
+  {
+   "start": 85270016,
+   "end": 85270768,
+   "component": "foundation",
+   "probe": "drop_listed_subscribers",
+   "arm": "tree",
+   "label": "BTreeMap<[u8; 20], (sender handle, u64)> ExtractIf::next, !set.contains(k)",
+   "source_offset": 13277,
+   "source_body_sha256": "fd6f4436892ed2a2ddb3611ee9dd5387fbc1024ff10627a84987e57546d9f383",
+   "target_body_sha256": "2fe3a98b7757ec30e632f5dcaca3e6dbd5c64db9d2f2bbdbe3f86c3081146bfc",
+   "bytes": 752,
+   "equal_outside_operands": 744,
+   "relocations": [
+    {
+     "offset": 261,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64dfb50",
+     "role": "memcmp"
+    },
+    {
+     "offset": 655,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x4d37710",
+     "role": "0x4d37710"
+    }
+   ]
+  },
+  {
+   "start": 92216672,
+   "end": 92217364,
+   "component": "consensus",
+   "probe": "expire_pending",
+   "arm": "deque",
+   "label": "VecDeque<(u64, row with an L1Map and a time)>::retain_mut calling an out-of-line expiry closure",
+   "source_offset": 14029,
+   "source_body_sha256": "e8d8487350cc1df6a6a1b95f020877dc85a298efd0a1fd2c4d1e620a73a0e3f8",
+   "target_body_sha256": "3949a430bb86a489f089da17aa241f6ac95448c1186f2f323ba66c97ef8ac2cc",
+   "bytes": 692,
+   "equal_outside_operands": 652,
+   "relocations": [
+    {
+     "offset": 98,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x57d4af0",
+     "role": "0x57d4af0"
+    },
+    {
+     "offset": 246,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x57d4af0",
+     "role": "0x57d4af0"
+    },
+    {
+     "offset": 610,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x57d7420",
+     "role": "0x57d7420"
+    },
+    {
+     "offset": 635,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x57d7420",
+     "role": "0x57d7420"
+    },
+    {
+     "offset": 642,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x457ee0",
+     "role": "assertion failed: i < self.len()"
+    },
+    {
+     "offset": 649,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64b0d08",
+     "role": "alloc/src/collections/vec_deque/mod.rs:971:9"
+    },
+    {
+     "offset": 660,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df730",
+     "role": "0x1680e60"
+    },
+    {
+     "offset": 674,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x57d7420",
+     "role": "0x57d7420"
+    },
+    {
+     "offset": 682,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x63f0a50",
+     "role": "0x63f0a50"
+    },
+    {
+     "offset": 688,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df4c0",
+     "role": "0x1680cab"
+    }
+   ]
+  },
+  {
+   "start": 59210096,
+   "end": 59211089,
+   "component": "bridge",
+   "probe": "expire_votes",
+   "arm": "tree",
+   "label": "BTreeMap<L1 vote action, tally> ExtractIf::next, drop done votes and votes 86400 s past their time",
+   "source_offset": 14721,
+   "source_body_sha256": "a0f155a70ff97451bf94ec83db9dab30f7f894156e41f153f5c996b21ba52904",
+   "target_body_sha256": "591eade6576db6cfdbee184ffd2ae52561230d3a94da57028734f7aaf725e158",
+   "bytes": 993,
+   "equal_outside_operands": 933,
+   "relocations": [
+    {
+     "offset": 231,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x459ac0",
+     "role": "000000000018f540"
+    },
+    {
+     "offset": 237,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64e0f70",
+     "role": "0x15ed960"
+    },
+    {
+     "offset": 327,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64e0f78",
+     "role": "0x162a9a0"
+    },
+    {
+     "offset": 440,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64e0aa0",
+     "role": "0x16290d0"
+    },
+    {
+     "offset": 496,
+     "kind": 2,
+     "addend": 0,
+     "width": 4,
+     "destination": "0x4679d4",
+     "role": "ded6ff7f7f510100ffc99a3b"
+    },
+    {
+     "offset": 503,
+     "kind": 2,
+     "addend": 4,
+     "width": 4,
+     "destination": "0x4679d8",
+     "role": "ded6ff7f7f510100ffc99a3b"
+    },
+    {
+     "offset": 510,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x4679d0",
+     "role": "ded6ff7f7f510100ffc99a3b"
+    },
+    {
+     "offset": 801,
+     "kind": 2,
+     "addend": 20,
+     "width": 4,
+     "destination": "0x64f01d8",
+     "role": "argument static"
+    },
+    {
+     "offset": 857,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x35b90c0",
+     "role": "0x35b90c0"
+    },
+    {
+     "offset": 879,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df508",
+     "role": "memcpy"
+    },
+    {
+     "offset": 932,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64f01c0",
+     "role": "argument static"
+    },
+    {
+     "offset": 954,
+     "kind": 2,
+     "addend": 20,
+     "width": 4,
+     "destination": "0x64f01d8",
+     "role": "argument static"
+    },
+    {
+     "offset": 961,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x63fe250",
+     "role": "closure vtable"
+    },
+    {
+     "offset": 968,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x63fe278",
+     "role": "std/src/sync/once.rs:219:20"
+    },
+    {
+     "offset": 984,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df9f0",
+     "role": "0x5c87d50"
+    }
+   ]
   }
  ],
  "controls": {
-  "byte_flips_rejected": 19974,
-  "omitted_operands_rejected": 187
+  "byte_flips_rejected": 25595,
+  "omitted_operands_rejected": 244
  }
 }

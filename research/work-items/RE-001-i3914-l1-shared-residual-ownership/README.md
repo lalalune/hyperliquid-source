@@ -19,15 +19,15 @@ proximity, and the inventory includes cited and bracketed functions, so neither 
 
 | Owner | Functions | Bytes | Grades |
 | --- | ---: | ---: | --- |
-| l1-shared | 53 | 104,275 | field-names 1, file-bracket 15, named-string 1, own-location 10, prior-packet 10, same-code-copy 5, sole-caller-in-file 1, tracker-run 9, value-constants 1 |
+| l1-shared | 54 | 115,937 | field-names 1, file-bracket 15, named-string 2, own-location 10, prior-packet 10, same-code-copy 5, sole-caller-in-file 1, tracker-run 9, value-constants 1 |
 | exchange | 4 | 82,986 | inlined-callees 1, own-location 3 |
-| assets | 6 | 5,197 | named-string 5, own-location 1 |
+| assets | 9 | 9,904 | named-string 6, own-location 3 |
 | staking | 4 | 1,871 | field-names 4 |
 | foundation | 2 | 1,411 | own-location 2 |
 | risk | 1 | 1,276 | own-location 1 |
 | abci | 1 | 2,239 | own-location 1 |
-| dependency | 9 | 8,086 | library-callees 1, library-location 4, library-strings 1, library-thunk 3 |
-| unresolved | 73 | 120,637 | caller-only 1, field-names 5, inlined-location 8, none 59 |
+| dependency | 17 | 16,863 | library-callees 1, library-location 12, library-strings 1, library-thunk 3 |
+| unresolved | 61 | 95,491 | caller-only 1, field-names 5, inlined-location 8, none 47 |
 
 `none` means this packet found nothing to go on. It does not mean the function belongs elsewhere.
 
@@ -90,9 +90,20 @@ That is 91 to 93% for functions that have a Location; those without one may diff
 component-level neighbour rule, which [was right far less often](../RE-001-node115-neighbour-attribution-test/README.md).
 Line numbers do not rise along a run, so position says nothing about order within a file.
 
+### Second pass (12 verdicts added)
+
+- `0x1ed1180` (11,662 B) is the JSON visitor of `AgentTracker`: it loads the text `struct AgentTracker` and the
+  field names `user_to_main_agent`, `user_to_extra_agents`, `agent_to_user`, `address_to_nonce_set` and
+  `user_to_pending_agent_removals`. Owner l1-shared (`agent_tracker.rs`).
+- Eight map visitors from `0x2b54560` to `0x2b56ae0` carry only hashbrown 0.15.2 and serde_core Locations and no
+  text; their callers are serde_json or rmp-serde deserializers. This is hashbrown's `HashMap` Deserialize impl,
+  so they are dependency code, not first-party credit.
+- `0x2bb68e0` (`qtys/impl_wei.rs:6`), `0x38bdbe0` (`spot_meta.rs:590`) and the spot token registration checks
+  `0x3c48b40` go to assets, whose patterns cover `l1/qtys/*` and `l1/spot_meta.rs`.
+
 ## Limits
 
-- 73 functions are unresolved (59 without any anchor), so this does not close the denominator. The table is a
+- 61 functions are unresolved (47 without any anchor), so this does not close the denominator. The table is a
   snapshot: functions may gain windows later, and `0x3d97a90` already has.
 - `prior-packet` rows rest on the packets cited in #3914. Their anchors only check position, a call chain or a
   callee.

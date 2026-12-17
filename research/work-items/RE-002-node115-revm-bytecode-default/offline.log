@@ -1,0 +1,18 @@
+$ rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ census.py --write A B (two clean build.sh output directories)
+2 identical builds
+verified {"fdes": 3, "bytes": 1617, "raw_equal_bytes": 1457}
+$ summary, not replayed by build.sh: scratch builds of the same probe with other pins (length of the closure)
+bytes 1.9.0, 1.10.1, 1.11.0, 1.11.1 with revm-bytecode 41.0.0, 16 codegen units: 535
+bytes 1.12.1, 1.12.2 with revm-bytecode 41.0.0, 16 codegen units: 450
+revm-bytecode 10.0.0, 11.0.1, 41.0.0, 42.0.0, 43.0.0 with bytes 1.11.1, 1 codegen unit: 535, compare True for 0x5b07eb0 and 0x5be6db0
+new_legacy only, 1, 2 and 16 codegen units: 535; new_legacy and default, 2 codegen units: 547, compare True for 0x4350040
+$ census.py
+verified {"fdes": 3, "bytes": 1617, "raw_equal_bytes": 1457}
