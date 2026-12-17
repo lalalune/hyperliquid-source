@@ -12,7 +12,7 @@ The December 11 review rated `info-api` `mapped` only `partially_supported` beca
 This packet unifies all binary-backed `info-api` inventories directly against raw `artifacts/node/115/hl-node` (zero dependency on `work/index/`) and cleanly separates sibling-owned FDEs into `registered_elsewhere` with zero ownership inflation:
 
 1. **Legacy panic-`Location` closure (`RE-015-node115-info-api-closure`):** 7/7 `info_server/src/*.rs` files, 43/43 `.data.rel.ro` `Location` structs verified via `.rela.dyn`, 131 Location-referencing FDEs, 55/55 `InfoRequest` wire variants at `0x643a9e0`, 14 `.rodata` literals, and 4 instruction anchors.
-2. **All live registered `info-api` byte-windows:** 426/426 windows (`173,684 B`, 0 extent mismatches against `.eh_frame`).
+2. **All live registered `info-api` byte-windows:** 457/457 windows (`190,365 B`, 0 extent mismatches against `.eh_frame`).
 3. **Request dispatcher future (`RE-015-node115-info-api-dispatcher-map`):** 79 FDEs covering `0x29738e0` (55-arm poll, 15,481 B), `0x29ebca0` (56-state drop, 227 B), all 53 vtable poll/drop pairs, and jump tables `0x5fff80`/`0x600060`/`0x600a70`.
 4. **Per-variant ABCI query chain (`RE-015-node115-info-api-query-map`):** 184 outer/inner boxed poll, locked wrapper, and timed closure FDEs plus 21 state-pointer reader FDEs across the 55 request arms.
 5. **Master `InfoResponse::serialize` dispatch & response serializers:** `0x2f00c30` (`3,209 B`), its 55-entry jump table at `0x642598`, all 53 distinct `serde_json` wrapper FDEs (`0x2ef*`), and 53 inner struct/enum serializer FDEs (`0x2ea*`..`0x2f1*`).
@@ -23,30 +23,38 @@ This packet unifies all binary-backed `info-api` inventories directly against ra
 | Metric | Count |
 | --- | ---: |
 | Legacy closure Location FDEs (`RE-015-node115-info-api-closure`) | 131 |
-| Live registered `info-api` byte-windows (`0` extent mismatches) | 426 (`173,684 B`) |
+| Live registered `info-api` byte-windows (`0` extent mismatches) | 457 (`190,365 B`) |
 | Dispatcher-map FDEs (`0x29738e0`, `0x29ebca0`, 53 vtables) | 79 |
 | Query-chain FDEs (outer/inner polls, locked wrappers, timed closures) | 184 |
 | State-pointer reader FDEs | 21 |
 | `InfoResponse::serialize` wrapper / inner serializer FDEs (`0x2f00c30`, 55 jt entries) | 53 / 53 |
-| `src/`-cited FDEs across 7 crate paths | 79 |
-| Strictly `info-api`-bracketed residual `.eh_frame` FDEs | 47 |
-| **Unified `info-api`-owned `.eh_frame` FDEs** | **576 (`487,296 B`)** |
-| Owned non-panicking FDEs (outside 131 panic-Location FDEs) | 445 |
-| Sibling-owned FDEs cleanly excluded (`registered_elsewhere`) | 87 (`123,723 B`) |
-| Total inventory rows (`inventory.tsv`) | 663 |
+| `src/`-cited FDEs across 7 crate paths | 81 |
+| Strictly `info-api`-bracketed residual `.eh_frame` FDEs | 45 |
+| **Unified `info-api`-owned `.eh_frame` FDEs** | **604 (`499,099 B`)** |
+| Owned non-panicking FDEs (outside 131 panic-Location FDEs) | 473 |
+| Sibling-owned FDEs cleanly excluded (`registered_elsewhere`) | 88 (`124,101 B`) |
+| Total inventory rows (`inventory.tsv`) | 692 |
 | Verified `.data.rel.ro` Locations / `InfoRequest` variants | 43/43 / 55/55 |
 | Verified `.rodata` literals / `.text` instruction anchors | 14/14 / 4/4 |
 | Verified `.rodata` jump tables (`0x5f45d0`, `0x5fff80`, `0x600060`, `0x600a70`, `0x642598`) | 5/5 (277 entries) |
-| Static `E8` call edges internal to owned set | 199 |
-| Distinct uncompared outbound `E8` callees | 254 |
+| Static `E8` call edges internal to owned set | 238 |
+| Distinct uncompared outbound `E8` callees | 184 |
 
-`registered_elsewhere` partition (`87` FDEs, excluded from `info-api` ownership): `foundation: 67`, `dex-registry: 8`, `exchange: 4`, `fees: 3`, `risk: 3`, `assets: 1`, `staking: 1`.
+`registered_elsewhere` partition (`88` FDEs, excluded from `info-api` ownership): `foundation: 67`, `dex-registry: 9`, `exchange: 4`, `fees: 3`, `risk: 3`, `assets: 1`, `staking: 1`.
 
 ## Registration changes on 17 December
 
 Replay at `64564708bab3fe3c5bb8cc6cc329f8e61086ec6f` rejected the earlier inventory because it omitted three registered copies. The new extents begin at `0x21d8cf0` (114 bytes), `0x2abfc90` (135 bytes) and `0x2ca3ab0` (135 bytes). The 365-byte response serializer at `0x2eb1d90` now belongs to `foundation`. The response chain still reaches it. Two new foundation rows and three new API registrations yield a net increase of four inventory rows because the serializer changed ownership.
 
 The prior records at `130db0da20be739db703f06eb1d49a0266cef5c3` and their original `offline.log` describe 569 API-owned FDEs. The refreshed inventory uses the same verifier and the same #115 binary. All seven corruption checks remain enabled. The number of calls classified as internal depends on the placement registry and cannot be used to infer a code change in #115.
+
+## Refresh on 17 December (issue #11362 follow-up)
+
+`--self-test` failed on main: the check that every live registered `info-api` window is in the committed owned set found 30
+windows registered after the snapshot. `verify.py --generate` rebuilt `inventory.tsv` and `records.json` from the same binary
+with the same verifier: 457 registered windows, 604 owned FDEs, 88 registered elsewhere (one more under dex-registry), 692 rows.
+The seven corruption checks are still rejected. The check fails closed by design, so every new `info-api` registration needs
+this rerun; that is the cause of the failure, not a change in #115.
 
 ## Reproduce & Verify
 
