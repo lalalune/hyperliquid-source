@@ -16,9 +16,12 @@
 //! - `0x58dfbc0` (`l1/src/book/book_orders.rs:137,145`, `l1/src/book/level.rs:32`):
 //!   `OrderSlab::unlink` advancing `level.cursor` (`level + 0x20`) to `removed.next`, removing
 //!   from `priority_orders` (`0x4de02d0`), and saturating-decrementing `level.total_sz`/`order_count`.
-//! - `0x25da200` / `0x5192060` (`l1/src/book/level.rs:32`, `qtys/impl_sz.rs:9`, `qtys/mod.rs:831`):
-//!   in-place order size modification with fast-return on `new_sz == old_sz`, `0x2c8`-byte L4 diff
-//!   record emission, and `sat_sub(old_sz)` -> `sat_add(new_sz)` on both `book_total` and `level.total_sz`.
+//! - `0x5192060` (`l1/src/book/level.rs:32`, `qtys/impl_sz.rs:9`, `qtys/mod.rs:831`): in-place order
+//!   size modification with fast-return on `new_sz == old_sz`, and `sat_sub(old_sz)` ->
+//!   `sat_add(new_sz)` on both `book_total` and `level.total_sz`. insert_order `0x5901dd0` calls it
+//!   at `0x59031fd`, `0x5904d05` and `0x5905009` with its journal argument, and it pushes a `0x2b8`-byte
+//!   record into the same journal as the insert. The copies `0x25da200` and `0x5192240` build the same
+//!   record into `0x2c8`-byte journals (`RE-006-node115-modify-replace-slot-reuse`, section (d)).
 //! - `0x22e7590` & `0x276e000` (`l1/src/books.rs:14,19`, `perp_dex.rs:29`):
 //!   `Book` stride `0x120` (288 B) and `PerpDex` stride `0x200` (512 B).
 
@@ -44,7 +47,9 @@ pub const SLAB_ENTRY_STRIDE_BYTES: usize = 272;
 /// Verified node #115 insert diff record size (`0x2b8 = 696`, `0x58df4df`).
 pub const LEVEL_INSERT_DIFF_BYTES: usize = 696;
 
-/// Verified node #115 modify-size diff record size (`0x2c8 = 712`, `0x25da2a7`).
+/// Record size of the `0x2c8`-byte size-modify copies (`0x2c8 = 712`, `0x25da200` at `0x25da2a7`,
+/// `0x5192240`). The copy that insert_order `0x5901dd0` calls (`0x5192060`, `0x5192107`) pushes
+/// `LEVEL_INSERT_DIFF_BYTES` records into the insert's journal instead.
 pub const LEVEL_MODIFY_DIFF_BYTES: usize = 712;
 
 /// Verified node #115 per-level priority ring entry stride (`1 << 5 = 32`, `0x5911abe`).
@@ -87,14 +92,15 @@ pub struct PriorityRingEntry {
     pub timestamp: u64,
 }
 
-/// Logical projection of L4 book-level diff records emitted by `0x58df360` (`0x2b8` B)
-/// and `0x25da200` (`0x2c8` B).
+/// Logical projection of the `0x2b8`-byte L4 book-level diff records that the insert (`0x58df360`),
+/// the unlink (`0x58dff20`) and the size modify (`0x5192060`) push into the book step's journal.
 ///
 /// `asset` is the book's `asset` field (`Book + 0x110`, serde field 4 of
-/// `struct Book with 8 elements`). The caller passes it to the insert (`0x58df360`, RDX) and to
-/// the unlink (`0x58dff20`, RCX), and both store it at record `+0x28`. The insert record has no
-/// timestamp, and the removal record has no size
-/// (`RE-006-node115-modify-replace-slot-reuse`, section (c)).
+/// `struct Book with 8 elements`). The caller passes it to the insert (`0x58df360`, RDX), to
+/// the unlink (`0x58dff20`, RCX) and to the size modify (`0x5192060`, RSI), and each stores it at
+/// record `+0x28`. The insert record has no timestamp, the removal record has no size, and the
+/// size-modify record has no timestamp
+/// (`RE-006-node115-modify-replace-slot-reuse`, sections (c) and (d)).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LevelDiffEvent {
     OrderInserted {
@@ -113,7 +119,7 @@ pub enum LevelDiffEvent {
         px: Px,
         old_sz: Sz,
         new_sz: Sz,
-        timestamp: u64,
+        asset: u64,
     },
     OrderRemoved {
         oid: u64,
@@ -292,18 +298,19 @@ impl PriorityLevelQueue {
         Ok((slot, insert_before_oid))
     }
 
-    /// Modify a resting order's size in place, matching `#115` `0x25da200` (`l1/src/book/level.rs:32`).
+    /// Modify a resting order's size in place, matching `#115` `0x5192060` (`l1/src/book/level.rs:32`).
     ///
     /// Returns `Ok(false)` on fast no-op (`new_sz == old_sz`), `Ok(true)` after emitting an
     /// `OrderSizeModified` diff and updating both `book_total` and `level.total_sz` via
-    /// `sat_sub(old_sz)` -> `sat_add(new_sz)`.
+    /// `sat_sub(old_sz)` -> `sat_add(new_sz)`. `asset` is the owning book's `asset`
+    /// (`[book+0x110]`, RSI at `0x5904d05` and `0x5905009`), stored at record `+0x28` (`0x51920dc`).
     #[allow(clippy::too_many_arguments)]
     pub fn modify_order_sz(
         &mut self,
         slab: &mut OrderSlab,
         slot: SlabIndex,
         new_sz: Sz,
-        timestamp: u64,
+        asset: u64,
         book_total: &mut Sz,
         diffs: &mut Vec<LevelDiffEvent>,
         sink: &mut impl OverflowSink,
@@ -313,7 +320,7 @@ impl PriorityLevelQueue {
         };
         Ok(rec.modify_sz(
             new_sz,
-            timestamp,
+            asset,
             book_total,
             Some(&mut self.level),
             diffs,
@@ -359,7 +366,7 @@ impl PriorityLevelQueue {
 }
 
 impl OrderRecord {
-    /// Apply the #115 size change at 0x25da200 to an occupied record.
+    /// Apply the #115 size change at 0x5192060 to an occupied record.
     ///
     /// # Panics
     /// With no level, a changed size and a sign-set price reach the unwrap
@@ -367,7 +374,7 @@ impl OrderRecord {
     pub fn modify_sz(
         &mut self,
         new_sz: Sz,
-        timestamp: u64,
+        asset: u64,
         book_total: &mut Sz,
         level: Option<&mut Level>,
         diffs: &mut Vec<LevelDiffEvent>,
@@ -385,7 +392,7 @@ impl OrderRecord {
             px: self.limit_px,
             old_sz,
             new_sz,
-            timestamp,
+            asset,
         });
 
         if let Some(level) = level {
