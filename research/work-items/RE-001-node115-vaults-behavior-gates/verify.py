@@ -8,6 +8,7 @@ artifacts/node/115/hl-node; the Rust integration tests in src/vaults/tests repla
 Sections (each: authenticated FDE, interpreted rows, byte-patch mutation controls):
   withdraw_gate      0x44ab4a0..0x44abfaf  -> src/vaults/tests/withdraw_gate_115.tsv
   deposit_move_core  0x44ae810..0x44af2e1  -> src/vaults/tests/deposit_move_core_115.tsv
+  vault_modify       0x44ad030..0x44ad9d4  -> src/vaults/tests/vault_modify_115.tsv
 
     python3 research/work-items/RE-001-node115-vaults-behavior-gates/verify.py           # re-derive and compare
     python3 research/work-items/RE-001-node115-vaults-behavior-gates/verify.py --write   # regenerate rows
@@ -1262,6 +1263,520 @@ DM_CONTROLS = (
 )
 
 
+# --------------------------------------------------------------------------- Section 3: vault_modify (0x44ad030)
+VM_START, VM_END = 0x44AD030, 0x44AD9D4
+VM_UNWIND_START = 0x44AD959
+
+VM_CALL_USER_LOOKUP = 0x4716BE0
+VM_CALL_DROP_REL = 0x3935F50
+VM_CALL_PERP_ITER = 0x3C6D1B0
+VM_CALL_SPOT_ITER = 0x3C6D040
+VM_CALL_PERP_NEXT = 0x37C4880
+VM_CALL_SPOT_NEXT = 0x37C9030
+
+VM_SLOT_MARGIN = 0x64E6D20      # -> 0x3beb980
+VM_SLOT_PERP_MAP = 0x64E77F8    # -> 0x3bf4c30
+VM_SLOT_SPOT_MAP = 0x64E6498    # -> 0x369a210
+VM_SLOT_DEALLOC = 0x64DF4A0     # -> 0x635de30
+VM_SLOT_ONCE = 0x64DF9F0        # -> 0x5c87d50
+VM_ONCE_FLAG = 0x64FDAF8
+VM_MARK_BASE = 0x7900000000
+
+VM_OUT = x.HEAP_BASE + 0x100
+VM_VAULT = x.HEAP_BASE + 0x200
+VM_ACTION = x.HEAP_BASE + 0x400
+VM_CTX = x.HEAP_BASE + 0x500
+VM_CH = x.HEAP_BASE + 0x600
+VM_PERP = x.HEAP_BASE + 0x800
+VM_SPOT = x.HEAP_BASE + 0x900
+VM_USER_STATE = x.HEAP_BASE + 0xA00
+VM_PERP_SLICE1 = x.HEAP_BASE + 0x1000
+VM_PERP_SLICE2 = x.HEAP_BASE + 0x1400
+VM_SPOT_SLICE1 = x.HEAP_BASE + 0x1800
+VM_SPOT_SLICE2 = x.HEAP_BASE + 0x1C00
+VM_BTREE_BUF = x.HEAP_BASE + 0x2000
+VM_OLD_NAME_PTR = x.HEAP_BASE + 0x3000
+VM_OLD_DESC_PTR = x.HEAP_BASE + 0x3100
+VM_NEW_NAME_PTR = x.HEAP_BASE + 0x3200
+VM_NEW_DESC_PTR = x.HEAP_BASE + 0x3300
+VM_USED = 0x8000
+
+VM_CONSTANTS = (
+    (0x459380, 8, bits64(10_000.0)),
+)
+
+VM_HEADER = (
+    "case\trel_in\tinit_name_len\tinit_desc_len\tinit_comm_bits\tinit_lockup_bits\tvault_addr\t"
+    "init_b5\tinit_b6\tinit_b7\taction_addr\tconvert\tact_name_len\tact_desc_len\tact_lockup\t"
+    "act_comm\tact_b5\tact_b6\tact_b7\tmargin_ntl\tperp_szi\tspot_bals\tout_tag\terr_payload\t"
+    "rel_out\tname_len_out\tdesc_len_out\tcomm_out_bits\tlockup_b5_b6_b7"
+)
+
+
+class ModifyRig(x.Machine):
+    def __init__(self, image, patches=None):
+        super().__init__(image, patches)
+        self.calls = {
+            VM_CALL_USER_LOOKUP: self.on_user_lookup,
+            VM_CALL_DROP_REL: self.on_drop_rel,
+            VM_CALL_PERP_ITER: self.on_perp_iter,
+            VM_CALL_SPOT_ITER: self.on_spot_iter,
+            VM_CALL_PERP_NEXT: self.on_perp_next,
+            VM_CALL_SPOT_NEXT: self.on_spot_next,
+        }
+        rel = image.relative()
+        for slot, want in (
+            (VM_SLOT_MARGIN, 0x3BEB980),
+            (VM_SLOT_PERP_MAP, 0x3BF4C30),
+            (VM_SLOT_SPOT_MAP, 0x369A210),
+            (VM_SLOT_DEALLOC, 0x635DE30),
+            (VM_SLOT_ONCE, 0x5C87D50),
+        ):
+            if rel.get(slot) != want:
+                raise x.EvidenceError(f"modify slot {slot:#x} moved")
+            self.memory.statics[slot] = VM_MARK_BASE + slot
+            self.slots[VM_MARK_BASE + slot] = {
+                VM_SLOT_MARGIN: self.on_margin,
+                VM_SLOT_PERP_MAP: self.on_perp_map,
+                VM_SLOT_SPOT_MAP: self.on_spot_map,
+                VM_SLOT_DEALLOC: self.on_dealloc,
+                VM_SLOT_ONCE: self.on_once,
+            }[slot]
+
+    def on_user_lookup(self, m):
+        m.regs[x.RAX] = VM_USER_STATE if self.user_found else 0
+
+    def on_drop_rel(self, m):
+        self.drop_rel_calls += 1
+
+    def on_margin(self, m):
+        sret = m.regs[x.RDI]
+        m.memory.write(sret + 0x00, 8, 0)
+        m.memory.write(sret + 0x08, 8, 0)
+        m.memory.write(sret + 0x10, 8, self.margin_ntl & M64)
+        m.regs[x.RAX] = sret
+
+    def on_perp_map(self, m):
+        m.regs[x.RAX] = VM_PERP
+
+    def on_spot_map(self, m):
+        m.regs[x.RAX] = VM_SPOT
+
+    def on_perp_iter(self, m):
+        sret = m.regs[x.RDI]
+        for off in range(0, 0x48, 8):
+            m.memory.write(sret + off, 8, 0)
+        if self.perp_iter_mode == "slice":
+            m.memory.write(sret + 0x00, 8, 2)
+            split = self.perp_split
+            p1, p2 = self.perp_positions[:split], self.perp_positions[split:]
+            for idx, szi in enumerate(p1):
+                m.memory.write(VM_PERP_SLICE1 + idx * 0x20 + 0x08, 8, szi & M64)
+            for idx, szi in enumerate(p2):
+                m.memory.write(VM_PERP_SLICE2 + idx * 0x20 + 0x08, 8, szi & M64)
+            m.memory.write(sret + 0x08, 8, VM_PERP_SLICE1)
+            m.memory.write(sret + 0x10, 8, VM_PERP_SLICE1 + len(p1) * 0x20)
+            m.memory.write(sret + 0x18, 8, VM_PERP_SLICE2)
+            m.memory.write(sret + 0x20, 8, VM_PERP_SLICE2 + len(p2) * 0x20)
+        else:
+            m.memory.write(sret + 0x00, 8, 1)
+            self.perp_idx = 0
+        m.regs[x.RAX] = sret
+
+    def on_perp_next(self, m):
+        if self.perp_idx >= len(self.perp_positions):
+            m.regs[x.RAX] = 0
+            m.regs[x.RDX] = 0
+            m.keep_rdx = True
+            return
+        szi = self.perp_positions[self.perp_idx]
+        at = VM_BTREE_BUF + self.perp_idx * 0x20
+        m.memory.write(at, 8, szi & M64)
+        self.perp_idx += 1
+        m.regs[x.RAX] = at
+        m.regs[x.RDX] = at
+        m.keep_rdx = True
+
+    def on_spot_iter(self, m):
+        sret = m.regs[x.RDI]
+        for off in range(0, 0x48, 8):
+            m.memory.write(sret + off, 8, 0)
+        if self.spot_iter_mode == "slice":
+            m.memory.write(sret + 0x00, 8, 2)
+            split = self.spot_split
+            s1, s2 = self.spot_balances[:split], self.spot_balances[split:]
+            for idx, (tot, hold) in enumerate(s1):
+                m.memory.write(VM_SPOT_SLICE1 + idx * 0x28 + 0x10, 8, hold & M64)
+                m.memory.write(VM_SPOT_SLICE1 + idx * 0x28 + 0x20, 8, tot & M64)
+            for idx, (tot, hold) in enumerate(s2):
+                m.memory.write(VM_SPOT_SLICE2 + idx * 0x28 + 0x10, 8, hold & M64)
+                m.memory.write(VM_SPOT_SLICE2 + idx * 0x28 + 0x20, 8, tot & M64)
+            m.memory.write(sret + 0x08, 8, VM_SPOT_SLICE1)
+            m.memory.write(sret + 0x10, 8, VM_SPOT_SLICE1 + len(s1) * 0x28)
+            m.memory.write(sret + 0x18, 8, VM_SPOT_SLICE2)
+            m.memory.write(sret + 0x20, 8, VM_SPOT_SLICE2 + len(s2) * 0x28)
+        else:
+            m.memory.write(sret + 0x00, 8, 1)
+            self.spot_idx = 0
+        m.regs[x.RAX] = sret
+
+    def on_spot_next(self, m):
+        if self.spot_idx >= len(self.spot_balances):
+            m.regs[x.RAX] = 0
+            m.regs[x.RDX] = 0
+            m.keep_rdx = True
+            return
+        tot, hold = self.spot_balances[self.spot_idx]
+        at = VM_BTREE_BUF + 0x400 + self.spot_idx * 0x28
+        m.memory.write(at + 0x08, 8, hold & M64)
+        m.memory.write(at + 0x18, 8, tot & M64)
+        self.spot_idx += 1
+        m.regs[x.RAX] = at
+        m.regs[x.RDX] = at
+        m.keep_rdx = True
+
+    def on_dealloc(self, m):
+        self.deallocs += 1
+
+    def on_once(self, m):
+        pass
+
+    def eval_case(self, case):
+        mem = self.memory
+        mem.reset(VM_USED)
+        self.xmm = [x.POISON | (x.POISON << 64)] * 16
+        for off in range(0, 0x40, 8):
+            mem.write(VM_OUT + off, 8, 0)
+        self.user_found = case.get("user_found", True)
+        self.margin_ntl = case["margin_ntl"]
+        self.perp_positions = case["perp_szi"]
+        self.spot_balances = case["spot_bals"]
+        self.perp_iter_mode = case.get("perp_mode", "slice")
+        self.spot_iter_mode = case.get("spot_mode", "slice")
+        self.perp_split = case.get("perp_split", len(self.perp_positions))
+        self.spot_split = case.get("spot_split", len(self.spot_balances))
+        self.deallocs = 0
+        self.drop_rel_calls = 0
+        mem.statics[VM_ONCE_FLAG] = case.get("once_flag", 0)
+
+        # Vault state
+        mem.write(VM_VAULT + 0x00, 8, case["rel_in"] & M64)
+        mem.write(VM_VAULT + 0x08, 8, 0)
+        mem.write(VM_VAULT + 0x18, 8, 0)
+        old_ncap = case["init_name_len"] if case["init_name_len"] else 0
+        mem.write(VM_VAULT + 0x20, 8, old_ncap)
+        mem.write(VM_VAULT + 0x28, 8, VM_OLD_NAME_PTR if old_ncap else 1)
+        mem.write(VM_VAULT + 0x30, 8, case["init_name_len"])
+        old_dcap = case["init_desc_len"] if case["init_desc_len"] else 0
+        mem.write(VM_VAULT + 0x38, 8, old_dcap)
+        mem.write(VM_VAULT + 0x40, 8, VM_OLD_DESC_PTR if old_dcap else 1)
+        mem.write(VM_VAULT + 0x48, 8, case["init_desc_len"])
+        mem.write(VM_VAULT + 0x70, 8, case["init_comm_bits"] & M64)
+        mem.write(VM_VAULT + 0x78, 8, case["init_lockup_bits"] & M64)
+        mem.put_bytes(VM_VAULT + 0x8C, case["vault_addr"])
+        mem.write(VM_VAULT + 0xB5, 1, case["init_b5"])
+        mem.write(VM_VAULT + 0xB6, 1, case["init_b6"])
+        mem.write(VM_VAULT + 0xB7, 1, case["init_b7"])
+
+        # Action struct
+        if case["act_comm"] is None:
+            mem.write(VM_ACTION + 0x00, 8, 0)
+            mem.write(VM_ACTION + 0x08, 8, 0)
+        else:
+            mem.write(VM_ACTION + 0x00, 8, 1)
+            mem.write(VM_ACTION + 0x08, 8, case["act_comm"] & M64)
+        if case["act_lockup"] is None:
+            mem.write(VM_ACTION + 0x10, 8, 0)
+            mem.write(VM_ACTION + 0x18, 8, 0)
+        else:
+            mem.write(VM_ACTION + 0x10, 8, 1)
+            mem.write(VM_ACTION + 0x18, 8, case["act_lockup"] & M64)
+        if case["act_name_len"] is None:
+            mem.write(VM_ACTION + 0x20, 8, TREE_NICHE)
+            mem.write(VM_ACTION + 0x28, 8, 0)
+            mem.write(VM_ACTION + 0x30, 8, 0)
+        else:
+            ncap = case.get("act_name_cap", case["act_name_len"])
+            mem.write(VM_ACTION + 0x20, 8, ncap)
+            mem.write(VM_ACTION + 0x28, 8, VM_NEW_NAME_PTR if ncap else 1)
+            mem.write(VM_ACTION + 0x30, 8, case["act_name_len"])
+        if case["act_desc_len"] is None:
+            mem.write(VM_ACTION + 0x38, 8, TREE_NICHE)
+            mem.write(VM_ACTION + 0x40, 8, 0)
+            mem.write(VM_ACTION + 0x48, 8, 0)
+        else:
+            dcap = case.get("act_desc_cap", case["act_desc_len"])
+            mem.write(VM_ACTION + 0x38, 8, dcap)
+            mem.write(VM_ACTION + 0x40, 8, VM_NEW_DESC_PTR if dcap else 1)
+            mem.write(VM_ACTION + 0x48, 8, case["act_desc_len"])
+        mem.put_bytes(VM_ACTION + 0x50, case["action_addr"])
+        mem.write(VM_ACTION + 0x64, 1, 1 if case["convert"] else 0)
+        mem.write(VM_ACTION + 0x65, 1, 2 if case["act_b5"] is None else case["act_b5"])
+        mem.write(VM_ACTION + 0x66, 1, 2 if case["act_b6"] is None else case["act_b6"])
+        mem.write(VM_ACTION + 0x67, 1, 2 if case["act_b7"] is None else case["act_b7"])
+
+        mem.write(VM_CTX + 0x00, 8, VM_CH)
+        mem.write(VM_CTX + 0x08, 8, VM_PERP)
+        mem.write(VM_CTX + 0x10, 8, VM_SPOT)
+
+        regs = {x.RDI: VM_OUT, x.RSI: VM_VAULT, x.RDX: VM_ACTION, x.RCX: VM_CTX}
+        res = self.run(VM_START, regs)
+        if res != VM_OUT:
+            raise x.Halt("bad modify sret return")
+        tag = mem.read(VM_OUT, 2)
+        if tag == 0x158:
+            payload = str(mem.read(VM_OUT + 0x18, 8))
+        elif tag == 0x154:
+            payload = str(mem.read(VM_OUT + 0x08, 8))
+        else:
+            payload = "-"
+        rel_out = mem.read(VM_VAULT + 0x00, 8)
+        name_len_out = mem.read(VM_VAULT + 0x30, 8)
+        desc_len_out = mem.read(VM_VAULT + 0x48, 8)
+        comm_out = mem.read(VM_VAULT + 0x70, 8)
+        lockup_out = mem.read(VM_VAULT + 0x78, 8)
+        b5_out = mem.read(VM_VAULT + 0xB5, 1)
+        b6_out = mem.read(VM_VAULT + 0xB6, 1)
+        b7_out = mem.read(VM_VAULT + 0xB7, 1)
+        return (
+            hex(tag), payload, str(rel_out), str(name_len_out), str(desc_len_out),
+            "%#018x" % comm_out, f"{lockup_out:#018x}:{b5_out}:{b6_out}:{b7_out}",
+        )
+
+
+def vm_base_case(**kw):
+    va = key_u64(0x1234)
+    c = {
+        "name": "base",
+        "rel_in": 0,
+        "init_name_len": 10,
+        "init_desc_len": 20,
+        "init_comm_bits": bits64(0.1),
+        "init_lockup_bits": bits64(86400.0),
+        "vault_addr": va,
+        "init_b5": 1,
+        "init_b6": 0,
+        "init_b7": 0,
+        "action_addr": va,
+        "convert": False,
+        "act_name_len": None,
+        "act_desc_len": None,
+        "act_lockup": None,
+        "act_comm": None,
+        "act_b5": None,
+        "act_b6": None,
+        "act_b7": None,
+        "margin_ntl": 0,
+        "perp_szi": [],
+        "spot_bals": [],
+        "perp_mode": "slice",
+        "spot_mode": "slice",
+        "user_found": True,
+        "once_flag": 0,
+    }
+    c.update(kw)
+    return c
+
+
+def modify_cases():
+    va = key_u64(0x1234)
+    va_diff_head = bytearray(va); va_diff_head[0] ^= 1
+    va_diff_tail = bytearray(va); va_diff_tail[19] ^= 1
+    max_raw = 0x0CCCCCCCCCCCCCCC
+    cases = [
+        # Vault address mismatch (head byte, tail byte, with strings needing drop)
+        vm_base_case(name="addr_mismatch_head", action_addr=bytes(va_diff_head),
+                     act_name_len=12, act_desc_len=25, act_b5=0),
+        vm_base_case(name="addr_mismatch_tail", action_addr=bytes(va_diff_tail),
+                     act_name_len=0, act_name_cap=0, act_desc_len=0, act_desc_cap=0, act_b5=0),
+        # convert_to_parent (rel=0 ok, rel=0 user_found=False + once_flag=1, rel=0 margin_ntl!=0, rel=1/2 reject)
+        vm_base_case(name="convert_ok_user_found", convert=True, margin_ntl=0),
+        vm_base_case(name="convert_ok_user_missing_once", convert=True, margin_ntl=0, user_found=False, once_flag=1),
+        vm_base_case(name="convert_blocked_ntl_nonzero", convert=True, margin_ntl=1, act_b5=0),
+        vm_base_case(name="convert_blocked_rel_child", rel_in=1, convert=True, act_b5=0),
+        vm_base_case(name="convert_blocked_rel_parent", rel_in=2, convert=True, act_b5=0),
+        # Name validation boundaries (0, 2, 3, 50, 51, 100, 101; old_name cap=0 vs nonzero)
+        vm_base_case(name="name_err_short_0", act_name_len=0, act_name_cap=0),
+        vm_base_case(name="name_err_short_2", act_name_len=2),
+        vm_base_case(name="name_ok_3_old_empty", init_name_len=0, act_name_len=3),
+        vm_base_case(name="name_ok_50", act_name_len=50),
+        vm_base_case(name="name_err_long_51", act_name_len=51),
+        vm_base_case(name="name_err_long_100", act_name_len=100),
+        vm_base_case(name="name_err_outer_101", act_name_len=101),
+        vm_base_case(name="name_err_outer_101_cap0", act_name_len=101, act_name_cap=0),
+        # Description validation boundaries (0, 9, 10, 250, 251; preceded by valid name -> name stays updated!)
+        vm_base_case(name="desc_err_short_0", act_desc_len=0, act_desc_cap=0),
+        vm_base_case(name="desc_err_short_9_after_name", act_name_len=15, act_desc_len=9),
+        vm_base_case(name="desc_ok_10_old_empty", init_desc_len=0, act_desc_len=10),
+        vm_base_case(name="desc_ok_250", act_desc_len=250),
+        vm_base_case(name="desc_err_outer_251", act_desc_len=251),
+        vm_base_case(name="desc_err_outer_251_cap0", act_desc_len=251, act_desc_cap=0),
+        # Lockup validation boundaries (0, 4_000_000, 4_000_001, max_raw - 1, max_raw)
+        vm_base_case(name="lockup_ok_0", act_lockup=0),
+        vm_base_case(name="lockup_ok_4m", act_lockup=4_000_000),
+        vm_base_case(name="lockup_silent_4m_plus_1", act_name_len=12, act_lockup=4_000_001, act_b5=0),
+        vm_base_case(name="lockup_silent_max_minus_1", act_lockup=max_raw - 1, act_b5=0),
+        vm_base_case(name="lockup_err_154_max_raw", act_lockup=max_raw),
+        vm_base_case(name="lockup_err_154_u64max", act_lockup=M64),
+        # Commission validation boundaries (0, 1000, 1001, max_raw - 1, max_raw)
+        vm_base_case(name="comm_ok_0", act_comm=0),
+        vm_base_case(name="comm_ok_1000", act_comm=1_000),
+        vm_base_case(name="comm_silent_1001", act_lockup=100, act_comm=1_001, act_b5=0),
+        vm_base_case(name="comm_err_154_max_raw", act_comm=max_raw),
+        # Policy bytes b5, b6, b7
+        vm_base_case(name="b5_only", act_b5=0),
+        vm_base_case(name="b6_only", act_b6=1),
+        vm_base_case(name="b5_and_b6", act_b5=0, act_b6=1),
+        vm_base_case(name="b7_blocked_rel0", rel_in=0, act_b7=1),
+        vm_base_case(name="b7_blocked_rel2", rel_in=2, act_b7=1),
+        vm_base_case(name="b7_ok_rel1_upper32", rel_in=(7 << 32) | 1, act_b7=1),
+        # b7 slice iterators (empty, seg1 zero + seg2 zero, seg1 nonzero, seg2 nonzero)
+        vm_base_case(name="b7_slice_empty_ok", rel_in=1, act_b7=1),
+        vm_base_case(name="b7_slice_two_segs_all_zero_ok", rel_in=1, act_b7=1,
+                     perp_szi=[0, 0, 0, 0], perp_split=2,
+                     spot_bals=[(0, 0), (0, 0), (0, 0)], spot_split=1),
+        vm_base_case(name="b7_slice_perp_seg1_nonzero", rel_in=1, act_b7=1,
+                     perp_szi=[0, -5, 0], perp_split=2),
+        vm_base_case(name="b7_slice_perp_seg2_nonzero", rel_in=1, act_b7=1,
+                     perp_szi=[0, 0, 7], perp_split=2),
+        vm_base_case(name="b7_slice_spot_seg1_hold_nonzero", rel_in=1, act_b7=1,
+                     perp_szi=[0], perp_split=1,
+                     spot_bals=[(0, 1), (0, 0)], spot_split=1),
+        vm_base_case(name="b7_slice_spot_seg2_total_nonzero", rel_in=1, act_b7=1,
+                     perp_szi=[], perp_split=0,
+                     spot_bals=[(0, 0), (9, 0)], spot_split=1),
+        # b7 BTreeMap iterators (calling 0x37c4880 and 0x37c9030)
+        vm_base_case(name="b7_btree_all_zero_ok", rel_in=1, act_b7=1,
+                     perp_mode="btree", spot_mode="btree",
+                     perp_szi=[0, 0], spot_bals=[(0, 0), (0, 0)]),
+        vm_base_case(name="b7_btree_perp_nonzero", rel_in=1, act_b7=1,
+                     perp_mode="btree", spot_mode="btree",
+                     perp_szi=[0, 42]),
+        vm_base_case(name="b7_btree_spot_hold_nonzero", rel_in=1, act_b7=1,
+                     perp_mode="btree", spot_mode="btree",
+                     perp_szi=[0], spot_bals=[(0, 0), (0, 3)]),
+        vm_base_case(name="b7_btree_spot_total_nonzero", rel_in=1, act_b7=1,
+                     perp_mode="btree", spot_mode="btree",
+                     perp_szi=[], spot_bals=[(12, 0)]),
+        # All fields together succeeding
+        vm_base_case(name="all_fields_ok_child", rel_in=1, act_name_len=20, act_desc_len=40,
+                     act_lockup=86400, act_comm=500, act_b5=0, act_b6=1, act_b7=1),
+    ]
+
+    # 100 seeded pseudo-random cases across all fields and iterator modes
+    rng = lcg(0x115_44AD030)
+    for idx in range(100):
+        r = lambda: next(rng)
+        v_addr = key_u64(0x5000 + idx)
+        a_addr = v_addr if (r() % 8 != 0) else key_u64(0x9000 + idx)
+        rel_in = [0, 0, 1, 1, 2, (3 << 32) | 1][r() % 6]
+        convert = (r() % 5 == 0)
+        act_name = None if (r() % 3 == 0) else [0, 2, 3, 25, 50, 51, 100, 101][r() % 8]
+        act_desc = None if (r() % 3 == 0) else [0, 9, 10, 80, 250, 251][r() % 6]
+        act_lock = None if (r() % 3 == 0) else [0, 20, 86400, 4_000_000, 4_000_001, max_raw][r() % 6]
+        act_comm = None if (r() % 3 == 0) else [0, 100, 500, 1_000, 1_001, max_raw][r() % 6]
+        act_b5 = None if (r() % 2 == 0) else (r() & 1)
+        act_b6 = None if (r() % 2 == 0) else (r() & 1)
+        act_b7 = None if (r() % 2 == 0) else (r() & 1)
+        pmode = "slice" if (r() & 1) else "btree"
+        smode = "slice" if (r() & 1) else "btree"
+        np = r() % 5
+        perp_szi = [0 if (r() % 4 != 0) else (sgn(r()) % 100) for _ in range(np)]
+        ns = r() % 5
+        spot_bals = [(0 if (r() % 4 != 0) else (r() % 50), 0 if (r() % 4 != 0) else (r() % 50)) for _ in range(ns)]
+        cases.append(vm_base_case(
+            name=f"rand_{idx:03d}",
+            rel_in=rel_in,
+            init_name_len=r() % 40,
+            init_desc_len=r() % 100,
+            init_comm_bits=bits64((r() % 1000) / 10000.0),
+            init_lockup_bits=bits64(float(r() % 100_000)),
+            vault_addr=v_addr,
+            init_b5=r() & 1,
+            init_b6=r() & 1,
+            init_b7=r() & 1,
+            action_addr=a_addr,
+            convert=convert,
+            act_name_len=act_name,
+            act_desc_len=act_desc,
+            act_lockup=act_lock,
+            act_comm=act_comm,
+            act_b5=act_b5,
+            act_b6=act_b6,
+            act_b7=act_b7,
+            margin_ntl=0 if (r() % 3 != 0) else (r() % 1000 + 1),
+            perp_szi=perp_szi,
+            spot_bals=spot_bals,
+            perp_mode=pmode,
+            spot_mode=smode,
+            perp_split=(r() % (np + 1)) if np else 0,
+            spot_split=(r() % (ns + 1)) if ns else 0,
+            user_found=bool(r() & 1),
+            once_flag=r() & 1,
+        ))
+    return cases
+
+
+def modify_rows(image, patches=None, sink=None):
+    rig = ModifyRig(image, patches)
+    if sink is not None:
+        sink.append(rig)
+    for case in modify_cases():
+        res = rig.eval_case(case)
+        opt = lambda v: "-" if v is None else str(v)
+        perp_str = ",".join(str(v) for v in case["perp_szi"]) or "-"
+        spot_str = ",".join(f"{t}:{h}" for t, h in case["spot_bals"]) or "-"
+        yield "\t".join([
+            case["name"],
+            str(case["rel_in"]),
+            str(case["init_name_len"]),
+            str(case["init_desc_len"]),
+            "%#018x" % case["init_comm_bits"],
+            "%#018x" % case["init_lockup_bits"],
+            case["vault_addr"].hex(),
+            str(case["init_b5"]),
+            str(case["init_b6"]),
+            str(case["init_b7"]),
+            case["action_addr"].hex(),
+            "1" if case["convert"] else "0",
+            opt(case["act_name_len"]),
+            opt(case["act_desc_len"]),
+            opt(case["act_lockup"]),
+            opt(case["act_comm"]),
+            opt(case["act_b5"]),
+            opt(case["act_b6"]),
+            opt(case["act_b7"]),
+            str(case["margin_ntl"]),
+            perp_str,
+            spot_str,
+            *res,
+        ])
+
+
+VM_CONTROLS = (
+    (0x44AD0F8, 0x74, 0x75),  # vault address match (je -> jne)
+    (0x44AD132, 0x84, 0x85),  # convert_to_parent bool (je -> jne)
+    (0x44AD13D, 0x85, 0x84),  # convert requires rel == 0 (jne -> je)
+    (0x44AD1F3, 0x74, 0x75),  # margin_summary_ntl_pos == 0 (je -> jne)
+    (0x44AD2AD, 0x65, 0x64),  # name outer limit 101 -> 100
+    (0x44AD2E6, 0x32, 0x31),  # name max len 50 -> 49
+    (0x44AD2F0, 0x03, 0x04),  # name min len 3 -> 4
+    (0x44AD407, 0xFB, 0xFA),  # desc outer limit 251 -> 250
+    (0x44AD43D, 0x0A, 0x0B),  # desc min len 10 -> 11
+    (0x44AD288, 0x83, 0x87),  # lockup >= MAX_RAW (jae -> ja)
+    (0x44AD295, 0x86, 0x82),  # lockup <= 4_000_000 (jbe -> jb)
+    (0x44AD50B, 0x83, 0x87),  # comm >= MAX_RAW (jae -> ja)
+    (0x44AD518, 0x87, 0x83),  # comm > 1000 (ja -> jae)
+    (0x44AD536, 0x75, 0x74),  # allow_deposits != 2 (jne -> je)
+    (0x44AD53C, 0x75, 0x74),  # always_close_on_withdraw != 2 (jne -> je)
+    (0x44AD568, 0x01, 0x02),  # flag_b7 requires rel as u32 == 1
+    (0x44AD639, 0x85, 0x84),  # slice perp szi != 0 (jne -> je)
+    (0x44AD709, 0x85, 0x84),  # btree perp szi != 0 (jne -> je)
+    (0x44AD7EB, 0x75, 0x74),  # slice spot total|hold != 0 (jne -> je)
+    (0x44AD8CB, 0x85, 0x84),  # btree spot total|hold != 0 (jne -> je)
+)
+
+
 # --------------------------------------------------------------------------- runner
 def mutate(image, rows_fn, address, original, replacement, baseline):
     if image.blob[image.offset(address)] != original:
@@ -1325,7 +1840,7 @@ def main():
     parser.add_argument("--write", action="store_true")
     write = parser.parse_args().write
     image = x.load_image()
-    for va, size, want in WG_CONSTANTS + DM_CONSTANTS:
+    for va, size, want in WG_CONSTANTS + DM_CONSTANTS + VM_CONSTANTS:
         got = int.from_bytes(image.blob[image.offset(va):image.offset(va) + size], "little")
         if got != want:
             raise x.EvidenceError("constant %#x moved: got %#x want %#x" % (va, got, want))
@@ -1338,6 +1853,8 @@ def main():
         ("deposit_move_core", DM_START, DM_END, DM_HEADER, deposit_rows, DM_CONTROLS,
          "deposit_move_core_115.tsv", None,
          ((DEQ_START, DEQ_END), (COND_A_START, COND_A_END), (COND_B_START, COND_B_END), (RATIO_START, RATIO_END))),
+        ("vault_modify", VM_START, VM_END, VM_HEADER, modify_rows, VM_CONTROLS,
+         "vault_modify_115.tsv", VM_UNWIND_START, ()),
     ):
         path = TESTS / fname
         tables[path], info = section(image, name, start, end, header, rows_fn, controls, path, unwind_start, extra)
