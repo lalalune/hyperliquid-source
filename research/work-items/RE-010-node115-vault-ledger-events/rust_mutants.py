@@ -21,6 +21,9 @@ TEST = "tests/ledger_events_115.rs"
 MUTANTS = [
     ("hash: a and b swapped", MOD, "event_context(mode, word_28, word_08, 0)", "event_context(mode, word_08, word_28, 0)"),
     ("hash: any non-zero state dword hashes", MOD, "if state_tag == 1 {", "if state_tag != 0 {"),
+    ("hash: low state bit gates (review finding 2)", MOD, "if state_tag == 1 {", "if state_tag & 1 == 1 {"),
+    ("hash: mode ignored (review finding 2)", MOD, "event_context(mode, word_28, word_08, 0)",
+     "event_context(0, word_28, word_08, 0)"),
     ("vaultDeposit vault at +0x18", MOD, "buf[0x10..0x24].copy_from_slice(&d.vault);", "buf[0x18..0x2c].copy_from_slice(&d.vault);"),
     ("vaultWithdraw user at +0x45", MOD, "buf[0x44..0x58].copy_from_slice(&w.user);", "buf[0x45..0x59].copy_from_slice(&w.user);"),
     ("vaultWithdraw commission and closingCost swapped", MOD, "put_f64(buf, 0x10, w.commission);", "put_f64(buf, 0x10, w.closing_cost);"),

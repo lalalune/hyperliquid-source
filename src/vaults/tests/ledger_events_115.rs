@@ -346,6 +346,46 @@ fn context_hash_is_0x421dc00_of_word_28_then_word_08() {
     assert_eq!(sinks(rows.at("deposit_zero_hash"))[0].row.hash, [0; 32]);
 }
 
+/// Review finding 2: the fixture word above makes every mode arithmetic, and a state dword of 2 is
+/// also rejected by a low-bit test. These runs put the real 0x421dc00 on its MessagePack branch
+/// (Keccak of `[a, b, c]`, run from the real bytes) and the gate on dwords 3 and 0x101.
+#[test]
+fn context_hash_mode_and_gate_follow_the_real_bytes() {
+    let doc = records();
+    let rows = doc.at("inner_a");
+    let b = 0x890014ba6959c492;
+    let mut real = BTreeMap::new();
+    for (name, a, mode) in [
+        ("deposit_a_0x10000000_mode_0", 0x10000000, 0u8),
+        ("deposit_a_0x10000000_mode_2", 0x10000000, 2),
+        ("deposit_a_0x20000000_mode_2", 0x20000000, 2),
+        ("deposit_a_0x20000000_mode_3", 0x20000000, 3),
+    ] {
+        let case = rows.at(name);
+        assert_eq!(hash_calls(case), vec![(0x150, mode, a, b, 0)], "{name}");
+        let got = sinks(case)[0].row.hash;
+        assert_eq!(context_hash(1, mode, a, b), got, "{name}");
+        real.insert(name, got);
+    }
+    // At a = 0x10000000 mode 0 is arithmetic and mode 2 MessagePack; at 0x20000000 mode 2 is
+    // arithmetic and mode 3 MessagePack. The mode byte changes the bytes in both pairs.
+    assert_ne!(
+        real["deposit_a_0x10000000_mode_0"],
+        real["deposit_a_0x10000000_mode_2"]
+    );
+    assert_ne!(
+        real["deposit_a_0x20000000_mode_2"],
+        real["deposit_a_0x20000000_mode_3"]
+    );
+    // The gate compares the whole dword with 1: 3 and 0x101 skip 0x421dc00 and pass zero bytes.
+    for (name, tag) in [("deposit_state_3", 3u32), ("deposit_state_0x101", 0x101)] {
+        let case = rows.at(name);
+        assert!(hash_calls(case).is_empty(), "{name}");
+        assert_eq!(sinks(case)[0].row.hash, [0; 32], "{name}");
+        assert_eq!(context_hash(tag, MODE, 0x35be86638dd45dc4, b), [0; 32], "{name}");
+    }
+}
+
 #[test]
 fn deposit_records_one_vault_deposit_for_depositor_and_vault() {
     let doc = records();
