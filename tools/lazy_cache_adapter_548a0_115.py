@@ -146,7 +146,7 @@ def cache_ensure(out, slot, g, x, y, notifier, events, *, allocate=None):
             allocate(RECORD_SIZE)
         except Exception:
             # No pointer has been saved to the stack at this call.
-            cleanup(None, events)
+            _unwind(False, events)
             raise
     try:
         record = build_record(g, x, y, events)
@@ -164,17 +164,17 @@ def cache_ensure(out, slot, g, x, y, notifier, events, *, allocate=None):
             notifier(out, published)
         except Exception:
             # 0x61bcebd -> 0x61bcecc -> 0x61bcdb5 skips delete.
-            cleanup(None, events)
+            _unwind(False, events)
             raise
     events.append(("release",))
     return out
 
 
 def cleanup(record, events):
-    """The cleanup routine 0x61bcda6. An owned, unpublished
-    allocation is freed first. Pass None for release only. Either way unwinding
-    resumes afterwards."""
-    _unwind(not _is_null_pointer(record), events)
+    """The owned-record landing pad 0x61bcda6. It loads the saved
+    pointer and calls sized delete without a null branch, then releases
+    and resumes. Other exception paths enter at 0x61bcdb5 instead."""
+    _unwind(True, events)
 
 
 def _unwind(owns_allocation, events):

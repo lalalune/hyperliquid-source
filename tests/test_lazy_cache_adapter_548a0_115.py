@@ -106,16 +106,13 @@ def test_adapter_returns_first_argument_on_fresh_path():
     assert adapter(out, holder, _x(), [3], None, []) is out
 
 
-def test_cleanup_after_allocation_frees_then_releases():
-    events = []
-    cleanup("record", events)
-    assert events == [("free_record", 0x30), ("release",), ("resume",)]
-
-
-def test_cleanup_before_allocation_only_releases():
-    events = []
-    cleanup(None, events)
-    assert events == [("release",), ("resume",)]
+def test_owned_cleanup_has_no_null_pointer_branch():
+    # 0x61bcda6 loads stack +8 and calls sized delete unconditionally.
+    # A null qword must not select the distinct 0x61bcdb5 entry path.
+    for pointer in (None, 0, 2 ** 64, "record"):
+        events = []
+        cleanup(pointer, events)
+        assert events == [("free_record", 0x30), ("release",), ("resume",)]
 
 
 
@@ -315,8 +312,8 @@ def test_native_width_exactness():
 def test_null_qword_record_takes_fresh_path():
     # Slot +0x60 is a pointer qword: a plain 0 (or 2**64 wrapping
     # to it) is the null record that builds/installs/notifies,
-    # exactly like None, not the cached arm. A null-qword owned
-    # allocation likewise frees nothing in cleanup.
+    # exactly like None, not the cached arm. The separate owned-record
+    # cleanup entry still has no corresponding null test.
     for null_qword in (0, 2 ** 64):
         holder = _fresh_holder()
         holder.cache.record = null_qword
@@ -330,6 +327,3 @@ def test_null_qword_record_takes_fresh_path():
         assert holder.cache.present == 1
         assert calls == [holder.cache.record]
         assert ("alloc", 0x30) in events
-        events = []
-        cleanup(null_qword, events)
-        assert events == [("release",), ("resume",)], events
