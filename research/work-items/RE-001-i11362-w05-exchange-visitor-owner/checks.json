@@ -1,0 +1,51 @@
+{
+  "base": "ed231aead88a8598f38305de6f81cb459e427fb4",
+  "fetched_origin_main": "2f595b75da23335a110a9ba310425353710f28f2",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "versions": {
+    "python": "3.12.3",
+    "capstone": "5.0.7",
+    "pyelftools": "0.33",
+    "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.42",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.42"
+  },
+  "options": {
+    "capstone": "CS_ARCH_X86, CS_MODE_64; detail=True; full FDE linear decodes; no skipdata",
+    "elf": "SHF_ALLOC file-backed sections; R_X86_64_RELATIVE addends applied only as pointer metadata; no target execution"
+  },
+  "commands": [
+    "git fetch origin main",
+    "make -j2 doctor verify > work/w05-doctor-verify.log 2>&1",
+    "make -j2 reproduce > work/w05-reproduce.log 2>&1",
+    "python3 -B research/work-items/RE-001-i11362-w05-exchange-visitor-owner/replay.py",
+    "readelf --debug-dump=frames artifacts/node/115/hl-node | sed -n /pc=0000000001850600/,/^$/p"
+  ],
+  "input_blobs": {
+    "tools/foundation_lsda_call_site.py": {
+      "head": "035bb33df800a1ae8ca93108ed8d9686570c92e7",
+      "origin_main": "035bb33df800a1ae8ca93108ed8d9686570c92e7",
+      "sha256": "017bf3d520cb97554a20b2255414a6f86afef67317d15d05af9d66be803ee4fd"
+    },
+    "provenance/artifacts.json": {
+      "head": "6075a198584d1ffa737196ce8fbabc73a5913586",
+      "origin_main": "6075a198584d1ffa737196ce8fbabc73a5913586",
+      "sha256": "db95f74aaa8ceb6a1c36d3073d8a3e8073f2cfc9dfb445a4ffb2449e68da4309"
+    },
+    "research/work-items/RE-001-node115-residual-twin-classes/README.md": {
+      "head": "00962de93f7c66fc151e8eec9b41d6168f89a42c",
+      "origin_main": "00962de93f7c66fc151e8eec9b41d6168f89a42c",
+      "sha256": "22c5681e82a757aa4ba59f142e6fcc8ebd44bd34ff7649845e78fed840e17b76"
+    },
+    "research/work-items/RE-017-node115-local-context-hardfork/README.md": {
+      "head": "531077f26f81754d471e40757e3fea113b41b20d",
+      "origin_main": "531077f26f81754d471e40757e3fea113b41b20d",
+      "sha256": "d9403b599df754ee6961628740094b09891549f61b831d19998abdb32bb3fc0a"
+    }
+  },
+  "latest_main_owner_search": [
+    "origin/main:research/work-items/RE-001-node115-residual-twin-classes/README.md:22:Class sizes: 4,434 classes of 2 members, 3,109 of 3, 715 of 4, 512 of 6, and 468 classes with 10 or more members. The largest class has 317 members. The largest bodies include a 60,709 B pair (0x1850600, 0x4827e70) and a 21,668 B triple (0x141ff10, 0x1441bc0, 0x5bc6d00). `twin-classes.json` lists every twin class, ordered by total bytes.",
+    "origin/main:research/work-items/RE-001-node115-residual-twin-classes/README.md:32:At `b926ab00ff`: 8,222 of 9,816 classes are open (29,122 extents, 25,206,733 B). The top 100 open classes hold 3,301,891 B. By the Location label of the first member, 2,217,190 B reference `rmp-serde` `decode.rs`, 717,579 B other vendored crates, 342,970 B no `.rs` path, and 24,152 B first-party paths. The largest are an rmp-serde decode pair of 60,709 B (0x1850600, 0x4827e70) and an alloy-trie hash-builder triple of 21,668 B (0x141ff10). The class with the most members among the top 100 has 69 members of 666 B (first 0x211e860, no Location path).",
+    "origin/main:research/work-items/RE-017-node115-local-context-hardfork/README.md:7:| Local reader | The [local-state restore packet](../RE-017-local-state-restore-115/README.md) identifies the binary branch into `0x1b44f30`. The selected `exchange` call at `0x1b45512` reaches `0x199ce60`. The direct child edges at `0x199cfcc`, `0x1850c6c`, and `0x1ac8d3f` continue through `0x1850600` and `0x1ac8460` into the Context visitor. |"
+  ],
+  "raw_evidence_processing": "readelf selection retains nonblank lines; final empty line removed to satisfy git diff --check"
+}

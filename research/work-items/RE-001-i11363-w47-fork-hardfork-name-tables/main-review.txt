@@ -1,0 +1,9 @@
+git fetch origin main: exit 0
+origin/main: 2f595b75da23335a110a9ba310425353710f28f2
+Target identity in latest-main provenance: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+
+$ git grep -n -E "64be9c8|940c50" origin/main -- "research/work-items/*/README.md"
+origin/main:research/work-items/RE-002-i3929-zforks-behavior-emulation/README.md:17:   - Verifies all **25/25 `EthereumHardfork` enum variants** (`0=Frontier` .. `24=Amsterdam`, incl. `Bpo1..Bpo5`) directly from `.data.rel.ro 0x64be9c8` and `.rodata 0x940c50`.
+origin/main:research/work-items/RE-002-node115-dep-forks-reth-chainspec-proof/README.md:30:then indexes lengths at 0x940c50 and relocated pointers at 0x64be9c8.
+
+Reviewed both returned READMEs. The newer reth-chainspec proof analyzes insertion order and explicitly reports zero registerable byte windows; neither supplies a compiled comparison of these data tables.

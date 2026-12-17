@@ -1,0 +1,14 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "scope": "conditional terminal greeting exchange; no successful post-greeting request claim",
+  "premises": {"port": 4001, "socket_connected": "supplied, not executed", "listener": "0x2ad0db0", "configuration_is_4": false, "send_abci": true, "broadcast_group": 0, "quorum_predicate": false, "send_success": "conditional, not executed"},
+  "steps": [
+    {"event": "connect", "wire_hex": null, "unknowns": ["peer IPv4", "TCP sequence numbers/options", "socket/runtime result"]},
+    {"event": "initial greeting/request", "direction": "client to server", "wire_hex": "0000000300010000", "writer": "0x2cd8270", "reader": "0x2ce1590", "framer": "0x2b7a290"},
+    {"event": "no-quorum reply", "direction": "server to client", "wire_hex": "000000010002", "writer": "0x5820410", "reader": "0x5821aa0", "framer": "0x2b7a290"},
+    {"event": "connector rejects", "site": "0x5a67abb", "raw_error_byte_hex": "36", "next_application_request_hex": null, "unknowns": ["complete error cleanup", "retry timing", "successful-path first application request"]}
+  ],
+  "successful_live_prefix_control": {"greeting_hex": "0000000300000000", "reply_hex": "000000010003", "first_application_message_hex": null},
+  "live_network_acceptance": false,
+  "issue_complete": false
+}

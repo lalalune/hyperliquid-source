@@ -6,7 +6,10 @@ use std::net::{IpAddr, Ipv4Addr, SocketAddrV4};
 use std::ops::RangeInclusive;
 use std::sync::{Arc, Mutex, RwLock};
 
-use bincode_fork::{Decode, DecoderImpl, SliceReader, encode_to_vec, standard};
+use bincode_fork::{
+    AllowedEnumVariants, Decode, DecodeError, DecoderImpl, IntegerType, SliceReader, encode_to_vec,
+    standard, wire_compat::u64_reader_state::Error as U64Error,
+};
 use net_utils::{
     ClientBlocksError, FramedTcpStream, GossipRpcRequest, GossipRpcResponse, GossipStatus,
     IpSemaphore, IpSemaphorePermit, PeerEntry, TcpListener,
@@ -336,13 +339,50 @@ fn decode_block_reply(
         )
         .result
         .map(Ok)
-        .map_err(|err| rpc_error(format!("client block decoding: {err:?}"))),
+        .map_err(client_payload_error),
         1 => ClientBlocksError::decode(&mut decoder)
             .map(Err)
             .map_err(rpc_error),
-        tag => Err(rpc_error(format!("invalid client blocks result tag {tag}"))),
+        // #115 0x5aaca30 references the concrete Result name at 0x93c428.
+        // This is a codec error, distinct from a decoded server rejection.
+        found => Err(rpc_error(DecodeError::UnexpectedVariant {
+            type_name: concat!(
+                "core::result::Result<alloc::vec::Vec<node::consensus::verified::",
+                "Unverified<node::consensus::client_block::ClientBlock>>, ",
+                "node::nv_stream::ClientBlocksError>"
+            ),
+            allowed: &AllowedEnumVariants::Range { min: 0, max: 1 },
+            found,
+        })),
     }
     .map(Some)
+}
+
+// 0x5824f3c reads the Client count with 0x5821250. The response reader
+// forwards that decode error, including the distinct short/long marker types.
+fn client_payload_error(error: wire::Error) -> NodeError {
+    let fallback = || rpc_error(format!("client block decoding: {error:?}"));
+    let wire::Error::U64(scalar) = error else {
+        return fallback();
+    };
+    rpc_error(match scalar {
+        U64Error::Limit => DecodeError::LimitExceeded,
+        U64Error::UnexpectedEnd { additional } => DecodeError::UnexpectedEnd {
+            additional: additional as usize,
+        },
+        U64Error::Invalid {
+            expected_raw,
+            found_raw,
+        } => {
+            let Some(expected) = IntegerType::from_raw(expected_raw) else {
+                return fallback();
+            };
+            let Some(found) = IntegerType::from_raw(found_raw) else {
+                return fallback();
+            };
+            DecodeError::InvalidIntegerType { expected, found }
+        }
+    })
 }
 
 mod query;

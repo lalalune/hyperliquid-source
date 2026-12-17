@@ -1,0 +1,26 @@
+Linux x86_64
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Source parent 84293c1e9113eca70f410d981d20adf2e1ca3ddb
+a08b6bbbf2b3530eed7e108978c74127b8e5825900c3f475f3384abf507305eb  src/hl-node/src/checkpoint_root.rs
+58f2306b0adada1f039966c8b51f22fd49dd86d3d67bb3fb391798778115192e  src/hl-node/src/checkpoint_root/risk_settings.rs
+7850bce48298e36899a11fcbeaad047225aaaf50090e1d397020509f51c2693f  src/hl-node/tests/checkpoint_root.rs
+PASS: node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS: named optional cooldown and six HIP-3 source-to-root coordinates
+test adjacent_clocks_hash_their_own_signed_epoch_and_raw_fraction ... ok
+test guards_use_two_distinct_raw_qwords_in_native_child_order ... ok
+test compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves ... ok
+test one_materialized_flag_only_changes_its_own_capture ... ok
+test funding_error_clocks_keep_independent_niches_and_duration_bits ... ok
+test malformed_or_wrong_height_image_does_not_yield_a_report ... ok
+test initial_usdc_amount_has_a_real_empty_leaf_and_excludes_its_neighbors ... ok
+test every_position_agrees_with_the_pinned_writer_join ... ok
+test partial_cooldown_uses_the_low_dword_and_preserves_signed_zero ... ok
+test funding_error_presence_checks_the_whole_date_word_before_clock_conversion ... ok
+test both_clocks_agree_with_the_independent_slot_15_projection_on_packed_boundaries ... ok
+test pmi_distinguishes_absence_and_a_zero_address_and_ignores_storage_padding ... ok
+test default_hip3_limits_order_is_not_memory_order ... ok
+test each_guard_input_bit_changes_only_its_native_child ... ok
+test local_roots_and_restart_never_supply_native_captures ... ok
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s

@@ -1,0 +1,20 @@
+Working directory: /home/user/jobs/3
+Task: RE-001 #11359 under #3929, worker 18
+Target: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+make doctor > work/w18/doctor.log 2>&1 : PASS (exit 0)
+make verify > work/w18/verify.log 2>&1 : PASS (exit 0)
+make reproduce > work/w18/reproduce.log 2>&1 : PASS (exit 0)
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+No captured executable executed; reproduce statically inspected retained artifacts.
+git fetch origin main : PASS
+Latest checked origin/main: 18f4691b7180dcc962889c0f3e962ed9080127b3
+All measurements.json input hashes equal git show of that revision: PASS (zero mismatches)
+python3 -B research/work-items/RE-001-i11359-w18-slot-layout-decoder-map/replay.py : PASS
+Focused output: checks.log
+During development the added source-return-list check initially rejected the join:
+AssertionError: [12, 13, 15, 17, 23, 24, 25, 26, 27]
+Cause: parser stopped at the first nested vector terminator. Corrected to final
+return-vector terminator. Rerun parsed all 13 entries and passed. No check bypassed.
+No compile/build required for this static evidence join; no build jobs launched.
+Full suite and catalogue: coordinator-owned, not run by this packet.
