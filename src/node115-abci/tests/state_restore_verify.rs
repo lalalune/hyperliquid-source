@@ -1044,6 +1044,16 @@ fn seek_exchange_preserves_dispatch_position_and_scalar_eof() {
             &[],
         ),
         (
+            b"\x82\xa1x\xc7\x00\xff\xa8exchange!",
+            Ok(MapExchange { remaining: 0 }),
+            b"!",
+        ),
+        (
+            b"\x81\xa1x\xd5\xff!",
+            Err(DecoderError::Rmp([1, 0x25_0000_0003, 0, 0])),
+            b"!",
+        ),
+        (
             b"\x81\xa1x\x91\x01",
             Ok(DeferredIgnoredValue { remaining: 0 }),
             &[0x91, 1],
