@@ -19,7 +19,9 @@ first words whose bytes above the tag byte are set, a decoded object pointer
 of zero, and every codec tag byte 0..=8, 10, 0x7f and 0xff.
 
 The vectors record what the code did (a value outside the pools is written as
-`x<hex>`), so that a code-byte control reaches the crate.
+`x<hex>`), so that a code-byte control reaches the crate: the hash each run
+keys the read with, the result, and the strong-count changes of the default
+static and of every decoded object (each a real allocation holding one count).
 
     python3 emulate.py           # write the vectors
     python3 emulate.py --check   # regenerate, compare, run code-byte controls
@@ -60,7 +62,8 @@ GOT = {0x64DF4A0: DEALLOC, 0x64E61B0: VALUE_BYTES, 0x64E61B8: RELEASE, 0x64DF6E8
 RECEIVER = 0x928                       # code reader in the state database
 HANDLE = 0x7E0000C00                   # backend object: reader +0x18 -> +0x40
 NICHE = 1 << 63
-OBJECTS = (0x7E0001000, 0x7E0002000, 0x7E0003000)   # decoded code objects (never dereferenced)
+OBJECTS = 3                            # decoded code objects, allocated per run with a strong count at +0
+OBJECT_COUNT = 1                       # strong count of each decoded object before a run (the codec's reference)
 DEFAULT_COUNT = 1                      # strong count of the static default code before a run
 KECCAK_EMPTY = bytes.fromhex(B.KECCAK_HEX)
 # keccak256("") with byte 31 changed (bytes 0..16 equal) and with byte 0 changed (bytes 16..32 equal): the
@@ -142,6 +145,9 @@ class Env:
         self.memory.write(inner + 0x40, 8, HANDLE)
         self.default = self.arena.alloc(0x20)
         self.memory.write(self.default, 8, DEFAULT_COUNT)
+        self.objects = tuple(self.arena.alloc(0x20) for _ in range(OBJECTS))
+        for obj in self.objects:
+            self.memory.write(obj, 8, OBJECT_COUNT)
         self.memory.statics[LAZY] = self.default if once == 0 else 0
         self.memory.statics[LAZY + 8] = once
 
@@ -227,7 +233,7 @@ class Env:
         result = inv["script"][3]
         mem.write(out, 8, result[1])
         if result[0] == "V":
-            obj = 0 if result[2] is None else OBJECTS[result[2]]
+            obj = 0 if result[2] is None else self.objects[result[2]]
             mem.write(out + 8, 8, obj)
             mem.write(out + 0x10, 8, 0x5E5E5E5E5E5E5E5E)
             mem.write(out + 0x18, 8, 0x5E5E5E5E5E5E5E5E)
@@ -322,12 +328,13 @@ def check_reads(env):
 def pointer_token(env, value):
     if value == env.default:
         return "D"
-    if value in OBJECTS:
-        return "F%d" % OBJECTS.index(value)
+    if value in env.objects:
+        return "F%d" % env.objects.index(value)
     return "x%x" % value
 
 
-def run_read(env, row, hash_bytes):
+def run_read(env, row, hash_index):
+    hash_bytes = HASHES[hash_index]
     env.reset([row], hash_bytes)
     mem = env.memory
     out, arg = env.arena.alloc(0x40), env.arena.alloc(0x20)
@@ -339,29 +346,36 @@ def run_read(env, row, hash_bytes):
     tag = mem.read(out, 8)
     if tag == 5:
         word = mem.read(out + 8, 8)
-        payload = "-" if word == 0 else "o%d" % OBJECTS.index(word) if word in OBJECTS else "x%x" % word
+        payload = "-" if word == 0 else "o%d" % env.objects.index(word) if word in env.objects else "x%x" % word
     else:
         words = tuple(mem.read(out + 8 + 8 * i, 8) for i in range(3))
         payload = "s" if words == env.calls[0].get("string") else "x" + mem.bytes_at(out + 8, 24).hex()
-    return "read %s | %d %s" % (row[0], tag, payload), (tag, payload[0])
+    return "read %s h%d | %d %s" % (row[0], hash_index, tag, payload), (tag, payload[0])
 
 
 def trace(env):
     return " ".join(env.trace) or "-"
 
 
-def default_delta(env):
-    return env.memory.read(env.default, 8) - DEFAULT_COUNT
+def signed(value):
+    return (value + (1 << 63)) % (1 << 64) - (1 << 63)
 
 
-def run_fold(env, row, hash_bytes, once):
+def counts(env):
+    """Strong-count changes of the default static and of each decoded object over one run."""
+    objects = ",".join("%d" % signed(env.memory.read(obj, 8) - OBJECT_COUNT) for obj in env.objects)
+    return "%d %s" % (signed(env.memory.read(env.default, 8) - DEFAULT_COUNT), objects)
+
+
+def run_fold(env, row, hash_index, once):
+    hash_bytes = HASHES[hash_index]
     env.reset([row], hash_bytes, once)
     mem = env.memory
     arg = env.arena.alloc(0x20)
     mem.put_bytes(arg, hash_bytes)
     rax = env.m.run(ADAPTER, {X.RDI: env.db, X.RSI: arg})
     check_reads(env)
-    return "fold %s %d | %s %d | %s" % (row[0], once, pointer_token(env, rax), default_delta(env), trace(env))
+    return "fold %s h%d %d | %s %s | %s" % (row[0], hash_index, once, pointer_token(env, rax), counts(env), trace(env))
 
 
 def run_prep(env, fn, row, hash_index, once, present=False):
@@ -372,7 +386,7 @@ def run_prep(env, fn, row, hash_index, once, present=False):
     account, host = env.arena.alloc(0xA8), env.arena.alloc(0x10)
     mem.put_bytes(account, bytes((0x30 + i) & 0xFF for i in range(0xA8)))
     mem.put_bytes(account + 0x48, hash_bytes)
-    old = OBJECTS[2] if present else 0
+    old = env.objects[2] if present else 0
     mem.write(account + 0x70, 8, old)
     mem.write(host, 8, env.db)
     before = mem.bytes_at(account, 0xA8)
@@ -382,8 +396,8 @@ def run_prep(env, fn, row, hash_index, once, present=False):
     changed = [i for i in range(0xA8) if before[i] != after[i] and not 0x70 <= i < 0x78]
     require(not changed, "prep writes only the code field: %s" % changed)
     code = pointer_token(env, mem.read(account + 0x70, 8))
-    return "prep %x %s %s %d %s | %s %d | %s" % (fn, row[0], "e" if hash_index is None else "h%d" % hash_index, once,
-                                                 pointer_token(env, old) if old else "-", code, default_delta(env),
+    return "prep %x %s %s %d %s | %s %s | %s" % (fn, row[0], "e" if hash_index is None else "h%d" % hash_index, once,
+                                                 pointer_token(env, old) if old else "-", code, counts(env),
                                                  trace(env))
 
 
@@ -391,13 +405,13 @@ def run_all(env):
     rows = outcomes()
     lines, tags = [], {}
     for i, row in enumerate(rows):
-        line, seen = run_read(env, row, HASHES[i % len(HASHES)])
+        line, seen = run_read(env, row, i % len(HASHES))
         lines.append(line)
         tags[seen] = tags.get(seen, 0) + 1
         env.finish()
     for once in ONCE:
         for i, row in enumerate(rows):
-            lines.append(run_fold(env, row, HASHES[i % len(HASHES)], once))
+            lines.append(run_fold(env, row, i % len(HASHES), once))
             env.finish()
     found = next(row for row in rows if row[1][0] == "P" and row[1][3][0] == "V" and row[1][3][2] is not None)
     for fn in PREPS:
@@ -407,8 +421,11 @@ def run_all(env):
                 env.finish()
             lines.append(run_prep(env, fn, found, None, once))
             env.finish()
-        lines.append(run_prep(env, fn, found, 0, 0, present=True))
-        env.finish()
+        # present code with the empty hash and with every other hash (review finding: evidence)
+        for once in ONCE:
+            for hash_index in (None,) + tuple(range(len(HASHES))):
+                lines.append(run_prep(env, fn, found, hash_index, once, present=True))
+                env.finish()
     return rows, lines, tags
 
 
@@ -421,10 +438,13 @@ def build(patches=None, image=None):
             "# %s; executed #115 code, stubbed leaf callees" % X.SHA256,
             "# script: E<w0> backend error, N<w1> absent, P<w1>:<length>/V<codec word>.<i|z> decoded object i "
             "(z: null), P<w1>:<length>/X<codec word>.<string cap>.<payload cap> decode error",
-            "# read <script> | <tag> <-|o<i>|s> ; fold <script> <once> | <D|F<i>> <default count delta> | <trace> ; "
-            "prep <fn> <script offered> <e|h<i>> <once> <code field before: -|F<i>> | <code field> <delta> | <trace>",
+            "# read <script> h<i> | <tag> <-|o<i>|s> ; fold <script> h<i> <once> | <D|F<i>> <counts> | <trace> ; "
+            "prep <fn> <script offered> <e|h<i>> <once> <code field before: -|F<i>> | <code field> <counts> | <trace>",
             "# D: the default code static 0x64fdfc0; once: its state dword (nonzero runs the initializer 0x435059c); "
-            "trace: C code read, fe error string freed, init initializer, - none; e: the hash keccak256(\"\")"]
+            "trace: C code read, fe error string freed, init initializer, - none; e: the hash keccak256(\"\"); "
+            "h<i>: hash i, the key the code read must receive",
+            "# counts: <default strong-count delta> <delta of object 0>,<object 1>,<object 2> (decoded objects F<i>, "
+            "each holding one reference, the codec's, before the run)"]
     head += ["hash %d %s" % (i, h.hex()) for i, h in enumerate(HASHES)]
     text = "\n".join(head + lines) + "\n"
     stats = {"reads": len(rows), "lines": len(lines), "tags": {"%d %s" % k: v for k, v in sorted(tags.items())},
@@ -467,6 +487,11 @@ CONTROLS = [
      "660fdbc1", "660f6fc1"),
     ("prep 0x433c5d0: only hash bytes 0..16 decide (pand xmm0, xmm0 at 0x433c60f)", 0x433C60F, "660fdbc1", "660fdbc0"),
     ("prep 0x433c700: only hash bytes 0..16 decide (pand xmm0, xmm0 at 0x433c73f)", 0x433C73F, "660fdbc1", "660fdbc0"),
+    # review finding (evidence): a reference taken on found code must reach the crate
+    ("adapter: found code gains a reference (jne 0x43c8f3e -> 0x43c8f38, lock inc, at 0x43c8eff)", 0x43C8EFF,
+     "753d", "7537"),
+    ("prep 0x433c5d0: found code gains a reference (jne 0x433c6ab -> 0x433c6a5, lock inc, at 0x433c661)", 0x433C661,
+     "7548", "7542"),
 ]
 
 

@@ -43,6 +43,24 @@
    "failing_tests": [
     "adapter_and_preparations_match_executed_0x43c8ec0_0x433c5d0_0x433c700"
    ]
+  },
+  {
+   "mutation": "adapter: the read is keyed by keccak256(\"\"), not the code hash (rdx at 0x43c8ee0 / 0x433c642)",
+   "failing_tests": [
+    "adapter_and_preparations_match_executed_0x43c8ec0_0x433c5d0_0x433c700"
+   ]
+  },
+  {
+   "mutation": "prep: the empty hash is tested before present code (0x433c5d7 precedes 0x433c617)",
+   "failing_tests": [
+    "adapter_and_preparations_match_executed_0x43c8ec0_0x433c5d0_0x433c700"
+   ]
+  },
+  {
+   "mutation": "adapter: found code gains a reference (returned without a count change, 0x43c8eff)",
+   "failing_tests": [
+    "adapter_and_preparations_match_executed_0x43c8ec0_0x433c5d0_0x433c700"
+   ]
   }
  ],
  "target_code_controls": [
@@ -206,6 +224,24 @@
   },
   {
    "control": "prep 0x433c700: only hash bytes 0..16 decide (pand xmm0, xmm0 at 0x433c73f)",
+   "changed_vectors": [
+    "emulated-code-reads.txt"
+   ],
+   "failing_tests": [
+    "adapter_and_preparations_match_executed_0x43c8ec0_0x433c5d0_0x433c700"
+   ]
+  },
+  {
+   "control": "adapter: found code gains a reference (jne 0x43c8f3e -> 0x43c8f38, lock inc, at 0x43c8eff)",
+   "changed_vectors": [
+    "emulated-code-reads.txt"
+   ],
+   "failing_tests": [
+    "adapter_and_preparations_match_executed_0x43c8ec0_0x433c5d0_0x433c700"
+   ]
+  },
+  {
+   "control": "prep 0x433c5d0: found code gains a reference (jne 0x433c6ab -> 0x433c6a5, lock inc, at 0x433c661)",
    "changed_vectors": [
     "emulated-code-reads.txt"
    ],
