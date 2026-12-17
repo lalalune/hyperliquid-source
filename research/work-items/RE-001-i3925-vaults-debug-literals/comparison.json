@@ -1,0 +1,161 @@
+{
+  "packet": "RE-001-i3925-vaults-debug-literals",
+  "issue": 3925,
+  "component": "vaults",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "finish_literals": {
+    " }": "0x46e92e",
+    "}": "0x46e84c"
+  },
+  "finish_witness_windows": [
+    "node115-fp-w4-15440e0",
+    "node115-fp-w4-1552350",
+    "node115-fp-w4-15527d0",
+    "node115-fp-w4-29af520",
+    "node115-fp-w4-2a010a0",
+    "node115-fp-w4-2a01640",
+    "node115-fp-w4-4773140",
+    "node115-fp-w4-47755f0",
+    "node115-fp-w4-47757b0",
+    "node115-fp-w4-4f0de70",
+    "node115-fp-w4-4fb3800",
+    "node115-fp-w4-4fb4750",
+    "node115-openssl-connector-5bab900",
+    "node115-openssl-connector-5bac330",
+    "node115-std-167f7c0",
+    "node115-std-167f870",
+    "node115-std-167f960",
+    "node115-std-1688b20",
+    "node115-thinlto-167b560",
+    "node115-thinlto-1771200",
+    "node115-thinlto-5babc30",
+    "node115-thinlto-5bacbc0",
+    "node115-w3-thinlto-rust-core-5ce2150",
+    "node115-w4-thinlto-rust-core-5bb5290",
+    "node115-w4-thinlto-rust-core-5cae870",
+    "node115-zforks-w3-vendored-crates-5bb5370",
+    "node115-zforks-w3-vendored-crates-5bbe790",
+    "node115-zforks-w3-vendored-crates-5d01740"
+  ],
+  "source_slots_sha256": "14863c16f420b8b4d57934626e3c4c87ca5f99d621850d48aa0e5c409712a8a4",
+  "records": [
+    {
+      "id": "node115-fp-w5-vaults-44dbab0",
+      "start": 72202928,
+      "end": 72203093,
+      "bytes": 165,
+      "source_offset": 0,
+      "source_body_sha256": "db9ddf7ec8e069418a794a5a9b5e7a4a9e705873e75faa2c39fcb747a68ff8cc",
+      "placed": [
+        {
+          "offset": 55,
+          "destination": "0x7d0947",
+          "rule": "rodata_unique:last_deposit_time"
+        },
+        {
+          "offset": 69,
+          "destination": "0x455b20",
+          "rule": "rodata_unique:vault_entry_time"
+        },
+        {
+          "offset": 90,
+          "destination": "0x7d092a",
+          "rule": "rodata_unique:ownership"
+        },
+        {
+          "offset": 131,
+          "destination": "0x7d0934",
+          "rule": "rodata_unique:net_ledger_change"
+        }
+      ],
+      "raw_equal_bytes_before": 129,
+      "raw_equal_bytes_after": 145,
+      "relocations": [
+        {
+          "offset": 43,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 76,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 83,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 139,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w5-vaults-44e5c60",
+      "start": 72244320,
+      "end": 72244541,
+      "bytes": 221,
+      "source_offset": 165,
+      "source_body_sha256": "f7d5808bc7f8913cdcc209e88485fcaf1b4cc808e139c7107d685b41448298a1",
+      "placed": [
+        {
+          "offset": 176,
+          "destination": "0x46e92e",
+          "rule": "debug_finish_witness: }"
+        },
+        {
+          "offset": 197,
+          "destination": "0x46e84c",
+          "rule": "debug_finish_witness:}"
+        }
+      ],
+      "raw_equal_bytes_before": 193,
+      "raw_equal_bytes_after": 201,
+      "relocations": [
+        {
+          "offset": 34,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 63,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 70,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 103,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 110,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    }
+  ]
+}
