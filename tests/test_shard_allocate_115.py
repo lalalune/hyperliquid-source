@@ -141,6 +141,62 @@ def test_global_path_snapshots_and_unlocks():
     assert alloc.global_locked is False
 
 
+def test_snapshot_refresh_exact_reads_member_qwords():
+    # The snapshot copy moves qwords (this + 0x958/0x960/0x968 <-
+    # this + 0x930/0x940/0x918): a bool/float member spelling must
+    # refuse before the arena callee runs, and a wide member value
+    # wraps, on both arms that refresh the snapshots.
+    for bad in (True, 11.0):
+        alloc = ShardAllocator(field40=400, shards=[])
+        alloc.member_remaining, alloc.member_940 = bad, 22
+        alloc.member_counter = 33
+        alloc.snap_remaining = 7
+        calls = []
+        alloc.arena_allocate = lambda *a: (calls.append(a), 0x7777)[1]
+        try:
+            alloc.allocate_global(64, 0, logger=None)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed member field accepted")
+        assert calls == [] and alloc.calls == []
+        assert alloc.global_locked is False
+        assert alloc.snap_remaining == 7  # untouched
+    alloc = ShardAllocator(field40=400, shards=[])
+    alloc.member_remaining = (1 << 64) + 11
+    alloc.member_940 = (1 << 64) + 22
+    alloc.member_counter = (1 << 64) + 33
+    alloc.arena_allocate = lambda *a: 0x7777
+    assert alloc.allocate_global(64, 0, logger=None) == 0x7777
+    assert (alloc.snap_remaining, alloc.snap_940,
+            alloc.snap_counter) == (11, 22, 33)
+    # Grow arm: same gate before the callee, shard untouched.
+    alloc = ShardAllocator(field40=400, shards=[])
+    alloc.snap_remaining = 100  # grow arm, not direct
+    alloc.member_counter = True
+    calls = []
+    alloc.arena_allocate = lambda *a: (calls.append(a), 0x8000)[1]
+    shard = Shard(cursor=7000, remaining=16, locked=True)
+    try:
+        alloc.allocate_shard(shard, 128, logger=None)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("malformed member field accepted")
+    assert calls == [] and alloc.calls == []
+    assert alloc.global_locked is False and shard.locked is False
+    assert (shard.cursor, shard.remaining) == (7000, 16)
+    assert alloc.snap_remaining == 100
+    # Grow arm with wide member fields wraps into the snapshots.
+    alloc.member_remaining = (1 << 64) + 900
+    alloc.member_940 = (1 << 64) + 22
+    alloc.member_counter = (1 << 64) + 33
+    shard = Shard(cursor=7000, remaining=16, locked=True)
+    assert alloc.allocate_shard(shard, 128, logger=None) == 0x8000
+    assert (alloc.snap_remaining, alloc.snap_940,
+            alloc.snap_counter) == (900, 22, 33)
+
+
 def test_fallback_decision():
     assert fallback_decision(True, False) == 1
     assert fallback_decision(False, True) == 0x23
