@@ -1,0 +1,93 @@
+{
+ "work_item": "RE-012-node115-node-runtime-p01-probes",
+ "issue": 3927,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "1c6a1e1cf36a3d014abe7bb5abca5e155493abce43f20d803b54cbb1782caec3",
+ "placed_sha256": "744cdb5b9fa53c154218c4c63aa6f42fd1e8fedc1f7c736128be6f14d810f10d",
+ "destination_source": "read from node #115 operands",
+ "summary": {
+  "window_count": 2,
+  "total_bytes": 188,
+  "bytes_by_owner": {
+   "foundation/rust-core": 188
+  },
+  "relocation_bytes": 8,
+  "non_relocation_diffs": 0
+ },
+ "negative_controls": {
+  "accepts_true_window": true,
+  "rejects_bitflip": true,
+  "rejects_moved_relocation": true,
+  "rejects_shifted_start": true,
+  "rejects_bad_kind": true,
+  "rejects_truncation": true
+ },
+ "records": [
+  {
+   "id": "node115-p01-probe-2c8eb50",
+   "key": "g94",
+   "label": "core drop_in_place::<core::array::Guard<Vec<T>>> (array clone unwind guard; T a 16-byte Copy stand-in) (0x2c8eb50)",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "start": 46721872,
+   "end": 46721966,
+   "compiled_symbol": "_ZN4core3ptr94drop_in_place$LT$core..array..Guard$LT$alloc..vec..Vec$LT$$u5b$u64$u3b$$u20$2$u5d$$GT$$GT$$GT$17h653e8962cd3612ddE",
+   "target_body_sha256": "cab50d308a86f7aff94a9fe3462f9cf8dc2c076bfca2cd7489bc88f25d267b56",
+   "source_body_sha256": "cab50d308a86f7aff94a9fe3462f9cf8dc2c076bfca2cd7489bc88f25d267b56",
+   "source_offset": 0,
+   "length": 94,
+   "unplaced_raw_equal_bytes": 90,
+   "relocation_bytes": 4,
+   "relocations": [
+    {
+     "offset": 30,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "destinations": [
+    {
+     "offset": 30,
+     "symbol": "_rjem_sdallocx",
+     "destination": "64df4a0",
+     "resolved": "635de30",
+     "registered_window": "node115-native-w3-tls-0320"
+    }
+   ]
+  },
+  {
+   "id": "node115-p01-probe-562a3a0",
+   "key": "g94",
+   "label": "core drop_in_place::<core::array::Guard<Vec<T>>> (array clone unwind guard; T a 16-byte Copy stand-in) (0x562a3a0)",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "start": 90350496,
+   "end": 90350590,
+   "compiled_symbol": "_ZN4core3ptr94drop_in_place$LT$core..array..Guard$LT$alloc..vec..Vec$LT$$u5b$u64$u3b$$u20$2$u5d$$GT$$GT$$GT$17h653e8962cd3612ddE",
+   "target_body_sha256": "fbf1f4cdefa0a41624a0a9ca684357669d2845545df05ca41324bcc4aaa84157",
+   "source_body_sha256": "fbf1f4cdefa0a41624a0a9ca684357669d2845545df05ca41324bcc4aaa84157",
+   "source_offset": 94,
+   "length": 94,
+   "unplaced_raw_equal_bytes": 91,
+   "relocation_bytes": 4,
+   "relocations": [
+    {
+     "offset": 30,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "destinations": [
+    {
+     "offset": 30,
+     "symbol": "_rjem_sdallocx",
+     "destination": "64df4a0",
+     "resolved": "635de30",
+     "registered_window": "node115-native-w3-tls-0320"
+    }
+   ]
+  }
+ ]
+}
