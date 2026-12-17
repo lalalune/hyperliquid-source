@@ -1,0 +1,65 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "target_length": 273,
+  "instructions": 73,
+  "edges": 22,
+  "cases": 104704,
+  "native_cases": 103384,
+  "abort_traces": 12,
+  "native_controls": [
+    {
+      "mutation": "saved-tag-width",
+      "case": [
+        3,
+        3,
+        3,
+        3,
+        65539,
+        17,
+        23,
+        0,
+        4294967296
+      ],
+      "expected": "P 23 171 0 0",
+      "observed": "- 23 171 0 0",
+      "returncode": 0
+    },
+    {
+      "mutation": "stale-descriptor",
+      "case": [
+        3,
+        4,
+        3,
+        3,
+        1,
+        17,
+        23,
+        0,
+        42
+      ],
+      "expected": "DC42,RE 42 0 0 0",
+      "observed": "DC17,RE 42 0 0 0",
+      "returncode": 0
+    },
+    {
+      "mutation": "connect-flag",
+      "case": [
+        3,
+        3,
+        3,
+        3,
+        0,
+        17,
+        23,
+        0,
+        4294967296
+      ],
+      "expected": "- 23 171 0 0",
+      "observed": "- 23 0 205 0",
+      "returncode": 0
+    }
+  ],
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "capstone": "5.0.7"
+}
+compiled body: 259 target: 273 extent-mismatch
