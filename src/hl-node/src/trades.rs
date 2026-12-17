@@ -656,6 +656,31 @@ mod tests {
     }
 
     #[test]
+    fn margins_follow_the_mark_price_and_the_price_gate_the_oracle_price() {
+        let prices = |oracle_px, mark_px| {
+            let mut s = State::new();
+            s.ok(A, order(false, 10_000, 2_000));
+            (s.perps.markets[0].oracle_px, s.perps.markets[0].mark_px) = (oracle_px, mark_px);
+            s.perps.balances.insert(B, 1_050_000);
+            let batch = perp_ledger::batch(&[ioc(order(true, 10_000, 2_000))], Grouping::Na, false).unwrap();
+            let ledger = s.perps.clone();
+            let reply = s.run(|venue| perp_ledger::place(venue, &ledger, B, NOW, &batch)).unwrap();
+            let reply = reply.map(|mut rows| rows.remove(0).map_err(|error| error.status().unwrap()));
+            (reply, s.held(B).0)
+        };
+        assert_eq!(prices(10_000, 10_000), (Ok(Ok(101)), 1_050));
+        // A lot costs a tenth of the mark price and the loss against it:
+        // 1,050,000 / (990 + 100).
+        assert_eq!(prices(10_000, 9_900), (Ok(Ok(101)), 963));
+        // At most a tenth above the oracle price, or this order fails.
+        assert_eq!(prices(9_091, 10_000), (Ok(Ok(101)), 1_050));
+        assert_eq!(prices(9_090, 10_000), (Ok(Err(0xc8)), 0));
+        // A band of one half ends at twice the mark price. It rejects the action.
+        assert_eq!(prices(10_000, 5_000), (Ok(Ok(101)), 190));
+        assert_eq!(prices(10_000, 4_999), (Err(0x63), 0));
+    }
+
+    #[test]
     fn a_maker_that_cannot_trade_is_removed() {
         for same in [true, false] {
             let mut s = State::new();
@@ -686,7 +711,8 @@ mod tests {
         assert_eq!(withdraw(&mut s, "0.000001"), Ok(Err(0x34)));
         // A loss of 0.1 USD for the long.
         s.perps.balances.insert(B, -5_000);
-        s.perps.markets[0].oracle_px = 9_900;
+        s.perps.markets[0].mark_px = 9_900;
+        s.perps.markets[0].oracle_px = 5_000;
         assert_eq!(withdraw(&mut s, "7.915001"), Ok(Err(0x34)));
         assert_eq!(withdraw(&mut s, "7.915"), Ok(Ok(())));
         assert_eq!(s.held(B), (1_000, 10_000_000));
