@@ -191,6 +191,7 @@ impl BatchJournal {
     /// Returns the appended index on the scalar path. Other tags leave
     /// state alone. Side 2 consumes a sequence number before diverging
     /// into a separate handler whose effects are outside this projection.
+    #[allow(clippy::too_many_arguments)]
     pub fn append(
         &mut self,
         record: &[u8; 64],
