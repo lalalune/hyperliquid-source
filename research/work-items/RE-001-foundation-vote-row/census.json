@@ -1,0 +1,81 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "start": 38465056,
+      "end": 38465122,
+      "source_offset": 0,
+      "source_body_sha256": "c8bff9bd79ee612aa9bb596d76fcdcbd43fcbd957cccd296449ade32666b39fe",
+      "target_body_sha256": "246c35034e4c01448293e6fe799dfbf80f76d3f0f9bcfecb9185404152e9fa57",
+      "relocations": [
+        {
+          "offset": 8,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 30,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 48,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 56,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 66,
+        "raw_equal_bytes": 48,
+        "relocation_bytes": 20,
+        "non_relocation_bytes": 46,
+        "equal_non_relocation_bytes": 46,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          8,
+          9,
+          30,
+          31,
+          32,
+          33,
+          48,
+          49,
+          50,
+          51,
+          56,
+          57,
+          58,
+          59,
+          62,
+          63,
+          64,
+          65
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "destinations": [
+        "0x24b47e0",
+        "0x24acb80",
+        "0x24acb80",
+        "0x63f0a50",
+        "0x64df4c0"
+      ]
+    }
+  ]
+}

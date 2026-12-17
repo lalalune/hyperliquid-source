@@ -1,0 +1,78 @@
+RE-001 #3906 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 pyelftools 0.33 Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+research/work-items/RE-001-foundation-map-pairs/pairs.rs d4a59fea1b6acd20c3d68973bb49168e100cf598b8468af3cd0a265b6bffeedf
+research/work-items/RE-001-foundation-map-pairs/build.sh 667448b199ed49dfd833086b9997a175abe90d6319a8d425c501c27cefad314c
+src/node115-base/src/l1_map.rs 078e5d6b1a638c2642d48f4c360d5cdb114a634bb6e99f8783a0caa649743fdf
+research/work-items/RE-008-alt-vote-trackers/harness/Cargo.lock 3451cdb400d6671ee520dfd945a3208c990dd8f5c4160bf6421744025e43f885
+pairs5.o 972c629bcccb4258a7fb5a6ea3a5977755967739462dd5e7d2aeae4985604568
+pairs6.o d37d088be7f32180c6f6bb071ca1568f9ecaec9331dde3f985883d985484701e
+ThinLTO CGU 0 f501f52b2308660154fa4159c6778aa45fd72698a8859b7456d66012526ce51e
+0x642fba8 0x43a956 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 600 48
+0x642fc20 0x43a956 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 198 39
+0x24444f0 CFI target 410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f03860203b6020e38410e30420e28420e20420e18420e10410e08410e40 object adds four DW_CFA_nop
+0x24444f0 _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterNtCs30j8Z8GZMmK_8testmaps9ValidatorNtB19_9SignatureE10dying_nextB19_ b96899f9221317684a0132877aeae9b4b0c861ab78f3935abe8af543fa4535d5 94584c72bd9cab520c0e7205e4aecdf29e9a2a8204833b7521d82b26c4ea1570 {'bytes': 938, 'raw_equal_bytes': 906, 'relocation_bytes': 32, 'non_relocation_bytes': 906, 'equal_non_relocation_bytes': 906, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [233, 234, 235, 236, 302, 303, 304, 305, 499, 500, 501, 502, 904, 905, 906, 907, 911, 912, 913, 914, 917, 918, 919, 920, 926, 927, 928, 929, 932, 933, 934, 935], 'non_relocation_difference_offsets': []}
+bindings [(233, '0x64df4a0'), (302, '0x64df4a0'), (499, '0x64df4a0'), (904, '0x64df4a0'), (911, '0x642fba8'), (917, '0x64df830'), (926, '0x642fc20'), (932, '0x64df830')]
+source CFI 410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f03860203b6020e38410e30420e28420e20420e18420e10410e08410e4000000000 equal LSDA ffff0110008c0700008c070da807009907110000
+0x642fba8 0x43a956 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 600 48
+0x642fc20 0x43a956 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 198 39
+0x2448aa0 _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterNtCs30j8Z8GZMmK_8testmaps10CValidatorNtB19_9SignatureE10dying_nextB19_ 2c68f3f0308f8df1f61333c999a236b7aab4a613758db85da4e393a7b6090bfb 14d3d25749bd9a1545ae8b02ceae06568036e479006b7172cff3cdf3418d41b8 {'bytes': 938, 'raw_equal_bytes': 906, 'relocation_bytes': 32, 'non_relocation_bytes': 906, 'equal_non_relocation_bytes': 906, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [229, 230, 231, 232, 298, 299, 300, 301, 499, 500, 501, 502, 904, 905, 906, 907, 911, 912, 913, 914, 917, 918, 919, 920, 926, 927, 928, 929, 932, 933, 934, 935], 'non_relocation_difference_offsets': []}
+bindings [(229, '0x64df4a0'), (298, '0x64df4a0'), (499, '0x64df4a0'), (904, '0x64df4a0'), (911, '0x642fba8'), (917, '0x64df830'), (926, '0x642fc20'), (932, '0x64df830')]
+source CFI 410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f03860203b6020e38410e30420e28420e20420e18420e10410e08410e40 equal LSDA ffff0110008c0700008c070da807009907110000
+0x642fba8 0x43a956 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 600 48
+0x2478910 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapNtCs30j8Z8GZMmK_8testmaps7AddressNtB1H_9SignatureEEB1H_ d31984df95a27f3b40916f976d150151af5866676ca6e4ea36defe6aed6c640d a97f70efe19ca6a6f1f927071787520049c827662302bd05b6db10805d758e44 {'bytes': 845, 'raw_equal_bytes': 821, 'relocation_bytes': 24, 'non_relocation_bytes': 821, 'equal_non_relocation_bytes': 821, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [51, 52, 53, 54, 690, 691, 692, 693, 781, 782, 783, 784, 824, 825, 826, 827, 831, 832, 833, 834, 837, 838, 839, 840], 'non_relocation_difference_offsets': []}
+bindings [(51, '0x64df4a0'), (690, '0x64df4a0'), (781, '0x64df4a0'), (824, '0x64df4a0'), (831, '0x642fba8'), (837, '0x64df830')]
+source CFI 410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f0386020314020e38410e30420e28420e20420e18420e10410e08410e4002d70e38410e30420e28420e20420e18420e10410e08460e40000000 equal LSDA ffff010b00bc060000bc060dcb060000
+0x22fc4b0 {'fde': 17762260, 'cie': 17028612, 'start': 36684976, 'end': 36685224, 'lsda': 2148936} Record<Address,CValidator> two builds dc14653d20cce98dfe665f25df110c294080f319060df814d69a4e79712c9506 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCsfcA8Jjevagx_8testmaps6RecordNtBJ_7AddressNtBJ_10CValidatorEEBJ_
+equal CFI 420e10410e18440e800183038e0202540e18410e10420e08460e800102730e18410e10420e08410e800100 equal LSDA ff9b1901153205db010037ab010000e20108f20101ea010e00007f0000000000
+Threshold 6 extent mismatch 411 vs 248
+witness 0x2687a60 ['0x2687cbd', '0x2687d1c'] xref only
+witness 0x268b5a0 ['0x268b81d', '0x268b88c'] xref only
+witness 0x22fdf30 [] True
+witness 0x2478910 [] False
+witness 0x2448aa0 [] extent-mismatch
++0x28 kind 9 -4 _rjem_sdallocx -> 0x64df4a0 resolves 0x635de30
++0x33 kind 4 -4 8BTreeMap -> 0x2478910 resolves 0x2478910
++0x60 kind 9 -4 _rjem_sdallocx -> 0x64df4a0 resolves 0x635de30
++0xc7 kind 4 -4 dying_next -> 0x2448aa0 resolves 0x2448aa0
++0xe6 kind 4 -4 5L1Map -> 0x22fdf30 resolves 0x22fdf30
++0xee kind 4 -4 _Unwind_Resume -> 0x63f0a50 resolves 0x63f0a50
++0xf4 kind 9 -4 panic_in_cleanup -> 0x64df4c0 resolves 0x1680cab
+Rejected length +/-1, shift, alternate cleanup 0x26aa660 and 1984 bit flips {'bytes': 248, 'raw_equal_bytes': 224, 'relocation_bytes': 28, 'non_relocation_bytes': 220, 'equal_non_relocation_bytes': 220, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [40, 41, 42, 43, 51, 52, 53, 96, 97, 98, 99, 199, 200, 201, 230, 231, 238, 239, 240, 241, 244, 245, 246, 247], 'non_relocation_difference_offsets': []}
+0x23074c0 {'fde': 17774164, 'cie': 17028612, 'start': 36730048, 'end': 36730410, 'lsda': 2152720} Record<Validator,CValidator> two builds 498958c2c1b3e3c78f021746014a9ffda22e978c73ad898d79b3b4e164006544 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCsfcA8Jjevagx_8testmaps6RecordNtBJ_9ValidatorNtBJ_10CValidatorEEBJ_
+equal CFI 420e10420e18410e20440e800183048e038f0202be0e20410e18420e10420e08460e800102750e20410e18420e10420e08410e80010000 equal LSDA ff9b1d011790010bcd02009b01b9010000d40208e40201dc020e00007f00000000000000
+Threshold 6 extent mismatch 395 vs 362
+witness 0x2931890 ['0x29318bd', '0x293190d'] True
+witness 0x22fdf30 [] True
+witness 0x24444f0 [] extent-mismatch
+witness 0x2448aa0 [] extent-mismatch
++0x2a kind 9 -4 _rjem_sdallocx -> 0x64df4a0 resolves 0x635de30
++0x97 kind 4 -4 dying_next -> 0x24444f0 resolves 0x24444f0
++0xce kind 9 -4 _rjem_sdallocx -> 0x64df4a0 resolves 0x635de30
++0x137 kind 4 -4 dying_next -> 0x2448aa0 resolves 0x2448aa0
++0x158 kind 4 -4 5L1Map -> 0x22fdf30 resolves 0x22fdf30
++0x160 kind 4 -4 _Unwind_Resume -> 0x63f0a50 resolves 0x63f0a50
++0x166 kind 9 -4 panic_in_cleanup -> 0x64df4c0 resolves 0x1680cab
+Rejected length +/-1, shift, alternate cleanup 0x26aa660 and 2896 bit flips {'bytes': 362, 'raw_equal_bytes': 336, 'relocation_bytes': 28, 'non_relocation_bytes': 334, 'equal_non_relocation_bytes': 334, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [42, 43, 44, 45, 151, 152, 153, 206, 207, 208, 209, 311, 312, 313, 344, 345, 346, 347, 352, 353, 354, 355, 358, 359, 360, 361], 'non_relocation_difference_offsets': []}
+0x23043d0 {'fde': 17770176, 'cie': 17028612, 'start': 36717520, 'end': 36717882, 'lsda': 2151520} ValueState<Validator,CValidator> two builds 4a1049bad469a3015d6fe3e6723cd6c5aea2c935fb3b5a3d6514e3f64192c6f5 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCsfcA8Jjevagx_8testmaps10ValueStateNtBJ_9ValidatorNtBJ_10CValidatorEEBJ_
+equal CFI 420e10420e18410e20440e800183048e038f0202be0e20410e18420e10420e08460e800102750e20410e18420e10420e08410e80010000 equal LSDA ff9b1d011790010bcd02009b01b9010000d40208e40201dc020e00007f00000000000000
+Threshold 6 extent mismatch 395 vs 362
+witness 0x2306690 ['0x23066bd', '0x230671d'] True
+witness 0x22fdf30 [] True
+witness 0x24444f0 [] extent-mismatch
+witness 0x2448aa0 [] extent-mismatch
++0x29 kind 9 -4 _rjem_sdallocx -> 0x64df4a0 resolves 0x635de30
++0x97 kind 4 -4 dying_next -> 0x24444f0 resolves 0x24444f0
++0xce kind 9 -4 _rjem_sdallocx -> 0x64df4a0 resolves 0x635de30
++0x137 kind 4 -4 dying_next -> 0x2448aa0 resolves 0x2448aa0
++0x158 kind 4 -4 5L1Map -> 0x22fdf30 resolves 0x22fdf30
++0x160 kind 4 -4 _Unwind_Resume -> 0x63f0a50 resolves 0x63f0a50
++0x166 kind 9 -4 panic_in_cleanup -> 0x64df4c0 resolves 0x1680cab
+Rejected length +/-1, shift, alternate cleanup 0x26aa660 and 2896 bit flips {'bytes': 362, 'raw_equal_bytes': 337, 'relocation_bytes': 28, 'non_relocation_bytes': 334, 'equal_non_relocation_bytes': 334, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [41, 42, 43, 44, 151, 153, 206, 207, 208, 209, 311, 312, 313, 344, 345, 346, 347, 352, 353, 354, 355, 358, 359, 360, 361], 'non_relocation_difference_offsets': []}
+census.json ceef3cd40edfacdbb4bcdcb055949458ef44ec1cad661e4a206f1b29f69020cd
+bodies.bin 9cb7065dc7425770947ea0bb2a02784d3e2025aae97fcd4718d10e2951a663da

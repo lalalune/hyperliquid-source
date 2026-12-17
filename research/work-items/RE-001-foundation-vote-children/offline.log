@@ -1,0 +1,50 @@
+RE-001 #3906 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 pyelftools 0.33 Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+research/work-items/RE-001-node115-alt-vote-maps/Cargo.lock 4e11ec2486228e62e56bb2d96fca9750dce0ad1125e213b30fdfc89738907f1f
+research/work-items/RE-001-node115-alt-vote-maps/Cargo.toml 1ccedd3b84870feff7fac79ee24d0d25f8021d5ee200b9ba87908993166e5f65
+research/work-items/RE-001-node115-alt-vote-maps/src/lib.rs 95f50dd4820f001a8c7b76c149306eb2ac916c669d52392d9acfae138dc9c73c
+research/work-items/RE-001-node115-alt-vote-maps/src/l1_map.rs 2e3ddcfc915a4f454d9f7516cffdef00e6d55ddebeadc8226566afde6204ca65
+research/work-items/RE-001-node115-alt-vote-ordering/src/action.rs 42dc9dbda214ea7d71ccc37e7f6fee67d10c983ab0206b2b5dfdbbd8c3a2d034
+Key 0x24b47e0, unmatched fe899452e634a062fc620e3a37a629e7a01ff89f118501c2d42e597b942ef004 779 ea8b9f8f27dba1570cb1d362141adea431f43e8f82dc89750228759c53dd57dd 793
+index 89 source 0x1b5 488b77184885f67e15488b47204889fb4889c731d2ff15000000004889df4989fe4883c738e8000000004c89f74883c7 node 0x24b4995 488b77184889f048f7d870177315488b47204889fb4889c731d2ff15ebaa02044889df4989fe4883c738e86cbeffff4c
+index 94 source 0x212 48b81400000000000080483947080f84c00000004883c7084883c4085b415ee9000000004883c7084883c4085b415ee9 node 0x24b49f7 48b800000000000000804883c814483947080f84c50000004883c7084883c4085b415ee9411200004883c7084883c408
+index 80 source 0x246 488b77184885f67e15488b47204889fb4889c731d2ff15000000004889df488b77304885f67e79488b7f38e9d7fdffff node 0x24b4a2f 488b77184885f67e15488b47204889fb4889c731d2ff1556aa02044889df488b77304889f048f7d8707b7379488b7f38
+Same 110 labels in 30 groups. Entry offset differences [0, 5, 9, 14]
+Key 0x24b47e0, unmatched fe899452e634a062fc620e3a37a629e7a01ff89f118501c2d42e597b942ef004 779 ea8b9f8f27dba1570cb1d362141adea431f43e8f82dc89750228759c53dd57dd 793
+index 89 source 0x1b5 488b77184885f67e15488b47204889fb4889c731d2ff15000000004889df4989fe4883c738e8000000004c89f74883c7 node 0x24b4995 488b77184889f048f7d870177315488b47204889fb4889c731d2ff15ebaa02044889df4989fe4883c738e86cbeffff4c
+index 94 source 0x212 48b81400000000000080483947080f84c00000004883c7084883c4085b415ee9000000004883c7084883c4085b415ee9 node 0x24b49f7 48b800000000000000804883c814483947080f84c50000004883c7084883c4085b415ee9411200004883c7084883c408
+index 80 source 0x246 488b77184885f67e15488b47204889fb4889c731d2ff15000000004889df488b77304885f67e79488b7f38e9d7fdffff node 0x24b4a2f 488b77184885f67e15488b47204889fb4889c731d2ff1556aa02044889df488b77304889f048f7d8707b7379488b7f38
+Same 110 labels in 30 groups. Entry offset differences [0, 5, 9, 14]
+0x1c5ad50 at 0x1c5adb3 -> 0x1c56860..0x1c568b3 {'fde': 17453800, 'cie': 17028612, 'start': 29714528, 'end': 29714611, 'lsda': 1833080}
+Two equal builds 60670ccb4b5275cf1dafb79677ad1472191c3cc41c440d8a9e4229fec3b9f623 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtB4_6option6OptionIBH_TNtNtCsla692wFRqFO_9vote_maps6action21ValidatorL1VoteActionNtB1b_4VoteEEEEB1b_
+source CFI 420e10410e18410e2083038e02570e18410e10420e08410e20530e18410e10420e08450e200000 target CFI 420e10410e18410e2083038e02570e18410e10420e08410e20530e18410e10420e08450e200000 LSDA ff9b1501101f0c3a002b1200003d084d01450e00007f000000000000
++0x27 kind 4 -4 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCsla692wFRqFO_9vote_maps6action21ValidatorL1VoteActionEBK_.llvm.11053255454985399523 -> 0x1c5f5f0 resolves 0x1c5f5f0
++0x36 kind 4 -4 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCsla692wFRqFO_9vote_maps4VoteEBI_.llvm.11053255454985399523 -> 0x1c5e710 resolves 0x1c5e710
++0x41 kind 4 -4 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCsla692wFRqFO_9vote_maps4VoteEBI_.llvm.11053255454985399523 -> 0x1c5e710 resolves 0x1c5e710
++0x49 kind 4 -4 _Unwind_Resume -> 0x63f0a50 resolves 0x63f0a50
++0x4f kind 9 -4 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x64df4c0 resolves 0x1680cab
+Rejected length +/-1 and 664 single-bit mutations {'bytes': 83, 'raw_equal_bytes': 69, 'relocation_bytes': 20, 'non_relocation_bytes': 63, 'equal_non_relocation_bytes': 63, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [39, 40, 54, 55, 65, 66, 73, 74, 75, 76, 79, 80, 81, 82], 'non_relocation_difference_offsets': []}
+0x1c5c510 at 0x1c5c575 -> 0x1c58bf0..0x1c58c46 {'fde': 17455732, 'cie': 17028612, 'start': 29723632, 'end': 29723718, 'lsda': 1833740}
+Two equal builds cf48aad30e55ce9b71ccf33c4fc90784e23f30affb265eb26c7acb4d51ebbc95 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtB4_6option6OptionIBH_TNtNtCsla692wFRqFO_9vote_maps6action16VoteGlobalActionTINtNtB1b_6l1_map5L1MapINtB1b_5BytesKj14_EyEIB20_yyEEEEEEB1b_
+source CFI 420e10410e18410e2083038e02500e18410e10420e08410e20560e18410e10420e08450e200000 target CFI 420e10410e18410e2083038e02500e18410e10420e08410e20560e18410e10420e08450e200000 LSDA ff9b150110180836002023000043055001480e00007f000000000000
++0x1c kind 4 -4 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCsla692wFRqFO_9vote_maps6action16VoteGlobalActionEBK_.llvm.11053255454985399523 -> 0x1c5df90 resolves 0x1c5df90
++0x32 kind 4 -4 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeTINtNtCsla692wFRqFO_9vote_maps6l1_map5L1MapINtBM_5BytesKj14_EyEIBI_yyEEEBM_.llvm.11053255454985399523 -> 0x1c55430 resolves 0x1c55430
++0x44 kind 4 -4 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeTINtNtCsla692wFRqFO_9vote_maps6l1_map5L1MapINtBM_5BytesKj14_EyEIBI_yyEEEBM_.llvm.11053255454985399523 -> 0x1c55430 resolves 0x1c55430
++0x4c kind 4 -4 _Unwind_Resume -> 0x63f0a50 resolves 0x63f0a50
++0x52 kind 9 -4 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x64df4c0 resolves 0x1680cab
+Rejected length +/-1 and 688 single-bit mutations {'bytes': 86, 'raw_equal_bytes': 68, 'relocation_bytes': 20, 'non_relocation_bytes': 66, 'equal_non_relocation_bytes': 66, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [28, 29, 50, 51, 52, 53, 68, 69, 70, 71, 76, 77, 78, 79, 82, 83, 84, 85], 'non_relocation_difference_offsets': []}
+0x24b47e0 at 0x24b49bf -> 0x24b0830..0x24b087f {'fde': 13721456, 'cie': 13266648, 'start': 38471728, 'end': 38471807, 'lsda': None}
+Two equal builds 4a276b97a1679d1f41f74b06e6a5d5454a92419980494f6679e74f7170a39d11 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCsla692wFRqFO_9vote_maps6action14UnvalidatedMapINtBJ_11UnvalidatedNtBJ_8PerpCoinENtBJ_38UnvalidatedReferenceOracleConfigChangeEEBL_
+source CFI 420e10410e18410e2083038e02530e18410e10420e08450e205f0e18410e10420e08460e20440e18410e10420e0800 target CFI 420e10410e18410e2083038e02530e18410e10420e08450e205f0e18410e10420e08460e20440e18410e10420e0800 LSDA absent
++0x1b kind 4 -4 _RNvXNtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB2_8BTreeMapINtNtCsla692wFRqFO_9vote_maps6action11UnvalidatedNtB17_8PerpCoinENtB17_38UnvalidatedReferenceOracleConfigChangeENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropB19_ -> 0x247ec90 resolves 0x247ec90
++0x23 kind 4 -4 _RNvXs_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB4_8VecDequeTINtNtCsla692wFRqFO_9vote_maps6action11UnvalidatedNtB18_8PerpCoinENtB18_38UnvalidatedReferenceOracleConfigChangeEENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropB1a_ -> 0x24fccd0 resolves 0x24fccd0
++0x43 kind 9 -4 _rjem_sdallocx -> 0x64df4a0 resolves 0x635de30
+Rejected length +/-1 and 632 single-bit mutations {'bytes': 79, 'raw_equal_bytes': 68, 'relocation_bytes': 12, 'non_relocation_bytes': 67, 'equal_non_relocation_bytes': 67, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [27, 28, 29, 30, 35, 36, 37, 67, 68, 69, 70], 'non_relocation_difference_offsets': []}
+census.json 5e7c2a1d1e7869bdfb547b4748e737e1f6502f76b5017319002f86f6e5e94892
+bodies.bin 6c5bde94aead724184370ccc9768de84e50301db57dbc2654faaa0ff178b83c9
