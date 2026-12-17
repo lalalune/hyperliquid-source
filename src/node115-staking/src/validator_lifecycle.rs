@@ -13,6 +13,7 @@
 //! The signer-change guard is backed by `protected-signer/`.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::time::Duration;
 
 use crate::delegation::{StakingChain, add_secs_saturating};
 use crate::jailing::{Address, JailingTime};
@@ -229,6 +230,9 @@ pub struct ValidatorLifecycleState {
     pub self_delegation_requirement: u64,
     pub per_validator_change_cooldown_secs: u64,
     pub global_change_cooldown_secs: u64,
+    /// Nanosecond remainders set by set_profile_cooldowns.
+    pub per_validator_change_cooldown_nanos: u32,
+    pub global_change_cooldown_nanos: u32,
     pub last_global_signer_or_ip_change: Option<JailingTime>,
     pub validators: BTreeMap<Address, RegisteredValidator>,
     /// Active profiles whose imported +0x288 row is absent. Both inline
@@ -244,11 +248,30 @@ pub struct ValidatorLifecycleState {
     pub retired_signer_owners: BTreeMap<Address, Address>,
 }
 
-/// Whole-second inputs to 0x3d66200. The duration saturates before
-/// addition, so its fractional remainder can carry into the next day.
-fn profile_deadline(start: JailingTime, seconds: u64) -> JailingTime {
+// 0x15ed960 converts representable nonnegative seconds to nearest-even
+// nanoseconds. Its exceptional path scales to microseconds first.
+fn profile_duration(seconds: f64) -> Duration {
+    Duration::try_from_secs_f64(seconds).unwrap_or_else(|_| {
+        let micros = (seconds * 1_000_000.0).round();
+        let value = if micros.is_finite() {
+            if micros < 0.0 || micros > u64::MAX as f64 {
+                micros.clamp(0.0, u64::MAX as f64)
+            } else {
+                micros
+            }
+        } else {
+            0.0
+        };
+        Duration::from_micros(value as u64)
+    })
+}
+
+fn profile_deadline(start: JailingTime, seconds: u64, remainder: u32) -> JailingTime {
     const BILLION: u64 = 1_000_000_000;
-    let duration = seconds.saturating_mul(BILLION).min(i64::MAX as u64);
+    let duration = seconds
+        .saturating_mul(BILLION)
+        .saturating_add(u64::from(remainder))
+        .min(i64::MAX as u64);
     let nanos = duration + u64::from(start.nanos);
     let mut end = add_secs_saturating(start, nanos / BILLION);
     end.nanos = (nanos % BILLION) as u32;
@@ -257,6 +280,16 @@ fn profile_deadline(start: JailingTime, seconds: u64) -> JailingTime {
 }
 
 impl ValidatorLifecycleState {
+    /// Import binary64 seconds from state +0x348 (local) and +0x340 (global).
+    pub fn set_profile_cooldowns(&mut self, local: f64, global: f64) {
+        let local = profile_duration(local);
+        let global = profile_duration(global);
+        self.per_validator_change_cooldown_secs = local.as_secs();
+        self.per_validator_change_cooldown_nanos = local.subsec_nanos();
+        self.global_change_cooldown_secs = global.as_secs();
+        self.global_change_cooldown_nanos = global.subsec_nanos();
+    }
+
     fn permits_signer_change(&self, actor: &Address) -> bool {
         if !self.protected_validators.contains(actor) {
             return true;
@@ -482,14 +515,20 @@ impl ValidatorLifecycleState {
                 return Err(ValidatorLifecycleError::InvalidInput);
             }
             let last_val_change = existing.last_signer_or_ip_change;
-            let val_unlock =
-                profile_deadline(last_val_change, self.per_validator_change_cooldown_secs);
+            let val_unlock = profile_deadline(
+                last_val_change,
+                self.per_validator_change_cooldown_secs,
+                self.per_validator_change_cooldown_nanos,
+            );
             if val_unlock > now {
                 return Err(ValidatorLifecycleError::ValidatorSignerOrIpChangedRecently);
             }
             if let Some(last_global) = self.last_global_signer_or_ip_change {
-                let global_unlock =
-                    profile_deadline(last_global, self.global_change_cooldown_secs);
+                let global_unlock = profile_deadline(
+                    last_global,
+                    self.global_change_cooldown_secs,
+                    self.global_change_cooldown_nanos,
+                );
                 if global_unlock > now {
                     return Err(ValidatorLifecycleError::OtherValidatorSignerOrIpChangedRecently);
                 }

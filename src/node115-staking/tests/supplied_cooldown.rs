@@ -210,3 +210,63 @@ fn missing_time_row_rejects_only_clocked_edits() {
         0x136
     );
 }
+
+#[test]
+fn fractional_profile_clocks_round_before_adding_to_the_timestamp() {
+    let owner = [1; 20];
+    let start = JailingTime::new(739_000, 86_399, 999_999_999);
+    for (seconds, whole, nanos) in [
+        (1.0 / 1024.0, 0, 976_562),
+        (3.0 / 1024.0, 0, 2_929_688),
+        (1.0 + 1.0 / 1024.0, 1, 976_562),
+        (1.0 + 3.0 / 1024.0, 1, 2_929_688),
+        (0.999_999_999_9, 1, 0),
+        (1.999_999_999_9, 2, 0),
+    ] {
+        for local in [true, false] {
+            let mut state = ValidatorLifecycleState {
+                permissionless: true,
+                ..Default::default()
+            };
+            state
+                .register_validator(StakingChain::Mainnet, start, owner, profile(), 0, 0)
+                .unwrap();
+            state.change_profile(start, owner, profile()).unwrap();
+            if local {
+                state.set_profile_cooldowns(seconds, 0.0);
+            } else {
+                state.set_profile_cooldowns(0.0, seconds);
+            }
+            let deadline = if nanos == 0 {
+                JailingTime::new(739_001, whole - 1, 999_999_999)
+            } else {
+                JailingTime::new(739_001, whole, nanos - 1)
+            };
+            let early = JailingTime {
+                nanos: deadline.nanos - 1,
+                ..deadline
+            };
+            let before = state.clone();
+            assert_eq!(
+                state
+                    .change_profile(early, owner, profile())
+                    .map_err(|e| e.native_tag()),
+                Err(if local { 0x135 } else { 0x136 })
+            );
+            assert_eq!(before, state);
+            state.change_profile(deadline, owner, profile()).unwrap();
+        }
+    }
+}
+
+#[test]
+fn exceptional_seconds_use_the_microsecond_fallback() {
+    let mut state = ValidatorLifecycleState::default();
+    for invalid in [-1.0, f64::NEG_INFINITY, f64::NAN, f64::INFINITY, f64::MAX] {
+        state.set_profile_cooldowns(2.0_f64.powi(64), invalid);
+        assert_eq!(state.per_validator_change_cooldown_secs, 18_446_744_073_709);
+        assert_eq!(state.per_validator_change_cooldown_nanos, 551_615_000);
+        assert_eq!(state.global_change_cooldown_secs, 0);
+        assert_eq!(state.global_change_cooldown_nanos, 0);
+    }
+}
