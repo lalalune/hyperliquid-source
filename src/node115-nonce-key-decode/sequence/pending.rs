@@ -19,6 +19,7 @@ pub enum Error {
     String(u64),
     Conversion,
     ExpectedClose,
+    DuplicateUser,
 }
 
 // Both levels use a fixed two-element tuple with the same key reader.
@@ -105,5 +106,148 @@ mod tests {
                 Err(error)
             );
         }
+    }
+}
+
+pub type PendingMap = Vec<([u8; 20], BTreeSet<Removal>)>;
+
+/// Preserve insertion order. A repeated user is an error even when
+/// both removal sets are empty. The complete pair must succeed first.
+pub fn read_map(
+    input: &[u8],
+    mode: u8,
+    depth: u8,
+    scratch: &mut Vec<u8>,
+    mut convert: impl FnMut(&[u8]) -> Option<Words>,
+) -> Result<(PendingMap, usize), Error> {
+    let (mut pos, inner) = open_array(input, mode, depth).map_err(Error::Open)?;
+    let mut users = BTreeSet::new();
+    let mut rows = Vec::new();
+    while element(input, &mut pos, rows.is_empty()).map_err(Error::Separator)? {
+        let (row, n) = pair(&input[pos..], mode, inner, scratch, |rest, d, buf| {
+            read_set(rest, mode, d, buf, &mut convert)
+        })?;
+        if !users.insert(row.0) {
+            return Err(Error::DuplicateUser);
+        }
+        rows.push(row);
+        pos += n;
+    }
+    Ok((rows, pos + 1))
+}
+
+use super::tracker::{read_object, Field, ObjectError};
+use super::{read_positional_parent, ParentError, Record};
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct State {
+    pub nonces: Vec<Record>,
+    pub pending: PendingMap,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum StateError {
+    Object(ObjectError),
+    Positional(ParentError),
+    Pending(Error),
+}
+
+/// Decode both AgentTracker representations. The sibling reader handles
+/// the first three fields and unknown object members (None). As in
+/// read_object, it consumes one complete value including leading whitespace.
+pub fn read_state(
+    input: &[u8],
+    mode: u8,
+    depth: u8,
+    scratch: &mut Vec<u8>,
+    mut sibling: impl FnMut(Option<Field>, &[u8], u8, u8) -> Option<usize>,
+    mut convert: impl FnMut(&[u8]) -> Option<Words>,
+) -> Result<(State, usize), StateError> {
+    let mut start = 0;
+    skip(input, &mut start);
+    let mut pending = Vec::new();
+    let mut failure = None;
+    let mut buf = Vec::new();
+    let mut dispatch = |field, rest: &[u8], m, d| {
+        if field != Some(Field::PendingRemovals) {
+            return sibling(field, rest, m, d);
+        }
+        match read_map(rest, m, d, &mut buf, &mut convert) {
+            Ok((rows, n)) => {
+                pending = rows;
+                Some(n)
+            }
+            Err(e) => {
+                failure = Some(e);
+                None
+            }
+        }
+    };
+    let result = if input.get(start) == Some(&b'[') {
+        read_positional_parent(input, mode, depth, scratch, |i, s, m, d| {
+            let field = match i {
+                0 => Field::MainAgent,
+                1 => Field::ExtraAgents,
+                2 => Field::AgentToUser,
+                4 => Field::PendingRemovals,
+                _ => unreachable!(),
+            };
+            dispatch(Some(field), s, m, d)
+        })
+        .map_err(StateError::Positional)
+    } else {
+        read_object(input, mode, depth, scratch, dispatch).map_err(StateError::Object)
+    };
+    if let Some(e) = failure {
+        return Err(StateError::Pending(e));
+    }
+    let (nonces, n) = result?;
+    Ok((State { nonces, pending }, n))
+}
+
+#[test]
+fn duplicate_after_complete_pair() {
+    use alloc::format;
+    let key = "ab".repeat(20);
+    for (tail, error) in [
+        ("[]]", Error::DuplicateUser),
+        ("[]", Error::ExpectedClose),
+        ("[[]]", Error::Missing(0)),
+    ] {
+        let t = format!(r#"[["{key}",[]],["0x{key}",{tail}"#);
+        assert_eq!(
+            read_map(t.as_bytes(), 0, 8, &mut Vec::new(), |_| None),
+            Err(error)
+        );
+    }
+}
+
+#[test]
+fn both_tracker_forms() {
+    use alloc::format;
+    let key = "ab".repeat(20);
+    let pending = format!(r#"[["{key}",[["{key}","x"]]]]"#);
+    let nonces = format!(r#"[["{key}",[7,9]]]"#);
+    for input in [
+        format!(" [0,0,0,{nonces},{pending}]!"),
+        format!(
+            r#"{{"user_to_pending_agent_removals":{pending},"address_to_nonce_set":{nonces},"agent_to_user":0,"user_to_main_agent":0}}!"#
+        ),
+    ] {
+        let (state, n) = read_state(
+            input.as_bytes(),
+            0,
+            6,
+            &mut Vec::new(),
+            |_, s, _, _| s.starts_with(b"0").then_some(1),
+            |s| (s == b"x").then_some((NonZeroI32::MIN, 1, 2)),
+        )
+        .unwrap();
+        assert_eq!(&input[n..], "!");
+        assert_eq!(state.nonces[0].values, [7, 9]);
+        assert_eq!(
+            state.pending[0].1.first().unwrap().1,
+            (NonZeroI32::MIN, 1, 2)
+        );
     }
 }
