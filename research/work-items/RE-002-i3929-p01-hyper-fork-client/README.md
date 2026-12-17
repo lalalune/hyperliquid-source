@@ -9,11 +9,11 @@
   log 0.4.35 `max_level_off`. Release profile as recorded in the shared vendored-crates notes:
   `lto = "thin"`, `overflow-checks = true`, `strip = "symbols"`, no `opt-level` line. rustc 1.95.0,
   `-C save-temps`. The probe crate was built with `codegen-units` 1, 2, 3, 4, 5, 6, 8, 10, 12, 14, 20, 28 and 40.
-- **Credit**: seven dependency windows. No first-party credit and no gate change.
+- **Credit**: eight dependency windows. No first-party credit and no gate change.
 
 ## Result
 
-Seven complete FDEs match outside their relocation fields (11,065 bytes, 9,799 equal before relocation):
+Eight complete FDEs match outside their relocation fields (11,920 bytes, 10,569 equal before relocation):
 
 | Start | Bytes | Crate | Function |
 |---|---:|---|---|
@@ -24,8 +24,11 @@ Seven complete FDEs match outside their relocation fields (11,065 bytes, 9,799 e
 | `0x152f0c0` | 1,108 | bytes 1.11.1 | `<BytesMut as BufMut>::put` |
 | `0x16fac80` | 1,108 | bytes 1.11.1 | `<BytesMut as BufMut>::put` (second copy) |
 | `0x15cf070` | 959 | futures-util 0.3.31 | `<Map<Fut, F> as Future>::poll` |
+| `0x15c9140` | 855 | tokio 1.53.1 | `tokio::task::spawn` for a hyper-fork client future (see note) |
 
-`0x16b7af0` landed first. The other six were added after a matcher fix (see Relocation check).
+`0x16b7af0` landed first. The other seven were added after a matcher fix (see Relocation check).
+`0x15c9140` matched only in a build of the same harness without the hyper `stream` feature (`codegen-units = 14`,
+objects `fork-14` in [offline.log](offline.log)). The other seven match in builds with `stream`.
 The same builds match 40 more FDEs that are on the part lists of other workers, for example `ConnectingTcp::new`
 (`0x2e7c100`, 5,385 bytes). This packet does not register them; [offline.log](offline.log) lists them.
 
@@ -82,3 +85,7 @@ RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --locked --manifest-path
 python3 -B $p/match.py --generate work/p01-fork/release/deps
 python3 -B $p/match.py
 ```
+
+Each record in [census.json](census.json) names the build it matched in: `fork2-N` is the harness as committed with
+`codegen-units = N`, and `fork-14` is the harness without the `stream` feature with `codegen-units = 14`.
+Build each one into its own directory and pass all of them to `--generate`.
