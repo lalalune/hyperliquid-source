@@ -361,3 +361,15 @@ impl<K: Ord, V> L1Map<K, V> {
         }
     }
 }
+
+impl<'a, K, V> Iterator for Range<'a, K, V> {
+    type Item = (&'a K, &'a V);
+
+    fn next(&mut self) -> Option<Self::Item> {
+        match self {
+            Self::Empty => None,
+            Self::Small(rows) => rows.next().map(|(k, v)| (k, v)),
+            Self::Large(range) => range.next(),
+        }
+    }
+}

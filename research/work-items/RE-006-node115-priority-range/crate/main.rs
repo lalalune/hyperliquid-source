@@ -12,4 +12,5 @@ fn main() {
     b(r::premove as fn(_, _) -> _);
     b(r::lremove as fn(_, _) -> _);
     b(r::prange as fn(_, _) -> _);
+    b(r::prange_next as fn(_) -> _);
 }
