@@ -1,4 +1,4 @@
-use node115_varint_buffer_writer::write_u64;
+use node115_fixed20_varint_buffer_writer::write_u64;
 // RE-005-varint-buffer-writer-115, 0x5822910.
 #[test]
 fn append_preserves_prefix_across_all_width_transitions() {

@@ -1,0 +1,40 @@
+RE-005 #3929 Linux x86-64
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+python3 -m unittest discover -s tests -p test_node115_odd_module_replay.py -v
+test_target_contexts (test_node115_odd_module_replay.ModuleReplay.test_target_contexts) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.443s
+
+OK
+Before: cargo +1.95.0 test --offline --locked --manifest-path src/node115-fixed20-record-encoder/scalar/Cargo.toml
+error: cannot update the lock file src/node115-fixed20-record-encoder/scalar/Cargo.lock because --locked was passed to prevent this
+cargo +1.95.0 generate-lockfile --offline --manifest-path src/node115-fixed20-record-encoder/scalar/Cargo.toml
+error[E0432]: unresolved import `node115_varint_buffer_writer`
+After: cargo +1.95.0 test --offline --locked --manifest-path src/node115-fixed20-record-encoder/scalar/Cargo.toml
+test append_preserves_prefix_across_all_width_transitions ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+After: cargo +1.95.0 test --offline --locked --manifest-path src/node115-fixed20-record-encoder/scalar/Cargo.toml --release
+test append_preserves_prefix_across_all_width_transitions ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Before: cargo +1.95.0 test --offline --locked --manifest-path src/node115-gossip-response-record/reader/Cargo.toml
+error: cannot update the lock file src/node115-gossip-response-record/reader/Cargo.lock because --locked was passed to prevent this
+cargo +1.95.0 generate-lockfile --offline --manifest-path src/node115-gossip-response-record/reader/Cargo.toml
+error[E0432]: unresolved import `node115_u64_reader_state`
+After: cargo +1.95.0 test --offline --locked --manifest-path src/node115-gossip-response-record/reader/Cargo.toml
+test invalid_marker_has_path_specific_constructor_and_cursor ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+After: cargo +1.95.0 test --offline --locked --manifest-path src/node115-gossip-response-record/reader/Cargo.toml --release
+test invalid_marker_has_path_specific_constructor_and_cursor ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Before: cargo +1.95.0 test --offline --locked --manifest-path src/node115-octet-record-encoder/counter/Cargo.toml
+error: cannot update the lock file src/node115-octet-record-encoder/counter/Cargo.lock because --locked was passed to prevent this
+cargo +1.95.0 generate-lockfile --offline --manifest-path src/node115-octet-record-encoder/counter/Cargo.toml
+After: cargo +1.95.0 test --offline --locked --manifest-path src/node115-octet-record-encoder/counter/Cargo.toml
+test tests::frozen_native_state_rows ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+After: cargo +1.95.0 test --offline --locked --manifest-path src/node115-octet-record-encoder/counter/Cargo.toml --release
+test tests::frozen_native_state_rows ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
