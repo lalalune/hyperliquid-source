@@ -486,3 +486,69 @@ pub fn remove_side_two(ring: &mut SideTwoRing, key: u64) -> Result<RemovedQuanti
         cleanup_account: ring.is_empty(),
     })
 }
+
+/// The 40-byte queue at owner +0 precedes the account table at +24.
+/// Input must already satisfy the minimum-heap order. Allocation is
+/// assumed to succeed, as on the normal return path of 0x24b96e0.
+#[inline(never)]
+pub fn enqueue_side_two(heap: &mut Vec<[u8; 40]>, entry: &[u8; 40]) {
+    fn priority(row: &[u8; 40]) -> (i32, u32, u32, &[u8], u64) {
+        (
+            i32::from_le_bytes(row[8..12].try_into().unwrap()),
+            u32::from_le_bytes(row[12..16].try_into().unwrap()),
+            u32::from_le_bytes(row[16..20].try_into().unwrap()),
+            &row[20..],
+            u64::from_le_bytes(row[..8].try_into().unwrap()),
+        )
+    }
+    let mut index = heap.len();
+    heap.push(*entry);
+    while index != 0 {
+        let parent = (index - 1) / 2;
+        if priority(&heap[parent]) <= priority(entry) {
+            break;
+        }
+        heap[index] = heap[parent];
+        index = parent;
+    }
+    heap[index] = *entry;
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum QuantityContinuation {
+    NoAction,
+    Queued,
+    RingRemoval(Result<RemovedQuantity, u16>),
+    TreeSignal(u64),
+}
+
+impl SideTwoStore {
+    /// Continue the second lookup under the same assumptions as
+    /// dispatch_quantities and remove_side_two. Times are the first
+    /// candidate, context time and adjusted candidate, in that order.
+    /// A tree signal still requires a separate removal implementation.
+    pub fn schedule_quantities(
+        &mut self,
+        event: SideTwoEvent<'_>,
+        pairs: &[[u64; 2]],
+        tokens: &[Decimals],
+        [first, context, adjusted]: [[u8; 12]; 3],
+        heap: &mut Vec<[u8; 40]>,
+    ) -> Result<(QuantityEffect, QuantityContinuation), Stop> {
+        let key = event.key;
+        let (effect, action) =
+            self.dispatch_quantities(event, pairs, tokens, first, context, adjusted)?;
+        let next = match action {
+            None => QuantityContinuation::NoAction,
+            Some(SideTwoAction::Queue(entry)) => {
+                enqueue_side_two(heap, &entry);
+                QuantityContinuation::Queued
+            }
+            Some(SideTwoAction::Signal(tag)) => match self {
+                Self::Ring(ring) => QuantityContinuation::RingRemoval(remove_side_two(ring, key)),
+                Self::Tree(_) => QuantityContinuation::TreeSignal(tag),
+            },
+        };
+        Ok((effect, next))
+    }
+}
