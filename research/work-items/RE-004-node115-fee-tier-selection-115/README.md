@@ -27,6 +27,8 @@ From the repository root, with Python 3 and Capstone 5.0.7 (enforced by the scri
 ```sh
 python3 research/work-items/RE-004-node115-fee-tier-selection-115/verify.py
 cargo test --offline --locked --manifest-path src/node115-fees/Cargo.toml --test tier_selection
+cargo test --offline --locked --manifest-path src/node115-fees/Cargo.toml --test integration \
+  fee_tiers_staking_referral_spot_and_builder_fees
 (cd research/work-items/RE-004-node115-fee-tier-selection-115 && sha256sum -c MANIFEST.sha256)
 ```
 
@@ -298,6 +300,23 @@ multiplier at `0x3c15cfe`) and reduced byte `+0x10` clear. Their rate goes throu
 skips the discount for a negative leg, the discount itself, a lane swap and an inclusive
 `$25M` referral cap each fail that test; truncation is held by the boundary tests.
 
+Third correction, in `src/node115-fees/src/tiers.rs`: `FeeSchedule::user_fee_rates` (see the
+contradicted inferences under Results) is removed with `UserFeeRates`, `weighted_volume` and
+`compute_trade_fee`/`TradeFeeBreakdown`, which only consumed its result (`credit.rs` models
+fee credit from `0x46a6860`/`0x3c10000`). `FeeSchedule::select_state` maps the
+schedule onto the 48-byte VIP rows (`tail` is `+0x28`, stored as the record factor), the MM
+rows, the stake rows and the base rates, and calls `select_state`. Its one caller,
+`fee_tiers_staking_referral_spot_and_builder_fees` in `tests/integration.rs`, uses a synthetic
+schedule whose expected values follow from the observations above; nothing new is
+interpreted. Spot `(600, 50)` doubled plus perp `(1_250, 50)` give lanes `(2_450, 150)`. The
+total 2,600 reaches VIP tier 2 only through the `/ 10_000` cutoff. The MM threshold
+truncates `0.03 * 81_667 = 2450.0099999999998` to 2,450, which lane 0 reaches although its
+fraction is below 0.03. Stake level 0.1 keeps the equal row, so the factor is that tier's
+`tail` 0.9 and the undoubled lanes keep tier 1 with 1.0. The referral discount applies in
+`quote_standard_perp`: taker debit 26,880, maker rebate 3,000. Swapping the VIP cross/add
+mapping, ignoring `tail`, dropping the MM add or the stake discount, the unscaled cutoff, the
+maker-fraction compare and an inclusive stake stop each fail that test with an assertion.
+
 ## Results and limitations
 
 - verify.py: 60 windows, 1,580 instructions, 7,528 bytes; 273 facts; complete direct-call
@@ -306,8 +325,10 @@ skips the discount for a negative leg, the discount itself, a lane swap and an i
   38/38 controls rejected. `reader.py`: 9 cases, 71 of 71 instructions interpreted, 10/10
   mutations detected. `selection_emu.py`: 14 cases on each function with equal results, 41 of
   41 gate instructions interpreted, 24 local decode sites, 12/12 mutations detected. Rust: 15/15
-  tests in `tier_selection`; all other crate tests and strict Clippy also pass, and rustfmt
-  accepts the changed files.
+  tests in `tier_selection` and 108/108 in the crate, and rustfmt accepts the changed regions.
+  On `a8f757224` Clippy reports the same four pre-existing lints in `open_order_cap.rs`,
+  `reward_claim.rs` and `spot_balance.rs` with and without the third correction; none are in
+  the files it changes.
 - No progress gate is requested. The packet covers the no-trial standard perp path only.
 - Unresolved: the meaning of volume lanes 0 and 1 (maker or taker); the trial branch
   `0x54c3d64..0x54c3ee5` and settlement `0x3cd7aa0`/`0x3f14bc0`; the staked amount
@@ -318,15 +339,15 @@ skips the discount for a negative leg, the discount itself, a lane swap and an i
   a sub-account to master map: RE-010 packets see it reject StartFeeTrial (`0xea`) and
   sub-account creation (`0xe7`), and the selection then leaves an indexed account to the record
   its master's run writes for it as a sub-account. This is an inference, not established here.
-- Contradicted earlier inferences, left unmodified here:
+- Contradicted earlier inferences:
   `src/node115-fees/src/tiers.rs::FeeSchedule::user_fee_rates` (labelled inference in
-  RE-004-node115-fee-tiers-discounts) uses forward replacement, `weighted >= ntl_cutoff`, an
+  RE-004-node115-fee-tiers-discounts, removed by the third correction) used forward
+  replacement, `weighted >= ntl_cutoff`, an
   f64 maker-fraction compare, a keep-last stake scan and referral discount folded into stored
   rates. For increasing tables both scan orders pick the same rows. The unscaled cutoff, the
   replacement instead of the NaN-aware minimum, the maker-fraction compare and the folded
   referral discount differ from the observations above. The role labels
   `rate_limit_budget_scaled_vlm_fold_cgu_b/c` for `0x54c2af0`/`0x54c4510` in
-  RE-004-node115-fees-closure are contradicted by the same evidence.
+  RE-004-node115-fees-closure are contradicted by the same evidence and left unmodified here.
 - Next question: which lane does the fill path's volume writer credit to the maker? Trace the
-  writer of the `+0x20`/`+0x28` daily rows from `0x44859a0`. Then replace `user_fee_rates` with
-  this selection.
+  writer of the `+0x20`/`+0x28` daily rows from `0x44859a0`.
