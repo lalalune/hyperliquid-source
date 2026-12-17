@@ -51,20 +51,20 @@ const VECTORS: [(&str, &str); 7] = [
 struct Curve {
     calls: Cell<usize>,
     fail: usize,
+    order: [usize; 7],
 }
 impl Secp256k1 for Curve {
     fn recover(&self, r: &[u8; 32], s: &[u8; 32], id: u8, digest: &[u8; 32]) -> Option<[u8; 64]> {
         let i = self.calls.get();
         self.calls.set(i + 1);
-        let byte = (i + 1) as u8;
+        let byte = (self.order[i] + 1) as u8;
         assert_eq!((*r, *s, id), ([byte; 32], [byte; 32], 0));
-        assert_eq!(*digest, hex(VECTORS[i].1));
+        assert_eq!(*digest, hex(VECTORS[self.order[i]].1));
         (i != self.fail).then_some([byte; 64])
     }
 }
 
-#[test]
-fn recursive_reclaim() {
+fn fixture() -> (Provider, Context, [u8; 144], [[u8; 104]; 7]) {
     let keys = VECTORS.map(|(addr, _)| hex::<20>(addr));
     let provider = Provider(StakeSet {
         stakes: StakeMap::tree(keys.map(|k| (k, 1))),
@@ -95,6 +95,12 @@ fn recursive_reclaim() {
         row[32..96].fill(i as u8 + 1);
         row[96] = 27;
     }
+    (provider, ctx, tc, slots)
+}
+
+#[test]
+fn recursive_reclaim() {
+    let (provider, ctx, tc, slots) = fixture();
     for (workers, leaves) in [
         (1, &[(4304, 2), (4512, 3), (4096, 1), (4200, 1)][..]),
         (
@@ -125,6 +131,7 @@ fn recursive_reclaim() {
             let curve = Curve {
                 calls: Cell::new(0),
                 fail,
+                order: [0, 1, 2, 3, 4, 5, 6],
             };
             let mut seen = Vec::new();
             let mut out = [99; 72];
@@ -162,4 +169,143 @@ fn recursive_reclaim() {
             assert_eq!(out, expected);
         }
     }
+}
+
+#[test]
+fn migrated_inline_child() {
+    use node115_certificate_caller::{TimeoutChild::*, timeout_scheduled_bridge};
+    let (provider, ctx, mut tc, mut slots) = fixture();
+    slots.rotate_left(2);
+    tc[120..128].fill(0);
+    // Seven contiguous rows, two workers. Direct 3 splits into 1+2.
+    // The queued 4 refreshes its budget, splitting both pairs again.
+    for (choice, order, leaves) in [
+        (
+            StolenLeftFirst,
+            [0, 1, 2, 3, 4, 5, 6],
+            [
+                (4096, 1),
+                (4200, 2),
+                (4408, 1),
+                (4512, 1),
+                (4616, 1),
+                (4720, 1),
+            ],
+        ),
+        (
+            StolenRightFirst,
+            [3, 4, 5, 6, 0, 1, 2],
+            [
+                (4408, 1),
+                (4512, 1),
+                (4616, 1),
+                (4720, 1),
+                (4096, 1),
+                (4200, 2),
+            ],
+        ),
+    ] {
+        for fail in 0..=7 {
+            let curve = Curve {
+                calls: Cell::new(0),
+                fail,
+                order,
+            };
+            let mut out = [99; 72];
+            let mut seen = Vec::new();
+            replay_timeout_ring_join(
+                &mut out,
+                &tc,
+                0,
+                &ctx,
+                &provider,
+                [0; 72],
+                &slots,
+                |dst, _, _| dst[0] = 46,
+                timeout_scheduled_bridge(
+                    &curve,
+                    2,
+                    |a, n| {
+                        if (a, n) == (4408, 4) {
+                            choice
+                        } else {
+                            Reclaimed
+                        }
+                    },
+                    |a, n| {
+                        seen.push((a, n));
+                        [seen.len() as u8; 72]
+                    },
+                ),
+            )
+            .unwrap();
+            let calls = (fail + 1).min(7);
+            let reached = if choice == StolenLeftFirst {
+                [1, 2, 2, 3, 4, 5, 6, 6][fail]
+            } else {
+                [1, 2, 3, 4, 5, 6, 6, 6][fail]
+            };
+            assert_eq!(seen, &leaves[..reached]);
+            assert_eq!(curve.calls.get(), calls);
+            let mut expected = if fail == 7 {
+                [99; 72]
+            } else {
+                [reached as u8; 72]
+            };
+            expected[0] = if fail == 7 { 46 } else { 9 };
+            assert_eq!(out, expected);
+        }
+    }
+}
+
+#[test]
+fn steal_after_budget_exhaustion() {
+    use node115_certificate_caller::{TimeoutChild::*, timeout_scheduled_bridge};
+    let (provider, ctx, mut tc, mut slots) = fixture();
+    slots.rotate_left(2);
+    tc[120..128].fill(0);
+    let curve = Curve {
+        calls: Cell::new(0),
+        fail: 7,
+        order: [3, 4, 5, 6, 1, 2, 0],
+    };
+    let mut seen = Vec::new();
+    let mut out = [99; 72];
+    replay_timeout_ring_join(
+        &mut out,
+        &tc,
+        0,
+        &ctx,
+        &provider,
+        [0; 72],
+        &slots,
+        |dst, _, _| dst[0] = 46,
+        timeout_scheduled_bridge(
+            &curve,
+            2,
+            |a, n| match (a, n) {
+                (4408, 4) | (4200, 2) => StolenRightFirst,
+                _ => Reclaimed,
+            },
+            |a, n| {
+                seen.push((a, n));
+                [0; 72]
+            },
+        ),
+    )
+    .unwrap();
+    assert_eq!(
+        seen,
+        [
+            (4408, 1),
+            (4512, 1),
+            (4616, 1),
+            (4720, 1),
+            (4200, 1),
+            (4304, 1),
+            (4096, 1)
+        ]
+    );
+    assert_eq!(curve.calls.get(), 7);
+    assert_eq!(out[0], 46);
 }
