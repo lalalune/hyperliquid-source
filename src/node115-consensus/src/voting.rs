@@ -157,6 +157,8 @@ pub struct HotStuffVoteState {
     pub min_vote_time_nanos: u64,
     pub vote_pacing_enabled: bool,
     pub highest_qc: Option<StoredQc>,
+    /// Per-address rounds at state+0x988, independent of the timeout collection.
+    pub signer_rounds: BTreeMap<Address, u64>,
     pub certified_blocks: BTreeMap<u64, [u8; 32]>,
     pub pending_blocks: BTreeMap<[u8; 32], PendingBlockHeader>,
     /// Logical keys of the state collection at +0xd8, supplied by the caller.
@@ -184,6 +186,43 @@ impl VoteMembership for BTreeSet<Address> {
 }
 
 impl HotStuffVoteState {
+    /// Handler prefix at 0x2e08b90, through the store preceding 0x2e097b2.
+    /// As in the native map, existing rows must be unique and sorted by signer.
+    /// None means an existing signer has an equal or newer QC. An advancing
+    /// QC clears the collection and bypasses both the store and quorum check.
+    pub fn record_signed_timeout(
+        &mut self,
+        rounds: &mut RoundState<Certificate>,
+        input: crate::SignedTimeoutInput,
+        context: &crate::Context,
+        stakes: &impl crate::StakeSetProvider,
+        primitives: &impl crate::AdmissionPrimitives,
+        proposers: &impl ProposerProvider,
+    ) -> Result<Option<ProcessQcOutcome>, crate::TimeoutAdmissionError> {
+        let slot = rounds
+            .timeouts
+            .binary_search_by_key(&input.signer, |row| row.signer);
+        if let Ok(index) = slot
+            && rounds.timeouts[index].high_qc_round >= input.high_qc.f30
+        {
+            return Ok(None);
+        }
+        let admitted = crate::admit_signed_timeout(input, context, stakes, primitives)?;
+        let outcome = self.process_certificate(rounds, proposers, admitted.high_qc.clone());
+        if !outcome.advance.advanced {
+            let seen = self.signer_rounds.entry(admitted.signer).or_default();
+            *seen = (*seen).max(rounds.round.min(admitted.timeout_round));
+
+            // The logical map iterates by address in either backing representation.
+            let rows = &mut rounds.timeouts;
+            match slot {
+                Ok(index) => rows[index] = admitted.into(),
+                Err(index) => rows.insert(index, admitted.into()),
+            }
+        }
+        Ok(Some(outcome))
+    }
+
     /// Replace pending blocks from decoded physical slots at state+0x2c0.
     /// The logical key is the supplied block hash. Spare slots are ignored.
     /// Reject malformed bounds or nonascending live keys before changing state.
