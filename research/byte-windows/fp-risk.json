@@ -24330,6 +24330,31 @@
         ]
       },
       "boundary_basis": "Complete #115 .eh_frame FDE called at 0x52fb42c, 0x52fb469 and 0x52fb56d. Rust 1.95.0 ThinLTO, six calls and three literals bound, newtype dependency checked separately."
+    },
+    {
+      "id": "node115-risk-raw-tier-content-535fa30",
+      "target": "node115",
+      "component": "risk",
+      "label": "RawMarginTier serde Content projection of two Unvalidated fields (0x535fa30)",
+      "start": 87423536,
+      "end": 87423922,
+      "target_body_sha256": "65821c5555ae3d20a234af192a37bb57abedfcdd2b1182932e83c0292e4024da",
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-007-i3916-risk-raw-tier-content/records.json",
+      "source": {
+        "path": "research/work-items/RE-007-i3916-risk-raw-tier-content/tier.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 386,
+        "body_sha256": "95b70bc0183dfed0504c5d236e1a68df3279f14ae81c1946d7ba2c3776cefce6"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-007-i3916-risk-raw-tier-content/records.json",
+        "pointer": [
+          "relocations"
+        ]
+      },
+      "boundary_basis": "Complete #115 .eh_frame FDE called at 0x4fe9981. Rust 1.95.0 ThinLTO with all 15 RELA destinations bound, including the two distinct field wrappers."
     }
   ]
 }
