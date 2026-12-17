@@ -1,0 +1,345 @@
+{
+ "schema_version": 1,
+ "issue": 3929,
+ "crates": {
+  "bzip2-sys-0.1.13+1.0.8": {
+   "compiled": {
+    "GPL + bzip2": 1,
+    "bzip2": 8
+   },
+   "not compiled": {
+    "bzip2": 5,
+    "no wording; covered by tree licence": 1
+   }
+  },
+  "cc-1.12.0": {
+   "not compiled": {
+    "no wording; covered by tree licence": 2
+   }
+  },
+  "cc-1.13.0": {
+   "not compiled": {
+    "no wording; covered by tree licence": 2
+   }
+  },
+  "cc-1.14.0": {
+   "not compiled": {
+    "no wording; covered by tree licence": 2
+   }
+  },
+  "cexpr-0.6.0": {
+   "not compiled": {
+    "no wording; covered by tree licence": 7
+   }
+  },
+  "clang-sys-1.9.1": {
+   "not compiled": {
+    "no wording; covered by tree licence": 1
+   }
+  },
+  "librocksdb-sys-0.11.0+8.1.1": {
+   "compiled": {
+    "BSD": 26,
+    "GPL + Apache-2.0": 486,
+    "GPL + Apache-2.0 + BSD": 249,
+    "GPL + Apache-2.0 + MIT + public domain": 2,
+    "GPL + Apache-2.0 + public domain": 1,
+    "no wording; covered by tree licence": 6
+   },
+   "not compiled": {
+    "BSD": 18,
+    "GPL + Apache-2.0": 336,
+    "GPL + Apache-2.0 + BSD": 121,
+    "GPL + Apache-2.0 + public domain": 1,
+    "GPL wording only": 2,
+    "no wording; covered by tree licence": 7
+   }
+  },
+  "libz-sys-1.1.33": {
+   "compiled": {
+    "Zlib": 23,
+    "no wording; covered by tree licence": 3
+   },
+   "not compiled": {
+    "Zlib": 128,
+    "no wording; covered by tree licence": 32
+   }
+  },
+  "lz4-sys-1.11.1+lz4-1.10.0": {
+   "compiled": {
+    "BSD": 8
+   },
+   "not compiled": {
+    "BSD": 7,
+    "GPL + BSD": 3,
+    "GPL wording only": 25,
+    "no wording; covered by tree licence": 30
+   }
+  },
+  "secp256k1-sys-0.10.0": {
+   "compiled": {
+    "MIT": 41,
+    "no wording; covered by tree licence": 16
+   },
+   "not compiled": {
+    "MIT": 16,
+    "no wording; covered by tree licence": 5
+   }
+  },
+  "syn-solidity-1.8.1": {
+   "not compiled": {
+    "no wording; covered by tree licence": 1
+   }
+  },
+  "tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7": {
+   "compiled": {
+    "no wording; covered by tree licence": 176
+   },
+   "not compiled": {
+    "BSD": 17,
+    "MIT": 1,
+    "no wording; covered by tree licence": 169
+   }
+  },
+  "zstd-sys-2.2.0+zstd.1.6.0": {
+   "compiled": {
+    "GPL + BSD": 84,
+    "MIT": 2
+   },
+   "not compiled": {
+    "GPL + BSD": 7,
+    "no wording; covered by tree licence": 9
+   }
+  }
+ },
+ "exceptions": [
+  {
+   "path": "src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/rocksdb/third-party/gcc/ppc-asm.h",
+   "class": "GPL wording only",
+   "state": "not compiled"
+  },
+  {
+   "path": "src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/rocksdb/utilities/transactions/lock/range/range_tree/lib/util/dbt.cc",
+   "class": "GPL wording only",
+   "state": "not compiled"
+  },
+  {
+   "path": "src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/liblz4/programs/bench.c",
+   "class": "GPL wording only",
+   "state": "not compiled"
+  },
+  {
+   "path": "src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/liblz4/programs/bench.h",
+   "class": "GPL wording only",
+   "state": "not compiled"
+  },
+  {
+   "path": "src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/liblz4/programs/lorem.c",
+   "class": "GPL wording only",
+   "state": "not compiled"
+  },
+  {
+   "path": "src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/liblz4/programs/lorem.h",
+   "class": "GPL wording only",
+   "state": "not compiled"
+  },
+  {
+   "path": "src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/liblz4/programs/lz4cli.c",
+   "class": "GPL wording only",
+   "state": "not compiled"
+  },
+  {
+   "path": "src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/liblz4/programs/lz4conf.h",
+   "class": "GPL wording only",
+   "state": "not compiled"
+  },
+  {
+   "path": "src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/liblz4/programs/lz4io.c",
+   "class": "GPL wording only",
+   "state": "not compiled"
+  },
+  {
+   "path": "src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/liblz4/programs/lz4io.h",
+   "class": "GPL wording only",
+   "state": "not compiled"
+  },
+  {
+   "path": "src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/liblz4/programs/platform.h",
+   "class": "GPL wording only",
+   "state": "not compiled"
+  },
+  {
+   "path": "src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/liblz4/programs/threadpool.c",
+   "class": "GPL wording only",
+   "state": "not compiled"
+  },
+  {
+   "path": "src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/liblz4/programs/threadpool.h",
+   "class": "GPL wording only",
+   "state": "not compiled"
+  },
+  {
+   "path": "src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/liblz4/programs/timefn.c",
+   "class": "GPL wording only",
+   "state": "not compiled"
+  },
+  {
+   "path": "src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/liblz4/programs/timefn.h",
+   "class": "GPL wording only",
+   "state": "not compiled"
+  },
+  {
+   "path": "src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/liblz4/programs/util.c",
+   "class": "GPL wording only",
+   "state": "not compiled"
+  },
+  {
+   "path": "src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/liblz4/programs/util.h",
+   "class": "GPL wording only",
+   "state": "not compiled"
+  },
+  {
+   "path": "src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/liblz4/tests/checkFrame.c",
+   "class": "GPL wording only",
+   "state": "not compiled"
+  },
+  {
+   "path": "src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/liblz4/tests/checkTag.c",
+   "class": "GPL wording only",
+   "state": "not compiled"
+  },
+  {
+   "path": "src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/liblz4/tests/datagen.c",
+   "class": "GPL wording only",
+   "state": "not compiled"
+  },
+  {
+   "path": "src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/liblz4/tests/datagen.h",
+   "class": "GPL wording only",
+   "state": "not compiled"
+  },
+  {
+   "path": "src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/liblz4/tests/datagencli.c",
+   "class": "GPL wording only",
+   "state": "not compiled"
+  },
+  {
+   "path": "src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/liblz4/tests/frametest.c",
+   "class": "GPL wording only",
+   "state": "not compiled"
+  },
+  {
+   "path": "src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/liblz4/tests/fullbench.c",
+   "class": "GPL wording only",
+   "state": "not compiled"
+  },
+  {
+   "path": "src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/liblz4/tests/fuzzer.c",
+   "class": "GPL wording only",
+   "state": "not compiled"
+  },
+  {
+   "path": "src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/liblz4/tests/loremOut.c",
+   "class": "GPL wording only",
+   "state": "not compiled"
+  },
+  {
+   "path": "src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/liblz4/tests/loremOut.h",
+   "class": "GPL wording only",
+   "state": "not compiled"
+  }
+ ],
+ "licence_files_of_compiled_sources": {
+  "src/node115-consensus/vendor/secp256k1-sys-0.10.0/LICENSE": {
+   "sha256": "7179683e8000e6bdc9bbc60d85edf0a4ac8e76f951857f54fcb775d5886f1309",
+   "wording": [],
+   "compiled_files": 3
+  },
+  "src/node115-consensus/vendor/secp256k1-sys-0.10.0/depend/secp256k1/COPYING": {
+   "sha256": "a735999c7e5649df6fcda6fb06ab97435851c392b1b93494ae8725f37441632f",
+   "wording": [
+    "MIT"
+   ],
+   "compiled_files": 54
+  },
+  "src/node115-db/vendor/bzip2-sys-0.1.13+1.0.8/bzip2-1.0.8/LICENSE": {
+   "sha256": "c6dbbf828498be844a89eaa3b84adbab3199e342eb5cb2ed2f0d4ba7ec0f38a3",
+   "wording": [
+    "BSD",
+    "bzip2"
+   ],
+   "compiled_files": 9
+  },
+  "src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/LICENSE": {
+   "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+   "wording": [
+    "Apache-2.0"
+   ],
+   "compiled_files": 2
+  },
+  "src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/rocksdb/COPYING": {
+   "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
+   "wording": [
+    "GPL"
+   ],
+   "compiled_files": 760
+  },
+  "src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/rocksdb/LICENSE.Apache": {
+   "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+   "wording": [
+    "Apache-2.0"
+   ],
+   "compiled_files": 760
+  },
+  "src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/rocksdb/LICENSE.leveldb": {
+   "sha256": "b568f1f37a5a1d37a3e981e7c8b7fc4856ca33b2ca0a45bc8e847aaaf7afe485",
+   "wording": [
+    "BSD"
+   ],
+   "compiled_files": 760
+  },
+  "src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/snappy/COPYING": {
+   "sha256": "55172044f7e241207117448a4d9d6ba1d0925c8ad66b5d4c08c70adfa9cc3de6",
+   "wording": [
+    "BSD",
+    "public domain"
+   ],
+   "compiled_files": 8
+  },
+  "src/node115-db/vendor/libz-sys-1.1.33/src/zlib/LICENSE": {
+   "sha256": "e32ff4e00d9d94930537635291da39e7e612703334bf6fde8c7f1686fe8a45a2",
+   "wording": [
+    "Zlib"
+   ],
+   "compiled_files": 26
+  },
+  "src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/liblz4/lib/LICENSE": {
+   "sha256": "8b58c446121a109ccf32edc094bba3010a3d85e4ee3702950db55e4d3e87736c",
+   "wording": [
+    "BSD"
+   ],
+   "compiled_files": 8
+  },
+  "src/node115-db/vendor/zstd-sys-2.2.0+zstd.1.6.0/zstd/COPYING": {
+   "sha256": "f9c375a1be4a41f7b70301dd83c91cb89e41567478859b77eef375a52d782505",
+   "wording": [
+    "GPL"
+   ],
+   "compiled_files": 86
+  },
+  "src/node115-db/vendor/zstd-sys-2.2.0+zstd.1.6.0/zstd/LICENSE": {
+   "sha256": "7055266497633c9025b777c78eb7235af13922117480ed5c674677adc381c9d8",
+   "wording": [
+    "BSD"
+   ],
+   "compiled_files": 86
+  },
+  "src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7/jemalloc/COPYING": {
+   "sha256": "94aa2caa98c25d942f58b956c71dba6a99ff98fc3a31cbc669fe2a4cd0268b53",
+   "wording": [
+    "BSD"
+   ],
+   "compiled_files": 176
+  }
+ }
+}

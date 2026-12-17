@@ -1,0 +1,153 @@
+RE-001 (prefix, L1Map<K, V>) drop-glue layout variants: raw log (static only; the captured binary is never executed)
+2026-12-17T11:52Z
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ python3 research/work-items/RE-001-node115-foundation-l1map-drop-variants/build.py --generate
+
+$ git diff --stat -- research/work-items/RE-001-node115-foundation-l1map-drop-variants/harness/bin/src/main.rs
+ .../harness/bin/src/main.rs                             | 17 +++++++++++++++++
+ 1 file changed, 17 insertions(+)
+
+$ python3 research/work-items/RE-001-node115-foundation-l1map-drop-variants/build.py --build
+   Compiling hl_l1mapdrop_bin v0.0.0 (/home/user/hl/research/work-items/RE-001-node115-foundation-l1map-drop-variants/harness/bin)
+    Finished `release` profile [optimized] target(s) in 1.91s
+bodies 17 bytes 3111 lengths [155, 171, 297]
+
+$ sha256sum research/work-items/RE-001-node115-foundation-l1map-drop-variants/bodies.bin
+e742f3b8ac9621ec8c9d5b9dbb6a14d7f0be87965d552f57f8d548fb055b4211  research/work-items/RE-001-node115-foundation-l1map-drop-variants/bodies.bin
+
+$ python3 research/work-items/RE-001-node115-foundation-l1map-drop-variants/build.py --match
+{
+ "windows": 40,
+ "bytes": 7452,
+ "raw_equal_bytes": 7023,
+ "layouts": [
+  "([u8; 16], L1Map<[u8; 20], [u64; 3]>)",
+  "([u8; 16], L1Map<u64, [u64; 2]>)",
+  "([u8; 20], L1Map<[u8; 20], [u64; 2]>)",
+  "([u8; 20], L1Map<u64, [u64; 2]>)",
+  "([u8; 8], L1Map<u64, [u64; 3]>)",
+  "L1Map<Key, Value<2>>"
+ ],
+ "compiled_layouts": 17,
+ "already_registered_controls": 49,
+ "rejected": 0
+}
+
+$ python3 -c import json;d=json.load(open('research/work-items/RE-001-node115-foundation-l1map-drop-variants/windows.json'));print(json.dumps(d['fixed_destinations'],indent=1));[print(hex(c['start']),c['registered_by'],c['comparison']['raw_equal_bytes']) for c in d['already_registered_controls']];[print(r['id'],r['prefix'],r['key'],r['value'],r['comparison']['raw_equal_bytes'],r['comparison']['relocation_bytes']) for r in d['records']]
+{
+ "171": {
+  "_rjem_sdallocx": "0x64df4a0"
+ },
+ "297": {
+  "_rjem_sdallocx": "0x64df4a0",
+  "_Unwind_Resume": "0x63f0a50",
+  "panic_in_cleanup": "0x64df4c0"
+ }
+}
+0x1886d40 ['node115-nested-map-drop-1886d40'] 269
+0x1893f60 ['node115-nested-map-drop-1893f60'] 164
+0x1896340 ['node115-nested-map-drop-1896340'] 164
+0x1c54eb0 ['node115-l1map-layout-1c54eb0'] 164
+0x1c55300 ['node115-nested-map-drop-1c55300'] 269
+0x1c56250 ['node115-nested-map-drop-1c56250'] 148
+0x1c57060 ['node115-nested-map-drop-1c57060'] 164
+0x1c57d30 ['node115-nested-map-drop-1c57d30'] 164
+0x24ac460 ['node115-l1map-layout-24ac460'] 163
+0x24ae170 ['node115-nested-map-drop-24ae170'] 147
+0x24af290 ['node115-nested-map-drop-24af290'] 163
+0x24b0880 ['node115-nested-map-drop-24b0880'] 163
+0x26ab6d0 ['node115-nested-map-drop-26ab6d0'] 265
+0x26acb50 ['node115-nested-map-drop-26acb50'] 163
+0x26ad440 ['node115-nested-map-drop-26ad440'] 163
+0x2778c10 ['node115-l1map-layout-2778c10'] 163
+0x277ad40 ['node115-nested-map-drop-277ad40'] 147
+0x277bc80 ['node115-nested-map-drop-277bc80'] 163
+0x277cb40 ['node115-nested-map-drop-277cb40'] 163
+0x29e5520 ['node115-nested-map-drop-29e5520'] 265
+0x2aa8790 ['node115-nested-map-drop-2aa8790'] 147
+0x30049e0 ['node115-nested-map-drop-30049e0'] 164
+0x3012c50 ['node115-nested-map-drop-3012c50'] 164
+0x34a39f0 ['node115-nested-map-drop-34a39f0'] 164
+0x34a46b0 ['node115-nested-map-drop-34a46b0'] 266
+0x34a56e0 ['node115-nested-map-drop-34a56e0'] 164
+0x36cf1e0 ['node115-nested-map-drop-36cf1e0'] 164
+0x36d1ce0 ['node115-nested-map-drop-36d1ce0'] 269
+0x36d36a0 ['node115-nested-map-drop-36d36a0'] 164
+0x3d544d0 ['node115-nested-map-drop-3d544d0'] 163
+0x3d55a00 ['node115-nested-map-drop-3d55a00'] 163
+0x3d837f0 ['node115-nested-map-drop-3d837f0'] 163
+0x3d88030 ['node115-nested-map-drop-3d88030'] 163
+0x4355100 ['node115-nested-map-drop-4355100'] 268
+0x452c640 ['node115-nested-map-drop-452c640'] 163
+0x452eb20 ['node115-nested-map-drop-452eb20'] 163
+0x48685a0 ['node115-nested-map-drop-48685a0'] 164
+0x486a9a0 ['node115-nested-map-drop-486a9a0'] 164
+0x4c2a900 ['node115-nested-map-drop-4c2a900'] 269
+0x4c2c890 ['node115-nested-map-drop-4c2c890'] 164
+0x4c2d450 ['node115-nested-map-drop-4c2d450'] 164
+0x51b70e0 ['node115-nested-map-drop-51b70e0'] 269
+0x5628dd0 ['node115-nested-map-drop-5628dd0'] 272
+0x57dc6b0 ['node115-nested-map-drop-57dc6b0'] 164
+0x57ddc60 ['node115-nested-map-drop-57ddc60'] 164
+0x5b11ba0 ['node115-l1map-layout-5b11ba0'] 164
+0x5b15900 ['node115-nested-map-drop-5b15900'] 148
+0x5b172b0 ['node115-nested-map-drop-5b172b0'] 164
+0x5b18280 ['node115-nested-map-drop-5b18280'] 164
+node115-l1mapdrop-variant-18a71c0 20 [u8; 20] [u64; 2] 164 8
+node115-l1mapdrop-variant-24ab870 8 u64 [u64; 3] 147 8
+node115-l1mapdrop-variant-24b5f90 20 [u8; 20] [u64; 2] 163 8
+node115-l1mapdrop-variant-27835d0 20 [u8; 20] [u64; 2] 163 8
+node115-l1mapdrop-variant-301e730 16 [u8; 20] [u64; 3] 164 8
+node115-l1mapdrop-variant-301f980 0 Key Value<2> 266 32
+node115-l1mapdrop-variant-3022490 0 Key Value<2> 266 32
+node115-l1mapdrop-variant-302f7a0 20 [u8; 20] [u64; 2] 164 8
+node115-l1mapdrop-variant-30300b0 16 [u8; 20] [u64; 3] 164 8
+node115-l1mapdrop-variant-3032dc0 16 [u8; 20] [u64; 3] 164 8
+node115-l1mapdrop-variant-34a3eb0 8 u64 [u64; 3] 148 8
+node115-l1mapdrop-variant-34a7400 16 [u8; 20] [u64; 3] 164 8
+node115-l1mapdrop-variant-34ae6b0 20 [u8; 20] [u64; 2] 164 8
+node115-l1mapdrop-variant-36d76f0 16 [u8; 20] [u64; 3] 164 8
+node115-l1mapdrop-variant-36d8670 0 Key Value<2> 269 32
+node115-l1mapdrop-variant-36d9870 0 Key Value<2> 269 32
+node115-l1mapdrop-variant-36e0530 20 [u8; 20] [u64; 2] 164 8
+node115-l1mapdrop-variant-3d12460 16 [u8; 20] [u64; 3] 163 8
+node115-l1mapdrop-variant-3d548b0 8 u64 [u64; 3] 147 8
+node115-l1mapdrop-variant-3d56f80 16 [u8; 20] [u64; 3] 163 8
+node115-l1mapdrop-variant-3d5b450 20 [u8; 20] [u64; 2] 163 8
+node115-l1mapdrop-variant-3d84320 8 u64 [u64; 3] 147 8
+node115-l1mapdrop-variant-3d8b1b0 16 [u8; 20] [u64; 3] 163 8
+node115-l1mapdrop-variant-3d94ee0 20 [u8; 20] [u64; 2] 163 8
+node115-l1mapdrop-variant-3f34070 0 Key Value<2> 268 32
+node115-l1mapdrop-variant-3f35f50 0 Key Value<2> 268 32
+node115-l1mapdrop-variant-3f42ad0 16 [u8; 20] [u64; 3] 163 8
+node115-l1mapdrop-variant-3f45610 16 [u8; 20] [u64; 3] 163 8
+node115-l1mapdrop-variant-452ce80 8 u64 [u64; 3] 147 8
+node115-l1mapdrop-variant-4531d90 16 [u8; 20] [u64; 3] 163 8
+node115-l1mapdrop-variant-4535e80 20 [u8; 20] [u64; 2] 163 8
+node115-l1mapdrop-variant-487b1a0 20 [u8; 20] [u64; 2] 164 8
+node115-l1mapdrop-variant-4c29830 8 u64 [u64; 3] 148 8
+node115-l1mapdrop-variant-4f2f8e0 20 u64 [u64; 2] 164 8
+node115-l1mapdrop-variant-4f31b90 16 u64 [u64; 2] 164 8
+node115-l1mapdrop-variant-57d6af0 8 u64 [u64; 3] 148 8
+node115-l1mapdrop-variant-57d8590 8 u64 [u64; 3] 148 8
+node115-l1mapdrop-variant-57e4e70 20 [u8; 20] [u64; 2] 164 8
+node115-l1mapdrop-variant-5b09d90 8 u64 [u64; 3] 148 8
+node115-l1mapdrop-variant-5b25da0 20 [u8; 20] [u64; 2] 164 8
+
+$ overlaps.py (node115 overlapping windows; empty = none)
+
+$ python3 -m unittest tests/test_foundation_l1map_drop_variants_115.py
+/usr/lib/python3.12/unittest/suite.py:166: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/hl/work/index/node-115-fde.tsv' mode='r' encoding='UTF-8'>
+  setUpClass()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+...
+----------------------------------------------------------------------
+Ran 3 tests in 2.070s
+
+OK
+

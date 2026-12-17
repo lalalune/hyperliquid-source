@@ -1,4 +1,4 @@
-"""Static RE-007 comparison of the #115 function that rests a perp order."""
+"""Static RE-007 comparison of the #115 functions that rest and release a perp order."""
 import argparse
 import json
 import os
@@ -25,14 +25,13 @@ SOURCES = [HARNESS + "/" + name for name in (
 FLAGS = "-C save-temps"
 
 # Linked addresses: .text, .data.rel.ro, .data and GOT slots.
-START, END, SLOT = 0x44875a0, 0x4487901, 0x64e5ad8
-CALLS = [0x23ee00b, 0x5903d7b, 0x590badb]
 ACCOUNT, TREE, DEQUE = 0x4716be0, 0x35be560, 0x455cb20
 LEVERAGE, APPLY = 0x420adb0, 0x4483bb0
 NO_ACCOUNT, INITIAL = 0x64fda80, 0x44e9f40
 MARK, ONCE, ONCE_VTABLE = 0x648ba20, 0x648c4c0, 0x648c498
 LIMITS, CALL_ONCE, BOUNDS = 0x64e5b20, 0x64df9f0, 0x64df620
-SLOTS = {SLOT: START, LIMITS: 0x447fe90, CALL_ONCE: 0x5c87d50, BOUNDS: 0x1680cbf,
+SLOTS = {0x64e5ad8: 0x44875a0, 0x64e5a48: 0x4487db0,
+         LIMITS: 0x447fe90, CALL_ONCE: 0x5c87d50, BOUNDS: 0x1680cbf,
          ONCE_VTABLE + 24: 0x44dd1b0, ONCE_VTABLE + 32: 0x44db370, NO_ACCOUNT: INITIAL}
 LOCATIONS = {MARK: ("l1/src/clearinghouse/oracle/oracle.rs", 433, 18),
              ONCE: ("/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
@@ -42,23 +41,38 @@ LAZY = bytes(120) + struct.pack("<Q", 3)
 ONCE_HEAD = struct.pack("<QQQ", 0, 8, 8) + bytes(16)
 STATIC = ".data._ZN7resting4rest10NO_ACCOUNT"
 # Relocation offset, kind, addend, source symbol or section and destination.
-TABLE = [(0x85, 9, -4, "6limits5inner17h", LIMITS),
-         (0x118, 4, -4, "4rest5Users3get17h", ACCOUNT),
-         (0x121, 2, 116, STATIC, NO_ACCOUNT + 120),
-         (0x133, 2, -4, STATIC, NO_ACCOUNT),
-         (0x169, 4, -4, "11search_tree17h", TREE),
-         (0x1c8, 4, -4, "6search17h", DEQUE),
-         (0x21a, 4, -4, "4meta16default_leverage17h", LEVERAGE),
-         (0x295, 4, -4, "4rest5Index5apply17h", APPLY),
-         (0x317, 2, -4, STATIC, NO_ACCOUNT),
-         (0x32d, 2, 116, STATIC, NO_ACCOUNT + 120),
-         (0x334, 2, -4, ONCE_HEAD, ONCE_VTABLE),
-         (0x33b, 2, -4, bytes(8) + struct.pack("<QII", 76, 219, 20), ONCE),
-         (0x34b, 9, -4, "4Once4call", CALL_ONCE),
-         (0x357, 2, -4, bytes(8), MARK),
-         (0x35d, 9, -4, "18panic_bounds_check", BOUNDS)]
-WINDOWS = [("rest", START, END, CALLS, TABLE)]
-NAMES = {"4rest4rest17h": "rest"}
+REST = [(0x85, 9, -4, "6limits5inner17h", LIMITS),
+        (0x118, 4, -4, "4rest5Users3get17h", ACCOUNT),
+        (0x121, 2, 116, STATIC, NO_ACCOUNT + 120),
+        (0x133, 2, -4, STATIC, NO_ACCOUNT),
+        (0x169, 4, -4, "11search_tree17h", TREE),
+        (0x1c8, 4, -4, "6search17h", DEQUE),
+        (0x21a, 4, -4, "4meta16default_leverage17h", LEVERAGE),
+        (0x295, 4, -4, "4rest5Index5apply17h", APPLY),
+        (0x317, 2, -4, STATIC, NO_ACCOUNT),
+        (0x32d, 2, 116, STATIC, NO_ACCOUNT + 120),
+        (0x334, 2, -4, ONCE_HEAD, ONCE_VTABLE),
+        (0x33b, 2, -4, bytes(8) + struct.pack("<QII", 76, 219, 20), ONCE),
+        (0x34b, 9, -4, "4Once4call", CALL_ONCE),
+        (0x357, 2, -4, bytes(8), MARK),
+        (0x35d, 9, -4, "18panic_bounds_check", BOUNDS)]
+RELEASE = [(0x3c, 4, -4, "4rest5Users3get17h", ACCOUNT),
+           (0x45, 2, 116, STATIC, NO_ACCOUNT + 120),
+           (0x57, 2, -4, STATIC, NO_ACCOUNT),
+           (0x84, 4, -4, "11search_tree17h", TREE),
+           (0xa6, 4, -4, "6search17h", DEQUE),
+           (0xe9, 4, -4, "4meta16default_leverage17h", LEVERAGE),
+           (0x18d, 4, -4, "4rest5Index5apply17h", APPLY),
+           (0x1a3, 2, -4, STATIC, NO_ACCOUNT),
+           (0x1b6, 2, 116, STATIC, NO_ACCOUNT + 120),
+           (0x1bd, 2, -4, ONCE_HEAD, ONCE_VTABLE),
+           (0x1c4, 2, -4, bytes(8) + struct.pack("<QII", 76, 219, 20), ONCE),
+           (0x1d4, 9, -4, "4Once4call", CALL_ONCE),
+           (0x1e0, 2, -4, bytes(8), MARK),
+           (0x1e6, 9, -4, "18panic_bounds_check", BOUNDS)]
+WINDOWS = [("rest", 0x44875a0, 0x4487901, [0x23ee00b, 0x5903d7b, 0x590badb], REST),
+           ("release", 0x4487db0, 0x4487f9a, [0x23d029c], RELEASE)]
+NAMES = {"4rest4rest17h": "rest", "4rest7release17h": "release"}
 
 
 def section(data, s):

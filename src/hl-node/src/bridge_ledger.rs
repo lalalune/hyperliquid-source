@@ -4,10 +4,10 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use bridge::eth_event::EthEventId;
+use bridge::deposit_votes::{DepositEntry, DepositVoters};
 use bridge::{
     Bridge2State, BridgeRequest, BridgeRequestKey, BridgeTime, DepositVotePayload, EthEventKey,
-    FinishedDepositRecord, Node115BridgeEvent, PendingWithdrawal, canonical_bridge2_address,
+    FinishedDeposit, Node115BridgeEvent, PendingWithdrawal, canonical_bridge2_address,
 };
 use global_constants::ChainName;
 
@@ -20,6 +20,8 @@ type EventRow = ((u64, (u64, u8)), (u64, [u8; 32]));
 type Key = (Address, u64);
 type Signatures = Vec<(Address, [u8; 65])>;
 type Voters = Vec<Address>;
+/// Event, the decided report if any, and the validators and members per report.
+type EntryRow = (EventRow, (Vec<Key>, Vec<(Key, (Voters, Voters))>));
 
 pub(crate) fn empty(chain: ChainName) -> Bridge2State {
     Bridge2State::new(chain, canonical_bridge2_address(chain).unwrap_or([0; 20]))
@@ -49,31 +51,21 @@ fn event_key(((block_number, (t, event_tag)), (log_index, tx_hash)): EventRow) -
     EthEventKey { block_number, t, event_tag, log_index, tx_hash }
 }
 
-fn event_id(row: EventRow) -> Result<EthEventId, String> {
-    let e = event_key(row);
-    let event_type = event_types()
-        .find(|event| event.tag() == e.event_tag)
-        .ok_or("unknown bridge event")?;
-    Ok(EthEventId {
-        block_number: e.block_number,
-        t: e.t,
-        event_type,
-        log_index: e.log_index,
-        tx_hash: e.tx_hash,
-    })
+/// Only deposits are voted on, so any other event is a damaged file.
+fn deposit_event(row: EventRow) -> Result<EthEventKey, String> {
+    let event = event_key(row);
+    if event.event_tag != Node115BridgeEvent::Deposit.tag() {
+        return Err("bridge event is not a deposit".into());
+    }
+    Ok(event)
 }
 
-fn event_types() -> impl Iterator<Item = Node115BridgeEvent> {
-    use Node115BridgeEvent::*;
-    [
-        Deposit,
-        InvalidatedWithdrawal,
-        RequestedWithdrawal,
-        FinalizedWithdrawal,
-        FinalizedValidatorSetUpdate,
-        RequestedValidatorSetUpdateEvent,
-    ]
-    .into_iter()
+fn report(payload: &DepositVotePayload) -> Key {
+    (payload.user, payload.usd)
+}
+
+fn payload((user, usd): Key) -> DepositVotePayload {
+    DepositVotePayload { user, usd }
 }
 
 fn signatures(map: &BTreeMap<Address, [u8; 65]>) -> Signatures {
@@ -87,26 +79,28 @@ fn voters(set: &BTreeSet<Address>) -> Voters {
 /// All zero bytes when nothing has happened on the bridge.
 pub(crate) fn encode(state: &Bridge2State) -> Vec<u8> {
     let mut out = Vec::new();
+    let votes = &state.eth_id_to_deposit_votes;
     put(
         &mut out,
-        state
-            .eth_id_to_deposit_votes
+        votes
+            .entries
             .iter()
-            .map(|(event, payloads)| {
-                let payloads = payloads.iter().map(|(p, by)| ((p.user, p.usd), voters(by)));
-                (event_row(event), payloads.collect())
+            .map(|(event, entry)| {
+                let reports = entry.votes.iter();
+                let reports = reports
+                    .map(|(p, by)| (report(p), (voters(&by.validators), voters(&by.members))));
+                let decided = entry.decided.iter().map(report).collect();
+                (event_row(event), (decided, reports.collect()))
             })
-            .collect::<Vec<(EventRow, Vec<(Key, Voters)>)>>(),
+            .collect::<Vec<EntryRow>>(),
     );
+    put(&mut out, votes.member_fraction.to_bits());
     put(
         &mut out,
         state
             .finished_deposits_data
             .iter()
-            .map(|d| {
-                let event = event_row(&EthEventKey::from(&d.eth_id));
-                ((d.eth_block_number, event), (d.user, d.usd), time(&d.finalized_time))
-            })
+            .map(|(event, d)| (event_row(event), (report(&d.payload), time(&d.finalized_time))))
             .collect::<Vec<_>>(),
     );
     put(
@@ -165,25 +159,19 @@ pub(crate) fn encode(state: &Bridge2State) -> Vec<u8> {
 
 pub(crate) fn decode(chain: ChainName, input: &mut &[u8]) -> Result<Bridge2State, String> {
     let mut state = empty(chain);
-    state.eth_id_to_deposit_votes = take::<Vec<(EventRow, Vec<(Key, Voters)>)>>(input)?
-        .into_iter()
-        .map(|(event, payloads)| {
-            let payloads = payloads.into_iter().map(|((user, usd), by)| {
-                (DepositVotePayload { user, usd }, by.into_iter().collect())
-            });
-            (event_key(event), payloads.collect())
-        })
-        .collect();
-    for ((eth_block_number, event), (user, usd), at) in
-        take::<Vec<((u64, EventRow), Key, Time)>>(input)?
-    {
-        state.finished_deposits_data.push_back(FinishedDepositRecord {
-            eth_block_number,
-            eth_id: event_id(event)?,
-            user,
-            usd,
-            finalized_time: bridge_time(at),
+    for (event, (decided, reports)) in take::<Vec<EntryRow>>(input)? {
+        let votes = reports.into_iter().map(|(paid, (validators, members))| {
+            let validators = validators.into_iter().collect();
+            (payload(paid), DepositVoters { validators, members: members.into_iter().collect() })
         });
+        let entry =
+            DepositEntry { decided: decided.into_iter().map(payload).next(), votes: votes.collect() };
+        state.eth_id_to_deposit_votes.entries.insert(deposit_event(event)?, entry);
+    }
+    state.eth_id_to_deposit_votes.member_fraction = f64::from_bits(take(input)?);
+    for (event, (paid, at)) in take::<Vec<(EventRow, (Key, Time))>>(input)? {
+        let deposit = FinishedDeposit { payload: payload(paid), finalized_time: bridge_time(at) };
+        state.finished_deposits_data.insert(deposit_event(event)?, deposit);
     }
     for ((user, nonce), (destination, usd)) in take::<Vec<(Key, Key)>>(input)? {
         let request = BridgeRequest::RequestWithdrawal { user, destination, usd, nonce };

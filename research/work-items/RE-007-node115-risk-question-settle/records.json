@@ -1,7 +1,7 @@
 {
  "work_item": "RE-007-node115-risk-question-settle",
  "task": "RE-007",
- "component": "risk",
+ "component": "exchange",
  "target": {
   "path": "artifacts/node/115/hl-node",
   "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -48,9 +48,9 @@
   {
    "id": "node115-risk-question-settle-3c08e50",
    "function": "settle",
-   "component": "risk",
+   "component": "exchange",
    "role": "Result<Option<u64>, RiskError>: outcome id -> question id in the u64 map at +0x48 (unknown: Ok(None)), question in the 0x78-bucket map at +0xd8 (else 0x193/8); settling the fallback outcome (+0x30) is refused, px 0.0 gives Ok(None), px other than 1.0 is refused, and px 1.0 needs the fallback plus the question outcome set (BTreeSet at +0x38) to collect to exactly 2 ids, giving Ok(Some(fallback))",
-   "attribution": "Strings 'cannot settle fallback outcome', 'question outcomes must be settled to exactly 0 or 1', 'cannot settle to 1 until all other outcomes are settled to 0' and the book maps and RiskError niche (Static 0x191, Sub 0x193, Ok 0x1a2) shared with the registered risk windows 0x3c0a5b0/0x3c09af0/0x3c0c7c0. Placement next to the risk book functions is the only risk attribution.",
+   "attribution": "Reached only through GOT slot 0x64e7de8 (one R_X86_64_RELATIVE pointer) from 3 indirect call sites in the settlement handlers 0x2c5bac0, 0x55d4150 and 0x55d4420 (offline.log, callers.py); 0x55d4150/0x55d4420 are registered exchange windows (node115-fp-exchange-settle-outcome-*) and all three reference the string \"invalid settlement price, details must be ...\". Outcome settlement is exchange scope; the earlier risk attribution rested on placement and shared book maps.",
    "start": 62950992,
    "end": 62951642,
    "start_hex": "0x3c08e50",

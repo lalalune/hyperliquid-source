@@ -608,3 +608,71 @@ fn proposal_missing_parent_time_preserves_tc_after_watermark() {
     assert_eq!(mark, 501);
     assert_eq!(rounds, previous);
 }
+
+#[test]
+fn primary_expiry_replays_timeout_and_retained_tc_in_builder_order() {
+    use OutboundMessageKind::{LastTimeoutCertificate, LocalTimeout};
+    let cases = include_str!(
+        "../../../research/work-items/RE-008-consensus-timeout-flow-115/rust-cases.tsv"
+    );
+    let mut checked = 0;
+    for row in cases.lines().skip(1) {
+        let cols: Vec<_> = row.split('\t').collect();
+        if cols[7] != "return" {
+            continue; // Successful timer reset is the boundary of this transition.
+        }
+        let mut state = RoundState::new(A, 501);
+        state.timeout_counter = cols[0].parse().unwrap();
+        state.timed_out_this_round = cols[1] == "1";
+        if cols[2] == "1" {
+            state.last_tc = select_highest_qc_timeout(500, &[input(B, 500).into()]);
+        }
+        let retained = state.last_tc.clone();
+        let clock = (state.clock.0, 42, 123);
+        state.on_primary_timer_expiry(clock);
+
+        assert_eq!(state.clock, clock);
+        assert_eq!(
+            state.timeout_counter,
+            cols[8].parse::<u64>().unwrap(),
+            "{row}"
+        );
+        assert_eq!(state.timed_out_this_round, cols[9] == "1", "{row}");
+        assert!(state.primary_timer_enabled);
+        assert_eq!(state.last_tc, retained);
+        let mut expected = Vec::new();
+        for _ in 0..cols[10].parse::<usize>().unwrap() {
+            expected.push(LocalTimeout);
+            if retained.is_some() {
+                expected.push(LastTimeoutCertificate);
+            }
+        }
+        assert_eq!(
+            state.outbound.len(),
+            cols[11].parse::<usize>().unwrap(),
+            "{row}"
+        );
+        assert_eq!(state.outbound, expected, "{row}");
+        checked += 1;
+    }
+    assert_eq!(checked, 99);
+}
+
+#[test]
+fn primary_expiry_after_amplification_waits_one_tick_to_repeat() {
+    use OutboundMessageKind::{LastTimeoutCertificate, LocalTimeout};
+    let f = Fixture::new();
+    let mut state = RoundState::new(A, 501);
+    state.last_tc = select_highest_qc_timeout(500, &[input(B, 500).into()]);
+    HotStuffVoteState::default()
+        .handle_signed_timeout(&mut state, input(A, 501), &CTX, &f, &f, &f)
+        .unwrap();
+    let pair = [LocalTimeout, LastTimeoutCertificate];
+    assert_eq!(state.outbound, pair);
+    state.on_primary_timer_expiry(state.clock);
+    assert_eq!(state.outbound, pair);
+    state.on_primary_timer_expiry(state.clock);
+    assert_eq!(state.outbound, pair.repeat(2));
+    assert_eq!(state.round, 501);
+    assert_eq!(state.timeouts.len(), 1);
+}

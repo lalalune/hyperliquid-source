@@ -1,0 +1,111 @@
+import hashlib
+import json
+import re
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PACKET = ROOT / "research/work-items/RE-001-i3917-bridge-vote-tracker-serializers"
+sys.path.insert(0, str(ROOT / "tools"))
+
+from byte_progress import compare, load_registry
+from elf_index import sections
+from verify_packets import parse_manifest, resolved
+
+FUNCS = dict(
+    withdrawal_row104_a=(0x3683980, 0x3683bc9, "node115-i3917-bridge-vote-tracker-ser-3683980", "0x4186fd0"),
+    withdrawal_row104_b=(0x3683bd0, 0x3683e19, "node115-i3917-bridge-vote-tracker-ser-3683bd0", "0x41625c0"),
+    validator_set_row48_a=(0x36842c0, 0x3684518, "node115-i3917-bridge-vote-tracker-ser-36842c0", "0x4160910"),
+    validator_set_row48_b=(0x3685e30, 0x3686088, "node115-i3917-bridge-vote-tracker-ser-3685e30", "0x41964c0"),
+    validator_set_votes_sig=(0x36811f0, 0x3681466, "node115-i3917-bridge-vote-key-state-ser-36811f0", "0x4170970"),
+    validator_set_votes_unit=(0x367ee80, 0x367f0f6, "node115-i3917-bridge-vote-key-state-ser-367ee80", "0x416d870"),
+    withdrawal_votes_h256=(0x367e750, 0x367e9e8, "node115-i3917-bridge-vote-key-state-ser-367e750", "0x414b670"),
+    withdrawal_votes_struct=(0x3680740, 0x3680a06, "node115-i3917-bridge-vote-key-state-ser-3680740", "0x414da30"),
+    withdrawal_vote=(0x44d6240, 0x44d6372, "node115-i3917-bridge-withdrawal-vote-ser-44d6240", None),
+)
+SHARED = dict(write_map_len="0x3d4f6d0", write_array_len="0x3d50270", write_str="0x41c6110",
+              serialize_newtype_variant="0x41ab1d0", write_uint="0x3d517e0")
+
+
+def target_body(start, end):
+    image = (ROOT / "artifacts/node/115/hl-node").read_bytes()
+    sec = [s for s in sections(image) if s["name"] == ".text"][0]
+    off = sec["offset"] + start - sec["address"]
+    return image[off:off + end - start]
+
+
+class TestBridgeI3917VoteTrackerSerializers115(unittest.TestCase):
+    def setUp(self):
+        self.records = json.loads((PACKET / "records.json").read_text())
+
+    def test_manifest_sha256(self):
+        rows = parse_manifest(PACKET / "MANIFEST.sha256")
+        self.assertGreaterEqual(len(rows), 14)
+        for digest, rel in rows:
+            path = resolved(ROOT, PACKET, rel)
+            self.assertIsNotNone(path, rel)
+            self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), digest, rel)
+
+    def test_objects_equal_outside_relocations(self):
+        for name, (start, end, _wid, _own) in FUNCS.items():
+            body = (PACKET / (name + ".o.bin")).read_bytes()
+            rows = self.records["probe"][name]["relocations"]
+            nrel = dict(withdrawal_votes_h256=14, withdrawal_votes_struct=13, withdrawal_vote=9).get(name, 12 if "votes" in name else 11)
+            self.assertEqual(len(rows), nrel, name)
+            result = compare(body, target_body(start, end), rows)
+            self.assertTrue(result["relocation_qualified"], name)
+            self.assertEqual(result["non_relocation_bytes"], end - start - 4 * nrel, name)
+
+    def test_callees_shared_and_own(self):
+        for name, (_s, _e, _wid, own) in FUNCS.items():
+            rows = self.records["probe"][name]["relocations"]
+            calls = [r for r in rows if r["type"] == 4]
+            checks = set(r["check"] for r in rows)
+            self.assertTrue(checks <= {"fde-start", "rodata-literal-equal:1", "rodata-literal-equal:3",
+                                      "rodata-literal-equal:4", "rodata-literal-equal:12",
+                                      "got-relative-fde:0x2eabb50", "rodata-literal-equal:11"}, name)
+            for r in calls:
+                if "collect_seq" in r["symbol"]:
+                    self.assertEqual(r["destination"], own, name)
+                else:
+                    key = re.search(r"::(write_[a-z_]+|serialize_newtype_variant|WithdrawalVote)[ :]", r["symbol"]).group(1)
+                    if key == "WithdrawalVote":
+                        self.assertEqual(r["destination"], "0x44d6240", name)
+                        continue
+                    self.assertEqual(r["destination"], SHARED[key], (name, key))
+        self.assertEqual(len(set(f[3] for f in FUNCS.values())), len(FUNCS))
+
+    def test_call_chain(self):
+        chain = self.records["call_chain"]
+        self.assertEqual(chain["validator_set_row48_a"]["calls"], "0x36811f0")
+        self.assertEqual(chain["validator_set_row48_b"]["calls"], "0x367ee80")
+        self.assertEqual(chain["withdrawal_row104_b"]["calls"], "0x367e750")
+        self.assertEqual(chain["withdrawal_row104_a"]["calls"], "0x3680740")
+
+    def test_h256_hex_writer(self):
+        rows = self.records["probe"]["withdrawal_votes_h256"]["relocations"]
+        got = [r for r in rows if r["type"] == 9]
+        self.assertEqual([(r["symbol"], r["check"]) for r in got], [("impl_serde::serialize::to_hex_raw", "got-relative-fde:0x2eabb50")])
+        self.assertEqual(self.records["probe"]["withdrawal_votes_h256"]["build"], "probe_inline_newtype")
+
+    def test_negative_controls_differ(self):
+        for key in ("control_no_adapter", "control_inlined_writers"):
+            for name, (start, end, _wid, _own) in FUNCS.items():
+                if key == "control_no_adapter" and name == "withdrawal_vote":
+                    continue
+                c = self.records[key][name]
+                self.assertGreater(c["non_relocation_differences"], 0, (key, name))
+                self.assertNotEqual(c["bytes"], end - start, (key, name))
+
+    def test_registered_windows(self):
+        reg = dict((w["id"], w) for w in load_registry(ROOT)["windows"])
+        for name, (start, end, wid, _own) in FUNCS.items():
+            w = reg[wid]
+            self.assertEqual((w["start"], w["end"], w["component"]), (start, end, "bridge"))
+            self.assertEqual(w["relocations"]["pointer"], ["probe", name, "relocations"])
+            self.assertNotIn("dependency", w)
+
+
+if __name__ == "__main__":
+    unittest.main()

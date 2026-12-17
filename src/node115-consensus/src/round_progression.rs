@@ -545,6 +545,29 @@ pub struct RoundState<Q = u64> {
 }
 
 impl<Q> RoundState<Q> {
+    fn broadcast_local_timeout(&mut self) {
+        self.timed_out_this_round = true;
+        self.outbound
+            .extend(local_timeout_broadcast_plan(self.last_tc.is_some()));
+    }
+
+    /// First timer event through successful scheduler reset (0x2e099fa..0x2e09ad1).
+    /// The caller supplies the event clock and handles actual timer scheduling.
+    pub fn on_primary_timer_expiry(&mut self, clock: PackedDateTime) {
+        self.clock = clock;
+        let tick = crate::timeout_flow::saturating_timeout_tick(self.timeout_counter);
+        self.timeout_counter = tick.new_count;
+
+        // The repeat at 0x2e09a47 is independent of the flag set by 0x2e09a35.
+        if !self.timed_out_this_round {
+            self.broadcast_local_timeout();
+        }
+        if tick.exceeds_initial_threshold {
+            self.broadcast_local_timeout();
+        }
+        self.primary_timer_enabled = true;
+    }
+
     pub fn new(self_address: Address, round: u64) -> Self {
         Self {
             self_address,
@@ -721,9 +744,7 @@ pub fn check_timeout_quorum_and_advance<Q: Clone, C: TimeoutQuorumChecker, P: Pr
     let mut amplified_local_timeout = false;
     if should_amplify_timeout(state.timed_out_this_round, signed_stake, total_stake) {
         amplified_local_timeout = true;
-        state.timed_out_this_round = true;
-        let msgs = local_timeout_broadcast_plan(state.last_tc.is_some());
-        state.outbound.extend(msgs);
+        state.broadcast_local_timeout();
     }
 
     if !quorum_reached {

@@ -6,6 +6,40 @@
 - Registry: windows are written to the shard `research/byte-windows/fde-twins-foundation.json`, listed in `research/byte-windows.json`.
 - Scope: complete `.eh_frame` FDEs in `.text` that overlap no registered node #115 window and whose whole body repeats an already registered offset-aligned foundation window. Excluded: TLS/relaxed relocations, partial FDEs, windows shorter than 24 bytes, and any gate change.
 
+## Follow-up to upper-twin retirement
+
+Commit `fe03a5a501` retired eight upper canonicals still referenced by
+19 foundation windows. Verification first failed on `node115-upper-twin-475b9e0`.
+[The audit](retired-canonicals.json) retains the 19 original comparisons and
+registry rows, along with all 135 resolved fields in the lower, upper and
+original compiler-sibling FDEs on #115.
+
+At `0x27760e0`, `0x2c87cd0` and `0x2dda650`, each 226-byte body agrees with the
+[compiler input](../RE-009-node115-abci-hash-batch-identity/compiled.json) for
+`0x22fc7f0` outside six recorded relocation fields. All six destinations also
+agree, corroborated at `0x29e2460` and `0x2c9fb70`. These three IDs now refer
+directly to the archived compiler input. This does not establish identical
+source types. The remaining 16 windows (4,392 bytes) differ from their original
+siblings at 53 fields in total and have no equal-destination live counterpart
+among same-size windows. In particular, `0x36cf2f0` agreed with the retired
+`0x3d839f0` but differs from `0x22fc7f0` at offsets 79 and 214.
+
+The foundation packet now contains 1,307 rows and 298,879 bytes. The original
+compiler comparisons have 273,188 raw-equal bytes. Of 506 Wave 3 placements,
+498 survive with their active source and evidence unchanged, including two
+of the three direct matches. The eight retired partial placements leave all
+their differing fields unresolved. Their earlier inputs and predictions stay
+available to replay Wave 3 without registering them. The original comparisons
+below remain historical. The foundation FDE twin test replays the audit and
+18 mutations of relocation operands.
+
+The original Wave 3 double build failed at `0x2823500` after retirement
+because its active source was gone. Historical replay now uses the eight
+original compiler slices, verifies their masked hashes and reproduces all
+1,117 previous comparisons. Of those, 1,109 retain their active spans. The
+eight retirements remove 140 bytes of Wave 3 gains. The current foundation
+shard has 279,308 raw-equal bytes, including 6,120 Wave 3 placement gains.
+
 ## Question
 
 Which unwind-indexed functions that are not yet in the measured denominator have bodies that the pinned compiler output of an existing foundation window already reproduces, and which relocation targets remain unproven?
@@ -55,7 +89,7 @@ Normalization mask: only the 4-byte relocation fields listed per record in `wind
 - Component and dependency attribution is inherited from the canonical window. Caller-based ownership of each twin is not established, and a shared generic helper counted here is not foundation completion.
 - No gate is requested. The foundation `identity` gate remains false.
 
-## Rule (h) audit (open, 2026-12-17)
+## Historical rule (h) audit before upper-canonical retirement (2026-12-17)
 
 Rule (h), applied to the upper-twin packets in fe03a5a501 (issue 3929), allows a twin to reuse a sibling's source only when every relocation-masked site resolves to the same destination in both. This packet's acceptance rule 3 only requires the same ELF section. `rule_h_audit.py` recomputes both destinations of every PC-relative field from node 115 bytes. It changes nothing in the registry, and writes `rule-h-audit.json` (the open windows, their current registry source and the files that cite them) and `rule-h-audit.log`:
 
@@ -153,3 +187,11 @@ The other **62 twins / 6,775 B (all evm-rpc) stay registered**, because 1f24c4dd
 `rule_h_twins.py MODE` recomputes both destinations of every PC-relative relocation field from the node #115 bytes. It checks them against the recorded `relocation_destinations` and asserts that no recorded twin of that mode differs. `rule-h-component-before.json` is its `--snapshot` output on the windows-component.json as committed in 3abee3db4a (after the action-wire and abci drops, 424 records). It lists all 318 records with their differing sites. Raw runs are in `offline.log`; `tests/test_fde_twins_rule_h_115.py` checks the result.
 
 Consumers: `RE-011-i3922-evm-rpc-relocations-wave1-115` and `RE-012-i3927-node-runtime-first-party-logic-wave11` (both unregistered or placed packets) replay unchanged from their pinned inputs; see their README notes. The dependency and foundation modes are audited separately by `rule_h_audit.py` (foundation lane, 53d11a2e63) and are not changed here.
+
+### Strict component search on main f1787a3a0e
+
+A fresh `rebuild.py --component --register` search under the strict filter (not `--reregister`) finds **111 twins / 16,588 B**. These are the 106 kept above, with no canonical or source change, plus **5 newly registered twins / 1,569 B**: abci l1map drop 0x29315e0 (3 x 309 B), assets b15 0x54f2dd0 (552 B) and staking l1map into_iter drop (90 B). All 462 relocation fields of the 111 records resolve to the canonical destination. Each canonical is a compiled `bodies.bin` body, not a placed body. One of the new twins, `node115-fde-comptwin-38ede80`, was among the 318 retired above. It returns because it now matches the staking canonical at every site. As with every twin here, its component follows the first matching canonical, which is an allocation, not an ownership proof.
+
+Two guards were added. `LEFT_TO_OWNER` keeps 0x2a9eec0, 0x2c8be50 and 0x2ddf590 out; these are 57 B strict copies of the exchange drop 0x2ca2d10. RE-008-node115-consensus-identity-batch-17 names them `drop_in_place::<Option<messages::L1Map<[u8; 32], ()>>>`, a consensus type, and compared them without registering them, because earlier component twins held the extents. Rule (h) attributes code to its owning component. `PREV_CANON` keeps the canonicals of existing records eligible even after another lane re-tags them, for example the evm-rpc forwarder drop glue tagged `vendored-crates` by 618b37ec02. Without it, a search would drop their twins. The 9 such twins now carry their canonical updated `source_kind`.
+
+The shard has 173 windows (111 records + 62 held), and all 88 in-place promotions are unchanged. Every `relocations` and `prior_candidate` pointer resolves to the same relocation list before and after. Raw run in `offline.log`.

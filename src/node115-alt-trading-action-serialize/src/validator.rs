@@ -21,7 +21,7 @@ pub struct CValidatorProfile {
     pub name: UnvalidatedString,
     pub description: UnvalidatedString,
     pub delegations_disabled: bool,
-    pub commission_bps: Unvalidated<u64>,
+    pub commission_bps: u64,
     pub signer: CSigner,
 }
 

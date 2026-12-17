@@ -117,9 +117,27 @@ class TestFoundationI3906RelocationsWave3(unittest.TestCase):
         pkt_rel = "research/work-items/RE-001-i3906-foundation-relocations-wave3/comparison.json"
         bin_rel = "research/work-items/RE-001-i3906-foundation-relocations-wave3/placed.bin"
 
+        # Replay all original predictions, including the eight failed twin
+        # associations retained only as historical evidence.
+        audit = json.loads((PACKET_DIR.parent / "RE-001-node115-foundation-fde-twins"
+                            / "retired-canonicals.json").read_bytes())
+        self.assertEqual(audit["target_sha256"], TARGET_SHA256)
+        archived = {p["window"]["id"]: p["window"] for p in audit["originals"]
+                    if p["window"]["evidence"] == pkt_rel and hex(p["window"]["start"]) in audit["retired"]}
+        self.assertEqual({w["start"] for w in archived.values()}, {
+            0x14d3350, 0x16a2490, 0x1717d20, 0x17a6330, 0x2290380, 0x2823500, 0x2a8d6e0, 0x2c7bfa0})
+        self.assertTrue(archived.keys().isdisjoint(w["id"] for w in reg["windows"]))
         staged_windows = []
         for idx, rec in enumerate(self.comp["records"]):
-            self.assertIn((rec["start"], rec["end"]), existing_spans)
+            if rec["id"] in archived:
+                prior = archived[rec["id"]]
+                for key in ("start", "end", "target_body_sha256"):
+                    self.assertEqual(prior[key], rec[key])
+                self.assertEqual(prior["source"]["body_sha256"], rec["source_body_sha256"])
+                self.assertEqual(prior["relocations"]["pointer"], ["records", idx, "relocations"])
+                self.assertFalse(rec["is_raw_equal"])
+            else:
+                self.assertIn((rec["start"], rec["end"]), existing_spans)
             entry = {
                 "id": rec["id"],
                 "label": rec["label"],
@@ -167,6 +185,11 @@ class TestFoundationI3906RelocationsWave3(unittest.TestCase):
             self.assertEqual(f_entry["bytes"], self.comp["summary"]["total_bytes"])
             self.assertEqual(f_entry["raw_equal_bytes"], self.comp["summary"]["raw_equal_bytes"])
             self.assertEqual(f_entry["raw_equal_windows"], 219)
+            retained = [r for r in cov["windows"] if r["id"] not in archived]
+            self.assertEqual(len(retained), 1109)
+            self.assertEqual(sum(r["raw_equal_bytes"] for r in retained),
+                             f_entry["raw_equal_bytes"] - sum(r["raw_equal_bytes"] for r in self.comp["records"]
+                                                              if r["id"] in archived))
 
     def test_live_double_build_against_target_binary_if_present(self) -> None:
         cands = [

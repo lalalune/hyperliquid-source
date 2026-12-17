@@ -13,15 +13,20 @@
   The flag's domain is an **observation** from a reference census and a static reaching-definition check under
   the stated ABI and aliasing assumptions ("Review correction 3"): every #115 entry into the three bodies passes
   the constant 0, so `fee` is always 10000.0 and the non-zero (fee 0.0) tail is unreachable in #115.
-  **Inference**, marked where used: that the frame key listed first in the users vector is the creator, and that
-  the frame word converted to `usdc` is the initial deposit. **Unresolved**: the frame provenance of the amount,
-  vault and users key before the entry points, and who drains the recorded rows.
+  Where the tails' amount, vault and first users key come from is an **observation** under stated assumptions
+  ("Review follow-up: frame slots"): they are the bodies' entry copies of the closure's pointees at +0x78, +0x70
+  and +0x68, unchanged on every path to both tails, and the amount word is action qword +0x40, the same word
+  `Vault::new` hands the move core as the deposit. **Inference**, marked where used: that A, the key listed first
+  in the users vector, is the creator. **Unresolved**: writes by callees through the frame addresses listed in
+  `static.slot_provenance` (not analysed), and who drains the recorded rows.
 - Scope included: the tails of the three bodies that call `Vault::new` through slot `0x64e7b90`, from each of
   the two points where the fee is chosen (the `xorpd` tail and the `movsd [0x459380]` tail) to their sink call;
   the flag test that selects between them, read as an intra-FDE CFG. Also `Vault::new` from the move-core return
   (`0x44ae5b3`) to `0x44ae3a7`, the LedgerDelta serializer on the recorded deltas, and the arithmetic branch of
-  `0x421dc00`. Excluded: the start of each body (action decoding, guards), `Vault::new`'s validation before the
-  move core (`RE-007-node115-vaults-closure`), the move core itself (`vaults-move-core-115`), the drop glue
+  `0x421dc00`. For the frame slots: each body's entry copies and the paths from them to the tails, how
+  `Vault::new`'s `r9` and deposit word reach the move core, and the outers' loads of action +0x40. Excluded: the
+  rest of each body's start (action decoding, guards), `Vault::new`'s validation before the move core
+  (`RE-007-node115-vaults-closure`), the move core itself (`vaults-move-core-115`), the drop glue
   bodies, the sinks' own behaviour (`RE-010-node115-vault-ledger-events`), allocation failure and unwinding.
 
 ## Reproduce
@@ -262,6 +267,106 @@ body-level properties and adds `vault_create_flag_domain_is_zero_on_every_entry`
 and requires the domain `{0}` for every body, the fee tail its run reaches, and `create_events` with flag 0 giving
 `fee` 10000.0.
 
+## Review follow-up: frame slots (amount, vault, first users key)
+
+The review asked for the frame slots the fee tails read to be traced back to the body's arguments, statically
+and with an on-path no-store check. The records are `static.slot_provenance`, `static.vault_new_deposit` and
+`static.outer_word`.
+
+**Entry copies.** Each body receives the closure in `rsi` and copies three pointees into its frame in straight-line
+code, before its first call or branch. A tracker follows the register copies from `rsi`, and its result must equal
+this table:
+
+| Body | closure +0x68 → A (20 B) | closure +0x70 → B (20 B) | closure +0x78 → u64 |
+| --- | --- | --- | --- |
+| inner A `0x559ac10` | `rsp+0x50`, `rsp+0x210` (first user) | `rsp+0x70`, `rsp+0x90` (vault) | `rsp+0xb8` |
+| inner B `0x559e900` | `rsp+0x50`, `rsp+0x210` | `rsp+0x70`, `rsp+0x90` | `rsp+0xb8` |
+| arm `0x2c3d6a0` | `rsp+0x70`, `rsp+0x1e0` | `rsp+0x40`, `rsp+0x90` | `rsp+0x88` |
+
+The arm also copies the flag byte to `rsp+0x18` in the same block. A and B are the names
+`RE-001-node115-vault-create-context` uses for the two 20-byte identities.
+
+**Unchanged to both tails.** The tails read these slots after the join. The amount is read at
+`0x559b98d`/`0x559f67d`/`0x2c3e31d`, the vault at four instructions (delta +0x18 and `users[1]`) and the first user
+at two (`users[0]`); all are listed in the records. For every such read, and every entry store it covers:
+
+- the store dominates the read;
+- on every intra-FDE path from the store to the read, cycles through the read included, no instruction writes
+  those bytes through `rsp`. An indexed `rsp` store counts as a write to any byte, and so does a write through a
+  register just loaded by `lea r,[rsp+d]` that lands on them;
+- `rsp` moves only by `Vault::new`'s `push rbx; push rax` … `add rsp,0x10`;
+- no address inside the slot leaves `rsp`.
+
+The CFG check does not use the flag's domain, so these paths run through both fee tails (`0x559b907` and
+`0x559b989` in inner A).
+
+A frame address below a slot that leaves `rsp` on those paths could reach the slot only through a callee that
+writes past the object it was given. For the amount and vault slots there is exactly one such address, the entry
+copy of A:
+
+- in the inner bodies, `lea rdx,[rsp+0x50]` goes to `0x4ef4560`, a SipHash-1-3 keyed by two state words. It hashes
+  0x14 bytes through `0x4ecead0`;
+- in the arm, `lea rsi,[rsp+0x70]` goes to `0x2a8a8e0`.
+
+The first-user slot has 24, 24 and 19 such addresses (`Vault::new`'s result object, lookup buffers), listed in
+`escapes_below`. Their callees are not analysed.
+
+**`Vault::new`'s deposit.** `Vault::new`'s `r9` is the closure itself, not a field of the `rsp+0x300` struct:
+
+- the inner bodies keep the closure in `rbp` (`mov rbp,rsi`) and spill it to `[rsp+0x10]` (`0x559ad28`,
+  `0x559ea18`). They reuse `rbp`, then reload it at `0x559b1aa`/`0x559ee9a` right before `mov r9,rbp`;
+- the arm keeps it in `r13` (`0x2c3d6b4`) and spills it to `[rsp+8]` (`0x2c3d7b3`). It reuses `r13` at
+  `0x2c3d9bb` and reloads it at `0x2c3db1c` before `mov r9,r13` (`0x2c3dc39`).
+
+The checks: the keep dominates the spill, and the spill dominates the reload. Nothing stores to the spill slot in
+between, and every other write to the register reaches the `r9` move only through the reload.
+
+`Vault::new` (`0x44ae320`) reads qword `[r9+0x40]` first (`0x44ae347`). It moves the word unchanged to `rcx`
+(`0x44ae5a1`) for the move-core call through `[0x64e7bb0]` (`0x44ae5ad`). The call is reached only past
+`cmp rax,r11` (`r11` = `0x0ccccccccccccccc`) with `jae`, and `cmp rax,0x5f5e0ff` with `ja`. So the move core
+receives the deposit only when 99,999,999 < deposit < `0x0ccccccccccccccc`.
+
+`Vault::new`'s other closure reads are +0x10 to +0x38, after which `r9` is reloaded from the first stack argument.
+`rsi`, kept in `r10`, is read only as the 20-byte B.
+
+**The outer.** The three outers share one layout. In each, `rbx` is the incoming `rcx` (outer+0x11) at both
+loads of qword `[rbx+0x40]`:
+
+- outer+0x119 stores the word to `[rsp+0x120]`, whose address goes to closure +0x78 (`[rsp+0xf8]`);
+- outer+0x522 copies `[rbx+0x40..0x50]` to closure +0x40 (`[rsp+0xc0]`).
+
+Between the two loads, `rbx` is spilled to `[rsp+0x10]`, reused, and reloaded, checked as above. The outer writes
+nothing through `rbx`. The three words are not rewritten on any path to the wrapper call, and only the closure's
+pointer to `[rsp+0x120]` takes that word's address. So the `vaultCreate` `usdc` and the deposit `Vault::new` hands
+the move core are two loads of the same action word.
+
+Assumptions, in addition to those in "Review correction 3":
+
+- callees given the frame addresses in `escapes_below` write only inside the objects they were given, and those
+  objects end below the slots;
+- no callee writes action +0x40 between the outer's two loads;
+- neither the wrapper nor the body's code before the entry reads writes the outer's `[rsp+0x120]` or closure words.
+
+None of these assumptions is checked.
+
+Fourteen byte-level controls must each fail the check they target (14/14 detected, `slot_controls`):
+
+- `0x559b7e4 movaps [rsp+0x100],xmm0` is retargeted to `[rsp+0xb0]`, then `[rsp+0x90]`, then `[rsp+0x210]`. Each
+  is a store over the amount, vault or first-user slot on its path;
+- `0x559ad86 lea rsi,[rsp+0x140]` is moved to `[rsp+0xb8]`;
+- `0x559b7ff lea rdx,[rsp+0x50]` is moved to `[rsp+0x58]`;
+- inner B's entry load at `0x559e93a` reads closure +0x70;
+- the arm's `0x2c3d714` copies the amount to `[rsp+0x80]`;
+- `0x559b1ba add rsp,0x10` becomes `add rsp,0x18`;
+- `0x559aeb1` (inner A) and `0x2c3d94c` (arm) store over the closure spill before its reload;
+- `0x44ae4a8 xor ebp,ebp` becomes `xor eax,eax` between the deposit load and `mov rcx,rax`;
+- `Vault::new` reads `[r9+0x38]`;
+- the inner A outer's `0x54a47b3` stores over `[rsp+0x120]`;
+- the arm outer's wide load reads `[rbx+0x48]`.
+
+The Rust model is unchanged, because `from_frame` takes the word itself. The `create_events` documentation now
+cites these records.
+
 ## Implementation and comparison
 
 Rust (MIT): [`src/vaults/src/ledger_events.rs`](../../../src/vaults/src/ledger_events.rs) now holds:
@@ -314,9 +419,15 @@ The original byte at each site is asserted before patching.
     unreachable in #115;
   - 2 `Vault::new` tails;
   - 6 serializer runs;
-  - 9/9 controls, and 10/10 flag-domain controls.
+  - the amount, vault and first users key the tails read are the bodies' entry copies of closure +0x78, +0x70
+    and +0x68, unchanged on every path to both tails (no frame store, no `rsp` move besides `Vault::new`'s
+    argument pushes, no escape of the slot). `Vault::new`'s deposit is closure +0x40, passed to the move core
+    only when 99,999,999 < deposit < `0x0ccccccccccccccc`. The outer loads both words from action +0x40;
+  - 9/9 controls, 10/10 flag-domain controls and 14/14 frame-slot controls.
 - Not established:
-  - what precedes the entry points: where the amount, the vault address and the first users key come from;
+  - writes by callees through the frame addresses below the slots (`escapes_below`: one below the amount and
+    vault slots in each body, 24/24/19 below the first-user slot), and writes to the outer's words between the
+    outer's stores and the body's entry reads;
   - a run from the flag test to the tails: the test and its `je` run for every byte value, but the code between
     the `je`'s successors and the tails (the charges, the lookups on the non-zero side) is linked by the static
     CFG only and is not interpreted;
@@ -324,11 +435,12 @@ The original byte at each site is asserted before patching.
     for it keep code for other values that #115 never executes;
   - who calls the three outer functions beyond their single direct callers (`0x532e9fa`, `0x532e84a`,
     `0x283b3ba`); this does not affect the constant they store;
-  - why the first users key and the amount mean what the inferences above say;
+  - that A, the first users key, is the action's creator (A is the outer's incoming `rdx` pointee, not shown to
+    be a verified signer);
   - the behaviour of the drop glue `0x44e1250`/`0x44e0b60` beyond the call;
   - the consumer of the recorded rows.
 - No progress gate is requested.
 
-Next question: trace where the bodies get the `usdc` word (`[rsp+0xb8]`, arm `[rsp+0x88]`) and the first users
-key (`[rsp+0x210]`, arm `[rsp+0x1e0]`) before the fee tails, to tie them to `Vault::new`'s arguments
-(`RCX` = A, `RSI` = B in `RE-001-node115-vault-create-context`) and its initial-deposit argument.
+Next question: bound the callee writes through the frame addresses below the first-user slot. Start with
+`Vault::new`'s result object. Its direct writes through `rbx` end at +0x30, and it copies 0xb8 bytes to +8
+through GOT slot `0x64df508`, so the object would end below `0x210` if that slot is `memcpy`.

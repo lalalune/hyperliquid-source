@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 set -eu
 out=work/risk-newtype-de-cfi
 cargo +1.95.0 rustc --manifest-path src/node115-risk-newtype-de/Cargo.toml --offline --locked --release --bin risk_newtype_de --target-dir "$out" -q -- -C save-temps

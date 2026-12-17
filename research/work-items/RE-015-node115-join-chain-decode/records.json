@@ -237,6 +237,18 @@
   "escape": [
    "M14"
   ],
+  "exit_tag": [
+   "M17",
+   "check: exit: a tag known only not to be 5 is rejected"
+  ],
+  "join_byte": [
+   "check: join: byte 4 and a frame address (low byte unknown) give unknown",
+   "check: join: byte 4 and an allocation give unknown"
+  ],
+  "reach": [
+   "M16",
+   "check: reach: a callee that may read [-0x88, -0x78) spoils and exposes the box whose pointer is at -0x80"
+  ],
   "store": [
    "M15"
   ]
@@ -673,6 +685,14 @@
   [
    "M15 store into the filled box",
    "caught"
+  ],
+  [
+   "M16 callee writes through the box pointer it reads",
+   "caught"
+  ],
+  [
+   "M17 error tag known only not 5",
+   "caught"
   ]
  ],
  "emulation": {
@@ -845,6 +865,72 @@
   "rows": 128,
   "rows_differing_from_0x2f35c20": 0
  },
+ "engine_checks": [
+  [
+   "exit: tag 9 with the filled box is Ok",
+   true
+  ],
+  [
+   "exit: tag 9 with an allocation not marked filled is rejected",
+   true
+  ],
+  [
+   "exit: tag 9 with a frame address is rejected",
+   true
+  ],
+  [
+   "exit: a tag known not to be 9 is an error exit",
+   true
+  ],
+  [
+   "exit: tag 4 is an error exit",
+   true
+  ],
+  [
+   "exit: a tag known only not to be 5 is rejected",
+   true
+  ],
+  [
+   "exit: an unknown tag is rejected",
+   true
+  ],
+  [
+   "join: bytes 4 and not-9 give not 9",
+   true
+  ],
+  [
+   "join: bytes 4 and 9 give unknown",
+   true
+  ],
+  [
+   "join: byte 4 and a byte known only not to be 5 give unknown",
+   true
+  ],
+  [
+   "join: byte 4 and a frame address (low byte unknown) give unknown",
+   true
+  ],
+  [
+   "join: byte 4 and an allocation give unknown",
+   true
+  ],
+  [
+   "join: equal values are kept",
+   true
+  ],
+  [
+   "join: different values that are not bytes give unknown",
+   true
+  ],
+  [
+   "reach: a callee that may read [-0x88, -0x78) spoils and exposes the box whose pointer is at -0x80",
+   true
+  ],
+  [
+   "reach: a callee that may read [-0x78, -0x70) leaves the box whose pointer is at -0x80",
+   true
+  ]
+ ],
  "engine_mutants": {
   "call": [
    "K1",
@@ -1062,7 +1148,62 @@
     "0x90f964"
    ]
   },
-  "type_string_after_fields": "struct GossipConfigInner"
+  "local_operand_rows": [
+   [
+    "0x2ad8679",
+    "mov byte ptr [rbx + 0x959], cl",
+    "888b59090000"
+   ],
+   [
+    "0x2ad9ec1",
+    "movzx ecx, byte ptr [rbx + 0x959]",
+    "0fb68b59090000"
+   ],
+   [
+    "0x2ad9fcc",
+    "call qword ptr [rip + 0x3a0d3b6]",
+    "ff15b6d3a003"
+   ],
+   [
+    "0x56467e9",
+    "mov r15d, ecx",
+    "4189cf"
+   ],
+   [
+    "0x5646ba8",
+    "cmp byte ptr [rax + 0xb9a], r15b",
+    "4438b89a0b0000"
+   ],
+   [
+    "0x56450c3",
+    "call 0x57d25e0",
+    "e818d51800"
+   ],
+   [
+    "0x5645c56",
+    "cmp bpl, byte ptr [rsp + 0x172]",
+    "403aac2472010000"
+   ]
+  ],
+  "type_string_after_fields": "struct GossipConfigInner",
+  "upstream_callers": {
+   "0x5644fd0": [
+    "relative slot 0x64e74d0"
+   ],
+   "0x57d25e0": [
+    "call 0x56450c3 in 0x5644fd0",
+    "call 0x57d2392 in 0x57d2200"
+   ],
+   "0x57d2f80": [
+    "call 0x5a62925 in 0x5a628d0",
+    "call 0x5a84ae9 in 0x5a82670"
+   ],
+   "0x64e74d0": [
+    "call via slot 0x2af46b4 in 0x2af45f0",
+    "call via slot 0x2cbbda8 in 0x2cbbbe0",
+    "call via slot 0x5644c70 in 0x5644c40"
+   ]
+  }
  },
  "join_compare": [
   [

@@ -1,23 +1,29 @@
-# RE-007 Resting a perp order in the margin index
+# RE-007 Resting and releasing perp orders in the margin index
 
 Risk #3916, Linux x86-64 node #115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 Does Rust source reproduce the function that decides whether an order may
-rest and adds it to the margin index? Addresses are ELF virtual addresses in
-hex.
+rest and adds it to the margin index, and the one that removes it? Addresses
+are ELF virtual addresses in hex.
 
-44875a0 is 865 bytes. All 805 bytes outside relocation fields are equal. The
-other 60 bytes are 15 operands, each checked against its target destination in
-[records.json](records.json). It is called through slot 64e5ad8 from 23ee00b,
-5903d7b and 590badb.
+| Function | Source | Bytes | Equal outside relocations | Slot | Called from |
+| --- | --- | ---: | ---: | --- | --- |
+| 44875a0 | `rest` | 865 | 805/805 | 64e5ad8 | 23ee00b, 5903d7b, 590badb |
+| 4487db0 | `release` | 490 | 434/434 | 64e5a48 | 23d029c |
 
-[RE-010](../RE-010-node115-exchange-perp-rest-risk/README.md) already gives
-the behavior and tests it against the target bytes. This packet adds compiled
-source for the function.
+The other 116 bytes are 29 operands, each checked against its target
+destination in [records.json](records.json).
+
+RE-010 already gives the behavior of [both](../RE-010-node115-exchange-perp-rest-risk/README.md)
+[functions](../RE-010-node115-exchange-perp-release/README.md) and tests it
+against the target bytes. This packet adds compiled source. [The earlier
+4487db0 packet](../RE-007-node115-risk-user-pos-apply/README.md) has a
+553-byte body with the tree search inlined; this one replaces its registered
+body.
 
 ## Source
 
-[rest.rs](harness/src/rest.rs) holds the function. These details decide the
+[rest.rs](harness/src/rest.rs) holds both functions. These details decide the
 code:
 
 * A product is refused with `checked_mul(b)?` and then a comparison. Other
@@ -25,8 +31,11 @@ code:
   other registers are spilled.
 * The limit and the mark share a type with a niche. Fields are then stored in
   declaration order and laid out with those two last, as in the target.
-* The account lookup takes its own copy of the user, which lives until the
-  row is added.
+* Both account lookups take their own copy of the user. In `rest` it lives
+  until the row is added.
+* `release` reads the mark inside the row it passes on, by indexing the
+  `Vec`. `rest` reads it earlier, through a slice. Each choice fixes where the
+  length is loaded.
 * The tree search 35be560 stays a call because it is four calls deep. ThinLTO
   lowers its import limit at each level, to 34 at the fourth, and the search
   has size 41. The position, map and tree lookups are the levels between.

@@ -52,6 +52,15 @@ class ExchangeThreeBodies(unittest.TestCase):
     def test_l1map_from_rows(self):
         self.check("RE-010-i3919-exchange-l1map-from-rows", [0x4dc00f0], 272)
 
+    def test_l1map_from_string_rows(self):
+        self.check("RE-010-i3919-exchange-l1map-from-string-rows", [0x4dbf670, 0x5b2cd40], 709)
+
+    def test_l1map_try_collect(self):
+        self.check("RE-010-i3919-exchange-l1map-try-collect", [0x50fa520, 0x50fa820], 1532)
+
+    def test_l1map_try_collect_outlined(self):
+        self.check("RE-010-i3919-exchange-l1map-try-collect-outlined", [0x27854b0], 750)
+
     def test_begin_block_keyset_collect(self):
         self.check("RE-010-i3919-exchange-begin-block-keyset-collect", [0x22c06b0, 0x26d2df0, 0x294c650], 983)
 
@@ -80,6 +89,9 @@ class ExchangeThreeBodies(unittest.TestCase):
 
     def test_collect_seq_510(self):
         self.check("RE-010-i3919-exchange-collect-seq-510", [0x2563e90, 0x4615470, 0x503b160], 2472)
+
+    def test_collect_seq_200(self):
+        self.check("RE-010-i3919-exchange-collect-seq-200", [0x462fc80], 808)
 
     def test_l1map_pairs_entry(self):
         # Already registered by foundation as node115-jsonentry-variant-507af50 (layout stand-in);

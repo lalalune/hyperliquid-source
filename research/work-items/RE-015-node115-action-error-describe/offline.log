@@ -59,3 +59,34 @@ $ objdump-free node disassembly is in records.json operands; relocations:
 525 9 -4 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call
 574 9 -4 _rjem_sdallocx
 582 4 -4 _Unwind_Resume
+
+== RE-010 #3912 follow-up at 188c6f1d874884c823881384c30054bbc583dca7 plus the public-code binding ==
+$ python3 -B research/work-items/RE-015-node115-action-error-describe/verify.py --check
+check: records.json reproduces
+fn 0x25f77a0..0x25f79ea 586 B relocation_fields=24 raw_equal_bytes=490 relocation_qualified=True internal_branches=5
+  +26 lea .rodata -> 0x5f0510: jump table: 418 entries, all target offsets equal to the harness table (3 arms)
+  +88 lea .data.rel.ro -> 0x6433078: data.rel.ro object (String fmt::Write vtable, Error Debug vtable or Location), RELATIVE slots ['0x25f9bd0', '0x2505f80', '0x2505e70', '0x2dd34d0']
+  +107 call .got -> 0x46ef710: registered window node115-fp-action-wire-display-46ef710 (action-wire)
+  +203 lea .data.rel.ro -> 0x6433078: data.rel.ro object (String fmt::Write vtable, Error Debug vtable or Location), RELATIVE slots ['0x25f9bd0', '0x2505f80', '0x2505e70', '0x2dd34d0']
+  +222 call .got -> 0x46ef710: registered window node115-fp-action-wire-display-46ef710 (action-wire)
+  +272 mov .got -> 0x64f06c0: STATIC_CONFIG LazyLock cell
+  +293 call .got -> 0x46f3210: registered window node115-action-wire-public-code-46f3210 (action-wire)
+  +314 mov .got -> 0x1688a20: registered window node115-std-1688a20 (foundation)
+  +326 lea .rodata -> 0x449bd4: rodata 27 B equal to the harness: 17556e6578706563746564206572726f722028636f64653dc00129
+  +342 call .got -> 0x141e3a0: registered window node115-thinlto-141e3a0 (foundation)
+  +364 mov .got -> 0x64f06c0: STATIC_CONFIG LazyLock cell
+  +405 lea .rodata -> 0x5f218f: rodata 55 B equal to the harness: 6120446973706c617920696d706c656d656e746174696f6e2072657475726e656420616e206572726f7220756e65787065637465646c79
+  +412 lea .data.rel.ro -> 0x6433540: data.rel.ro object (String fmt::Write vtable, Error Debug vtable or Location), RELATIVE slots ['0x2505ca0']
+  +419 lea .data.rel.ro -> 0x64330a8: data.rel.ro object (String fmt::Write vtable, Error Debug vtable or Location), RELATIVE slots ['0x4313e9']
+  +435 call .got -> 0x1680c30: registered window node115-std-1680c30 (foundation)
+  +444 lea .rodata -> 0x5f218f: rodata 55 B equal to the harness: 6120446973706c617920696d706c656d656e746174696f6e2072657475726e656420616e206572726f7220756e65787065637465646c79
+  +451 lea .data.rel.ro -> 0x6433540: data.rel.ro object (String fmt::Write vtable, Error Debug vtable or Location), RELATIVE slots ['0x2505ca0']
+  +458 lea .data.rel.ro -> 0x64330a8: data.rel.ro object (String fmt::Write vtable, Error Debug vtable or Location), RELATIVE slots ['0x4313e9']
+  +474 call .got -> 0x1680c30: registered window node115-std-1680c30 (foundation)
+  +502 lea .data.rel.ro -> 0x6411220: STATIC_CONFIG force vtable/Location listed in RE-015 static-config-force-instances
+  +509 lea .data.rel.ro -> 0x6411248: STATIC_CONFIG force vtable/Location listed in RE-015 static-config-force-instances
+  +525 call .got -> 0x5c87d50: registered window node115-std-5c87d50 (foundation)
+  +574 call .got -> 0x635de30: registered window node115-native-w3-tls-0320 (foundation)
+  +582 call .plt -> 0x63f0a50: PLT stub
+twin 0x46de430 586 B relocation_qualified=True raw_equal=491 jump_table_equal=True other-destination fields=[26, 88, 203, 405, 412, 419, 444, 451, 458] credited=False
+twin 0x4e4c690 586 B relocation_qualified=True raw_equal=491 jump_table_equal=True other-destination fields=[26, 88, 203, 405, 412, 419, 444, 451, 458] credited=False

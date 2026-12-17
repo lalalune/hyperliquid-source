@@ -23,3 +23,34 @@ $ (control) the new test hands load_or_rebuild Ok(valid sidecar bytes) instead o
 test directory_at_lt_hashes_json_is_rebuilt ... FAILED: assertion left (0, ..) != right (1, ..), no rebuild
 test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out
 The test file was restored byte for byte (cmp) and the rerun above passed.
+
+Review fix (2026-12-17T12:08Z, box b3, origin/main f758aa1a84, Python 3.12.3, Capstone 5.0.7;
+static only). Fact controls now flip all 8 bits of each byte; a slot fact requires the
+near call ff /2. Times from /usr/bin/time.
+$ python3 -B research/work-items/RE-009-node115-restore-mode1-admission/verify.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+6 exact FDE extents, 45 instruction facts; 1888 one-bit mutants (all 8 bits of each byte): 1870 rejected, 18 equivalent (direction_same_register 2, rex_b_rip_relative 3, rex_r_without_register 2, rex_x_without_sib 11)
+sidecar l1/src/evm/evm_db.rs:189:67 template c00f2f6c745f6861736865732e6a736f6e
+hub fold call ['0x38b3be9'] EVM open 0x4524660 at 0x37bf00c
+marker or path-shape references after the restore: 0 ; control scan of the restore 0x44681e0 finds ['0x1696b90', '0x64e0928', '0x64e0950', '0x64e09e0']
+records.json matches
+2.74 s
+exit=0
+$ (control) the pre-fix records.json in place of the new one, then the plain run
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+6 exact FDE extents, 45 instruction facts; 1888 one-bit mutants (all 8 bits of each byte): 1870 rejected, 18 equivalent (direction_same_register 2, rex_b_rip_relative 3, rex_r_without_register 2, rex_x_without_sib 11)
+sidecar l1/src/evm/evm_db.rs:189:67 template c00f2f6c745f6861736865732e6a736f6e
+hub fold call ['0x38b3be9'] EVM open 0x4524660 at 0x37bf00c
+marker or path-shape references after the restore: 0 ; control scan of the restore 0x44681e0 finds ['0x1696b90', '0x64e0928', '0x64e0950', '0x64e09e0']
+FAIL: records.json differs; rerun with --write
+exit=1
+The new records.json was restored (cmp equal).
+$ c=research/work-items/RE-009-node115-restore-publication-staging/checker_controls.py
+$ for m in old-slot old-rule any-rule; do python3 -B $c RE-009-node115-restore-mode1-admission $m; echo exit=$?; done
+RE-009-node115-restore-mode1-admission old-slot -> FAIL: accepted mutation 0x38c272a+1 bit 3: ff1db8cfc102
+exit=0
+RE-009-node115-restore-mode1-admission old-rule -> FAIL: accepted mutation 0x38c26ea+0 bit 1: 4e8b7a08
+exit=0
+RE-009-node115-restore-mode1-admission any-rule -> FAIL: accepted mutation 0x38c272a+1 bit 3: ff1db8cfc102
+exit=0
+Each control stopped with FAIL as required (exit 0 means the control fired).

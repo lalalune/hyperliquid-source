@@ -1398,6 +1398,82 @@
     ]
    }
   },
+  "residue": {
+   "0x2ad7140": [
+    {
+     "base": [
+      "argument rsi at entry",
+      "load [rsp + 0x10]",
+      "no predecessor at 0x2ad7752 for rbx"
+     ],
+     "reach": "0xff8",
+     "store": "0x2ad936d mov qword ptr [rbx + 0x6a8], r14",
+     "stores_0x6b0_0x6d0": [
+      "0x2ad9396 mov qword ptr [rbx + 0x6b0], rax <- clobbered by call at 0x2ad9391",
+      "0x2ad939d mov dword ptr [rbx + 0x6b8], edx <- clobbered by call at 0x2ad9391",
+      "0x2ad9401 mov qword ptr [rbx + 0x6c0], rax <- lea [rip->0x605c55] / load [rbx + 0x6d0]",
+      "0x2ad9408 mov qword ptr [rbx + 0x6c8], rsi <- const 0x9 / load [rbx + 0x6d8]"
+     ],
+     "value": [
+      "load [rbx + 0x5e0]"
+     ]
+    }
+   ],
+   "0x5a64aa0": [
+    {
+     "base": [
+      "argument rsi at entry",
+      "load [rsp + 0x18]"
+     ],
+     "reach": "0x8da",
+     "store": "0x5a68f1d mov qword ptr [r8 + 0x6a8], rsi",
+     "stores_0x6b0_0x6d0": [
+      "0x5a68f24 mov qword ptr [r8 + 0x6b0], rcx <- const 0x3d0900 / load [r8 + 0x680]"
+     ],
+     "value": [
+      "const 0x9",
+      "load [r8 + 0x678]"
+     ]
+    }
+   ],
+   "0x5a806f0": [
+    {
+     "base": [
+      "argument rdi at entry",
+      "no predecessor at 0x5a80891 for rbx",
+      "no predecessor at 0x5a808a0 for rbx",
+      "no predecessor at 0x5a808a8 for rbx",
+      "no predecessor at 0x5a81353 for rbx",
+      "no predecessor at 0x5a81358 for rbx",
+      "no predecessor at 0x5a8135d for rbx",
+      "no predecessor at 0x5a81362 for rbx",
+      "no predecessor at 0x5a81379 for rbx",
+      "no predecessor at 0x5a81397 for rbx",
+      "no predecessor at 0x5a813b1 for rbx",
+      "no predecessor at 0x5a813b9 for rbx",
+      "no predecessor at 0x5a813dd for rbx",
+      "no predecessor at 0x5a813e5 for rbx",
+      "no predecessor at 0x5a813e7 for rbx",
+      "no predecessor at 0x5a81415 for rbx",
+      "no predecessor at 0x5a8144b for rbx",
+      "no predecessor at 0x5a8144d for rbx",
+      "no predecessor at 0x5a81461 for rbx",
+      "no predecessor at 0x5a81474 for rbx",
+      "no predecessor at 0x5a81492 for rbx",
+      "no predecessor at 0x5a814ab for rbx",
+      "no predecessor at 0x5a814e4 for rbx"
+     ],
+     "reach": "0x918",
+     "store": "0x5a80c8d mov qword ptr [rbx + 0x6a8], rdi",
+     "stores_0x6b0_0x6d0": [
+      "0x5a80c94 mov qword ptr [rbx + 0x6b0], rdx <- load [rbx + 0x680]"
+     ],
+     "value": [
+      "load [rbx + 0x678]"
+     ]
+    }
+   ]
+  },
   "stack_spills": {
    "exclusive writer": 8,
    "shared reader": 112
