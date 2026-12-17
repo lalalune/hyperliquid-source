@@ -1,6 +1,7 @@
 """Targeted tests for RE-008-node115-hotstuff-vote-and-qc and node115-consensus."""
 
 from __future__ import annotations
+import os
 
 import hashlib
 import importlib.util
@@ -58,6 +59,34 @@ class TestNode115HotStuffVoteAndQc(unittest.TestCase):
 
     def test_no_pycache_in_packet_dir(self) -> None:
         self.assertFalse((PACKET_DIR / "__pycache__").exists())
+
+
+
+class Node115HotstuffVoteAndQcExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-008-node115-hotstuff-vote-and-qc', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _D(dict):
+            pass
+        class _S(str):
+            pass
+        tool._exact_tables()
+        win = {'name': 'w', 'insns': [{'va': '0x1', 'mnemonic': 'nop'}]}
+        with self.assertRaisesRegex(ValueError, 'must be an exact dict'):
+            tool._find_insn(_D(win), _S('0x1'))
+        with self.assertRaisesRegex(ValueError, 'must be an exact dict'):
+            tool.check_facts(_D({}))
+        with self.assertRaisesRegex(ValueError, 'must be an exact bool'):
+            tool.verify_all(generate=1)
+        with self.assertRaisesRegex(ValueError, 'must be an exact Path'):
+            tool.ElfImage(_S('/nonexistent'))
+        self.assertEqual(tool._find_insn(win, '0x1')['mnemonic'], 'nop')
+
 
 
 if __name__ == "__main__":
