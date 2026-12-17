@@ -134,11 +134,11 @@ impl<E, C> PreparedFamilies<E, C, usize> {
 
 /// Logical result fields after the successful directory and path checks.
 /// Native DB and family words remain opaque. No native Drop is supplied.
-pub struct OpenedDatabase<E, C> {
+pub struct OpenedDatabase<E, C, H = usize> {
     pub path: Vec<u8>,
     pub retained: Vec<RetainedOptions<E, C>>,
     pub database: core::num::NonZeroUsize,
-    pub families: BTreeMap<String, usize>,
+    pub families: BTreeMap<String, H>,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -157,8 +157,23 @@ impl<E, C> PreparedFamilies<E, C, usize> {
         path: &[u8],
         plain: impl FnOnce() -> Result<usize, T>,
         named: impl FnOnce(i32, &[*const core::ffi::c_char], &[usize], &mut [usize]) -> Result<usize, T>,
-        mut release_options: impl FnMut(usize),
+        release_options: impl FnMut(usize),
     ) -> Result<OpenedDatabase<E, C>, OpenFailure<T>> {
+        self.open_with_families(path, plain, named, release_options, core::convert::identity)
+    }
+
+    /// Convert only the surviving family words after a non-null DB return.
+    /// The wrapper receives each word once in key order. It must not unwind.
+    /// Callers supplying owning wrappers must keep the database alive until
+    /// those wrappers have been released.
+    pub fn open_with_families<T, H>(
+        self,
+        path: &[u8],
+        plain: impl FnOnce() -> Result<usize, T>,
+        named: impl FnOnce(i32, &[*const core::ffi::c_char], &[usize], &mut [usize]) -> Result<usize, T>,
+        mut release_options: impl FnMut(usize),
+        wrap: impl FnMut(usize) -> H,
+    ) -> Result<OpenedDatabase<E, C, H>, OpenFailure<T>> {
         let outcome = self.map_families(named);
         for descriptor in self.descriptors {
             drop(descriptor.name);
@@ -178,9 +193,19 @@ impl<E, C> PreparedFamilies<E, C, usize> {
             path: path.to_vec(),
             retained: self.retained,
             database,
-            families,
+            families: wrap_families(families, wrap),
         })
     }
+}
+
+pub(crate) fn wrap_families<H>(
+    words: BTreeMap<String, usize>,
+    mut wrap: impl FnMut(usize) -> H,
+) -> BTreeMap<String, H> {
+    words
+        .into_iter()
+        .map(|(key, word)| (key, wrap(word)))
+        .collect()
 }
 
 #[cfg(test)]
