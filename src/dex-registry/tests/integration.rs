@@ -189,6 +189,44 @@ fn registry_pdi_lookup_name_index_and_deployer_authorization() {
     assert_eq!(reg.pdi_by_name(""), Some(Pdi::MAIN));
     assert_eq!(reg.pdi_by_name("abc"), Some(Pdi(1)));
     assert_eq!(reg.pdi_by_name("missing"), None);
+    use dex_registry::registry::AssetRegistrationRoute::{Existing, PrepareNew};
+    let route =
+        |name: &str, word, caller: &[u8; 20]| reg.route_asset_registration(name, word, caller);
+    let sentinel = 1u64 << 63;
+    assert_eq!(route("abc", sentinel, &deployer), Ok(Existing(pdi1)));
+    assert_eq!(
+        route("abc", sentinel, &stranger),
+        Err(RegistryError::UnauthorizedDeployer)
+    );
+    assert_eq!(
+        route("", sentinel, &deployer),
+        Err(RegistryError::UnauthorizedDeployer)
+    );
+    assert_eq!(
+        route("missing", sentinel, &deployer),
+        Err(RegistryError::DexRegistrationMismatch)
+    );
+    for word in [0, sentinel - 1, sentinel + 1, u64::MAX] {
+        assert_eq!(
+            route("abc", word, &stranger),
+            Err(RegistryError::DexRegistrationMismatch)
+        );
+        assert_eq!(
+            route("", word, &deployer),
+            Err(RegistryError::DexRegistrationMismatch)
+        );
+        assert_eq!(route("missing", word, &stranger), Ok(PrepareNew));
+    }
+    let limit = "é".repeat(50);
+    assert_eq!(route(&limit, 0, &stranger), Ok(PrepareNew));
+    assert_eq!(
+        route(&(limit + "x"), sentinel, &deployer),
+        Err(RegistryError::DexNameTooLong)
+    );
+    assert_eq!(
+        DexRegistry::<()>::new().route_asset_registration("", 0, &stranger),
+        Err(RegistryError::InvalidMainDexOrder)
+    );
     // The two #115 name lookups return the first matching current row.
     let mut edited = reg.clone();
     let rename = |metadata: &mut DexMetadata, name: &str| {
