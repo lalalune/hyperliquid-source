@@ -475,11 +475,28 @@ impl PendingProducer {
         now: Clock,
         rows: &[[u8; 104]],
     ) -> Option<usize> {
-        for (index, row) in rows.iter().enumerate() {
-            if u64::from_le_bytes(row[8..16].try_into().unwrap()) == 0x8000_0000_0000_0001 {
-                return Some(index);
-            }
-            let key = u64::from_le_bytes(row[..8].try_into().unwrap());
+        let keys = rows
+            .iter()
+            .take_while(|row| {
+                u64::from_le_bytes(row[8..16].try_into().unwrap()) != 0x8000_0000_0000_0001
+            })
+            .map(|row| u64::from_le_bytes(row[..8].try_into().unwrap()));
+        self.apply_selected(&mut tracker.heights, state_key, now, keys)
+    }
+
+    /// Apply the completed recheck batch directly to the original vote
+    /// history. The caller supplies only live keys in producer order.
+    /// No support headers are synthesized or dropped from retained heights.
+    /// As with apply_rows, a validation failure keeps earlier updates.
+    pub fn apply_selected<T>(
+        &mut self,
+        heights: &mut BTreeMap<u64, T>,
+        state_key: u64,
+        now: Clock,
+        keys: impl IntoIterator<Item = u64>,
+    ) -> Option<usize> {
+        let mut count = 0;
+        for key in keys {
             // Commit the watermark only after local validation succeeds.
             self.pending.upsert(key, now)?;
             self.watermark = self.watermark.max(key);
@@ -490,8 +507,9 @@ impl PendingProducer {
             // Only the >= suffix replaces tracker +0x18. The removed
             // prefix's auxiliary return vector is discarded by the caller.
             let cutoff = key.saturating_sub(50_000);
-            tracker.heights = tracker.heights.split_off(&cutoff);
+            *heights = heights.split_off(&cutoff);
+            count += 1;
         }
-        Some(rows.len())
+        Some(count)
     }
 }
