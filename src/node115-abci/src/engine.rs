@@ -171,8 +171,11 @@ pub struct LinkedCheckpoint {
     pub raw_digest: Digest,
 }
 
-/// Outcome of the compact post-block gate at 0x5a6db30. Queueing
-/// describes the payload on successful acquisition of an unchanged guard.
+mod checkpoint_queue;
+pub use checkpoint_queue::CheckpointQueueWords;
+
+/// Outcome of the compact post-block gate at 0x5a6db30. Queue contains
+/// the 40-byte record. The checkpoint itself is retained on this path.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum CheckpointHandoff {
     Discard,
@@ -185,14 +188,24 @@ impl LinkedCheckpoint {
     /// Project a completed selector result at a stable height. This does
     /// not perform the native queue's compare-exchange or notification.
     pub fn handoff(&self, task_flag: u8, queue_guard: u64) -> CheckpointHandoff {
+        let outcome = self.prepare_handoff(task_flag);
+        if matches!(outcome, CheckpointHandoff::Queue(_)) {
+            if queue_guard & 1 != 0 {
+                return CheckpointHandoff::Retain;
+            }
+            if queue_guard == u64::MAX - 1 {
+                return CheckpointHandoff::CounterOverflow;
+            }
+        }
+        outcome
+    }
+
+    fn prepare_handoff(&self, task_flag: u8) -> CheckpointHandoff {
         if !self.height.is_multiple_of(DEFAULT_ROOT_CADENCE_MODULUS) {
             return CheckpointHandoff::Discard;
         }
-        if task_flag == 1 || self.kind == CheckpointKind::Freeze || queue_guard & 1 != 0 {
+        if task_flag == 1 || self.kind == CheckpointKind::Freeze {
             return CheckpointHandoff::Retain;
-        }
-        if queue_guard == u64::MAX - 1 {
-            return CheckpointHandoff::CounterOverflow;
         }
         let mut record = [0; 40];
         record[..8].copy_from_slice(&self.height.to_le_bytes());

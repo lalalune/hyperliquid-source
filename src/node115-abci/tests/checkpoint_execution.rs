@@ -1058,3 +1058,148 @@ fn compact_begin_action_counts_use_the_stored_dates_only_on_a_new_bucket() {
         );
     }
 }
+
+// #115 0x59ec817 calls the post-block gate at 0x5a6db30 with a present
+// checkpoint. Even an empty block can produce the fixed-height result.
+mod checkpoint_queue {
+    use super::*;
+    use node115_abci::engine::{CheckpointQueueWords, LinkedCheckpoint};
+    use std::sync::atomic::{AtomicU64, Ordering::SeqCst};
+
+    fn periodic() -> LinkedCheckpoint {
+        let b = block(500);
+        let mut i = input(&b);
+        i.header_actions = 0;
+        i.rows = &[];
+        engine(9_999, 1, None)
+            .apply_checkpoint_block(
+                &i,
+                &support(),
+                &BTreeMap::new(),
+                0,
+                |_, rows| assert!(rows.is_empty()),
+                |_| vec![],
+                leaf,
+                |_, _| Ok(STATE.to_vec()),
+                |_, _| 1,
+            )
+            .unwrap()
+            .checkpoint
+            .unwrap()
+    }
+
+    fn words(guard: u64, notification: u64) -> CheckpointQueueWords {
+        CheckpointQueueWords {
+            auxiliary: AtomicU64::new(u64::MAX),
+            guard: AtomicU64::new(guard),
+            notification: AtomicU64::new(notification),
+        }
+    }
+
+    #[test]
+    fn empty_block_pushes_linked_record_before_consuming_wake() {
+        let cp = periodic();
+        let q = words(u64::MAX - 3, 0);
+        let mut expected = [0; 40];
+        expected[..2].copy_from_slice(&[0x10, 0x27]);
+        expected[8..].copy_from_slice(&digest(LINKED));
+        let events = RefCell::new(vec![]);
+        let mut slot = Some(|| {
+            assert_eq!(q.notification.load(SeqCst), 0);
+            q.notification.store(4, SeqCst);
+            events.borrow_mut().push("wake");
+        });
+        let result = cp.handoff_to(
+            2,
+            &q,
+            |record| {
+                assert_eq!(record, expected);
+                assert_eq!(q.auxiliary.load(SeqCst), 0);
+                assert_eq!(q.guard.load(SeqCst), u64::MAX - 1);
+                assert_eq!(q.notification.load(SeqCst), 0);
+                events.borrow_mut().push("push");
+            },
+            &mut slot,
+        );
+        assert_eq!(result, CheckpointHandoff::Queue(expected));
+        assert!(slot.is_none());
+        assert_eq!(events.into_inner(), ["push", "wake"]);
+        assert_eq!(q.notification.load(SeqCst), 4);
+        assert_eq!(cp.linked_digest, digest(LINKED));
+    }
+
+    #[test]
+    fn odd_guard_reverses_increment_but_overflow_stops_at_failure_call() {
+        let cp = periodic();
+        use CheckpointHandoff::{CounterOverflow, Discard, Retain};
+        use CheckpointKind::Freeze;
+        let high = u64::MAX;
+        for (height, kind, flag, guard, result, count) in [
+            (9_999, Freeze, 1, 0, Discard, high),
+            (10_000, Freeze, 0, high - 1, Retain, high),
+            (10_000, cp.kind, 1, high - 1, Retain, high),
+            (10_000, cp.kind, 0, 1, Retain, high),
+            (10_000, cp.kind, 2, high, Retain, high),
+            (10_000, cp.kind, 0, high - 1, CounterOverflow, 0),
+        ] {
+            let item = LinkedCheckpoint {
+                height,
+                kind,
+                ..cp.clone()
+            };
+            let q = words(guard, 0);
+            let mut slot = Some(|| panic!("unexpected wake"));
+            assert_eq!(
+                item.handoff_to(flag, &q, |_| panic!("unexpected push"), &mut slot),
+                result
+            );
+            assert_eq!(q.auxiliary.load(SeqCst), count);
+            assert_eq!(q.guard.load(SeqCst), guard);
+            assert_eq!(q.notification.load(SeqCst), 0);
+            assert!(slot.is_some());
+        }
+    }
+
+    #[test]
+    fn notification_reads_after_push_and_only_zero_takes_the_slot() {
+        let cp = periodic();
+        for old in [1, 2, 4, u64::MAX] {
+            let q = words(2, 0);
+            let mut slot = Some(|| panic!("busy"));
+            q.auxiliary.store(7, SeqCst);
+            let status = cp.handoff_to(
+                0,
+                &q,
+                |_| {
+                    // Closure after acquisition does not reverse a completed push.
+                    assert_eq!(q.guard.fetch_or(1, SeqCst), 4);
+                    q.notification.store(old, SeqCst);
+                },
+                &mut slot,
+            );
+            assert_eq!(status, cp.handoff(0, 2));
+            assert_eq!(q.guard.load(SeqCst), 5);
+            assert_eq!(q.auxiliary.load(SeqCst), 8);
+            assert_eq!(q.notification.load(SeqCst), old | 2);
+            assert!(slot.is_some());
+        }
+        let q = words(0, 2);
+        let mut absent: Option<fn()> = None;
+        cp.handoff_to(0, &q, |_| q.notification.store(0, SeqCst), &mut absent);
+        assert_eq!(q.notification.load(SeqCst), 0);
+    }
+
+    #[test]
+    fn interrupted_push_never_reaches_notification() {
+        let cp = periodic();
+        let q = words(0, 0);
+        let mut slot = Some(|| panic!("unexpected wake"));
+        let stopped = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            cp.handoff_to(0, &q, |_| panic!("push interrupted"), &mut slot);
+        }));
+        assert!(stopped.is_err() && slot.is_some());
+        assert_eq!(q.auxiliary.load(SeqCst), 0);
+        assert_eq!(q.guard.load(SeqCst), 2);
+        assert_eq!(q.notification.load(SeqCst), 0);
+    }
+}
