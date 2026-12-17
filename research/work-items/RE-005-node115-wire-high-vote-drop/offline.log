@@ -1,0 +1,70 @@
+python3 research/work-items/RE-005-node115-wire-high-vote-drop/verify.py --write
+RE-005-node115-wire-high-vote-drop a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+clean build 1
+cargo +1.95.0 rustc --offline --locked --release --target x86_64-unknown-linux-gnu -- -C link-arg=-Wl,--emit-relocs -Ccodegen-units=16
+rejected: short extent, kind swap, opcode mutation, compiled table reference, compiled GOT reference, compiled branch, compiled table entry, node table reference, node GOT reference, node branch, node table entry
+0x46ee610 -> 0x46edf20 (1189 B), matched switch, GOT, tail and unwind
+0x4dfaa10 -> 0x4dfa0f0 (1189 B), matched switch, GOT, tail and unwind
+0x50f1e70 -> 0x50f1840 (1189 B), matched switch, GOT, tail and unwind
+0x53dccf0 -> 0x53dc6c0 (1189 B), matched switch, GOT, tail and unwind
+cargo +1.95.0 rustc --offline --locked --release --target x86_64-unknown-linux-gnu --features settlement -- -C link-arg=-Wl,--emit-relocs -Ccodegen-units=16
+rejected: short extent, kind swap, opcode mutation, compiled table reference, compiled GOT reference, compiled branch, compiled table entry, node table reference, node GOT reference, node branch, node table entry
+0x4c34ad0 -> 0x4c340e0 (1077 B), matched switch, GOT, tail and unwind
+cargo +1.95.0 rustc --offline --locked --release --target x86_64-unknown-linux-gnu --features question -- -C link-arg=-Wl,--emit-relocs -Ccodegen-units=16
+rejected: short extent, kind swap, opcode mutation, compiled table reference, compiled GOT reference, compiled branch, compiled table entry, node table reference, node GOT reference, node branch, node table entry
+0x563cb50 -> 0x563c200 (1013 B), matched switch, GOT, tail and unwind
+cargo +1.95.0 rustc --offline --locked --release --target x86_64-unknown-linux-gnu --features keywords -- -C link-arg=-Wl,--emit-relocs -Ccodegen-units=16
+held 0x5956750: 407 template differences
+held 0x5b24a50: 208 template differences
+{'bytes': 1505, 'raw_equal_bytes': 1341, 'relocation_bytes': 220, 'non_relocation_bytes': 1285, 'equal_non_relocation_bytes': 1285, 'windows': 7, 'raw_equal_windows': 0, 'relocation_qualified_windows': 7}
+clean build 2
+cargo +1.95.0 rustc --offline --locked --release --target x86_64-unknown-linux-gnu -- -C link-arg=-Wl,--emit-relocs -Ccodegen-units=16
+rejected: short extent, kind swap, opcode mutation, compiled table reference, compiled GOT reference, compiled branch, compiled table entry, node table reference, node GOT reference, node branch, node table entry
+0x46ee610 -> 0x46edf20 (1189 B), matched switch, GOT, tail and unwind
+0x4dfaa10 -> 0x4dfa0f0 (1189 B), matched switch, GOT, tail and unwind
+0x50f1e70 -> 0x50f1840 (1189 B), matched switch, GOT, tail and unwind
+0x53dccf0 -> 0x53dc6c0 (1189 B), matched switch, GOT, tail and unwind
+cargo +1.95.0 rustc --offline --locked --release --target x86_64-unknown-linux-gnu --features settlement -- -C link-arg=-Wl,--emit-relocs -Ccodegen-units=16
+rejected: short extent, kind swap, opcode mutation, compiled table reference, compiled GOT reference, compiled branch, compiled table entry, node table reference, node GOT reference, node branch, node table entry
+0x4c34ad0 -> 0x4c340e0 (1077 B), matched switch, GOT, tail and unwind
+cargo +1.95.0 rustc --offline --locked --release --target x86_64-unknown-linux-gnu --features question -- -C link-arg=-Wl,--emit-relocs -Ccodegen-units=16
+rejected: short extent, kind swap, opcode mutation, compiled table reference, compiled GOT reference, compiled branch, compiled table entry, node table reference, node GOT reference, node branch, node table entry
+0x563cb50 -> 0x563c200 (1013 B), matched switch, GOT, tail and unwind
+cargo +1.95.0 rustc --offline --locked --release --target x86_64-unknown-linux-gnu --features keywords -- -C link-arg=-Wl,--emit-relocs -Ccodegen-units=16
+held 0x5956750: 407 template differences
+held 0x5b24a50: 208 template differences
+{'bytes': 1505, 'raw_equal_bytes': 1341, 'relocation_bytes': 220, 'non_relocation_bytes': 1285, 'equal_non_relocation_bytes': 1285, 'windows': 7, 'raw_equal_windows': 0, 'relocation_qualified_windows': 7}
+bodies.bin ce01b5de460e759f5519f84438918db0ca9b1752d6ba212cd99bf06f54b346b4
+records.json a3ad762be0fa25320445d2c7774bcc614f9c19f9384502a0aa92d695c9c98542
+PASS two independent offline builds
+cargo test --offline --locked (separate empty CARGO_HOME for each manifest)
+research/work-items/RE-005-node115-wire-high-vote-drop
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+src/node115-alt-trading-action-deserialize
+running 6 tests
+test tests::hexadecimal_values_have_exact_or_bounded_lengths ... ok
+test tests::cancels_take_short_and_long_keys_and_no_others ... ok
+test tests::maps_are_rows_or_objects_with_unique_keys ... ok
+test tests::unknown_action_types_are_rejected ... ok
+test tests::votes_use_their_wire_letters ... ok
+test tests::modified_orders_are_named_by_number_or_cloid_and_scaled_by_eight_decimals ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+python3 -m unittest -v tests.test_wire_high_vote_drop_115 tests.test_action_wire_reuse_callee_audit_115
+test_both_operand_views (tests.test_wire_high_vote_drop_115.VoteDrop.test_both_operand_views) ... ok
+test_bounds_and_bytes (tests.test_wire_high_vote_drop_115.VoteDrop.test_bounds_and_bytes) ... ok
+test_rejected_copies (tests.test_wire_high_vote_drop_115.VoteDrop.test_rejected_copies) ... ok
+test_manifest (tests.test_action_wire_reuse_callee_audit_115.ReuseCalleeAudit.test_manifest) ... ok
+test_no_failing_copy_registered_from_re010_bodies (tests.test_action_wire_reuse_callee_audit_115.ReuseCalleeAudit.test_no_failing_copy_registered_from_re010_bodies) ... ok
+test_reuse_label_follows_compiled_function (tests.test_action_wire_reuse_callee_audit_115.ReuseCalleeAudit.test_reuse_label_follows_compiled_function) ... ok
+test_table_recomputes_from_target (tests.test_action_wire_reuse_callee_audit_115.ReuseCalleeAudit.test_table_recomputes_from_target) ... ok
+test_verdict_is_worst_site (tests.test_action_wire_reuse_callee_audit_115.ReuseCalleeAudit.test_verdict_is_worst_site) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 14.141s
+
+OK
+python3 tools/byte_window_overlaps.py
+PASS no overlaps

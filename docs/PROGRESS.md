@@ -45,7 +45,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
 | node115 | rust-alloc | 5,739,645/5,844,031 (98.21%) | 5,520/9,230 (59.80%) | 9,151/9,230 (99.14%) |
-| node115 | rust-core | 5,986,170/6,116,329 (97.87%) | 9,574/16,424 (58.29%) | 16,206/16,424 (98.67%) |
+| node115 | rust-core | 5,987,511/6,117,834 (97.87%) | 9,574/16,431 (58.27%) | 16,213/16,431 (98.67%) |
 | node115 | rust-std | 480,589/498,641 (96.38%) | 595/1,423 (41.81%) | 1,414/1,423 (99.37%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 21,537,886/22,609,702 (95.26%) | 36,317/55,305 (65.67%) | 54,903/55,305 (99.27%) |
@@ -74,9 +74,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 55,214,789/83,719,936 bytes (65.95178%). Raw-equal positions: 53,188,746/83,719,936 (63.53176%). Whole ELF reproduced: no.
+Compared .text: 55,216,294/83,719,936 bytes (65.95358%). Raw-equal positions: 53,190,087/83,719,936 (63.53336%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 111,737 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 111,744 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -96475,6 +96475,13 @@ Of 135,313 node #115 unwind-index entries, 111,737 start at the address of a com
 | [MessagePack Signature writer for sequence (0x53d7120)](../research/work-items/RE-005-i3912-signature-rmp-link/placements.json) | `0x53d7120..0x53d72a5` | first-party clean-room rebuild | 389/389 (100.00%) |
 | [Tagged MultiSig MessagePack collection writer with inline payload (0x2d45780)](../research/work-items/RE-005-i3912-multisig-outer-writers/comparison.json) | `0x2d45780..0x2d45a72` | first-party clean-room rebuild | 754/754 (100.00%) |
 | [Tagged MultiSig MessagePack sequence writer with inline payload (0x4d91dd0)](../research/work-items/RE-005-i3912-multisig-outer-writers/comparison.json) | `0x4d91dd0..0x4d920a8` | first-party clean-room rebuild | 728/728 (100.00%) |
+| [core::ptr::drop_in_place<ValidatorL1VoteAction> (0x46ee610)](../research/work-items/RE-005-node115-wire-high-vote-drop/records.json) | `0x46ee610..0x46ee662` | rustc 1.95.0 sysroot instantiated for Action payload | 72/82 (87.80%) |
+| [core::ptr::drop_in_place<ValidatorL1VoteAction> (0x4dfaa10)](../research/work-items/RE-005-node115-wire-high-vote-drop/records.json) | `0x4dfaa10..0x4dfaa62` | rustc 1.95.0 sysroot instantiated for Action payload (reused for an additional target copy) | 72/82 (87.80%) |
+| [core::ptr::drop_in_place<ValidatorL1VoteAction> (0x50f1e70)](../research/work-items/RE-005-node115-wire-high-vote-drop/records.json) | `0x50f1e70..0x50f1ec2` | rustc 1.95.0 sysroot instantiated for Action payload (reused for an additional target copy) | 73/82 (89.02%) |
+| [core::ptr::drop_in_place<ValidatorL1VoteAction> (0x53dccf0)](../research/work-items/RE-005-node115-wire-high-vote-drop/records.json) | `0x53dccf0..0x53dcd42` | rustc 1.95.0 sysroot instantiated for Action payload (reused for an additional target copy) | 72/82 (87.80%) |
+| [core::ptr::drop_in_place<ValidatorL1VoteAction> (0x4c34ad0)](../research/work-items/RE-005-node115-wire-high-vote-drop/records.json) | `0x4c34ad0..0x4c34b22` | rustc 1.95.0 sysroot instantiated for Action payload | 72/82 (87.80%) |
+| [core::ptr::drop_in_place<ValidatorL1VoteAction> (0x563cb50)](../research/work-items/RE-005-node115-wire-high-vote-drop/records.json) | `0x563cb50..0x563cba2` | rustc 1.95.0 sysroot instantiated for Action payload | 73/82 (89.02%) |
+| [core::ptr::drop_in_place<OutcomeDeployOperation> (0x563c200)](../research/work-items/RE-005-node115-wire-high-vote-drop/records.json) | `0x563c200..0x563c5f5` | rustc 1.95.0 sysroot instantiated for Action payload | 907/1,013 (89.54%) |
 | [l1/qtys 256-bit unsigned subtraction with borrow (0x2ccdd80)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x2ccdd80..0x2ccddb1` | first-party clean-room rebuild | 49/49 (100.00%) |
 | [l1/qtys 256-bit unsigned subtraction with borrow (0x43be060)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x43be060..0x43be091` | first-party clean-room rebuild | 49/49 (100.00%) |
 | [l1/qtys 256-bit unsigned subtraction with borrow (0x564c830)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x564c830..0x564c861` | first-party clean-room rebuild | 49/49 (100.00%) |
