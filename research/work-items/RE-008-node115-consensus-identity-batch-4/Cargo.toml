@@ -1,0 +1,20 @@
+[package]
+name = "rpc-probe"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[workspace]
+
+[[bin]]
+name = "rpc-probe"
+path = "root.rs"
+
+[dependencies]
+parking_lot = "=0.12.4"
+
+[profile.release]
+overflow-checks = true
+codegen-units = 16
+lto = "thin"
