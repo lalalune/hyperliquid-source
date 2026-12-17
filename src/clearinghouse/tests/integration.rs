@@ -865,3 +865,37 @@ fn liquidation_clamp_boundary_2_pow_63_minus_1024_truncates_not_saturates() {
     assert_eq!(remaining, 1_023);
     assert!(!a.saturated);
 }
+
+#[test]
+fn duplicate_position_row_is_folded_once() {
+    // Cross long: product = 100_000 * 10 = 1_000_000, divisor 10 ->
+    // quotient 100_000, so one row contributes +900_000 to the fold.
+    let long = (
+        0,
+        PositionRiskRecord {
+            tag: 0,
+            divisor: 10,
+            stored_balance: 0,
+            signed_size: 10,
+            entry_ntl: 0,
+        },
+    );
+    let oracle_rows = [100_000];
+    // Against a -1_500_000 start the single position leaves a 600_000
+    // deficit; listing the same row twice must not erase it.
+    let res = fold_account_positions(-1_500_000, &[long, long], &oracle_rows).unwrap();
+    assert_eq!(res.raw_accumulator, -600_000);
+    assert_eq!(res.required_equity, 600_000);
+
+    // The mirrored short contributes -1_100_000 once, not twice.
+    let short = (
+        0,
+        PositionRiskRecord {
+            signed_size: -10,
+            ..long.1
+        },
+    );
+    let res = fold_account_positions(0, &[short, short], &oracle_rows).unwrap();
+    assert_eq!(res.raw_accumulator, -1_100_000);
+    assert_eq!(res.required_equity, 1_100_000);
+}
