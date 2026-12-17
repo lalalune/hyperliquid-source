@@ -269,6 +269,23 @@ def test_native_width_exactness():
         raise AssertionError("bool outer counter not refused")
 
 
+def test_lazy_first_null_qword_spelling():
+    # [inner] is a qword: a plain 0 (or 2**64 wrapping to it) is
+    # the null the binary tests, not only None, so with field20
+    # also zero the callback must not run (flag still set), and
+    # with field20 nonzero it runs exactly as for None.
+    for null_first in (0, 2**64):
+        seen = []
+        arg = {"inner": {"first": null_first, "field20": 0},
+               "cb_arg": "x", "flag": 0}
+        lazy_init(arg, lambda i, a: seen.append((i, a)))
+        assert seen == [] and arg["flag"] == 1
+        inner = {"first": null_first, "field20": 4}
+        arg = {"inner": inner, "cb_arg": "x", "flag": 0}
+        lazy_init(arg, lambda i, a: seen.append((i, a)))
+        assert seen == [(inner, "x")] and arg["flag"] == 1
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
