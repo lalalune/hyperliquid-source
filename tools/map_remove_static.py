@@ -244,7 +244,69 @@ GROW_SLOT = 0x64eaf78
 FNV_BASIS = bytes.fromhex('25232284e49cf2cb')
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_tuple(value, name):
+    if type(value) is not tuple:
+        raise ValueError("%s is not an exact tuple" % name)
+    return value
+
+
+def _exact_set(value, name):
+    if type(value) is not set:
+        raise ValueError("%s is not an exact set" % name)
+    return value
+
+
 def read(data, va, n):
+    data = _exact_data(data); _exact_int(va, 'va'); _exact_int(n, 'n')
     for s in sections(data):
         if s['type'] != 8 and s['address'] <= va < s['address'] + s['size']:
             off = s['offset'] + va - s['address']
@@ -255,16 +317,21 @@ def read(data, va, n):
 
 
 def _pin(data, site, expected, label):
+    data = _exact_data(data); _exact_int(site, 'site'); _exact_bytes(expected, 'expected'); _exact_str(label, 'label')
     if read(data, site, len(expected))[1] != expected:
         raise ValueError(f'{label} changed')
 
 
 def _pins(data, table, role):
+    data = _exact_data(data); _exact_dict(table, 'table'); _exact_str(role, 'role')
+    for _label, _row in table.items():
+        _exact_str(_label, 'pin label'); _exact_tuple(_row, 'pin row'); _exact_int(_row[0], 'pin site'); _exact_bytes(_row[1], 'pin expected')
     for label, (site, expected) in table.items():
         _pin(data, site, expected, f'{role} {label}')
 
 
 def _slot_call(data, site, slot, label):
+    data = _exact_data(data); _exact_int(site, 'site'); _exact_int(slot, 'slot'); _exact_str(label, 'label')
     raw = read(data, site, 6)[1]
     require(raw[:2] in (b'\xff\x15', b'\xff%'),
             f'{label} is not a slot call')
@@ -273,6 +340,7 @@ def _slot_call(data, site, slot, label):
 
 
 def _relocations(data, name):
+    data = _exact_data(data); _exact_str(name, 'name')
     s = next(s for s in sections(data) if s['name'] == name)
     out = {}
     for off in range(s['offset'], s['offset'] + s['size'], 24):
@@ -283,6 +351,7 @@ def _relocations(data, name):
 
 
 def _dynsym_names(data):
+    data = _exact_data(data)
     secs = sections(data)
     sym = next(s for s in secs if s['name'] == '.dynsym')
     strs = next(s for s in secs if s['name'] == '.dynstr')
@@ -296,6 +365,7 @@ def _dynsym_names(data):
 
 
 def slot_bindings(data):
+    data = _exact_data(data)
     rel = _relocations(data, '.rela.dyn')
     names = _dynsym_names(data)
     out = {}
@@ -318,6 +388,7 @@ def slot_bindings(data):
 
 
 def _text(data):
+    data = _exact_data(data)
     secs = sections(data)
     text = next(s for s in secs if s['name'] == '.text')
     return data[text['offset']:text['offset'] + text['size']], \
@@ -325,6 +396,7 @@ def _text(data):
 
 
 def _fde_bodies(data):
+    data = _exact_data(data)
     _, fs, _ = fde_extents(data)
     starts = sorted(f['start'] for f in fs)
     by_start = {f['start']: f for f in fs}
@@ -332,6 +404,7 @@ def _fde_bodies(data):
 
 
 def _body_of(starts, by_start, va):
+    _exact_list(starts, 'starts'); _exact_dict(by_start, 'by_start'); _exact_int(va, 'va')
     i = bisect.bisect_right(starts, va) - 1
     if i >= 0:
         f = by_start[starts[i]]
@@ -342,6 +415,9 @@ def _body_of(starts, by_start, va):
 
 def direct_call_census(data, targets):
     """E8 and E9 sites per target, as [site, opcode] pairs."""
+    data = _exact_data(data); _exact_tuple(targets, 'targets')
+    for _t in targets:
+        _exact_int(_t, 'target')
     raw, base = _text(data)
     found = {t: [] for t in targets}
     for op in (0xe8, 0xe9):
@@ -357,6 +433,7 @@ def direct_call_census(data, targets):
 
 
 def slot_call_census(data, slot):
+    data = _exact_data(data); _exact_int(slot, 'slot')
     raw, base = _text(data)
     hits = []
     for m in re.finditer(rb'\xff[\x15\x25]', raw):
@@ -378,6 +455,9 @@ def riprel_census(data, targets):
     form) and without (6-byte form). Byte-pattern census;
     corroborated for these two targets by a full objdump
     disassembly grep (see README)."""
+    data = _exact_data(data); _exact_tuple(targets, 'targets')
+    for _t in targets:
+        _exact_int(_t, 'target')
     raw, base = _text(data)
     hits = {t: set() for t in targets}
     for m in re.finditer(
@@ -411,6 +491,7 @@ def riprel_census(data, targets):
 
 
 def fnv_bodies(data, starts, by_start):
+    data = _exact_data(data); _exact_list(starts, 'starts'); _exact_dict(by_start, 'by_start')
     raw, base = _text(data)
     bodies = set()
     for m in re.finditer(
@@ -425,6 +506,7 @@ def fnv_bodies(data, starts, by_start):
 def byte_imm_stores(raw, val):
     """Sites of `mov byte ptr [mem], imm8` (C6 /0, mod != 3)
     whose immediate equals val; returns body-relative offsets."""
+    _exact_bytes(raw, 'raw'); _exact_int(val, 'val')
     hits = []
     for m in re.finditer(rb'\xc6', raw):
         i = m.start()
@@ -454,6 +536,7 @@ def byte_imm_stores(raw, val):
 
 
 def _has_imul58(raw):
+    _exact_bytes(raw, 'raw')
     return re.search(
         rb'[\x48\x49\x4c\x4d]\x6b[\x00-\xff]\x58', raw) is not None or \
         re.search(
@@ -465,6 +548,7 @@ def tied_erase_candidates(data, fs):
     """Bodies that store an immediate 0x80 byte AND carry a
     tie to a 0x58-bucket map: imul 0x58, the FNV basis, a
     bcmp slot call, or a call to the map drop 0x4742960."""
+    data = _exact_data(data); _exact_list(fs, 'fs')
     out = []
     for f in fs:
         raw = read(data, f['start'], f['end'] - f['start'])[1]
@@ -496,6 +580,7 @@ def tied_erase_candidates(data, fs):
 def tzcnt_bsr_bodies(data, fs):
     """Bodies with the erase_no_drop census shape: a REX
     tzcnt, a REX bsr/lzcnt, and a register byte store."""
+    data = _exact_data(data); _exact_list(fs, 'fs')
     out = []
     for f in fs:
         raw = read(data, f['start'], f['end'] - f['start'])[1]
@@ -516,6 +601,7 @@ def tzcnt_bsr_bodies(data, fs):
 def mov80_imul58_bodies(data, fs):
     """Bodies that materialise 0x80 into a byte register
     (mov r8b/al/..., 0x80 forms) while using imul 0x58."""
+    data = _exact_data(data); _exact_list(fs, 'fs')
     out = []
     for f in fs:
         raw = read(data, f['start'], f['end'] - f['start'])[1]
@@ -528,6 +614,7 @@ def mov80_imul58_bodies(data, fs):
 def cluster_imm_stores(data, fs):
     """Immediate 0x80 / 0xff byte stores per body inside the
     S family cluster range."""
+    data = _exact_data(data); _exact_list(fs, 'fs')
     out = {}
     for f in fs:
         if not (CLUSTER_LO <= f['start'] < CLUSTER_HI):
@@ -543,6 +630,7 @@ def cluster_imm_stores(data, fs):
 
 
 def rela_addend_census(data, target):
+    data = _exact_data(data); _exact_int(target, 'target')
     out = {}
     for name in ('.rela.dyn', '.rela.plt'):
         rel = _relocations(data, name)
@@ -555,6 +643,7 @@ def rela_addend_census(data, target):
 def absolute_word_census(data, value):
     """File offsets of the 64-bit little-endian word `value`,
     classified by containing section."""
+    data = _exact_data(data); _exact_int(value, 'value')
     pat = struct.pack('<Q', value)
     secs = sections(data)
     hits = []
@@ -572,6 +661,7 @@ def absolute_word_census(data, value):
 
 
 def analyze(data):
+    data = _exact_data(data)
     if hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('wrong node115 capture')
     _pins(data, CLEANUP_PINS, 'marked_cleanup')
@@ -790,6 +880,7 @@ def analyze(data):
 
 
 def _objdump(path, start, end):
+    _exact_path(path, 'path'); _exact_int(start, 'start'); _exact_int(end, 'end')
     return subprocess.check_output(
         ['objdump', '-d', '-M', 'intel', '--insn-width=16',
          f'--start-address={start:#x}', f'--stop-address={end:#x}',
@@ -810,6 +901,7 @@ WINDOWS = [
 
 
 def generate(binary, output):
+    _exact_path(binary, 'binary'); _exact_path(output, 'output')
     data = Path(binary).read_bytes()
     if hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('wrong node115 capture')
