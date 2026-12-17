@@ -5,8 +5,9 @@ use node115_write_progress::{BOUNDS_FAILURE, CONTINUE, TRANSFORM, advance, charg
 use std::borrow::Cow;
 use std::cell::Cell;
 use std::io::{self, Write};
+use std::sync::Mutex;
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::task::Poll as Task;
+use std::task::{Poll as Task, Waker};
 use std::time::Duration;
 
 enum Mode<'a> {
@@ -49,6 +50,38 @@ pub enum WriteReadiness {
     Ready { bits: u64, generation: u8 },
     Shutdown,
     Pending,
+}
+
+impl WriteReadiness {
+    /// Writable interest only. The producer shares this slot and word with
+    /// the poller and owns notification. Recheck while holding the slot so
+    /// publication during registration cannot leave the sender stalled.
+    pub fn poll(shared: &AtomicU64, slot: &Mutex<Option<Waker>>, current: &Waker) -> Self {
+        fn sample(word: u64) -> WriteReadiness {
+            let bits = word & 0xa;
+            if word & (1 << 31) != 0 {
+                WriteReadiness::Shutdown
+            } else if bits != 0 {
+                WriteReadiness::Ready {
+                    bits,
+                    generation: (word >> 16) as u8,
+                }
+            } else {
+                WriteReadiness::Pending
+            }
+        }
+        match sample(shared.load(Ordering::SeqCst)) {
+            Self::Pending => {
+                let mut saved = slot.lock().unwrap_or_else(|e| e.into_inner());
+                match &mut *saved {
+                    Some(old) => old.clone_from(current),
+                    None => *saved = Some(current.clone()),
+                }
+                sample(shared.load(Ordering::SeqCst))
+            }
+            ready => ready,
+        }
+    }
 }
 
 struct SocketWrite<'a, S, R> {
