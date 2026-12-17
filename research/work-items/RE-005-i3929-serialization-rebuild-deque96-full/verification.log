@@ -1,0 +1,29 @@
+make doctor >work/i3929-doctor.log 2>&1: PASS
+make verify >work/i3929-verify.log 2>&1: PASS (before new packet)
+make reproduce >work/i3929-reproduce.log 2>&1: PASS
+python3 -B research/work-items/RE-005-i3929-serialization-rebuild-deque96-full/replay.py: PASS
+{
+  "deque": {
+    "mode": "extent-mismatch",
+    "source_length": 529,
+    "target_length": 536
+  },
+  "scalar": {
+    "mode": "aligned",
+    "source_length": 155,
+    "target_length": 155
+  },
+  "words": {
+    "mode": "aligned",
+    "source_length": 151,
+    "target_length": 151
+  }
+}
+
+PASS: two builds, offline tests, six compiled mutations, 306 static corruptions; full identity false
+python3 -B research/work-items/RE-005-i3929-serialization-rebuild-deque96-full/replay.py (manifest-enforcing default replay): PASS
+Isolated replay root /home/user/jobs/1/work/deque96-full-paths/isolated-a: PASS
+Isolated replay root /home/user/jobs/1/work/deque96-full-paths/longer-isolated-path-b: PASS
+Each isolated root contains only this packet and artifacts/node/115/hl-node; both rebuild twice and run all controls.
+make doctor reports analysis_ready=true, exact_rebuild_ready=false.
+Full repository suite/catalogue: assigned to coordinator, not run by this worker.
