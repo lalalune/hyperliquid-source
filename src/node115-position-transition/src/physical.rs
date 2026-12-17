@@ -1,4 +1,4 @@
-//! Physical position merges at 0x4205f50 with a ring source.
+//! Physical position merges at 0x4205f50.
 use crate::{
     merge::{Position, Saturation},
     ring::PositionRing,
@@ -35,8 +35,16 @@ impl PositionRing {
         report: impl FnMut(u64, Saturation),
     ) -> Result<Storage, UpdateError> {
         self.merge_shared(&mut source, &mut active, report);
+        self.insert_residuals(source.visits().copied(), active)
+    }
+
+    fn insert_residuals(
+        mut self,
+        residuals: impl Iterator<Item = crate::ring::Entry>,
+        mut active: u64,
+    ) -> Result<Storage, UpdateError> {
         let mut tree = None;
-        for &entry in source.visits() {
+        for entry in residuals {
             if tree.is_none() && self.upsert(entry).is_err() {
                 let sorted: Vec<_> = self.visits().map(|e| (e.key, payload(&e.row))).collect();
                 tree =
@@ -77,11 +85,49 @@ impl Storage {
     /// The active count belongs to the destination in either representation.
     pub fn combine_ring(
         self,
-        mut source: PositionRing,
+        source: PositionRing,
+        report: impl FnMut(u64, Saturation),
+    ) -> Result<Self, UpdateError> {
+        self.combine_source(MergeSource::Ring(source), report)
+    }
+
+    /// Merge two sorted unique collections (tags 0/1). Only the
+    /// destination's active count survives the handoff at 0x42062c6.
+    pub fn combine(
+        self,
+        source: Storage,
+        report: impl FnMut(u64, Saturation),
+    ) -> Result<Self, UpdateError> {
+        self.combine_source(source.try_into()?, report)
+    }
+
+    fn combine_source(
+        self,
+        mut source: MergeSource,
         mut report: impl FnMut(u64, Saturation),
     ) -> Result<Self, UpdateError> {
         let mut image = match self {
-            Self::Ring { rows, active } => return rows.combine_physical(source, active, report),
+            Self::Ring {
+                mut rows,
+                mut active,
+            } => {
+                if let MergeSource::Ring(ring) = source {
+                    return rows.combine_physical(ring, active, report);
+                }
+                for entry in rows.snapshot().visits() {
+                    if let Some(other) = source.remove(entry.key) {
+                        let row = rows.occupied(entry.key).ok_or(UpdateError::InvalidImage)?;
+                        if let Some(next) =
+                            crate::book::merge_occupied(row, Some(&other), active, |event| {
+                                report(entry.key, event)
+                            })
+                        {
+                            active = next;
+                        }
+                    }
+                }
+                return rows.insert_residuals(source.residuals(), active);
+            }
             Self::Tree(image) => image,
         };
         let mut active = u64::from_le_bytes(
@@ -94,7 +140,7 @@ impl Storage {
         // 0x3cd25ef checks length on the first write, even on a hit.
         // Any live source forces at least one write in one of the passes.
         let length = u64::from_le_bytes(image[24..32].try_into().unwrap());
-        if length < 32 && source.shape().2 != 0 {
+        if length < 32 && source.residuals().next().is_some() {
             let mut slots = Vec::new();
             tree::consume_order(&image, |visit| {
                 if let tree::Visit::Row { key, bytes, .. } = visit {
@@ -104,9 +150,9 @@ impl Storage {
                     });
                 }
             })?;
-            return PositionRing::from_slots(slots, 0, length as usize)
-                .ok_or(UpdateError::InvalidImage)?
-                .combine_physical(source, active, report);
+            let rows = PositionRing::from_slots(slots, 0, length as usize)
+                .ok_or(UpdateError::InvalidImage)?;
+            return Self::Ring { rows, active }.combine_source(source, report);
         }
         // The clone at 0x4205f92 supplies the original traversal order.
         // Queue only hits: replacements cannot affect other unique keys.
@@ -128,7 +174,7 @@ impl Storage {
             }
             tree::upsert(&mut image, 8, key, payload(&row))?.ok_or(UpdateError::InvalidImage)?;
         }
-        for entry in source.visits() {
+        for entry in source.residuals() {
             tree::upsert_growing(&mut image, 8, entry.key, payload(&entry.row))?;
             active = active.saturating_add(u64::from(entry.row.size != 0));
         }
@@ -170,6 +216,21 @@ impl TryFrom<Storage> for MergeSource {
 }
 
 impl MergeSource {
+    // Only one arm contributes. Both iterate in ascending unsigned order.
+    fn residuals(&self) -> impl Iterator<Item = crate::ring::Entry> + '_ {
+        let (ring, tree) = match self {
+            Self::Ring(rows) => (Some(rows), None),
+            Self::Tree(rows) => (None, Some(rows)),
+        };
+        ring.into_iter()
+            .flat_map(|rows| rows.visits().copied())
+            .chain(
+                tree.into_iter()
+                    .flatten()
+                    .map(|(&key, &row)| crate::ring::Entry { key, row }),
+            )
+    }
+
     /// 0x3ce5cf0. A tree miss can also trigger conversion. A source
     /// collection's active counter is not used by this operation.
     pub fn remove(&mut self, key: u64) -> Option<Position> {
