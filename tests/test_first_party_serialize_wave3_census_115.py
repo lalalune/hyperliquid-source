@@ -63,6 +63,42 @@ class FirstPartySerializeWave3Census115Test(unittest.TestCase):
             for a, b, eid in existing_ivs:
                 self.assertFalse(s < b and a < e, f"overlap node115-fp-ser3-{idx:04d} vs {eid}")
 
+    def test_nv_replay_keeps_one_owner_and_binds_both_bodies(self):
+        start, end = 0x5A80250, 0x5A80369
+        interval = (start, end, census.GOSSIP_RECORDS)
+        rec, = (r for r in json.loads((PACKET / "records.json").read_bytes())["records"]
+                if r["start"] == start)
+        offset = rec["source_offset"]
+        src = (PACKET / "bodies.bin").read_bytes()[offset:offset + end - start]
+        elf = (ROOT / census.TARGET).read_bytes()
+        text, *_ = census.load_node115_sections_and_rela(elf)
+        off = text["offset"] + start - text["address"]
+        tgt = elf[off:off + end - start]
+        replay = census.same_gossip_replay
+        self.assertTrue(replay(rec, interval, src, tgt, elf, text))
+        for iv, source, target in (
+            ((start, end - 1, interval[2]), src, tgt),
+            ((start, end, "other/records.json"), src, tgt),
+            (interval, bytes([src[0] ^ 1]) + src[1:], tgt),
+            (interval, src, bytes([tgt[0] ^ 1]) + tgt[1:]),
+        ):
+            self.assertFalse(replay(rec, iv, source, target, elf, text))
+
+        registry = json.loads((ROOT / "research/byte-windows.json").read_bytes())
+        owners = []
+        for path in [None, *registry["shards"]]:
+            shard = registry if path is None else json.loads((ROOT / path).read_bytes())
+            owners.extend(w for w in shard["windows"] if w["target"] == "node115"
+                          and w["start"] < end and w["end"] > start)
+        owner, = owners
+        self.assertEqual((owner["start"], owner["end"], owner["id"]),
+                         (start, end, "node115-fp-ser3-node-runtime-5a80250"))
+        self.assertEqual(owner["target_body_sha256"], census.sha(tgt))
+        prior = owner["prior_candidate"]
+        self.assertEqual(prior["evidence"], str(PACKET.relative_to(ROOT) / "records.json"))
+        self.assertEqual(prior["source"]["body_sha256"], census.sha(src))
+        self.assertEqual(prior["source"]["offset"], offset)
+
     def test_cli_verify_self_test(self) -> None:
         env = os.environ.copy()
         env["PYTHONDONTWRITEBYTECODE"] = "1"
