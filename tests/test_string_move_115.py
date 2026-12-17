@@ -185,5 +185,49 @@ check("self move leaves capacity unread", _self.size == 0
       and _self.capacity is True)
 
 
+# Null source pointer: not inline (inline is exactly ptr naming
+# the object's own inline buffer), so the buffer-exchange arm
+# runs: dst takes the null pointer/size/capacity, src is left
+# inline-empty. It must not copy the source's inline buffer.
+_src = StringObj(b"abc", null_pointer=True, capacity=15)
+_dst = inline(b"tiny")
+move_assign(_dst, _src)
+check("null src dst takes null pointer", _dst.ptr is None)
+check("null src dst takes size/capacity",
+      _dst.size == 3 and _dst.capacity == 15)
+check("null src src inline-empty",
+      _src.is_inline and _src.size == 0 and _src.inline_buf[0] == 0)
+
+
+# Null-qword pointer spellings: a plain integer 0 (or 2**64
+# wrapping to it) is the null pointer, exactly like None, on
+# the self-move, heap-exchange and copy-guard paths.
+for _null_ptr in (0, 2 ** 64):
+    _obj = inline(b"abc")
+    _obj.ptr = _null_ptr
+    check("null qword content empty: %r" % _null_ptr,
+          _obj.content() == b"" and _obj.buffer() is None)
+    move_assign(_obj, _obj)
+    check("null qword self move inline: %r" % _null_ptr,
+          _obj.is_inline and _obj.size == 0
+          and _obj.inline_buf[0] == 0)
+    _dst = inline(b"tiny")
+    _dst.ptr = _null_ptr
+    _src = heap(b"takeover", capacity=20)
+    _buf = _src.ptr
+    move_assign(_dst, _src)
+    check("null qword dst takes src buffer: %r" % _null_ptr,
+          _dst.ptr is _buf and _dst.content() == b"takeover")
+    check("null qword dst src inline-empty: %r" % _null_ptr,
+          _src.is_inline and _src.size == 0)
+    _dst = inline(b"tiny")
+    _dst.ptr = _null_ptr
+    try:
+        move_assign(_dst, inline(b"x"))
+        check("null qword dst copy raises: %r" % _null_ptr, False)
+    except ValueError:
+        check("null qword dst copy raises: %r" % _null_ptr, True)
+
+
 if __name__ == "__main__":
     sys.exit(main())
