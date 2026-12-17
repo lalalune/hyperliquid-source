@@ -64,7 +64,7 @@ with tempfile.TemporaryDirectory(prefix='.replay-',dir=P) as td:
  assert 'result equal' not in badcfi
  exe=td/'tests';run(['rustc','+1.95.0','--edition=2021','-C','opt-level=3',P/'tests.rs','-o',exe]);tests=run([exe])
  report={'target_sha256':DIGEST,'address':hex(START),'end':hex(END),'target_body_sha256':sha(target),'source_body_sha256':sha(body),'body_length':len(body),'placed_body_sha256':sha(placed),'raw_equal_before_placement':sum(a==b for a,b in zip(body,target)),'full_equal_after_two_declared_relocations':True,'two_object_builds_identical':True,'relocations':[{'offset':hex(r['r_offset']),'type':r['r_info_type'],'symbol':n} for r,n in zip(rr,names)],'helpers':helpers,'body_single_byte_controls_rejected':rejected,'cfi':cfi,'cfi_corruption':badcfi,'tests':tests,'compiler':run(['rustc','+1.95.0','-vV']),'objdump':run(['objdump','--version']).splitlines()[0]}
- (P/'observations.json').write_text(json.dumps(report,indent=2)+'\n')
- (P/'target.asm').write_text(run(['objdump','-d',f'--start-address={START}',f'--stop-address={END}',ROOT/'artifacts/node/115/hl-node']))
- (P/'source.asm').write_text(run(['objdump','-dr','--section=.text.recovered',objects[0]]).replace(str(objects[0]),'probe.o'))
+ assert (P/'observations.json').read_text()==json.dumps(report,indent=2)+'\n'
+ assert (P/'target.asm').read_text()==run(['objdump','-d',f'--start-address={START}',f'--stop-address={END}','artifacts/node/115/hl-node'])
+ assert (P/'source.asm').read_text()==run(['objdump','-dr','--section=.text.recovered',objects[0]]).replace(str(objects[0]),'probe.o')
  print(json.dumps(report,indent=2))

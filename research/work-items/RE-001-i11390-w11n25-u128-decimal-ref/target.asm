@@ -1,5 +1,5 @@
 
-/home/user/shards/run3/artifacts/node/115/hl-node:     file format elf64-x86-64
+artifacts/node/115/hl-node:     file format elf64-x86-64
 
 
 Disassembly of section .text:
