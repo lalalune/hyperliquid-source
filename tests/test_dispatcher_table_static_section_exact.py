@@ -133,6 +133,14 @@ class DispatcherTableSectionExactTests(unittest.TestCase):
                                   0x2c00, 24)]))
         with self.assertRaises(ValueError):
             subject.relocations(elf(headers(), [(0x2000, RELA2)]))
+    def test_relocations_alloc_sht_relr_refused(self):
+        hdrs = headers(extra=[{'type': 19, 'flags': 2,
+                               'address': 0x408000, 'offset': 0x2d00,
+                               'size': 8, 'link': 2, 'entsize': 8}])
+        self.use(rows(extra=[sec('.relr.dyn', 19, 2, 0x408000,
+                                  0x2d00, 8)]))
+        with self.assertRaises(ValueError):
+            subject.relocations(elf(hdrs, [(0x2000, RELA2)]))
     def test_relocations_alloc_sht_rel_refused(self):
         hdrs = headers(extra=[{'type': 9, 'flags': 2,
                                'address': 0x408000, 'offset': 0x2d00,
