@@ -52,7 +52,8 @@ fn buffered_draw_fast_path_and_epoch_sign_bit_wraparound() {
 
 #[test]
 fn entropy_resume_write_ordering_and_unavailable_contract() {
-    // BudgetOverflow preserves earlier seed install + zeroed tail + observed_epoch update.
+    // On Seed + BudgetOverflow, #115 (0x5bb9969..0x5bb9971) stores base_budget into remaining
+    // before the checked subtraction, alongside seed install + zeroed tail + observed_epoch.
     let mut s = sample_state(64, 0, i64::MIN + 255, 3);
     let Step::Entropy(req) = begin(&mut s, 77) else {
         panic!("expected Entropy when remaining == 0");
@@ -62,9 +63,18 @@ fn entropy_resume_write_ordering_and_unavailable_contract() {
     assert_eq!(&s.key_state[..32], &[0x33; 32]);
     assert_eq!(&s.key_state[32..], &[0x00; 16]);
     assert_eq!(s.observed_epoch, 77);
-    // A seed stores the base budget as the remaining budget at 0x5bb996d before the
-    // checked subtraction (RE-001-node115-rng-reseed-emulation), so overflow leaves it.
     assert_eq!(s.remaining, i64::MIN + 255);
+
+    // On Unavailable + BudgetOverflow, remaining keeps its prior value and key_state stays intact.
+    let mut u_ovf = sample_state(64, -7, i64::MIN + 255, 4);
+    let Step::Entropy(req_ovf) = begin(&mut u_ovf, 88) else {
+        panic!("expected Entropy when remaining < 0");
+    };
+    let err2 = req_ovf.resume(EntropyOutcome::Unavailable);
+    assert!(matches!(err2, Err(BudgetOverflow)));
+    assert_eq!(u_ovf.key_state, [0xaa; 48]);
+    assert_eq!(u_ovf.observed_epoch, 88);
+    assert_eq!(u_ovf.remaining, -7);
 
     // Exact boundary base_budget == i64::MIN + 256 succeeds with remaining == i64::MIN,
     // and EntropyOutcome::Unavailable leaves key_state untouched.
