@@ -1,6 +1,6 @@
 //! #115 0x36c7f70 via 0x3bcb550. Valid unique ring keys only.
-//! Pass the selected epoch's members and the shared exceeds_threshold
-//! comparator. Tree input and missing storage stay distinct from false.
+//! Active ring weights and either representation of the first voter set.
+//! Requires consistent ordered nodes and unique member keys.
 extern crate alloc;
 use super::{Selected, TREE};
 use crate::{project_descriptor, word};
@@ -39,15 +39,38 @@ pub fn ring_quorum<'a>(
             return None;
         }
     }
-    let Selected::Ring(spans) = selected else {
-        return None;
-    };
     let mut keys = BTreeSet::new();
-    for (ptr, n) in spans {
-        if n != 0 {
-            let bytes = resolve(ptr)?.get(..(n as usize).checked_mul(32)?)?;
-            keys.extend(bytes.as_chunks::<32>().0.iter().copied());
+    match selected {
+        Selected::Ring(spans) => {
+            for (ptr, n) in spans {
+                if n != 0 {
+                    let bytes = resolve(ptr)?.get(..(n as usize).checked_mul(32)?)?;
+                    keys.extend(bytes.as_chunks::<32>().0.iter().copied());
+                }
+            }
         }
+        Selected::Tree {
+            root,
+            height,
+            count,
+        } if count != 0 => {
+            if root == 0 || height > 63 {
+                return None;
+            }
+            // 0x3dd9f10 uses 0x37c9490 for the first and later keys.
+            let descriptor = [TREE, root, height, count].map(u64::to_le_bytes);
+            let voters = crate::Layout {
+                parent: 0x160,
+                values: 0,
+                edge: 0x168,
+                children: 0x170,
+            };
+            crate::walk_tree(descriptor.as_flattened(), &resolve, voters, |key: &Key| {
+                keys.insert(*key);
+                Some(())
+            })?;
+        }
+        Selected::Tree { .. } => {}
     }
     Some(compare(&weights, keys))
 }
