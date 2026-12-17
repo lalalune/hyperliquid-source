@@ -129,3 +129,71 @@ pub fn locate32(
 ) -> Result<usize, usize> {
     rows.binary_search_by(|row| row.key.cmp(key))
 }
+
+/// Logical per-family support storage after admission. Flat rows must be
+/// strictly sorted by key. A tree can shrink between updates, so its current
+/// length alone does not identify the representation used on the last vote.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum SupportMap<K> {
+    Flat(std::collections::VecDeque<FlatRow<K>>),
+    Tree(std::collections::BTreeMap<K, Payload>),
+}
+
+impl<K: Ord> SupportMap<K> {
+    fn update(
+        &mut self,
+        key: K,
+        incoming: Payload,
+        locate: impl FnOnce(&std::collections::VecDeque<FlatRow<K>>, &K) -> Result<usize, usize>,
+    ) -> Option<Payload> {
+        if let Self::Tree(tree) = self {
+            if tree.len() >= 32 {
+                return tree.insert(key, incoming);
+            }
+            // Demotion precedes lookup, even when replacing an existing vote.
+            *self = Self::Flat(
+                std::mem::take(tree)
+                    .into_iter()
+                    .map(|(key, value)| FlatRow { key, value })
+                    .collect(),
+            );
+        }
+        let Self::Flat(rows) = self else {
+            unreachable!()
+        };
+        match locate(rows, &key) {
+            Ok(i) => Some(std::mem::replace(&mut rows[i].value, incoming)),
+            Err(i) if rows.len() < 64 => {
+                rows.insert(
+                    i,
+                    FlatRow {
+                        key,
+                        value: incoming,
+                    },
+                );
+                None
+            }
+            Err(_) => {
+                let mut tree: std::collections::BTreeMap<_, _> =
+                    rows.drain(..).map(|row| (row.key, row.value)).collect();
+                let old = tree.insert(key, incoming);
+                *self = Self::Tree(tree);
+                old
+            }
+        }
+    }
+}
+
+impl SupportMap<crate::Key20> {
+    /// Return the prior support payload, or None on a new vote.
+    pub fn insert(&mut self, key: crate::Key20, incoming: Payload) -> Option<Payload> {
+        self.update(key, incoming, locate20)
+    }
+}
+
+impl SupportMap<crate::Key32> {
+    /// Return the prior support payload, or None on a new vote.
+    pub fn insert(&mut self, key: crate::Key32, incoming: Payload) -> Option<Payload> {
+        self.update(key, incoming, locate32)
+    }
+}
