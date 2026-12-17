@@ -1,0 +1,102 @@
+Baseline make verify (tail):
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 10003 evidence-packet manifests and 72641 entries (2651 grandfathered rows reference no committed file).
+
+Independent second build:
+{
+  "targets": 2,
+  "bytes": 10250,
+  "candidates": 14,
+  "lengths": [
+    3935,
+    4782,
+    4829,
+    4944,
+    5113,
+    5231,
+    5259
+  ],
+  "twins": {
+    "raw_equal_bytes": 4984,
+    "total_bytes": 5125,
+    "mask_bytes": 228,
+    "normalized_equal": true
+  },
+  "direct_callers": 2,
+  "controls": "passed",
+  "replay": "identical"
+}
+
+Final second-object replay:
+{
+  "targets": 2,
+  "bytes": 10250,
+  "candidates": 14,
+  "lengths": [
+    3935,
+    4782,
+    4829,
+    4944,
+    5113,
+    5231,
+    5259
+  ],
+  "twins": {
+    "raw_equal_bytes": 4984,
+    "total_bytes": 5125,
+    "mask_bytes": 228,
+    "normalized_equal": true
+  },
+  "direct_callers": 2,
+  "controls": "passed",
+  "replay": "identical"
+}
+
+Standalone replay:
+{
+  "targets": 2,
+  "bytes": 10250,
+  "candidates": 14,
+  "lengths": [
+    3935,
+    4782,
+    4829,
+    4944,
+    5113,
+    5231,
+    5259
+  ],
+  "twins": {
+    "raw_equal_bytes": 4984,
+    "total_bytes": 5125,
+    "mask_bytes": 228,
+    "normalized_equal": true
+  },
+  "direct_callers": 2,
+  "controls": "passed",
+  "replay": "identical"
+}
+
+Expected corrupted-object failure:
+Corrupted compiler opcode rejected (expected failure):
+Traceback (most recent call last):
+  File "/home/user/jobs/2/research/work-items/RE-001-i11390-r6w08-btree-insert80/replay.py", line 161, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/home/user/jobs/2/research/work-items/RE-001-i11390-r6w08-btree-insert80/replay.py", line 159, in main
+    else:assert (HERE/name).read_bytes()==data, f'replay differs: {name}'
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: replay differs: measurements.json
+
+Final make verify (tail):
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 10004 evidence-packet manifests and 72652 entries (2651 grandfathered rows reference no committed file).
