@@ -8,7 +8,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use global_constants::ChainName;
 use node_runtime::aux::AuxStreamConfig;
-use node115_cli_validators::{accepts_lowercase_bool, accepts_u64_decimal, validate_node_ip};
+use node115_cli_validators::{validate_lowercase_bool, validate_u64_decimal, validate_node_ip};
 use node115_startup_output::{OutputSettings, ReplicaStyle, StyleError};
 
 pub const VERSION: &str = "0.1.0";
@@ -121,8 +121,8 @@ pub enum CliError {
     MissingOptionValue(String),
     MissingRequiredOption(&'static str),
     InvalidChain(String),
-    InvalidU64 { option: &'static str, value: String },
-    InvalidBool { option: &'static str, value: String },
+    InvalidU64 { option: &'static str, value: String, reason: &'static str },
+    InvalidBool { option: &'static str, value: String, reason: &'static str },
     InvalidNodeIp(String),
     InvalidReplicaStyle(String),
     AuxConfigConflict(String),
@@ -139,11 +139,9 @@ impl std::fmt::Display for CliError {
             CliError::InvalidChain(c) => {
                 write!(f, "invalid --chain {c:?}; expected Local, Sandbox, Testnet, or Mainnet")
             }
-            CliError::InvalidU64 { option, value } => {
-                write!(f, "invalid u64 value {value:?} for --{option}")
-            }
-            CliError::InvalidBool { option, value } => {
-                write!(f, "invalid boolean {value:?} for --{option}; expected true or false")
+            CliError::InvalidU64 { option, value, reason }
+            | CliError::InvalidBool { option, value, reason } => {
+                write!(f, "invalid value {value:?} for --{option}: {reason}")
             }
             CliError::InvalidNodeIp(ip) => write!(f, "NodeIpParseError: {ip:?}"),
             CliError::InvalidReplicaStyle(s) => {
@@ -347,29 +345,22 @@ where
         }
     }
 
-    if let Some(wei) = values.get("wei")
-        && !accepts_u64_decimal(wei.as_bytes())
-    {
-        return Err(CliError::InvalidU64 {
-            option: "wei",
-            value: wei.clone(),
-        });
+    // The factory binds all three wei options and commission-bps to 0x56544b0.
+    for option in ["wei", "commission-bps"] {
+        if let Some(value) = values.get(option) {
+            validate_u64_decimal(value.as_bytes()).map_err(|reason| CliError::InvalidU64 {
+                option,
+                value: value.clone(),
+                reason,
+            })?;
+        }
     }
-    if let Some(bps) = values.get("commission-bps")
-        && !accepts_u64_decimal(bps.as_bytes())
-    {
-        return Err(CliError::InvalidU64 {
-            option: "commission-bps",
-            value: bps.clone(),
-        });
-    }
-    if let Some(flag) = values.get("disable-delegations")
-        && !accepts_lowercase_bool(flag.as_bytes())
-    {
-        return Err(CliError::InvalidBool {
+    if let Some(value) = values.get("disable-delegations") {
+        validate_lowercase_bool(value.as_bytes()).map_err(|reason| CliError::InvalidBool {
             option: "disable-delegations",
-            value: flag.clone(),
-        });
+            value: value.clone(),
+            reason,
+        })?;
     }
     if let Some(ip) = values.get("node-ip")
         && validate_node_ip(ip.as_bytes()).is_err()

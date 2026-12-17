@@ -93,7 +93,8 @@ fn cli_rejects_invalid_node115_validator_inputs() {
         parse_args(["--chain=Testnet", "staking-deposit", "--wei", "-10"]),
         Err(CliError::InvalidU64 {
             option: "wei",
-            value: "-10".to_string()
+            value: "-10".to_string(),
+            reason: "invalid digit found in string",
         })
     );
     assert_eq!(
@@ -107,7 +108,8 @@ fn cli_rejects_invalid_node115_validator_inputs() {
         ]),
         Err(CliError::InvalidBool {
             option: "disable-delegations",
-            value: "True".to_string()
+            value: "True".to_string(),
+            reason: "provided string was not `true` or `false`",
         })
     );
     assert_eq!(
