@@ -1,0 +1,18 @@
+error[E0432]: unresolved import `wire::encode_delayed_record`
+ --> research/work-items/RE-005-node115-delayed-action-wire/delayed-native-dispatch/probe.rs:2:12
+  |
+2 | use wire::{encode_delayed_record, ContainerMode};
+  |            ^^^^^^^^^^^^^^^^^^^^^ no `encode_delayed_record` in the root
+  |
+help: a similar name exists in the module
+  |
+2 - use wire::{encode_delayed_record, ContainerMode};
+2 + use wire::{encode_string_record, ContainerMode};
+  |
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0432`.
+
+First implementation with let present = word(0) after setting bytes 4..8 to fd b9 75 31
+AssertionError: (0, 'rejected', '96d92a30783030303130323033303430353036303730383039306130623063306430653066313031313132313396ac617070726f76654167656e74d942307832303166316531643163316231613139313831373136313531343133313231313130306630653064306330623061303930383037303630353034303330323031a54c6f63616cd92a307830313032303330343035303630373038303930613062306330643065306631303131313231333134c0cf0123456789abcdef92cd0100ceffffffffc2c081a345766dc420e0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff')

@@ -252,7 +252,7 @@ pub fn encode_string_record(
 }
 
 // 0x24a5850 passes a zero trim flag to 0x2eabb50.
-fn address_hex(bytes: &[u8; 20]) -> [u8; 42] {
+pub(super) fn address_hex(bytes: &[u8; 20]) -> [u8; 42] {
     let mut text = [0; 42];
     text[..2].copy_from_slice(b"0x");
     for (digits, byte) in text[2..].chunks_exact_mut(2).zip(bytes) {
