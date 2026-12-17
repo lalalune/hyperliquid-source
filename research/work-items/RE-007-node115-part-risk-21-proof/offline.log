@@ -1,0 +1,93 @@
+RE-007 artifacts/node/115/hl-node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 elftools 0.32
+FDE ebcd44 [4487910,4487da8)
+FDE e05b40 [3708fc0,37090d5)
+FDE e37e18 [3903190,3903309)
+00000000064e5b50 R_X86_64_RELATIVE  *ABS*+0x0000000004487910
+00000000064dfb50 R_X86_64_GLOB_DAT  memcmp@GLIBC_2.2.5
+2419fde call qword ptr [rip + 0x40cbb6c]
+4487ada mov r15, qword ptr [rip + 0x205806f]
+4487c98 mov rbp, qword ptr [rip + 0x2057eb1]
+39031bb mov r13, qword ptr [rip + 0x2bdc98e]
+4487933 8b8108010000 mov eax, dword ptr [rcx + 0x108]
+4487939 89842420010000 mov dword ptr [rsp + 0x120], eax
+4487940 0f1081f8000000 movups xmm0, xmmword ptr [rcx + 0xf8]
+4487947 0f29842410010000 movaps xmmword ptr [rsp + 0x110], xmm0
+4487952 0f8537040000 jne 0x4487d8f
+448795e 488d91f8000000 lea rdx, [rcx + 0xf8]
+448799a 4889942488000000 mov qword ptr [rsp + 0x88], rdx
+4487a1a e8b1042900 call 0x4717ed0
+4487a1f 48898424b0000000 mov qword ptr [rsp + 0xb0], rax
+4487a27 488b4020 mov rax, qword ptr [rax + 0x20]
+4487a2b 48898424a8000000 mov qword ptr [rsp + 0xa8], rax
+4487a51 488b8c2488000000 mov rcx, qword ptr [rsp + 0x88]
+4487a9c 8b4110 mov eax, dword ptr [rcx + 0x10]
+4487a9f 898424d0000000 mov dword ptr [rsp + 0xd0], eax
+4487aa6 0f1001 movups xmm0, xmmword ptr [rcx]
+4487aa9 0f298424c0000000 movaps xmmword ptr [rsp + 0xc0], xmm0
+4487ad2 488dac24c0000000 lea rbp, [rsp + 0xc0]
+4487ab1 4d8ba628010000 mov r12, qword ptr [r14 + 0x128]
+4487b1e ba14000000 mov edx, 0x14
+4487b26 41ffd7 call r15
+4487b44 85c0 test eax, eax
+4487b4b 0f8495000000 je 0x4487be6
+4487b8a 498d8628010000 lea rax, [r14 + 0x128]
+4487bb7 4889442428 mov qword ptr [rsp + 0x28], rax
+4487be1 e8da1328ff call 0x3708fc0
+4487c00 488b9c24b0000000 mov rbx, qword ptr [rsp + 0xb0]
+4487c08 4889df mov rdi, rbx
+4487c1e e8fdb6d7ff call 0x4203320
+4487c23 488b4320 mov rax, qword ptr [rbx + 0x20]
+4487c27 4883bc24a800000000 cmp qword ptr [rsp + 0xa8], 0
+4487c32 4885c0 test rax, rax
+4487c3b 4981c610010000 add r14, 0x110
+4487c42 488db42410010000 lea rsi, [rsp + 0x110]
+4487c4d e83eb547ff call 0x3903190
+4487c57 4885c0 test rax, rax
+4487c60 488b8c2488000000 mov rcx, qword ptr [rsp + 0x88]
+4487c68 8b4110 mov eax, dword ptr [rcx + 0x10]
+4487c6b 89442470 mov dword ptr [rsp + 0x70], eax
+4487c6f 0f1001 movups xmm0, xmmword ptr [rcx]
+4487c72 0f29442460 movaps xmmword ptr [rsp + 0x60], xmm0
+4487c77 4d8bbe10010000 mov r15, qword ptr [r14 + 0x110]
+4487c93 4c8d742460 lea r14, [rsp + 0x60]
+4487cde ba14000000 mov edx, 0x14
+4487ce6 ffd5 call rbp
+4487d03 85c0 test eax, eax
+4487d05 0f8484000000 je 0x4487d8f
+4487d36 4981c610010000 add r14, 0x110
+4487d60 4c89742428 mov qword ptr [rsp + 0x28], r14
+4487d8a e8311228ff call 0x3708fc0
+4487da6 eb8e jmp 0x4487d36
+3709018 4d8b3e mov r15, qword ptr [r14]
+370902c 4d8b3e mov r15, qword ptr [r14]
+3709089 49ff4710 inc qword ptr [r15 + 0x10]
+39031fe ba14000000 mov edx, 0x14
+3903206 41ffd5 call r13
+3903226 750d jne 0x3903235
+3903228 eb2c jmp 0x3903256
+390323e 0f828e000000 jb 0x39032d2
+3903288 e89379cbff call 0x35bac20
+390328d 48ff4b10 dec qword ptr [rbx + 0x10]
+4487c30 7425 je 0x4487c57
+4487c35 0f8554010000 jne 0x4487d8f
+4487c5a 0f842f010000 je 0x4487d8f
+cargo +1.95.0 test --locked --offline -j2 --manifest-path src/node115-position-transition/Cargo.toml --test account_indexes -- --nocapture --test-threads=1
+0 0 0 target 0 rust 0
+0 0 1 target 1 rust 1
+0 1 0 target 1 rust 1
+0 1 1 target 1 rust 1
+0 18446744073709551615 0 target 1 rust 1
+0 18446744073709551615 1 target 1 rust 1
+1 0 0 target 0 rust 0
+1 0 1 target 0 rust 0
+1 1 0 target 0 rust 0
+1 1 1 target 1 rust 1
+1 18446744073709551615 0 target 0 rust 0
+1 18446744073709551615 1 target 1 rust 1
+18446744073709551615 0 0 target 0 rust 0
+18446744073709551615 0 1 target 0 rust 0
+18446744073709551615 1 0 target 0 rust 0
+18446744073709551615 1 1 target 1 rust 1
+18446744073709551615 18446744073709551615 0 target 0 rust 0
+18446744073709551615 18446744073709551615 1 target 1 rust 1
+18 matched. Corrupt caller JNE -> JE at 4487c35 rejected: 6 mismatches (1, 0, 1, 0, 1)

@@ -176,20 +176,44 @@ impl Reserve {
     }
 }
 
+/// Stores made by the global-vote cap gate before the cleanup join.
+/// The extra word is only written on the aggregate borrow failure path.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CapRejection {
+    TagOnly,
+    TagWithOne,
+}
+
+impl CapRejection {
+    /// Apply only the observed writes. Untouched bytes have no inferred value.
+    pub fn write_prefix(self, output: &mut [u8; 16]) {
+        output[..8].copy_from_slice(&0x154_u64.to_le_bytes());
+        if self == Self::TagWithOne {
+            output[8..].copy_from_slice(&1_u64.to_le_bytes());
+        }
+    }
+}
+
 impl ReservePatch {
-    /// The test made by all three `vote_global.rs` handlers (`0x28cd7a0`, `0x538cd30`,
-    /// `0x5397b50`) before they call [`upsert_reserve`], which does not repeat it. They
-    /// report a failure as tag `0x154`, and [`Rejected`] as tag `0xf1` with subtype `0x0c`.
+    /// Global-vote check at 0x28d789c, 0x539693e and 0x53a175e.
+    /// Supply takes precedence over borrow, which takes precedence over either
+    /// user cap. The upsert itself does not enforce this caller-side limit.
+    pub fn check_caps(&self) -> Result<(), CapRejection> {
+        let excessive = |cap: Option<u64>| cap.is_some_and(|value| value >= CAP_LIMIT);
+        if excessive(self.supply_mint_cap) {
+            return Err(CapRejection::TagOnly);
+        }
+        if excessive(self.borrow_mint_cap) {
+            return Err(CapRejection::TagWithOne);
+        }
+        if excessive(self.supply_user_mint_cap) || excessive(self.borrow_user_mint_cap) {
+            return Err(CapRejection::TagOnly);
+        }
+        Ok(())
+    }
+
     pub fn caps_in_range(&self) -> bool {
-        [
-            self.borrow_mint_cap,
-            self.supply_mint_cap,
-            self.borrow_user_mint_cap,
-            self.supply_user_mint_cap,
-        ]
-        .into_iter()
-        .flatten()
-        .all(|cap| cap < CAP_LIMIT)
+        self.check_caps().is_ok()
     }
 
     /// The value for a new token (`0x36a19f2..0x36a1ac1`). Every field must be present.
