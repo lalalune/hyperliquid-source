@@ -59,3 +59,31 @@ impl<D, T, B, R: FnOnce(Socket)> Waiting<D, T, B, R> {
         (receive, self.read, release)
     }
 }
+
+impl Receive {
+    /// Consume a completed frame poll (inner state 1). On resumption the
+    /// poller must first finish its read and transfer the owned frame here.
+    /// The decoder borrows only the initialized bytes. Its error is converted
+    /// while the frame is still live. Read errors already have the final type.
+    /// Both paths retain the socket for the caller's next operation.
+    pub fn finish<B, V, E, C>(
+        self,
+        frame: Result<B, E>,
+        decode: impl FnOnce(&[u8], u64, u8, &'static str) -> Result<V, C>,
+        convert: impl FnOnce(C) -> E,
+    ) -> (Socket, Result<V, E>)
+    where
+        B: AsRef<[u8]>,
+    {
+        let result = frame.and_then(|bytes| {
+            decode(
+                bytes.as_ref(),
+                self.limit,
+                self.mode,
+                "abci_stream recv greeting",
+            )
+            .map_err(convert)
+        });
+        (self.socket, result)
+    }
+}
