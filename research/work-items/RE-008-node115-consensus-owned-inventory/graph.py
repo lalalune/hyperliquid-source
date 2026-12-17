@@ -41,6 +41,13 @@ class Graph(Image):
         in_relro = (target >= relro) & (target < relro + relro_size)
         in_got = (target >= got) & (target < got + got_size) & (target & 7 == 0)
         self.callers_of, self.calls, self.data_users = {}, {}, {}
+        ro, _, ro_size = self.sec[".rodata"]
+        self.ro_users = {}
+        in_ro = lea & (target >= ro) & (target < ro + ro_size)
+        where = np.searchsorted(starts, site[in_ro], side="right") - 1
+        good = (where >= 0) & (site[in_ro] < ends[np.maximum(where, 0)])
+        for src, dst in set(zip(starts[where[good]].tolist(), target[in_ro][good].tolist())):
+            self.ro_users.setdefault(src, set()).add(dst)
         for mask, table in ((branch | (lea & is_code), None), (rip & ~lea & in_got, "got"), (lea & in_relro, "data")):
             where = np.searchsorted(starts, site[mask], side="right") - 1
             good = (where >= 0) & (site[mask] < ends[np.maximum(where, 0)])
