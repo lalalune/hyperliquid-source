@@ -1,0 +1,18 @@
+test cli_enforces_node115_chain_position_validators_and_adversarial_inputs ... FAILED
+
+failures:
+
+---- cli_enforces_node115_chain_position_validators_and_adversarial_inputs stdout ----
+
+thread 'cli_enforces_node115_chain_position_validators_and_adversarial_inputs' (167081) panicked at tests/target_behavior_115.rs:95:5:
+assertion failed: parse_args(&["--chain", "Mainnet", "run-non-validator",
+                    "--serve-eth-rpc=true"]).is_err()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    cli_enforces_node115_chain_position_validators_and_adversarial_inputs
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test target_behavior_115`

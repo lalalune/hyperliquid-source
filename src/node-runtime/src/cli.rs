@@ -343,6 +343,7 @@ fn parse_flags(rest: &[&str], run: bool) -> Result<ParsedFlags, NodeError> {
     let mut flags = HashMap::new();
     let mut values = HashMap::new();
     let mut repeated = None;
+    let mut invalid_style = None;
     let mut i = 0;
     while i < rest.len() {
         let tok = rest[i];
@@ -375,18 +376,23 @@ fn parse_flags(rest: &[&str], run: bool) -> Result<ParsedFlags, NodeError> {
                     *value
                 }
             };
-            // Validate even after a second occurrence. A later callback
-            // failure takes precedence over the count check at 0x1651a06.
+            // Unknown long names fail while scanning (0x1631f8d), before
+            // the validation walk invokes callbacks or checks repetition.
             if name == "replica-cmds-style" && ReplicaStyle::parse_bytes(value.as_bytes()).is_err()
             {
-                return Err(NodeError::Cli(format!(
-                    "Matching variant not found for --{name}: {value:?}"
-                )));
+                invalid_style.get_or_insert(value);
             }
             if flags.insert(name.to_string(), true).is_some() {
                 repeated.get_or_insert(name);
             }
             values.insert(name.to_string(), value.to_string());
+        } else if run {
+            if name == "chain" {
+                return Err(NodeError::Cli("--chain must precede the subcommand".into()));
+            }
+            return Err(NodeError::Cli(format!(
+                "Found argument '--{name}' which wasn't expected, or isn't valid in this context"
+            )));
         } else if let Some(value) = inline {
             flags.insert(name.to_string(), true);
             values.insert(name.to_string(), value.to_string());
@@ -401,6 +407,11 @@ fn parse_flags(rest: &[&str], run: bool) -> Result<ParsedFlags, NodeError> {
             flags.insert(key.to_string(), true);
             i += 1;
         }
+    }
+    if let Some(value) = invalid_style {
+        return Err(NodeError::Cli(format!(
+            "Matching variant not found for --replica-cmds-style: {value:?}"
+        )));
     }
     if let Some(name) = repeated {
         return Err(NodeError::Cli(format!(

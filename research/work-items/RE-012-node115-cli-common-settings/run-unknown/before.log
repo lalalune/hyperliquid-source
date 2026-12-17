@@ -1,0 +1,462 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x564e1a0 0x56544a9
+FDE 0x5656bf0 0x565982a
+FDE 0x163a4b0 0x163a66c
+FDE 0x1630c90 0x16352c2
+FDE 0x166abb0 0x166accd
+FDE 0x1635940 0x1635ab5
+FDE 0x1673b90 0x1673e8e
+0x564e23a ff15c83ae900
+0x64e1d08 -> 0x163a4b0
+0x564e320 ff15e239e900
+0x64e1d08 -> 0x163a4b0
+0x564e250 ff1572dae900
+0x64ebcc8 -> 0x5656bf0
+0x564e336 ff158cd9e900
+0x64ebcc8 -> 0x5656bf0
+0x163a560 48c787e801000000070201
+0x1631bcc 0f844f010000
+0x1631d6c 0f845e010000
+0x1631b16 41803c363d75e34c39fe0f87f73000000f83d53100004929ff4c897c24504c01f74989f748897c2440498b8424500100004885c07555
+0x1631d72 498bb424c80000004885f674e14d3bbc24d000000075104c89f74c89faff1563dcea0485c0745c48b8000000000000008049398424b000000074b3498b8424c00000004885c074a64d8bac24b800000048c1e003488d2c4031dbeb0b66904883c3184839dd74874d3b7c1d0875f0498b741d004c89f74c89faff1507dcea0485c075db488b74242848b80000000020000000480986e80100004c8d6c24704c89ef4c89f24c89f9ff1559feea04488b5c247048b800000000000000804839c30f85fe2500004c89ef488b7424284c89e2488b4c2430
+0x1631e47 ff1553fdea04
+0x64e1ba0 -> 0x162cee0
+0x1631ed0 488b7c2410be02000000ff15b8fcea0484c00f85650d0000488b7c2410be26000000ff15a0fcea0484c00f85550d0000
+0x166abb7 488d156625e0fe
+0x1631eda ff15b8fcea04
+0x64e1b98 -> 0x166abb0
+0x1631ed6 02000000
+0x46d12c 05db1f01
+0x166ac29 c1e8122401c3
+0x1631ee2 0f85650d0000
+0x1631ef2 ff15a0fcea04
+0x64e1b98 -> 0x166abb0
+0x1631eee 26000000
+0x46d1bc 9cdb1f01
+0x166acc0 48c1e8232401c3
+0x1631efa 0f85550d0000
+0x1631f8d ff15edfcea04
+0x64e1c80 -> 0x1635940
+0x1635a05 e886e10300
+0x1635a0a 4883c410488b442460488943300f104424300f104c24400f105424500f1153200f114b100f1103
+0x1673dda 4d89274d896f0849896f1041c647300149c74718010000004989472049c7472801000000
+0x163207a e921240000
+0x16344a0 488b842410010000488b4c245848894130660f6f842400010000f30f7f41204889194c896908488b8424b801000048894110488b8424b001000048894118e9e3060000
+0x1673d77 488d35a93fddfe
+0x447d27 c01120466f756e6420617267756d656e742027c03727207768696368207761736e27742065787065637465642c206f722069736e27742076616c696420696e207468697320636f6e74657874
+Found argument ' ' which wasn't expected, or isn't valid in this context
+0x5658d67 488d0d86202dfb
+0x92adf4 73657276652d6574682d727063
+0x5656ec5 ff1525aee800
+0x64e1cf0 -> 0x1638840
+0x565717f ff156babe800
+0x64e1cf0 -> 0x1638840
+0x5657433 ff15b7a8e800
+0x64e1cf0 -> 0x1638840
+0x56576ed ff15fda5e800
+0x64e1cf0 -> 0x1638840
+0x56579a1 ff1549a3e800
+0x64e1cf0 -> 0x1638840
+0x5657c5b ff158fa0e800
+0x64e1cf0 -> 0x1638840
+0x5657fc5 ff15259de800
+0x64e1cf0 -> 0x1638840
+0x565827f ff156b9ae800
+0x64e1cf0 -> 0x1638840
+0x5658533 ff15b797e800
+0x64e1cf0 -> 0x1638840
+0x56587ed ff15fd94e800
+0x64e1cf0 -> 0x1638840
+0x5658aa1 ff154992e800
+0x64e1cf0 -> 0x1638840
+0x5658e10 ff15da8ee800
+0x64e1cf0 -> 0x1638840
+0x56590c4 ff15268ce800
+0x64e1cf0 -> 0x1638840
+0x565949c ff154e88e800
+0x64e1cf0 -> 0x1638840
+--chain=Testnet run-validator --write-tradesx 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --write-tradesx 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --write-tradesx "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --write-tradesx=true 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --write-tradesx=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --write-tradesx=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --write-tradeX 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --write-tradeX 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --write-tradeX "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --write-tradeX=true 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --write-tradeX=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --write-tradeX=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --write-fillsx 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --write-fillsx 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --write-fillsx "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --write-fillsx=true 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --write-fillsx=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --write-fillsx=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --write-fillX 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --write-fillX 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --write-fillX "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --write-fillX=true 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --write-fillX=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --write-fillX=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --write-raw-book-diffsx 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --write-raw-book-diffsx 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --write-raw-book-diffsx "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --write-raw-book-diffsx=true 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --write-raw-book-diffsx=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --write-raw-book-diffsx=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --write-raw-book-diffX 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --write-raw-book-diffX 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --write-raw-book-diffX "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --write-raw-book-diffX=true 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --write-raw-book-diffX=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --write-raw-book-diffX=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --write-order-statusesx 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --write-order-statusesx 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --write-order-statusesx "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --write-order-statusesx=true 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --write-order-statusesx=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --write-order-statusesx=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --write-order-statuseX 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --write-order-statuseX 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --write-order-statuseX "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --write-order-statuseX=true 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --write-order-statuseX=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --write-order-statuseX=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --write-misc-eventsx 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --write-misc-eventsx 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --write-misc-eventsx "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --write-misc-eventsx=true 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --write-misc-eventsx=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --write-misc-eventsx=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --write-misc-eventX 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --write-misc-eventX 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --write-misc-eventX "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --write-misc-eventX=true 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --write-misc-eventX=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --write-misc-eventX=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --write-hip3-oracle-updatesx 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --write-hip3-oracle-updatesx 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --write-hip3-oracle-updatesx "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --write-hip3-oracle-updatesx=true 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --write-hip3-oracle-updatesx=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --write-hip3-oracle-updatesx=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --write-hip3-oracle-updateX 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --write-hip3-oracle-updateX 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --write-hip3-oracle-updateX "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --write-hip3-oracle-updateX=true 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --write-hip3-oracle-updateX=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --write-hip3-oracle-updateX=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --write-user-clearinghouse-statesx 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --write-user-clearinghouse-statesx 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --write-user-clearinghouse-statesx "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --write-user-clearinghouse-statesx=true 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --write-user-clearinghouse-statesx=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --write-user-clearinghouse-statesx=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --write-user-clearinghouse-stateX 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --write-user-clearinghouse-stateX 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --write-user-clearinghouse-stateX "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --write-user-clearinghouse-stateX=true 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --write-user-clearinghouse-stateX=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --write-user-clearinghouse-stateX=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --write-system-and-core-writer-actionsx 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --write-system-and-core-writer-actionsx 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --write-system-and-core-writer-actionsx "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --write-system-and-core-writer-actionsx=true 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --write-system-and-core-writer-actionsx=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --write-system-and-core-writer-actionsx=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --write-system-and-core-writer-actionX 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --write-system-and-core-writer-actionX 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --write-system-and-core-writer-actionX "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --write-system-and-core-writer-actionX=true 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --write-system-and-core-writer-actionX=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --write-system-and-core-writer-actionX=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --disable-output-file-bufferingx 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --disable-output-file-bufferingx 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --disable-output-file-bufferingx "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --disable-output-file-bufferingx=true 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --disable-output-file-bufferingx=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --disable-output-file-bufferingx=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --disable-output-file-bufferinX 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --disable-output-file-bufferinX 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --disable-output-file-bufferinX "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --disable-output-file-bufferinX=true 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --disable-output-file-bufferinX=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --disable-output-file-bufferinX=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --batch-by-blockx 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --batch-by-blockx 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --batch-by-blockx "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --batch-by-blockx=true 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --batch-by-blockx=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --batch-by-blockx=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --batch-by-blocX 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --batch-by-blocX 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --batch-by-blocX "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --batch-by-blocX=true 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --batch-by-blocX=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --batch-by-blocX=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --stream-with-block-infox 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --stream-with-block-infox 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --stream-with-block-infox "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --stream-with-block-infox=true 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --stream-with-block-infox=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --stream-with-block-infox=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --stream-with-block-infX 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --stream-with-block-infX 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --stream-with-block-infX "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --stream-with-block-infX=true 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --stream-with-block-infX=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --stream-with-block-infX=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --serve-evm-rpc 'true\ttrue'
+--chain=Testnet run-validator --serve-evm-rpc=true 'true\ttrue'
+--chain=Testnet run-validator --serve-evm-rpc=false 'true\ttrue'
+--chain=Testnet run-validator --serve-evm-rpc== 'true\ttrue'
+--chain=Testnet run-validator --serve-evm-rpcx 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --serve-evm-rpcx 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --serve-evm-rpcx "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --serve-evm-rpcx=true 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --serve-evm-rpcx=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --serve-evm-rpcx=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --serve-evm-rpX 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --serve-evm-rpX 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --serve-evm-rpX "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --serve-evm-rpX=true 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --serve-evm-rpX=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --serve-evm-rpX=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --serve-info 'false\tfalse'
+--chain=Testnet run-validator --serve-info=true 'false\tfalse'
+--chain=Testnet run-validator --serve-info=false 'false\tfalse'
+--chain=Testnet run-validator --serve-info== 'false\tfalse'
+--chain=Testnet run-validator --serve-infox 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --serve-infox 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --serve-infox "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --serve-infox=true 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --serve-infox=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --serve-infox=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --serve-infX 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --serve-infX 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --serve-infX "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --serve-infX=true 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --serve-infX=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --serve-infX=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --replica-cmds-stylex 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --replica-cmds-stylex 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --replica-cmds-stylex "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --replica-cmds-stylex=true 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --replica-cmds-stylex=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --replica-cmds-stylex=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --replica-cmds-stylX 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --replica-cmds-stylX 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --replica-cmds-stylX "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --replica-cmds-stylX=true 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --replica-cmds-stylX=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --replica-cmds-stylX=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --serve-eth-rpc 'true\ttrue'
+--chain=Testnet run-validator --serve-eth-rpc=true 'true\ttrue'
+--chain=Testnet run-validator --serve-eth-rpc=false 'true\ttrue'
+--chain=Testnet run-validator --serve-eth-rpc== 'true\ttrue'
+--chain=Testnet run-validator --serve-eth-rpcx 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --serve-eth-rpcx 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --serve-eth-rpcx "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --serve-eth-rpcx=true 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --serve-eth-rpcx=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --serve-eth-rpcx=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --serve-eth-rpX 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --serve-eth-rpX 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --serve-eth-rpX "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-validator --serve-eth-rpX=true 'unknown\tfalse'
+--chain=Testnet run-validator --replica-cmds-style=X --serve-eth-rpX=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-validator --serve-info --serve-info --serve-eth-rpX=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --write-tradesx 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --write-tradesx 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --write-tradesx "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --write-tradesx=true 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --write-tradesx=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --write-tradesx=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --write-tradeX 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --write-tradeX 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --write-tradeX "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --write-tradeX=true 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --write-tradeX=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --write-tradeX=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --write-fillsx 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --write-fillsx 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --write-fillsx "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --write-fillsx=true 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --write-fillsx=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --write-fillsx=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --write-fillX 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --write-fillX 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --write-fillX "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --write-fillX=true 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --write-fillX=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --write-fillX=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --write-raw-book-diffsx 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --write-raw-book-diffsx 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --write-raw-book-diffsx "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --write-raw-book-diffsx=true 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --write-raw-book-diffsx=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --write-raw-book-diffsx=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --write-raw-book-diffX 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --write-raw-book-diffX 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --write-raw-book-diffX "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --write-raw-book-diffX=true 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --write-raw-book-diffX=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --write-raw-book-diffX=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --write-order-statusesx 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --write-order-statusesx 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --write-order-statusesx "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --write-order-statusesx=true 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --write-order-statusesx=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --write-order-statusesx=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --write-order-statuseX 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --write-order-statuseX 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --write-order-statuseX "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --write-order-statuseX=true 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --write-order-statuseX=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --write-order-statuseX=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --write-misc-eventsx 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --write-misc-eventsx 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --write-misc-eventsx "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --write-misc-eventsx=true 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --write-misc-eventsx=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --write-misc-eventsx=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --write-misc-eventX 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --write-misc-eventX 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --write-misc-eventX "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --write-misc-eventX=true 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --write-misc-eventX=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --write-misc-eventX=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --write-hip3-oracle-updatesx 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --write-hip3-oracle-updatesx 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --write-hip3-oracle-updatesx "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --write-hip3-oracle-updatesx=true 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --write-hip3-oracle-updatesx=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --write-hip3-oracle-updatesx=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --write-hip3-oracle-updateX 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --write-hip3-oracle-updateX 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --write-hip3-oracle-updateX "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --write-hip3-oracle-updateX=true 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --write-hip3-oracle-updateX=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --write-hip3-oracle-updateX=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --write-user-clearinghouse-statesx 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --write-user-clearinghouse-statesx 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --write-user-clearinghouse-statesx "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --write-user-clearinghouse-statesx=true 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --write-user-clearinghouse-statesx=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --write-user-clearinghouse-statesx=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --write-user-clearinghouse-stateX 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --write-user-clearinghouse-stateX 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --write-user-clearinghouse-stateX "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --write-user-clearinghouse-stateX=true 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --write-user-clearinghouse-stateX=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --write-user-clearinghouse-stateX=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --write-system-and-core-writer-actionsx 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --write-system-and-core-writer-actionsx 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --write-system-and-core-writer-actionsx "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --write-system-and-core-writer-actionsx=true 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --write-system-and-core-writer-actionsx=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --write-system-and-core-writer-actionsx=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --write-system-and-core-writer-actionX 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --write-system-and-core-writer-actionX 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --write-system-and-core-writer-actionX "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --write-system-and-core-writer-actionX=true 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --write-system-and-core-writer-actionX=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --write-system-and-core-writer-actionX=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --disable-output-file-bufferingx 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --disable-output-file-bufferingx 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --disable-output-file-bufferingx "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --disable-output-file-bufferingx=true 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --disable-output-file-bufferingx=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --disable-output-file-bufferingx=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --disable-output-file-bufferinX 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --disable-output-file-bufferinX 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --disable-output-file-bufferinX "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --disable-output-file-bufferinX=true 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --disable-output-file-bufferinX=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --disable-output-file-bufferinX=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --batch-by-blockx 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --batch-by-blockx 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --batch-by-blockx "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --batch-by-blockx=true 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --batch-by-blockx=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --batch-by-blockx=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --batch-by-blocX 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --batch-by-blocX 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --batch-by-blocX "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --batch-by-blocX=true 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --batch-by-blocX=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --batch-by-blocX=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --stream-with-block-infox 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --stream-with-block-infox 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --stream-with-block-infox "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --stream-with-block-infox=true 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --stream-with-block-infox=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --stream-with-block-infox=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --stream-with-block-infX 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --stream-with-block-infX 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --stream-with-block-infX "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --stream-with-block-infX=true 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --stream-with-block-infX=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --stream-with-block-infX=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --serve-evm-rpc 'true\ttrue'
+--chain=Testnet run-non-validator --serve-evm-rpc=true 'true\ttrue'
+--chain=Testnet run-non-validator --serve-evm-rpc=false 'true\ttrue'
+--chain=Testnet run-non-validator --serve-evm-rpc== 'true\ttrue'
+--chain=Testnet run-non-validator --serve-evm-rpcx 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --serve-evm-rpcx 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --serve-evm-rpcx "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --serve-evm-rpcx=true 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --serve-evm-rpcx=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --serve-evm-rpcx=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --serve-evm-rpX 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --serve-evm-rpX 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --serve-evm-rpX "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --serve-evm-rpX=true 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --serve-evm-rpX=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --serve-evm-rpX=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --serve-info 'false\tfalse'
+--chain=Testnet run-non-validator --serve-info=true 'false\tfalse'
+--chain=Testnet run-non-validator --serve-info=false 'false\tfalse'
+--chain=Testnet run-non-validator --serve-info== 'false\tfalse'
+--chain=Testnet run-non-validator --serve-infox 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --serve-infox 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --serve-infox "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --serve-infox=true 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --serve-infox=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --serve-infox=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --serve-infX 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --serve-infX 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --serve-infX "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --serve-infX=true 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --serve-infX=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --serve-infX=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --replica-cmds-stylex 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --replica-cmds-stylex 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --replica-cmds-stylex "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --replica-cmds-stylex=true 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --replica-cmds-stylex=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --replica-cmds-stylex=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --replica-cmds-stylX 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --replica-cmds-stylX 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --replica-cmds-stylX "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --replica-cmds-stylX=true 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --replica-cmds-stylX=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --replica-cmds-stylX=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --serve-eth-rpc 'true\ttrue'
+--chain=Testnet run-non-validator --serve-eth-rpc=true 'true\ttrue'
+--chain=Testnet run-non-validator --serve-eth-rpc=false 'true\ttrue'
+--chain=Testnet run-non-validator --serve-eth-rpc== 'true\ttrue'
+--chain=Testnet run-non-validator --serve-eth-rpcx 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --serve-eth-rpcx 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --serve-eth-rpcx "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --serve-eth-rpcx=true 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --serve-eth-rpcx=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --serve-eth-rpcx=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --serve-eth-rpX 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --serve-eth-rpX 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --serve-eth-rpX "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+--chain=Testnet run-non-validator --serve-eth-rpX=true 'unknown\tfalse'
+--chain=Testnet run-non-validator --replica-cmds-style=X --serve-eth-rpX=true 'unknown\tfailed to parse hl-node args: Matching variant not found for --replica-cmds-style: "X"'
+--chain=Testnet run-non-validator --serve-info --serve-info --serve-eth-rpX=true "unknown\tfailed to parse hl-node args: The argument '--serve-info' was provided more than once, but cannot be used multiple times"
+384 cases per parser, mismatches hl-node, node-runtime [0, 360]
