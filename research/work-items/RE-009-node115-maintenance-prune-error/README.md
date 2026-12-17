@@ -53,6 +53,15 @@ for pair in '0x4d98e7a 0x4d98e9c' '0x1564120 0x1564145' '0x1564174 0x156417b' '0
 done | diff - "$p/windows.log"
 (cd src/node115-abci && cargo +1.95.0 test --locked --offline --test evm_maintenance)
 (cd src/node115-abci && cargo +1.95.0 test --locked --offline)
+python3 -B research/work-items/RE-009-node115-abci-maintenance-identity/dispatch.py --out work/maintenance-build
+rustc +1.95.0 --edition=2024 --crate-type lib --emit=metadata -o work/maintenance-dyn.rmeta - <<'RS'
+#![allow(dead_code)]
+const PRUNE_KEEP_EVM_CHECKPOINTS: usize = 100;
+#[path="src/node115-abci/src/engine/maintenance.rs"]
+mod maintenance;
+type Adapter = dyn maintenance::EvmMaintenance<Archive=(), Error=()>;
+pub fn exercise(store: &Adapter) -> Result<(), ()> { store.after_archive() }
+RS
 (cd "$p" && sha256sum -c MANIFEST.sha256)
 ```
 
@@ -63,12 +72,26 @@ simultaneous archive and prune failures. Full component 98 passed,
 one host LZ4 test ignored. The tag test covers 256 arithmetic inputs
 without assuming all are valid names. Six in-memory bit flips rejected
 after authentication cover call displacement, gate, location and three
-landing offsets. No target execution or masks.
+landing offsets. No target execution or masks for the static checks.
 
-The Rust hook returns Some for a supplied AwsName. None preserves delegation
-to the existing external error handler for the comparison probe. It is
-an adapter choice, not a native sentinel. Rebuilding that prior probe with
-`cargo +1.95.0 build --lib --locked --release --offline --manifest-path research/work-items/RE-009-node115-abci-maintenance-identity/probe/Cargo.toml --target-dir work/maintenance-build -j4`
-was blocked by uncached chrono. No new compiled comparison, helper or
-vtable identity, filesystem behavior or progress gate claimed. Next,
-trace the height bounds passed from 0x38c56f0 to the checkpoint filter.
+## Handler boundary and dispatcher regression
+
+The adapter selects an optional function pointer before the prune. Only
+a failed prune calls the supplied reader, after the separate handler has
+taken ownership of the error. The default delegates to the external handler
+used by the existing probe. The adapter uses `None` solely for delegation.
+The selector requires `Self: Sized` so the trait still supports `dyn`.
+
+The first offline probe build lacked cached chrono. A rerun with cached
+dependencies on x86-64 Linux (Rust 1.95.0, Python 3.14.10, binutils 2.47)
+caught an intermediate regression. Looking up the tag in the dispatcher
+changed its 832-byte body to 834 bytes and the 826-byte flat control to
+828. The final split restores the original [comparison](../RE-009-node115-abci-maintenance-identity/README.md).
+[Offline results](offline.log) include both outcomes. The dispatcher
+matches 683/832 bytes raw and 680/680 outside the 38 bound four-byte
+relocations. The flat control retains its rejected 826 bytes and 37 fields.
+The saved dispatcher body and compiled record compare unchanged.
+This covers the external-handler adapter only. The tag gate and unwind
+order have static and Rust test evidence. Helper or vtable identity,
+filesystem behavior and progress gates remain open. Next, trace the
+height bounds passed from 0x38c56f0 to the checkpoint filter.
