@@ -393,6 +393,8 @@ fn side_word(side: &[u8; 0xb0], offset: usize) -> u64 {
 /// this path passes the side amounts directly, without multiplying by 100.
 #[derive(Debug, PartialEq, Eq)]
 pub struct FillDistribution {
+    /// Active bytes of the RCX argument. None excludes padding and inactive payload.
+    pub argument: [Option<u8>; 120],
     pub gross: u64,
     pub rebate: u64,
     pub protocol: u64,
@@ -418,6 +420,22 @@ pub fn fill_distribution(
     let release = rows
         .as_ref()
         .and_then(|h| (h.length != 0).then_some(release(h.length, h.address)));
+    // At 0x3c10b3f the caller packs a normalized tag and a cloned
+    // header even when the distributor will skip a zero remainder.
+    let mut argument = [None; 120];
+    put(&mut argument, 0, kind & 1);
+    if kind & 1 != 0 {
+        copy(&mut argument, 8, &side[0x40..0x5c]);
+    }
+    if let Some(h) = &rows {
+        put(&mut argument, 40, h.length);
+        put(&mut argument, 48, h.address);
+        put(&mut argument, 56, h.length);
+        copy(&mut argument, 64, &side[0x78..0x94]);
+    } else {
+        put(&mut argument, 40, 1 << 63);
+    }
+    copy(&mut argument, 96, &side[0x98..0xb0]);
     let secondary = rows.and_then(|h| {
         let remaining = side_word(side, 0x78);
         (remaining != 0).then(|| SecondaryEntry {
@@ -428,6 +446,7 @@ pub fn fill_distribution(
         })
     });
     Ok(Some(FillDistribution {
+        argument,
         gross: side_word(side, 0x98),
         rebate: side_word(side, 0xa0),
         protocol: side_word(side, 0xa8),
@@ -786,5 +805,69 @@ impl FillPricing<'_> {
             .map(|n| n / divisor)
             .or_else(|| (original / divisor).checked_mul(value));
         Ok(fill_base(original, candidate.map(|n| (1, n))))
+    }
+}
+
+/// The RSI, low DL and RCX inputs to 0x3c10000. Context is an opaque
+/// address used only for checking the handoff to 0x3c1ae50.
+pub struct FillInput<'a> {
+    pub pair: &'a [[u8; 296]; 2],
+    pub header: FillHeader,
+    pub select_second: u8,
+    pub context: u64,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct FillCall<'a> {
+    pub context: u64,
+    pub user: &'a [u8; 20],
+    pub key: u64,
+    pub distribution: FillDistribution,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum DispatchStop<T> {
+    Pricing(PricingStop),
+    Preparation(FillStop),
+    CreditOrClone(FillFailure<T>),
+}
+
+impl<'a> FillInput<'a> {
+    /// Stop at the distribution call or the kind-2 join. The selected
+    /// identity is passed even if neither ledger word was requested.
+    pub fn dispatch<L: FillLedger>(
+        &self,
+        pricing: &FillPricing<'_>,
+        market: &FillMarket<'_>,
+        probe: &mut impl FillProbe,
+        ledger: &mut L,
+        overflow: impl FnMut(&[u8; 20], u64) -> Result<(), L::Stop>,
+        (allocate, copy_rows): (impl FnOnce(u64) -> u64, impl FnOnce(u64, u64, u64)),
+    ) -> Result<(FillAmount, Option<FillCall<'a>>), DispatchStop<L::Stop>> {
+        let raw = pricing
+            .price_fill(&self.header, market.table)
+            .map_err(DispatchStop::Pricing)?;
+        let (amount, route) = market
+            .prepare(self.pair, self.select_second, self.header.index, raw, probe)
+            .map_err(DispatchStop::Preparation)?;
+        let Some(route) = route else {
+            return Ok((amount, None));
+        };
+        let key = route.key;
+        let user = self.pair[usize::from(self.select_second != 0)][256..276]
+            .try_into()
+            .unwrap();
+        let distribution = route
+            .credit_then_distribute(ledger, amount.credit, overflow, allocate, copy_rows)
+            .map_err(DispatchStop::CreditOrClone)?;
+        Ok((
+            amount,
+            distribution.map(|distribution| FillCall {
+                context: self.context,
+                user,
+                key,
+                distribution,
+            }),
+        ))
     }
 }
