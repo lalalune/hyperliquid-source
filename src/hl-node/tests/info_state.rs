@@ -32,23 +32,25 @@ fn requests_without_backing_state_fail_instead_of_reporting_zero() {
 
     // These replied with empty or zero values before. Remove a name here only
     // when the engine holds the state that its reply reports.
-    for name in ["allPerpMetas", "clearinghouseState", "meta", "perpDexs", "userFees", "webData2", "delegations"] {
+    for name in ["allPerpMetas", "clearinghouseState", "meta", "perpDexs", "userFees", "webData2", "webData3"] {
         let reply = ask(name);
         assert_eq!(reply.status_code, 500, "{name}: {}", reply.body);
         assert_eq!(reply.body, format!(r#"{{"error":"{name} requires state that is not loaded"}}"#));
     }
-    for (name, without_user) in [("webData2", 500), ("delegations", 422)] {
+    for (name, without_user) in [("webData2", 500), ("webData3", 422)] {
         assert_eq!(send(&format!(r#"{{"type":"{name}"}}"#)).status_code, without_user, "{name}");
         assert_eq!(send(&format!(r#"{{"type":"{name}","user":"0x07"}}"#)).status_code, 422);
     }
     let of_user = [
         "approvedBuilders",
+        "delegations",
         "delegatorSummary",
         "frontendOpenOrders",
         "maxBuilderFee",
         "openOrders",
         "spotClearinghouseState",
     ];
+    assert_eq!(ask("delegations").body, "[]");
     // No native token at +0x80, even though the local staking ledger has a balance.
     assert_eq!(
         ask("delegatorSummary").body,
@@ -82,12 +84,12 @@ fn requests_without_backing_state_fail_instead_of_reporting_zero() {
     };
     assert_eq!([fee("fe"), fee("33"), fee("0a")], ["12", "0", "0"]);
 
+    // Full names, contracts and fee shares of tokens are not stored.
+    assert_eq!(ask("spotMeta").body, r#"{"universe":[],"tokens":[]}"#);
+    assert_eq!(send(r#"{"type":"spotMeta","includeDebugDetails":true}"#).status_code, 500);
     let usdc = SpotTokenSpec { name: "USDC".into(), sz_decimals: 8, wei_decimals: 8 };
     engine.write().unwrap().register_spot_token(usdc);
-    assert!(ask("spotMeta").body.contains(r#""name":"USDC""#));
-    assert!(ask("spotMeta").body.contains(&format!(r#""tokenId":"0x{}""#, "00".repeat(16))));
-    engine.write().unwrap().set_spot_token_id(0, [0x6d; 16]);
-    assert!(ask("spotMeta").body.contains(&format!(r#""tokenId":"0x{}""#, "6d".repeat(16))));
+    assert_eq!(ask("spotMeta").status_code, 500);
     server.stop();
     let _ = std::fs::remove_dir_all(&dir);
 }
@@ -161,7 +163,6 @@ fn delegator_summary_uses_the_native_unit_and_the_requested_users_pending_rows()
     let overflow = [10; 20];
     state.delegations_mut().user_delegations.insert(overflow, [([1; 20], stake(u64::MAX)), ([2; 20], stake(1))].into());
 
-    let snap = state.info_state_snapshot(0);
     let engine = Arc::new(RwLock::new(state));
     let server = LocalHttpServer::start(
         Arc::clone(&engine),
@@ -183,10 +184,58 @@ fn delegator_summary_uses_the_native_unit_and_the_requested_users_pending_rows()
         let reply = http_post(server.local_addr(), "/info", &body).unwrap();
         assert_eq!(reply.status_code, 200);
         assert_eq!(reply.body, expected);
-        let mut bytes = Vec::new();
-        snap.delegator_summaries[&owner].write_json(&mut bytes).unwrap();
-        assert_eq!(bytes, expected.as_bytes());
     }
     server.stop();
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// `vectors.tsv` holds the replies of the interpreted #115 code.
+#[test]
+fn delegations_are_answered_as_by_node_115() {
+    use node115_staking::delegation::UserDelegation;
+    use node115_staking::jailing::JailingTime;
+
+    let vectors =
+        include_str!("../../../research/work-items/RE-012-i3929-delegations-reply/vectors.tsv");
+    let mut cases = 0;
+    for line in vectors.lines().skip(1) {
+        let [name, decimals, rows, expected] = line.split('\t').collect::<Vec<_>>()[..] else {
+            panic!("{line}")
+        };
+        let dir = std::env::temp_dir().join(format!("hl-delegations-{cases}-{}", std::process::id()));
+        let mut engine = NodeEngine::open_or_restore(ChainName::Testnet, &dir).unwrap();
+        if let Ok(wei_decimals) = decimals.parse() {
+            engine.register_spot_token(SpotTokenSpec { name: "HYPE".into(), sz_decimals: 0, wei_decimals });
+        }
+        let number = |text: &str| text.parse::<u64>().unwrap();
+        let stakes: std::collections::BTreeMap<_, _> = rows
+            .split(';')
+            .filter(|row| !row.is_empty())
+            .map(|row| {
+                let [validator, amount, day, second, nano] =
+                    row.split(',').map(number).collect::<Vec<_>>()[..]
+                else {
+                    panic!("{row}")
+                };
+                let locked_until = JailingTime::new(day as i32, second as u32, nano as u32);
+                ([validator as u8; 20], UserDelegation { amount, locked_until })
+            })
+            .collect();
+        if !stakes.is_empty() {
+            engine.delegations_mut().user_delegations.insert([7; 20], stakes);
+        }
+        let config = HttpServerConfig {
+            bind_addr: SocketAddr::from((Ipv4Addr::LOCALHOST, 0)),
+            serve_info: true,
+            serve_evm_rpc: false,
+        };
+        let server = LocalHttpServer::start(Arc::new(RwLock::new(engine)), config).unwrap();
+        let body = format!(r#"{{"type":"delegations","user":"0x{}"}}"#, "07".repeat(20));
+        let reply = http_post(server.local_addr(), "/info", &body).unwrap();
+        assert_eq!((reply.status_code, reply.body.as_str()), (200, expected), "{name}");
+        server.stop();
+        let _ = std::fs::remove_dir_all(&dir);
+        cases += 1;
+    }
+    assert_eq!(cases, 7);
 }
