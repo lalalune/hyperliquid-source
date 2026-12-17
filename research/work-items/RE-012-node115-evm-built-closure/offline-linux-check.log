@@ -1,0 +1,3054 @@
+TARGET_SHA256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+HOST=Linux 7.0.0-44-generic x86_64
+RUSTC=rustc 1.95.0 (59807616e 2026-04-14)
+BASE_HEAD=6cf8af8bb5a37c2e2d2f654f406fb8d44ee267c4
+
+=== src/evm (cargo +1.95.0 test --offline --locked) exit=0 ===
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running unittests src/lib.rs (target/debug/deps/evm-18a03a56d29b40f4)
+
+running 40 tests
+test address_reads::tests::bbo_reads_spot_and_perp_books ... ok
+test address_reads::tests::bbo_without_a_book_dex_panics - should panic ... ok
+test address_reads::tests::charges_for_ignored_trailing_bytes ... ok
+test address_reads::tests::checks_gas_around_the_read ... ok
+test address_reads::tests::encodes_each_result ... ok
+test address_reads::tests::lending_position_reports_missing_state ... ok
+test address_reads::tests::empty_dex_list_panics - should panic ... ok
+test address_reads::tests::rejects_malformed_addresses_without_reading ... ok
+test address_reads::tests::lending_position_scales_each_side ... ok
+test address_reads::tests::spot_balance_rejects_malformed_input ... ok
+test address_reads::tests::spot_balance_rejects_other_assets ... ok
+test address_reads::tests::spot_balance_panics_on_a_missing_pair - should panic ... ok
+test address_reads::tests::spot_balance_selects_the_token ... ok
+test db_adapter::tests::block_hash_window ... ok
+test db_adapter::tests::adapter_roundtrips_through_commit ... ok
+test db_adapter::tests::keccak_empty_matches_hash_of_empty_input ... ok
+test deposit_logs::tests::decodes_both_logs ... ok
+test address_reads::tests::spot_info_encodes_the_name_and_tokens ... ok
+test journal::tests::touched_empty_accounts_vanish_and_ghosts_are_not_created ... ok
+test address_reads::tests::spot_info_rejects_unknown_pairs_and_bad_input ... ok
+test system::core_writer_payload_tests::every_active_static_action_has_a_tuple ... ok
+test journal::tests::insufficient_transfer_changes_nothing ... ok
+test deposit_logs::tests::topics_are_the_signature_hashes ... ok
+test db_adapter::tests::oversized_balance_is_rejected_atomically ... ok
+test journal::tests::created_account_clears_storage_and_selfdestruct_deletes_it ... ok
+test deposit_logs::tests::reports_the_first_failure ... ok
+test journal::tests::selfdestruct_of_preexisting_account_only_moves_balance ... ok
+test journal::tests::sstore_tracks_original_across_writes ... ok
+test journal::tests::revert_restores_balances_slots_logs_and_warmth ... ok
+test u256::tests::add_sub_wrap ... ok
+test system::core_writer_payload_tests::rejects_padding_and_short_payloads ... ok
+test u256::tests::exp_signextend_byte ... ok
+test u256::tests::byte_roundtrip ... ok
+test sha256::tests::nist_vectors ... ok
+test u256::tests::mul_div_roundtrip ... ok
+test system::core_writer_payload_tests::splits_a_limit_order ... ok
+test u256::tests::addmod_mulmod_exact_wide ... ok
+test u256::tests::shifts ... ok
+test u256::tests::signed_ops ... ok
+test system_contracts::tests::install_is_idempotent_and_preserves_balance ... ok
+
+test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/action_fee.rs (target/debug/deps/action_fee-8a13f69be115bf26)
+
+running 4 tests
+test absent_limit_and_explicit_zero_are_distinct ... ok
+test adjust_parent_before_clamping_and_rounding ... ok
+test queue_guard_precedes_price_and_conversion ... ok
+test total_cap_is_inclusive_and_addition_cannot_wrap ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/archive_wei_json.rs (target/debug/deps/archive_wei_json-98e60b3305775520)
+
+running 2 tests
+test retains_internal_zeroes_at_the_archive_value_boundary ... ok
+test writes_quoted_lower_hex_at_every_limb_boundary ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/executor.rs (target/debug/deps/executor-f92d4afb97179170)
+
+running 23 tests
+test dual_block_lanes_enforce_their_gas_limits ... ok
+test block_gas_budget_and_sender_validation_reject_without_side_effects ... ok
+test contract_address_derivations_match_published_vectors ... ok
+test eip_3607_contract_senders_are_rejected ... ok
+test eip_7623_floor_applies_from_prague_on ... ok
+test deploy_then_call_roundtrip_with_create_address ... ok
+test osaka_caps_a_single_transaction_at_two_to_the_24 ... ok
+test plain_transfer_charges_gas_burns_base_fee_and_pays_the_tip ... ok
+test keccak_exp_and_arithmetic_opcodes ... ok
+test revert_returns_data_and_refunds_unused_gas ... ok
+test log_opcodes_emit_address_topic_and_data ... ok
+test faults_consume_all_gas ... ok
+test read_precompile_is_reachable_from_contracts_with_the_node_gas_formula ... ok
+test sstore_sentry_rejects_calls_with_2300_gas_or_less ... ok
+test sha256_and_identity_precompiles_run_with_spec_gas ... ok
+test transient_storage_clears_at_transaction_end ... ok
+test sstore_costs_and_refund_cap_follow_eip_2200_2929_3529 ... ok
+test reverting_subcall_rolls_back_only_the_callee ... ok
+test unimplemented_precompile_aborts_the_block_and_restores_state ... ok
+test staticcall_forbids_writes_and_value_calls_move_balance ... ok
+test system_contracts_emit_the_events_that_become_l1_effects ... ok
+test whype_system_contract_deposit_and_withdraw_execute_end_to_end ... ok
+test deep_self_recursion_terminates_by_the_63_64_rule ... ok
+
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/fork_state_adapter.rs (target/debug/deps/fork_state_adapter-37d6ab2b6f5bed3d)
+
+running 3 tests
+test read_precompile_dispatcher_enforces_gas_abi_and_output_length_bounds ... ok
+test revm_hardfork_spec_osaka_gas_cap_and_base_fee_floor ... ok
+test evm_state_adapter_keyspaces_system_contracts_and_rollback ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integer_read.rs (target/debug/deps/integer_read-8c5981c52a462192)
+
+running 2 tests
+test tuple_length_precedes_padding ... ok
+test width_and_tail_depend_on_callback ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (target/debug/deps/integration-7b1b01e313daab20)
+
+running 7 tests
+test dual_block_gas_limits_system_contracts_and_core_writer_frame ... ok
+test mode13_gas_boundary_overflow_and_create_word_rounding ... ok
+test mode13_intrinsic_gas_matches_re021_preflight_vector ... ok
+test scaled_precompiles_and_activation_predicate ... ok
+test read_precompiles_21_addresses_and_gas_formula ... ok
+test precompiles_lt_hash_full_lanes_and_core_writer_encoder_boundaries ... ok
+test lt_hash_1024_big_endian_u16_lanes_and_joined_micro_crates ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/lending_position.rs (target/debug/deps/lending_position-b050fe1e780d527d)
+
+running 1 test
+test matches_the_interpreted_callback ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/position_snapshot.rs (target/debug/deps/position_snapshot-048f200b56cb3c52)
+
+running 2 tests
+test tree_misses_and_corruption ... ok
+test tree_position_words_and_gas ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/read_dispatch.rs (target/debug/deps/read_dispatch-33b8676bab507dab)
+
+running 2 tests
+test disabled_keys_only_intercept_registered_reads ... ok
+test enabled_read_preserves_callback_error ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/spot_book.rs (target/debug/deps/spot_book-8798e9e23a06e721)
+
+running 3 tests
+test encoded_spot_selects_book_after_reverse_lookup ... ok
+test spot_fallback_includes_zero_last_and_ignores_zero_sides ... ok
+test snapshot_rejects_missing_and_overflowing_book_records ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/spot_dense.rs (target/debug/deps/spot_dense-02e711692b422f33)
+
+running 13 tests
+test admission_before_state_but_pricing_before_final_gas ... ok
+test dense_entry_and_membership_controls ... ok
+test direct_map_miss_does_not_need_memberships ... ok
+test context_routes_only_reachable_books ... ok
+test encoded_misses_precede_reverse_membership_and_price ... ok
+test direct_tree_hit_skips_maps_but_requires_local_book ... ok
+test encoded_tree_hit_requires_identity_but_only_local_book ... ok
+test encoded_identity_probes_the_stored_pair_separately ... ok
+test encoded_membership_checks_only_selected_count_before_reverse ... ok
+test paired_price_needs_only_selected_rows_and_complement_inputs ... ok
+test reverse_probe_checks_candidates_before_empty_and_stops_on_corruption ... ok
+test stored_identity_precedes_unrelated_memberships_and_books ... ok
+test pricing_accepts_partial_arrays_at_the_capture_boundary ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/spot_pair.rs (target/debug/deps/spot_pair-0b89a5d7f1d535f9)
+
+running 2 tests
+test complement_checks_metadata_before_price ... ok
+test pair_routing_and_rejected_conversion ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/spot_read.rs (target/debug/deps/spot_read-73eebb921d15e0b5)
+
+running 2 tests
+test admission_precedes_decode_and_book_precedes_final_charge ... ok
+test encoded_read_rechecks_identity ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/spot_snapshot.rs (target/debug/deps/spot_snapshot-54e0398f078746cc)
+
+running 2 tests
+test exclusion_changes_the_median ... ok
+test every_unsigned_edge_and_separator ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests evm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== src/node115-alt-chain-fields (cargo +1.95.0 test --offline --locked) exit=0 ===
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running unittests src/lib.rs (target/debug/deps/node115_alt_chain_fields-da089bb709b7dd89)
+
+running 12 tests
+test block_body_wire::keys_and_bounds ... ok
+test evm_contract::keys_and_bounds ... ok
+test build_block_context::keys_and_bounds ... ok
+test l1_to_evm_erc20_transfer::keys_and_bounds ... ok
+test lt_hashes::keys_and_bounds ... ok
+test lt_hash::keys_and_bounds ... ok
+test send_to_evm_data::keys_and_bounds ... ok
+test signed_authorization_wire::keys_and_bounds ... ok
+test transaction_signed_wire::keys_and_bounds ... ok
+test tx_legacy_wire::keys_and_bounds ... ok
+test tx_eip2930_wire::keys_and_bounds ... ok
+test validator_l1_vote_tracker::keys_and_bounds ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_alt_chain_fields
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== src/node115-alt-chain-visitors (cargo +1.95.0 test --offline --locked) exit=0 ===
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running unittests src/main.rs (target/debug/deps/node115_alt_chain_visitors-6b08eec6f0d2599a)
+
+running 1 test
+test tests::one_unpadded_write_propagates_the_sink_result ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== src/node115-bole-reserve-reply (cargo +1.95.0 test --offline --locked) exit=0 ===
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running unittests lib.rs (target/debug/deps/node115_bole_reserve_reply-cf0b82ea72f022a7)
+
+running 5 tests
+test tests::charges ... ok
+test tests::supply_rate_edges ... ok
+test tests::worked_example ... ok
+test tests::a_changed_input_is_noticed ... ok
+test tests::every_vector_from_the_target_bytes_matches ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_bole_reserve_reply
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== src/node115-bole-user-reply (cargo +1.95.0 test --offline --locked) exit=0 ===
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running unittests lib.rs (target/debug/deps/node115_bole_user_reply-f733434ab598059d)
+
+running 6 tests
+test tests::check_order ... ok
+test tests::first_charge_bounds ... ok
+test tests::whole_charge_bounds_and_saturation ... ok
+test tests::pair_tag_and_floor ... ok
+test tests::words_and_bytes ... ok
+test tests::vectors ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_bole_user_reply
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== src/node115-child-reserve-fold (cargo +1.95.0 test --offline --locked) exit=0 ===
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running unittests lib.rs (target/debug/deps/node115_child_reserve_fold-6204ca89d2fd5f72)
+
+running 2 tests
+test tests::selected_statuses_and_special_branch ... ok
+test tests::wide_integer_oracle_for_all_raw_bytes_and_extreme_words ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial_115.rs (target/debug/deps/adversarial_115-cdf983bc14534df8)
+
+running 4 tests
+test exhaustive_u8_status_partition_matches_node115_branches ... ok
+test statuses_1_through_4_update_both_words_with_saturating_i64_add ... ok
+test status_54_returns_err_and_leaves_frame_untouched ... ok
+test non_1_to_4_non_54_statuses_saturate_word_190_and_preserve_word_198 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_child_reserve_fold
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== src/node115-evm-precompile-outcome-names (cargo +1.95.0 test --offline --locked) exit=0 ===
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running unittests src/lib.rs (target/debug/deps/node115_evm_precompile_outcome_names-5048f655b6ac4d30)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial_115.rs (target/debug/deps/adversarial_115-d70de2288ac0b5bf)
+
+running 3 tests
+test all_four_variants_match_tags_names_and_tagged_result_words ... ok
+test rejects_near_miss_outcome_spellings ... ok
+test rejects_case_whitespace_nul_and_prefix_truncations ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/target_vectors.rs (target/debug/deps/target_vectors-72dd4b736318a251)
+
+running 2 tests
+test tags_and_variant_names_are_fixed ... ok
+test all_target_visitor_rows_match_exact_variant_names ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_evm_precompile_outcome_names
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== src/node115-evm-tx-type-names (cargo +1.95.0 test --offline --locked) exit=0 ===
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running unittests src/lib.rs (target/debug/deps/node115_evm_tx_type_names-a07d2b5a93acb4da)
+
+running 2 tests
+test tests::exact_names_and_declaration_order_are_stable ... ok
+test tests::matches_saved_visitor_acceptance_and_success_values ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial_115.rs (target/debug/deps/adversarial_115-a2a8253e6292fe30)
+
+running 3 tests
+test all_five_tx_types_round_trip_tags_and_tagged_words ... ok
+test rejects_empty_prefixes_suffixes_and_non_utf8 ... ok
+test rejects_single_bit_flips_and_uppercase_eip_spellings ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_evm_tx_type_names
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== src/node115-read-precompile-result (cargo +1.95.0 test --offline --locked) exit=0 ===
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running unittests src/lib.rs (target/debug/deps/node115_read_precompile_result-5412f05e342c9fcc)
+
+running 2 tests
+test tests::names_and_declaration_order_match_the_packet ... ok
+test tests::matches_all_saved_visitor_rows ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial_115.rs (target/debug/deps/adversarial_115-310e921f9b203e8c)
+
+running 3 tests
+test all_four_variants_match_tags_and_visitor_words ... ok
+test rejects_empty_prefixes_trailing_bytes_and_invalid_utf8 ... ok
+test rejects_single_bit_flips_on_every_variant_name ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_read_precompile_result
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== src/node115-sstore-warm (cargo +1.95.0 test --offline --locked) exit=0 ===
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running unittests lib.rs (target/debug/deps/node115_sstore_warm-ee4e072960fa4bb6)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/contract.rs (target/debug/deps/contract-168157ae3b644606)
+
+running 5 tests
+test failure_prefixes_retain_host_effects ... ok
+test reserve_release_and_refund_overflow_after_write ... ok
+test early_guards_and_warm_boundary ... ok
+test same_value_and_other_storage_preserved ... ok
+test integer_state_reference_cases ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+   Doc-tests node115_sstore_warm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== src/node115-sstore-journaled (cargo +1.95.0 test --offline --locked) exit=0 ===
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running unittests lib.rs (target/debug/deps/node115_sstore_journaled-75d63afdb4623388)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/dispatch.rs (target/debug/deps/dispatch-48bc849eb4c73c24)
+
+running 3 tests
+test sload_and_sstore_steps_charge_the_static_price_first ... ok
+test static_prices_match_executed_table_builders ... ok
+test dispatch_loops_match_executed_0x22d9070_and_0x29a3390 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/emulated.rs (target/debug/deps/emulated-4fc88e9499d3f232)
+
+running 5 tests
+test folding_reads_match_executed_0x43c89a0_and_0x43c8f80 ... ok
+test sload_handlers_match_executed_0x2993ff0_and_0x2993bd0 ... ok
+test sload_over_executed_host_maps_matches_0x2993ff0_and_0x2993bd0 ... ok
+test undo_arms_match_executed_0x5be3400 ... ok
+test cache_database_matches_executed_0x5441fe0 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/journaled.rs (target/debug/deps/journaled-f4dc1ea6e5192702)
+
+running 9 tests
+test journal_undo_arms_and_faults ... ok
+test folding_state_reads_from_0x43c89a0_and_0x43c8f80 ... ok
+test journal_undo_from_0x5be3400_after_a_cold_store ... ok
+test cache_database_rules_from_0x5441fe0 ... ok
+test family_a_loader_and_store_match_validated_model ... ok
+test sload_over_family_a_load_rows_matches_executed_0x2993ff0 ... ok
+test composed_family_a_path_matches_composed_validated_models ... ok
+test family_b_loader_with_inline_state_read_matches_validated_model ... ok
+test handlers_match_validated_model ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/state_reads.rs (target/debug/deps/state_reads-84fb8d3d502b9f1d)
+
+running 1 test
+test state_reads_match_executed_0x3d48970_and_0x3d48700 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/undo_accounts.rs (target/debug/deps/undo_accounts-79f0b3b43d1bd84d)
+
+running 1 test
+test account_undo_arms_match_executed_0x5be3400 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests node115_sstore_journaled
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== src/node115-storage-value-decode (cargo +1.95.0 test --offline --locked) exit=0 ===
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running unittests lib.rs (target/debug/deps/node115_storage_value_decode-d840bbf8396b4bef)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/contract.rs (target/debug/deps/contract-8d67f137368bc1da)
+
+running 3 tests
+test string_visitor_rejects_valid_utf8_but_accepts_invalid_bytes ... ok
+test binary_forms_limb_order_truncation_and_trailing_bytes ... ok
+test every_marker_and_independent_reference_vectors ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests node115_storage_value_decode
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== src/node115-transient-rollback-branches (cargo +1.95.0 test --offline --locked) exit=0 ===
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running unittests lib.rs (target/debug/deps/node115_transient_rollback_branches-676a6d0dc2dd8d92)
+
+running 13 tests
+test rehash::compact::tests::failed_slot_hash_preserves_unprocessed_tags ... ok
+test rehash::tests::null_drop_recounts_growth_without_scanning_deleted_tags ... ok
+test rehash::compact::tests::short_groups_skip_old_tombstones_and_keep_padding ... ok
+test rehash::compact::tests::short_table_gap_alias_retries_from_zero ... ok
+test rehash::tests::only_signed_overflow_of_zero_minus_control_triggers_drop ... ok
+test rehash::tests::reverse_bucket_offsets_and_wrapping_mirror_indices ... ok
+test tests::invalid_source_inputs_do_not_mutate ... ok
+test tests::sparse_delete_empty_dense_delete_tombstone_and_mirror ... ok
+test tests::tag_and_all_three_lane_offsets ... ok
+test tests::all_neighbor_empty_distances_match_probe_span_rule ... ok
+test tests::zero_old_missing_address_does_not_create ... ok
+test tests::nonzero_recreates_address_and_key_without_journal_mutation ... ok
+test tests::zero_removal_retains_outer_entry_and_other_slots ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_transient_rollback_branches
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== src/node115-evm-scaled-precompile-selector (cargo +1.95.0 test --offline --locked) exit=0 ===
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running unittests lib.rs (target/debug/deps/node115_evm_scaled_precompile_selector-721ad4b2afacaf6e)
+
+running 3 tests
+test tests::every_address_byte_participates ... ok
+test tests::returned_callback_is_the_record_callback ... ok
+test tests::selects_only_the_seven_scaled_addresses ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_evm_scaled_precompile_selector
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== src/node115-l1-block-number-precompile (cargo +1.95.0 test --offline --locked) exit=0 ===
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/convert_case-0.10.0/src/lib.rs:303:18
+    |
+303 |     fn from_case(&self, case: Case) -> StateConverter<T>;
+    |                  ^^^^^                 ^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                  |
+    |                  the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+303 |     fn from_case(&self, case: Case) -> StateConverter<'_, T>;
+    |                                                       +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/convert_case-0.10.0/src/lib.rs:316:23
+    |
+316 |     fn set_boundaries(&self, bs: &[Boundary]) -> StateConverter<T>;
+    |                       ^^^^^                      ^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                       |
+    |                       the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+316 |     fn set_boundaries(&self, bs: &[Boundary]) -> StateConverter<'_, T>;
+    |                                                                 +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/convert_case-0.10.0/src/lib.rs:330:26
+    |
+330 |     fn remove_boundaries(&self, bs: &[Boundary]) -> StateConverter<T>;
+    |                          ^^^^^                      ^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                          |
+    |                          the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+330 |     fn remove_boundaries(&self, bs: &[Boundary]) -> StateConverter<'_, T>;
+    |                                                                    +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/convert_case-0.10.0/src/lib.rs:351:23
+    |
+351 |     fn set_boundaries(&self, bs: &[Boundary]) -> StateConverter<T> {
+    |                       ^^^^^                      ^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                       |
+    |                       the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+351 |     fn set_boundaries(&self, bs: &[Boundary]) -> StateConverter<'_, T> {
+    |                                                                 +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/convert_case-0.10.0/src/lib.rs:355:26
+    |
+355 |     fn remove_boundaries(&self, bs: &[Boundary]) -> StateConverter<T> {
+    |                          ^^^^^                      ^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                          |
+    |                          the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+355 |     fn remove_boundaries(&self, bs: &[Boundary]) -> StateConverter<'_, T> {
+    |                                                                    +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/convert_case-0.10.0/src/lib.rs:359:18
+    |
+359 |     fn from_case(&self, case: Case) -> StateConverter<T> {
+    |                  ^^^^^                 ^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                  |
+    |                  the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+359 |     fn from_case(&self, case: Case) -> StateConverter<'_, T> {
+    |                                                       +++
+
+warning: function pointer comparisons do not produce meaningful results since their addresses are not guaranteed to be unique
+  --> vendor/convert_case-0.10.0/src/boundary.rs:73:9
+   |
+68 | #[derive(Debug, PartialEq, Eq, Hash, Clone, Copy)]
+   |                 --------- in this derive macro expansion
+...
+73 |         condition: fn(&[&str]) -> bool,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: the address of the same function can vary between different codegen units
+   = note: furthermore, different functions could have the same address after being merged together
+   = note: for more information visit <https://doc.rust-lang.org/nightly/core/ptr/fn.fn_addr_eq.html>
+   = note: `#[warn(unpredictable_function_pointer_comparisons)]` on by default
+
+warning: function pointer comparisons do not produce meaningful results since their addresses are not guaranteed to be unique
+   --> vendor/convert_case-0.10.0/src/pattern.rs:155:12
+    |
+ 87 | #[derive(Debug, Copy, Clone, PartialEq, Eq, Hash)]
+    |                              --------- in this derive macro expansion
+...
+155 |     Custom(fn(&[&str]) -> Vec<String>),
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: the address of the same function can vary between different codegen units
+    = note: furthermore, different functions could have the same address after being merged together
+    = note: for more information visit <https://doc.rust-lang.org/nightly/core/ptr/fn.fn_addr_eq.html>
+
+warning: `convert_case` (lib) generated 8 warnings (run `cargo fix --lib -p convert_case` to apply 6 suggestions)
+warning: struct `EncodedLen` is never constructed
+   --> vendor/tiny-keccak-2.0.2/src/lib.rs:269:8
+    |
+269 | struct EncodedLen {
+    |        ^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `value` is never used
+   --> vendor/tiny-keccak-2.0.2/src/lib.rs:275:8
+    |
+274 | impl EncodedLen {
+    | --------------- method in this implementation
+275 |     fn value(&self) -> &[u8] {
+    |        ^^^^^
+
+warning: function `left_encode` is never used
+   --> vendor/tiny-keccak-2.0.2/src/lib.rs:280:4
+    |
+280 | fn left_encode(len: usize) -> EncodedLen {
+    |    ^^^^^^^^^^^
+
+warning: function `right_encode` is never used
+   --> vendor/tiny-keccak-2.0.2/src/lib.rs:292:4
+    |
+292 | fn right_encode(len: usize) -> EncodedLen {
+    |    ^^^^^^^^^^^^
+
+warning: method `reset` is never used
+   --> vendor/tiny-keccak-2.0.2/src/lib.rs:469:8
+    |
+390 | impl<P: Permutation> KeccakState<P> {
+    | ----------------------------------- method in this implementation
+...
+469 |     fn reset(&mut self) {
+    |        ^^^^^
+
+warning: `tiny-keccak` (lib) generated 5 warnings
+warning: field `from_json` is never read
+   --> vendor/alloy-sol-macro-expander-1.8.1/src/expand/mod.rs:145:5
+    |
+127 | pub struct ExpCtxt<'ast> {
+    |            ------- field in this struct
+...
+145 |     from_json: bool,
+    |     ^^^^^^^^^
+    |
+    = note: `ExpCtxt` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `alloy-sol-macro-expander` (lib) generated 1 warning
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /workspace/workers/evm-3918/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /workspace/workers/evm-3918/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s
+     Running unittests lib.rs (target/debug/deps/node115_l1_block_number_precompile-926377a7de7c0dae)
+
+running 2 tests
+test tests::boundaries ... ok
+test tests::word_and_charge ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial_115.rs (target/debug/deps/adversarial_115-ae7402a2c95c7b64)
+
+running 5 tests
+test input_bytes_content_is_ignored_while_length_drives_exact_gas_formula ... ok
+test zero_and_max_block_numbers_encode_as_big_endian_u256 ... ok
+test exact_2000_byte_cap_accepts_and_2001_or_larger_always_oog ... ok
+test admission_stage_gas_boundary_rejects_before_output_charge ... ok
+test static_callback_pointer_matches_direct_method_and_ignores_preceding_words ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_l1_block_number_precompile
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== src/node115-transient-rollback-branches/physical (cargo +1.95.0 test --offline --locked) exit=0 ===
+warning: direct cast of function item into an integer
+   --> vendor/foldhash-0.2.0/src/seed.rs:152:35
+    |
+152 |         seed = mix(seed, func_ptr as usize as u64);
+    |                                   ^^^^^^^^
+    |
+    = note: `#[warn(function_casts_as_integer)]` on by default
+help: first cast to a pointer `as *const ()`
+    |
+152 |         seed = mix(seed, func_ptr as *const () as usize as u64);
+    |                                   ++++++++++++
+
+warning: `foldhash` (lib) generated 1 warning (run `cargo fix --lib -p foldhash` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running unittests lib.rs (target/debug/deps/node115_transient_rollback_physical-b216ba9b639d9f14)
+
+running 7 tests
+test remove::tests::remove_returns_both_words_and_checks_all_lanes ... ok
+test tests::tag_ten_selects_only_record_fields_and_ignores_absent_context ... ok
+test tests::vacancy_reserves_before_insertion_only_on_miss ... ok
+test tests::zero_rollback_projects_value_and_keeps_empty_address ... ok
+test tests::lookups_preserve_membership_and_distinguish_every_address_bit ... ok
+test tests::reserve_reclaims_tombstones_through_half_capacity_only ... ok
+test tests::grow_replace_then_erase ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/slot_reserve.rs (target/debug/deps/slot_reserve-f614440e0a9cd234)
+
+running 1 test
+test replace_at_zero_growth_left ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_transient_rollback_physical
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== src/hl-node (cargo +1.95.0 test --offline --locked) exit=0 ===
+warning: patch `zerocopy v0.8.66 (/workspace/workers/evm-3918/src/net-utils/vendor/zerocopy-0.8.66)` was not used in the crate graph
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+warning: unexpected `cfg` condition value: `bench`
+   --> /workspace/workers/evm-3918/src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: `chrono` (lib) generated 1 warning
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /workspace/workers/evm-3918/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:405:18
+    |
+405 |     pub fn chain(&self) -> Chain {
+    |                  ^^^^^     ^^^^^ the same lifetime is hidden here
+    |                  |
+    |                  the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+405 |     pub fn chain(&self) -> Chain<'_> {
+    |                                 ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /workspace/workers/evm-3918/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:731:20
+    |
+731 | fn no_backtrace(e: Ref<ErrorImpl>) -> Option<&Backtrace> {
+    |                    ^^^^^^^^^^^^^^            ^^^^^^^^^^ the same lifetime is elided here
+    |                    |
+    |                    the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+731 | fn no_backtrace(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace> {
+    |                        +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /workspace/workers/evm-3918/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:856:35
+    |
+856 | unsafe fn context_backtrace<C>(e: Ref<ErrorImpl>) -> Option<&Backtrace>
+    |                                   ^^^^^^^^^^^^^^            ^^^^^^^^^^ the same lifetime is elided here
+    |                                   |
+    |                                   the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+856 | unsafe fn context_backtrace<C>(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace>
+    |                                       +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /workspace/workers/evm-3918/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:894:14
+    |
+894 |     fn erase(&self) -> Ref<ErrorImpl> {
+    |              ^^^^^     ^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |              |
+    |              the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+894 |     fn erase(&self) -> Ref<'_, ErrorImpl> {
+    |                            +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /workspace/workers/evm-3918/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:903:38
+    |
+903 |     pub(crate) unsafe fn error(this: Ref<Self>) -> &(dyn StdError + Send + Sync + 'static) {
+    |                                      ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is elided here
+    |                                      |
+    |                                      the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+903 |     pub(crate) unsafe fn error(this: Ref<'_, Self>) -> &(dyn StdError + Send + Sync + 'static) {
+    |                                          +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /workspace/workers/evm-3918/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:910:42
+    |
+910 |     pub(crate) unsafe fn error_mut(this: Mut<Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+    |                                          ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is elided here
+    |                                          |
+    |                                          the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+910 |     pub(crate) unsafe fn error_mut(this: Mut<'_, Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /workspace/workers/evm-3918/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:926:42
+    |
+926 |     pub(crate) unsafe fn backtrace(this: Ref<Self>) -> &Backtrace {
+    |                                          ^^^^^^^^^     ^^^^^^^^^^ the same lifetime is elided here
+    |                                          |
+    |                                          the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+926 |     pub(crate) unsafe fn backtrace(this: Ref<'_, Self>) -> &Backtrace {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> /workspace/workers/evm-3918/src/node115-base/vendor/anyhow-1.0.86/src/ptr.rs:48:19
+   |
+48 |     pub fn by_ref(&self) -> Ref<T> {
+   |                   ^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+48 |     pub fn by_ref(&self) -> Ref<'_, T> {
+   |                                 +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> /workspace/workers/evm-3918/src/node115-base/vendor/anyhow-1.0.86/src/ptr.rs:55:19
+   |
+55 |     pub fn by_mut(&mut self) -> Mut<T> {
+   |                   ^^^^^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+55 |     pub fn by_mut(&mut self) -> Mut<'_, T> {
+   |                                     +++
+
+warning: unexpected `cfg` condition name: `secp256k1_fuzz`
+  --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:19:7
+   |
+19 | #[cfg(secp256k1_fuzz)]
+   |       ^^^^^^^^^^^^^^
+   |
+   = help: expected names are: `docsrs`, `feature`, and `test` and 31 more
+   = help: consider using a Cargo feature instead
+   = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+            [lints.rust]
+            unexpected_cfgs = { level = "warn", check-cfg = ['cfg(secp256k1_fuzz)'] }
+   = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(secp256k1_fuzz)");` to the top of the `build.rs`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition name: `secp256k1_fuzz`
+  --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/recovery.rs:12:12
+   |
+12 | #[cfg_attr(secp256k1_fuzz, derive(PartialEq, Eq, PartialOrd, Ord, Hash))]
+   |            ^^^^^^^^^^^^^^
+   |
+   = help: consider using a Cargo feature instead
+   = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+            [lints.rust]
+            unexpected_cfgs = { level = "warn", check-cfg = ['cfg(secp256k1_fuzz)'] }
+   = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(secp256k1_fuzz)");` to the top of the `build.rs`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/recovery.rs:103:20
+    |
+103 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_ecdsa_recoverable_signature_parse_compact")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/recovery.rs:108:20
+    |
+108 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_ecdsa_recoverable_signature_serialize_compact")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/recovery.rs:113:20
+    |
+113 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_ecdsa_recoverable_signature_convert")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/recovery.rs:121:20
+    |
+121 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_ecdsa_sign_recoverable")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/recovery.rs:130:20
+    |
+130 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_ecdsa_recover")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `secp256k1_fuzz`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:132:12
+    |
+132 | #[cfg_attr(secp256k1_fuzz, derive(PartialEq, Eq, PartialOrd, Ord, Hash))]
+    |            ^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(secp256k1_fuzz)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(secp256k1_fuzz)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `secp256k1_fuzz`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:189:11
+    |
+189 | #[cfg(not(secp256k1_fuzz))]
+    |           ^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(secp256k1_fuzz)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(secp256k1_fuzz)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `secp256k1_fuzz`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:196:11
+    |
+196 | #[cfg(not(secp256k1_fuzz))]
+    |           ^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(secp256k1_fuzz)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(secp256k1_fuzz)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `secp256k1_fuzz`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:206:11
+    |
+206 | #[cfg(not(secp256k1_fuzz))]
+    |           ^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(secp256k1_fuzz)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(secp256k1_fuzz)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `secp256k1_fuzz`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:213:11
+    |
+213 | #[cfg(not(secp256k1_fuzz))]
+    |           ^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(secp256k1_fuzz)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(secp256k1_fuzz)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `secp256k1_fuzz`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:216:11
+    |
+216 | #[cfg(not(secp256k1_fuzz))]
+    |           ^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(secp256k1_fuzz)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(secp256k1_fuzz)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `secp256k1_fuzz`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:227:12
+    |
+227 | #[cfg_attr(secp256k1_fuzz, derive(PartialEq, Eq, PartialOrd, Ord, Hash))]
+    |            ^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(secp256k1_fuzz)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(secp256k1_fuzz)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `secp256k1_fuzz`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:280:11
+    |
+280 | #[cfg(not(secp256k1_fuzz))]
+    |           ^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(secp256k1_fuzz)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(secp256k1_fuzz)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `secp256k1_fuzz`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:287:11
+    |
+287 | #[cfg(not(secp256k1_fuzz))]
+    |           ^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(secp256k1_fuzz)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(secp256k1_fuzz)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `secp256k1_fuzz`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:296:11
+    |
+296 | #[cfg(not(secp256k1_fuzz))]
+    |           ^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(secp256k1_fuzz)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(secp256k1_fuzz)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `secp256k1_fuzz`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:303:11
+    |
+303 | #[cfg(not(secp256k1_fuzz))]
+    |           ^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(secp256k1_fuzz)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(secp256k1_fuzz)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `secp256k1_fuzz`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:306:11
+    |
+306 | #[cfg(not(secp256k1_fuzz))]
+    |           ^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(secp256k1_fuzz)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(secp256k1_fuzz)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `secp256k1_fuzz`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:316:12
+    |
+316 | #[cfg_attr(secp256k1_fuzz, derive(PartialEq, Eq, PartialOrd, Ord, Hash))]
+    |            ^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(secp256k1_fuzz)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(secp256k1_fuzz)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `secp256k1_fuzz`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:369:11
+    |
+369 | #[cfg(not(secp256k1_fuzz))]
+    |           ^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(secp256k1_fuzz)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(secp256k1_fuzz)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `secp256k1_fuzz`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:376:11
+    |
+376 | #[cfg(not(secp256k1_fuzz))]
+    |           ^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(secp256k1_fuzz)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(secp256k1_fuzz)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `secp256k1_fuzz`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:386:11
+    |
+386 | #[cfg(not(secp256k1_fuzz))]
+    |           ^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(secp256k1_fuzz)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(secp256k1_fuzz)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `secp256k1_fuzz`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:393:11
+    |
+393 | #[cfg(not(secp256k1_fuzz))]
+    |           ^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(secp256k1_fuzz)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(secp256k1_fuzz)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `secp256k1_fuzz`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:396:11
+    |
+396 | #[cfg(not(secp256k1_fuzz))]
+    |           ^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(secp256k1_fuzz)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(secp256k1_fuzz)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `secp256k1_fuzz`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:406:12
+    |
+406 | #[cfg_attr(secp256k1_fuzz, derive(PartialEq, Eq, PartialOrd, Ord, Hash))]
+    |            ^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(secp256k1_fuzz)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(secp256k1_fuzz)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `secp256k1_fuzz`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:491:11
+    |
+491 | #[cfg(not(secp256k1_fuzz))]
+    |           ^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(secp256k1_fuzz)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(secp256k1_fuzz)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `secp256k1_fuzz`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:498:11
+    |
+498 | #[cfg(not(secp256k1_fuzz))]
+    |           ^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(secp256k1_fuzz)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(secp256k1_fuzz)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `secp256k1_fuzz`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:507:11
+    |
+507 | #[cfg(not(secp256k1_fuzz))]
+    |           ^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(secp256k1_fuzz)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(secp256k1_fuzz)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `secp256k1_fuzz`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:514:11
+    |
+514 | #[cfg(not(secp256k1_fuzz))]
+    |           ^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(secp256k1_fuzz)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(secp256k1_fuzz)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `secp256k1_fuzz`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:517:11
+    |
+517 | #[cfg(not(secp256k1_fuzz))]
+    |           ^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(secp256k1_fuzz)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(secp256k1_fuzz)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:548:20
+    |
+548 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_ecdh_hash_function_default")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:552:20
+    |
+552 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_ellswift_xdh_hash_function_bip324")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:555:20
+    |
+555 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_nonce_function_rfc6979")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:558:20
+    |
+558 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_nonce_function_default")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:561:20
+    |
+561 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_nonce_function_bip340")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:564:20
+    |
+564 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_context_no_precomp")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:568:20
+    |
+568 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_context_preallocated_destroy")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:572:20
+    |
+572 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_ecdsa_signature_parse_der")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:577:20
+    |
+577 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_ecdsa_signature_parse_compact")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:582:20
+    |
+582 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_ecdsa_signature_parse_der_lax")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:587:20
+    |
+587 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_ecdsa_signature_serialize_der")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:592:20
+    |
+592 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_ecdsa_signature_serialize_compact")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:597:20
+    |
+597 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_ecdsa_signature_normalize")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:603:20
+    |
+603 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_ec_seckey_verify")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:607:20
+    |
+607 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_ec_seckey_negate")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:611:20
+    |
+611 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_ec_seckey_tweak_add")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:616:20
+    |
+616 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_ec_seckey_tweak_mul")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:622:20
+    |
+622 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_keypair_sec")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:628:20
+    |
+628 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_keypair_pub")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:634:20
+    |
+634 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_ellswift_encode")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:640:20
+    |
+640 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_ellswift_decode")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:645:20
+    |
+645 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_ellswift_create")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:651:20
+    |
+651 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_ellswift_xdh")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `secp256k1_fuzz`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:663:11
+    |
+663 | #[cfg(not(secp256k1_fuzz))]
+    |           ^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(secp256k1_fuzz)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(secp256k1_fuzz)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:666:20
+    |
+666 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_context_preallocated_size")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:669:20
+    |
+669 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_context_preallocated_create")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:672:20
+    |
+672 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_context_preallocated_clone_size")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:675:20
+    |
+675 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_context_preallocated_clone")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:678:20
+    |
+678 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_context_randomize")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:683:20
+    |
+683 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_ec_pubkey_parse")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:688:20
+    |
+688 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_ec_pubkey_serialize")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:695:20
+    |
+695 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_ec_pubkey_create")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:700:20
+    |
+700 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_ec_pubkey_negate")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:705:20
+    |
+705 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_ec_pubkey_cmp")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:711:20
+    |
+711 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_ec_pubkey_tweak_add")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:717:20
+    |
+717 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_ec_pubkey_tweak_mul")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:723:20
+    |
+723 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_ec_pubkey_combine")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:730:20
+    |
+730 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_ecdh")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:741:20
+    |
+741 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_ecdsa_verify")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:748:20
+    |
+748 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_ecdsa_sign")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:758:20
+    |
+758 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_schnorrsig_sign")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:768:20
+    |
+768 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_schnorrsig_sign_custom")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:778:20
+    |
+778 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_schnorrsig_verify")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:788:20
+    |
+788 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_keypair_create")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:795:20
+    |
+795 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_xonly_pubkey_parse")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:802:20
+    |
+802 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_xonly_pubkey_serialize")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:809:20
+    |
+809 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_xonly_pubkey_from_pubkey")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:817:20
+    |
+817 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_xonly_pubkey_cmp")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:824:20
+    |
+824 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_xonly_pubkey_tweak_add")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:832:20
+    |
+832 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_keypair_xonly_pub")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:840:20
+    |
+840 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_keypair_xonly_tweak_add")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:847:20
+    |
+847 |     #[cfg_attr(not(rust_secp_no_symbol_renaming), link_name = "rustsecp256k1_v0_10_0_xonly_pubkey_tweak_add_check")]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:872:34
+    |
+872 | #[cfg(all(feature = "alloc", not(rust_secp_no_symbol_renaming)))]
+    |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:882:34
+    |
+882 | #[cfg(all(feature = "alloc", not(rust_secp_no_symbol_renaming)))]
+    |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:914:34
+    |
+914 | #[cfg(all(feature = "alloc", not(rust_secp_no_symbol_renaming)))]
+    |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:921:34
+    |
+921 | #[cfg(all(feature = "alloc", not(rust_secp_no_symbol_renaming)))]
+    |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:957:11
+    |
+957 | #[cfg(not(rust_secp_no_symbol_renaming))]
+    |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:985:11
+    |
+985 | #[cfg(not(rust_secp_no_symbol_renaming))]
+    |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:998:11
+    |
+998 | #[cfg(not(rust_secp_no_symbol_renaming))]
+    |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `secp256k1_fuzz`
+    --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:1087:7
+     |
+1087 | #[cfg(secp256k1_fuzz)]
+     |       ^^^^^^^^^^^^^^
+     |
+     = help: consider using a Cargo feature instead
+     = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+              [lints.rust]
+              unexpected_cfgs = { level = "warn", check-cfg = ['cfg(secp256k1_fuzz)'] }
+     = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(secp256k1_fuzz)");` to the top of the `build.rs`
+     = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `secp256k1_fuzz`
+    --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/lib.rs:1573:7
+     |
+1573 | #[cfg(secp256k1_fuzz)]
+     |       ^^^^^^^^^^^^^^
+     |
+     = help: consider using a Cargo feature instead
+     = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+              [lints.rust]
+              unexpected_cfgs = { level = "warn", check-cfg = ['cfg(secp256k1_fuzz)'] }
+     = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(secp256k1_fuzz)");` to the top of the `build.rs`
+     = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `rust_secp_no_symbol_renaming`
+  --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/types.rs:34:34
+   |
+34 | #[cfg(all(feature = "alloc", not(rust_secp_no_symbol_renaming)))]
+   |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: consider using a Cargo feature instead
+   = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+            [lints.rust]
+            unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rust_secp_no_symbol_renaming)'] }
+   = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(rust_secp_no_symbol_renaming)");` to the top of the `build.rs`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `secp256k1_fuzz`
+  --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/recovery.rs:68:11
+   |
+68 | #[cfg(not(secp256k1_fuzz))]
+   |           ^^^^^^^^^^^^^^
+   |
+   = help: consider using a Cargo feature instead
+   = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+            [lints.rust]
+            unexpected_cfgs = { level = "warn", check-cfg = ['cfg(secp256k1_fuzz)'] }
+   = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(secp256k1_fuzz)");` to the top of the `build.rs`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `secp256k1_fuzz`
+  --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/recovery.rs:75:11
+   |
+75 | #[cfg(not(secp256k1_fuzz))]
+   |           ^^^^^^^^^^^^^^
+   |
+   = help: consider using a Cargo feature instead
+   = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+            [lints.rust]
+            unexpected_cfgs = { level = "warn", check-cfg = ['cfg(secp256k1_fuzz)'] }
+   = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(secp256k1_fuzz)");` to the top of the `build.rs`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `secp256k1_fuzz`
+  --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/recovery.rs:84:11
+   |
+84 | #[cfg(not(secp256k1_fuzz))]
+   |           ^^^^^^^^^^^^^^
+   |
+   = help: consider using a Cargo feature instead
+   = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+            [lints.rust]
+            unexpected_cfgs = { level = "warn", check-cfg = ['cfg(secp256k1_fuzz)'] }
+   = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(secp256k1_fuzz)");` to the top of the `build.rs`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `secp256k1_fuzz`
+  --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/recovery.rs:91:11
+   |
+91 | #[cfg(not(secp256k1_fuzz))]
+   |           ^^^^^^^^^^^^^^
+   |
+   = help: consider using a Cargo feature instead
+   = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+            [lints.rust]
+            unexpected_cfgs = { level = "warn", check-cfg = ['cfg(secp256k1_fuzz)'] }
+   = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(secp256k1_fuzz)");` to the top of the `build.rs`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `secp256k1_fuzz`
+  --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/recovery.rs:94:11
+   |
+94 | #[cfg(not(secp256k1_fuzz))]
+   |           ^^^^^^^^^^^^^^
+   |
+   = help: consider using a Cargo feature instead
+   = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+            [lints.rust]
+            unexpected_cfgs = { level = "warn", check-cfg = ['cfg(secp256k1_fuzz)'] }
+   = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(secp256k1_fuzz)");` to the top of the `build.rs`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `secp256k1_fuzz`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/recovery.rs:119:11
+    |
+119 | #[cfg(not(secp256k1_fuzz))]
+    |           ^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(secp256k1_fuzz)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(secp256k1_fuzz)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `secp256k1_fuzz`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/recovery.rs:139:7
+    |
+139 | #[cfg(secp256k1_fuzz)]
+    |       ^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(secp256k1_fuzz)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(secp256k1_fuzz)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `secp256k1_fuzz`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-sys-0.10.0/src/recovery.rs:211:7
+    |
+211 | #[cfg(secp256k1_fuzz)]
+    |       ^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(secp256k1_fuzz)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(secp256k1_fuzz)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+warning: `secp256k1-sys` (lib) generated 101 warnings
+warning: unexpected `cfg` condition name: `bench`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-0.29.0/src/lib.rs:147:13
+    |
+147 | #![cfg_attr(bench, feature(test))]
+    |             ^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 31 more
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(bench)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(bench)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition name: `bench`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-0.29.0/src/lib.rs:153:7
+    |
+153 | #[cfg(bench)]
+    |       ^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(bench)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(bench)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `bench`
+    --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-0.29.0/src/lib.rs:1011:7
+     |
+1011 | #[cfg(bench)]
+     |       ^^^^^
+     |
+     = help: consider using a Cargo feature instead
+     = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+              [lints.rust]
+              unexpected_cfgs = { level = "warn", check-cfg = ['cfg(bench)'] }
+     = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(bench)");` to the top of the `build.rs`
+     = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `bench`
+    --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-0.29.0/src/key.rs:2433:7
+     |
+2433 | #[cfg(bench)]
+     |       ^^^^^
+     |
+     = help: consider using a Cargo feature instead
+     = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+              [lints.rust]
+              unexpected_cfgs = { level = "warn", check-cfg = ['cfg(bench)'] }
+     = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(bench)");` to the top of the `build.rs`
+     = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `bench`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-0.29.0/src/ecdh.rs:277:7
+    |
+277 | #[cfg(bench)]
+    |       ^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(bench)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(bench)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `bench`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-0.29.0/src/ecdsa/recovery.rs:425:7
+    |
+425 | #[cfg(bench)]
+    |       ^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(bench)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(bench)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `secp256k1_fuzz`
+   --> /workspace/workers/evm-3918/src/node115-consensus/vendor/secp256k1-0.29.0/src/ecdsa/mod.rs:327:23
+    |
+327 |                 #[cfg(secp256k1_fuzz)]
+    |                       ^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(secp256k1_fuzz)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(secp256k1_fuzz)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `secp256k1` (lib) generated 7 warnings
+warning: enum `TextOutput` is never used
+  --> /workspace/workers/evm-3918/src/node115-outcome-payload/../node115-json-string-scanner/lib.rs:15:10
+   |
+15 | pub enum TextOutput<'a> {
+   |          ^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `scan_utf8` is never used
+  --> /workspace/workers/evm-3918/src/node115-outcome-payload/../node115-json-string-scanner/lib.rs:22:8
+   |
+22 | pub fn scan_utf8<'a>(
+   |        ^^^^^^^^^
+
+warning: variant `Bytes` is never constructed
+  --> /workspace/workers/evm-3918/src/node115-outcome-payload/../node115-json-string-scanner/lib.rs:59:5
+   |
+57 | enum Mode {
+   |      ---- variant in this enum
+58 |     Text,
+59 |     Bytes,
+   |     ^^^^^
+   |
+   = note: `Mode` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: function `scan_bytes` is never used
+   --> /workspace/workers/evm-3918/src/node115-outcome-payload/../node115-json-string-scanner/lib.rs:143:8
+    |
+143 | pub fn scan_bytes<'a>(
+    |        ^^^^^^^^^^
+
+warning: `node115-outcome-payload` (lib) generated 4 warnings
+   Compiling bridge v0.1.0 (/workspace/workers/evm-3918/src/bridge)
+warning: trait `Fn1` is never used
+  --> /workspace/workers/evm-3918/src/net-utils/vendor/futures-util-0.3.31/src/fns.rs:34:11
+   |
+34 | pub trait Fn1<A>: FnMut1<A> {
+   |           ^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `futures-util` (lib) generated 1 warning
+   Compiling evm v0.1.0 (/workspace/workers/evm-3918/src/evm)
+   Compiling probe v0.0.0 (/workspace/workers/evm-3918/src/node115-risk-available-margin)
+   Compiling evm-rpc v0.1.0 (/workspace/workers/evm-3918/src/evm-rpc)
+   Compiling action-dispatch v0.1.0 (/workspace/workers/evm-3918/src/action-dispatch)
+   Compiling exchange v0.1.0 (/workspace/workers/evm-3918/src/exchange)
+   Compiling hl-node v0.1.0 (/workspace/workers/evm-3918/src/hl-node)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 27.19s
+     Running unittests src/lib.rs (target/debug/deps/hl_node-09de9134a725ad63)
+
+running 105 tests
+test agents::tests::named_agents_are_listed_in_the_order_of_their_approval ... ok
+test block_actions::tests::a_deposit_leaves_what_is_on_hold ... ok
+test agents::tests::the_stored_form_does_not_depend_on_the_order_of_owners ... ok
+test block_actions::tests::a_lock_stops_both_ways_until_its_time ... ok
+test agents::tests::a_replaced_key_waits_for_its_removal_across_a_restart ... ok
+test block_actions::tests::a_display_name_belongs_to_one_user ... ok
+test block_actions::tests::a_batch_weighs_as_much_as_its_rows ... ok
+test block_actions::tests::a_replaced_agent_acts_for_six_more_seconds ... ok
+test block_actions::tests::big_blocks_are_switched_for_one_user_and_back ... ok
+test block_actions::tests::the_dusting_switch_refuses_to_stay_where_it_is ... ok
+test block_actions::tests::an_expired_action_of_an_agent_is_charged_to_the_owner ... ok
+test delegation::tests::a_local_chain_has_no_list_of_addresses ... ok
+test delegation::tests::a_validator_keeps_its_own_stake_for_a_year ... ok
+test block_actions::tests::an_agent_acts_for_its_owner_from_the_next_block ... ok
+test clearinghouse_state::tests::an_account_without_positions_has_its_cash ... ok
+test block_actions::tests::agents_expire_when_the_hour_changes ... ok
+test clearinghouse_state::tests::what_the_target_stops_at_is_an_error ... ok
+test block_actions::tests::approvals_are_refused_with_the_tags_of_node_115 ... ok
+test delegation::tests::validators_can_be_unknown_or_closed ... ok
+test delegation::tests::stake_moves_to_a_validator_and_back_after_the_lock ... ok
+test epochs::tests::a_row_is_due_after_each_period ... ok
+test epochs::tests::a_state_without_a_period_stays_as_it_is ... ok
+test epochs::tests::a_retired_signer_is_forgotten_in_a_later_epoch ... ok
+test epochs::tests::the_epoch_is_200_rounds_behind_after_2000 ... ok
+test http_server::fee_history::tests::positive_count_checks_percentiles_then_range ... ok
+test http_server::rpc_params::tests::admitted_transactions_end_in_the_chain_specific_forward_failure ... ok
+test epochs::tests::rows_are_stored_in_order ... ok
+test clearinghouse_state::tests::positions_are_answered_in_the_json_of_node_115 ... ok
+test http_server::fee_history::tests::required_inputs_precede_empty_success_and_optional_checks ... ok
+test block_actions::tests::a_scheduled_cancel_runs_once_in_the_first_period_after_its_time ... ok
+test http_server::rpc_params::tests::malformed_transactions_stop_before_chain_selection ... ok
+test block_actions::tests::a_scheduled_cancel_runs_ten_times_a_day ... ok
+test l4_snapshot::tests::decimals_keep_one_zero_and_lose_the_sign_of_zero ... ok
+test leverage::tests::a_stored_leverage_is_not_zero ... ok
+test block_actions::tests::funding_is_paid_from_the_samples_of_the_books ... ok
+test block_actions::tests::a_scheduled_cancel_of_other_orders_refuses_the_block ... ok
+test leverage::tests::an_account_without_a_perpetual_balance_gets_a_row ... ok
+test http_server::spot_meta_tests::spot_meta_without_imported_market_data_returns_the_wire_object ... ok
+test http_server::tests::gas_price_without_an_evm_header_uses_the_rpc_floor ... ok
+test http_server::fee_history_rpc_tests::fee_history_requests_reach_empty_invalid_and_historical_branches ... ok
+test leverage::tests::requests_are_refused_with_the_tags_of_node_115 ... ok
+test modify::tests::a_client_id_names_the_old_order_and_can_be_used_again ... ok
+test leverage::tests::the_leverage_sets_the_margin_of_later_orders ... ok
+test leverage::tests::resting_orders_hold_the_margin_of_the_new_leverage ... ok
+test modify::tests::a_new_order_that_fails_still_costs_the_old_one ... ok
+test modify::tests::the_old_order_returns_its_margin_before_the_new_one_takes_any ... ok
+test http_server::rpc_params::tests::each_log_filter_position_has_its_own_thousand_item_limit ... ok
+test modify::tests::links_and_builder_fees_refuse_the_block ... ok
+test perp_ledger::builder::tests::positional_children_still_require_both_share_fields ... ok
+test leverage::tests::an_isolated_order_ignores_the_leverage_of_a_cross_market ... ok
+test perp_ledger::builder::tests::address_width_precedes_hex_decoding ... ok
+test modify::tests::an_order_that_cannot_be_replaced_stays ... ok
+test perp_ledger::builder::tests::omission_and_null_differ_from_present_empty ... ok
+test modify::tests::with_a_the_new_order_needs_no_old_one ... ok
+test perp_ledger::builder::tests::preserves_order_repeated_recipients_and_full_words ... ok
+test schedule_cancel::tests::stored_times_are_valid ... ok
+test perp_ledger::builder::tests::rejects_ambiguous_incomplete_or_out_of_range_input ... ok
+test signers::tests::a_local_chain_has_no_list ... ok
+test signers::tests::a_signer_leaves_the_jail_once_in_five_minutes ... ok
+test signers::tests::actions_decode_with_one_text_for_each_time ... ok
+test spot_state::tests::a_value_that_rounds_to_zero_has_no_sign ... ok
+test perp_ledger::tests::cancelled_orders_return_their_margin ... ok
+test spot_send::tests::a_token_is_named_with_its_identifier ... ok
+test signers::tests::the_row_of_the_epoch_says_who_is_a_signer ... ok
+test perp_ledger::tests::the_margin_of_resting_orders_cannot_leave ... ok
+test signers::tests::three_validators_of_the_chain_send_a_signer_to_jail ... ok
+test spot_send::tests::a_send_leaves_what_is_on_hold ... ok
+test peer_loopback::tests::loopback_batches_cover_the_inclusive_limit_without_repeating_a_height ... ok
+test spot_send::tests::the_checks_come_in_the_order_of_node_115 ... ok
+test trades::tests::a_new_bucket_clears_the_recent_interest_and_stops_at_open_positions ... ok
+test signers::tests::validators_of_the_chain_cannot_be_voted_into_jail ... ok
+test trades::tests::a_stored_position_is_not_empty ... ok
+test trades::tests::a_fill_moves_cash_positions_fees_and_volume ... ok
+test ledgers::tests::every_ledger_field_survives_a_round_trip ... ok
+test trades::tests::a_maker_that_cannot_trade_is_removed ... ok
+test trades::tests::a_taker_trades_as_much_as_its_margin_allows ... ok
+test trades::tests::a_reduction_scales_the_entry_value_and_a_flip_replaces_it ... ok
+test trades::tests::a_position_holds_margin_against_a_withdrawal ... ok
+test usd::tests::each_send_is_later_than_the_last ... ok
+test trades::tests::orders_with_more_than_a_size_refuse_the_block ... ok
+test usd::tests::only_new_accounts_have_a_fee ... ok
+test usd::tests::the_checks_come_in_the_order_of_node_115 ... ok
+test trades::tests::closing_a_position_removes_its_reduce_only_orders ... ok
+test validators::tests::a_local_chain_has_no_lists ... ok
+test validators::tests::a_changed_profile_reaches_the_delegations_and_retires_the_signer ... ok
+test validators::tests::a_registration_makes_a_validator_with_stake_of_its_own ... ok
+test validators::tests::a_registration_stands_when_its_stake_is_refused ... ok
+test trades::tests::margins_follow_the_mark_price_and_the_price_gate_the_oracle_price ... ok
+test trades::tests::an_isolated_position_has_a_balance_of_its_own ... ok
+test trades::tests::what_is_left_of_an_order_rests_or_not ... ok
+test trades::tests::an_isolated_position_holds_no_cash ... ok
+test validators::tests::only_addresses_of_the_chain_may_have_a_private_ip ... ok
+test validators::tests::one_address_of_the_chain_waits_for_the_jail_of_another ... ok
+test validators::tests::registrations_are_refused_with_the_tags_of_node_115 ... ok
+test withdrawal_votes::tests::a_finalized_withdrawal_needs_no_signatures ... ok
+test trades::tests::margin_moves_into_and_out_of_an_isolated_position ... ok
+test withdraw3::tests::a_withdrawal_shares_its_times_with_sends ... ok
+test trades::tests::trades_keep_the_cash_of_all_accounts ... ok
+test trades::tests::state_that_no_trade_touches_stays ... ok
+test trades::tests::moves_of_isolated_margin_are_refused_with_the_tags_of_node_115 ... ok
+test trades::tests::the_leverage_of_open_cross_positions_needs_their_margin ... ok
+test modify::tests::rows_run_in_order_after_a_check_of_all ... ok
+test withdrawal_votes::tests::signers_equal_the_independent_vectors ... ok
+test withdrawal_votes::tests::signatures_for_the_contract_are_checked ... ok
+test ledgers::tests::only_the_canonical_bytes_decode ... ok
+
+test result: ok. 105 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.31s
+
+     Running unittests src/main.rs (target/debug/deps/hl_node-12bc7dc6fb985b95)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/account_settings.rs (target/debug/deps/account_settings-32ffba4e0e2dd40e)
+
+running 1 test
+test settings_are_per_user_and_survive_a_restart ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/action_json.rs (target/debug/deps/action_json-f5820deae89ac2de)
+
+running 3 tests
+test altered_json_is_refused ... ok
+test margin_requests_keep_their_sign_and_omitted_flags_are_false ... ok
+test orders_keep_their_fields ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/action_signing.rs (target/debug/deps/action_signing-11544ea4d0476fc9)
+
+running 3 tests
+test recovery_uses_the_action_digest_and_native_scalar_order ... ok
+test public_recovery_vectors_cover_every_v_and_curve_failure_stage ... ok
+test signer_entries_match_direct_inner_and_outer_recovery ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+
+     Running tests/activation_fee.rs (target/debug/deps/activation_fee-0b25884b43b3cd31)
+
+running 6 tests
+test without_validators_the_fee_goes_to_the_routes ... ok
+test a_fee_without_a_rest_skips_the_routes ... ok
+test validators_share_the_fee_by_stake_first ... ok
+test a_withdrawal_goes_to_the_bridge_without_its_fee ... ok
+test the_fee_clears_the_mark_of_a_deposit ... ok
+test refused_withdrawals_change_nothing ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/address_options.rs (target/debug/deps/address_options-7b41407508bde190)
+
+running 3 tests
+test validator_replaces_reader_details_with_the_same_variant ... ok
+test address_callbacks_check_the_full_input_and_keep_the_original_value ... ok
+test signer_keeps_reader_precedence_and_decoder_relative_positions ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/agents.rs (target/debug/deps/agents-b233a0db0c54005a)
+
+running 1 test
+test an_agent_cancels_the_order_of_its_owner_after_a_restart ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/block_actions.rs (target/debug/deps/block_actions-ef1887840b975d57)
+
+running 10 tests
+test an_approval_without_a_perpetual_dex_refuses_the_block ... ok
+test blocks_that_cannot_be_executed_in_full_change_nothing ... ok
+test an_altered_signature_does_not_reach_the_order ... ok
+test a_block_cancels_only_orders_of_the_signer ... ok
+test nonces_and_expiry_hold_across_a_restart ... ok
+test a_user_with_more_than_ten_approvals_can_only_remove ... ok
+test a_signed_approval_sets_the_fee_that_info_reports ... ok
+test approvals_are_refused_with_the_tags_of_node_115 ... ok
+test exchange_status_has_the_clock_of_the_blocks ... ok
+test a_cancel_of_too_many_rows_uses_its_nonce_and_changes_nothing ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/bridge_restart.rs (target/debug/deps/bridge_restart-5343ba8031c7fbc1)
+
+running 4 tests
+test member_votes_continue ... ok
+test finished_bridge_events_stay_finished ... ok
+test open_votes_continue ... ok
+test altered_bridge_state_is_refused ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/checkpoint_commit_watermark.rs (target/debug/deps/checkpoint_commit_watermark-cc35144dd9c1ecc1)
+
+running 2 tests
+test checkpoint_roundtrip_keeps_committed_and_applied_rounds_separate ... ok
+test restart_reads_the_fields_of_formatted_checkpoint_sidecars ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/checkpoint_kill.rs (target/debug/deps/checkpoint_kill-07106928b66d8436)
+
+running 6 tests
+test child_writer ... ok
+test unfinished_first_checkpoint_does_not_block_the_next_start ... ok
+test live_evm_store_returns_to_the_restored_checkpoint ... ok
+test replacing_a_checkpoint_keeps_neighbouring_shard_files ... ok
+test each_step_of_a_replacement_reopens_at_a_verified_state ... ok
+test killed_writer_always_reopens_and_never_loses_a_height ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.81s
+
+     Running tests/checkpoint_payload_type.rs (target/debug/deps/checkpoint_payload_type-af31923e005aa99f)
+
+running 1 test
+test latest_local_restore_skips_directory_named_like_checkpoint_payload ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/checkpoint_write_bound.rs (target/debug/deps/checkpoint_write_bound-9d9d50278a18a2f9)
+
+running 1 test
+test checkpoint_writer_stays_within_its_restore_byte_limit ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+
+     Running tests/child_switches.rs (target/debug/deps/child_switches-29eb7b051191edad)
+
+running 2 tests
+test snapshot_switches_keep_presence_without_binding_suffix_values ... ok
+test repeated_child_arguments_are_checked_after_their_values ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/class_transfer.rs (target/debug/deps/class_transfer-58ea289649e4d438)
+
+running 6 tests
+test a_state_without_a_market_takes_no_transfer ... ok
+test a_block_with_a_send_to_a_new_account_is_refused ... ok
+test a_send_is_in_the_checkpoint_with_its_time ... ok
+test a_token_moves_between_spot_balances_and_survives_a_restart ... ok
+test usdc_moves_both_ways_and_survives_a_restart ... ok
+test transfers_are_refused_with_the_tags_of_node_115 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/cli_and_workspace.rs (target/debug/deps/cli_and_workspace-11fcc3c6222192b0)
+
+running 8 tests
+test cli_parses_all_14_node115_subcommands_and_aliases ... ok
+test cli_aux_writers_follow_setter_order_with_and_without_rpc ... ok
+test address_options_use_the_same_fixed_width_reader_as_the_runtime ... ok
+test sandbox_health_does_not_report_the_local_chain_address ... ok
+test cli_rejects_invalid_node115_validator_inputs ... ok
+test workspace_health_links_all_26_first_party_crates ... ok
+test reconstructed_binary_requires_a_chain_before_running_an_offline_command ... ok
+test compiled_hl_node_binary_runs_offline_version_help_and_dry_run ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/command_help.rs (target/debug/deps/command_help-9bb206a87a828d81)
+
+running 5 tests
+test snapshot_help_distinguishes_required_values_and_flags ... ok
+test root_help_and_unknown_help_targets_stay_separate ... ok
+test missing_subcommand_reports_root_help_as_a_failure ... ok
+test unknown_help_target_names_the_first_unmatched_command_and_shows_help_usage ... ok
+test both_help_forms_select_each_of_the_fourteen_commands ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/command_version.rs (target/debug/deps/command_version-b30d46e9b894e591)
+
+running 2 tests
+test root_version_reports_target_build_stamp ... ok
+test child_version_reports_qualified_command_name_and_child_version ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/deposit_votes.rs (target/debug/deps/deposit_votes-22ec42c5ecb2c5e4)
+
+running 8 tests
+test contract_signatures_are_checked_in_blocks ... ok
+test votes_are_refused_with_the_tags_of_node_115 ... ok
+test a_later_snapshot_does_not_vote ... ok
+test small_deposits_stay_and_known_users_are_not_marked ... ok
+test a_deposited_account_owes_the_fee ... ok
+test members_vote_with_their_accounts ... ok
+test a_quorum_of_validators_finishes_a_withdrawal ... ok
+test a_quorum_of_validators_credits_a_deposit ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/e2e_node_runtime.rs (target/debug/deps/e2e_node_runtime-2999212123442080)
+
+running 10 tests
+test checkpoint_directory_height_must_match_persisted_record ... ok
+test loopback_reconnect_preserves_caught_up_and_newer_state ... ok
+test e2e_persistent_kv_hardfork_guard_hotstuff2_and_impact_l2 ... ok
+test e2e_abci_6_guards_fees_solvency_evm_corewriter_bridge_and_staking_queue ... ok
+test e2e_checkpoint_replay_blake3_root_and_restart_persistence ... ok
+test e2e_phase5_full_closure_runtime_integration ... ok
+test e2e_loopback_tcp_peer_sync_abci_stream_and_evm_kvs_convergence ... ok
+test rpc_network_identity_follows_the_selected_chain_configuration ... ok
+test e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints ... ok
+test e2e_localhost_http_info_and_evm_rpc_across_restart ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/epochs.rs (target/debug/deps/epochs-0bcfaed168cf4aa7)
+
+running 1 test
+test epochs_go_on_after_a_restart ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/evm_executor.rs (target/debug/deps/evm_executor-8602f4467e0c305d)
+
+running 1 test
+test node_engine_executes_small_and_big_evm_blocks_and_extracts_l1_effects ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/evm_restart.rs (target/debug/deps/evm_restart-d299a026fba33335)
+
+running 2 tests
+test served_code_and_storage_survive_a_restart ... ok
+test altered_adapter_state_is_refused ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/gossip_batch.rs (target/debug/deps/gossip_batch-4e473af4776466df)
+
+running 6 tests
+test batch_schedule_counts_live_zero_weight_rows_across_the_ring_seam ... ok
+test batch_schedule_uses_execution_history_in_lookup_order ... ok
+test retained_batch_requires_the_local_stake_set_and_authentic_signature ... ok
+test proof_bearing_rpc_batch_fails_before_first_publication ... ok
+test worker::failed_greeting_then_rejected_signer_then_local_closure ... ok
+test worker::mempool_recovers_the_broadcaster_before_decoding_actions ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gossip_checkpoint.rs (target/debug/deps/gossip_checkpoint-9d6318f7c25362f6)
+
+running 9 tests
+test a_rejected_cache_and_remote_policy_leave_the_bootstrap_empty ... ok
+test rejected_state_never_replaces_a_published_checkpoint_or_reads_its_pages ... ok
+test signed_gossip_policy_rejects_unlisted_public_signature ... ok
+test map_quorum_precedes_the_first_checkpoint_page ... ok
+test unlisted_public_signer_does_not_admit_a_checkpoint ... ok
+test rejected_second_page_removes_only_its_incomplete_height ... ok
+test same_connection_snapshot_replaces_existing_height_and_is_discoverable ... ok
+test mode_two_keeps_the_selected_connection_through_restore ... ok
+test restore_checks_decoding_height_chain_and_root_after_marker_creation ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/gossip_execution.rs (target/debug/deps/gossip_execution-c6417e929b2dcc76)
+
+running 4 tests
+test missing_jailed_stops_before_the_second_warning ... ok
+test independent_base_rounds_and_wrapped_stakes_drive_the_same_proposer ... ok
+test projected_stakes_feed_the_checkpoint_and_the_next_proposer_lookup ... ok
+test history_lookups_after_execution_updates_match_both_target_providers ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/gossip_override.rs (target/debug/deps/gossip_override-6d95a32511576691)
+
+running 1 test
+test dry_run_uses_the_working_directory_override_before_restoring_state ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/http_load.rs (target/debug/deps/http_load-d85c9d91770c8cd1)
+
+running 4 tests
+test idle_connections_do_not_delay_health ... ok
+test incomplete_and_oversized_requests_never_reach_a_handler ... ok
+test concurrent_readers_see_one_coherent_block_at_a_time ... ok
+test connections_beyond_the_cap_are_refused_and_capacity_returns ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+
+     Running tests/info_request.rs (target/debug/deps/info_request-10bb59e8d794efd5)
+
+running 4 tests
+test the_members_of_a_snapshot_request_are_read_too ... ok
+test a_refused_body_is_data_or_syntax ... ok
+test each_type_needs_the_members_that_node_115_needs ... ok
+test a_refused_request_gets_the_status_and_text_of_node_115 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/info_state.rs (target/debug/deps/info_state-21cdfa9f823e27c3)
+
+running 2 tests
+test spot_balances_are_answered_in_the_json_of_node_115 ... ok
+test requests_without_backing_state_fail_instead_of_reporting_zero ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests/ledger_restart.rs (target/debug/deps/ledger_restart-a391bf21a44fdea1)
+
+running 4 tests
+test every_ledger_change_moves_the_root ... ok
+test checkpoints_without_ledgers_keep_their_root ... ok
+test account_state_continues_after_a_restart ... ok
+test altered_missing_or_foreign_ledgers_are_refused ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/leverage.rs (target/debug/deps/leverage-eff1b6e40f07722e)
+
+running 2 tests
+test a_refused_move_of_margin_leaves_a_leverage_that_survives_a_restart ... ok
+test the_choice_of_an_account_survives_a_restart ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/loopback_processes.rs (target/debug/deps/loopback_processes-bd52e182ef6261e0)
+
+running 4 tests
+gossip built-in roots=2
+gossip built-in roots=2
+gossip built-in roots=2
+gossip built-in roots=2
+gossip built-in roots=2
+gossip built-in roots=2
+gossip built-in roots=2
+gossip built-in roots=2
+gossip built-in roots=2
+gossip built-in roots=2
+test a_signed_cancel_reaches_a_follower_and_survives_its_kill ... ok
+gossip built-in roots=2
+test peers_with_another_state_are_refused_and_do_not_block_a_good_one ... ok
+gossip built-in roots=2
+gossip built-in roots=2
+test nodes_relay_blocks_and_recover_from_kills ... ok
+test hostile_replies_leave_the_state_unchanged ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.40s
+
+     Running tests/market_restart.rs (target/debug/deps/market_restart-4146f8523a4c5da2)
+
+running 3 tests
+test each_market_change_moves_the_root_and_undoing_it_moves_it_back ... ok
+test a_restarted_node_trades_like_one_that_kept_running ... ok
+test altered_markets_are_refused ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+
+     Running tests/modify.rs (target/debug/deps/modify-40a8f05d5eca3274)
+
+running 1 test
+test replaced_orders_survive_a_restart ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/net_utils_async.rs (target/debug/deps/net_utils_async-224d354cccf69af0)
+
+running 1 test
+test net_utils_async_features_are_linked_and_functional ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/nonvalidator_output.rs (target/debug/deps/nonvalidator_output-2f7fcef427a1b792)
+
+running 2 tests
+test policy_failure_prevents_writes_but_missing_roots_follow_writes ... ok
+test mode_two_opens_output_between_alerter_and_root_selection ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/nonvalidator_startup.rs (target/debug/deps/nonvalidator_startup-68e8260da6a310c3)
+
+running 11 tests
+test chain_gate_precedes_loading_and_listener ... ok
+test alerter_records_use_provider_order_and_independent_fallbacks ... ok
+test checkpoint::root_deadline_and_freeze_are_applied_once_before_retries ... ok
+test checkpoint::fresh_checks_chain_but_stale_and_missing_seed_the_child ... ok
+test decimal_rejections_do_not_replace_an_earlier_index ... ok
+test mode_two_checks_both_directories_only_after_explicit_enable ... ok
+test required_policy_crosses_first_poll_or_stops_startup ... ok
+test ready::absent_vector_selects_chain_table_after_bind ... ok
+test checkpoint::selected_override_survives_file_removal_and_wait_interruption ... ok
+test checkpoint::override_snapshot_is_owned_and_preserves_failed_and_repeated_roots ... ok
+test ready::pending_listener_defers_override_and_retains_policy ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/offline_run.rs (target/debug/deps/offline_run-422abc2cd91cdfb4)
+
+running 3 tests
+test live_and_incomplete_invocations_are_refused ... ok
+test killed_node_serves_the_same_checkpoint_after_restart ... ok
+test running_node_follows_the_gossip_override ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.01s
+
+     Running tests/offline_server_and_state_api.rs (target/debug/deps/offline_server_and_state_api-22482cf12cc175f1)
+
+running 2 tests
+test compiled_hl_node_live_http_server_clean_shutdown_and_offline_inspection ... ok
+test domain_state_persists_across_restart_and_serves_info_and_evm_rpc ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/orderbook_and_spot_api.rs (target/debug/deps/orderbook_and_spot_api-0fefc6226b371f0c)
+
+running 1 test
+test orderbook_l2_all_mids_open_orders_trigger_persistence_and_spot_guards ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/pending_child.rs (target/debug/deps/pending_child-0ee76fb4593d956a)
+
+running 2 tests
+test pending_child_values_preserve_scan_errors_and_command_actions ... ok
+test attached_switch_spelling_is_a_path_but_separate_switch_is_not ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/pending_run_values.rs (target/debug/deps/pending_run_values-0ee339f7a9ba73ba)
+
+running 3 tests
+test omitted_empty_attached_and_separate_values_are_distinct ... ok
+test pending_values_do_not_fall_back_or_consume_the_next_long_switch ... ok
+test run_value_callbacks_precede_the_same_keys_count_check ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/perp_orders.rs (target/debug/deps/perp_orders-694c51035a19e722)
+
+running 7 tests
+test orders_rest_until_the_margin_is_used_up ... ok
+test a_snapshot_of_a_checkpoint_has_the_json_of_node_115 ... ok
+test a_block_that_would_trade_changes_nothing ... ok
+test each_order_is_checked_on_its_own_and_an_invalid_batch_as_a_whole ... ok
+test a_snapshot_that_would_be_wrong_is_not_written ... ok
+test restarts_between_blocks_do_not_change_the_results ... ok
+test open_orders_are_answered_in_the_json_of_node_115 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/root_chain.rs (target/debug/deps/root_chain-840346e2b13b7035)
+
+running 9 tests
+test attached_display_text_is_still_a_chain_value ... ok
+test long_display_flags_use_the_name_before_the_first_equals ... ok
+test pending_chain_counts_the_next_chain_as_an_option ... ok
+test chain_callbacks_precede_occurrence_limit ... ok
+test pending_chain_leaves_display_flags_at_the_root ... ok
+test pending_style_leaves_short_display_flags_with_the_child ... ok
+test recursive_results_precede_the_parent_callback ... ok
+test repeated_pending_chain_defers_to_child_and_display_actions ... ok
+test repeated_pending_chain_validates_only_supplied_values ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/root_chain_scope.rs (target/debug/deps/root_chain_scope-4275891db4af420a)
+
+running 2 tests
+test a_child_cannot_set_or_replace_the_root_chain ... ok
+test both_root_spellings_still_select_the_chain ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/s7_bridge_evm_rpc_integration.rs (target/debug/deps/s7_bridge_evm_rpc_integration-5c761ebc3365947b)
+
+running 3 tests
+test info_api_server_from_live_node_engine_snapshot_and_new_mit_crates ... ok
+test bridge2_quorum_deposit_withdrawal_and_prune_on_node_engine ... ok
+test evm_state_fork_bounds_read_precompiles_and_rpc_batch_with_413_limit ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/signer_actions.rs (target/debug/deps/signer_actions-9f002b54b8ddfe50)
+
+running 1 test
+test votes_jail_a_signer_or_run_out ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/staking_actions.rs (target/debug/deps/staking_actions-ca00f0bbe30b8c2b)
+
+running 8 tests
+test a_state_without_the_begin_block_period_takes_no_withdrawal ... ok
+test a_deposit_can_be_withdrawn_and_paid_out ... ok
+test payouts_come_before_the_actions_of_the_block ... ok
+test a_withdrawal_counts_delegated_stake_before_the_rows ... ok
+test a_withdrawal_reaches_the_spot_balance_after_the_delay ... ok
+test delegated_stake_survives_a_restart ... ok
+test withdrawals_are_refused_with_the_tags_of_node_115 ... ok
+test a_deposit_moves_the_native_token_into_staking ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/trades.rs (target/debug/deps/trades-d0e8023cdb5f0a9a)
+
+running 6 tests
+test a_closed_position_with_trigger_orders_refuses_the_block ... ok
+test a_block_that_needs_missing_state_changes_nothing ... ok
+test a_scheduled_cancel_is_the_same_after_a_restart ... ok
+test a_position_is_answered_over_http_after_a_restart ... ok
+test trades_are_the_same_with_restarts_between_blocks ... ok
+test funding_is_the_same_with_restarts_between_blocks ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/validator_actions.rs (target/debug/deps/validator_actions-3b4727fb939bb99a)
+
+running 1 test
+test a_registered_validator_takes_stake_after_a_restart ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/wired_node115_modules.rs (target/debug/deps/wired_node115_modules-7a276566fe9df43e)
+
+running 3 tests
+test newly_linked_class1_mit_crates_execute_natively ... ok
+test newly_linked_phase5_mit_crates_execute_natively ... ok
+test wired_node115_recovered_modules_pass_positive_and_negative_controls ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/writer_switch_suffix.rs (target/debug/deps/writer_switch_suffix-369c895e6a470d7a)
+
+running 2 tests
+test suffix_handling_does_not_consume_a_separate_argument_or_a_value_option ... ok
+test writer_switches_record_presence_even_with_an_attached_suffix ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests hl_node
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+COMBINED_SUMMARY: evm_crates=15/15 evm_tests=211 hl_node_tests=302 registry_deps=0

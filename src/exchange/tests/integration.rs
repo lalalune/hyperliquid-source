@@ -99,8 +99,10 @@ fn spot_deploy_charge_and_rate_scaler_match_0x2c57090_and_0x44811d0() {
         scale_deploy_rate(RATE_SCALER_PASSTHROUGH + 1, 0.5),
         Some(RATE_SCALER_PASSTHROUGH + 1)
     );
-    // Negative rate scales and negates to positive charge.
-    assert_eq!(scale_deploy_rate(1_000, -0.25), Some(250));
+    // Verified against live #115 0x44811d0 emulation (RE-010-node115-exchange-behavior-emulation):
+    // positive rate scales and clamps to [0, RATE_SCALER_CLAMP_MAX]; negative rate clamps to 0.
+    assert_eq!(scale_deploy_rate(1_000, 0.25), Some(250));
+    assert_eq!(scale_deploy_rate(1_000, -0.25), Some(0));
 
     // Counter above limit refuses with exact 35-byte text.
     let mut row = SpotDeployLedgerRow::default();

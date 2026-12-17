@@ -574,7 +574,7 @@ def _write_outputs(summary: dict, rows: list[dict]) -> None:
         "outbound_callees",
     ]
     with INVENTORY_TSV_PATH.open("w", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=fieldnames, delimiter="\t")
+        w = csv.DictWriter(fh, fieldnames=fieldnames, delimiter="\t", lineterminator="\n")
         w.writeheader()
         for r in rows:
             w.writerow(r)
