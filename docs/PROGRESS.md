@@ -22,7 +22,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 217,144 | 652 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 433,887 | 471 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 172,681 | 243 |
-| [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 133,334 | 226 |
+| [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 133,768 | 227 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 195,167 | 285 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 472,208 | 276 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 639,920 | 550 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**365 active Rust implementation areas · 365 top-level Cargo manifests · 8853 #115 research work items.**
+**365 active Rust implementation areas · 365 top-level Cargo manifests · 8854 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,16 +48,16 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 55,249,359/83,719,936 | 65.99307% |
-| Target .text bytes raw-equal | 53,220,402/83,719,936 | 63.56957% |
-| Target .text bytes relocation-qualified | 55,040,915/83,719,936 | 65.74410% |
-| Whole-ELF bytes compared | 55,249,359/105,896,032 | 52.17321% |
-| Whole-ELF bytes raw-equal | 53,220,402/105,896,032 | 50.25722% |
-| First-party .text bytes compared | 13,023,713/83,719,936 | 15.55629% |
-| Indexed unwind starts with a comparison window at the same address | 111,899/135,313 | 82.69641% |
+| Target .text bytes compared | 55,249,793/83,719,936 | 65.99359% |
+| Target .text bytes raw-equal | 53,220,793/83,719,936 | 63.57004% |
+| Target .text bytes relocation-qualified | 55,041,349/83,719,936 | 65.74461% |
+| Whole-ELF bytes compared | 55,249,793/105,896,032 | 52.17362% |
+| Whole-ELF bytes raw-equal | 53,220,793/105,896,032 | 50.25759% |
+| First-party .text bytes compared | 13,024,147/83,719,936 | 15.55680% |
+| Indexed unwind starts with a comparison window at the same address | 111,900/135,313 | 82.69715% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 365/365 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 8,738/8,853 | 98.70% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 8,739/8,854 | 98.70% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -109,9 +109,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 55,249,359/83,719,936 bytes (65.99307%). Raw-equal positions: 53,220,402/83,719,936 (63.56957%). Whole ELF reproduced: no.
+Compared .text: 55,249,793/83,719,936 bytes (65.99359%). Raw-equal positions: 53,220,793/83,719,936 (63.57004%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 111,899 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 111,900 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -107031,6 +107031,7 @@ Of 135,313 node #115 unwind-index entries, 111,899 start at the address of a com
 | [<serde::private::de::content::ContentDeserializer<rmp_serde::decode::Error> as serde_core::de::Deserializer>::deserialize_any::<<<alt_state_decode::trackers::VaultRelationship as s (0x568dad0)](../research/work-items/RE-008-alt-oracle-hip3-template/census.json) | `0x568dad0..0x568e741` | first-party clean-room rebuild | 2,949/3,185 (92.59%) |
 | [<serde_core::de::value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice::iter::Iter<u8>>, rmp_serde::decode::Error> as serde_core::de::SeqAccess>::next_element_see (0x3b6de70)](../research/work-items/RE-008-alt-spot-evm-outcome/census.json) | `0x3b6de70..0x3b6dfd1` | first-party clean-room rebuild | 319/353 (90.37%) |
 | [Vault amount third-store fallback ThirdValue::default (0x3714110)](../research/work-items/RE-001-i3925-vaults-third-default/comparison.json) | `0x3714110..0x3714141` | first-party clean-room rebuild | 49/49 (100.00%) |
+| [Vault amount third address lookup with eager LazyLock fallback (0x369a210)](../research/work-items/RE-001-i3925-vaults-amount-lookup/comparison.json) | `0x369a210..0x369a3c2` | first-party clean-room rebuild | 391/434 (90.09%) |
 | [info request FileSnapshot field visitor visit_str (0x21d3670)](../research/work-items/RE-011-i3921-info-api-relocations-wave2-115/comparison.json) | `0x21d3670..0x21d374f` | function of the linked src/hl-node executable | 203/223 (91.03%) |
 | [slice sort insertion_sort_shift_left (0x26d3950)](../research/work-items/RE-002-node115-integrated-node-windows/records.json) | `0x26d3950..0x26d3ab4` | function of the linked src/hl-node executable | 352/356 (98.88%) |
 | [slice sort median3_rec (0x4361450)](../research/work-items/RE-002-node115-integrated-node-windows/records.json) | `0x4361450..0x436177a` | function of the linked src/hl-node executable | 802/810 (99.01%) |
