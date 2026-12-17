@@ -178,6 +178,26 @@ def main():
     n += check("non-7 kind args unread",
                make_holder(6, True, "x", lambda: None) is None)
 
+    # --- a factory that raises must hand the slot back
+    # unclaimed: the next claimer still wins the shared slot
+    # instead of being forced onto a private DCtx forever.
+    t3 = build_table(8)
+    def failing_create():
+        raise RuntimeError("create failed")
+    try:
+        claim(t3, 3, SeedState(1), failing_create)
+    except RuntimeError:
+        n += check("failing factory propagates", True)
+    else:
+        n += check("failing factory propagates", False)
+    n += check("slot unclaimed after factory failure",
+               t3.entries[3].claim is t3.entries[3]
+               and t3.entries[3].obj is None)
+    shared_obj = object()
+    obj5, idx5 = claim(t3, 3, SeedState(1), lambda: shared_obj)
+    n += check("retry wins shared slot",
+               idx5 == 3 and obj5 is shared_obj)
+
     print("all %d tests passed" % n)
     return 0
 
