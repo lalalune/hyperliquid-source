@@ -1412,3 +1412,30 @@ variant=dex_let_before_flush: built 454 B, 6 changed lines
 candidates 185 uncovered 102 (698899 B)
 0x22f5ff0 151 orderbook:caller of 0x22eef90 (l1/src/book/book/mod.rs:1148:79)
 0x2360700 307 orderbook:l1/src/books.rs:14:16
+
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/variants.py bbo_variants.json
+variant=base: built 975 B, 248 changed lines
+variant=cond_match: built 1015 B, 290 changed lines
+variant=cond_ifelse: built 1015 B, 290 changed lines
+variant=err_q: built 981 B, 239 changed lines
+variant=err_split: built 981 B, 239 changed lines
+variant=conv_match: built 1025 B, 293 changed lines
+variant=conv_and_then: built 976 B, 268 changed lines
+variant=res_map: built 973 B, 247 changed lines
+variant=res_map_q: built 981 B, 239 changed lines
+variant=res_match: built 973 B, 247 changed lines
+variant=res_match_q: built 981 B, 239 changed lines
+variant=res_map_tq: built 983 B, 244 changed lines
+variant=join_tuple: built 978 B, 243 changed lines
+variant=join_res: built 975 B, 248 changed lines
+variant=join_q_rev: built 977 B, 232 changed lines
+variant=join_q: built 983 B, 235 changed lines
+variant=join_split: built 983 B, 235 changed lines
+variant=k_andthen: built 978 B, 243 changed lines
+variant=k_okok_last: built 978 B, 243 changed lines
+variant=k_and_ok: built 978 B, 243 changed lines
+variant=k_ret_res: built 978 B, 243 changed lines
+variant=k_ok_wrap: built 981 B, 239 changed lines
+variant=u8_eq1: built 987 B, 247 changed lines
+variant=u8_sel_eq1: built 988 B, 245 changed lines
+variant=md_matches: built 987 B, 247 changed lines

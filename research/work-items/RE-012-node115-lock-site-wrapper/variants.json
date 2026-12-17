@@ -1,0 +1,97 @@
+{
+ "base": [],
+ "req7": [
+  [
+   "            || {\n                request\n                    .registry\n                    .profile\n                    .timed_acquire(request.registry, request.ip, *request.site, true)\n                    .0\n            },",
+   "            || {\n                let r = &request;\n                r.registry\n                    .profile\n                    .timed_acquire(r.registry, r.ip, *r.site, true)\n                    .0\n            },"
+  ]
+ ],
+ "req7_locklet": [
+  [
+   "            || {\n                request\n                    .registry\n                    .profile\n                    .timed_acquire(request.registry, request.ip, *request.site, true)\n                    .0\n            },",
+   "            || {\n                let r = &request;\n                r.registry\n                    .profile\n                    .timed_acquire(r.registry, r.ip, *r.site, true)\n                    .0\n            },"
+  ],
+  [
+   "        self.lock.run(\n            Request {",
+   "        let lock = &self.lock;\n        lock.run(\n            Request {"
+  ]
+ ],
+ "mover": [
+  [
+   "            || {\n                request\n                    .registry\n                    .profile\n                    .timed_acquire(request.registry, request.ip, *request.site, true)\n                    .0\n            },",
+   "            move || {\n                let r = &request;\n                r.registry\n                    .profile\n                    .timed_acquire(r.registry, r.ip, *r.site, true)\n                    .0\n            },"
+  ]
+ ],
+ "runlet_move": [
+  [
+   "            || {\n                request\n                    .registry\n                    .profile\n                    .timed_acquire(request.registry, request.ip, *request.site, true)\n                    .0\n            },",
+   "            move || {\n                r.registry\n                    .profile\n                    .timed_acquire(r.registry, r.ip, *r.site, true)\n                    .0\n            },"
+  ],
+  [
+   "        request: Request<'_>,\n        skip_worker_check: bool,\n    ) -> Result<OwnedSemaphorePermit, TryAcquireError> {\n        self.0.worker_scope(",
+   "        request: Request<'_>,\n        skip_worker_check: bool,\n    ) -> Result<OwnedSemaphorePermit, TryAcquireError> {\n        let r = &request;\n        self.0.worker_scope("
+  ]
+ ],
+ "profLet": [
+  [
+   "            || {\n                request\n                    .registry\n                    .profile\n                    .timed_acquire(request.registry, request.ip, *request.site, true)\n                    .0\n            },",
+   "            || {\n                let profile = &request.registry.profile;\n                profile.timed_acquire(request.registry, request.ip, *request.site, true).0\n            },"
+  ]
+ ],
+ "regLet_mv": [
+  [
+   "            || {\n                request\n                    .registry\n                    .profile\n                    .timed_acquire(request.registry, request.ip, *request.site, true)\n                    .0\n            },",
+   "            move || {\n                let registry = request.registry;\n                let ip = request.ip;\n                registry.profile.timed_acquire(registry, ip, *request.site, true).0\n            },"
+  ]
+ ],
+ "inrun_req7": [
+  [
+   "            || {\n                request\n                    .registry\n                    .profile\n                    .timed_acquire(request.registry, request.ip, *request.site, true)\n                    .0\n            },",
+   "            || {\n                let r = &request;\n                r.registry\n                    .profile\n                    .timed_acquire(r.registry, r.ip, *r.site, true)\n                    .0\n            },"
+  ],
+  [
+   "        request: Request<'_>,\n        skip_worker_check: bool,\n    ) -> Result<OwnedSemaphorePermit, TryAcquireError> {\n        self.0.worker_scope(",
+   "        registry: &PerIp,\n        ip: &IpAddr,\n        site: &CodeLocation,\n        skip_worker_check: bool,\n    ) -> Result<OwnedSemaphorePermit, TryAcquireError> {\n        let request = Request { registry, ip, site };\n        self.0.worker_scope("
+  ],
+  [
+   "        self.lock.run(\n            Request {\n                registry: self,\n                ip,\n                site: &site,\n            },\n            false,\n        )",
+   "        self.lock.run(\n            self,\n            ip,\n            &site,\n            false,\n        )"
+  ],
+  [
+   "struct PerIp {",
+   "pub(crate) struct PerIp {"
+  ]
+ ],
+ "inrun_orig": [
+  [
+   "        request: Request<'_>,\n        skip_worker_check: bool,\n    ) -> Result<OwnedSemaphorePermit, TryAcquireError> {\n        self.0.worker_scope(",
+   "        registry: &PerIp,\n        ip: &IpAddr,\n        site: &CodeLocation,\n        skip_worker_check: bool,\n    ) -> Result<OwnedSemaphorePermit, TryAcquireError> {\n        let request = Request { registry, ip, site };\n        self.0.worker_scope("
+  ],
+  [
+   "        self.lock.run(\n            Request {\n                registry: self,\n                ip,\n                site: &site,\n            },\n            false,\n        )",
+   "        self.lock.run(\n            self,\n            ip,\n            &site,\n            false,\n        )"
+  ],
+  [
+   "struct PerIp {",
+   "pub(crate) struct PerIp {"
+  ]
+ ],
+ "inrun_lockfirst": [
+  [
+   "            || {\n                request\n                    .registry\n                    .profile\n                    .timed_acquire(request.registry, request.ip, *request.site, true)\n                    .0\n            },",
+   "            || {\n                let r = &request;\n                r.registry\n                    .profile\n                    .timed_acquire(r.registry, r.ip, *r.site, true)\n                    .0\n            },"
+  ],
+  [
+   "        request: Request<'_>,\n        skip_worker_check: bool,\n    ) -> Result<OwnedSemaphorePermit, TryAcquireError> {\n        self.0.worker_scope(",
+   "        registry: &PerIp,\n        ip: &IpAddr,\n        site: &CodeLocation,\n        skip_worker_check: bool,\n    ) -> Result<OwnedSemaphorePermit, TryAcquireError> {\n        let lock = &self.0;\n        let request = Request { registry, ip, site };\n        lock.worker_scope("
+  ],
+  [
+   "        self.lock.run(\n            Request {\n                registry: self,\n                ip,\n                site: &site,\n            },\n            false,\n        )",
+   "        self.lock.run(\n            self,\n            ip,\n            &site,\n            false,\n        )"
+  ],
+  [
+   "struct PerIp {",
+   "pub(crate) struct PerIp {"
+  ]
+ ]
+}

@@ -1,0 +1,86 @@
+$ python3 verify.py
+#115 FDE 0x4ec8170..0x4ec8345 (469 B): derive(Serialize) for RoundJail {round, round_to_jailed_validators}
+harness _ZN4cons1_72_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$cons..RoundJail$GT$9serialize17h85ca58832fa842b1E at 0x39b20, 469 B
+mutation controls: 469 single-bit flips; only the 56 relocation-field bytes are tolerated
+  +45 GOT #115 0x5c558a0 = harness _ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$13serialize_map (expected)
+  +173 lea 0x9188f1 = 'round' (5 B), same bytes as the harness string
+  +186 call #115 0x5113050 = harness _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_fiel
+  +198 lea 0x9188f6 = 'round_to_jailed_validators' (26 B), same bytes as the harness string
+  +214 call #115 0x5111560 = harness _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_fiel
+  +257 call #115 0x4e50b60 = harness _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$ (expected)
+  +270 call #115 0x4e4e020 = harness _ZN4core3ptr97drop_in_place$LT$serde_json..map..Map$LT$alloc..string..String$C$serde_json..value..Value$GT$$GT (expected)
+  +306 GOT #115 0x635de30 = harness _rjem_sdallocx (expected)
+  +396 GOT #115 0x5c55a00 = harness _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$3end (expected)
+  +432 GOT #115 0x635de30 = harness _rjem_sdallocx (expected)
+  +440 call #115 _Unwind_Resume = harness _Unwind_Resume (expected)
+  +451 call #115 0x4e51000 = harness _ZN4core3ptr57drop_in_place$LT$serde_json..value..ser..SerializeMap$GT$ (expected)
+  +459 call #115 _Unwind_Resume = harness _Unwind_Resume (expected)
+  +465 GOT #115 0x1680cab = harness _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup (expected)
+0x4ec8170: non-relocation 413/413 equal, 14 relocation fields, relocation-qualified; archived body 8a9595143fc1d693646eb763d351d1ab8e391596fea3b29b451c39d579ce3ac6
+#115 FDE 0x4ec9510..0x4ec996c (1116 B): derive(Serialize) for the 9-variant enum OutMsgConcise
+harness _ZN4cons1_76_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$cons..OutMsgConcise$GT$9serialize17h984f4603092aeeb0E at 0x39d60, 1116 B
+mutation controls: 1116 single-bit flips; only the 212 relocation-field bytes are tolerated
+  +51 lea jump table 0x9180f8: 9 entries -> function offsets [64, 460, 159, 358, 108, 511, 562, 409, 820], equal to the harness table
+  +71 lea 0x918a1c = 'OutMsgConcise' (13 B), same bytes as the harness string
+  +78 lea 0x9189b7 = 'Block' (5 B), same bytes as the harness string
+  +99 call #115 0x5105980 = harness _ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_var
+  +119 lea 0x918a1c = 'OutMsgConcise' (13 B), same bytes as the harness string
+  +126 lea 0x9189c3 = 'Tc' (2 B), same bytes as the harness string
+  +150 call #115 0x5104f60 = harness _ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_var
+  +166 GOT #115 0x6355830 = harness _rjem_malloc
+  +191 call #115 0x5c55420 = harness _ZN4core3ops8function6FnOnce9call_once
+  +253 movups load 0x64c2328: +0 relocated pointer to 0x450150 (16 B ffffffffffffffffffffffffffffffff, equal to the harness pointee); +8 bytes 0000000000000000
+  +265 movups load 0x64c2338: +0 bytes 0000000000000000; +8 bytes 0000000000000000
+  +296 lea 0x45a0f8 = 'vote' (4 B), same bytes as the harness string
+  +311 call #115 0x4febca0 = harness _ZN106_$LT$serde_json..value..ser..SerializeStructVariant$u20$as$u20$serde_core..ser..SerializeStructVariant$G
+  +331 lea 0x918a34 = 'destination' (11 B), same bytes as the harness string
+  +349 call #115 0x4feade0 = harness _ZN106_$LT$serde_json..value..ser..SerializeStructVariant$u20$as$u20$serde_core..ser..SerializeStructVariant$G
+  +369 lea 0x918a1c = 'OutMsgConcise' (13 B), same bytes as the harness string
+  +376 lea 0x9189bc = 'Timeout' (7 B), same bytes as the harness string
+  +400 call #115 0x51049c0 = harness _ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_var
+  +420 lea 0x918a1c = 'OutMsgConcise' (13 B), same bytes as the harness string
+  +427 lea 0x9189b5 = 'Tx' (2 B), same bytes as the harness string
+  +451 call #115 0x5104c10 = harness _ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_var
+  +471 lea 0x918a1c = 'OutMsgConcise' (13 B), same bytes as the harness string
+  +478 lea 0x918a29 = 'ClientBlock' (11 B), same bytes as the harness string
+  +502 call #115 0x5104520 = harness _ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_var
+  +522 lea 0x918a1c = 'OutMsgConcise' (13 B), same bytes as the harness string
+  +529 lea 0x9189c5 = 'Heartbeat' (9 B), same bytes as the harness string
+  +553 call #115 0x51062a0 = harness _ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_var
+  +569 GOT #115 0x6355830 = harness _rjem_malloc
+  +609 call #115 0x5c55420 = harness _ZN4core3ops8function6FnOnce9call_once
+  +671 movups load 0x64c2328: +0 relocated pointer to 0x450150 (16 B ffffffffffffffffffffffffffffffff, equal to the harness pointee); +8 bytes 0000000000000000
+  +683 movups load 0x64c2338: +0 bytes 0000000000000000; +8 bytes 0000000000000000
+  +714 lea 0x918a3f = 'heartbeat_ack' (13 B), same bytes as the harness string
+  +729 call #115 0x4febaf0 = harness _ZN106_$LT$serde_json..value..ser..SerializeStructVariant$u20$as$u20$serde_core..ser..SerializeStructVariant$G
+  +745 lea 0x918a34 = 'destination' (11 B), same bytes as the harness string
+  +763 call #115 0x4feade0 = harness _ZN106_$LT$serde_json..value..ser..SerializeStructVariant$u20$as$u20$serde_core..ser..SerializeStructVariant$G
+  +803 GOT #115 0x635de30 = harness _rjem_sdallocx (expected)
+  +811 call #115 0x4e4e020 = harness _ZN4core3ptr97drop_in_place$LT$serde_json..map..Map$LT$alloc..string..String$C$serde_json..value..Value$GT$$GT (expected)
+  +831 lea 0x918a1c = 'OutMsgConcise' (13 B), same bytes as the harness string
+  +838 lea 0x918a4c = 'RpcRequest' (10 B), same bytes as the harness string
+  +862 call #115 0x5104770 = harness _ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_var
+  +953 GOT #115 0x5c55230 = harness _ZN106_$LT$serde_json..value..ser..SerializeStructVariant$u20$as$u20$serde_core..ser..SerializeStructVariant$G
+  +987 GOT #115 0x141e264 = harness _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+  +1003 GOT #115 0x141e264 = harness _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+  +1010 lea Location 0x64c2540: std/src/thread/local.rs:479:25, same file suffix, line and column as the harness
+  +1016 GOT #115 0x5c9d1c0 = harness _RNvNtNtCsjrHSEGnQ3l9_3std6thread5local18panic_access_error
+  +1025 lea Location 0x64c2540: std/src/thread/local.rs:479:25, same file suffix, line and column as the harness
+  +1031 GOT #115 0x5c9d1c0 = harness _RNvNtNtCsjrHSEGnQ3l9_3std6thread5local18panic_access_error
+  +1046 call #115 0x4e51b80 = harness _ZN4core3ptr67drop_in_place$LT$serde_json..value..ser..SerializeStructVariant$GT$
+  +1061 call #115 0x4e51b80 = harness _ZN4core3ptr67drop_in_place$LT$serde_json..value..ser..SerializeStructVariant$GT$
+  +1069 call #115 _Unwind_Resume = harness _Unwind_Resume (expected)
+  +1075 GOT #115 0x1680cab = harness _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup (expected)
+  +1104 GOT #115 0x635de30 = harness _rjem_sdallocx (expected)
+  +1112 call #115 _Unwind_Resume = harness _Unwind_Resume (expected)
+0x4ec9510: non-relocation 904/904 equal, 53 relocation fields, relocation-qualified; archived body 7f6f4bb06e6ce2d5ef92432478e2de2a5a55eeecab6fce20244a26072abb11f5
+PASS 2 windows, 1585 B, two builds, every relocation destination decoded on both sides, mutation controls
+
+$ python3 variants.py
+baseline (packet harness): 0x4ec8170 (469 B): harness sizes [469], relocation-qualified; 0x4ec9510 (1116 B): harness sizes [93, 1116], relocation-qualified
+model crate at opt-level 3 (override removed): 0x4ec8170 (469 B): harness sizes [351], NOT equal; 0x4ec9510 (1116 B): harness sizes [93, 1090], NOT equal
+system allocator (no tikv-jemallocator global allocator): 0x4ec8170 (469 B): harness sizes [465], NOT equal; 0x4ec9510 (1116 B): harness sizes [93, 1091], NOT equal
+hashbrown without inline-more: 0x4ec8170 (469 B): harness sizes [469], relocation-qualified; 0x4ec9510 (1116 B): harness sizes [93, 1116], relocation-qualified
+
+$ python3 tools/byte_window_overlaps.py   (repo root, after registration)
+(no output)

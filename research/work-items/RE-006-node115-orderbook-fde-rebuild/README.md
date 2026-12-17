@@ -372,8 +372,14 @@ by its `_t<address>` suffix.
   its result pointer; a private function called directly reproduces this (LLVM
   ArgumentPromotion drops sret on internal functions). Still different: the target merges the
   two conversion failures as flags (or, then cmov of the code) with the result pointer spilled at
-  rsp+0x60 (frame 0x68); the model branches (frame 0x58). No window is claimed; tried spellings
-  are in `offline.log`.
+  rsp+0x60 (frame 0x68); the model branches (frame 0x58). Negative: 25 spellings
+  (`variants.py bbo_variants.json`): the condition as `match`/`if let` (290), conversion
+  results via `?` in order bid then ask (239), one joined `Ok((x, y))` store (232 to 248),
+  `and_then` merges (239 to 243), the conversion typed `Result<(u64, NonZeroU64), E>` as in
+  `stubs.rs` (239 to 247) and a `u8`/enum flag for the target's `cmp al, 1` (245 to 247).
+  The 232-line spelling `join_q_rev` returns the ask error first, which the target's cmov
+  (bid failure selects the bid code) contradicts, so it is not a better model. None reproduces
+  the or/cmov merge or the 0x68 frame. No window is claimed; tried spellings are in `offline.log`.
 - Unmatched, localized only: `0x2c3cf30` (936 B, `l1/src/books.rs:19:47`; twins `0x5598040` /
   `0x559cd60` have the same LSDA call-site layout at the same offsets, bodies not compared) is the
   perp book request closure on `ExM`. Observed: depth counter +1 (saturating), perp cursor

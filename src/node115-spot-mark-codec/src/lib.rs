@@ -312,3 +312,64 @@ impl<'a> DurationEntries<'a> {
         }
     }
 }
+
+
+/// Serde-compatible unknown-variant error payload matching node #115 `0x22e2123 -> 0x17fbba0`
+/// (`serde::de::Error::unknown_variant` with `.data.rel.ro` slice `0x642d150` of length 3).
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct UnknownVariantError {
+    received: alloc::string::String,
+}
+
+impl UnknownVariantError {
+    pub fn new(received: &str) -> Self {
+        Self {
+            received: alloc::string::String::from(received),
+        }
+    }
+
+    pub fn received(&self) -> &str {
+        &self.received
+    }
+
+    pub const fn expected() -> &'static [&'static str] {
+        SpotMarkKind::EXPECTED_VARIANTS
+    }
+}
+
+impl core::fmt::Display for UnknownVariantError {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        write!(
+            f,
+            "unknown variant `{}`, expected one of `Spot`, `Mark`, `ExternalPerp`",
+            self.received.escape_debug()
+        )
+    }
+}
+
+impl SpotMarkKind {
+    /// Exact variant slice table pinned at node #115 `.data.rel.ro` `0x642d150` (len = 3).
+    pub const EXPECTED_VARIANTS: &'static [&'static str] = &["Spot", "Mark", "ExternalPerp"];
+
+    /// Exact visitor matching node #115 `0x22e20d0`: returns `Ok(variant)` on the three
+    /// canonical spellings and `Err(UnknownVariantError)` matching `serde::de::Error::unknown_variant`
+    /// otherwise.
+    pub fn visit_str_result(input: &str) -> Result<Self, UnknownVariantError> {
+        match input {
+            "Spot" => Ok(Self::Spot),
+            "Mark" => Ok(Self::Mark),
+            "ExternalPerp" => Ok(Self::ExternalPerp),
+            other => Err(UnknownVariantError::new(other)),
+        }
+    }
+
+    /// Encode MessagePack fixstr into `out` performing the exact two-step reserve sequence
+    /// (1-byte fixstr marker then UTF-8 payload bytes) matching `#115` `rmp_serde` growth sites.
+    pub fn encode_fixstr_into(self, out: &mut alloc::vec::Vec<u8>) {
+        let bytes = self.name().as_bytes();
+        out.reserve(1);
+        out.push(0xa0 | (bytes.len() as u8));
+        out.reserve(bytes.len());
+        out.extend_from_slice(bytes);
+    }
+}
