@@ -1,0 +1,12 @@
+RE-010-i3919-exchange-l1map-string-dedup a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+0x28d2835 e8762cebff -> 0x27854b0
+0x278550f e8ec795700 -> 0x2cfcf00
+0x2cfcf66 e875d661ff -> 0x231a5e0
+Confirmed exact-copy source, target, RELA and GOT destinations for 0x231a5e0
+Two clean builds agree _ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by17h7b75ccf17f09de79E {'bytes': 438, 'raw_equal_bytes': 422, 'relocation_bytes': 16, 'non_relocation_bytes': 422, 'equal_non_relocation_bytes': 422, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [137, 138, 139, 140, 201, 202, 203, 204, 323, 324, 325, 326, 401, 402, 403, 404], 'non_relocation_difference_offsets': []}
+0x231a667 bcmp GOT 0x64df9f8
+0x231a6a7 _rjem_sdallocx GOT 0x64df4a0
+0x231a721 bcmp GOT 0x64df9f8
+0x231a76f _rjem_sdallocx GOT 0x64df4a0
+Rejected 438 byte mutations, 4 swapped GOT slots, 4 swapped symbols, 3 shifted call targets

@@ -48,6 +48,7 @@ use node115_staking::withdrawal_queue::{
 use crate::agents::Agents;
 use crate::delegation;
 use crate::epochs::EpochTracker;
+use crate::fee_tiers;
 use crate::engine::chain_to_staking_chain;
 use crate::l1_validators::{self, L1Validators};
 use crate::ledgers::{AccountSettings, Ledgers, put, take};
@@ -439,6 +440,9 @@ impl Plan {
             }
             _ => Due::default(),
         };
+        if new_bucket || ledgers.begin_block.bucket_millis == 0 {
+            select_fees(ledgers, chain_to_staking_chain(self.chain), previous_ms)?;
+        }
         // `0x5a052ed` does this for the whole block before the first action, so
         // an agent cannot act in the block that approves it.
         let actions: Vec<_> = self
@@ -562,6 +566,24 @@ fn staking_time(time_ms: u64) -> Option<JailingTime> {
 /// (`0x2c51f41`), which a second token cannot have.
 pub(crate) fn native_token(spot: &SpotClearinghouse) -> Option<usize> {
     spot.tokens.iter().position(|token| token.name == "HYPE")
+}
+
+/// `0x54c7b10`, which `0x54b66b0` calls after the funding and before the
+/// payouts. It does not read a balance.
+fn select_fees(ledgers: &mut Ledgers, chain: StakingChain, previous_ms: u64) -> Result<(), String> {
+    let now_ms = ledgers.replay.time_ms;
+    let Some(trading) = &mut ledgers.perps.trading else {
+        return Ok(());
+    };
+    if !fee_tiers::is_due(chain, previous_ms, now_ms) {
+        return Ok(());
+    }
+    let supply = native_token(&ledgers.spot).and_then(|token| ledgers.spot.token_to_max_supply.get(&token)).copied();
+    let level = |user: &Address| {
+        fee_tiers::stake_level(chain, delegation::delegated(&ledgers.delegations, user), supply)
+    };
+    let users = ledgers.perps.balances.keys().chain(ledgers.spot.user_states.keys()).copied().collect();
+    trading.select_fees(&users, level, now_ms)
 }
 
 /// `0x5483850` does this work before the actions of the first block in each
