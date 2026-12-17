@@ -139,6 +139,50 @@ pub enum ProposalStep<E> {
     AncestorsReady { excluded: BTreeSet<[u8; 32]> },
 }
 
+impl<E> ProposalStep<E> {
+    /// Continue to the watermark store at 0x2e14c28. Supply time-eligible
+    /// (hash, size) rows in target sort order and the raw state+0x8d1 byte.
+    /// Some(empty) still enters construction. None leaves the watermark alone.
+    pub fn select_ordered_batches(
+        &self,
+        state: &HotStuffVoteState,
+        rows: impl IntoIterator<Item = ([u8; 32], u64)>,
+        current_round: u64,
+        last_proposed_round: &mut u64,
+        empty_flag: u8,
+    ) -> Option<Vec<[u8; 32]>> {
+        let Self::AncestorsReady { excluded } = self else {
+            return None;
+        };
+        let mut selected = Vec::new();
+        let mut total = 0u64;
+        for (hash, size) in rows {
+            if excluded.contains(&hash) || state.excluded_batches.contains(&hash) {
+                continue;
+            }
+            total = total.saturating_add(size);
+            if total > MAX_BLOCK_TX_BYTES {
+                break;
+            }
+            selected.push(hash);
+            if selected.len() == 100 {
+                break;
+            }
+        }
+        if selected.is_empty()
+            && !state.pending_blocks.values().any(|block| {
+                block.parent_round.saturating_add(1) > state.committed_round
+                    && !block.tx_hashes.is_empty()
+            })
+            && empty_flag != 1
+        {
+            return None;
+        }
+        *last_proposed_round = current_round;
+        Some(selected)
+    }
+}
+
 /// Result of `0x2e20b00` (`collect_uncommitted_ancestors`).
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum AncestorChainOutcome {

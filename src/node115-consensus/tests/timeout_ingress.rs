@@ -409,6 +409,17 @@ fn timeout_to_proposal_uses_retained_qc_and_reports_deeper_missing_hash() {
         let (_, step) = v
             .handle_timeout_and_proposal(&mut r, input(B, 900), &CTX, &f, &f, &schedule, last)
             .unwrap();
+        v.excluded_batches.insert([10; 32]);
+        let mut mark = last;
+        let rows = [([8; 32], u64::MAX), ([10; 32], u64::MAX), ([11; 32], 5_000_000)];
+        let result = step.select_ordered_batches(&v, rows, r.round, &mut mark, 1);
+        if matches!(expected, AncestorsReady { .. }) {
+            assert_eq!(result, Some(vec![[11; 32]]));
+            assert_eq!(mark, 501);
+        } else {
+            assert_eq!(result, None);
+            assert_eq!(mark, last);
+        }
         assert_eq!(step, expected);
         assert_eq!(r.round, 501);
         assert_eq!(r.last_tc.unwrap().high_qc.hash, [0; 32]);
