@@ -13,7 +13,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::machine::{
-    has_bridge_quorum_for_voters, DepositVotePayload, EthEventKey, ValidatorSetSnapshot,
+    has_bridge_quorum_for_voters, DepositVotePayload, EthEventKey, ValidatorKey,
+    ValidatorSetSnapshot,
 };
 use crate::raw_signature_tracker::OUTSTANDING_VOTE_LIMIT;
 
@@ -23,11 +24,17 @@ type Address = [u8; 20];
 /// at `0x44d692e`.
 pub const MIN_CREDITED_DEPOSIT_USD: u64 = 5_000_000;
 
-/// The sender of a vote. #115 stores a validator's 32-byte key; this model
-/// stores the address it was looked up by.
+/// The sender of a vote.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DepositVoter {
     Validator(Address),
+    Member(Address),
+}
+
+/// What a vote is stored under.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DepositVoteKey {
+    Validator(ValidatorKey),
     Member(Address),
 }
 
@@ -41,22 +48,22 @@ pub struct DepositElectorate<'a> {
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct DepositVoters {
-    pub validators: BTreeSet<Address>,
+    pub validators: BTreeSet<ValidatorKey>,
     pub members: BTreeSet<Address>,
 }
 
 impl DepositVoters {
-    fn insert(&mut self, voter: DepositVoter) {
+    fn insert(&mut self, voter: DepositVoteKey) {
         match voter {
-            DepositVoter::Validator(address) => self.validators.insert(address),
-            DepositVoter::Member(address) => self.members.insert(address),
+            DepositVoteKey::Validator(key) => self.validators.insert(key),
+            DepositVoteKey::Member(address) => self.members.insert(address),
         };
     }
 
-    fn contains(&self, voter: DepositVoter) -> bool {
+    fn contains(&self, voter: DepositVoteKey) -> bool {
         match voter {
-            DepositVoter::Validator(address) => self.validators.contains(&address),
-            DepositVoter::Member(address) => self.members.contains(&address),
+            DepositVoteKey::Validator(key) => self.validators.contains(&key),
+            DepositVoteKey::Member(address) => self.members.contains(&address),
         }
     }
 
@@ -93,7 +100,7 @@ pub fn members_agree(fraction: f64, voters: &BTreeSet<Address>, members: &BTreeS
 
 impl DepositTracker {
     /// `0x4352bd0`: reports of `voter`, except those that were decided.
-    pub fn outstanding_votes(&self, voter: DepositVoter) -> u64 {
+    pub fn outstanding_votes(&self, voter: DepositVoteKey) -> u64 {
         self.entries
             .values()
             .flat_map(|entry| {
@@ -116,7 +123,7 @@ impl DepositTracker {
         &mut self,
         event: EthEventKey,
         report: &DepositVotePayload,
-        voter: DepositVoter,
+        voter: DepositVoteKey,
         electorate: DepositElectorate,
     ) -> bool {
         if !self.has_report(&event, report) && self.outstanding_votes(voter) > OUTSTANDING_VOTE_LIMIT {

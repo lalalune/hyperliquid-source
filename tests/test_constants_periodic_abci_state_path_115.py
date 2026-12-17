@@ -61,9 +61,31 @@ class PeriodicAbciStatePathTests(unittest.TestCase):
         self.assertEqual((hits[0]["start"], hits[0]["end"]), (verify.FN_VA, verify.FN_END))
         self.assertEqual(hits[0]["target_body_sha256"], self.rec["function"]["node_sha256"])
         self.assertEqual(hits[0]["component"], "abci")
-        self.assertEqual(hits[0]["source"]["path"], "research/work-items/RE-015-node115-periodic-abci-state-path/ours.bin")
-        self.assertEqual(hits[0]["source"]["body_sha256"], hashlib.sha256(self.ours).hexdigest())
-        self.assertEqual(hits[0]["relocations"], {"path": "research/work-items/RE-015-node115-periodic-abci-state-path/records.json", "pointer": ["relocations"]})
+        # Wave 2 placed only the resolved fields and retained the original compiler evidence.
+        active = hits[0]
+        self.assertEqual(active["target"], "node115")
+        prior = active["prior_candidate"]
+        for key in ("id", "start", "end", "target_body_sha256", "component", "target"):
+            self.assertEqual(prior[key], active[key])
+        self.assertEqual(prior["source"], dict(path=str(PACKET.relative_to(ROOT) / "ours.bin"),
+                                               encoding="binary", offset=0, length=len(self.ours),
+                                               body_sha256=hashlib.sha256(self.ours).hexdigest()))
+        self.assertEqual(prior["relocations"], {"path": "research/work-items/RE-015-node115-periodic-abci-state-path/records.json", "pointer": ["relocations"]})
+
+        wave = "research/work-items/RE-009-i3923-abci-relocations-wave2-115"
+        self.assertEqual(active["evidence"], wave + "/comparison.json")
+        self.assertEqual(active["relocations"], {"path": active["evidence"], "pointer": ["records", 203, "relocations"]})
+        row = json.loads((ROOT / active["evidence"]).read_bytes())["records"][203]
+        self.assertEqual((row["id"], row["start"], row["end"]), (active["id"], active["start"], active["end"]))
+        digest = "7778188506bbfaae6af3039a27f8dba574948d490b1f590b6cae9e3643829aba"
+        self.assertEqual(active["source"], dict(path=wave + "/placed.bin", encoding="binary",
+                                                offset=131719, length=len(self.ours), body_sha256=digest))
+        self.assertEqual((row["source_offset"], row["source_body_sha256"]), (131719, digest))
+        placed = (ROOT / active["source"]["path"]).read_bytes()[131719:131719 + len(self.ours)]
+        self.assertEqual(hashlib.sha256(placed).hexdigest(), digest)
+        remaining = [{k: r[k] for k in ("offset", "width", "kind", "addend")}
+                     for r in self.rec["relocations"] if r["offset"] not in (97, 140, 208, 272, 303, 311)]
+        self.assertEqual(row["relocations"], remaining)
         constants = json.loads((ROOT / "research/byte-windows/fp-constants.json").read_text(encoding="utf-8"))
         self.assertFalse(any(w["start"] == verify.FN_VA for w in constants["windows"]))
 
