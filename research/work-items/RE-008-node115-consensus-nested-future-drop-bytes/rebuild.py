@@ -58,6 +58,10 @@ TARGETS = [
          start=0x2c9dc30, end=0x2c9dc75, symbol=(b"drop_in_place$LT$nested_future_drop..Sk2$GT$",)),
     dict(name="drop_in_place of a struct { String, Arc<A>, Z with an outlined drop }",
          start=0x2ac9270, end=0x2ac92cf, symbol=(b"drop_in_place$LT$nested_future_drop..Sw$LT$",)),
+    dict(name="drop_in_place of a struct { Box<dyn Trait>, u64, X with an outlined drop, Y with an outlined drop } (first copy)",
+         start=0x2a931a0, end=0x2a93269, symbol=(b"drop_in_place$LT$nested_future_drop..Zr$LT$nested_future_drop..Xa$C$",)),
+    dict(name="drop_in_place of a struct { Box<dyn Trait>, u64, X with an outlined drop, Y with an outlined drop } (second copy)",
+         start=0x2c820f0, end=0x2c821b9, symbol=(b"drop_in_place$LT$nested_future_drop..Zr$LT$nested_future_drop..Xb$C$",)),
 ]
 OUT = ROOT / "work/re008-nested-future-drop"
 UNWIND_RESUME = 0x63f0a50
@@ -68,7 +72,9 @@ DIRECT = {0x5a3a2c0: "nested_future_drop..big..$u7b$$u7b$closure", 0x5a411d0: "n
           0x2c820f0: "nested_future_drop..Zt2$GT$", 0x2abbcc0: "nested_future_drop..Zt$GT$",
           0x2c9f2c0: "nested_future_drop..Zt5$GT$", 0x2ab9910: "..Wv$GT$", 0x2c9d5b0: "..Wv$GT$",
           0x2a95c40: "nested_future_drop..Pl$GT$", 0x2df6940: "nested_future_drop..G$GT$", 0x2dfcf60: "..Wv$GT$",
-          0x2ac1fb0: "nested_future_drop..Zt$GT$"}
+          0x2ac1fb0: "nested_future_drop..Zt$GT$", 0x2ab92a0: "nested_future_drop..Xa$GT$",
+          0x2c9cea0: "nested_future_drop..Xb$GT$", 0x2a03490: "nested_future_drop..Ya$GT$",
+          0x2aa8a20: "Box$LT$dyn$u20$nested_future_drop..Tr$GT$", 0x2c91ad0: "Box$LT$dyn$u20$nested_future_drop..Tr$GT$"}
 KINDS = dict([(2, 'PC32'), (4, 'PLT32'), (9, 'GOTPCREL'), (41, 'GOTPCRELX'), (42, 'REX_GOTPCRELX')])
 
 
