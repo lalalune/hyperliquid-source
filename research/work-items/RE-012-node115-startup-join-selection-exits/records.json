@@ -1,0 +1,496 @@
+{
+ "call_site": {
+  "bindings": {
+   "ecx": "zero-extended byte F+0x959",
+   "r8": "rsp+0x90 = F+0x508..+0x528",
+   "r9": "rsp+0x350 = F+0x468..+0x4e8",
+   "rdi": "rsp+0x220 output",
+   "rdx": "qword F+0x460",
+   "rsi": "rsp+0x70 = F+0x578..+0x590",
+   "stack arg 1": "rsp+0x100 = F+0x548..+0x578"
+  },
+  "decoded_instructions": 4047,
+  "dispatch_tables": {
+   "0x2ad718a": {
+    "entries_landing_on_instructions": 6,
+    "table": "0x603ef0"
+   },
+   "0x2ad721f": {
+    "entries_landing_on_instructions": 5,
+    "table": "0x603f18"
+   },
+   "0x2ad725c": {
+    "entries_landing_on_instructions": 5,
+    "table": "0x603f08"
+   },
+   "0x2ad728f": {
+    "entries_landing_on_instructions": 5,
+    "table": "0x603f8c"
+   },
+   "0x2ad72d5": {
+    "entries_landing_on_instructions": 4,
+    "table": "0x603f2c"
+   },
+   "0x2ad731d": {
+    "entries_landing_on_instructions": 5,
+    "table": "0x603f9c"
+   },
+   "0x2ad7376": {
+    "entries_landing_on_instructions": 5,
+    "table": "0x603f3c"
+   },
+   "0x2ad73e9": {
+    "entries_landing_on_instructions": 5,
+    "table": "0x603f4c"
+   },
+   "0x2ad7432": {
+    "entries_landing_on_instructions": 5,
+    "table": "0x603f5c"
+   },
+   "0x2ad7474": {
+    "entries_landing_on_instructions": 5,
+    "table": "0x603f6c"
+   },
+   "0x2ad74a3": {
+    "entries_landing_on_instructions": 4,
+    "table": "0x603f7c"
+   },
+   "0x2ad851f": {
+    "entries_landing_on_instructions": 6,
+    "table": "0x603fac"
+   }
+  },
+  "fde": [
+   "0x2ad7140",
+   "0x2adce3a"
+  ],
+  "rbx_at_window": {
+   "jumps_checked": [
+    "0x2ad718a",
+    "0x2ad721f",
+    "0x2ad725c",
+    "0x2ad728f",
+    "0x2ad72d5",
+    "0x2ad731d",
+    "0x2ad7376",
+    "0x2ad73e9",
+    "0x2ad7432",
+    "0x2ad7474",
+    "0x2ad74a3",
+    "0x2ad851f"
+   ],
+   "padding_roots": [
+    "0x2ad7761",
+    "0x2adafca",
+    "0x2adb0bb"
+   ],
+   "roots_and_table_entries": {
+    "0x2ad718c": [
+     "0x2ad718a[0]"
+    ],
+    "0x2ad71f5": [
+     "0x2ad718a[3]"
+    ],
+    "0x2ad7221": [
+     "0x2ad721f[0]"
+    ],
+    "0x2ad723c": [
+     "0x2ad718a[4]"
+    ],
+    "0x2ad725e": [
+     "0x2ad725c[0]"
+    ],
+    "0x2ad7267": [
+     "0x2ad721f[3]"
+    ],
+    "0x2ad7291": [
+     "0x2ad728f[0]"
+    ],
+    "0x2ad72b2": [
+     "0x2ad721f[4]"
+    ],
+    "0x2ad72d7": [
+     "0x2ad72d5[0]"
+    ],
+    "0x2ad72fa": [
+     "0x2ad728f[3]"
+    ],
+    "0x2ad731f": [
+     "0x2ad731d[0]"
+    ],
+    "0x2ad7341": [
+     "0x2ad72d5[3]"
+    ],
+    "0x2ad7378": [
+     "0x2ad7376[0]"
+    ],
+    "0x2ad73a2": [
+     "0x2ad731d[3]"
+    ],
+    "0x2ad73b9": [
+     "0x2ad7376[3]"
+    ],
+    "0x2ad73eb": [
+     "0x2ad73e9[0]"
+    ],
+    "0x2ad7405": [
+     "0x2ad73e9[3]"
+    ],
+    "0x2ad7434": [
+     "0x2ad7432[0]"
+    ],
+    "0x2ad7453": [
+     "0x2ad7432[3]"
+    ],
+    "0x2ad7476": [
+     "0x2ad7474[0]"
+    ],
+    "0x2ad7482": [
+     "0x2ad7474[3]"
+    ],
+    "0x2ad74a5": [
+     "0x2ad74a3[0]"
+    ],
+    "0x2ad8521": [
+     "0x2ad851f[0]"
+    ],
+    "0x2ad888d": [
+     "0x2ad851f[4]"
+    ],
+    "0x2ad8894": [
+     "0x2ad851f[2]"
+    ],
+    "0x2ad889b": [
+     "0x2ad851f[3]"
+    ],
+    "0x2ad88a7": [
+     "0x2ad851f[5]"
+    ]
+   },
+   "rsp+0x10_writers": [
+    "0x2ad7185"
+   ],
+   "writers": [
+    "0x2ad7168",
+    "0x2ad9e35"
+   ]
+  },
+  "rbx_based_field_stores_leads": {
+   "+0x460": [
+    "0x2ad86b2"
+   ],
+   "+0x468..+0x4e8": [
+    "0x2ad86c0",
+    "0x2ad86ce",
+    "0x2ad86dc",
+    "0x2ad86ea",
+    "0x2ad86f8",
+    "0x2ad8706",
+    "0x2ad8714",
+    "0x2ad8723"
+   ],
+   "+0x508..+0x528": [
+    "0x2ad8d3a",
+    "0x2ad8d41"
+   ],
+   "+0x548..+0x578": [],
+   "+0x578..+0x590": [
+    "0x2ad7d6c",
+    "0x2ad8f4e",
+    "0x2ad8f55",
+    "0x2ad8f5c"
+   ],
+   "+0x959": [
+    "0x2ad8679"
+   ]
+  },
+  "result_dispatch": "0x2ad9fd5 tag byte 0x44 -> 0x2ada41c; any other tag falls through to 0x2ad9fe3",
+  "window": [
+   "0x2ad9e7a",
+   "0x2ad9fcc"
+  ],
+  "window_calls": [
+   "0x2ad9e93"
+  ],
+  "window_future_stores": [
+   "+0x95b/1",
+   "+0x95d/1",
+   "+0x95c/1"
+  ]
+ },
+ "corruption_controls": [
+  {
+   "mutation": "height-mismatch tag 0x3a -> 0x3b",
+   "patch": "3b",
+   "rejected": "out-store census [('0x564699b', 66), ('0x5646ad7', 'rbp'), ('0x5646b07', 59), ('0x5646c37', 67), ('0x5646ccd', 60), ('0x5646ef8', 68)]",
+   "va": "0x5646b0b"
+  },
+  {
+   "mutation": "empty-path branch jumps to the 0x3a store",
+   "patch": "0f8490000000",
+   "rejected": "exit height_mismatch: edge cut leaves 0x5646b07 reachable",
+   "va": "0x5646a71"
+  },
+  {
+   "mutation": "remove the +0xb9a byte test",
+   "patch": "9090",
+   "rejected": "out-store census [('0x564699b', 66), ('0x5646ad7', 'rbp'), ('0x5646b07', 58), ('0x5646ccd', 60), ('0x5646ef8', 68)]",
+   "va": "0x5646bb7"
+  },
+  {
+   "mutation": "write r14 before the height compare",
+   "patch": "4d89f69090",
+   "rejected": "reaching r14 at 0x5646a06: ['0x56469f9'] roots 0",
+   "va": "0x56469f9"
+  },
+  {
+   "mutation": "overwrite the saved digest pointer slot",
+   "patch": "4889442458",
+   "rejected": "reaching [rsp+0x58] at 0x5646bf6: ['0x5646a69'] roots 0",
+   "va": "0x5646a69"
+  },
+  {
+   "mutation": "builder call through the next slot",
+   "patch": "0008ea00",
+   "rejected": "call target at 0x5646ba2",
+   "va": "0x5646ba4"
+  },
+  {
+   "mutation": "gossip_config line 439 -> 440",
+   "patch": "b8",
+   "rejected": "gossip_config Location",
+   "va": "0x64aaf68"
+  },
+  {
+   "mutation": "fourth argument from byte +0x95a",
+   "patch": "5a",
+   "rejected": "binding ecx",
+   "va": "0x2ad9ec4"
+  },
+  {
+   "mutation": "seventh argument buffer rsp+0x108",
+   "patch": "08",
+   "rejected": "binding stack argument",
+   "va": "0x2ad9f9e"
+  },
+  {
+   "mutation": "spill into the future-pointer slot",
+   "patch": "10",
+   "rejected": "[rsp+0x10] writers ['0x2ad7185', '0x2ad9e1d']",
+   "va": "0x2ad9e21"
+  }
+ ],
+ "join_helper": {
+  "calls": {
+   "0x5646a27": "direct -> 0x59ffa30",
+   "0x5646a7a": "slot 0x64df480 relative -> 0x6355830",
+   "0x5646a97": "slot 0x64df508 import -> memcpy",
+   "0x5646b29": "direct -> 0x5634bf0",
+   "0x5646ba2": "slot 0x64e73a0 relative -> 0x3c13610",
+   "0x5646bdb": "direct -> 0x4e46090",
+   "0x5646bf0": "slot 0x64e7820 relative -> 0x41c5140",
+   "0x5646cee": "direct -> 0x5642360",
+   "0x5646e9f": "slot 0x64df480 relative -> 0x6355830",
+   "0x5646ec1": "slot 0x64df508 import -> memcpy",
+   "0x5646f41": "slot 0x64df6b8 relative -> 0x1680e80",
+   "0x5646f5c": "slot 0x64df770 relative -> 0x1680bd0",
+   "0x5646f6b": "slot 0x64df830 relative -> 0x1680c10",
+   "0x5646f7a": "slot 0x64df830 relative -> 0x1680c10",
+   "0x5646f8c": "slot 0x64df490 relative -> 0x141e251",
+   "0x5646f9c": "slot 0x64df498 relative -> 0x141e264"
+  },
+  "decoded_instructions": 530,
+  "entry_bindings": {
+   "ecx": "r15d expected builder byte",
+   "r8": "rbx -> [rsp+0x58] expected 32-byte digest pointer",
+   "r9": "[rsp+0x10] 0x80-byte value moved into the 0xb0 record",
+   "rdi": "r13 output",
+   "rdx": "r12 -> r14 expected height",
+   "rsi": "JoinHandle {thread Arc, packet Arc, pthread_t} copied to rsp+0x30",
+   "stack arg 1": "[rsp+0x250] 0x30-byte value: loader rsi, copied as builder rdx"
+  },
+  "exits": {
+   "aux_alloc_failure": {
+    "meaning": "0xb0-byte allocation failed",
+    "requires_edge": [
+     "0x5646ea8->0x5646f82"
+    ],
+    "site": "0x5646f8c"
+   },
+   "built_byte_mismatch": {
+    "meaning": "builder box byte +0xb9a != fourth argument byte: tag 0x43",
+    "requires_edge": [
+     "0x5646bb7->0x5646c37"
+    ],
+    "site": "0x5646c37"
+   },
+   "digest_mismatch": {
+    "meaning": "32 computed bytes != 32 bytes at fifth argument: tag 0x3c, +1 computed, +0x21 expected",
+    "requires_edge": [
+     "0x5646cad->0x5646cb3"
+    ],
+    "site": "0x5646ccd"
+   },
+   "height_mismatch": {
+    "meaning": "state +0x28 != third argument: tag 0x3a, +8 state height, +0x10 expected height",
+    "requires_edge": [
+     "0x5646a09->0x5646b07"
+    ],
+    "site": "0x5646b07"
+   },
+   "join_error_panic": {
+    "meaning": "pthread_join status nonzero -> panic_fmt \"failed to join thread: {}\"",
+    "requires_edge": [
+     "0x5646815->0x5646f02"
+    ],
+    "site": "0x5646f41"
+   },
+   "no_local_checkpoint_panic": {
+    "meaning": "0x59ffa30 result word i64::MIN -> unwrap_failed-shaped call, node/src/gossip_config.rs:439:81",
+    "requires_edge": [
+     "0x5646a41->0x5646f73"
+    ],
+    "site": "0x5646f7a"
+   },
+   "packet_shared_panic": {
+    "meaning": "result packet not exclusively owned -> expect_failed-shaped call \"threads should not terminate unexpectedly\"",
+    "requires_edge": [
+     "0x5646832->0x5646f49",
+     "0x5646847->0x5646f49"
+    ],
+    "site": "0x5646f5c"
+   },
+   "path_clone_alloc_failure": {
+    "meaning": "allocation for the cloned path bytes failed",
+    "requires_edge": [
+     "0x5646a83->0x5646f94"
+    ],
+    "site": "0x5646f9c"
+   },
+   "result_absent_panic": {
+    "meaning": "taken result word was i64::MIN+1 -> unwrap_failed-shaped call, std Location",
+    "requires_edge": [
+     "0x564686a->0x5646f64"
+    ],
+    "site": "0x5646f6b"
+   },
+   "success": {
+    "meaning": "tag 0x44, +8 builder box, +0x10..+0x30 loader record, +0x30 0xb0 allocation",
+    "requires_edge": [
+     "0x5646cad->0x5646df7"
+    ],
+    "site": "0x5646ef8"
+   },
+   "thread_error": {
+    "meaning": "inner tag byte != 0x44: inner result copied out unchanged (tag byte in rbp)",
+    "requires_edge": [
+     "0x56469f3->0x5646aa2"
+    ],
+    "site": "0x5646ad7"
+   },
+   "thread_panicked": {
+    "meaning": "result word i64::MIN: drop the payload box, tag 0x42",
+    "requires_edge": [
+     "0x56468fd->0x5646903"
+    ],
+    "site": "0x564699b"
+   }
+  },
+  "fde": [
+   "0x56467d0",
+   "0x56471a8"
+  ],
+  "flows": [
+   "0x5646a06 r14 <- 0x564687a (expected height = r12 copy)",
+   "0x564687a r12 <- 0x56467ec (r12 = third argument rdx)",
+   "0x5646a06 rbx <- 0x56469fe (state height = [state+0x28])",
+   "0x56469fe r12 <- 0x5646881 (state pointer = [packet+0x18])",
+   "0x56469ef rbp <- 0x564687d (inner tag = [packet+0x10])",
+   "0x5646881 rax <- 0x5646857 (packet pointer reloaded from the handle copy)",
+   "0x5646857 [rsp+0x38] <- 0x56467fd (handle copy: thread word +0x30, packet word +0x38)",
+   "0x5646a27 rdx <- 0x5646a24 (loader height argument)",
+   "0x5646a24 rbp <- 0x5646a03 (rbp = expected height)",
+   "0x5646a27 rsi <- 0x5646a1c (loader second argument = seventh argument)",
+   "0x5646ba2 rdi <- 0x5646b9f (builder first argument)",
+   "0x5646b9f r12 <- 0x5646881 (builder input = joined state pointer)",
+   "0x5646b6a rax <- 0x5646b62 (source of the 0x30-byte builder third argument)",
+   "0x5646ba8 r15 <- 0x56467e9 (expected byte = fourth argument)",
+   "0x5646ba8 rax <- 0x5646ba2 (compared box = builder return)",
+   "0x5646c8f rbx <- 0x5646bf6,0x5646c5e (expected digest pointer reloads)",
+   "0x5646bf6 [rsp+0x58] <- 0x5646875 (saved expected digest pointer)",
+   "0x5646c5e [rsp+0x58] <- 0x5646875 (saved expected digest pointer)",
+   "0x5646875 rbx <- 0x56467e6 (rbx = fifth argument r8)",
+   "0x5646cd2 rbx <- 0x5646bf6,0x5646c5e (digest-mismatch payload source)",
+   "0x5646b0c rbx <- 0x56469fe (height-mismatch payload +8)",
+   "0x5646b10 rbp <- 0x5646a03 (height-mismatch payload +0x10)",
+   "0x5646eeb [rsp+0x48] <- 0x5646bc1 (success +8 source slot)",
+   "0x5646bc1 rax <- 0x5646ba2 (saved builder return)",
+   "0x5646ef4 rbx <- 0x5646eae (success +0x30 = 0xb0 allocation)",
+   "0x5646eae rax <- 0x5646e9f (allocation return)",
+   "0x5646e9f rdi <- 0x5646e9a (allocation size 0xb0)",
+   "0x5646ec7 [rsp+0x20] <- 0x5646a47 (success +0x10 = loader word 0)",
+   "0x5646ed0 [rsp+0x28] <- 0x5646a54 (success +0x18 = loader word 1)",
+   "0x5646ed9 [rsp+0x68] <- 0x5646b48 (success +0x20 = loader word 2)",
+   "0x5646ee2 [rsp+0x50] <- 0x5646a69 (success +0x28 = loader word 3)",
+   "0x5646e92 rbp <- 0x5646bb4 (height word of the 0xb0 record)",
+   "0x5646bb4 r14 <- 0x564687a (r14 still the expected height)",
+   "0x5646e0f r15 <- 0x5646bd6 (0xb0 record +0x10 source)",
+   "0x5646bd6 [rsp+0x8] <- 0x5646870 (taken result word [packet+0x58])",
+   "0x5646e17 r12 <- 0x5646baf,0x5646c59 (0xb0 record +0x18 source (two reloads of [rsp+0x18]))",
+   "0x5646baf [rsp+0x18] <- 0x56468b9 (word [packet+0x60])",
+   "0x5646c59 [rsp+0x18] <- 0x56468b9 (word [packet+0x60])",
+   "0x5646e1f [rsp+0x78] <- 0x56469f9 (0xb0 record +0x20 source)",
+   "0x56469f9 rbx <- 0x56468be (word [packet+0x68])",
+   "0x5646e2c [rsp+0x10] <- 0x56467e1 (0xb0 record +0x28..+0xa8 from the sixth argument)"
+  ],
+  "locations": {
+   "0x64aa7e8": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/lifecycle.rs:247:14",
+   "0x64aa800": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/lifecycle.rs:251:14",
+   "0x64aaf58": "node/src/gossip_config.rs:439:81",
+   "0x64c3548": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sys/thread/unix.rs:127:9"
+  },
+  "normal_flow_instructions": 401,
+  "out_tag_stores": {
+   "0x564699b": "0x42",
+   "0x5646ad7": "rbp",
+   "0x5646b07": "0x3a",
+   "0x5646c37": "0x43",
+   "0x5646ccd": "0x3c",
+   "0x5646ef8": "0x44"
+  },
+  "returns": [
+   "0x5646df6"
+  ],
+  "success_dominator_chain": [
+   "0x564680d",
+   "0x5646815",
+   "0x5646832",
+   "0x5646847",
+   "0x564686a",
+   "0x56468fd",
+   "0x56469f3",
+   "0x5646a09",
+   "0x5646a27",
+   "0x5646a41",
+   "0x5646ba2",
+   "0x5646bb7",
+   "0x5646bdb",
+   "0x5646bf0",
+   "0x5646cad",
+   "0x5646e9f",
+   "0x5646ea8"
+  ],
+  "traps": [
+   "0x5646fa2"
+  ],
+  "unwind_only_instructions": 129
+ },
+ "noreturn": {
+  "0x63f0a50": "_Unwind_Resume PLT stub (R_X86_64_JUMP_SLOT)"
+ },
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "size": 105896032
+ }
+}

@@ -11,7 +11,10 @@
 pub mod credit;
 pub mod lifecycle;
 pub mod schedule;
+pub mod selection;
 pub mod solvency;
+pub mod spot;
+pub mod spot_routes;
 pub mod tiers;
 pub mod vlm;
 

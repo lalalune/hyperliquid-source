@@ -70,6 +70,31 @@ pub mod msgpack {
         }
     }
 
+    /// Signed integer in the shortest form, as node #115's signed writer
+    /// `0x25e8e80` (copies `0x3d50f20`, `0x4e38270`) picks it: negative fixint
+    /// for -32..=-1, then `0xd0`..`0xd3` by width; values from 0 up take the
+    /// unsigned forms of [`write_u64`]. See
+    /// `research/work-items/RE-007-node115-main-oi-state-fields`.
+    pub fn write_i64(out: &mut Vec<u8>, v: i64) {
+        if v >= 0 {
+            write_u64(out, v as u64);
+        } else if v >= -32 {
+            out.push(v as u8);
+        } else if v >= i64::from(i8::MIN) {
+            out.push(0xd0);
+            out.push(v as u8);
+        } else if v >= i64::from(i16::MIN) {
+            out.push(0xd1);
+            out.extend_from_slice(&(v as i16).to_be_bytes());
+        } else if v >= i64::from(i32::MIN) {
+            out.push(0xd2);
+            out.extend_from_slice(&(v as i32).to_be_bytes());
+        } else {
+            out.push(0xd3);
+            out.extend_from_slice(&v.to_be_bytes());
+        }
+    }
+
     pub fn write_array_len(out: &mut Vec<u8>, len: usize) {
         if len < 16 {
             out.push(0x90 | (len as u8));

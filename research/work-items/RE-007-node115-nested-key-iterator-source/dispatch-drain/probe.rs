@@ -34,7 +34,11 @@ fn main() {
                             [x; 20],
                             map(
                                 (1..=5)
-                                    .map(|k| (k, if k % 2 == 0 { 0 } else { u64::MAX }))
+                                    .map(|k| {
+                                        let mut words = [k; 13];
+                                        words[0] = if k % 2 == 0 { 0 } else { u64::MAX };
+                                        (k, words)
+                                    })
                                     .collect(),
                                 mode & 2 != 0,
                             ),
@@ -70,20 +74,26 @@ fn main() {
                 filtered,
             };
             print!("{n} {mode}");
-            dispatch(&mut state, wanted, 123, 456, |s, row, tag, a, b| {
-                print!(
-                    " v{}/{}/{}/{a}/{b}/{}",
-                    row.address[0],
-                    row.key,
-                    *tag,
-                    s.pending.len()
-                );
-                *tag = 0;
-                s.filtered = Map::Tree(Default::default());
-                if mode & 8 != 0 && row.address[0] != 9 {
-                    s.live = Map::Tree(Default::default());
-                }
-            });
+            dispatch(
+                &mut state,
+                wanted,
+                123,
+                456,
+                |s, address, key, tag, a, b| {
+                    print!(
+                        " v{}/{}/{}/{a}/{b}/{}",
+                        address[0],
+                        key,
+                        *tag,
+                        s.pending.len()
+                    );
+                    *tag = 0;
+                    s.filtered = Map::Tree(Default::default());
+                    if mode & 8 != 0 && address[0] != 9 {
+                        s.live = Map::Tree(Default::default());
+                    }
+                },
+            );
             for Reverse(p) in state.pending.as_slice() {
                 print!(
                     " r{}/{}/{}/{}/{}",

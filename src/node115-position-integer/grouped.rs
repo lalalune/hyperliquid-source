@@ -1,4 +1,4 @@
-//! Grouped producer with stable snapshots, flat inner tiers and resolved
+//! Grouped producer with stable snapshots, flat or tree tiers and resolved
 //! tag-zero and account lookups. Diagnostics must return normally.
 use asset::Assets;
 use direct::Response;
@@ -13,8 +13,6 @@ pub enum Stop {
     Asset(asset::Stop),
     Tier(tier_binding::Stop),
     Scan(grouped_scan::Stop),
-    /// Outside this projection.
-    Tree,
 }
 
 #[derive(Debug, PartialEq)]
@@ -22,6 +20,41 @@ pub struct Grouped {
     pub response: Response,
     /// Presence and defined payload at output +16/+24.
     pub candidate: Option<f64>,
+}
+
+// Reuse the validated predecessor search to enumerate the same logical
+// order as the collector, including separators. A valid tree has unique
+// keys. Its descriptor count must cover exactly the reachable entries.
+fn tree_slots(
+    tiers: &Snapshot<'_>,
+    root: u64,
+    height: u64,
+    count: u64,
+) -> Result<Vec<[u8; 40]>, Stop> {
+    let invalid = || Stop::Tier(tier_binding::Stop::InvalidSnapshot);
+    let mut slots = Vec::new();
+    if root != 0 {
+        let tree = tiers.trees.get(&(root, height)).ok_or_else(invalid)?;
+        let mut end = u64::MAX;
+        while let Some(row) = tree.last_inclusive(end) {
+            if slots.len() as u64 == count {
+                return Err(invalid());
+            }
+            let mut slot = [0; 40];
+            slot[..8].copy_from_slice(&row.key.to_le_bytes());
+            slot[8..].copy_from_slice(row.value);
+            slots.push(slot);
+            let Some(previous) = row.key.checked_sub(1) else {
+                break;
+            };
+            end = previous;
+        }
+    }
+    if slots.len() as u64 != count {
+        return Err(invalid());
+    }
+    slots.reverse();
+    Ok(slots)
 }
 
 pub fn grouped(
@@ -65,9 +98,13 @@ pub fn grouped(
     }
     let tier_key = u32::from_le_bytes(position[56..60].try_into().unwrap());
     let [capacity, token, head, len] = tiers.descriptor(tier_key).map_err(Stop::Tier)?;
+    let ordered;
     let slots = match capacity {
         0 => &[][..],
-        0x8000_0000_0000_0000 => return Err(Stop::Tree),
+        0x8000_0000_0000_0000 => {
+            ordered = tree_slots(tiers, token, head, len)?;
+            ordered.as_slice()
+        }
         _ => tiers
             .allocations
             .get(&token)
@@ -75,6 +112,7 @@ pub fn grouped(
             .ok_or(Stop::Tier(tier_binding::Stop::InvalidSnapshot))?
             .as_slice(),
     };
+    let head = if capacity == 1 << 63 { 0 } else { head };
     let candidate = grouped_scan::flat(
         &selected,
         slots,

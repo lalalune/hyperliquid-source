@@ -305,3 +305,84 @@ mod tests {
         assert_eq!(snap.key_for_signer(&addr(9)), None);
     }
 }
+
+/// Owner map after eligibility and the row limit in 0x3d5d540. This is
+/// distinct from the consensus snapshot keyed by 32-byte validator keys.
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct SelectedOwners(pub BTreeMap<Address, u64>);
+
+impl SelectedOwners {
+    /// 0x4224d7f..0x42257dc. Arithmetic exits pass the map as modified
+    /// so far to the signer projection, including a partly scaled prefix.
+    pub fn voting_weights(
+        &self,
+        protected: &std::collections::BTreeSet<Address>,
+    ) -> BTreeMap<Address, u64> {
+        let mut weights = self.0.clone();
+        if weights.values().all(|&stake| stake == 0) {
+            for (owner, stake) in &mut weights {
+                if protected.is_empty() || protected.contains(owner) {
+                    *stake = 1;
+                }
+            }
+        }
+
+        let Some(total) = weights.values().copied().try_fold(0u64, u64::checked_add) else {
+            return weights;
+        };
+        if total == 0 && !weights.is_empty() {
+            return weights;
+        }
+
+        let (mut scaled, mut subtotal, mut largest) = (0u64, 0u64, 0u64);
+        for (owner, stake) in &mut weights {
+            let Some(product) = stake.checked_mul(1000) else {
+                return weights;
+            };
+            *stake = product / total;
+            // Floor division bounds the sum by 1000.
+            scaled += *stake;
+            if protected.contains(owner) {
+                subtotal += *stake;
+                largest = largest.max(*stake);
+            }
+        }
+
+        // 0x42253c6 subtracts before incrementing. A borrow skips
+        // redistribution, even if adding one first would cancel it.
+        if let Some(gap) = (2 * scaled + 3 * largest).checked_sub(3 * subtotal)
+            && protected.len() >= 4
+        {
+            let extra = (gap + 1).div_ceil(protected.len() as u64 - 3);
+            for &owner in protected {
+                *weights.entry(owner).or_default() += extra;
+            }
+        }
+        weights
+    }
+}
+
+impl crate::ValidatorLifecycleState {
+    /// 0x4224d03 -> 0x3bcc5b0 -> 0x3d5d540. Input is the ranked,
+    /// unique owner stream. The limit counts accepted rows, including zeros.
+    /// Use live profiles for +0xd0 and the delegation view for +0xf0/+0x308.
+    pub fn select_ranked_owners(
+        &self,
+        delegations: &crate::DelegationState,
+        ranked: impl IntoIterator<Item = (Address, u64)>,
+        limit: Option<usize>,
+    ) -> SelectedOwners {
+        let minimum = delegations.min_self_delegation_for_delegations;
+        let eligible = ranked.into_iter().filter(|(owner, _)| {
+            self.validators.contains_key(owner)
+                && (self.protected_validators.contains(owner)
+                    || minimum == 0
+                    || delegations
+                        .user_delegations
+                        .get(owner)
+                        .and_then(|targets| targets.get(owner))
+                        .is_some_and(|stake| stake.amount >= minimum))
+        });
+        SelectedOwners(eligible.take(limit.unwrap_or(usize::MAX)).collect())
+    }
+}

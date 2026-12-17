@@ -1,0 +1,427 @@
+//! RE-004 #3913: node #115 tier/window selection composed with the standard perp quote.
+//! Expected values follow the instruction semantics recorded in
+//! `research/work-items/RE-004-node115-fee-tier-selection-115`; its `verify.py` recomputes
+//! the boundary numbers with IEEE binary64 arithmetic from the pinned constants.
+
+use std::collections::BTreeMap;
+use std::num::NonZeroU32;
+
+use node115_assets::qtys::{OverflowKind, RecordingOverflowSink};
+use node115_fees::lifecycle::FeeLifecycleTracker;
+use node115_fees::selection::{
+    AccountWindows, FeeState, FeeStateMap, MmRow, SPECIAL_USERS, SelectionRefusal, StakeRow,
+    TierTables, VipRow, WINDOW_DAYS, account_volume, aggregate_accounts, current_state,
+    exchange_volume, mm_threshold, native_min, quote_standard_perp, rolling_window, select_state,
+    stake_discount, stake_level_bps, vip_index,
+};
+use node115_fees::tiers::{BaseFeeRates, FeeSchedule};
+
+const BASE: [f64; 4] = [0.00045, 0.00015, 0.0007, 0.0004];
+const NTL: u64 = 1_234_567_891;
+const USER: [u8; 20] = [0x11; 20];
+const SUB: [u8; 20] = [0x22; 20];
+
+fn vip() -> [VipRow; 1] {
+    [VipRow {
+        rates: [0.0004, 0.00012, 0.0006, 0.0003],
+        // Floor division admits 500_000_000 although 500_000_000 * 10_000 < cutoff.
+        ntl_cutoff: 5_000_000_009_999,
+        staking_keep_frac_for_referrer: 0.25,
+    }]
+}
+
+fn tables<'a>(vip: &'a [VipRow], mm: &'a [MmRow], stake: &'a [StakeRow]) -> TierTables<'a> {
+    TierTables {
+        base: BASE,
+        vip,
+        mm,
+        stake,
+    }
+}
+
+#[test]
+fn window_excludes_today_and_stops_after_day_fourteen() {
+    let today = 739_000;
+    let rows: BTreeMap<i32, (u64, u64)> = [
+        (today, (1 << 40, 1 << 40)),
+        (today - 1, (5, 7)),
+        (today - 14, (u64::MAX - 4, 1)),
+        (today - 15, (1 << 41, 1 << 41)),
+    ]
+    .into();
+    let mut sink = RecordingOverflowSink::default();
+    assert_eq!(
+        rolling_window(&rows, today, WINDOW_DAYS, &mut sink),
+        Ok((u64::MAX, 8))
+    );
+    assert_eq!(sink.events, vec![OverflowKind::UnsignedAdd]);
+    let mut sink = RecordingOverflowSink::default();
+    assert_eq!(rolling_window(&rows, today, 0, &mut sink), Ok((0, 0)));
+    assert!(rolling_window(&rows, i32::MIN + 3, WINDOW_DAYS, &mut sink).is_err());
+}
+
+#[test]
+fn accounts_double_spot_then_add_perps_and_sub_accounts() {
+    let mut sink = RecordingOverflowSink::default();
+    let acct = AccountWindows {
+        spot: (3, 1 << 63),
+        perps: vec![(4, 0), (5, 1)],
+    };
+    assert_eq!(account_volume(&acct, true, &mut sink), (15, u64::MAX));
+    assert_eq!(sink.events, vec![OverflowKind::UnsignedAdd; 2]);
+    assert_eq!(account_volume(&acct, false, &mut sink), (12, (1 << 63) + 1));
+    let mut sink = RecordingOverflowSink::default();
+    assert_eq!(
+        aggregate_accounts(&[(1, 2), (3, u64::MAX)], &mut sink),
+        (4, u64::MAX)
+    );
+    assert_eq!(sink.events, vec![OverflowKind::UnsignedAdd]);
+    let mut sink = RecordingOverflowSink::default();
+    assert_eq!(exchange_volume(3, true, &[4, 5], &mut sink), 15);
+    assert_eq!(exchange_volume(1 << 63, true, &[], &mut sink), u64::MAX);
+    assert_eq!(
+        exchange_volume(6, false, &[4, u64::MAX], &mut sink),
+        u64::MAX
+    );
+    assert_eq!(sink.events, vec![OverflowKind::UnsignedAdd; 2]);
+}
+
+#[test]
+fn vip_floor_division_reaches_the_taker_and_maker_debits() {
+    let vip = vip();
+    let t = tables(&vip, &[], &[]);
+    let mut map = FeeStateMap {
+        base: BASE,
+        ..Default::default()
+    };
+    let mut sink = RecordingOverflowSink::default();
+
+    // Exactly the floored cutoff: an exact rational comparison would reject this total.
+    assert_eq!(vip_index(&vip, 500_000_000), Some(0));
+    assert_eq!(vip_index(&vip, 499_999_999), None);
+    let state = select_state(
+        &t,
+        (300_000_000, 200_000_000),
+        0,
+        0.0,
+        &map.current(&USER),
+        &mut sink,
+    )
+    .unwrap();
+    assert_eq!(state.rates, vip[0].rates);
+    assert_eq!(state.factor, 0.25);
+    assert_eq!(map.apply_user(USER, &[SUB], state), vec![SUB, USER]);
+
+    let taker = quote_standard_perp(map.perp_rate(&USER, true), 0.0, NTL).unwrap();
+    let maker = quote_standard_perp(map.perp_rate(&SUB, false), 0.0, NTL).unwrap();
+    assert_eq!((taker.debit, taker.rebate), (493_827, 0));
+    assert_eq!((maker.debit, maker.rebate), (148_148, 0));
+    assert_eq!(taker.net_charge(), Some(493_827));
+
+    // One unit below keeps the base rates, which equal the default state: nothing is emitted.
+    let mut fresh = FeeStateMap {
+        base: BASE,
+        ..Default::default()
+    };
+    let below = select_state(
+        &t,
+        (299_999_999, 200_000_000),
+        0,
+        0.0,
+        &fresh.current(&USER),
+        &mut sink,
+    )
+    .unwrap();
+    assert!(fresh.apply_user(USER, &[], below).is_empty());
+    let base_taker = quote_standard_perp(fresh.perp_rate(&USER, true), 0.0, NTL).unwrap();
+    assert_eq!(base_taker.debit, 555_555);
+    assert!(sink.events.is_empty());
+
+    // A saturated total reports once and selects the last row.
+    let over = select_state(&t, (u64::MAX, 1), 0, 0.0, &fresh.current(&USER), &mut sink).unwrap();
+    assert_eq!(over.rates, vip[0].rates);
+    assert_eq!(sink.events, vec![OverflowKind::UnsignedAdd]);
+}
+
+#[test]
+fn mm_threshold_truncates_rounded_products_and_reaches_the_rebate() {
+    // 0.005 * 1_000_000_001 = 5_000_000.005 truncates, so a 0.0049999999 share qualifies.
+    let exchange = 1_000_000_001;
+    assert_eq!(mm_threshold(0.005, exchange), 5_000_000);
+    // The exchange lane converts to 2^53 before the product.
+    assert_eq!(mm_threshold(1.0, (1 << 53) + 1), 1 << 53);
+    assert_eq!(mm_threshold(0.005, (1 << 53) + 1), 45_035_996_273_704);
+    assert_eq!(mm_threshold(1e300, 1), u64::MAX);
+    assert_eq!(mm_threshold(f64::MAX, 2), 0);
+    assert_eq!(mm_threshold(f64::INFINITY, exchange), 0);
+    assert_eq!(mm_threshold(f64::NAN, exchange), 0);
+    assert_eq!(mm_threshold(-0.5, exchange), 0);
+    let mm = [MmRow {
+        maker_fraction_cutoff: 0.005,
+        add: -0.00001,
+    }];
+    let t = tables(&[], &mm, &[]);
+    let mut map = FeeStateMap {
+        base: BASE,
+        ..Default::default()
+    };
+    let mut sink = RecordingOverflowSink::default();
+
+    let state = select_state(
+        &t,
+        (5_000_000, 0),
+        exchange,
+        0.0,
+        &map.current(&USER),
+        &mut sink,
+    )
+    .unwrap();
+    assert_eq!(state.rates, [BASE[0], -0.00001, BASE[2], -0.00001]);
+    assert!(map.update(USER, state));
+    let maker = quote_standard_perp(map.perp_rate(&USER, false), 0.0, NTL).unwrap();
+    assert_eq!((maker.fee, maker.debit, maker.rebate), (-12_345, 0, 12_345));
+    assert_eq!(maker.net_charge(), Some(-12_345));
+    let taker = quote_standard_perp(map.perp_rate(&USER, true), 0.0, NTL).unwrap();
+    assert_eq!(taker.debit, 555_555);
+
+    // Lane 1 does not count toward the MM share.
+    let short = select_state(
+        &t,
+        (4_999_999, u64::MAX / 2),
+        exchange,
+        0.0,
+        &FeeState::default_for(BASE),
+        &mut sink,
+    )
+    .unwrap();
+    assert_eq!(short.rates, BASE);
+    let base_maker = quote_standard_perp(short.rates[1], 0.0, NTL).unwrap();
+    assert_eq!(base_maker.net_charge(), Some(185_185));
+    assert!(sink.events.is_empty());
+}
+
+#[test]
+fn stake_discount_scales_positive_rates_only() {
+    let stake = [
+        StakeRow {
+            bps_of_max_supply_staked: 10.0,
+            discount: 0.05,
+        },
+        StakeRow {
+            bps_of_max_supply_staked: f64::NAN,
+            discount: 0.07,
+        },
+        StakeRow {
+            bps_of_max_supply_staked: 100.0,
+            discount: 0.1,
+        },
+        StakeRow {
+            bps_of_max_supply_staked: 1_000.0,
+            discount: 0.2,
+        },
+    ];
+    assert_eq!(stake_discount(&stake, 150.0), 0.1);
+    assert_eq!(stake_discount(&stake, 50.0), 0.07);
+    assert_eq!(stake_discount(&stake, 5.0), 0.0);
+    assert_eq!(stake_discount(&[], 5.0), 0.0);
+    let mm = [MmRow {
+        maker_fraction_cutoff: 0.0,
+        add: -0.00001,
+    }];
+    let t = tables(&[], &mm, &stake);
+    let mut sink = RecordingOverflowSink::default();
+    let state = select_state(
+        &t,
+        (0, 0),
+        0,
+        150.0,
+        &FeeState::default_for(BASE),
+        &mut sink,
+    )
+    .unwrap();
+    assert_eq!(
+        state.rates,
+        [0.00045 * 0.9, -0.00001, 0.0007 * 0.9, -0.00001]
+    );
+    assert_eq!(state.level, 150.0);
+    let taker = quote_standard_perp(state.rates[0], 0.0, NTL).unwrap();
+    assert_eq!(taker.debit, 499_999);
+    assert_eq!(stake_level_bps(1, 3), 3_333.333_333_333_333);
+    assert_eq!(
+        stake_level_bps(u64::MAX, 100_000_000_000_000_000),
+        1_844_674.407_370_955_2
+    );
+    assert_eq!(stake_level_bps(5, 0), 0.0);
+}
+
+#[test]
+fn special_users_use_zero_state_and_zero_rates() {
+    let mut map = FeeStateMap {
+        base: BASE,
+        ..Default::default()
+    };
+    for user in SPECIAL_USERS {
+        let current = map.current(&user);
+        assert_eq!(
+            (current.rates, current.level, current.factor),
+            ([0.0; 4], 0.0, 0.0)
+        );
+        assert_eq!(map.perp_rate(&user, true), 0.0);
+        assert!(map.update(user, FeeState::default_for(BASE)));
+        assert_eq!(map.perp_rate(&user, false), 0.0);
+        let quote = quote_standard_perp(map.perp_rate(&user, true), 0.5, NTL).unwrap();
+        assert_eq!(quote.net_charge(), Some(0));
+    }
+}
+
+#[test]
+fn min_blend_follows_the_native_nan_and_zero_order() {
+    assert_eq!(native_min(f64::NAN, 0.1), 0.1);
+    assert_eq!(native_min(0.1, f64::NAN), 0.1);
+    assert!(native_min(0.0, -0.0).is_sign_positive());
+    assert!(native_min(-0.0, 0.0).is_sign_negative());
+}
+
+#[test]
+fn trial_states_are_refused_and_nan_always_differs() {
+    let vip = vip();
+    let t = tables(&vip, &[], &[]);
+    let trial = FeeState {
+        trial: Some((NonZeroU32::new(1).unwrap(), [0.0; 8])),
+        ..FeeState::default_for(BASE)
+    };
+    let mut sink = RecordingOverflowSink::default();
+    assert_eq!(
+        select_state(&t, (0, 0), 0, 0.0, &trial, &mut sink),
+        Err(SelectionRefusal::ActiveTrial)
+    );
+    let nan = FeeState {
+        level: f64::NAN,
+        ..FeeState::default_for(BASE)
+    };
+    assert!(nan.differs_from(&nan));
+    assert!(!FeeState::default_for(BASE).differs_from(&FeeState::default_for(BASE)));
+}
+
+#[test]
+fn standard_quote_edges() {
+    assert_eq!(
+        quote_standard_perp(0.0004, 0.04, NTL).unwrap().debit,
+        474_074
+    );
+    assert_eq!(
+        quote_standard_perp(-0.00001, 0.04, NTL).unwrap().rebate,
+        12_345
+    );
+    assert_eq!(quote_standard_perp(f64::INFINITY, 0.0, NTL).unwrap().fee, 0);
+    assert_eq!(quote_standard_perp(-1e300, 0.0, NTL).unwrap().fee, 0);
+    assert_eq!(
+        quote_standard_perp(1.0, 0.0, i64::MAX as u64)
+            .unwrap()
+            .debit,
+        i64::MAX as u64
+    );
+    let min = quote_standard_perp(-1.0, 0.0, i64::MAX as u64).unwrap();
+    assert_eq!((min.fee, min.rebate), (i64::MIN, 1 << 63));
+    assert_eq!(min.net_charge(), None);
+    assert_eq!(quote_standard_perp(0.0004, 0.0, 1 << 63), None);
+}
+
+/// The cases `reader.py` runs through the interpreted bytes of `0x3c18260`.
+#[test]
+fn lifecycle_reader_returns_the_active_record_as_stored() {
+    let schedule = FeeSchedule {
+        rates: BaseFeeRates {
+            perp_cross: BASE[0],
+            perp_add: BASE[1],
+            spot_cross: BASE[2],
+            spot_add: BASE[3],
+        },
+        vip_tiers: Vec::new(),
+        mm_tiers: Vec::new(),
+        referral_discount: 0.04,
+        referrer_keep: 0.1,
+        destination: [0; 20],
+        extra_destination_fractions: Vec::new(),
+        stake_discount_tiers: Vec::new(),
+        weigh_spot_volume_double: false,
+    };
+    let mut tracker = FeeLifecycleTracker::new(schedule, 3_600_000);
+    let read = |tracker: &FeeLifecycleTracker, user: &[u8; 20]| {
+        let state = tracker.user_fee_state(user);
+        let r = state.rates;
+        (
+            [r.perp_cross, r.perp_add, r.spot_cross, r.spot_add].map(f64::to_bits),
+            state.fee_scale.to_bits(),
+        )
+    };
+    let base = (BASE.map(f64::to_bits), 1.0_f64.to_bits());
+    let stored = FeeState {
+        rates: [0.0004, -0.00001, 0.0007, -0.00001],
+        level: 10_000.0 / 3.0,
+        trial: None,
+        factor: 0.75,
+    };
+
+    // Absent, and present but inactive (referral data only): the base default.
+    assert_eq!(read(&tracker, &USER), base);
+    tracker.user_states.entry(USER).or_default().referrer = Some(SUB);
+    assert_eq!(read(&tracker, &USER), base);
+    // Active: rates and factor as stored (the previous model returned base rates and 1.0).
+    tracker.record_fee_state(USER, stored);
+    assert_eq!(
+        read(&tracker, &USER),
+        (stored.rates.map(f64::to_bits), 0.75_f64.to_bits())
+    );
+    // The special users read as zero before any lookup, even with a stored record.
+    for user in SPECIAL_USERS {
+        tracker.record_fee_state(user, stored);
+        assert_eq!(read(&tracker, &user), ([0; 4], 0));
+    }
+    let mut near = [0xff; 20];
+    near[19] = 0xfe;
+    assert_eq!(read(&tracker, &near), base);
+    // Stored NaN, infinity and signed zero are copied bit for bit.
+    let odd = FeeState {
+        rates: [f64::NAN, -0.0, f64::INFINITY, -1e-300],
+        level: f64::NAN,
+        trial: None,
+        factor: -0.0,
+    };
+    tracker.record_fee_state([0x33; 20], odd);
+    assert_eq!(
+        read(&tracker, &[0x33; 20]),
+        (odd.rates.map(f64::to_bits), (-0.0_f64).to_bits())
+    );
+    // A stored trial part is returned with the record.
+    let trial = FeeState {
+        trial: Some((
+            NonZeroU32::new(20_250).unwrap(),
+            [1, 2, 3, 4, 5, 6, 7, 8].map(|i| 0.0001 * f64::from(i)),
+        )),
+        ..stored
+    };
+    assert_eq!(current_state(BASE, &USER, Some(&trial)), trial);
+    let map = FeeStateMap {
+        base: BASE,
+        states: BTreeMap::from([(USER, stored)]),
+    };
+    assert_eq!(map.current(&USER), stored);
+
+    // Selection to reader to quote: the floored VIP cutoff now reaches the taker debit.
+    let vip = vip();
+    let selected = select_state(
+        &tables(&vip, &[], &[]),
+        (300_000_000, 200_000_000),
+        0,
+        0.0,
+        &FeeState::default_for(BASE),
+        &mut RecordingOverflowSink::default(),
+    )
+    .unwrap();
+    tracker.record_fee_state(USER, selected);
+    let state = tracker.user_fee_state(&USER);
+    assert_eq!(state.fee_scale, 0.25);
+    let taker = quote_standard_perp(state.rates.perp_cross, 0.0, NTL).unwrap();
+    assert_eq!((taker.debit, taker.rebate), (493_827, 0));
+}

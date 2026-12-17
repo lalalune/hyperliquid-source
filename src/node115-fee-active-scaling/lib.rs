@@ -393,6 +393,8 @@ fn side_word(side: &[u8; 0xb0], offset: usize) -> u64 {
 /// this path passes the side amounts directly, without multiplying by 100.
 #[derive(Debug, PartialEq, Eq)]
 pub struct FillDistribution {
+    /// Active bytes of the RCX argument. None excludes padding and inactive payload.
+    pub argument: [Option<u8>; 120],
     pub gross: u64,
     pub rebate: u64,
     pub protocol: u64,
@@ -418,6 +420,22 @@ pub fn fill_distribution(
     let release = rows
         .as_ref()
         .and_then(|h| (h.length != 0).then_some(release(h.length, h.address)));
+    // At 0x3c10b3f the caller packs a normalized tag and a cloned
+    // header even when the distributor will skip a zero remainder.
+    let mut argument = [None; 120];
+    put(&mut argument, 0, kind & 1);
+    if kind & 1 != 0 {
+        copy(&mut argument, 8, &side[0x40..0x5c]);
+    }
+    if let Some(h) = &rows {
+        put(&mut argument, 40, h.length);
+        put(&mut argument, 48, h.address);
+        put(&mut argument, 56, h.length);
+        copy(&mut argument, 64, &side[0x78..0x94]);
+    } else {
+        put(&mut argument, 40, 1 << 63);
+    }
+    copy(&mut argument, 96, &side[0x98..0xb0]);
     let secondary = rows.and_then(|h| {
         let remaining = side_word(side, 0x78);
         (remaining != 0).then(|| SecondaryEntry {
@@ -428,6 +446,7 @@ pub fn fill_distribution(
         })
     });
     Ok(Some(FillDistribution {
+        argument,
         gross: side_word(side, 0x98),
         rebate: side_word(side, 0xa0),
         protocol: side_word(side, 0xa8),
@@ -671,6 +690,19 @@ impl FillMarket<'_> {
         base: u64,
         probe: &mut impl FillProbe,
     ) -> Result<(FillAmount, Option<FillRoute<'a>>), FillStop> {
+        let (amount, _, route) =
+            self.prepare_classified(pair, select_second, index, base, probe)?;
+        Ok((amount, route))
+    }
+
+    fn prepare_classified<'a>(
+        &self,
+        pair: &'a [[u8; 0x128]; 2],
+        select_second: u8,
+        index: u64,
+        base: u64,
+        probe: &mut impl FillProbe,
+    ) -> Result<(FillAmount, bool, Option<FillRoute<'a>>), FillStop> {
         let row = self
             .table
             .get(index as usize)
@@ -691,10 +723,291 @@ impl FillMarket<'_> {
             2
         };
         let amount = fill_amount(base, mode, self.factor).ok_or(FillStop::SignedConversion)?;
-        let route = self
+        let current_only = self
             .classification
-            .route(pair, select_second, self.table, index, probe)
+            .current_only(key, probe)
             .map_err(FillStop::Classification)?;
-        Ok((amount, route))
+        let route = fill_route(
+            pair,
+            select_second,
+            u8::from(current_only),
+            self.table,
+            index,
+        )
+        .map_err(FillStop::Classification)?;
+        Ok((amount, current_only, route))
     }
+}
+
+/// Fill suffix at +0x250, following the two 296-byte sides.
+pub struct FillHeader {
+    pub price: u64,
+    pub index: u64,
+    pub multiplier: u64,
+}
+
+/// Logical views of valid, unsigned-sorted sets and the value map.
+/// Each decimal pair projects bytes +0x48 and +0x49 of a 344-byte row.
+pub struct FillPricing<'a> {
+    pub quote_keys: &'a [u64],
+    pub base_keys: &'a [u64],
+    pub values: &'a [(u64, u64)],
+    pub decimals: &'a [[u8; 2]],
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum PricingStop {
+    Row(FillBounds),
+    MissingToken,
+    FallbackUnderflow,
+    FallbackPower,
+    ScalePower,
+}
+
+fn fill_product(value: u64, multiplier: u64) -> u64 {
+    value
+        .checked_mul(multiplier)
+        .filter(|&n| n < i64::MAX as u64)
+        .unwrap_or(0)
+}
+
+impl FillPricing<'_> {
+    fn token(&self, key: u64) -> Result<[u8; 2], PricingStop> {
+        self.decimals
+            .get(key as usize)
+            .copied()
+            .ok_or(PricingStop::MissingToken)
+    }
+
+    fn value(&self, key: u64) -> Result<u64, PricingStop> {
+        if let Ok(i) = self.values.binary_search_by_key(&key, |entry| entry.0) {
+            return Ok(self.values[i].1);
+        }
+        // 0x3c49360 uses row zero's upper decimal, even for a nonzero key.
+        let size = self.token(key)?[0];
+        let delta = self.decimals[0][1]
+            .checked_sub(size)
+            .ok_or(PricingStop::FallbackUnderflow)?;
+        10u64
+            .checked_pow(delta.into())
+            .ok_or(PricingStop::FallbackPower)
+    }
+
+    /// Entry at 0x3c10000 through the join at 0x3c102ba.
+    pub fn price_fill(&self, header: &FillHeader, table: &[[u64; 4]]) -> Result<u64, PricingStop> {
+        let &[base, quote, _, _] =
+            table
+                .get(header.index as usize)
+                .ok_or(PricingStop::Row(FillBounds {
+                    index: header.index,
+                    count: table.len() as u64,
+                }))?;
+        if quote != 0 && self.quote_keys.binary_search(&quote).is_err() {
+            return if self.base_keys.binary_search(&base).is_ok() {
+                Ok(fill_product(self.value(base)?, header.multiplier))
+            } else {
+                Ok(0)
+            };
+        }
+
+        let original = fill_product(header.price, header.multiplier);
+        let value = self.value(quote)?;
+        let divisor = if quote == 0 {
+            1
+        } else {
+            let [size, wei] = self.token(quote)?;
+            wei.checked_sub(size)
+                .and_then(|n| 10u64.checked_pow(n.into()))
+                .ok_or(PricingStop::ScalePower)?
+        };
+        // 0x434f74f divides the original before retrying a failed product.
+        let candidate = original
+            .checked_mul(value)
+            .map(|n| n / divisor)
+            .or_else(|| (original / divisor).checked_mul(value));
+        Ok(fill_base(original, candidate.map(|n| (1, n))))
+    }
+}
+
+/// The RSI, low DL and RCX inputs to 0x3c10000. Context is an opaque
+/// address used only for checking the handoff to 0x3c1ae50.
+pub struct FillInput<'a> {
+    pub pair: &'a [[u8; 296]; 2],
+    pub header: FillHeader,
+    pub select_second: u8,
+    pub context: u64,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct FillCall<'a> {
+    pub context: u64,
+    pub user: &'a [u8; 20],
+    pub key: u64,
+    pub distribution: FillDistribution,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum DispatchStop<T> {
+    Pricing(PricingStop),
+    Preparation(FillStop),
+    CreditOrClone(FillFailure<T>),
+}
+
+impl<'a> FillInput<'a> {
+    /// Stop at the distribution call or the kind-2 join. The selected
+    /// identity is passed even if neither ledger word was requested.
+    pub fn dispatch<L: FillLedger>(
+        &self,
+        pricing: &FillPricing<'_>,
+        market: &FillMarket<'_>,
+        probe: &mut impl FillProbe,
+        ledger: &mut L,
+        overflow: impl FnMut(&[u8; 20], u64) -> Result<(), L::Stop>,
+        (allocate, copy_rows): (impl FnOnce(u64) -> u64, impl FnOnce(u64, u64, u64)),
+    ) -> Result<(FillVolume<'a>, Option<FillCall<'a>>), DispatchStop<L::Stop>> {
+        let raw = pricing
+            .price_fill(&self.header, market.table)
+            .map_err(DispatchStop::Pricing)?;
+        let (amount, current_only, route) = market
+            .prepare_classified(self.pair, self.select_second, self.header.index, raw, probe)
+            .map_err(DispatchStop::Preparation)?;
+        let selected = usize::from(self.select_second != 0);
+        let user = |i: usize| self.pair[i][256..276].try_into().unwrap();
+        // A kind-2 skip loses the route, but still reaches the
+        // single-user volume loop when classification set the flag.
+        let both = route.as_ref().is_some_and(|r| r.peer.is_some());
+        let volume = FillVolume {
+            scaled: amount.scaled,
+            credit: amount.credit,
+            raw_credit: raw / 1_000_000,
+            select_second: self.select_second,
+            current: (current_only || both).then(|| user(selected)),
+            peer: both.then(|| user(1 - selected)),
+            aggregate: both || (current_only && selected != 0),
+        };
+        let Some(route) = route else {
+            return Ok((volume, None));
+        };
+        let key = route.key;
+        let user = user(selected);
+        let distribution = route
+            .credit_then_distribute(ledger, amount.credit, overflow, allocate, copy_rows)
+            .map_err(DispatchStop::CreditOrClone)?;
+        Ok((
+            volume,
+            distribution.map(|distribution| FillCall {
+                context: self.context,
+                user,
+                key,
+                distribution,
+            }),
+        ))
+    }
+}
+
+/// Continuation at 0x3c10bed after normal distribution and release,
+/// or directly on bypass. Assumes the fill record was not modified.
+#[derive(Debug, PartialEq, Eq)]
+pub struct FillVolume<'a> {
+    pub scaled: u64,
+    pub credit: u64,
+    pub raw_credit: u64,
+    select_second: u8,
+    current: Option<&'a [u8; 20]>,
+    peer: Option<&'a [u8; 20]>,
+    aggregate: bool,
+}
+
+/// Distinct map lookups in the volume tail. Totals are [scaled, raw].
+/// Per-key words are indexed by the match byte at record offset 20.
+pub trait VolumeLedger {
+    type Stop;
+    fn user_totals(&mut self, user: &[u8; 20]) -> Result<&mut [u64; 2], Self::Stop>;
+    fn by_key(&mut self, user: &[u8; 20], key: u32) -> Result<&mut [u64; 2], Self::Stop>;
+    fn aggregate(&mut self, key: u32) -> Result<&mut [u64; 2], Self::Stop>;
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum VolumeWord {
+    UserScaled,
+    UserRaw,
+    Key(usize),
+    AggregateScaled,
+    AggregateRaw,
+}
+
+impl FillVolume<'_> {
+    /// Key and match byte come from fill offsets 0x278 and 0x284.
+    /// Returning diagnostics saturate one word. A stop preserves every
+    /// preceding write, even within the same user or aggregate pair.
+    pub fn apply<L: VolumeLedger>(
+        &self,
+        key: u32,
+        marker: u8,
+        ledger: &mut L,
+        mut overflow: impl FnMut(VolumeWord, u64) -> Result<(), L::Stop>,
+    ) -> Result<(), L::Stop> {
+        let mut add = |word: &mut u64, delta: u64, kind| {
+            *word = match word.checked_add(delta) {
+                Some(n) => n,
+                None => {
+                    overflow(kind, *word)?;
+                    u64::MAX
+                }
+            };
+            Ok(())
+        };
+        let matched = marker == self.select_second;
+        for (user, lane) in [(self.current, matched), (self.peer, !matched)] {
+            let Some(user) = user else { continue };
+            let totals = ledger.user_totals(user)?;
+            if self.scaled >= 1_000_000 {
+                add(&mut totals[0], self.credit, VolumeWord::UserScaled)?;
+            }
+            add(&mut totals[1], self.raw_credit, VolumeWord::UserRaw)?;
+            if self.scaled >= 1_000_000 {
+                let pair = ledger.by_key(user, key)?;
+                let index = usize::from(lane);
+                add(&mut pair[index], self.credit, VolumeWord::Key(index))?;
+            }
+        }
+        if self.aggregate {
+            let totals = ledger.aggregate(key)?;
+            add(&mut totals[0], self.credit, VolumeWord::AggregateScaled)?;
+            add(&mut totals[1], self.raw_credit, VolumeWord::AggregateRaw)?;
+        }
+        Ok(())
+    }
+}
+
+extern crate alloc;
+use alloc::collections::VecDeque;
+
+/// Compact volume rows at the two fill call sites. The key is signed
+/// even though FillVolume transports its raw 32 bits.
+#[repr(C)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct VolumeRow {
+    pub key: i32,
+    pub words: [u64; 2],
+}
+
+/// Shared search at 0x4551c20. Requires strictly increasing logical keys.
+pub fn volume_search(rows: &VecDeque<VolumeRow>, key: &i32) -> Result<usize, usize> {
+    rows.binary_search_by(|row| row.key.cmp(key))
+}
+
+/// Return the selected words, or None at the promotion boundary before
+/// any insertion. A hit at length 64 still uses the compact representation.
+pub fn compact_volume(rows: &mut VecDeque<VolumeRow>, bits: u32) -> Option<&mut [u64; 2]> {
+    let key = bits as i32;
+    let index = match volume_search(rows, &key) {
+        Ok(found) => found,
+        Err(_) if rows.len() >= 64 => return None,
+        Err(slot) => {
+            rows.insert(slot, VolumeRow { key, words: [0; 2] });
+            slot
+        }
+    };
+    Some(&mut rows[index].words)
 }

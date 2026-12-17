@@ -1,5 +1,5 @@
 //! Pending tree threshold construction and decisions (0x51520f0).
-use crate::{ReferenceRow, Registry, TrackerProjection};
+use crate::{Digest, ReferenceRow, Registry, ReplayHandoff, TrackerProjection, replay_handoff};
 use alloc::{collections::BTreeMap, vec::Vec};
 
 /// Native comparison order. The first word alone compares as signed.
@@ -55,9 +55,55 @@ impl TrackerProjection {
         registry: &Registry,
         context: u64,
     ) -> Vec<ReferenceRow> {
+        self.scan(pending, now, registry, context, |t| t);
+        self.drain_ready()
+    }
+
+    /// Finalization through the replay comparison prefix for the pending tree.
+    /// Each pass samples one delay and one registry context. Kept entries
+    /// retain their insertion clock so a later pass can use different settings.
+    /// Reject malformed packed clocks before changing either collection.
+    pub fn replay_pending_tree(
+        &mut self,
+        pending: &mut BTreeMap<u64, Clock>,
+        now: Clock,
+        delay_seconds: f64,
+        registry: &Registry,
+        context: u64,
+        local_history: &BTreeMap<u64, Digest>,
+    ) -> Option<ReplayHandoff> {
+        self.scan_insertions(pending, now, delay_seconds, registry, context)?;
+        Some(replay_handoff(&self.drain_ready(), local_history))
+    }
+
+    fn scan_insertions(
+        &mut self,
+        pending: &mut BTreeMap<u64, Clock>,
+        now: Clock,
+        delay_seconds: f64,
+        registry: &Registry,
+        context: u64,
+    ) -> Option<()> {
+        now.validate()?;
+        pending.values().try_for_each(|clock| clock.validate())?;
+        let delay = delay_nanos(delay_seconds);
+        self.scan(pending, now, registry, context, |clock| {
+            clock.deadlines(delay)
+        });
+        Some(())
+    }
+
+    fn scan<T: Copy>(
+        &mut self,
+        pending: &mut BTreeMap<u64, T>,
+        now: Clock,
+        registry: &Registry,
+        context: u64,
+        deadlines: impl Fn(T) -> Thresholds,
+    ) {
         let mut budget = Budget::new(pending.len());
         pending.retain(
-            |&height, thresholds| match budget.decide(now, *thresholds) {
+            |&height, thresholds| match budget.decide(now, deadlines(*thresholds)) {
                 Action::Extract => {
                     self.extract_selected(height, registry, context);
                     false
@@ -66,7 +112,6 @@ impl TrackerProjection {
                 Action::Keep => true,
             },
         );
-        self.drain_ready()
     }
 }
 
@@ -128,30 +173,42 @@ impl Thresholds {
     /// Construct the configured and fixed 60-second deadlines for the same
     /// insertion. The outer None rejects noncanonical clocks. Inner None selects FALLBACK.
     pub fn from_insertion(inserted: Clock, delay_seconds: f64) -> Option<Self> {
-        inserted.shift_days(0)?;
-        if inserted.1 >= 86_400
-            || inserted.2 >= 2_000_000_000
-            || (inserted.2 >= 1_000_000_000 && inserted.1 % 60 != 59)
-        {
-            return None;
-        }
-        // 0x15ed96e retries in rounded microseconds. On this edge the
-        // only positive finite inputs are >= 2^64 seconds, so every
-        // finite positive product saturates after the caller's ns cap.
-        // A nonfinite product resets to zero before that cap.
-        let delay = match core::time::Duration::try_from_secs_f64(delay_seconds) {
-            Ok(duration) => duration.as_nanos().min(i64::MAX as u128) as u64,
-            Err(_) if delay_seconds > 0.0 && (delay_seconds * 1e6).is_finite() => i64::MAX as u64,
-            Err(_) => 0,
-        };
-        Some(Self {
-            primary: inserted.after_nanos(delay),
-            secondary: inserted.after_nanos(60_000_000_000),
-        })
+        inserted.validate()?;
+        Some(inserted.deadlines(delay_nanos(delay_seconds)))
+    }
+}
+
+fn delay_nanos(delay_seconds: f64) -> u64 {
+    // 0x15ed96e retries in rounded microseconds. On this edge the
+    // only positive finite inputs are >= 2^64 seconds, so every
+    // finite positive product saturates after the caller's ns cap.
+    // A nonfinite product resets to zero before that cap.
+    match core::time::Duration::try_from_secs_f64(delay_seconds) {
+        Ok(duration) => duration.as_nanos().min(i64::MAX as u128) as u64,
+        Err(_) if delay_seconds > 0.0 && (delay_seconds * 1e6).is_finite() => i64::MAX as u64,
+        Err(_) => 0,
     }
 }
 
 impl Clock {
+    fn validate(self) -> Option<()> {
+        self.shift_days(0)?;
+        if self.1 >= 86_400
+            || self.2 >= 2_000_000_000
+            || (self.2 >= 1_000_000_000 && self.1 % 60 != 59)
+        {
+            return None;
+        }
+        Some(())
+    }
+
+    fn deadlines(self, delay: u64) -> Thresholds {
+        Thresholds {
+            primary: self.after_nanos(delay),
+            secondary: self.after_nanos(60_000_000_000),
+        }
+    }
+
     // Validated inputs only. At most i64::MAX ns plus one day fits u64.
     fn after_nanos(self, delay: u64) -> Option<Self> {
         const SECOND: u64 = 1_000_000_000;
@@ -172,5 +229,228 @@ impl Clock {
             ((total % DAY) / SECOND) as u32,
             (total % SECOND) as u32,
         ))
+    }
+}
+
+/// Non-tree pending storage at tracker +0x60. Capacity is the slice length.
+/// Only the logical prefix starting at head needs initialized clock fields.
+/// The trailing four bytes per slot are opaque and travel with swaps.
+pub struct PendingRing<'a> {
+    pub slots: &'a mut [[u8; 24]],
+    pub head: usize,
+    pub len: usize,
+}
+
+impl PendingRing<'_> {
+    fn index(&self, offset: usize) -> usize {
+        let raw = self.head + offset;
+        if raw >= self.slots.len() {
+            raw - self.slots.len()
+        } else {
+            raw
+        }
+    }
+
+    fn entry(&self, offset: usize) -> (u64, Clock) {
+        let bytes = &self.slots[self.index(offset)];
+        let height = u64::from_le_bytes(bytes[..8].try_into().unwrap());
+        let inserted = Clock(
+            i32::from_le_bytes(bytes[8..12].try_into().unwrap()),
+            u32::from_le_bytes(bytes[12..16].try_into().unwrap()),
+            u32::from_le_bytes(bytes[16..20].try_into().unwrap()),
+        );
+        (height, inserted)
+    }
+}
+
+impl TrackerProjection {
+    /// Non-sentinel dispatch at 0x4de05f7. Reject invalid descriptors and
+    /// noncanonical clocks before changing storage or draining the queue.
+    pub fn replay_pending_ring(
+        &mut self,
+        pending: &mut PendingRing<'_>,
+        now: Clock,
+        delay_seconds: f64,
+        registry: &Registry,
+        context: u64,
+        local_history: &BTreeMap<u64, Digest>,
+    ) -> Option<ReplayHandoff> {
+        now.validate()?;
+        if pending.len > pending.slots.len() || pending.head >= pending.slots.len().max(1) {
+            return None;
+        }
+        for offset in 0..pending.len {
+            pending.entry(offset).1.validate()?;
+        }
+        let delay = delay_nanos(delay_seconds);
+        let mut budget = Budget::new(pending.len);
+        let mut retained = 0;
+        for offset in 0..pending.len {
+            let (height, inserted) = pending.entry(offset);
+            match budget.decide(now, inserted.deadlines(delay)) {
+                Action::Extract => self.extract_selected(height, registry, context),
+                Action::Evict => {}
+                Action::Keep => {
+                    if retained != offset {
+                        let from = pending.index(offset);
+                        let to = pending.index(retained);
+                        pending.slots.swap(from, to);
+                    }
+                    retained += 1;
+                }
+            }
+        }
+        pending.len = retained;
+        Some(replay_handoff(&self.drain_ready(), local_history))
+    }
+}
+
+/// Pending storage across finalization passes. A tree's leading native
+/// sentinel selects the ordered scan. A flat descriptor keeps its allocation
+/// and head across removals.
+#[derive(Debug, PartialEq, Eq)]
+pub enum PendingStorage {
+    Tree(BTreeMap<u64, Clock>),
+    Ring {
+        slots: Vec<[u8; 24]>,
+        head: usize,
+        len: usize,
+    },
+}
+
+impl TrackerProjection {
+    /// Dispatch once per pass. On the tree path the conversion threshold
+    /// uses the surviving count, before the next pass can inspect storage.
+    pub fn replay_pending(
+        &mut self,
+        pending: &mut PendingStorage,
+        now: Clock,
+        delay_seconds: f64,
+        registry: &Registry,
+        context: u64,
+        local_history: &BTreeMap<u64, Digest>,
+    ) -> Option<ReplayHandoff> {
+        match pending {
+            PendingStorage::Ring { slots, head, len } => {
+                let mut ring = PendingRing {
+                    slots,
+                    head: *head,
+                    len: *len,
+                };
+                let result = self.replay_pending_ring(
+                    &mut ring,
+                    now,
+                    delay_seconds,
+                    registry,
+                    context,
+                    local_history,
+                )?;
+                *len = ring.len;
+                Some(result)
+            }
+            PendingStorage::Tree(tree) => {
+                self.scan_insertions(tree, now, delay_seconds, registry, context)?;
+                if tree.len() < 32 {
+                    *pending = PendingStorage::from_small_tree(tree);
+                }
+                Some(replay_handoff(&self.drain_ready(), local_history))
+            }
+        }
+    }
+}
+
+fn packed_slot(height: u64, Clock(date, seconds, nanos): Clock) -> [u8; 24] {
+    let mut raw = [0; 24];
+    raw[..8].copy_from_slice(&height.to_le_bytes());
+    raw[8..12].copy_from_slice(&date.to_le_bytes());
+    raw[12..16].copy_from_slice(&seconds.to_le_bytes());
+    raw[16..20].copy_from_slice(&nanos.to_le_bytes());
+    raw
+}
+
+impl PendingStorage {
+    // 0x5b86994 stops on a zero date, excluded by validation.
+    fn from_small_tree(tree: &BTreeMap<u64, Clock>) -> Self {
+        Self::Ring {
+            slots: tree.iter().map(|(&h, &c)| packed_slot(h, c)).collect(),
+            head: 0,
+            len: tree.len(),
+        }
+    }
+
+    /// Update tracker +0x60. The outer None rejects invalid snapshots.
+    /// The inner option is the prior clock (zero date on native vacancy).
+    pub fn upsert(&mut self, height: u64, clock: Clock) -> Option<Option<Clock>> {
+        clock.validate()?;
+        if let Self::Tree(tree) = self {
+            tree.values().try_for_each(|c| c.validate())?;
+            if tree.len() >= 32 {
+                return Some(tree.insert(height, clock));
+            }
+            *self = Self::from_small_tree(tree);
+        }
+        let Self::Ring { slots, head, len } = self else {
+            unreachable!()
+        };
+        let cap = slots.len();
+        if *len > cap || *head >= cap.max(1) {
+            return None;
+        }
+        let ring = PendingRing {
+            slots,
+            head: *head,
+            len: *len,
+        };
+        let mut previous = None;
+        let mut rank = 0;
+        for i in 0..*len {
+            let (key, old) = ring.entry(i);
+            old.validate()?;
+            if previous.is_some_and(|p| p >= key) {
+                return None;
+            }
+            previous = Some(key);
+            rank += usize::from(key < height);
+        }
+        let raw = packed_slot(height, clock);
+        if rank < *len && ring.entry(rank).0 == height {
+            let old = ring.entry(rank).1;
+            let index = ring.index(rank);
+            slots[index][8..20].copy_from_slice(&raw[8..20]);
+            return Some(Some(old));
+        }
+        if *len >= 64 {
+            let mut tree: BTreeMap<_, _> = (0..*len).map(|i| ring.entry(i)).collect();
+            tree.insert(height, clock);
+            *self = Self::Tree(tree);
+            return Some(None);
+        }
+        if *len == cap {
+            let new_cap = (cap * 2).max(4);
+            slots.resize(new_cap, [0; 24]);
+            // 0x57fe600 moves the shorter segment, breaking ties
+            // in favor of moving the logical prefix to the new end.
+            let prefix = cap - *head;
+            if *head != 0 && prefix <= *head {
+                slots.copy_within(*head..cap, new_cap - prefix);
+                *head = new_cap - prefix;
+            } else {
+                slots.copy_within(..*head, cap);
+            }
+        }
+        let size = slots.len();
+        if *len - rank < rank {
+            for i in (rank..*len).rev() {
+                slots[(*head + i + 1) % size] = slots[(*head + i) % size];
+            }
+        } else {
+            *head = (*head + size - 1) % size;
+            for i in 0..rank {
+                slots[(*head + i) % size] = slots[(*head + i + 1) % size];
+            }
+        }
+        slots[(*head + rank) % size] = raw;
+        *len += 1;
+        Some(None)
     }
 }

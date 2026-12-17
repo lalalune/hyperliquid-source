@@ -1,0 +1,14 @@
+src/node115-risk-candidate-scan/rows.rs 7aa96cb92bdc67e28c07e7cf315ce154a6eebff70c1b1674d6ccb59fa2fd27fb
+src/node115-position-integer/response_batch.rs 6b356fee98cb2e5149189f64a621dad0539f9fa44b94a81fe31ad9448ce5459c
+driver.rs 64c097c7666c93f21c96968c5e001e4289140010fa0f428b6d977c98b50fe4f2
+0 '' '' mismatches 0
+3 '' '' mismatches 0
+3 'spans.into_iter()' 'spans.into_iter().rev()' mismatches 544
+3 'spans.into_iter()' 'spans.into_iter().take(1)' mismatches 864
+3 'row[..8]' 'row[8..16]' mismatches 1132
+3 'row[8..68]' 'row[12..72]' mismatches 1244
+3 'capacity: 0' 'capacity: 4' mismatches 232
+3 '.max(4)' '.max(2)' mismatches 70
+3 'batch.capacity * 2' 'batch.capacity * 3' mismatches 484
+3 'zero, helper, assets' '0, helper, assets' mismatches 208
+3 'batch.rows.push(response)' 'batch.rows.insert(0,response)' mismatches 578

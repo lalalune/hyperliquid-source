@@ -1,0 +1,10 @@
+case	json
+error	{"status":"err","response":"Referrer already set"}
+error_masked	{"status":"err","response":"Unexpected error (code=356)"}
+error_escapes	{"status":"err","response":"quote \" back \\ nl \n tab \t bell \u0007 del  utf8 é"}
+default	{"status":"ok","response":{"type":"default"}}
+order	{"status":"ok","response":{"type":"order","data":{"statuses":[{"error":"Invalid input length"},"waitingForFill","waitingForTrigger"]}}}
+order_one_error	{"status":"ok","response":{"type":"order","data":{"statuses":[{"error":"Invalid input length"}]}}}
+order_empty	{"status":"ok","response":{"type":"order","data":{"statuses":[]}}}
+cancel	{"status":"ok","response":{"type":"cancel","data":{"statuses":["success",{"error":"Referrer already set"}]}}}
+cancel_empty	{"status":"ok","response":{"type":"cancel","data":{"statuses":[]}}}

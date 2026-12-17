@@ -169,7 +169,7 @@ impl std::fmt::Display for CliError {
             CliError::MissingOptionValue(o) => write!(f, "missing value for option: --{o}"),
             CliError::MissingRequiredOption(o) => write!(f, "missing required option: --{o}"),
             CliError::InvalidChain(c) => {
-                write!(f, "invalid --chain {c:?}; expected Local, Sandbox, Testnet, or Mainnet")
+                write!(f, "Matching variant not found for --chain: {c:?}")
             }
             CliError::InvalidU64 { option, value, reason }
             | CliError::InvalidBool { option, value, reason } => {
@@ -201,16 +201,6 @@ const COMMON_VALUES: &[&str] = &[
     "data-dir",
     "http-bind",
 ];
-
-fn parse_chain(s: &str) -> Option<ChainName> {
-    match s {
-        "Local" => Some(ChainName::Local),
-        "Sandbox" => Some(ChainName::Sandbox),
-        "Testnet" => Some(ChainName::Testnet),
-        "Mainnet" => Some(ChainName::Mainnet),
-        _ => None,
-    }
-}
 
 fn flags_for(sub: Subcommand) -> &'static [&'static str] {
     match sub {
@@ -264,10 +254,11 @@ where
     }
 
     let mut idx = 0;
-    let mut chain = None;
+    let mut chains = Vec::new();
     let mut subcommand: Option<Subcommand> = None;
     let mut flags = BTreeSet::new();
     let mut values = BTreeMap::new();
+    let mut missing_value = None;
     let mut repeated_flag = None;
     let mut earlier_values = Vec::new();
 
@@ -285,14 +276,14 @@ where
             let raw = items
                 .get(idx)
                 .ok_or_else(|| CliError::MissingOptionValue("chain".to_string()))?;
-            chain = Some(parse_chain(raw).ok_or_else(|| CliError::InvalidChain(raw.clone()))?);
+            chains.push(raw.as_str());
             idx += 1;
             continue;
         }
         if subcommand.is_none()
             && let Some(raw) = tok.strip_prefix("--chain=")
         {
-            chain = Some(parse_chain(raw).ok_or_else(|| CliError::InvalidChain(raw.to_string()))?);
+            chains.push(raw);
             idx += 1;
             continue;
         }
@@ -351,14 +342,17 @@ where
                 Some(v) => v,
                 None => {
                     idx += 1;
-                    // At 0x162ce1d a new long option ends the pending value.
-                    let run_value = sub.uses_common_run_options()
-                        && matches!(name, "replica-cmds-style" | "write-user-clearinghouse-states");
-                    items
-                        .get(idx)
-                        .filter(|value| !run_value || !value.starts_with("--"))
-                        .ok_or_else(|| CliError::MissingOptionValue(name.to_string()))?
-                        .clone()
+                    // The classifier returns the next long name to the scanner
+                    // (0x162ce1d). Its error or action precedes finalization.
+                    let next = items.get(idx)
+                        .ok_or_else(|| CliError::MissingOptionValue(name.to_string()))?;
+                    let captured = !sub.uses_common_run_options()
+                        || matches!(name, "replica-cmds-style" | "write-user-clearinghouse-states");
+                    if captured && next.starts_with("--") {
+                        missing_value.get_or_insert(name);
+                        continue;
+                    }
+                    next.clone()
                 }
             };
             if let Some(previous) = values.insert(name.to_string(), val)
@@ -374,7 +368,10 @@ where
     }
 
     let sub = subcommand.ok_or(CliError::MissingSubcommand)?;
-    let chain = chain.ok_or(CliError::MissingRequiredOption("chain"))?;
+
+    if let Some(name) = missing_value {
+        return Err(CliError::MissingOptionValue(name.to_string()));
+    }
 
     for req in required_options_for(sub) {
         if !values.contains_key(*req) {
@@ -462,6 +459,13 @@ where
     } else {
         None
     };
+
+    use node_runtime::cli::{ChainError, validate_chains};
+    let chain = validate_chains(&chains).map_err(|error| match error {
+        ChainError::Missing => CliError::MissingRequiredOption("chain"),
+        ChainError::Invalid(value) => CliError::InvalidChain(value.to_string()),
+        ChainError::Repeated => CliError::RepeatedOption("chain".to_string()),
+    })?;
 
     let aux_config = if sub.uses_common_run_options() {
         let mut enabled_streams = Vec::new();

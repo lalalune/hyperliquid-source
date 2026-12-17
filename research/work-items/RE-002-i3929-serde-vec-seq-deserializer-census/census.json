@@ -1,0 +1,2158 @@
+{
+  "schema_version": 1,
+  "target": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "profile": "opt-level=3, overflow-checks=true, lto=\"thin\", workspace rlib+bin, tikv-jemallocator=0.6.0",
+  "component": "foundation",
+  "dependency": "vendored-crates",
+  "window_prefix": "node115-i3929-vs-",
+  "window_count": 19,
+  "raw_equal_windows": 0,
+  "tls_relaxed_windows": 0,
+  "location_proven_windows": 13,
+  "rejected_first_party_location": 0,
+  "total_bytes": 19499,
+  "raw_equal_bytes": 18474,
+  "unique_bodies": 6,
+  "bodies_sha256": "ba5cf45a9988360a046a70e1fadeafd79cdd29127170f7e116d0680fad6a30fd",
+  "by_crate": {
+    "rmp-serde": {
+      "windows": 6,
+      "bytes": 16257
+    },
+    "serde_core": {
+      "windows": 13,
+      "bytes": 3242
+    }
+  },
+  "records": [
+    {
+      "id": "node115-i3929-vs-17bb670",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:serde_core",
+      "crate": "serde_core",
+      "crate_version": "1.0.229",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 24884848,
+      "end": 24885064,
+      "bytes": 216,
+      "raw_equal": false,
+      "raw_equal_bytes": 209,
+      "relocation_qualified": true,
+      "target_body_sha256": "98ff8151a01b6400c7d9843ddcf4fa4c6cbd3ee0ad03d14cc325e367c5176948",
+      "source_symbol": "_ZN105_$LT$$RF$mut$u20$rmp_serde..decode..Deserializer$LT$R$C$C$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_option17h053bb0a729389693E",
+      "source_body_sha256": "cc082b8e05a139b254ce8d0b5a93a1b47231788075fe5ab2c289c75c71ccab76",
+      "source_offset": 0,
+      "source_body_len": 216,
+      "relocations": [
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 160,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-vs-1960fa0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:rmp-serde",
+      "crate": "rmp-serde",
+      "crate_version": "1.3.0",
+      "license": "MIT",
+      "source_kind": "published-crate rebuild",
+      "start": 26611616,
+      "end": 26614470,
+      "bytes": 2854,
+      "raw_equal": false,
+      "raw_equal_bytes": 2711,
+      "relocation_qualified": true,
+      "target_body_sha256": "a2c3c1c6b43fe1aa9b589996d2508d9af6f9d796015c385b785dc1b60c42333b",
+      "source_symbol": "_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17hdff7cc1571a426edE",
+      "source_body_sha256": "097b4d96a17acfa8908ccc4227d4cc77e007987afed657c70d3099067addafe7",
+      "source_offset": 216,
+      "source_body_len": 2854,
+      "relocations": [
+        {
+          "offset": 138,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 170,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 204,
+          "width": 4,
+          "kind": 2,
+          "addend": 896
+        },
+        {
+          "offset": 310,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 800,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 987,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1026,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1118,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1345,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1464,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1491,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1565,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1687,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1705,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1741,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1792,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1842,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2418,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2672,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2687,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2699,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2705,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 2712,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2718,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 2725,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2731,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 2738,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2744,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 2753,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2759,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 2768,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2774,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 2793,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2813,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2836,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2844,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2850,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:569",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:588",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:621"
+      ]
+    },
+    {
+      "id": "node115-i3929-vs-1aa8e20",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:rmp-serde",
+      "crate": "rmp-serde",
+      "crate_version": "1.3.0",
+      "license": "MIT",
+      "source_kind": "published-crate rebuild",
+      "start": 27954720,
+      "end": 27957285,
+      "bytes": 2565,
+      "raw_equal": false,
+      "raw_equal_bytes": 2423,
+      "relocation_qualified": true,
+      "target_body_sha256": "27605841fd05ce5e5b5844d4c95fd076b054c113b1101dd4ec52d81ff205de6c",
+      "source_symbol": "_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17hda8a8a8191370e41E",
+      "source_body_sha256": "d4099597660c0bd06b2c88efc1b51bec7b29af270398690abb61c6d5df29fa4b",
+      "source_offset": 3070,
+      "source_body_len": 2565,
+      "relocations": [
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 168,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 202,
+          "width": 4,
+          "kind": 2,
+          "addend": 896
+        },
+        {
+          "offset": 305,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 824,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1011,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1050,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1142,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1368,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1469,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1496,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1567,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1585,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1628,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1763,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1769,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1817,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1868,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2309,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2378,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2398,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2413,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2425,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2431,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 2438,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2444,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 2451,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2457,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 2464,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2470,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 2479,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2485,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 2504,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2524,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2547,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2555,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2561,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:569",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:588",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:621"
+      ]
+    },
+    {
+      "id": "node115-i3929-vs-22a57c0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:serde_core",
+      "crate": "serde_core",
+      "crate_version": "1.0.229",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 36329408,
+      "end": 36329624,
+      "bytes": 216,
+      "raw_equal": false,
+      "raw_equal_bytes": 208,
+      "relocation_qualified": true,
+      "target_body_sha256": "4043dc1729a7b96e0a32ae831c8b2fd8ec3274f66c0e4dc81010db79f2448d57",
+      "source_symbol": "_ZN105_$LT$$RF$mut$u20$rmp_serde..decode..Deserializer$LT$R$C$C$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_option17h053bb0a729389693E",
+      "source_body_sha256": "cc082b8e05a139b254ce8d0b5a93a1b47231788075fe5ab2c289c75c71ccab76",
+      "source_offset": 0,
+      "source_body_len": 216,
+      "relocations": [
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 160,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-vs-233f0b0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:serde_core",
+      "crate": "serde_core",
+      "crate_version": "1.0.229",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 36958384,
+      "end": 36958508,
+      "bytes": 124,
+      "raw_equal": false,
+      "raw_equal_bytes": 113,
+      "relocation_qualified": true,
+      "target_body_sha256": "b0ae1d52b73573c315d076afa6e99bdbe25ecd9922263dec3502966cc046e3c4",
+      "source_symbol": "_ZN97_$LT$serde_core..de..value..SeqDeserializer$LT$I$C$E$GT$$u20$as$u20$serde_core..de..SeqAccess$GT$17next_element_seed17h80a56bc07cdf2927E",
+      "source_body_sha256": "3da10d48ce77481a65d26391e6a4360d71ebe6f0527c20bb4ff33341a4db0a42",
+      "source_offset": 5635,
+      "source_body_len": 124,
+      "relocations": [
+        {
+          "offset": 72,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 114,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 120,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/de/value.rs:1096"
+      ]
+    },
+    {
+      "id": "node115-i3929-vs-23426a0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:serde_core",
+      "crate": "serde_core",
+      "crate_version": "1.0.229",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 36972192,
+      "end": 36972381,
+      "bytes": 189,
+      "raw_equal": false,
+      "raw_equal_bytes": 174,
+      "relocation_qualified": true,
+      "target_body_sha256": "f8133e684acb1fc0be5d38f833fa94552f63fc646153a9bb9e0d17a57b3807f2",
+      "source_symbol": "_ZN97_$LT$serde_core..de..value..SeqDeserializer$LT$I$C$E$GT$$u20$as$u20$serde_core..de..SeqAccess$GT$17next_element_seed17h87a0e7b9832787b1E",
+      "source_body_sha256": "63733ad06426dbcac607699c9ab2830e86c30b05d5bfe0f8ac52fc6837dfd920",
+      "source_offset": 5759,
+      "source_body_len": 189,
+      "relocations": [
+        {
+          "offset": 83,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 157,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 179,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 185,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/de/value.rs:1096"
+      ]
+    },
+    {
+      "id": "node115-i3929-vs-2f402e0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:serde_core",
+      "crate": "serde_core",
+      "crate_version": "1.0.229",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 49545952,
+      "end": 49546168,
+      "bytes": 216,
+      "raw_equal": false,
+      "raw_equal_bytes": 209,
+      "relocation_qualified": true,
+      "target_body_sha256": "bd92813e7e1099001808c0e96208be47c8f81559e5b4c33d14714d421491a872",
+      "source_symbol": "_ZN105_$LT$$RF$mut$u20$rmp_serde..decode..Deserializer$LT$R$C$C$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_option17h053bb0a729389693E",
+      "source_body_sha256": "cc082b8e05a139b254ce8d0b5a93a1b47231788075fe5ab2c289c75c71ccab76",
+      "source_offset": 0,
+      "source_body_len": 216,
+      "relocations": [
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 160,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-vs-3222590",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:rmp-serde",
+      "crate": "rmp-serde",
+      "crate_version": "1.3.0",
+      "license": "MIT",
+      "source_kind": "published-crate rebuild",
+      "start": 52569488,
+      "end": 52572053,
+      "bytes": 2565,
+      "raw_equal": false,
+      "raw_equal_bytes": 2423,
+      "relocation_qualified": true,
+      "target_body_sha256": "f342f594193d688dc3391930ff47300c08113426f203dccdac1ff74f51ac0a9b",
+      "source_symbol": "_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17hda8a8a8191370e41E",
+      "source_body_sha256": "d4099597660c0bd06b2c88efc1b51bec7b29af270398690abb61c6d5df29fa4b",
+      "source_offset": 3070,
+      "source_body_len": 2565,
+      "relocations": [
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 168,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 202,
+          "width": 4,
+          "kind": 2,
+          "addend": 896
+        },
+        {
+          "offset": 305,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 824,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1011,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1050,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1142,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1368,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1469,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1496,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1567,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1585,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1628,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1763,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1769,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1817,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1868,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2309,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2378,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2398,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2413,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2425,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2431,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 2438,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2444,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 2451,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2457,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 2464,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2470,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 2479,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2485,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 2504,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2524,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2547,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2555,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2561,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:569",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:588",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:621"
+      ]
+    },
+    {
+      "id": "node115-i3929-vs-3310df0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:rmp-serde",
+      "crate": "rmp-serde",
+      "crate_version": "1.3.0",
+      "license": "MIT",
+      "source_kind": "published-crate rebuild",
+      "start": 53546480,
+      "end": 53549334,
+      "bytes": 2854,
+      "raw_equal": false,
+      "raw_equal_bytes": 2711,
+      "relocation_qualified": true,
+      "target_body_sha256": "c9b2d3a91a268f030452634e8d8b3ce44be67520516c9f912caab852e979c6b1",
+      "source_symbol": "_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17hdff7cc1571a426edE",
+      "source_body_sha256": "097b4d96a17acfa8908ccc4227d4cc77e007987afed657c70d3099067addafe7",
+      "source_offset": 216,
+      "source_body_len": 2854,
+      "relocations": [
+        {
+          "offset": 138,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 170,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 204,
+          "width": 4,
+          "kind": 2,
+          "addend": 896
+        },
+        {
+          "offset": 310,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 800,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 987,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1026,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1118,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1345,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1464,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1491,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1565,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1687,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1705,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1741,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1792,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1842,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2418,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2672,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2687,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2699,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2705,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 2712,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2718,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 2725,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2731,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 2738,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2744,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 2753,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2759,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 2768,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2774,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 2793,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2813,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2836,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2844,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2850,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:569",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:588",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:621"
+      ]
+    },
+    {
+      "id": "node115-i3929-vs-389f260",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:serde_core",
+      "crate": "serde_core",
+      "crate_version": "1.0.229",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 59372128,
+      "end": 59372726,
+      "bytes": 598,
+      "raw_equal": false,
+      "raw_equal_bytes": 565,
+      "relocation_qualified": true,
+      "target_body_sha256": "247947fda28f3d0ddc992769ecd32360f062cd7b95dc807630e84442f3e7ba43",
+      "source_symbol": "_ZN182_$LT$serde_core..de..impls..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloc..vec..Vec$LT$T$GT$$GT$..deserialize..VecVisitor$LT$T$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17hf68efaf7016a33baE",
+      "source_body_sha256": "b3dedea8be6177c90d83dcadb68426395749c46e64d011ab0e2b898755adc83b",
+      "source_offset": 5948,
+      "source_body_len": 598,
+      "relocations": [
+        {
+          "offset": 80,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 99,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 292,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 384,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 534,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 543,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 549,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 586,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 594,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/de/value.rs:1096"
+      ]
+    },
+    {
+      "id": "node115-i3929-vs-3b6ebe0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:serde_core",
+      "crate": "serde_core",
+      "crate_version": "1.0.229",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 62319584,
+      "end": 62319708,
+      "bytes": 124,
+      "raw_equal": false,
+      "raw_equal_bytes": 113,
+      "relocation_qualified": true,
+      "target_body_sha256": "a73f5c7e0d0adf95dfd33754ba49a58d64d2b78e2c4ff648a49f7fd9eeaf9c37",
+      "source_symbol": "_ZN97_$LT$serde_core..de..value..SeqDeserializer$LT$I$C$E$GT$$u20$as$u20$serde_core..de..SeqAccess$GT$17next_element_seed17h80a56bc07cdf2927E",
+      "source_body_sha256": "3da10d48ce77481a65d26391e6a4360d71ebe6f0527c20bb4ff33341a4db0a42",
+      "source_offset": 5635,
+      "source_body_len": 124,
+      "relocations": [
+        {
+          "offset": 72,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 114,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 120,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/de/value.rs:1096"
+      ]
+    },
+    {
+      "id": "node115-i3929-vs-3b6f470",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:serde_core",
+      "crate": "serde_core",
+      "crate_version": "1.0.229",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 62321776,
+      "end": 62321965,
+      "bytes": 189,
+      "raw_equal": false,
+      "raw_equal_bytes": 173,
+      "relocation_qualified": true,
+      "target_body_sha256": "4a6cb2b51e49b6eb60627c1e1663b3eebc463fa5950b09d8a083fa79f9ec3364",
+      "source_symbol": "_ZN97_$LT$serde_core..de..value..SeqDeserializer$LT$I$C$E$GT$$u20$as$u20$serde_core..de..SeqAccess$GT$17next_element_seed17h87a0e7b9832787b1E",
+      "source_body_sha256": "63733ad06426dbcac607699c9ab2830e86c30b05d5bfe0f8ac52fc6837dfd920",
+      "source_offset": 5759,
+      "source_body_len": 189,
+      "relocations": [
+        {
+          "offset": 83,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 157,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 179,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 185,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/de/value.rs:1096"
+      ]
+    },
+    {
+      "id": "node115-i3929-vs-45160c0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:serde_core",
+      "crate": "serde_core",
+      "crate_version": "1.0.229",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 72442048,
+      "end": 72442264,
+      "bytes": 216,
+      "raw_equal": false,
+      "raw_equal_bytes": 208,
+      "relocation_qualified": true,
+      "target_body_sha256": "7450ef4aad4e07924f7ee87c580370d4b2aa32fe2aeaedfe8da8d9a02d2eb063",
+      "source_symbol": "_ZN105_$LT$$RF$mut$u20$rmp_serde..decode..Deserializer$LT$R$C$C$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_option17h053bb0a729389693E",
+      "source_body_sha256": "cc082b8e05a139b254ce8d0b5a93a1b47231788075fe5ab2c289c75c71ccab76",
+      "source_offset": 0,
+      "source_body_len": 216,
+      "relocations": [
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 160,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-vs-4791f60",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:serde_core",
+      "crate": "serde_core",
+      "crate_version": "1.0.229",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 75046752,
+      "end": 75046968,
+      "bytes": 216,
+      "raw_equal": false,
+      "raw_equal_bytes": 209,
+      "relocation_qualified": true,
+      "target_body_sha256": "cd4301a490c5743c4ebc8e90cc91cda4a285dfb7e04504c0ed928739cba941e9",
+      "source_symbol": "_ZN105_$LT$$RF$mut$u20$rmp_serde..decode..Deserializer$LT$R$C$C$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_option17h053bb0a729389693E",
+      "source_body_sha256": "cc082b8e05a139b254ce8d0b5a93a1b47231788075fe5ab2c289c75c71ccab76",
+      "source_offset": 0,
+      "source_body_len": 216,
+      "relocations": [
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 160,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-vs-4a28f50",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:rmp-serde",
+      "crate": "rmp-serde",
+      "crate_version": "1.3.0",
+      "license": "MIT",
+      "source_kind": "published-crate rebuild",
+      "start": 77762384,
+      "end": 77764949,
+      "bytes": 2565,
+      "raw_equal": false,
+      "raw_equal_bytes": 2422,
+      "relocation_qualified": true,
+      "target_body_sha256": "dea2085ab06e058a60cb4cfb509cd7b537080b465c9310995fb7ec08864e2c4b",
+      "source_symbol": "_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17hda8a8a8191370e41E",
+      "source_body_sha256": "d4099597660c0bd06b2c88efc1b51bec7b29af270398690abb61c6d5df29fa4b",
+      "source_offset": 3070,
+      "source_body_len": 2565,
+      "relocations": [
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 168,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 202,
+          "width": 4,
+          "kind": 2,
+          "addend": 896
+        },
+        {
+          "offset": 305,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 824,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1011,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1050,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1142,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1368,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1469,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1496,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1567,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1585,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1628,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1763,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1769,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1817,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1868,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2309,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2378,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2398,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2413,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2425,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2431,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 2438,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2444,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 2451,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2457,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 2464,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2470,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 2479,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2485,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 2504,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2524,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2547,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2555,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2561,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:569",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:588",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:621"
+      ]
+    },
+    {
+      "id": "node115-i3929-vs-4b88890",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:rmp-serde",
+      "crate": "rmp-serde",
+      "crate_version": "1.3.0",
+      "license": "MIT",
+      "source_kind": "published-crate rebuild",
+      "start": 79202448,
+      "end": 79205302,
+      "bytes": 2854,
+      "raw_equal": false,
+      "raw_equal_bytes": 2711,
+      "relocation_qualified": true,
+      "target_body_sha256": "40a041ecabbeb32960a2a6747244c97c3c80bf28c4cd1e8b0285bcb5beb97db3",
+      "source_symbol": "_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17hdff7cc1571a426edE",
+      "source_body_sha256": "097b4d96a17acfa8908ccc4227d4cc77e007987afed657c70d3099067addafe7",
+      "source_offset": 216,
+      "source_body_len": 2854,
+      "relocations": [
+        {
+          "offset": 138,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 170,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 204,
+          "width": 4,
+          "kind": 2,
+          "addend": 896
+        },
+        {
+          "offset": 310,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 800,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 987,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1026,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1118,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1345,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1464,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1491,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1565,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1687,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1705,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1741,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1792,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1842,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2418,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2672,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2687,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2699,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2705,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 2712,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2718,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 2725,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2731,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 2738,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2744,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 2753,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2759,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 2768,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2774,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 2793,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2813,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2836,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2844,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2850,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:569",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:588",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs:621"
+      ]
+    },
+    {
+      "id": "node115-i3929-vs-4d43b30",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:serde_core",
+      "crate": "serde_core",
+      "crate_version": "1.0.229",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 81017648,
+      "end": 81017864,
+      "bytes": 216,
+      "raw_equal": false,
+      "raw_equal_bytes": 208,
+      "relocation_qualified": true,
+      "target_body_sha256": "cefb2ba6deba0efd8cbf85008f19728e720d703c82c9ab9c9494fc1aaa5d333a",
+      "source_symbol": "_ZN105_$LT$$RF$mut$u20$rmp_serde..decode..Deserializer$LT$R$C$C$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_option17h053bb0a729389693E",
+      "source_body_sha256": "cc082b8e05a139b254ce8d0b5a93a1b47231788075fe5ab2c289c75c71ccab76",
+      "source_offset": 0,
+      "source_body_len": 216,
+      "relocations": [
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 160,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-vs-4e16800",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:serde_core",
+      "crate": "serde_core",
+      "crate_version": "1.0.229",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 81881088,
+      "end": 81881212,
+      "bytes": 124,
+      "raw_equal": false,
+      "raw_equal_bytes": 114,
+      "relocation_qualified": true,
+      "target_body_sha256": "1f35b7c319a810bf1412a5247df0c5997a4e5625e9b33fc0c758ae56ab16d58d",
+      "source_symbol": "_ZN97_$LT$serde_core..de..value..SeqDeserializer$LT$I$C$E$GT$$u20$as$u20$serde_core..de..SeqAccess$GT$17next_element_seed17h80a56bc07cdf2927E",
+      "source_body_sha256": "3da10d48ce77481a65d26391e6a4360d71ebe6f0527c20bb4ff33341a4db0a42",
+      "source_offset": 5635,
+      "source_body_len": 124,
+      "relocations": [
+        {
+          "offset": 72,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 114,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 120,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/de/value.rs:1096"
+      ]
+    },
+    {
+      "id": "node115-i3929-vs-58c5130",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:serde_core",
+      "crate": "serde_core",
+      "crate_version": "1.0.229",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 93081904,
+      "end": 93082502,
+      "bytes": 598,
+      "raw_equal": false,
+      "raw_equal_bytes": 570,
+      "relocation_qualified": true,
+      "target_body_sha256": "85e55b8341de7f75a67f296c6e06d6ffe3334895f749d0b306b2d2f2d203c648",
+      "source_symbol": "_ZN182_$LT$serde_core..de..impls..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloc..vec..Vec$LT$T$GT$$GT$..deserialize..VecVisitor$LT$T$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17hf68efaf7016a33baE",
+      "source_body_sha256": "b3dedea8be6177c90d83dcadb68426395749c46e64d011ab0e2b898755adc83b",
+      "source_offset": 5948,
+      "source_body_len": 598,
+      "relocations": [
+        {
+          "offset": 80,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 99,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 292,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 384,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 534,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 543,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 549,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 586,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 594,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/de/value.rs:1096"
+      ]
+    }
+  ]
+}

@@ -768,3 +768,176 @@ fn checkpoint_borrowed_messages_respect_lengths_and_tags() {
     assert_eq!(Io(8).borrowed_text(|_| Some(&header[..15])), None);
     assert_eq!(Io(8).borrowed_text(|_| None), None);
 }
+
+#[test]
+fn checkpoint_snapshot_dispatch_and_failure_boundaries() {
+    let object = [16u64.to_le_bytes(), 24u64.to_le_bytes()].concat();
+    let mut table = [0x55; 40];
+    table[32..].copy_from_slice(&91u64.to_le_bytes());
+    let lookup = |addr| match addr {
+        8 => Some(object.as_slice()),
+        16 => Some(&b"abcdefghijklmnopqrstuvwx!"[..]),
+        24 => Some(table.as_slice()),
+        _ => None,
+    };
+    let run = |words| {
+        DecoderError::Rmp(words).checkpoint_detail_from_snapshot(
+            lookup,
+            |code, buf| {
+                assert_eq!(code, -1);
+                buf[0] = b'x';
+                0
+            },
+            |function, receiver| {
+                assert_eq!((function, receiver), (91, 16));
+                Some("custom".into())
+            },
+        )
+    };
+    assert_eq!(
+        run([0xff00, 9, 0, 0]).unwrap(),
+        "IO error while reading marker: custom"
+    );
+    assert_eq!(
+        run([1, 8, 0, 0]).unwrap(),
+        "IO error while reading data: abcdefghijklmnopqrstuvwx"
+    );
+    assert_eq!(
+        run([1, u64::MAX - 1, 0, 0]).unwrap(),
+        "IO error while reading data: x (os error -1)"
+    );
+    assert_eq!(
+        run([1, 3, 0, 0]).unwrap(),
+        "IO error while reading data: entity not found"
+    );
+    assert_eq!(run([5, 9, 16, 2]).unwrap(), "uncategorized error: ab");
+    assert_eq!(run([6, 9, 16, 2]).unwrap(), "ab");
+    for words in [[1, 17, 0, 0], [0, 33, 0, 0], [6, 9, 16, 26], [9, 9, 0, 0]] {
+        assert_eq!(run(words), None);
+    }
+    let error = DecoderError::Rmp([1, 9, 0, 0]);
+    assert_eq!(
+        error.checkpoint_detail_from_snapshot(lookup, |_, _| unreachable!(), |_, _| None),
+        None
+    );
+    for (a, b) in [(15, 40), (16, 39)] {
+        let short = |addr| match addr {
+            8 => Some(&object[..a]),
+            24 => Some(&table[..b]),
+            _ => None,
+        };
+        assert_eq!(
+            error.checkpoint_detail_from_snapshot(
+                short,
+                |_, _| unreachable!(),
+                |_, _| unreachable!()
+            ),
+            None
+        );
+    }
+}
+
+#[test]
+fn checkpoint_prefix_preserves_backing_and_routes_read_failures() {
+    use node115_abci::state::restore::CheckpointPrefix::*;
+    for (bytes, left, expected) in [
+        (&[0xde, 0x12, 0x34, 42][..], 1, Ok(Map(0x1234))),
+        (&[0x91, 42], 1, Ok(Array(1))),
+        (&[0xc7], 1, Ok(Deferred)),
+        (&[0xc1, 42], 1, Err(DecoderError::Rmp([0xc102, 0, 0, 0]))),
+        (&[], 0, Err(DecoderError::Rmp([0, 0x64622f0, 0, 0]))),
+        (&[0xdd, 1, 2, 3], 0, Err(DecoderError::Rmp([1, 0x64622f0, 0, 0]))),
+    ] {
+        CheckpointFormat::Rmp.decode_loaded(Ok::<_, ()>(bytes.to_vec()), |mut input| {
+            assert_eq!(input.read_prefix(), expected);
+            let DecoderInput::Rmp { span_00, span_10, .. } = input else { unreachable!() };
+            assert_eq!(span_00, bytes);
+            assert_eq!(span_10, &bytes[bytes.len() - left..]);
+            Ok(())
+        }).unwrap();
+    }
+}
+
+#[test]
+fn checkpoint_body_shortage_keeps_bytes_and_uses_inline_error() {
+    use node115_abci::state::restore::CheckpointPrefix::*;
+    for (bytes, expected, left) in [
+        (&[0xc4, 2, 0xff, 0, 42][..], Ok(Binary(&[0xff, 0])), 1),
+        (&[0xa1, 0xff, 42], Ok(Str(&[0xff])), 1),
+        (&[0xda, 1], Err(DecoderError::Rmp([1, 0x64622f0, 0, 0])), 0),
+        (
+            &[0xda, 0, 2, 1],
+            Err(DecoderError::Rmp([1, 0x25_0000_0003, 0, 0])),
+            1,
+        ),
+    ] {
+        CheckpointFormat::Rmp
+            .decode_loaded(Ok::<_, ()>(bytes.to_vec()), |mut input| {
+                let result = input.read_prefix();
+                assert_eq!(result, expected);
+                if let (Err(error), 1) = (result, left) {
+                    assert_eq!(
+                        error.checkpoint_detail(|_| unreachable!()).as_deref(),
+                        Some("IO error while reading data: unexpected end of file")
+                    );
+                }
+                let DecoderInput::Rmp { span_10, .. } = input else {
+                    unreachable!()
+                };
+                assert_eq!(span_10, &bytes[bytes.len() - left..]);
+                Ok(())
+            })
+            .unwrap();
+    }
+}
+
+#[test]
+fn scalar_reads_keep_visitor_width_and_drain_short_fields() {
+    use node115_abci::state::restore::{CheckpointPrefix::Scalar, CheckpointScalar::*};
+    let bytes = vec![
+        0xc0, 0xc3, 127, 0xe0, 0xd1, 0x80, 0, 0xca, 0xff, 0xc0, 0, 1, 0xcf, 1, 2,
+    ];
+    CheckpointFormat::Rmp
+        .decode_loaded(Ok::<_, ()>(bytes), |mut input| {
+            for value in [
+                Null, Bool(true), U8(127), I8(-32), I16(i16::MIN), F32Bits(0xffc00001),
+            ] {
+                assert_eq!(input.read_prefix(), Ok(Scalar(value)));
+            }
+            for stage in [1, 0] {
+                assert_eq!(
+                    input.read_prefix(),
+                    Err(DecoderError::Rmp([stage, 0x64622f0, 0, 0]))
+                );
+            }
+            Ok(())
+        })
+        .unwrap();
+}
+
+#[test]
+fn state_string_rejection_owns_only_valid_text_diagnostics() {
+    use node115_abci::state::restore::CheckpointPrefix::{Binary, Str};
+    let mut stored = String::new();
+    let error = Str(b"x\"\n").string_rejection(|s| {
+        stored = s;
+        42
+    }).unwrap();
+    assert_eq!(stored, r#"invalid type: string "x\"\n", expected struct AbciStateDe"#);
+    assert_eq!(
+        error,
+        DecoderError::Rmp([6, stored.capacity() as u64, 42, stored.len() as u64])
+    );
+    assert_eq!(Binary(b"x").string_rejection(|_| panic!()), None);
+    for (bytes, reason, detail) in [
+        (&b"x\xf0\x90"[..], 0, "incomplete utf-8 byte sequence from index 1"),
+        (&b"x\xf0\x90\x80!"[..], 769, "invalid utf-8 sequence of 3 bytes from index 1"),
+    ] {
+        let error = Str(bytes).string_rejection(|_| panic!()).unwrap();
+        assert_eq!(error, DecoderError::Rmp([7, 1, reason, 0]));
+        assert_eq!(
+            error.checkpoint_detail(|_| panic!()),
+            Some(format!("string found to be invalid utf8: {detail}"))
+        );
+    }
+}

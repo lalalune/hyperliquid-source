@@ -58,6 +58,17 @@ fn object<'a>(
     }
 }
 
+/// A RawValue string starts its own parser at 0x1700d90. Its trailing
+/// bytes are checked independently of the enclosing response.
+pub(crate) fn raw_document(input: &[u8]) -> Result<Content<'_>, Halt> {
+    let (value, end) = item(input, 0, 128)?;
+    let cursor = member::skip(input, end);
+    if cursor != input.len() {
+        return Err(Halt::Value(Stop::Syntax { code: 22, cursor }));
+    }
+    Ok(value)
+}
+
 fn item(input: &[u8], cursor: usize, remaining: u8) -> Result<(Content<'_>, usize), Halt> {
     Ok(match value::read(input, cursor) {
         Ok((scalar, end)) => (Content::Scalar(scalar), end),

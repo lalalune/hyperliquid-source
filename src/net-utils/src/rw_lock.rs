@@ -118,6 +118,18 @@ pub enum ReadSite {
     Named(&'static str),
 }
 
+impl ReadSite {
+    /// Owned key for the drained delay report. Distinct sites can render alike,
+    /// so keep the original site as the accumulator key.
+    pub fn report_key(self) -> String {
+        // 0x477cc06 and 0x477cf4b format only the caller variant.
+        match self {
+            Self::Caller(CodeLocation { fln, line }) => format!("{fln}:{line}").replace('/', ":"),
+            Self::Named(name) => name.to_owned(),
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct WriterDelay {
     pub count: u64,

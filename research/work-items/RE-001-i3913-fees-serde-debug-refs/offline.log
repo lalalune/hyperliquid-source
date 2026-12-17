@@ -1,0 +1,67 @@
+{
+  "summary": {
+    "packet": "RE-001-i3913-fees-serde-debug-refs",
+    "target_binary": "artifacts/node/115/hl-node",
+    "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "target_size": 105896032,
+    "candidate_windows_inspected": 73,
+    "windows_upgraded": 73,
+    "windows_newly_raw_equal": 0,
+    "total_bytes_upgraded_windows": 33012,
+    "relocations_before": 803,
+    "relocations_placed": 269,
+    "relocations_remaining": 534,
+    "raw_equal_bytes_before": 29955,
+    "raw_equal_bytes_after": 31019,
+    "raw_equal_bytes_gain": 1064,
+    "placed_bin_sha256": "a6b8b56dfe3ffabfb5f0b068f87cca417166c683922ee464c0d2b249991a06f0",
+    "placed_bin_size": 33012,
+    "rule_counts": {
+      "drel": 7,
+      "got": 155,
+      "plt": 21,
+      "rodata": 42,
+      "rodata.cst16": 44
+    },
+    "runtime_bindings": {
+      "DebugStruct_field": "0x64dfad0",
+      "String_from_utf8_lossy": "0x64df640",
+      "_Unwind_Resume@plt": "0x63f0a50",
+      "_rjem_sdallocx": "0x64df4a0",
+      "core_panicking_panic": "0x64df730",
+      "memcpy": "0x64df508",
+      "overflow_panic_add": "0x64df520",
+      "panic_const_sub_overflow": "0x64df848",
+      "serde_json_error_syntax": "0x64e0b08"
+    },
+    "vtable_bindings": {
+      "vtable:Discount_fmt": "0x646a1e0",
+      "vtable:PadAdapter_write_str": "0x64078f8",
+      "vtable:decibps_fmt": "0x6452ba8",
+      "vtable:decibps_ref_fmt": "0x64526c0",
+      "vtable:dyn_Debug_fmt": "0x6407988",
+      "vtable:ref_T_Debug_fmt_3d81880": "0x64690b0"
+    },
+    "fmt_delimiter_bindings": {
+      "fmt:struct_close_brace": "0x46e84c",
+      "fmt:struct_close_space_brace": "0x46e92e",
+      "fmt:tuple_close_paren": "0x46e84d",
+      "fmt:tuple_open_double": "0x46e7c4",
+      "fmt:tuple_open_single": "0x46e7c5",
+      "fmt:tuple_sep_comma_nl": "0x46e7c2"
+    },
+    "referrer_states_fields_va": "0x643ad50"
+  },
+  "negative_controls": {
+    "flip_controls_rejected": 73,
+    "shift_controls_rejected": 269,
+    "total_negative_controls_rejected": 342
+  },
+  "stage_check": {
+    "fees_windows": 149,
+    "fees_matched_bytes": 35138,
+    "fees_raw_equal_windows": 0,
+    "fees_raw_equal_bytes": 32830,
+    "fees_relocation_bytes": 2452
+  }
+}

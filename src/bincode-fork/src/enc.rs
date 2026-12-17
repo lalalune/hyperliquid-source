@@ -54,7 +54,7 @@ impl Writer for VecWriter {
     fn write(&mut self, bytes: &[u8]) -> Result<(), EncodeError> {
         self.inner
             .try_reserve(bytes.len())
-            .map_err(|_| EncodeError::AllocationFailed)?;
+            .map_err(|_| EncodeError::Other("allocation failed"))?;
         self.inner.extend_from_slice(bytes);
         Ok(())
     }
@@ -116,7 +116,7 @@ impl Writer for SizeWriter {
         let next = self
             .bytes_written
             .checked_add(bytes.len() as u64)
-            .ok_or(EncodeError::SizeOverflow)?;
+            .ok_or(EncodeError::Other("size overflow"))?;
         self.bytes_written = next;
         Ok(())
     }
@@ -698,8 +698,9 @@ impl Encode for SystemTime {
     fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
         let duration = self
             .duration_since(UNIX_EPOCH)
-            .map_err(|e| EncodeError::InvalidSystemTime {
-                duration: e.duration(),
+            .map_err(|inner| EncodeError::InvalidSystemTime {
+                inner,
+                time: Box::new(*self),
             })?;
         duration.encode(encoder)
     }
@@ -767,6 +768,68 @@ fn greeting_encoder_state_matches_both_passes() {
                     }
                 );
                 assert_eq!(Writing::new(VecWriter::new(), config).config(), config);
+            }
+        }
+    }
+}
+
+// #115 0x58241f0 uses the same request for the size and vector passes.
+impl Encode for crate::de::GossipRpcRequest {
+    fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        match self {
+            Self::ClientBlocks { first, second } => {
+                encoder.write_u32(0)?;
+                encoder.write_u64(*first)?;
+                encoder.write_u64(*second)
+            }
+            Self::Peers => encoder.write_u32(1),
+            Self::Status => encoder.write_u32(2),
+        }
+    }
+}
+
+// #115 0x5aa9710 / 0x5aa9850. The optional round is last on the wire.
+impl Encode for crate::de::GossipStatusWire {
+    fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        self.fields.encode(encoder)?;
+        self.round.encode(encoder)
+    }
+}
+
+/// Borrowed response branches supported by both #115 writer passes.
+#[derive(Clone, Copy)]
+pub enum GossipResponseRef<'a> {
+    ClientBlocksError(&'a crate::de::ClientBlocksErrorWire),
+    Status(Option<&'a crate::de::GossipStatusWire>),
+}
+
+impl Encode for GossipResponseRef<'_> {
+    fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        match self {
+            Self::ClientBlocksError(error) => {
+                use crate::de::ClientBlocksErrorWire::{Pair, Unit};
+
+                // Tables 0x939ef0 and 0x939f0c agree. Reject shapes that
+                // cannot represent a target variant before writing the prefix.
+                let (tag, fields) = match error {
+                    Unit(tag @ (0 | 2..=4)) => (*tag, None),
+                    Pair {
+                        index: tag @ (1 | 5 | 6),
+                        fields,
+                    } => (*tag, Some(fields)),
+                    _ => return Err(EncodeError::Other("invalid ClientBlocksError shape")),
+                };
+                encoder.write_u32(0)?;
+                encoder.write_u32(1)?;
+                encoder.write_u32(tag)?;
+                if let Some(fields) = fields {
+                    fields.encode(encoder)?;
+                }
+                Ok(())
+            }
+            Self::Status(status) => {
+                encoder.write_u32(2)?;
+                status.encode(encoder)
             }
         }
     }

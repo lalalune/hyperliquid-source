@@ -581,3 +581,28 @@ impl BaseFallback {
         Ok(sums)
     }
 }
+
+/// Diagnostic order across base conversion and final amount arithmetic.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum IndexedOverflow {
+    Base(BaseOverflow),
+    Amount(AmountOverflow),
+}
+
+impl IndexedAmounts<'_> {
+    /// Follow 0x44a9430 through the mode-1 base loop. A failed conversion
+    /// precedes even the lazy initialization of the held and third stores.
+    pub fn amount_with_parameters(
+        &self,
+        key: [u8; 20],
+        parameters: &[[u64; 12]],
+        mut report: impl FnMut(IndexedOverflow),
+    ) -> Result<i64, BaseStop> {
+        let cell = self.base.lookup(&key);
+        let totals = cell.convert_rows(parameters, |e| report(IndexedOverflow::Base(e)))?;
+        let held = self.held.lookup(&key).balances.held();
+        Ok(self.third.finish(&key, totals.total, held, |e| {
+            report(IndexedOverflow::Amount(e))
+        }))
+    }
+}

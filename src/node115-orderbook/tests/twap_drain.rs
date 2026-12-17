@@ -51,7 +51,7 @@ fn inclusive_deadline_and_full_key_order_across_day_boundary() {
             .users
             .values()
             .flat_map(|orders| orders.values())
-            .all(|o| o.counter == 0 && o.filled == 0)
+            .all(|o| o.counter == 1 && o.filled == 0)
     );
 }
 

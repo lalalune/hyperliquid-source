@@ -15,11 +15,11 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 94,166 | 264 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 23,255 | 111 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 36,486 | 139 |
-| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 225,532 | 668 |
-| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 169,107 | 173 |
+| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 226,736 | 671 |
+| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 171,536 | 179 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 55,010 | 283 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 111,830 | 421 |
-| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 113,262 | 513 |
+| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 113,964 | 515 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 53,119 | 249 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 35,138 | 149 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 27,806 | 129 |
@@ -29,7 +29,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 129,284 | 292 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 12,166 | 79 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 45,593 | 168 |
-| [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 12,804 | 22 |
+| [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 14,404 | 24 |
 | [Global configuration](COMPONENTS.md#constants) | 3/4 | 75% | 32,845 | 53 |
 
 Accepted full-scope gates: **69/92**.
@@ -44,11 +44,11 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
-| node115 | rust-alloc | 4,768,243/4,825,613 (98.81%) | 4,142/7,084 (58.47%) | 7,084/7,084 (100.00%) |
-| node115 | rust-core | 4,814,680/4,856,250 (99.14%) | 7,682/10,631 (72.26%) | 10,631/10,631 (100.00%) |
-| node115 | rust-std | 439,792/452,313 (97.23%) | 551/1,019 (54.07%) | 1,019/1,019 (100.00%) |
+| node115 | rust-alloc | 4,769,033/4,826,351 (98.81%) | 4,146/7,086 (58.51%) | 7,086/7,086 (100.00%) |
+| node115 | rust-core | 4,815,170/4,856,651 (99.15%) | 7,688/10,632 (72.31%) | 10,632/10,632 (100.00%) |
+| node115 | rust-std | 439,804/452,313 (97.23%) | 553/1,019 (54.27%) | 1,019/1,019 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 10,843,791/11,084,455 (97.83%) | 34,649/42,463 (81.60%) | 42,463/42,463 (100.00%) |
+| node115 | vendored-crates | 10,844,160/11,084,824 (97.83%) | 34,650/42,464 (81.60%) | 42,464/42,464 (100.00%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -57,12 +57,10 @@ Both complete source and target extents are authenticated. These candidates have
 
 | Target / candidate | Attribution | Target bytes | Source bytes | Result |
 | --- | --- | ---: | ---: | --- |
-| node115: action-wire signer recovery collector (0x3713300) | action-wire | 547 | 529 | Unmatched; no aligned-byte comparison |
 | node115: Consensus signing write_tree (0x51ff790) | consensus | 781 | 763 | Unmatched; no aligned-byte comparison |
 | node115: Consensus signing write_set (0x542d2c0) | consensus | 721 | 703 | Unmatched; no aligned-byte comparison |
 | node115: Action dispatch direct router at 0x2bdbaa0 | action-dispatch | 4,293 | 4,173 | Unmatched; no aligned-byte comparison |
 | node115: Action dispatch timed router at 0x55f99b0 | action-dispatch | 4,297 | 4,177 | Unmatched; no aligned-byte comparison |
-| node115: action-dispatch two-hop override resolver | action-dispatch | 741 | 728 | Unmatched; no aligned-byte comparison |
 | node115: action-dispatch token and pair freeze check | action-dispatch | 1,019 | 953 | Unmatched; no aligned-byte comparison |
 | node115: Consensus signing tree_size (0x5200190) | consensus | 761 | 743 | Unmatched; no aligned-byte comparison |
 | node115: Consensus signing set_size (0x542d860) | consensus | 676 | 658 | Unmatched; no aligned-byte comparison |
@@ -92,9 +90,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 30,222,994/83,719,936 bytes (36.10012%). Raw-equal positions: 29,759,241/83,719,936 (35.54618%). Whole ELF reproduced: no.
+Compared .text: 30,230,437/83,719,936 bytes (36.10901%). Raw-equal positions: 29,767,173/83,719,936 (35.55566%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 78,894 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 78,911 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -9769,7 +9767,7 @@ Of 135,313 node #115 unwind-index entries, 78,894 start at the address of a comp
 | [std (rustc-1.95.0-sysroot) _RNCNCNvNtNtCsjrHSEGnQ3l9_3std9backtrace6helper12lazy_resolve00B9_](../research/work-items/RE-002-node115-thinlto-import-link/linked-comparison.json) | `0x5c80920..0x5c80b23` | Rust ThinLTO sysroot imports | 515/515 (100.00%) |
 | [std (rustc-1.95.0-sysroot) _RNCNvNtCsjrHSEGnQ3l9_3std9panicking13panic_handler0B5_](../research/work-items/RE-002-node115-std-vtable-link/linked-comparison.json) | `0x5c812d0..0x5c8136a` | Rust standard library method tables | 154/154 (100.00%) |
 | [std (rustc-1.95.0-sysroot) _RNCNvNtNtCsjrHSEGnQ3l9_3std3sys2fs6rename0B7_.llvm.3643936799275306673](../research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json) | `0x5c81470..0x5c81604` | Rust ThinLTO constant and helper references | 400/404 (99.01%) |
-| [std (rustc-1.95.0-sysroot) _RNCNvNtNtCsjrHSEGnQ3l9_3std3sys2fs9hard_link0B7_.llvm.3643936799275306673](../research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json) | `0x5c81610..0x5c817b1` | Rust ThinLTO constant and helper references | 413/417 (99.04%) |
+| [std (rustc-1.95.0-sysroot) _RNCNvNtNtCsjrHSEGnQ3l9_3std3sys2fs9hard_link0B7_.llvm.3643936799275306673](../research/work-items/RE-001-node115-utils-two-word-fastpath/hard-link-relocations/offline.log) | `0x5c81610..0x5c817b1` | Rust ThinLTO constant and helper references | 417/417 (100.00%) |
 | [std (rustc-1.95.0-sysroot) _RNCNvNtNtNtCsjrHSEGnQ3l9_3std3sys3env4unix6getenv0B9_.llvm.3643936799275306673](../research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json) | `0x5c81950..0x5c81a7f` | Rust ThinLTO constant and helper references | 279/303 (92.08%) |
 | [std (rustc-1.95.0-sysroot) _RNCNvNtNtNtNtCsjrHSEGnQ3l9_3std3sys3net10connection6socket11lookup_host0Bb_](../research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json) | `0x5c81c00..0x5c81dac` | Rust ThinLTO constant and helper references | 419/428 (97.90%) |
 | [std (rustc-1.95.0-sysroot) _RNCNvNtNtNtNtCsjrHSEGnQ3l9_3std3sys6thread4unix7cgroups8quota_v1s0_0Bb_](../research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json) | `0x5c81db0..0x5c82214` | Rust ThinLTO constant and helper references | 1,090/1,124 (96.98%) |
@@ -9830,7 +9828,7 @@ Of 135,313 node #115 unwind-index entries, 78,894 start at the address of a comp
 | [std (rustc-1.95.0-sysroot) _RNvNtNtCsjrHSEGnQ3l9_3std3sys2fs6rename](../research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json) | `0x5c9c520..0x5c9c80d` | Rust ThinLTO constant and helper references | 741/749 (98.93%) |
 | [std (rustc-1.95.0-sysroot) _RNvNtNtCsjrHSEGnQ3l9_3std3sys2fs8metadata](../research/work-items/RE-002-node115-openssl-probe-link/linked-comparison.json) | `0x5c9c810..0x5c9ca28` | Rust openssl-probe and shared helpers | 536/536 (100.00%) |
 | [std (rustc-1.95.0-sysroot) _RNvNtNtCsjrHSEGnQ3l9_3std3sys2fs8read_dir](../research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json) | `0x5c9ca30..0x5c9ccdb` | Rust ThinLTO constant and helper references | 675/683 (98.83%) |
-| [std (rustc-1.95.0-sysroot) _RNvNtNtCsjrHSEGnQ3l9_3std3sys2fs9hard_link](../research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json) | `0x5c9cce0..0x5c9cfda` | Rust ThinLTO constant and helper references | 754/762 (98.95%) |
+| [std (rustc-1.95.0-sysroot) _RNvNtNtCsjrHSEGnQ3l9_3std3sys2fs9hard_link](../research/work-items/RE-001-node115-utils-two-word-fastpath/hard-link-relocations/offline.log) | `0x5c9cce0..0x5c9cfda` | Rust ThinLTO constant and helper references | 762/762 (100.00%) |
 | [std (rustc-1.95.0-sysroot) _RNvNtNtCsjrHSEGnQ3l9_3std6thread9functions21available_parallelism](../research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json) | `0x5c9d330..0x5c9ee8f` | Rust ThinLTO constant and helper references | 6,866/7,007 (97.99%) |
 | [std (rustc-1.95.0-sysroot) _RNvNtNtNtCsjrHSEGnQ3l9_3std12backtrace_rs9symbolize5gimli4mmap](../research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json) | `0x5c9f190..0x5c9f501` | Rust ThinLTO constant and helper references | 859/881 (97.50%) |
 | [std (rustc-1.95.0-sysroot) _RNvNtNtNtCsjrHSEGnQ3l9_3std3sys2fs4unix12canonicalize.llvm.3643936799275306673](../research/work-items/RE-002-node115-sysroot-thin-link/linked-comparison.json) | `0x5c9f510..0x5c9f5b8` | Rust ThinLTO sysroot link | 168/168 (100.00%) |
@@ -62654,6 +62652,7 @@ Of 135,313 node #115 unwind-index entries, 78,894 start at the address of a comp
 | [action-wire delay seconds (0x36c3030)](../research/work-items/RE-010-node115-action-delay-seconds/records.json) | `0x36c3030..0x36c30f0` | first-party clean-room rebuild | 176/192 (91.67%) |
 | [action-wire Action signer class (0x36c2030)](../research/work-items/RE-005-node115-action-multisig/selector.json) | `0x36c2030..0x36c204e` | first-party clean-room rebuild | 26/30 (86.67%) |
 | [action-wire result prefix drop_in_place (0x36d1860)](../research/work-items/RE-010-node115-action-recovery-collector/records.json) | `0x36d1860..0x36d18e0` | sysroot-crate rebuild | 116/128 (90.62%) |
+| [action-wire signer recovery collector (0x3713300)](../research/work-items/RE-010-i3912-recovery-collector-match/records.json) | `0x3713300..0x3713523` | first-party clean-room rebuild | 507/547 (92.69%) |
 | [ethers-core 2.0.14 EIP712Domain::separator (0x169e950)](../research/work-items/RE-005-node115-domain-separator/records.json) | `0x169e950..0x169f713` | published-artifact | 3,333/3,523 (94.61%) |
 | [ethabi 18.0.0 encoder::encode (0x169e350)](../research/work-items/RE-005-node115-domain-separator/records.json) | `0x169e350..0x169e59b` | published-artifact | 507/587 (86.37%) |
 | [alloc Vec::from_iter for ABI words (0x169bf30)](../research/work-items/RE-005-node115-domain-separator/records.json) | `0x169bf30..0x169c18a` | sysroot-crate rebuild | 562/602 (93.36%) |
@@ -62905,7 +62904,7 @@ Of 135,313 node #115 unwind-index entries, 78,894 start at the address of a comp
 | [Storage OwnedDbDir::new (0x16961b0)](../research/work-items/RE-009-node115-owned-dir-lifetime/records.json) | `0x16961b0..0x1696729` | first-party clean-room rebuild | 1,280/1,401 (91.36%) |
 | [Storage _RNvXsq_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt7Display3fmt (0x1696190)](../research/work-items/RE-009-node115-owned-dir-lifetime/records.json) | `0x1696190..0x16961a4` | sysroot-crate rebuild | 16/20 (80.00%) |
 | [Storage _ZN4core3ptr55drop_in_place$LT$dir_lifetime..singleton..Singleton$GT$17hf9d5788dcbf5b87eE (0x1696730)](../research/work-items/RE-009-node115-owned-dir-lifetime/records.json) | `0x1696730..0x169677f` | sysroot-crate rebuild | 63/79 (79.75%) |
-| [Action dispatch central router at 0x2bda7c0](../research/work-items/RE-010-node115-dispatch-switches/records.json) | `0x2bda7c0..0x2bdb225` | first-party rebuild | 2,355/2,661 (88.50%) |
+| [Action dispatch central router at 0x2bda7c0](../research/work-items/RE-010-node115-dispatch-switches/central-layout/offline.log) | `0x2bda7c0..0x2bdb225` | first-party rebuild | 2,661/2,661 (100.00%) |
 | [Exchange nonce admission with counters at +0x16b0/+0x16b8 (ABI probe, contracted callees)](../research/work-items/RE-010-node115-exchange-transitions/bindings.json) | `0x560dbb0..0x560dc99` | first-party clean-room rebuild | 227/233 (97.42%) |
 | [Traffic map mutex default (0x4780920)](../research/work-items/RE-002-node115-tokio-tcp-counters-link/linked-comparison.json) | `0x4780920..0x4780981` | Rust TCP stream counters | 97/97 (100.00%) |
 | [Compression map mutex default (0x47834c0)](../research/work-items/RE-002-node115-tokio-tcp-counters-link/linked-comparison.json) | `0x47834c0..0x4783521` | Rust TCP stream counters | 97/97 (100.00%) |
@@ -63065,7 +63064,8 @@ Of 135,313 node #115 unwind-index entries, 78,894 start at the address of a comp
 | [ABCI hash writer bridge (0x548d8c0)](../research/work-items/RE-009-node115-abci-hash-batch-identity/compiled.json) | `0x548d8c0..0x548dac3` | first-party clean-room rebuild | 438/515 (85.05%) |
 | [ABCI hash writer bridge (0x548dad0)](../research/work-items/RE-009-node115-abci-hash-batch-identity/compiled.json) | `0x548dad0..0x548dcd3` | first-party clean-room rebuild | 439/515 (85.24%) |
 | [action-dispatch VecDeque keyed binary search](../research/work-items/RE-010-node115-dispatch-admission/records.json) | `0x24cd450..0x24cd62d` | published-crate rebuild | 457/477 (95.81%) |
-| [action-dispatch typed reduction flag](../research/work-items/RE-010-node115-classifier-body/records.json) | `0x36c30f0..0x36c3175` | first-party clean-room rebuild | 125/133 (93.98%) |
+| [action-dispatch two-hop override resolver](../research/work-items/RE-010-node115-override-layout/records.json) | `0x2a8ab70..0x2a8ae55` | first-party rebuild | 729/741 (98.38%) |
+| [action-dispatch typed reduction flag](../research/work-items/RE-010-node115-dispatch-switches/multisig-layout/records.json) | `0x36c30f0..0x36c3175` | first-party clean-room rebuild | 133/133 (100.00%) |
 | [indexmap (2.7.1) _ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17h1a508dcad4338edfE](../research/work-items/RE-002-node115-indexmap-wave21-erase-link/linked-comparison.json) | `0x3ed25b0..0x3ed26d2` | Rust IndexMap erases and entries | 290/290 (100.00%) |
 | [action-dispatch RandomState / DefaultHasher address hash](../research/work-items/RE-002-node115-indexmap-hash-calls-link/linked-comparison.json) | `0x4717440..0x47175ab` | Rust IndexMap hash calls | 363/363 (100.00%) |
 | [Non-validator gossip configuration failure (0x2af6530)](../research/work-items/RE-012-node115-gossip-startup-roots/records.json) | `0x2af6530..0x2af6579` | first-party clean-room rebuild | 49/73 (67.12%) |
@@ -63420,11 +63420,11 @@ Of 135,313 node #115 unwind-index entries, 78,894 start at the address of a comp
 | [Action dispatch timed_user_set_abstraction handler at 0x5344f90](../research/work-items/RE-010-node115-user-abstraction/records.json) | `0x5344f90..0x5345128` | first-party rebuild | 402/408 (98.53%) |
 | [ClientBlock gossip snapshot cache read (0x4fbac40)](../research/work-items/RE-012-node115-gossip-snapshot/records.json) | `0x4fbac40..0x4fbad85` | first-party clean-room rebuild | 281/325 (86.46%) |
 | [Storage RPC table group constructor (0x5b57a00)](../research/work-items/RE-009-node115-db-router-callers/records.json) | `0x5b57a00..0x5b57b46` | first-party clean-room rebuild | 280/326 (85.89%) |
-| [Outbound Stream connect poll (0x5ab3b90)](../research/work-items/RE-012-node115-tcp-client/records.json) | `0x5ab3b90..0x5ab4386` | first-party rebuild | 1,790/2,038 (87.83%) |
+| [Outbound Stream connect poll (0x5ab3b90)](../research/work-items/RE-012-node115-client-deadlines/connector-resume/results.json) | `0x5ab3b90..0x5ab4386` | first-party rebuild | 2,038/2,038 (100.00%) |
 | [Stream drop on replacement (0x5a50650)](../research/work-items/RE-002-node115-tokio-optional-stream-link/linked-comparison.json) | `0x5a50650..0x5a50708` | Rust optional stream drops | 184/184 (100.00%) |
 | [Traffic drop on replacement (0x5a52520)](../research/work-items/RE-002-node115-tokio-optional-stream-link/linked-comparison.json) | `0x5a52520..0x5a525b4` | Rust optional stream drops | 148/148 (100.00%) |
 | [Compression drop on replacement (0x5a4fb70)](../research/work-items/RE-002-node115-tokio-optional-stream-link/linked-comparison.json) | `0x5a4fb70..0x5a4fc04` | Rust optional stream drops | 148/148 (100.00%) |
-| [SocketAddr connect cancellation (0x5a41f10)](../research/work-items/RE-012-node115-tcp-client/records.json) | `0x5a41f10..0x5a41fbe` | sysroot-crate rebuild | 153/174 (87.93%) |
+| [SocketAddr connect cancellation (0x5a41f10)](../research/work-items/RE-012-node115-client-deadlines/reconnect-drop-placement/results.json) | `0x5a41f10..0x5a41fbe` | sysroot-crate rebuild | 174/174 (100.00%) |
 | [Connect Mio cancellation (0x5a5be00)](../research/work-items/RE-002-node115-tokio-connect-mio-link/linked-comparison.json) | `0x5a5be00..0x5a5be78` | Rust Mio connection handling | 120/120 (100.00%) |
 | [Connected socket cleanup (0x5a4fb20)](../research/work-items/RE-002-node115-tokio-optional-stream-link/linked-comparison.json) | `0x5a4fb20..0x5a4fb70` | Rust optional stream drops | 80/80 (100.00%) |
 | [IPv4 rejection anyhow message (0x4ece1f0)](../research/work-items/RE-012-node115-tcp-client/records.json) | `0x4ece1f0..0x4ece223` | published-crate rebuild | 45/51 (88.24%) |
@@ -63910,10 +63910,10 @@ Of 135,313 node #115 unwind-index entries, 78,894 start at the address of a comp
 | [Gossip EVM checkpoint directory (0x25d3e50)](../research/work-items/RE-012-node115-gossip-evm-checkpoint/records.json) | `0x25d3e50..0x25d3f19` | first-party clean-room rebuild | 166/201 (82.59%) |
 | [Gossip EVM checkpoint home display (0x25eb3b0)](../research/work-items/RE-012-node115-gossip-evm-checkpoint/records.json) | `0x25eb3b0..0x25eb3ed` | first-party clean-room rebuild | 49/61 (80.33%) |
 | [Gossip EVM checkpoint base display (0x2506030)](../research/work-items/RE-012-node115-gossip-evm-checkpoint/records.json) | `0x2506030..0x2506044` | sysroot-crate rebuild | 16/20 (80.00%) |
-| [Client connect cancellation (0x5a5b2e0)](../research/work-items/RE-012-node115-client-deadlines/records.json) | `0x5a5b2e0..0x5a5b3a6` | sysroot-crate rebuild | 181/198 (91.41%) |
-| [Connect deadline wrapper cleanup (0x5a485d0)](../research/work-items/RE-012-node115-client-deadlines/records.json) | `0x5a485d0..0x5a48643` | sysroot-crate rebuild | 100/115 (86.96%) |
-| [Elapsed deadline cleanup for connect (0x5a47e40)](../research/work-items/RE-012-node115-client-deadlines/records.json) | `0x5a47e40..0x5a47e89` | sysroot-crate rebuild | 62/73 (84.93%) |
-| [Tokio connect timeout cleanup (0x5a419f0)](../research/work-items/RE-012-node115-client-deadlines/records.json) | `0x5a419f0..0x5a41a78` | sysroot-crate rebuild | 111/136 (81.62%) |
+| [Client connect cancellation (0x5a5b2e0)](../research/work-items/RE-012-node115-client-deadlines/reconnect-drop-placement/results.json) | `0x5a5b2e0..0x5a5b3a6` | sysroot-crate rebuild | 198/198 (100.00%) |
+| [Connect deadline wrapper cleanup (0x5a485d0)](../research/work-items/RE-012-node115-client-deadlines/reconnect-drop-placement/results.json) | `0x5a485d0..0x5a48643` | sysroot-crate rebuild | 115/115 (100.00%) |
+| [Elapsed deadline cleanup for connect (0x5a47e40)](../research/work-items/RE-012-node115-client-deadlines/reconnect-drop-placement/results.json) | `0x5a47e40..0x5a47e89` | sysroot-crate rebuild | 73/73 (100.00%) |
+| [Tokio connect timeout cleanup (0x5a419f0)](../research/work-items/RE-012-node115-client-deadlines/reconnect-drop-placement/results.json) | `0x5a419f0..0x5a41a78` | sysroot-crate rebuild | 136/136 (100.00%) |
 | [Tokio sleep cleanup (0x5a423a0)](../research/work-items/RE-002-node115-tokio-delay-drops-link/linked-comparison.json) | `0x5a423a0..0x5a42400` | Rust runtime delay drops | 96/96 (100.00%) |
 | [Timer unwind scheduler handle release (0x5a4f0e0)](../research/work-items/RE-002-node115-tokio-runtime-drops-link/linked-comparison.json) | `0x5a4f0e0..0x5a4f10b` | Rust runtime resource drops | 43/43 (100.00%) |
 | [foundation lock TLS accessor (0x4774fa0)](../research/work-items/RE-001-node115-foundation-lock-order/records.json) | `0x4774fa0..0x4774ff3` | sysroot-crate rebuild | 71/83 (85.54%) |
@@ -64089,7 +64089,7 @@ Of 135,313 node #115 unwind-index entries, 78,894 start at the address of a comp
 | [Precompile address deque shrink (0x24d2dd0)](../research/work-items/RE-009-node115-archive-admission/records.json) | `0x24d2dd0..0x24d2f17` | sysroot-crate rebuild | 301/327 (92.05%) |
 | [Archive pair iterator drop (0x28262a0)](../research/work-items/RE-009-node115-archive-admission/records.json) | `0x28262a0..0x2826362` | sysroot-crate rebuild | 170/194 (87.63%) |
 | [Archive projected buffer guard drop (0x2304b90)](../research/work-items/RE-009-node115-archive-admission/records.json) | `0x2304b90..0x2304c4e` | sysroot-crate rebuild | 170/190 (89.47%) |
-| [Action dispatch batch_reduction_flag handler at 0x41d5cb0](../research/work-items/RE-010-node115-reduction-classifier/records.json) | `0x41d5cb0..0x41d5d0b` | first-party rebuild | 88/91 (96.70%) |
+| [Action dispatch batch_reduction_flag handler at 0x41d5cb0](../research/work-items/RE-010-node115-dispatch-switches/multisig-layout/records.json) | `0x41d5cb0..0x41d5d0b` | first-party rebuild | 91/91 (100.00%) |
 | [Action dispatch batch_modify handler at 0x2c12050](../research/work-items/RE-010-node115-shared-handler-exits/records.json) | `0x2c12050..0x2c1268b` | first-party rebuild | 1,536/1,595 (96.30%) |
 | [Action dispatch outcome_deploy handler at 0x2c15b40](../research/work-items/RE-010-node115-shared-handler-exits/records.json) | `0x2c15b40..0x2c16011` | first-party rebuild | 1,169/1,233 (94.81%) |
 | [Action dispatch central_evm_user_modify handler at 0x2c1d590](../research/work-items/RE-010-node115-shared-handler-exits/records.json) | `0x2c1d590..0x2c1da4b` | first-party rebuild | 1,156/1,211 (95.46%) |
@@ -64620,7 +64620,7 @@ Of 135,313 node #115 unwind-index entries, 78,894 start at the address of a comp
 | [LZ4 timing key hashing (0x4767440)](../research/work-items/RE-002-node115-hashbrown-transport-inserts-link/linked-comparison.json) | `0x4767440..0x47675b8` | Rust transport map insertions | 376/376 (100.00%) |
 | [LZ4 timing map growth (0x47649a0)](../research/work-items/RE-002-node115-hashbrown-timing-growth-link/linked-comparison.json) | `0x47649a0..0x476549b` | Rust timing table growth | 2,811/2,811 (100.00%) |
 | [ValidatorL1UpdateReferenceOracle admission and vector result](../research/work-items/RE-010-node115-reference-wrapper/records.json) | `0x2c04e30..0x2c05369` | first-party clean-room rebuild | 1,283/1,337 (95.96%) |
-| [alloc BTreeMap peer status iterator next (0x5135900)](../research/work-items/RE-012-node115-gossip-child-status/records.json) | `0x5135900..0x5135b24` | sysroot-crate rebuild | 532/548 (97.08%) |
+| [alloc BTreeMap peer status iterator next (0x5135900)](../research/work-items/RE-012-node115-peer-response-queue/tree-next-link/offline.log) | `0x5135900..0x5135b24` | sysroot-crate rebuild | 548/548 (100.00%) |
 | [serde_core compact IPv4 address serializer (0x50a2ad0)](../research/work-items/RE-012-node115-gossip-child-status/records.json) | `0x50a2ad0..0x50a2c4e` | published-crate rebuild | 360/382 (94.24%) |
 | [foundation lock scope with inlined acquisition (0x29b09f0)](../research/work-items/RE-001-node115-lock-scope-references/comparison.json) | `0x29b09f0..0x29b1358` | Rust 1.95.0 concrete LockLocation scope | 2,402/2,408 (99.75%) |
 | [foundation lock scope with inlined acquisition (0x29b1d20)](../research/work-items/RE-001-node115-lock-scope-references/comparison.json) | `0x29b1d20..0x29b26ed` | Rust 1.95.0 concrete LockLocation scope | 2,503/2,509 (99.76%) |
@@ -65560,7 +65560,7 @@ Of 135,313 node #115 unwind-index entries, 78,894 start at the address of a comp
 | [core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::IntoIter<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8IntoIterAlj5_INtNtB4_6result6ResultINtNtBN_9vec_deque8VecDequeAyj2_EINtBJ_8BTreeMapyyEEEECsgJQFHGzqYjb_15hl_rsc4_mda_lib](../research/work-items/RE-002-node115-sysroot-imports-link/linked-comparison.json) | `0x2484450..0x2484829` | Rust sysroot external bindings | 973/985 (98.78%) |
 | [std (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <std::io::error::ErrorKind as core::fmt::Debug>::fmt _RNvXse_NtNtCsjrHSEGnQ3l9_3std2io5errorNtB5_9ErrorKindNtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt](../research/work-items/RE-002-node115-sysroot-residual-census/census.json) | `0x24852c0..0x24852ec` | sysroot-crate rebuild | 36/44 (81.82%) |
 | [core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <bool as core::fmt::Debug>::fmt _RNvXsf_NtCsgEmfK2I1SDS_4core3fmtbNtB5_5Debug3fmt](../research/work-items/RE-002-node115-sysroot-peer-relocations/comparison.json) | `0x24852f0..0x2485322` | Rust 1.95.0 sysroot peer placement | 50/50 (100.00%) |
-| [alloc (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <alloc::collections::vec_deque::VecDeque<..> as alloc::collections::vec_deque::spec_extend::SpecExtend<..>>::spec_extend _RNvXs_NtNtNtCslNYArtu3iFV_5alloc11collections9vec_deque11spec_extendINtB6_8VecDequeAhj4_EINtB4_10SpecExtendB1j_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters6cloned6ClonedINtNtNtB1U_5slice4iter4IterB1j_EEE11spec_extendCsiK15BN12FpP_18hl_rsc_c_sort1_lib](../research/work-items/RE-002-node115-sysroot-imports-link/linked-comparison.json) | `0x2486360..0x2486782` | Rust sysroot external bindings | 1,022/1,058 (96.60%) |
+| [alloc (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <alloc::collections::vec_deque::VecDeque<..> as alloc::collections::vec_deque::spec_extend::SpecExtend<..>>::spec_extend _RNvXs_NtNtNtCslNYArtu3iFV_5alloc11collections9vec_deque11spec_extendINtB6_8VecDequeAhj4_EINtB4_10SpecExtendB1j_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters6cloned6ClonedINtNtNtB1U_5slice4iter4IterB1j_EEE11spec_extendCsiK15BN12FpP_18hl_rsc_c_sort1_lib](../research/work-items/RE-012-node115-peer-response-queue/append-link/offline.log) | `0x2486360..0x2486782` | Rust sysroot external bindings | 1,058/1,058 (100.00%) |
 | [core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <&bool as core::fmt::Debug>::fmt _RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtRbNtB6_5Debug3fmtCs8gSWepXHV3j_15hl_rsc_e_rt_bin](../research/work-items/RE-002-node115-sysroot-peer-relocations/comparison.json) | `0x24a7490..0x24a74c5` | Rust 1.95.0 sysroot peer placement | 53/53 (100.00%) |
 | [core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<core::result::Result<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtB4_6result6ResultINtNtNtCslNYArtu3iFV_5alloc11collections9vec_deque8VecDequeAmj5_EINtNtNtB17_5btree3map8BTreeMapyAmj3_EEECsdepV9ThM8fF_10hl_ev6c_c3.llvm.7617976252484442970](../research/work-items/RE-002-node115-sysroot-peer-relocations/comparison.json) | `0x24a9ac0..0x24a9b6b` | Rust 1.95.0 sysroot peer placement | 171/171 (100.00%) |
 | [core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<core::result::Result<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtB4_6result6ResultINtNtNtCslNYArtu3iFV_5alloc11collections9vec_deque8VecDequeAyj5_EINtNtNtB17_5btree3map8BTreeMapAyj4_mEEECs7CLgYEBiJoQ_15hl_rsc4_mdd_lib](../research/work-items/RE-002-node115-sysroot-peer-relocations/comparison.json) | `0x24aae40..0x24aaeeb` | Rust 1.95.0 sysroot peer placement | 171/171 (100.00%) |
@@ -68484,8 +68484,8 @@ Of 135,313 node #115 unwind-index entries, 78,894 start at the address of a comp
 | [evm HyperEVM scaled standard-precompile selector (0x46a0eb0)](../research/work-items/RE-011-node115-evm-scaled-precompile-selector-identity/records.json) | `0x46a0eb0..0x46a0fa1` | first-party clean-room rebuild | 213/241 (88.38%) |
 | [SpotClearinghouse hold-plus-wei within total guard (0x3bf4fa0)](../research/work-items/RE-007-node115-risk-spot-balance-guards/records.json) | `0x3bf4fa0..0x3bf511a` | first-party clean-room rebuild | 344/378 (91.01%) |
 | [SpotClearinghouse available-wei (total minus hold) covering guard (0x3bf4950)](../research/work-items/RE-007-node115-risk-spot-balance-guards/records.json) | `0x3bf4950..0x3bf4af8` | first-party clean-room rebuild | 383/424 (90.33%) |
-| [evm-rpc serde field-identifier Visitor::expecting (0x174c730)](../research/work-items/RE-011-node115-evm-rpc-field-identifier-expecting-identity/records.json) | `0x174c730..0x174c749` | first-party clean-room rebuild | 21/25 (84.00%) |
-| [evm-rpc serde field-identifier Visitor::expecting (0x17577e0)](../research/work-items/RE-011-node115-evm-rpc-field-identifier-expecting-identity/records.json) | `0x17577e0..0x17577f9` | first-party clean-room rebuild | 21/25 (84.00%) |
+| [evm-rpc serde field-identifier Visitor::expecting (0x174c730)](../research/work-items/RE-011-node115-evm-rpc-field-identifier-expecting-identity/linked-field-text/offline.log) | `0x174c730..0x174c749` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [evm-rpc serde field-identifier Visitor::expecting (0x17577e0)](../research/work-items/RE-011-node115-evm-rpc-field-identifier-expecting-identity/linked-field-text/offline.log) | `0x17577e0..0x17577f9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [staking CStaking field visitor, text key, MessagePack error layout (0x2ba7e90)](../research/work-items/RE-008-node115-staking-state-field-visitors/windows.json) | `0x2ba7e90..0x2ba8384` | first-party clean-room rebuild | 1,152/1,268 (90.85%) |
 | [staking CStaking field visitor, text key, MessagePack error layout (0x3bd5600)](../research/work-items/RE-008-node115-staking-state-field-visitors/windows.json) | `0x3bd5600..0x3bd5af4` | first-party clean-room rebuild | 1,153/1,268 (90.93%) |
 | [staking CStaking field visitor, text key, MessagePack error layout (0x5474570)](../research/work-items/RE-008-node115-staking-state-field-visitors/windows.json) | `0x5474570..0x5474a64` | first-party clean-room rebuild | 1,152/1,268 (90.85%) |
@@ -68761,14 +68761,14 @@ Of 135,313 node #115 unwind-index entries, 78,894 start at the address of a comp
 | [evm-rpc evm_rpc.rs:357 eth_getTransactionByBlockNumberAndIndex async poll (0x2a29d30)](../research/work-items/RE-011-i3922-async-rpc-polls/records.json) | `0x2a29d30..0x2a2a0d3` | first-party clean-room rebuild | 847/931 (90.98%) |
 | [Modify admission, reducing flag and order submission](../research/work-items/RE-010-node115-modify-wrapper/records.json) | `0x2c09ff0..0x2c0a610` | first-party clean-room rebuild | 1,511/1,568 (96.36%) |
 | [CWithdraw admission, amount bound and withdrawal result](../research/work-items/RE-010-node115-cwithdraw-wrapper/records.json) | `0x2c16460..0x2c168db` | first-party clean-room rebuild | 1,096/1,147 (95.55%) |
-| [Action key selector, 92 entries and transfer key collection](../research/work-items/RE-010-node115-key-selector-body/records.json) | `0x2bdb5b0..0x2bdb911` | first-party clean-room rebuild | 747/865 (86.36%) |
+| [Action key selector, 92 entries and transfer key collection](../research/work-items/RE-010-node115-dispatch-switches/multisig-layout/records.json) | `0x2bdb5b0..0x2bdb911` | first-party clean-room rebuild | 865/865 (100.00%) |
 | [SendAsset name checks and dispatch](../research/work-items/RE-010-node115-send-asset-wrappers/records.json) | `0x2c1a930..0x2c1aedb` | first-party clean-room rebuild | 1,396/1,451 (96.21%) |
 | [AgentSendAsset name checks and dispatch](../research/work-items/RE-010-node115-send-asset-wrappers/records.json) | `0x2c0fdb0..0x2c103ab` | first-party clean-room rebuild | 1,475/1,531 (96.34%) |
 | [UsdSend token and exchange key admission](../research/work-items/RE-010-node115-usd-system-spot-wrappers/records.json) | `0x2c17dc0..0x2c182a9` | first-party clean-room rebuild | 1,201/1,257 (95.54%) |
 | [SystemSpotSend token and exchange key admission](../research/work-items/RE-010-node115-usd-system-spot-wrappers/records.json) | `0x2c10d70..0x2c1128c` | first-party clean-room rebuild | 1,252/1,308 (95.72%) |
 | [SystemSendAsset endpoint, token and prior-key admission](../research/work-items/RE-010-node115-system-send-asset-wrapper/records.json) | `0x2c0c520..0x2c0cb1f` | first-party clean-room rebuild | 1,470/1,535 (95.77%) |
 | [l1/evm CoreWriter format_scaled_1e5 (0x38c0450)](../research/work-items/RE-011-i3918-precompile-routing/records.json) | `0x38c0450..0x38c0503` | first-party clean-room rebuild | 159/179 (88.83%) |
-| [l1/evm read_precompile_dispatcher (0x38be030)](../research/work-items/RE-011-i3918-precompile-routing/records.json) | `0x38be030..0x38be494` | first-party clean-room rebuild | 1,036/1,124 (92.17%) |
+| [l1/evm read_precompile_dispatcher (0x38be030)](../research/work-items/RE-001-node115-linked-dispatch-20261217/records.json) | `0x38be030..0x38be494` | first-party clean-room rebuild | 1,124/1,124 (100.00%) |
 | [l1/evm read_precompile_addresses_set (0x38be4a0)](../research/work-items/RE-011-i3918-precompile-routing/records.json) | `0x38be4a0..0x38be7f6` | first-party clean-room rebuild | 620/854 (72.60%) |
 | [l1/evm read_precompile_provider_ctor (0x38be800)](../research/work-items/RE-011-i3918-precompile-routing/records.json) | `0x38be800..0x38bebe6` | first-party clean-room rebuild | 741/998 (74.25%) |
 | [tokio 1.53.1 _ZN5tokio4sync4mpsc4list11Rx$LT$T$GT$3pop17ha0322e121e6e2db5E](../research/work-items/RE-002-node115-tokio-mpsc-receivers-link/linked-comparison.json) | `0x2cce430..0x2cce5ec` | Rust Tokio channel receivers | 444/444 (100.00%) |
@@ -70518,6 +70518,21 @@ Of 135,313 node #115 unwind-index entries, 78,894 start at the address of a comp
 | [serde_core _ZN46_$LT$T$u20$as$u20$serde_core..de..Expected$GT$3fmt17h04e0eef696a8a988E](../research/work-items/RE-002-node115-json-expected-literals-link/linked-comparison.json) | `0x5b09890..0x5b098a9` | Rust expected value formatters | 25/25 (100.00%) |
 | [Bridge2 withdrawal insertion, checked debit and build mode force](../research/work-items/RE-011-node115-bridge-identity-batch-2/records.json) | `0x44d83f0..0x44d8583` | Rust bridge::state::record_withdrawal with independent RELA placement | 403/403 (100.00%) |
 | [BridgeRequest agent builder, lookup mode and owned chain payload](../research/work-items/RE-011-node115-bridge-identity-batch-3/records.json) | `0x4526e40..0x45270f8` | Rust bridge::request::AgentRequest with opaque helpers and ELF-based RELA placement | 696/696 (100.00%) |
+| [Bridge ABI pair encoder outer token drop](../research/work-items/RE-011-node115-bridge-identity-batch-4/records.json) | `0x42328a0..0x4232a31` | Rust 1.95.0 core drop_in_place with layout-equivalent token types and ELF-based placement | 401/401 (100.00%) |
+| [action-wire tagged Action::MultiSig MultiSigAction MessagePack Serialize::serialize (0x3c26bf0)](../research/work-items/RE-005-i3912-multisig-tagged-rmp/records.json) | `0x3c26bf0..0x3c26dc3` | first-party clean-room rebuild | 428/467 (91.65%) |
+| [action-wire tagged Action::ScheduleCancel ScheduleCancelAction MessagePack Serialize::serialize (0x44c4360)](../research/work-items/RE-005-i3912-tagged-arm-serializers/records.json) | `0x44c4360..0x44c441e` | first-party clean-room rebuild | 171/190 (90.00%) |
+| [RegisterReferrer inner dispatch (0x285c730)](../research/work-items/RE-001-node115-linked-dispatch-20261217/records.json) | `0x285c730..0x285c7dd` | first-party clean-room rebuild | 173/173 (100.00%) |
+| [RegisterReferrer inner dispatch (0x5342cd0)](../research/work-items/RE-001-node115-linked-dispatch-20261217/records.json) | `0x5342cd0..0x5342d7d` | first-party clean-room rebuild | 173/173 (100.00%) |
+| [SetReferrer inner dispatch (0x23853b0)](../research/work-items/RE-001-node115-linked-dispatch-20261217/records.json) | `0x23853b0..0x2385465` | first-party clean-room rebuild | 181/181 (100.00%) |
+| [SetReferrer inner dispatch (0x532ec80)](../research/work-items/RE-001-node115-linked-dispatch-20261217/records.json) | `0x532ec80..0x532ed35` | first-party clean-room rebuild | 181/181 (100.00%) |
+| [Filtered iterator vector collector (0x5b90730)](../research/work-items/RE-001-node115-linked-dispatch-20261217/records.json) | `0x5b90730..0x5b908a1` | sysroot-crate rebuild | 369/369 (100.00%) |
+| [Filtered iterator vector collector (0x5b918f0)](../research/work-items/RE-001-node115-linked-dispatch-20261217/records.json) | `0x5b918f0..0x5b91a61` | sysroot-crate rebuild | 369/369 (100.00%) |
+| [Five-way position margin summary and isolated account value](../research/work-items/RE-007-node115-position-summary/records.json) | `0x448b800..0x448b967` | first-party clean-room rebuild | 326/359 (90.81%) |
+| [evm-rpc expensive_call_limiter init (0x175ceb0)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-2/records.json) | `0x175ceb0..0x175d24e` | first-party clean-room rebuild | 790/926 (85.31%) |
+| [evm-rpc expensive_call_limiter select (0x175d250)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-2/records.json) | `0x175d250..0x175d4f2` | first-party clean-room rebuild | 578/674 (85.76%) |
+| [Paired pre-settlement margin checks for child netting](../research/work-items/RE-007-node115-netting-margin/records.json) | `0x4486790..0x44868e7` | first-party clean-room rebuild | 330/343 (96.21%) |
+| [Action dispatch user and asset class admission at 0x2c206b0](../research/work-items/RE-010-node115-admission-user-class/records.json) | `0x2c206b0..0x2c20a84` | first-party rebuild | 925/980 (94.39%) |
+| [Bridge ABI address and fixed 32-byte pair encoder](../research/work-items/RE-011-node115-bridge-identity-batch-5/records.json) | `0x4302cd0..0x4302e41` | Rust 1.95.0 clean-room ABI tuple encoder and ELF-based placement | 369/369 (100.00%) |
 | [Foundation L1Map lazy value (0x24226c0)](../research/work-items/RE-001-node115-l1map-lazy-constructors/comparison.json) | `0x24226c0..0x24227d7` | Rust 1.95.0 node115-base Entry::or_insert_with with by-value captures | 259/279 (92.83%) |
 | [Foundation L1Map lazy value (0x2422930)](../research/work-items/RE-001-node115-l1map-lazy-constructors/comparison.json) | `0x2422930..0x2422a37` | Rust 1.95.0 node115-base Entry::or_insert_with with by-value captures | 242/263 (92.02%) |
 | [Foundation L1Map lazy value (0x4da4790)](../research/work-items/RE-001-node115-l1map-lazy-constructors/comparison.json) | `0x4da4790..0x4da48a7` | Rust 1.95.0 node115-base Entry::or_insert_with with by-value captures | 259/279 (92.83%) |

@@ -22,6 +22,7 @@ dependencies = [
  "evm",
  "global-constants",
  "node115-block-number-text",
+ "node115-raw-response-translation",
  "node115-storage-key-builder",
  "zmij",
 ]
@@ -55,7 +56,29 @@ name = "node115-evm-tx-type-names"
 version = "0.1.0"
 
 [[package]]
+name = "node115-json-error-position"
+version = "0.1.0"
+
+[[package]]
+name = "node115-json-string-scanner"
+version = "0.1.0"
+
+[[package]]
+name = "node115-raw-response-translation"
+version = "0.1.0"
+dependencies = [
+ "node115-json-error-position",
+ "node115-json-string-scanner",
+ "node115-replica-response-json",
+ "zmij",
+]
+
+[[package]]
 name = "node115-read-precompile-result"
+version = "0.1.0"
+
+[[package]]
+name = "node115-replica-response-json"
 version = "0.1.0"
 
 [[package]]

@@ -2,6 +2,7 @@
 //! `base/src/bucket_guard.rs:66` (`0x14c2c50..0x14c2d82`, 306 B).
 
 use crate::time::{SECS_PER_DAY, UNIX_EPOCH_DAYS};
+use core::num::NonZeroU64;
 
 /// Maximum millisecond timestamp accepted before falling back to the slow path (`0x14c2c9a`).
 pub const MAX_FAST_PATH_MILLIS: u64 = 0x0292_f57c_e8ac_cbff;
@@ -35,6 +36,15 @@ impl BucketGuard {
             bucket_millis,
             last_bucket: 0,
         }
+    }
+
+    /// Restarts the guard at `now` for a nonzero period. The quotient is stored
+    /// before the period, as the stores at `0x469b8a5`/`0x469b8a9` show
+    /// (node #115 `0x469b7e0..0x469b8b9`, byte-identical; see
+    /// research/work-items/RE-001-node115-epoch-millis-identity).
+    pub fn restart(&mut self, bucket_millis: NonZeroU64, now: &crate::time::NaiveDateTime) {
+        self.last_bucket = crate::time::unix_millis(now) / bucket_millis;
+        self.bucket_millis = bucket_millis.get();
     }
 
     /// Timestamp for the stored bucket, including the target's saturating product

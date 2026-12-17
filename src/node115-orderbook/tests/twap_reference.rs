@@ -31,10 +31,11 @@ fn missing_reference_reschedules_then_finishes() {
                 tick: 1,
             },
             Sz(20),
-            30.0,
+            60.0,
             start,
         );
-        for (i, now) in [start, next].into_iter().enumerate() {
+        let last = Moment::new(739001, 40, 7).unwrap();
+        for (i, now) in [start, next, last].into_iter().enumerate() {
             let key = engine.tracker.queue.pop().unwrap().0;
             assert_eq!((key.user, key.order_id), (user, 1));
             assert_eq!((key.days, key.seconds, key.nanos), now.fields());
@@ -54,7 +55,7 @@ fn missing_reference_reschedules_then_finishes() {
                     .is_none()
             );
             assert_eq!(book.bbo(), (None, None));
-            if i == 0 {
+            if i < 2 {
                 let order = engine
                     .tracker
                     .users
@@ -62,7 +63,7 @@ fn missing_reference_reschedules_then_finishes() {
                     .unwrap()
                     .get_mut(&1)
                     .unwrap();
-                assert_eq!((order.counter, order.filled, order.due), (1, 0, next));
+                assert_eq!((order.counter, order.filled, order.due), (2 + i as u64, 0, [next, last][i]));
                 assert_eq!(engine.tracker.queue.len(), 1);
                 assert!(engine.meta.contains_key(&(user, 1)));
             }
@@ -129,7 +130,7 @@ fn either_missing_perp_side_advances_without_consuming_depth() {
                 .is_none()
         );
         assert_eq!(depth, [Side::Bid, Side::Ask].map(|s| book.l2_levels(s, 1)));
-        assert_eq!(engine.tracker.users[&user][&1].counter, 1);
+        assert_eq!(engine.tracker.users[&user][&1].counter, 2);
         assert_eq!(engine.tracker.queue.pop().unwrap().0.seconds, 130);
         assert!(engine.tracker.queue.is_empty());
     }

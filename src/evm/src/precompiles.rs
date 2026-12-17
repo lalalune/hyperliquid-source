@@ -220,15 +220,28 @@ impl SpotReadState<'_> {
         let &[spot] = self.token_spots.get(token as usize)?.as_slice() else {
             return None;
         };
-        // The reverse lookup uses the token stored at the resolved spot.
-        // If it has no encoded identity the resolver compares the raw index.
         let stored = *self.spot_tokens.get(spot)?;
-        let reverse = self.token_pairs.get(&stored).and_then(|&pair| {
-            let side = self.pairs.get(&pair)?.iter().position(|&t| t == stored)?;
-            Some(BASE.saturating_add(pair.saturating_mul(10)).saturating_add(side as u64))
-        });
-        (reverse.unwrap_or(spot as u64) == u64::from(encoded)).then_some(spot)
+        (spot_identity(spot, stored, self.token_pairs, self.pairs) == u64::from(encoded))
+            .then_some(spot)
     }
+}
+
+// 0x46aac75 uses the raw index for every reverse status >= 2.
+fn spot_identity(
+    spot: usize,
+    stored: u64,
+    token_pairs: &std::collections::BTreeMap<u64, u64>,
+    pairs: &std::collections::BTreeMap<u64, [u64; 2]>,
+) -> u64 {
+    let reverse = token_pairs.get(&stored).and_then(|&pair| {
+        let side = pairs.get(&pair)?.iter().position(|&t| t == stored)?;
+        Some(
+            100_000_000u64
+                .saturating_add(pair.saturating_mul(10))
+                .saturating_add(side as u64),
+        )
+    });
+    reverse.unwrap_or(spot as u64)
 }
 
 /// Read 0x0808 (0x38e35f0). The caller supplies the book value returned by
@@ -394,22 +407,62 @@ impl SpotReadState<'_> {
     /// Errors retain the native low byte when the result price is zero.
     /// None denotes invalid snapshot indices that would hit native bounds checks.
     pub fn complement_price(&self, spot: usize, price: u64) -> Option<Result<(usize, u64), u8>> {
-        let token = self.spot_tokens.get(spot)?;
-        let Some(pair) = self.token_pairs.get(token) else {
+        self.pricing().complement_price(spot, price)
+    }
+
+    fn pricing(&self) -> SpotPricing<'_> {
+        SpotPricing {
+            rows: self,
+            pairs: self.pairs,
+            token_pairs: self.token_pairs,
+        }
+    }
+}
+
+// A missing row is an adapter failure. A readable non-singleton is a
+// native pricing failure and permits fallback to the local book.
+trait PriceRows {
+    fn token_at(&self, spot: usize) -> Option<u64>;
+    fn singleton(&self, token: u64) -> Option<Option<usize>>;
+}
+
+impl PriceRows for SpotReadState<'_> {
+    fn token_at(&self, spot: usize) -> Option<u64> {
+        self.spot_tokens.get(spot).copied()
+    }
+
+    fn singleton(&self, token: u64) -> Option<Option<usize>> {
+        Some(match self.token_spots.get(token as usize)?.as_slice() {
+            &[spot] => Some(spot),
+            _ => None,
+        })
+    }
+}
+
+struct SpotPricing<'a> {
+    rows: &'a dyn PriceRows,
+    pairs: &'a std::collections::BTreeMap<u64, [u64; 2]>,
+    token_pairs: &'a std::collections::BTreeMap<u64, u64>,
+}
+
+impl SpotPricing<'_> {
+    fn complement_price(&self, spot: usize, price: u64) -> Option<Result<(usize, u64), u8>> {
+        let token = self.rows.token_at(spot)?;
+        let Some(pair) = self.token_pairs.get(&token) else {
             return Some(Err(3));
         };
         let Some(&[a, b]) = self.pairs.get(pair) else {
             return Some(Err(4));
         };
         // The first member wins whenever it differs, even for a stale reverse map.
-        let other = if a != *token {
+        let other = if a != token {
             a
-        } else if b != *token {
+        } else if b != token {
             b
         } else {
             return Some(Err(1));
         };
-        let &[index] = self.token_spots.get(other as usize)?.as_slice() else {
+        let Some(index) = self.rows.singleton(other)? else {
             return Some(Err(0));
         };
         Some(match 100_000_000u64.checked_sub(price) {
@@ -443,34 +496,57 @@ impl SpotReadState<'_> {
     ) -> Option<u64> {
         let local = *books.get(spot)?;
         if !excluded {
-            if let Some(price) = self.paired_price(spot, token, |i| books.get(i).copied()) {
+            if let Ok(price) = self
+                .pricing()
+                .paired_price(spot, token, |i| books.get(i).copied())
+            {
                 return Some(price);
             }
         }
         Some(local.fallback_price())
     }
+}
 
+enum PriceFailure {
+    Local,
+    Unavailable,
+}
+
+impl SpotPricing<'_> {
     fn paired_price(
         &self,
         spot: usize,
         token: &u64,
         mut get: impl FnMut(usize) -> Option<SpotBook>,
-    ) -> Option<u64> {
-        let pair = self.pairs.get(self.token_pairs.get(token)?)?;
+    ) -> Result<u64, PriceFailure> {
+        use PriceFailure::{Local, Unavailable};
+        let pair = self
+            .pairs
+            .get(self.token_pairs.get(token).ok_or(Local)?)
+            .ok_or(Local)?;
+        // Both calls at 0x3c4ab2c and 0x3c4ab46 precede the result check.
+        let [first, second] = pair.map(|id| {
+            let index = self.rows.singleton(id).ok_or(Unavailable)?;
+            index
+                .map(|i| get(i).map(|book| (i, book)).ok_or(Unavailable))
+                .transpose()
+        });
         let mut levels = [0; 2];
         let mut stored = [0; 2];
         let mut member = false;
-        for (i, &id) in pair.iter().enumerate() {
-            let &[index] = self.token_spots.get(id as usize)?.as_slice() else {
-                return None;
-            };
-            let book = get(index)?;
+        for (i, entry) in [first?, second?].into_iter().enumerate() {
+            let (index, book) = entry.ok_or(Local)?;
             let mut sides = book.first_levels.map(i64::unsigned_abs);
             if index == spot {
                 member = true;
                 stored[i] = book.last_price;
             } else {
-                let convert = |value| self.complement_price(index, value)?.ok().map(|(_, p)| p);
+                let convert = |value| {
+                    self.complement_price(index, value)
+                        .ok_or(Unavailable)?
+                        .map(|(_, p)| p)
+                        .map_err(|_| Local)
+                };
                 // Complementing reverses the sides. Only absent levels skip conversion.
                 sides.reverse();
                 for value in &mut sides {
@@ -487,7 +563,7 @@ impl SpotReadState<'_> {
         }
         // The caller tests the first result qword, even for an unconverted zero.
         if !member || stored[0] == 0 {
-            return None;
+            return Err(Local);
         }
         let mut values = [0; 6];
         values[..2].copy_from_slice(&stored);
@@ -501,7 +577,7 @@ impl SpotReadState<'_> {
         values[..count].sort_unstable();
         let mid = count / 2;
         let price = values[mid - 1].midpoint(values[mid]);
-        (price != 0).then_some(price)
+        (price != 0).then_some(price).ok_or(Local)
     }
 }
 
@@ -512,6 +588,29 @@ pub struct SpotSnapshot<'a> {
     pub image: &'a [u8],
     pub base: u64,
     pub state: u64,
+}
+
+impl PriceRows for SpotSnapshot<'_> {
+    fn token_at(&self, spot: usize) -> Option<u64> {
+        if spot as u64 >= self.word(self.state, 0x20)? {
+            return None;
+        }
+        self.word(self.word(self.state, 0x18)?, spot.checked_mul(32)?)
+    }
+
+    fn singleton(&self, token: u64) -> Option<Option<usize>> {
+        let count = self.word(self.state, 0x38)?;
+        if token >= count {
+            return None;
+        }
+        let tokens = self.word(self.state, 0x30)?;
+        let row = (token as usize).checked_mul(0x158)?;
+        if self.word(tokens, row.checked_add(0x60)?)? != 1 {
+            return Some(None);
+        }
+        let data = self.word(tokens, row.checked_add(0x58)?)?;
+        Some(Some(usize::try_from(self.word(data, 0)?).ok()?))
+    }
 }
 
 impl SpotSnapshot<'_> {
@@ -532,10 +631,7 @@ impl SpotSnapshot<'_> {
     /// Return the token and whether it bypasses paired pricing. Read only
     /// the selected path. Invalid metadata or unavailable bytes yield None.
     pub fn pricing_route(&self, spot: usize) -> Option<(u64, bool)> {
-        if spot as u64 >= self.word(self.state, 0x20)? {
-            return None;
-        }
-        let token = self.word(self.word(self.state, 0x18)?, spot.checked_mul(32)?)?;
+        let token = self.token_at(spot)?;
         let mut node = self.word(self.state, 0x210)?;
         if node == 0 {
             return Some((token, false));
@@ -595,7 +691,8 @@ impl SpotSnapshot<'_> {
 
     /// Execute 0x0808 with decoded books. Direct exclusion hits need no maps.
     /// Dense entries must agree with the native hash indices. Only singleton
-    /// token memberships are observable here. None denotes an adapter failure.
+    /// token memberships are observable here. Missing selected rows or books
+    /// yield None, while readable non-singletons allow local pricing.
     pub fn execute(
         &self,
         input: &[u8],
@@ -607,7 +704,14 @@ impl SpotSnapshot<'_> {
             Err(output) => return Some(output),
         };
         self.execute_with_price(asset, input.len(), gas_limit, |spot, paired| match paired {
-            Some((state, token)) => state.price_for_route(spot, books, &token, false),
+            Some((state, token)) => {
+                let local = books.get(spot)?;
+                match state.paired_price(spot, &token, |i| books.get(i).copied()) {
+                    Ok(price) => Some(price),
+                    Err(PriceFailure::Local) => Some(local.fallback_price()),
+                    Err(PriceFailure::Unavailable) => None,
+                }
+            }
             None => Some(books.get(spot)?.fallback_price()),
         })
     }
@@ -640,21 +744,53 @@ impl SpotSnapshot<'_> {
             }
             let load = |index| SpotBook::from_snapshot(image, base, books, index);
             if let Some((state, token)) = paired {
-                let mut missing = false;
-                let paired = state.paired_price(spot, &token, |index| {
-                    let book = load(index);
-                    missing |= book.is_none();
-                    book
-                });
-                if missing {
-                    return None;
-                }
-                if paired.is_some() {
-                    return paired;
+                match state.paired_price(spot, &token, load) {
+                    Ok(price) => return Some(price),
+                    Err(PriceFailure::Unavailable) => return None,
+                    Err(PriceFailure::Local) => {}
                 }
             }
             Some(load(spot)?.fallback_price())
         })
+    }
+
+    fn reverse_map(&self, key: u64) -> Option<std::collections::BTreeMap<u64, u64>> {
+        let reverse = self.word(self.state, 0x60)?;
+        let mut token_pairs = std::collections::BTreeMap::new();
+        let reverse_rows = self.records(0x60, 24)?;
+        for i in reverse_rows.clone() {
+            let token = self.word(reverse, i * 24 + 8)?;
+            // The singleton comparison at 0x3c1162b precedes the value load.
+            if reverse_rows.len() == 1 && key != token {
+                continue;
+            }
+            let pair = self.word(reverse, i * 24 + 16)?;
+            if token_pairs.insert(token, pair).is_some() {
+                return None;
+            }
+        }
+        Some(token_pairs)
+    }
+
+    fn pair_map(&self, key: u64) -> Option<std::collections::BTreeMap<u64, [u64; 2]>> {
+        let entries = self.word(self.state, 0xf0)?;
+        let mut pairs = std::collections::BTreeMap::new();
+        let pair_rows = self.records(0xf0, 160)?;
+        for i in pair_rows.clone() {
+            let row = i * 160;
+            let id = self.word(entries, row + 0x98)?;
+            if pair_rows.len() == 1 && key != id {
+                continue;
+            }
+            let members = [
+                self.word(entries, row + 0x18)?,
+                self.word(entries, row + 0x38)?,
+            ];
+            if pairs.insert(id, members).is_some() {
+                return None;
+            }
+        }
+        Some(pairs)
     }
 
     fn execute_with_price(
@@ -662,7 +798,7 @@ impl SpotSnapshot<'_> {
         asset: u32,
         len: usize,
         gas_limit: u64,
-        price: impl FnOnce(usize, Option<(&SpotReadState<'_>, u64)>) -> Option<u64>,
+        price: impl FnOnce(usize, Option<(&SpotPricing<'_>, u64)>) -> Option<u64>,
     ) -> Option<ReadPrecompileOutput> {
         // 0x38e3802 needs only the count to reject a direct index.
         let direct_token = if asset < 10_000 {
@@ -679,86 +815,54 @@ impl SpotSnapshot<'_> {
         } else {
             None
         };
-        let reverse = self.word(self.state, 0x60)?;
-        let mut token_pairs = std::collections::BTreeMap::new();
-        let reverse_rows = self.records(0x60, 24)?;
-        for i in reverse_rows.clone() {
-            let token = self.word(reverse, i * 24 + 8)?;
-            // The singleton comparison at 0x3c1162b precedes the value load.
-            if reverse_rows.len() == 1 && direct_token.is_some_and(|key| key != token) {
-                continue;
-            }
-            let pair = self.word(reverse, i * 24 + 16)?;
-            if token_pairs.insert(token, pair).is_some() {
-                return None;
-            }
-        }
+        // Direct pricing starts with a token, encoded resolution with a pair.
         // Multi-entry lookups assume the dense keys agree with the native index.
-        let direct_pair = if let Some(token) = direct_token {
+        let (spot, token, pairs, token_pairs) = if let Some(token) = direct_token {
+            let token_pairs = self.reverse_map(token)?;
             let Some(&pair) = token_pairs.get(&token) else {
                 return Some(spot_output(len, gas_limit, price(asset as usize, None)?));
             };
-            Some(pair)
+            let pairs = self.pair_map(pair)?;
+            if !pairs.contains_key(&pair) {
+                return Some(spot_output(len, gas_limit, price(asset as usize, None)?));
+            }
+            (asset as usize, token, pairs, token_pairs)
         } else {
-            None
+            let key = u64::from(asset - 100_000_000) / 10;
+            let pairs = self.pair_map(key)?;
+            // 0x46aa709 clears the success bit before reverse resolution.
+            let Some(members) = pairs.get(&key) else {
+                return Some(ReadPrecompileOutput::Error("Invalid spot".into()));
+            };
+            // Admission limits the side to 0 or 1. The bounds failure at
+            // 0x46aa6dc is distinct from a non-singleton at 0x46aa6f2.
+            let token = members[(asset % 10) as usize];
+            let Some(spot) = self.singleton(token)? else {
+                return Some(ReadPrecompileOutput::Error("Invalid spot".into()));
+            };
+            let stored = self.token_at(spot)?;
+            let token_pairs = self.reverse_map(stored)?;
+            if spot_identity(spot, stored, &token_pairs, &pairs) != u64::from(asset) {
+                return Some(ReadPrecompileOutput::Error("Invalid spot".into()));
+            }
+            if self.pricing_route(spot)?.1 {
+                return Some(spot_output(len, gas_limit, price(spot, None)?));
+            }
+            (spot, stored, pairs, token_pairs)
         };
-        let entries = self.word(self.state, 0xf0)?;
-        let mut pairs = std::collections::BTreeMap::new();
-        let pair_rows = self.records(0xf0, 160)?;
-        for i in pair_rows.clone() {
-            let row = i * 160;
-            let id = self.word(entries, row + 0x98)?;
-            if pair_rows.len() == 1 && direct_pair.is_some_and(|key| key != id) {
-                continue;
-            }
-            let members = [
-                self.word(entries, row + 0x18)?,
-                self.word(entries, row + 0x38)?,
-            ];
-            if pairs.insert(id, members).is_some() {
-                return None;
-            }
-        }
-        // Only a pair hit reaches the membership helper at 0x3c11754.
-        if direct_pair.is_some_and(|pair| !pairs.contains_key(&pair)) {
-            return Some(spot_output(len, gas_limit, price(asset as usize, None)?));
-        }
 
-        let spots = self.word(self.state, 0x18)?;
-        let spot_tokens = self
-            .records(0x18, 32)?
-            .map(|i| self.word(spots, i * 32))
-            .collect::<Option<Vec<_>>>()?;
-
-        let tokens = self.word(self.state, 0x30)?;
-        let mut token_spots = Vec::new();
-        for i in self.records(0x30, 0x158)? {
-            let row = i * 0x158;
-            let mut singleton = Vec::new();
-            if self.word(tokens, row + 0x60)? == 1 {
-                let data = self.word(tokens, row + 0x58)?;
-                singleton.push(usize::try_from(self.word(data, 0)?).ok()?);
-            }
-            token_spots.push(singleton);
-        }
-
-        let state = SpotReadState {
-            spot_tokens: &spot_tokens,
-            token_spots: &token_spots,
+        // Reject an impossible native slice size without requiring the
+        // entire slice to be present in this capture.
+        self.word(self.state, 0x38)?.checked_mul(0x158)?;
+        let state = SpotPricing {
+            rows: self,
             pairs: &pairs,
             token_pairs: &token_pairs,
         };
-        let spot = match state.resolve_asset(asset) {
-            Ok(spot) => spot,
-            Err(output) => return Some(output),
-        };
-        let paired = match direct_token {
-            Some(token) => Some((&state, token)),
-            None => {
-                let (token, excluded) = self.pricing_route(spot)?;
-                (!excluded).then_some((&state, token))
-            }
-        };
-        Some(spot_output(len, gas_limit, price(spot, paired)?))
+        Some(spot_output(
+            len,
+            gas_limit,
+            price(spot, Some((&state, token)))?,
+        ))
     }
 }

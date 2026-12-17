@@ -1,0 +1,61 @@
+{
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "target_body_sha256": "34ac5d89dd487992581fb259d36fe7848c680deb6d35e93b6ddce6398cdaaea7",
+ "anchors": {
+  "fde_extent": [
+   "0x4225b80",
+   "0x4225c74"
+  ],
+  "calls": {
+   "0x4225b98": "0x3cca750",
+   "0x4225bf1": "0x37087b0",
+   "0x4225c39": "0x454d470",
+   "0x3c3d911": "0x4225b80"
+  },
+  "callee_extents": {
+   "0x3cca750": "0x3ccabaf",
+   "0x37087b0": "0x37088fa",
+   "0x454d470": "0x454d575"
+  },
+  "panic_message": "Out of bounds access",
+  "location_file": "base/src/l1_map/entry.rs",
+  "location_line_col": [
+   64,
+   17
+  ],
+  "error_immediates": {
+   "already_registered": "66b89700",
+   "ok_niche": "66b8a201"
+  }
+ },
+ "candidates": [
+  {
+   "candidate": "candidate_a_nested",
+   "source_length": 256,
+   "target_length": 244,
+   "extent_equal": false,
+   "aligned_nonreloc_diffs": 181,
+   "equal_prefix_bytes": 8,
+   "source_sha256": "941dbda349c4990270992d7af34c412a8e63401d777a571cff87dff8c6ffea01"
+  },
+  {
+   "candidate": "candidate_b_split_into_mut",
+   "source_length": 248,
+   "target_length": 244,
+   "extent_equal": false,
+   "aligned_nonreloc_diffs": 96,
+   "equal_prefix_bytes": 40,
+   "source_sha256": "4d08f8e71c18c6afa93ae1e4d8b428f55a0bb91b1be5827d6cacc9c20be77bb5"
+  },
+  {
+   "candidate": "candidate_g_merged_into_mut",
+   "source_length": 245,
+   "target_length": 244,
+   "extent_equal": false,
+   "aligned_nonreloc_diffs": 184,
+   "equal_prefix_bytes": 29,
+   "source_sha256": "83b4d0fab4642c70230c24f9404bedd94fe225b1a050718f70dd5801524cdaee"
+  }
+ ],
+ "byte_match": false
+}

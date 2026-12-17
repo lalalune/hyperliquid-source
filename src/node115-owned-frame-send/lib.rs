@@ -3,8 +3,143 @@
 use node115_tcp_frame_plan::CHUNK_BYTES;
 use node115_write_progress::{BOUNDS_FAILURE, CONTINUE, TRANSFORM, advance, charge};
 use std::borrow::Cow;
+use std::cell::Cell;
 use std::io::{self, Write};
+use std::sync::Mutex;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::task::{Poll as Task, Waker};
 use std::time::Duration;
+
+enum Mode<'a> {
+    Blocking,
+    Async,
+    Cooperative(&'a Cell<Option<u8>>, &'a dyn Fn()),
+}
+
+struct Restore<'a>(&'a Cell<Option<u8>>, Option<u8>);
+impl Drop for Restore<'_> {
+    fn drop(&mut self) {
+        self.0.set(self.1);
+    }
+}
+
+// A pending operation or unwind refunds the provisional unit.
+fn poll_progress<R>(
+    budget: &Cell<Option<u8>>,
+    wake: &dyn Fn(),
+    poll: impl FnOnce() -> Task<R>,
+) -> Task<R> {
+    let Some(left) = budget.get() else {
+        return poll();
+    };
+    let Some(next) = left.checked_sub(1) else {
+        wake();
+        return Task::Pending;
+    };
+    let refund = Restore(budget, Some(left));
+    budget.set(Some(next));
+    let result = poll();
+    if result.is_ready() {
+        std::mem::forget(refund);
+    }
+    result
+}
+
+/// Logical outcomes of the lower writable-interest poll (0x5cfd010).
+pub enum WriteReadiness {
+    Ready { bits: u64, generation: u8 },
+    Shutdown,
+    Pending,
+}
+
+impl WriteReadiness {
+    /// Writable interest only. The producer shares this slot and word with
+    /// the poller and owns notification. Recheck while holding the slot so
+    /// publication during registration cannot leave the sender stalled.
+    pub fn poll(shared: &AtomicU64, slot: &Mutex<Option<Waker>>, current: &Waker) -> Self {
+        fn sample(word: u64) -> WriteReadiness {
+            let bits = word & 0xa;
+            if word & (1 << 31) != 0 {
+                WriteReadiness::Shutdown
+            } else if bits != 0 {
+                WriteReadiness::Ready {
+                    bits,
+                    generation: (word >> 16) as u8,
+                }
+            } else {
+                WriteReadiness::Pending
+            }
+        }
+        match sample(shared.load(Ordering::SeqCst)) {
+            Self::Pending => {
+                let mut saved = slot.lock().unwrap_or_else(|e| e.into_inner());
+                match &mut *saved {
+                    Some(old) => old.clone_from(current),
+                    None => *saved = Some(current.clone()),
+                }
+                sample(shared.load(Ordering::SeqCst))
+            }
+            ready => ready,
+        }
+    }
+}
+
+struct SocketWrite<'a, S, R> {
+    send: S,
+    ready: R,
+    shared: &'a AtomicU64,
+    budget: &'a Cell<Option<u8>>,
+    wake: &'a dyn Fn(),
+}
+
+impl<S, R> Write for SocketWrite<'_, S, R>
+where
+    S: FnMut(&[u8]) -> io::Result<usize>,
+    R: FnMut() -> WriteReadiness,
+{
+    fn write(&mut self, data: &[u8]) -> io::Result<usize> {
+        loop {
+            // Only a usable event commits a unit, including when send later fails.
+            let mut shutdown = false;
+            let event = poll_progress(self.budget, self.wake, || match (self.ready)() {
+                WriteReadiness::Ready { bits, generation } => Task::Ready((bits, generation)),
+                WriteReadiness::Pending => Task::Pending,
+                WriteReadiness::Shutdown => {
+                    shutdown = true;
+                    Task::Pending
+                }
+            });
+            let Task::Ready((bits, generation)) = event else {
+                return Err(if shutdown {
+                    io::Error::other("write driver shut down")
+                } else {
+                    io::ErrorKind::WouldBlock.into()
+                });
+            };
+            let result = (self.send)(data);
+            match &result {
+                Ok(n) if *n > 0 && *n < data.len() => {}
+                Err(e) if e.kind() == io::ErrorKind::WouldBlock => {}
+                _ => return result,
+            }
+            // Both CAS loops recheck the generation on every failed exchange.
+            // The 32-bit AND clears high bits even when the event mask is zero.
+            let mask = 0xff003f ^ (bits & 0x33);
+            let _ = self
+                .shared
+                .fetch_update(Ordering::SeqCst, Ordering::SeqCst, |word| {
+                    ((word >> 16) as u8 == generation).then_some(word & mask)
+                });
+            if result.is_ok() {
+                return result;
+            }
+            // WouldBlock re-enters readiness, including its budget check.
+        }
+    }
+    fn flush(&mut self) -> io::Result<()> {
+        Ok(())
+    }
+}
 
 /// Build a chunk timer for a driver with a known monotonic epoch.
 /// Supply this from the arm callback of chunk_deadlines. On the first
@@ -111,10 +246,52 @@ where
     }
 
     pub fn poll<W: Write>(&mut self, writer: &mut W) -> io::Result<Poll> {
-        self.sender
-            .drive(writer, false, &mut self.timer, &mut self.arm, |timer| {
-                timer()
-            })
+        self.sender.drive(
+            writer,
+            Mode::Async,
+            &mut self.timer,
+            &mut self.arm,
+            |timer| timer(),
+        )
+    }
+    /// Share the writer's cooperative budget. None is unconstrained.
+    /// The scheduler supplies wake requests and replenishes between polls.
+    pub fn poll_cooperative<W: Write>(
+        &mut self,
+        writer: &mut W,
+        budget: &Cell<Option<u8>>,
+        wake: &dyn Fn(),
+    ) -> io::Result<Poll> {
+        self.sender.drive(
+            writer,
+            Mode::Cooperative(budget, wake),
+            &mut self.timer,
+            &mut self.arm,
+            |timer| timer(),
+        )
+    }
+    /// Poll a valid socket with stable shared readiness storage. Supply a
+    /// single nonblocking send attempt and a lower writable-interest poll.
+    /// A send WouldBlock retries readiness before considering the timer.
+    pub fn poll_socket(
+        &mut self,
+        send: &mut impl FnMut(&[u8]) -> io::Result<usize>,
+        shared: &AtomicU64,
+        budget: &Cell<Option<u8>>,
+        wake: &dyn Fn(),
+        ready: impl FnMut() -> WriteReadiness,
+    ) -> io::Result<Poll> {
+        self.poll_cooperative(
+            &mut SocketWrite {
+                send,
+                shared,
+                budget,
+                wake,
+                ready,
+            },
+            budget,
+            wake,
+        )
     }
 }
 
@@ -175,7 +352,7 @@ impl FrameSender {
     ) -> io::Result<Poll> {
         self.drive(
             writer,
-            false,
+            Mode::Async,
             &mut None,
             |index| index,
             |index| deadline(*index),
@@ -186,18 +363,26 @@ impl FrameSender {
     /// WouldBlock error and retry interruptions as Write::write_all does.
     /// The caller owns flushing.
     pub fn write_all<W: Write>(mut self, writer: &mut W) -> io::Result<u64> {
-        self.drive(writer, true, &mut None, |_| (), |_| unreachable!())?;
+        self.drive(
+            writer,
+            Mode::Blocking,
+            &mut None,
+            |_| (),
+            |_| unreachable!(),
+        )?;
         Ok(self.charged)
     }
 
     fn drive<W: Write, T>(
         &mut self,
         writer: &mut W,
-        blocking: bool,
+        mode: Mode,
         timer: &mut Option<T>,
         mut arm: impl FnMut(usize) -> T,
         mut deadline: impl FnMut(&mut T) -> std::task::Poll<()>,
     ) -> io::Result<Poll> {
+        let blocking = matches!(mode, Mode::Blocking);
+        let mut started_with_budget = None;
         loop {
             let Some(frame) = self.frame.as_ref() else {
                 return if self.failed {
@@ -215,6 +400,10 @@ impl FrameSender {
                 return Ok(Poll::Complete);
             }
             let current = timer.get_or_insert_with(|| arm(self.offset / CHUNK_BYTES as usize));
+            // 0x5ab66e8 precedes the short-write loop, even on resume.
+            if let Mode::Cooperative(budget, _) = mode {
+                started_with_budget.get_or_insert_with(|| budget.get() != Some(0));
+            }
             if self.chunk_remaining == 0 {
                 self.chunk_remaining = (frame.len() - self.offset).min(CHUNK_BYTES as usize);
                 self.charged = charge(self.charged, self.chunk_remaining as u64);
@@ -223,7 +412,20 @@ impl FrameSender {
             match writer.write(&frame[self.offset..end]) {
                 Err(e) if blocking && e.kind() == io::ErrorKind::Interrupted => continue,
                 Err(e) if !blocking && e.kind() == io::ErrorKind::WouldBlock => {
-                    if deadline(current).is_pending() {
+                    let expiry = if let Mode::Cooperative(budget, wake) = mode {
+                        // 0x5ce9516 temporarily removes the limit only if the
+                        // write exhausted a previously available budget.
+                        let _restore =
+                            if started_with_budget == Some(true) && budget.get() == Some(0) {
+                                Some(Restore(budget, budget.replace(None)))
+                            } else {
+                                None
+                            };
+                        poll_progress(budget, wake, || deadline(current))
+                    } else {
+                        deadline(current)
+                    };
+                    if expiry.is_pending() {
                         return Ok(Poll::Pending);
                     }
                     *timer = None;
@@ -258,6 +460,7 @@ impl FrameSender {
                     self.chunk_remaining = next.remaining as usize;
                     if self.chunk_remaining == 0 {
                         *timer = None;
+                        started_with_budget = None;
                     }
                 }
             }
@@ -412,4 +615,105 @@ mod tests {
         assert_eq!(&writer.output[5..], payload);
         assert!(sender.is_released());
     }
+}
+
+/// Single writer projection of one live driver registration. No read slot
+/// or linked waiters. The shared word is also used by the send CAS loops.
+#[derive(Default)]
+pub struct WriteDriver {
+    pub shared: AtomicU64,
+    slot: Mutex<Option<Waker>>,
+}
+
+impl WriteDriver {
+    pub fn poll(&self, current: &Waker) -> WriteReadiness {
+        WriteReadiness::poll(&self.shared, &self.slot, current)
+    }
+
+    /// Publish decoded readiness on a live registration (before teardown).
+    /// The producer advances 15 bits even though the consumer samples eight.
+    pub fn publish(&self, event: u8) {
+        assert!(event <= 0x3f);
+        let mut old = self.shared.load(Ordering::SeqCst);
+        loop {
+            let next = (old.wrapping_add(1 << 16) & 0x7fff0000) | (old & 63) | u64::from(event);
+            match self
+                .shared
+                .compare_exchange(old, next, Ordering::SeqCst, Ordering::SeqCst)
+            {
+                Ok(_) => break,
+                Err(actual) => old = actual,
+            }
+        }
+        self.notify(event);
+    }
+
+    pub fn shutdown(&self) {
+        self.shared.fetch_or(1 << 31, Ordering::SeqCst);
+        self.notify(0x3f);
+    }
+
+    fn notify(&self, event: u8) {
+        // Select by incoming bits alone. Release the lock before dispatch.
+        if event & 0xa != 0 {
+            let saved = self.slot.lock().unwrap_or_else(|e| e.into_inner()).take();
+            if let Some(task) = saved {
+                task.wake();
+            }
+        }
+    }
+
+    pub fn drive<F, T>(
+        &self,
+        sender: &mut TimedSender<F, T>,
+        send: &mut impl FnMut(&[u8]) -> io::Result<usize>,
+        budget: &Cell<Option<u8>>,
+        wake: &dyn Fn(),
+        current: &Waker,
+    ) -> io::Result<Poll>
+    where
+        F: FnMut(usize) -> T,
+        T: FnMut() -> Task<()>,
+    {
+        sender.poll_socket(send, &self.shared, budget, wake, || self.poll(current))
+    }
+}
+
+/// Dispatch a successful Linux x86-64 epoll batch to live registrations.
+/// Tokens are opaque here. The caller resolves each non-reserved token
+/// without turning arbitrary event data into a pointer.
+pub fn dispatch_epoll<'a>(
+    records: &[[u8; 12]],
+    signal: &mut bool,
+    mut resolve: impl FnMut(u64) -> &'a WriteDriver,
+) {
+    for record in records {
+        let token = u64::from_le_bytes(record[4..].try_into().unwrap());
+        match token {
+            0 => continue,
+            1 => *signal = true,
+            _ => {
+                let flags = u32::from_le_bytes(record[..4].try_into().unwrap());
+                resolve(token).publish(epoll_ready(flags));
+            }
+        }
+    }
+}
+
+fn epoll_ready(flags: u32) -> u8 {
+    const IN: u32 = 1;
+    const PRI: u32 = 2;
+    const OUT: u32 = 4;
+    const ERR: u32 = 8;
+    const HUP: u32 = 16;
+    const RDHUP: u32 = 0x2000;
+    let has = |mask| flags & mask != 0;
+    let read_closed = has(HUP) || (has(IN) && has(RDHUP));
+    let write_closed = has(HUP) || flags == ERR || (has(OUT) && has(ERR));
+    u8::from(has(IN | PRI))
+        | (u8::from(has(OUT)) << 1)
+        | (u8::from(read_closed) << 2)
+        | (u8::from(write_closed) << 3)
+        | (u8::from(has(PRI)) << 4)
+        | (u8::from(has(ERR)) << 5)
 }

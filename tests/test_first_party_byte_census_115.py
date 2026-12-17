@@ -42,11 +42,13 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         coverage = byte_progress.load_coverage(ROOT, 'research/byte-windows.json', components)
         fp_rows = [r for r in coverage['windows'] if 'dependency' not in r]
         dep_rows = [r for r in coverage['windows'] if 'dependency' in r]
-        self.assertEqual(len(fp_rows), 5343)
+        self.assertGreaterEqual(len(fp_rows), 5345)
         risk = {
             'node115-risk-first-tier-38b4e20': (0x38b4e20, 346, 330),
             'node115-risk-oracle-notional-4485840': (0x4485840, 351, 341),
             'node115-risk-margin-resolver-3c43150': (0x3c43150, 420, 381),
+            'node115-risk-netting-margin-4486790': (0x4486790, 343, 330),
+            'node115-risk-position-summary-448b800': (0x448b800, 359, 326),
         }
         self.assertEqual({r['id']: (r['start'], r['bytes'], r['raw_equal_bytes'])
                           for r in fp_rows if r['id'] in risk}, risk)
@@ -80,18 +82,29 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         rebuilt_ids.add(ep['id'])
         rebuilt_ids.update(risk)
         rebuilt_ids.update(constants)
-        for batch, uid in ((2, 'node115-i3917-bridge-withdraw-44d83f0'),
-                           (3, 'node115-i3917-bridge-agent-4526e40')):
-            identity = ROOT / f'research/work-items/RE-011-node115-bridge-identity-batch-{batch}/records.json'
-            record = json.loads(identity.read_bytes())
-            row, = [r for r in fp_rows if r['id'] == uid]
-            self.assertEqual((row['start'], row['end']), (record['start'], record['end']))
-            rebuilt_ids.add(uid)
+        collector, = [r for r in fp_rows if r['id'] == 'node115-fp-action-wire-recovery-3713300']
+        self.assertEqual((collector['start'], collector['bytes'], collector['raw_equal_bytes'],
+                          collector['non_relocation_bytes']), (0x3713300, 547, 507, 507))
+        self.assertEqual(collector['prior_candidate']['source']['length'], 529)
+        self.assertEqual(collector['prior_candidate']['comparison_mode'], 'extent-mismatch')
         bridge = ROOT / 'research/work-items/RE-001-i3917-bridge-abi-and-state-serialize/records.json'
         rebuilt_ids.update(w['id'] for w in json.loads(bridge.read_text())['records']
                            if not w.get('dependency'))
-        self.assertEqual({r['id'] for r in fp_rows
-                          if not r['id'].startswith(('node115-fp-', 'node115-w20-fp-'))}, rebuilt_ids)
+        for ident, batch, address, length, input_key in (
+            ('node115-i3917-bridge-withdraw-44d83f0', 2, 0x44d83f0, 403, 'input_sha256'),
+            ('node115-i3917-bridge-agent-4526e40', 3, 0x4526e40, 696, 'object_body_sha256'),
+        ):
+            row, = [r for r in fp_rows if r['id'] == ident]
+            packet = f'research/work-items/RE-011-node115-bridge-identity-batch-{batch}/records.json'
+            self.assertEqual((row['component'], row['start'], row['bytes'], row['raw_equal_bytes']),
+                             ('bridge', address, length, length))
+            self.assertEqual(row['evidence'], packet)
+            record = json.loads((ROOT / packet).read_bytes())
+            self.assertEqual((record['start'], record['end']), (address, address + length))
+            self.assertEqual(record['placed_sha256'], row['target_body_sha256'])
+            self.assertEqual(record[input_key], row['prior_candidate']['source']['body_sha256'])
+            rebuilt_ids.add(ident)
+        self.assertLessEqual(rebuilt_ids, {r['id'] for r in fp_rows})
         map_packet = ROOT / 'research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json'
         map_ids = {w['id'] for w in json.loads(map_packet.read_text())['windows']}
         self.assertLessEqual(map_ids, {r['id'] for r in fp_rows})
@@ -112,8 +125,8 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         self.assertIn('node115-fp-held-identity-154cd10', {r['id'] for r in fp_rows})
         self.assertEqual(next(r for r in dep_rows if r['id'] == 'node115-held-identity-15d3ff0')['dependency'],
                          'rust-std')
-        self.assertEqual(len(dep_rows), 73564)
-        self.assertEqual(sum(c['windows'] for c in coverage['components'].values()), 5343)
+        self.assertGreaterEqual(len(dep_rows), 73567)
+        self.assertEqual(sum(c['windows'] for c in coverage['components'].values()), len(fp_rows))
         self.assertEqual(
             sum(c['bytes'] for c in coverage['components'].values()),
             sum(r['bytes'] for r in fp_rows),

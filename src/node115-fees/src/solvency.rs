@@ -214,10 +214,7 @@ fn tag_four_decision(
     (volume_floor, signed_floor): (ScaledVlm, i64),
     sink: &mut impl OverflowSink,
 ) -> Result<(), VolumeGateRejection> {
-    let total = base.checked_add(adjustment).unwrap_or_else(|| {
-        sink.report(node115_assets::qtys::OverflowKind::SignedAdd);
-        base.saturating_add(adjustment)
-    });
+    let total = signed_sum(base, adjustment, sink);
     if volume >= volume_floor || total >= signed_floor {
         return Ok(());
     }
@@ -226,4 +223,60 @@ fn tag_four_decision(
         volume_threshold: volume_floor.0 as f64 / 100.0,
         signed_threshold: signed_floor as f64 / 1_000_000.0,
     })
+}
+
+fn signed_sum(base: i64, adjustment: i64, sink: &mut impl OverflowSink) -> i64 {
+    base.checked_add(adjustment).unwrap_or_else(|| {
+        sink.report(node115_assets::qtys::OverflowKind::SignedAdd);
+        base.saturating_add(adjustment)
+    })
+}
+
+/// Distinguish the two exceptional branches from the ordinary 0x187 result.
+#[derive(Debug, PartialEq)]
+pub enum TagFourFailure {
+    BaseOutOfRange,
+    MinimumAdjustment,
+    Rejected(VolumeGateRejection),
+}
+
+/// #115 0x560f259..0x560f491. Each pair supplies the first signed output of
+/// the call through 0x64e6d20 and the f64 at DEX +0x4e0, in storage order.
+pub fn dex_adjustment(
+    values: impl IntoIterator<Item = (i64, f64)>,
+    sink: &mut impl OverflowSink,
+) -> Result<i64, TagFourFailure> {
+    use crate::credit::FILL_FEE_PRE_X100_CAP as LIMIT;
+    let mut total = 0;
+    for (amount, scale) in values {
+        let product = amount as f64 * scale;
+        // Finite conversions truncate and saturate. The absolute-value
+        // guard at 0x560f373 precedes the narrower magnitude bound.
+        let value = if product.is_finite() { product as i64 } else { 0 };
+        if value == i64::MIN {
+            return Err(TagFourFailure::MinimumAdjustment);
+        }
+        total = signed_sum(total, value.clamp(-LIMIT, LIMIT), sink);
+    }
+    Ok(total)
+}
+
+impl TagFourTables<'_> {
+    /// Resolve the leading user's spot base after the volume fold, then
+    /// consume the DEX results lazily, even if volume alone would suffice.
+    pub fn check_with_dex<'a, S: OverflowSink>(
+        &self,
+        leading: &crate::UserAddress,
+        storage: impl FnOnce(u64) -> &'a [[u8; 64]],
+        spot_base: impl FnOnce(&crate::UserAddress, &mut S) -> u64,
+        dexes: impl IntoIterator<Item = (i64, f64)>,
+        floors: (ScaledVlm, i64),
+        sink: &mut S,
+    ) -> Result<(), TagFourFailure> {
+        let volume = self.batches.tag_four_volume(leading, storage, self.perps, &self.spot, sink);
+        let base = i64::try_from(spot_base(leading, sink))
+            .map_err(|_| TagFourFailure::BaseOutOfRange)?;
+        let delta = dex_adjustment(dexes, sink)?;
+        tag_four_decision(volume, (base, delta), floors, sink).map_err(TagFourFailure::Rejected)
+    }
 }

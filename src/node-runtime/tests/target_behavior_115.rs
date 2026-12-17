@@ -91,10 +91,15 @@ fn cli_enforces_node115_chain_position_validators_and_adversarial_inputs() {
     assert!(parse_args(&["--chain"]).is_err());
     assert!(parse_args(&["--chain", "Mainnet"]).is_err());
 
-    // Hidden alias --serve-eth-rpc cannot take a value, nor can --serve-evm-rpc
-    assert!(
-        parse_args(&["--chain", "Mainnet", "run-non-validator", "--serve-eth-rpc=true"]).is_err()
-    );
+    // The split at 0x1631b16 precedes alias lookup. An attached suffix
+    // leaves the RPC switch set, while a separate positional value fails.
+    let parsed = parse_args(&["--chain", "Mainnet", "run-non-validator", "--serve-eth-rpc=true"]).unwrap();
+    assert!(matches!(parsed.command, Command::RunNonValidator { output } if output.serve_evm_rpc));
+    for name in ["--serve-eth-rpX=true", "--serve-evm-rpcx", "--write-fill"] {
+        let error = parse_args(&["--chain", "Mainnet", "run-non-validator", "--replica-cmds-style=X", name])
+            .unwrap_err();
+        assert!(error.to_string().contains("Found argument"), "{error}");
+    }
     assert!(
         parse_args(&["--chain", "Mainnet", "run-non-validator", "--serve-evm-rpc", "1"]).is_err()
     );

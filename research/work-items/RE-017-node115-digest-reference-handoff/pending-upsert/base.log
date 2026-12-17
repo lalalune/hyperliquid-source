@@ -1,0 +1,33 @@
+   Compiling node115-digest-reference-handoff v0.1.0 (src/node115-digest-reference-handoff)
+error[E0599]: no method named `upsert` found for enum `node115_digest_reference_handoff::timer::PendingStorage` in the current scope
+  --> tests/upsert.rs:11:24
+   |
+11 |         assert_eq!(map.upsert(h, Clock(20, 0, 0)), Some(None));
+   |                        ^^^^^^ method not found in `node115_digest_reference_handoff::timer::PendingStorage`
+
+error[E0599]: no method named `upsert` found for enum `node115_digest_reference_handoff::timer::PendingStorage` in the current scope
+  --> tests/upsert.rs:13:20
+   |
+13 |     assert_eq!(map.upsert(7, Clock(20, 5, 0)), Some(Some(Clock(20, 0, 0))));
+   |                    ^^^^^^ method not found in `node115_digest_reference_handoff::timer::PendingStorage`
+
+error[E0599]: no method named `upsert` found for enum `node115_digest_reference_handoff::timer::PendingStorage` in the current scope
+  --> tests/upsert.rs:15:20
+   |
+15 |     assert_eq!(map.upsert(u64::MAX, Clock(20, 0, 0)), Some(None));
+   |                    ^^^^^^ method not found in `node115_digest_reference_handoff::timer::PendingStorage`
+
+error[E0599]: no method named `upsert` found for enum `node115_digest_reference_handoff::timer::PendingStorage` in the current scope
+  --> tests/upsert.rs:54:20
+   |
+54 |     assert_eq!(map.upsert(8, Clock(0, 0, 0)), None);
+   |                    ^^^^^^ method not found in `node115_digest_reference_handoff::timer::PendingStorage`
+
+error[E0599]: no method named `upsert` found for enum `node115_digest_reference_handoff::timer::PendingStorage` in the current scope
+  --> tests/upsert.rs:61:20
+   |
+61 |     assert_eq!(bad.upsert(1, Clock(20, 0, 0)), None);
+   |                    ^^^^^^ method not found in `node115_digest_reference_handoff::timer::PendingStorage`
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `node115-digest-reference-handoff` (test "upsert") due to 5 previous errors

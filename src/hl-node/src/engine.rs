@@ -70,7 +70,8 @@ use node115_fees::tiers::{BuilderFeeRegistry, FeeSchedule};
 use node115_orderbook::Books;
 use node115_orderbook::impact_walk::{aggregate_l2_levels, impact_walk_levels};
 use node115_orderbook::matching::L2Level;
-use node115_orderbook::trigger::TriggerBook;
+use node115_orderbook::slab::OrderRecord;
+use node115_orderbook::trigger::{Tpsl, TriggerBook, TriggerCondition, TriggerOrder};
 use node115_orderbook::twap::TwapEngine;
 use node115_staking::delegation::StakingChain;
 use node115_staking::jailing::{Address as StakingAddress, JailingTime};
@@ -743,6 +744,30 @@ impl NodeEngine {
             })?;
             self.builder_fee_registry.approvals.insert((user, builder), rate);
         }
+        for trig in snap.trigger_orders {
+            let user = parse_hex_20(&trig.user).ok_or_else(|| {
+                EngineError::CheckpointLoad(format!("{}: invalid trigger user address", path.display()))
+            })?;
+            let side = if trig.is_bid { Side::Bid } else { Side::Ask };
+            let tpsl = if trig.is_tp { Tpsl::Tp } else { Tpsl::Sl };
+            self.trigger_book.insert(TriggerOrder {
+                oid: trig.oid,
+                user,
+                side,
+                limit_px: Px(trig.limit_px),
+                sz: Sz(trig.sz),
+                reduce_only: trig.reduce_only,
+                is_position_tpsl: trig.is_position_tpsl,
+                trigger: TriggerCondition {
+                    is_market: trig.is_market,
+                    trigger_px: Px(trig.trigger_px),
+                    tpsl,
+                },
+                timestamp: trig.timestamp,
+                cloid: None,
+                peer_oid: trig.peer_oid,
+            });
+        }
         Ok(())
     }
 
@@ -1211,10 +1236,63 @@ impl NodeEngine {
     }
 
     pub fn spot_user_balances(&self, user: &[u8; 20]) -> Vec<(usize, SpotBalance)> {
-        self.spot_clearinghouse
-            .user_states
-            .get(user)
-            .map(|m| m.iter().map(|(&tok, &bal)| (tok, bal)).collect())
+        self.spot_clearinghouse.user_balances(user)
+    }
+
+    pub fn spot_hold_fits_total(&self, user: &[u8; 20], token: usize, wei: u64) -> bool {
+        self.spot_clearinghouse.spot_hold_fits_total(user, token, wei)
+    }
+
+    pub fn spot_available_covering(
+        &self,
+        user: &[u8; 20],
+        token: usize,
+        wei: u64,
+    ) -> Result<u64, u8> {
+        self.spot_clearinghouse.spot_available_covering(user, token, wei)
+    }
+
+    pub fn books(&self) -> &Books<u32> {
+        &self.books
+    }
+
+    pub fn books_mut(&mut self) -> &mut Books<u32> {
+        &mut self.books
+    }
+
+    pub fn open_orders_for_user(&self, user: &[u8; 20]) -> Vec<(u32, &OrderRecord)> {
+        self.books
+            .open_orders_for_user(user)
+            .into_iter()
+            .map(|(&asset, rec)| (asset, rec))
+            .collect()
+    }
+
+    pub fn trigger_orders_for_user(&self, user: &[u8; 20]) -> Vec<&TriggerOrder> {
+        self.trigger_book.orders_for_user(user)
+    }
+
+    pub fn book_bbo(&self, asset: u32) -> (Option<Px>, Option<Px>) {
+        self.books.bbo(&asset)
+    }
+
+    pub fn all_book_mids(&self) -> Vec<(u32, Px)> {
+        self.books
+            .iter()
+            .filter_map(|(&asset, book)| book.mid_px().map(|mid| (asset, mid)))
+            .collect()
+    }
+
+    pub fn book_l2_snapshot(
+        &self,
+        asset: u32,
+        n_sig_figs: Option<u32>,
+        mantissa: Option<u64>,
+        max_levels: usize,
+    ) -> (Vec<L2Level>, Vec<L2Level>) {
+        self.books
+            .get(&asset)
+            .map(|book| book.l2_snapshot_aggregated(n_sig_figs, mantissa, max_levels))
             .unwrap_or_default()
     }
 
@@ -1231,6 +1309,14 @@ impl NodeEngine {
             .pending_by_user
             .get(user)
             .map_or(0, |v| v.pending_count)
+    }
+
+    pub fn approved_builders_for_user(&self, user: &[u8; 20]) -> Vec<([u8; 20], f64)> {
+        self.builder_fee_registry
+            .approvals
+            .iter()
+            .filter_map(|((u, b), &rate)| if u == user { Some((*b, rate)) } else { None })
+            .collect()
     }
 
     pub fn approved_builder_fee(&self, user: &[u8; 20], builder: &[u8; 20]) -> Option<f64> {
@@ -1380,6 +1466,24 @@ impl NodeEngine {
             .iter()
             .map(|((u, b), &rate)| (format_hex_20(u), format_hex_20(b), rate))
             .collect();
+        let trigger_orders = self
+            .trigger_book
+            .iter()
+            .map(|o| PersistedTriggerOrder {
+                oid: o.oid,
+                user: format_hex_20(&o.user),
+                is_bid: o.side == Side::Bid,
+                limit_px: o.limit_px.0,
+                sz: o.sz.0,
+                reduce_only: o.reduce_only,
+                is_position_tpsl: o.is_position_tpsl,
+                is_market: o.trigger.is_market,
+                trigger_px: o.trigger.trigger_px.0,
+                is_tp: o.trigger.tpsl == Tpsl::Tp,
+                timestamp: o.timestamp,
+                peer_oid: o.peer_oid,
+            })
+            .collect();
         DomainStateSnapshot {
             using_big_blocks: self.using_big_blocks,
             spot_tokens,
@@ -1387,6 +1491,7 @@ impl NodeEngine {
             user_nonces,
             staking_balances,
             builder_fees,
+            trigger_orders,
         }
     }
 
@@ -1681,6 +1786,24 @@ struct DomainStateSnapshot {
     staking_balances: Vec<(String, u64)>,
     #[serde(default)]
     builder_fees: Vec<(String, String, f64)>,
+    #[serde(default)]
+    trigger_orders: Vec<PersistedTriggerOrder>,
+}
+
+#[derive(serde::Serialize, serde::Deserialize)]
+struct PersistedTriggerOrder {
+    oid: u64,
+    user: String,
+    is_bid: bool,
+    limit_px: u64,
+    sz: u64,
+    reduce_only: bool,
+    is_position_tpsl: bool,
+    is_market: bool,
+    trigger_px: u64,
+    is_tp: bool,
+    timestamp: u64,
+    peer_oid: Option<u64>,
 }
 
 #[derive(serde::Serialize, serde::Deserialize)]

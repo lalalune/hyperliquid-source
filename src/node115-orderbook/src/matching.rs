@@ -296,6 +296,33 @@ impl Book {
         self.get_order(oid)
     }
 
+    /// Resting orders belonging to `user`, sorted deterministically by ascending `oid`.
+    pub fn open_orders_for_user(&self, user: &UserAddress) -> Vec<&OrderRecord> {
+        let Some(slots) = self.user_slots.get(user) else {
+            return Vec::new();
+        };
+        let mut out: Vec<&OrderRecord> = slots
+            .iter()
+            .filter_map(|&slot| self.slab.get(slot))
+            .collect();
+        out.sort_unstable_by_key(|o| o.oid);
+        out
+    }
+
+    /// All resting orders in deterministic price-time order (bids best-to-worst FIFO,
+    /// followed by asks best-to-worst FIFO).
+    pub fn open_orders(&self) -> Vec<&OrderRecord> {
+        let mut out = Vec::with_capacity(self.slab.len());
+        for level in self.bids.values().chain(self.asks.values()) {
+            for slot in self.slab.level_slots(level) {
+                if let Some(rec) = self.slab.get(slot) {
+                    out.push(rec);
+                }
+            }
+        }
+        out
+    }
+
     #[inline]
     fn half(&self, side: Side) -> &BTreeMap<i64, Level> {
         match side {

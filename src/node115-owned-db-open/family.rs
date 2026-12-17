@@ -2,7 +2,7 @@
 //! owner is opaque. Only the retained handles are copied into the DB.
 extern crate alloc;
 use crate::resources::RetainedOptions;
-use alloc::{ffi::CString, string::String, vec::Vec};
+use alloc::{collections::BTreeMap, ffi::CString, string::String, vec::Vec};
 
 #[repr(C)]
 pub struct FamilyDescriptor<E, C, N> {
@@ -71,17 +71,14 @@ impl<E, C, N> PreparedFamilies<E, C, N> {
     }
 }
 
-/// Outcome at the boundary before the handle map and DB pointer checks.
+/// Outcome at the boundary before the DB pointer check, with raw or mapped handles.
 /// Values are opaque address words. No native resource is released here.
 #[derive(Debug, PartialEq, Eq)]
-pub enum FamilyCall<T> {
+pub enum FamilyCall<T, H = Vec<usize>> {
     Plain,
     NativeError(T),
     MissingHandle(String),
-    Collected {
-        database: usize,
-        handles: Vec<usize>,
-    },
+    Collected { database: usize, handles: H },
 }
 
 impl<E, C> PreparedFamilies<E, C, usize> {
@@ -92,6 +89,29 @@ impl<E, C> PreparedFamilies<E, C, usize> {
         &self,
         open: impl FnOnce(i32, &[*const core::ffi::c_char], &[usize], &mut [usize]) -> Result<usize, T>,
     ) -> FamilyCall<T> {
+        self.collect_handles(open, |handles| handles)
+    }
+
+    /// Build the intermediate family tree before the database word is
+    /// checked. Equal names retain the first key and the last handle.
+    pub fn map_families<T>(
+        &self,
+        open: impl FnOnce(i32, &[*const core::ffi::c_char], &[usize], &mut [usize]) -> Result<usize, T>,
+    ) -> FamilyCall<T, BTreeMap<String, usize>> {
+        self.collect_handles(open, |handles| {
+            let mut tree = BTreeMap::new();
+            for (descriptor, handle) in self.descriptors.iter().zip(handles) {
+                tree.insert(descriptor.name.clone(), handle);
+            }
+            tree
+        })
+    }
+
+    fn collect_handles<T, H>(
+        &self,
+        open: impl FnOnce(i32, &[*const core::ffi::c_char], &[usize], &mut [usize]) -> Result<usize, T>,
+        collect: impl FnOnce(Vec<usize>) -> H,
+    ) -> FamilyCall<T, H> {
         if self.descriptors.is_empty() {
             return FamilyCall::Plain;
         }
@@ -104,9 +124,88 @@ impl<E, C> PreparedFamilies<E, C, usize> {
             Ok(_) if handles.contains(&0) => FamilyCall::MissingHandle(String::from(
                 "Received null column family handle from DB.",
             )),
-            Ok(database) => FamilyCall::Collected { database, handles },
+            Ok(database) => FamilyCall::Collected {
+                database,
+                handles: collect(handles),
+            },
         }
     }
+}
+
+/// Logical result fields after the successful directory and path checks.
+/// Native DB and family words remain opaque. No native Drop is supplied.
+pub struct OpenedDatabase<E, C, H = usize> {
+    pub path: Vec<u8>,
+    pub retained: Vec<RetainedOptions<E, C>>,
+    pub database: core::num::NonZeroUsize,
+    pub families: BTreeMap<String, H>,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum OpenFailure<T> {
+    Native(T),
+    MissingHandle(String),
+    NullDatabase(String),
+}
+
+impl<E, C> PreparedFamilies<E, C, usize> {
+    /// Both native callbacks capture the checked path and base options.
+    /// The release callback models options destruction and must not unwind.
+    /// This models normal returns only, including native errors.
+    pub fn open_database<T>(
+        self,
+        path: &[u8],
+        plain: impl FnOnce() -> Result<usize, T>,
+        named: impl FnOnce(i32, &[*const core::ffi::c_char], &[usize], &mut [usize]) -> Result<usize, T>,
+        release_options: impl FnMut(usize),
+    ) -> Result<OpenedDatabase<E, C>, OpenFailure<T>> {
+        self.open_with_families(path, plain, named, release_options, core::convert::identity)
+    }
+
+    /// Convert only the surviving family words after a non-null DB return.
+    /// The wrapper receives each word once in key order. It must not unwind.
+    /// Callers supplying owning wrappers must keep the database alive until
+    /// those wrappers have been released.
+    pub fn open_with_families<T, H>(
+        self,
+        path: &[u8],
+        plain: impl FnOnce() -> Result<usize, T>,
+        named: impl FnOnce(i32, &[*const core::ffi::c_char], &[usize], &mut [usize]) -> Result<usize, T>,
+        mut release_options: impl FnMut(usize),
+        wrap: impl FnMut(usize) -> H,
+    ) -> Result<OpenedDatabase<E, C, H>, OpenFailure<T>> {
+        let outcome = self.map_families(named);
+        for descriptor in self.descriptors {
+            drop(descriptor.name);
+            release_options(descriptor.native);
+            drop(descriptor.retained);
+        }
+        let (word, families) = match outcome {
+            FamilyCall::Plain => (plain().map_err(OpenFailure::Native)?, BTreeMap::new()),
+            FamilyCall::NativeError(error) => return Err(OpenFailure::Native(error)),
+            FamilyCall::MissingHandle(message) => return Err(OpenFailure::MissingHandle(message)),
+            FamilyCall::Collected { database, handles } => (database, handles),
+        };
+        let database = core::num::NonZeroUsize::new(word).ok_or_else(|| {
+            OpenFailure::NullDatabase(String::from("Could not initialize database."))
+        })?;
+        Ok(OpenedDatabase {
+            path: path.to_vec(),
+            retained: self.retained,
+            database,
+            families: wrap_families(families, wrap),
+        })
+    }
+}
+
+pub(crate) fn wrap_families<H>(
+    words: BTreeMap<String, usize>,
+    mut wrap: impl FnMut(usize) -> H,
+) -> BTreeMap<String, H> {
+    words
+        .into_iter()
+        .map(|(key, word)| (key, wrap(word)))
+        .collect()
 }
 
 #[cfg(test)]

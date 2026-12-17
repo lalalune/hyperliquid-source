@@ -1,0 +1,9 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+panicked at research/work-items/RE-009-node115-db-parent-unwind/probe.rs:30:14:
+called `Result::unwrap()` on an `Err` value: (Os { code: 17, kind: AlreadyExists, message: "File exists" }, Mark("error", Mutex { data: [], poisoned: false, .. }))
+file ["error", "path", "home"] sole released and reacquired, shared count 1
+panicked at research/work-items/RE-009-node115-db-parent-unwind/probe.rs:24:9:
+injected helper unwind
+inject ["path", "home"] sole released and reacquired, shared count 1
+nested ["collect", "path", "home"] sole released and reacquired, shared count 1

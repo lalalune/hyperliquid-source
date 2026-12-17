@@ -154,7 +154,10 @@ into Unix milliseconds clamped at zero. Tags 0 and 1 map vectors of
   text has no arguments, using the action-wire message table.
 - `SuccessReply::from_result` projects the six modelled `HandlerResult`
   variants to their established arms. Order and TWAP order results return
-  None.
+  None. Update: [RE-010-node115-order-cancel-replies](../RE-010-node115-order-cancel-replies/README.md)
+  added the order arm, so `OrderRejected` now returns an order reply with one
+  error item. `MANIFEST.sha256` pins the extended Rust files, whose tests
+  still check this packet's error reply claims.
 
 `tests/replies.rs` checks all 418 rows of `classes.tsv`: class, code, text
 equality with the action-wire message table, and the converted text. It

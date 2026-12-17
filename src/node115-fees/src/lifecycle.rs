@@ -11,6 +11,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::UserAddress;
+use crate::selection::{FeeState, current_state};
 use crate::tiers::{BaseFeeRates, BuilderFeeError, BuilderFeeRegistry, FeeSchedule};
 
 /// Right-shifted cumulative `RawVlm` cutoff in `0x3c17560..0x3c1756b`:
@@ -178,6 +179,10 @@ pub struct UserFeeLifecycleState {
     pub token_states: BTreeMap<usize, UserRewardEntry>,
     pub active_trial: Option<ActiveFeeTrial>,
     pub last_trial_end_day: Option<u32>,
+    /// Active fee record of the shared map entry (`byte [entry] = 1`, record at `+0x08..+0x80`),
+    /// written by the daily selection at `0x54c8213..0x54c827f`; `None` while the entry is
+    /// absent or inactive.
+    pub fee_state: Option<FeeState>,
 }
 
 impl UserFeeLifecycleState {
@@ -531,32 +536,61 @@ impl FeeLifecycleTracker {
         (user_fee_scale * (ref_disc - user_disc)).max(0.0)
     }
 
-    /// Evaluates `FeeTracker::user_fee_state` (`0x3c18260..0x3c18389`).
-    /// - Zero-fee system addresses (`[0xff; 20]`, `[0xfe; 20]`) return zero rates and `fee_scale = 0.0`.
-    /// - Unknown users return `self.schedule.rates` with `fee_scale = 1.0`.
-    /// - Known users return their active trial effective rates (when present) or schedule base rates
-    ///   with `fee_scale = 1.0`.
+    /// Evaluates `FeeTracker::user_fee_state` (`0x3c18260..0x3c18389`) through
+    /// [`current_state`].
+    /// - Zero-fee system addresses (`[0xff; 20]`, `[0xfe; 20]`) return zero rates and
+    ///   `fee_scale = 0.0`, even when an entry exists.
+    /// - An active record (`fee_state`) is returned as stored: its rates and its factor as
+    ///   `fee_scale` (`0x3c182d3..0x3c1837e`; interpreted in
+    ///   `RE-004-node115-fee-tier-selection-115/reader.py`).
+    /// - Otherwise users return `self.schedule.rates` with `fee_scale = 1.0`.
+    /// - A modeled active trial keeps its effective rates with `fee_scale = 1.0`. How the trial
+    ///   writer fills the shared entry is not re-derived here.
+    ///
+    /// Rate lanes 0 and 1 are cross and add (quote input `+0x3c`); lanes 2 and 3 are taken as
+    /// spot cross and add from the base-rate field order.
     #[must_use]
     pub fn user_fee_state(&self, user: &UserAddress) -> UserFeeStateSnapshot {
-        if is_zero_fee_system_address(user) {
+        let entry = self
+            .user_states
+            .get(user)
+            .filter(|_| !is_zero_fee_system_address(user));
+        if let Some(trial) = entry.and_then(|s| s.active_trial) {
             return UserFeeStateSnapshot {
-                rates: BaseFeeRates {
-                    perp_cross: 0.0,
-                    perp_add: 0.0,
-                    spot_cross: 0.0,
-                    spot_add: 0.0,
-                },
-                fee_scale: 0.0,
-                active_trial: None,
+                rates: trial.effective_rates,
+                fee_scale: 1.0,
+                active_trial: Some(trial),
             };
         }
-        let active_trial = self.user_states.get(user).and_then(|s| s.active_trial);
-        let rates = active_trial.map_or(self.schedule.rates, |t| t.effective_rates);
+        let base = self.schedule.rates;
+        let state = current_state(
+            [
+                base.perp_cross,
+                base.perp_add,
+                base.spot_cross,
+                base.spot_add,
+            ],
+            user,
+            entry.and_then(|s| s.fee_state.as_ref()),
+        );
+        let [perp_cross, perp_add, spot_cross, spot_add] = state.rates;
         UserFeeStateSnapshot {
-            rates,
-            fee_scale: 1.0,
-            active_trial,
+            rates: BaseFeeRates {
+                perp_cross,
+                perp_add,
+                spot_cross,
+                spot_add,
+            },
+            fee_scale: state.factor,
+            active_trial: None,
         }
+    }
+
+    /// Applies one selected record as the daily driver does at `0x54c8213..0x54c827f`: the
+    /// entry becomes active and holds the record. The change test and tag filtering stay with
+    /// the caller (see [`crate::selection::FeeStateMap::update`]).
+    pub fn record_fee_state(&mut self, user: UserAddress, state: FeeState) {
+        self.user_states.entry(user).or_default().fee_state = Some(state);
     }
 
     /// Evaluates `FeeTracker::register_referrer` (`0x3c193d0..0x3c1a24b`).

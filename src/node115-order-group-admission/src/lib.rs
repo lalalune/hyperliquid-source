@@ -8,6 +8,11 @@ pub type PreparedRow = [u8; 72];
 pub enum ProjectionError {
     UnsupportedMode,
     InvalidDirection,
+    /// Cold growth exits, never native order status words.
+    CapacityOverflow,
+    AllocationFailed {
+        bytes: u64,
+    },
 }
 
 /// Returns the native status (0x1a2 on success). The caller has already passed

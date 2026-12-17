@@ -6,7 +6,7 @@
 
 pub mod index;
 
-use crate::weight_update::amount::{AmountStore, BaseFallback, IndexedAmounts};
+use crate::weight_update::amount::{BaseFallback, BaseOverflow, BaseStop, IndexedAmounts};
 use crate::{sat_add_i64, sat_add_u64};
 
 /// Overflow event emitted by [`vault_amount`] (`0x44a9430`).
@@ -232,12 +232,118 @@ pub fn packed_amount(
     amounts: &IndexedAmounts<'_>,
     values: &[[u64; 12]],
 ) -> Result<(VaultAmountResult, ConversionAccumulators), ConversionStop> {
-    let converted = convert_base_store(amounts.base.lookup(key), values)?;
+    packed_amount_reporting(key, amounts, values, |_| {})
+        .map_err(|e| conversion_stop(e, values.len()))
+}
+
+fn conversion_stop(stop: BaseStop, len: usize) -> ConversionStop {
+    match stop {
+        BaseStop::Bounds { index, .. } => ConversionStop::IndexOutOfBounds { index, len },
+        BaseStop::InvalidProduct => ConversionStop::UnwrapPanic,
+        BaseStop::ZeroDivisor => ConversionStop::DivideByZeroHalt,
+    }
+}
+
+/// Retain diagnostics from completed rows on a later stop. On a bounds
+/// failure the loop also writes four partial words to the caller's buffer.
+/// Settlement diagnostics are returned separately on success.
+pub fn packed_amount_reporting(
+    key: &crate::Address,
+    amounts: &IndexedAmounts<'_>,
+    values: &[[u64; 12]],
+    report: impl FnMut(BaseOverflow),
+) -> Result<(VaultAmountResult, ConversionAccumulators), BaseStop> {
+    let converted = convert_reporting(amounts.base.lookup(key), values, report)?;
     let held = amounts.held.lookup(key).balances.held();
     Ok((
         finish_third(key, converted.signed_total, held, &amounts.third),
         converted,
     ))
+}
+
+/// Returning diagnostic calls made while preparing a weight change.
+/// The address identifies the amount lookup active at each nested call.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WeightDiagnostic {
+    Weight(crate::weight_update::OverflowSite),
+    Conversion(crate::Address, BaseOverflow),
+    Settlement(crate::Address, AmountOverflow),
+}
+
+/// Prepare the snapshot inputs at 0x44add10. A failed conversion prevents
+/// later child lookups and leaves no change available for write_back.
+/// Children must be supplied in tree order. The running amount only
+/// affects diagnostics and is discarded at the snapshot join.
+pub fn prepare_packed_weight(
+    initial: i64,
+    delta: i64,
+    owner: crate::weight_update::AmountOwner<'_>,
+    amounts: &IndexedAmounts<'_>,
+    values: &[[u64; 12]],
+    mut report: impl FnMut(WeightDiagnostic),
+) -> Result<crate::weight_update::WeightChange, (crate::Address, BaseStop)> {
+    use crate::weight_update::{OverflowSite, WeightChange};
+
+    let change = WeightChange::prepare(initial, delta, || {
+        report(WeightDiagnostic::Weight(OverflowSite::Total))
+    });
+    if delta <= 0 {
+        return Ok(change);
+    }
+    let children = if owner.mode == 2 {
+        owner.children.unwrap_or_default()
+    } else {
+        &[]
+    };
+    let mut aggregate = 0i64;
+    for &key in std::iter::once(&owner.key).chain(children) {
+        let (amount, _) = packed_amount_reporting(&key, amounts, values, |event| {
+            report(WeightDiagnostic::Conversion(key, event))
+        })
+        .map_err(|stop| (key, stop))?;
+        for event in amount.overflows {
+            report(WeightDiagnostic::Settlement(key, event));
+        }
+        aggregate = aggregate.checked_add(amount.value).unwrap_or_else(|| {
+            report(WeightDiagnostic::Weight(OverflowSite::ChildAmount));
+            aggregate.saturating_add(amount.value)
+        });
+    }
+    Ok(change)
+}
+
+/// Inputs saved across the amount prepass in 0x44ad9e0. The owner key
+/// selects the first amount, while the target selects the share to adjust.
+pub struct PackedWeightUpdate<'a> {
+    pub initial: i64,
+    pub delta: i64,
+    pub owner: crate::weight_update::AmountOwner<'a>,
+    pub target: crate::Address,
+    pub seed: [u8; 12],
+}
+
+impl PackedWeightUpdate<'_> {
+    /// Snapshot and rewrite the owner's weights only after all lookups
+    /// return. A stop preserves the rows but retains prior diagnostics and
+    /// any lazy defaults initialized by the amount calls.
+    pub fn apply(
+        self,
+        rows: &mut std::collections::BTreeMap<crate::Address, crate::weight_update::Value>,
+        amounts: &IndexedAmounts<'_>,
+        values: &[[u64; 12]],
+        report: impl FnMut(WeightDiagnostic),
+    ) -> Result<(), (crate::Address, BaseStop)> {
+        let change = prepare_packed_weight(
+            self.initial,
+            self.delta,
+            self.owner,
+            amounts,
+            values,
+            report,
+        )?;
+        change.write_back(rows, self.target, self.seed);
+        Ok(())
+    }
 }
 
 /// Direct-mode call at 0x44a949d. Each payload excludes the ring key.
@@ -246,34 +352,31 @@ pub fn convert_base_store(
     cell: &BaseFallback,
     values: &[[u64; 12]],
 ) -> Result<ConversionAccumulators, ConversionStop> {
-    fn decode(key: u64, words: &[u64; 8]) -> (u64, ConversionRow) {
-        (
-            key,
-            ConversionRow {
-                tag: words[0] as u32,
-                divisor: words[0] >> 32,
-                offset: words[1] as i64,
-                multiplier: words[2] as i64,
-                precision: words[7] as u32,
-            },
-        )
-    }
-    let convert = |items: &mut dyn Iterator<Item = (u64, ConversionRow)>| {
-        accumulate_rows(
-            cell.start,
-            true,
-            items,
-            values,
-            |row| row[4],
-            ConversionMode::DirectDivisor,
-            0,
-            |_, _, _| unreachable!(),
-        )
-    };
-    match &cell.entries.rows {
-        AmountStore::Ring(rows) => convert(&mut rows.iter().map(|(k, v)| decode(*k, v))),
-        AmountStore::Tree(rows) => convert(&mut rows.iter().map(|(&k, v)| decode(k, v))),
-    }
+    convert_reporting(cell, values, |_| {}).map_err(|e| conversion_stop(e, values.len()))
+}
+
+fn convert_reporting(
+    cell: &BaseFallback,
+    values: &[[u64; 12]],
+    mut report: impl FnMut(BaseOverflow),
+) -> Result<ConversionAccumulators, BaseStop> {
+    let mut signed_overflows = 0;
+    let mut unsigned_overflows = 0;
+    let sums = cell.convert_rows(values, |event| {
+        match event {
+            BaseOverflow::Row | BaseOverflow::Signed => signed_overflows += 1,
+            BaseOverflow::Unsigned => unsigned_overflows += 1,
+        }
+        report(event);
+    })?;
+    Ok(ConversionAccumulators {
+        signed_total: sums.total,
+        unsigned_second: sums.reserve,
+        unsigned_magnitude: sums.magnitude,
+        signed_offset_total: sums.adjusted_start,
+        signed_overflows,
+        unsigned_overflows,
+    })
 }
 
 fn accumulate_rows<V>(

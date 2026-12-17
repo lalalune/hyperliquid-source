@@ -1,0 +1,79 @@
+target sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+base: 016ecc764dbf4951b64fbe938efef13ec4246e26
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+Linux 7.0.0-44-generic x86_64
+
+$ cargo +1.95.0 test  --offline --locked --manifest-path src/node115-fee-window-scan/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test inputs_outside_the_relation_are_refused ... ok
+test every_sealed_row_matches ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ cargo +1.95.0 test --release --offline --locked --manifest-path src/node115-fee-window-scan/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test inputs_outside_the_relation_are_refused ... ok
+test every_sealed_row_matches ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ cargo +1.95.0 test  --offline --locked --manifest-path src/node115-fee-active-scaling/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test every_sealed_row_matches ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ cargo +1.95.0 test --release --offline --locked --manifest-path src/node115-fee-active-scaling/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test every_sealed_row_matches ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ cargo +1.95.0 test  --offline --locked --manifest-path src/node115-mixed-tuple-threshold/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test every_sealed_row_matches_for_all_three_leaves ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ cargo +1.95.0 test --release --offline --locked --manifest-path src/node115-mixed-tuple-threshold/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test every_sealed_row_matches_for_all_three_leaves ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ cargo +1.95.0 test  --offline --locked --manifest-path src/node115-adjacent-last/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test every_sealed_row_matches_including_the_tail ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ cargo +1.95.0 test --release --offline --locked --manifest-path src/node115-adjacent-last/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test every_sealed_row_matches_including_the_tail ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ cargo +1.95.0 test  --offline --locked --manifest-path src/node115-wrapped-u64-search/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test unmeasured_geometry_is_refused ... ok
+test every_sealed_row_matches_for_both_leaves ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ cargo +1.95.0 test --release --offline --locked --manifest-path src/node115-wrapped-u64-search/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test unmeasured_geometry_is_refused ... ok
+test every_sealed_row_matches_for_both_leaves ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ python3 -m unittest -v tests/test_sealed_corpus_crates_115.py
+test_sources_match_every_sealed_row (tests.test_sealed_corpus_crates_115.SealedCorpusCrates.test_sources_match_every_sealed_row) ... ok
+test_wrong_sources_fail_the_comparison (tests.test_sealed_corpus_crates_115.SealedCorpusCrates.test_wrong_sources_fail_the_comparison) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests
+
+OK

@@ -28,7 +28,28 @@ pub struct FundingBatch {
     pub missing_keys: Vec<u64>,
 }
 
+/// The two checked arithmetic exits before the rate call.
+#[derive(Debug, PartialEq, Eq)]
+pub enum KeyFault {
+    Multiply { row: usize },
+    Add { row: usize, index: u64 },
+}
+
 impl FundingBatch {
+    /// Fold in caller order. On failure the batch describes the temporary
+    /// map and missing list at the fault, before any settlement or unwind.
+    pub fn read_into(
+        &mut self,
+        rows: &[Row],
+        configs: &[Config<'_>],
+        exclusions: &[BTreeSet<u64>],
+    ) -> Result<(), KeyFault> {
+        assert_eq!(rows.len(), exclusions.len());
+        visit_rates(rows, configs, |read| {
+            self.collect_reads(std::slice::from_ref(&read), exclusions)
+        })
+    }
+
     /// Apply direct helper results in traversal order before settlement.
     pub fn collect_reads(&mut self, reads: &[RateRead], exclusions: &[BTreeSet<u64>]) {
         for read in reads {
@@ -46,23 +67,65 @@ impl FundingBatch {
 /// Snapshot direct rate-helper results in outer-row then inner-index order.
 /// Pass successful reads to FundingBatch::collect_reads for the caller fallback.
 pub fn read_rates(rows: &[Row], configs: &[Config<'_>]) -> Result<Vec<RateRead>, Stop> {
-    assert_eq!(rows.len(), configs.len(), "paired row premise");
     let mut results = Vec::new();
+    visit_rates(rows, configs, |read| results.push(read)).map_err(|_| Stop::KeyOverflow)?;
+    Ok(results)
+}
+
+fn visit_rates(
+    rows: &[Row],
+    configs: &[Config<'_>],
+    mut visit: impl FnMut(RateRead),
+) -> Result<(), KeyFault> {
+    assert_eq!(rows.len(), configs.len(), "paired row premise");
     for (row_index, (row, config)) in rows.iter().zip(configs).enumerate() {
         for index in 0..row.item_count {
             let key = row
                 .group_word
                 .checked_mul(10_000)
-                .and_then(|x| x.checked_add(index))
-                .ok_or(Stop::KeyOverflow)?;
-            results.push(RateRead {
+                .ok_or(KeyFault::Multiply { row: row_index })?
+                .checked_add(index)
+                .ok_or(KeyFault::Add {
+                    row: row_index,
+                    index,
+                })?;
+            visit(RateRead {
                 row: row_index,
                 key,
                 value: rate(key, &row.samples, config),
             });
         }
     }
-    Ok(results)
+    Ok(())
+}
+
+/// A stop preserves completed rows. The failing settlement can already
+/// have changed external balances, but its samples have not been cleared.
+#[derive(Debug, PartialEq, Eq)]
+pub enum DistributionStop<E> {
+    Read(KeyFault),
+    Settlement { row: usize, error: E },
+}
+
+/// Enter after the distribution gate. All paired rows contribute to one
+/// map before settlement begins. The callback includes result cleanup.
+pub fn distribute<E>(
+    rows: &mut [Row],
+    configs: &[Config<'_>],
+    exclusions: &[BTreeSet<u64>],
+    mut settle: impl FnMut(usize, &BTreeMap<u64, f64>) -> Result<(), E>,
+) -> Result<(), DistributionStop<E>> {
+    let mut batch = FundingBatch::default();
+    batch
+        .read_into(rows, configs, exclusions)
+        .map_err(DistributionStop::Read)?;
+    drop(batch.missing_keys);
+    for (index, row) in rows.iter_mut().enumerate() {
+        settle(index, &batch.rates)
+            .map_err(|error| DistributionStop::Settlement { row: index, error })?;
+        reset_after_normal_helper(row);
+    }
+    Ok(())
 }
 
 /// Resume at the native selected reset after the intervening per-row helper

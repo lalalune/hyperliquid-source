@@ -1,0 +1,30 @@
+matches 80 80
+branch inversion 0x5ce9519 matches 64
+branch inversion 0x5ce9521 matches 68
+branch inversion 0x5ce9529 matches 32
+branch inversion 0x5cf2d94 matches 0
+branch inversion 0x5cf2d99 matches 28
+branch inversion 0x5cf2ea2 matches 4
+branch inversion 0x5cf2eac matches 56
+branch inversion 0x5ab68a2 matches 0
+matches send, errno (144, 246)
+mutated 0x5cdfd88 je 0x5cdfcf0 (120, 246)
+mutated 0x5cdfde8 je 0x5cdfe0b (120, 246)
+mutated 0x5cdfd72 and r12d, 0x32 (140, 246)
+mutated 0x5cdfd76 xor r12, 0xff003e (132, 246)
+mutated 0x5cdfdca and r12d, 0x32 (140, 246)
+mutated 0x5cdfdce xor r12, 0xff003e (132, 246)
+mutated 0x5cdfd63 cmp al, 0xc (120, 242)
+mutated 0x5cdf243 mov al, 0xc (120, 244)
+reject inversion 0x5ab6887 je
+reject inversion 0x5cf2d99 jne
+reject inversion 0x5cf2dc1 je
+reject inversion 0x5cead76 jae
+reject inversion 0x5cead7b jno
+reject inversion 0x5c84247 jne
+reject inversion 0x5a52497 jne
+ticks (24, 24)
+mutated immediate 0x5cead89 (20, 24)
+mutated immediate 0x5ceadfa (8, 24)
+mutated immediate 0x5ceae19 (18, 24)
+ownership [(0, 'false'), (2, 'false'), (1, 'true'), (0, 'false'), (2, 'false'), (1, 'true')]

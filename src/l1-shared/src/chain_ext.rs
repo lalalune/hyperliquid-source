@@ -108,8 +108,13 @@ pub const GATED_TAG3_EXTRA: Address = [
 ];
 
 /// Exact sorted set in static `0x64fdbb0` ([`GATED_TAG3_EXTRA`] plus the Mainnet set). Its only
-/// readers (`0x2aeb936`, `0x2cb6f56`) run after `cmp byte ptr [rbx + 0x72], 3`; the type of that
-/// gate byte is not established, so no chain-selector function is offered for this set.
+/// readers (`0x2aeb936`, `0x2cb6f56`) run after `cmp byte ptr [rbx + 0x72], 3`.
+///
+/// The `+0x72` gate byte is a `Chain` discriminant: in both node-run poll futures
+/// (`0x2aeaef0`, `0x2cb6500`) the init arm copies the future's byte `+0x70 -> +0x72`
+/// (`movzx eax, byte [rbx+0x70]; mov byte [rbx+0x72], al`) and the gated set is read only when that
+/// byte equals `3` (`ChainKind::Mainnet`). Evidence:
+/// `research/work-items/RE-015-node115-locus-chain-field-and-gate`.
 pub const GATED_TAG3_ADDRESSES: [Address; 5] = [
     GATED_TAG3_EXTRA,
     MAINNET_ADDRESSES[0],
@@ -117,6 +122,23 @@ pub const GATED_TAG3_ADDRESSES: [Address; 5] = [
     MAINNET_ADDRESSES[2],
     MAINNET_ADDRESSES[3],
 ];
+
+/// Models the `+0x72`-gated read of static `0x64fdbb0`: the gated set is used iff the `Chain`
+/// discriminant is `Mainnet` (gate `== 3`); every other chain takes the ungated path and never
+/// reaches this set. Returns `None` where the native gate is not taken.
+pub const fn gated_tag3_addresses(chain: ChainKind) -> Option<&'static [Address; 5]> {
+    match chain {
+        ChainKind::Mainnet => Some(&GATED_TAG3_ADDRESSES),
+        _ => None,
+    }
+}
+
+/// Returns `Some(true/false)` for membership in the `+0x72`-gated set when the gate fires
+/// (`Mainnet`), and `None` for every chain that does not reach static `0x64fdbb0`.
+pub fn is_gated_tag3_address(chain: ChainKind, addr: &Address) -> Option<bool> {
+    let set = gated_tag3_addresses(chain)?;
+    Some(set.binary_search(addr).is_ok())
+}
 
 /// Resolves selector `0x46f40b0`: Mainnet selects static `0x64fdb90`; every other tag tail-calls
 /// `0x46f3fc0` (see [`chain_addresses`]), so `Local` keeps the `invalid chain` error.

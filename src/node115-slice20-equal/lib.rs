@@ -11,6 +11,7 @@ pub mod sentinel_pair;
 pub mod tag95;
 pub mod tag95_drain;
 pub mod tag95_headers;
+pub mod tag95_native;
 pub mod tag95_records;
 pub mod tag95_tracker;
 pub mod tracker;

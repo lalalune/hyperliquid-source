@@ -6,6 +6,11 @@ use crate::{
     PreparedRow, ProjectionError,
 };
 
+pub mod asset;
+pub mod batch;
+pub mod spot;
+pub mod storage;
+
 pub type InputRow = [u8; 56];
 pub type Image = [u8; 112];
 
@@ -38,37 +43,67 @@ pub fn prepare(
     helpers: &mut impl Conversion,
     output: &mut Image,
 ) -> Result<Batch, ProjectionError> {
+    run(
+        input,
+        rows,
+        descriptor.into(),
+        helpers,
+        output,
+        Conversion::precheck,
+        |helpers, _, row, _| Ok(helpers.convert(row, identity)),
+    )
+}
+
+// The precheck and every conversion target the same caller slot at rsp+0x40.
+fn run<H: Checks, E: From<ProjectionError>>(
+    input: &[u8; 88],
+    rows: &[InputRow],
+    descriptor: storage::Storage<'_>,
+    helpers: &mut H,
+    output: &mut Image,
+    precheck: impl FnOnce(&mut H, &[InputRow], u32) -> Image,
+    mut convert: impl FnMut(&mut H, usize, &InputRow, Image) -> Result<Image, E>,
+) -> Result<Batch, E> {
     let mode = u32::from_le_bytes(input[80..84].try_into().unwrap());
     if mode > 3 {
-        return Err(ProjectionError::UnsupportedMode);
+        return Err(ProjectionError::UnsupportedMode.into());
     }
     let parameter = if mode == 3 {
         u32::from_le_bytes(input[84..].try_into().unwrap())
     } else {
         0
     };
-    let initial = helpers.precheck(rows, parameter);
+    let mut buffers = storage::Buffers::new(descriptor);
+    let initial = precheck(helpers, rows, parameter);
     if !successful(&initial) {
         *output = initial;
+        buffers.release_input(input);
+        buffers.reject(input);
         return Ok(Batch::Rejected([initial]));
     }
     let mut prepared = Vec::new();
-    for row in rows {
+    let mut result = initial;
+    for (index, row) in rows.iter().enumerate() {
         if row[54] == 2 {
             break;
         }
-        let result = helpers.convert(row, identity);
+        result = convert(helpers, index, row, result)?;
         if !successful(&result) {
             *output = result;
+            buffers.release_input(input);
+            buffers.reject(input);
             return Ok(Batch::Rejected([result]));
         }
+        buffers.reserve(prepared.len())?;
         prepared.push(result[8..80].try_into().unwrap());
     }
-    let [capacity, pointer] = descriptor;
+    buffers.release_input(input);
+    let [capacity, pointer] = buffers.descriptor;
     let status = finish(input, capacity, pointer, &prepared, helpers, output)?;
     Ok(if status == 0x1a2 {
         Batch::Prepared(prepared)
     } else {
+        buffers.reject(input);
         Batch::Rejected([*output])
     })
 }
@@ -734,6 +769,8 @@ enum NumericFailure {
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum AdmissionError {
+    Spot(spot::Bounds),
+    DexIdentity,
     InvalidDecimals,
     Route(RouteError),
 }

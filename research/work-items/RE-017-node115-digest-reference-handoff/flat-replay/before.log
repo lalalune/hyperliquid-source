@@ -1,0 +1,43 @@
+   Compiling node115-digest-reference-handoff v0.1.0 (PROJECT/src/node115-digest-reference-handoff)
+error[E0422]: cannot find struct, variant or union type `PendingRing` in this scope
+  --> tests/flat.rs:15:23
+   |
+15 |     let mut pending = PendingRing {
+   |                       ^^^^^^^^^^^ not found in this scope
+
+error[E0422]: cannot find struct, variant or union type `PendingRing` in this scope
+  --> tests/flat.rs:43:27
+   |
+43 |         let mut pending = PendingRing {
+   |                           ^^^^^^^^^^^ not found in this scope
+
+error[E0599]: no method named `replay_pending_ring` found for struct `node115_digest_reference_handoff::TrackerProjection` in the current scope
+  --> tests/flat.rs:21:10
+   |
+20 |       let result = TrackerProjection::default()
+   |  __________________-
+21 | |         .replay_pending_ring(
+   | |_________-^^^^^^^^^^^^^^^^^^^
+   |
+help: there is a method `replay_pending_tree` with a similar name
+   |
+21 -         .replay_pending_ring(
+21 +         .replay_pending_tree(
+   |
+
+error[E0599]: no method named `replay_pending_ring` found for struct `node115_digest_reference_handoff::TrackerProjection` in the current scope
+  --> tests/flat.rs:56:18
+   |
+55 | /             tracker
+56 | |                 .replay_pending_ring(
+   | |_________________-^^^^^^^^^^^^^^^^^^^
+   |
+help: there is a method `replay_pending_tree` with a similar name
+   |
+56 -                 .replay_pending_ring(
+56 +                 .replay_pending_tree(
+   |
+
+Some errors have detailed explanations: E0422, E0599.
+For more information about an error, try `rustc --explain E0422`.
+error: could not compile `node115-digest-reference-handoff` (test "flat") due to 4 previous errors

@@ -117,7 +117,7 @@ pub enum Decoded {
         data: Option<Data>,
     },
 }
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Response {
     Success {
         tag: u64,

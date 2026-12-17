@@ -1755,3 +1755,61 @@ impl GossipResponseWire {
         }
     }
 }
+
+/// Caller result after the address wrapper at #115 0x5aac901.
+#[derive(Debug, PartialEq, Eq)]
+pub enum GossipResponse {
+    ClientBlocks(Result<Vec<ClientWire>, ClientBlocksErrorWire>),
+    Addresses(crate::peers::PeerSet),
+    Status(Option<GossipStatusWire>),
+}
+
+impl GossipResponse {
+    /// Decode one response with the same budget and calendar as the wire view.
+    pub fn decode_with_calendar<R: Reader>(
+        decoder: &mut DecoderImpl<R>,
+        date_from_ce_days: impl FnMut(i32) -> u32,
+    ) -> Result<Self, DecodeError> {
+        match GossipResponseWire::decode_with_calendar(decoder, date_from_ce_days)? {
+            GossipResponseWire::ClientBlocks(result) => Ok(Self::ClientBlocks(result)),
+            GossipResponseWire::Status(status) => Ok(Self::Status(status)),
+            GossipResponseWire::Addresses(rows) => {
+                let peers = rows
+                    .into_iter()
+                    .map(|row| crate::peers::Peer {
+                        key: (row.fixed as u32).to_le_bytes(),
+                        value: row.value,
+                        flag: row.flag,
+                    })
+                    .collect();
+                Ok(Self::Addresses(crate::peers::PeerSet::from_wire(peers)))
+            }
+        }
+    }
+}
+
+/// Request prefix at #115 0x5aac6a0. Only tag zero carries two scalars.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum GossipRpcRequest {
+    ClientBlocks { first: u64, second: u64 },
+    Peers,
+    Status,
+}
+
+impl Decode for GossipRpcRequest {
+    fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
+        match decoder.read_u32()? {
+            0 => Ok(Self::ClientBlocks {
+                first: decoder.read_u64()?,
+                second: decoder.read_u64()?,
+            }),
+            1 => Ok(Self::Peers),
+            2 => Ok(Self::Status),
+            found => Err(DecodeError::UnexpectedVariant {
+                type_name: "GossipRpcRequest",
+                allowed: &AllowedEnumVariants::Range { min: 0, max: 2 },
+                found,
+            }),
+        }
+    }
+}

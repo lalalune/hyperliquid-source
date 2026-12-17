@@ -4,6 +4,9 @@ use super::{AbstractionKind, Field, MultiSigPayload, UserSignedAction};
 pub use crate::signed_action_four_field::ContainerMode;
 use crate::{eip712, recover, rmp_signable, ActionContext};
 
+mod governance;
+pub use governance::{GovernanceBody, GovernanceValue};
+
 /// The serializer's human-readable flag is independent of struct-map mode.
 /// 0x226b6e6 selects the representation of the EVM data newtype.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -23,6 +26,11 @@ impl UserSignedAction<'_> {
         mode: ContainerMode,
         data_mode: DataMode,
     ) -> Result<Vec<u8>, LengthOverflow> {
+        if let Some(body) = self.governance() {
+            let mut bytes = Vec::new();
+            body.try_append(&mut bytes, mode, |out, value| value.append(out))?;
+            return Ok(bytes);
+        }
         let fields = self.action.fields();
         let count = 3 + fields.len() as u8;
         let header = match mode {
@@ -81,6 +89,14 @@ pub(super) fn prefixed_hex(bytes: &[u8]) -> Result<String, LengthOverflow> {
     Ok(hex)
 }
 
+fn uint_hex(mut id: [u8; 32]) -> String {
+    id.reverse();
+    let mut hex = prefixed_hex(&id).expect("fixed 32-byte integer");
+    let zeros = hex[2..].bytes().take_while(|&b| b == b'0').count();
+    hex.drain(2..2 + zeros.min(63));
+    hex
+}
+
 pub(super) struct Writer {
     pub(super) bytes: Vec<u8>,
     pub(super) mode: ContainerMode,
@@ -120,12 +136,8 @@ impl Writer {
         Ok(())
     }
 
-    fn u256(&mut self, mut id: [u8; 32]) -> Result<(), LengthOverflow> {
-        id.reverse();
-        let mut hex = prefixed_hex(&id)?;
-        let zeros = hex[2..].bytes().take_while(|&b| b == b'0').count();
-        hex.drain(2..2 + zeros.min(63));
-        self.string(&hex)
+    fn u256(&mut self, id: [u8; 32]) -> Result<(), LengthOverflow> {
+        self.string(&uint_hex(id))
     }
 
     fn uint(&mut self, n: u64) {

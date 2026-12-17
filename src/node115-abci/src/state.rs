@@ -13,6 +13,7 @@ use std::fs::{self, File};
 use std::io::{self, Write};
 use std::path::Path;
 
+pub mod named_checkpoint;
 pub mod restore;
 pub mod save_link;
 
@@ -46,9 +47,10 @@ pub const CHECKPOINT_JSON_INITIAL_CAPACITY: usize = 0x80;
 /// Two-space pretty-JSON indentation literal at `0x26a2e4b` (`.rodata 0x5f3cc0`).
 pub const CHECKPOINT_JSON_INDENT: &str = "  ";
 
-/// Buffered ABCI state serialization capacity proven at `0x26a2881` (`state.rs:193/195`)
-/// and `0x4e4b8c1` (`state.rs:161`): `0x1000400` (`16 MiB + 1 KiB = 16,778,240` bytes).
-pub const STATE_SERIALIZE_BUF_CAPACITY: usize = 0x100_0400;
+/// Initial output capacity in all four named MessagePack wrappers.
+/// At 0x4e4b89a and 0x26a2856 the Vec starts as (0, 1, 0). The separate
+/// serializer options are recorded in [`named_checkpoint::STATE_RMP_OPTIONS`].
+pub const STATE_SERIALIZE_BUF_CAPACITY: usize = 0;
 
 /// Nanoseconds-per-second divisor proven at `0x26a2979` (`.rodata 0x458d50` = `1e9_f64`).
 pub const ELAPSED_NANOS_PER_SEC: f64 = 1_000_000_000.0;

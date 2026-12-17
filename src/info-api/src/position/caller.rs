@@ -8,6 +8,14 @@ use std::num::NonZeroI64;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CallerStop {
     ContextSnapshot,
+    CrossMode,
+    GroupCacheMiss,
+    GroupCacheConversion,
+    CrossTree,
+    RequirementOverflow,
+    AccountIndex,
+    AccountInitialization,
+    ExpectedIsolated,
     GroupIndex,
     Selection(super::SelectionStop),
     MarkIndex,

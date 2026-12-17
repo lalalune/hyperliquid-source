@@ -1,0 +1,9 @@
+error[E0599]: no method named `select_ordered_batches` found for enum `ProposalStep<E>` in the current scope
+  --> research/work-items/RE-008-node115-hotstuff-vote-and-qc/proposal-prefix-watermark/compare.rs:16:44
+   |
+16 |                         let selected=ready.select_ordered_batches(&state,rows,9,&mut mark,flag);
+   |                                            ^^^^^^^^^^^^^^^^^^^^^^ method not found in `ProposalStep<()>`
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0599`.

@@ -66,6 +66,149 @@ pub enum DecoderInput<'a> {
     },
 }
 
+/// Arguments to the scalar visitors at 0x341ff00. Reading the argument
+/// does not imply acceptance by the checkpoint visitor. Preserve float bits.
+#[derive(Debug, PartialEq, Eq)]
+pub enum CheckpointScalar {
+    Null,
+    Bool(bool),
+    U8(u8),
+    U16(u16),
+    U32(u32),
+    U64(u64),
+    I8(i8),
+    I16(i16),
+    I32(i32),
+    I64(i64),
+    F32Bits(u32),
+    F64Bits(u64),
+}
+
+/// First dispatch in the checkpoint Rmp decoder, before visiting any elements.
+#[derive(Debug, PartialEq, Eq)]
+pub enum CheckpointPrefix<'a> {
+    /// Raw bytes before the string validation call at 0x3267467.
+    Str(&'a [u8]),
+    Binary(&'a [u8]),
+    Scalar(CheckpointScalar),
+    Map(u32),
+    Array(u32),
+    /// Unsupported dispatch. The caller still owns the entire input.
+    Deferred,
+}
+
+impl CheckpointPrefix<'_> {
+    /// The top-level AbciStateDe visitor rejects even valid strings.
+    /// Return an offline handle from store for the owned tag-6 diagnostic.
+    /// Invalid UTF-8 replaces the temporary byte-array rejection at
+    /// 0x3267579, so no text allocation needs to escape in that case.
+    pub fn string_rejection(&self, store: impl FnOnce(String) -> u64) -> Option<DecoderError> {
+        let Self::Str(bytes) = self else {
+            return None;
+        };
+        let words = match std::str::from_utf8(bytes) {
+            Ok(text) => {
+                let message = format!("invalid type: string {text:?}, expected struct AbciStateDe");
+                let capacity = message.capacity() as u64;
+                let len = message.len() as u64;
+                [6, capacity, store(message), len]
+            }
+            Err(error) => {
+                let reason = error.error_len().map_or(0, |n| 1 | ((n as u64) << 8));
+                [7, error.valid_up_to() as u64, reason, 0]
+            }
+        };
+        Some(DecoderError::Rmp(words))
+    }
+}
+
+impl<'a> DecoderInput<'a> {
+    /// Read one fresh marker at 0x3266520. Only the second span advances.
+    /// The error image zeros unused padding and retains ELF descriptor VAs.
+    pub fn read_prefix(&mut self) -> Result<CheckpointPrefix<'a>, DecoderError> {
+        use CheckpointPrefix::*;
+        let Self::Rmp {
+            span_10: cursor,
+            byte_20: 1,
+            argument: 0,
+            ..
+        } = self
+        else {
+            return Ok(Deferred);
+        };
+        let eof = |stage| DecoderError::Rmp([stage, 0x64622f0, 0, 0]);
+        let (&marker, rest) = cursor.split_first().ok_or_else(|| eof(0))?;
+        let width = match marker {
+            0x00..=0xc3 | 0xe0..=0xff => 0,
+            0xc4 | 0xcc | 0xd0 | 0xd9 => 1,
+            0xc5 | 0xcd | 0xd1 | 0xda | 0xdc | 0xde => 2,
+            0xc6 | 0xca | 0xce | 0xd2 | 0xdb | 0xdd | 0xdf => 4,
+            0xcb | 0xcf | 0xd3 => 8,
+            _ => return Ok(Deferred),
+        };
+        let Some((field, tail)) = rest.split_at_checked(width) else {
+            // The short length read drains even an incomplete field.
+            *cursor = &rest[rest.len()..];
+            return Err(eof(1));
+        };
+        *cursor = tail;
+        use CheckpointScalar as S;
+        let scalar = match marker {
+            0x00..=0x7f => S::U8(marker),
+            0xe0..=0xff => S::I8(marker as i8),
+            0xc0 => S::Null,
+            0xc2 | 0xc3 => S::Bool(marker == 0xc3),
+            0xca => S::F32Bits(u32::from_be_bytes(field.try_into().unwrap())),
+            0xcb => S::F64Bits(u64::from_be_bytes(field.try_into().unwrap())),
+            0xcc => S::U8(field[0]),
+            0xcd => S::U16(u16::from_be_bytes(field.try_into().unwrap())),
+            0xce => S::U32(u32::from_be_bytes(field.try_into().unwrap())),
+            0xcf => S::U64(u64::from_be_bytes(field.try_into().unwrap())),
+            0xd0 => S::I8(field[0] as i8),
+            0xd1 => S::I16(i16::from_be_bytes(field.try_into().unwrap())),
+            0xd2 => S::I32(i32::from_be_bytes(field.try_into().unwrap())),
+            0xd3 => S::I64(i64::from_be_bytes(field.try_into().unwrap())),
+            _ => return Self::read_compound(marker, field, cursor),
+        };
+        Ok(Scalar(scalar))
+    }
+
+    fn read_compound(
+        marker: u8,
+        field: &[u8],
+        cursor: &mut &'a [u8],
+    ) -> Result<CheckpointPrefix<'a>, DecoderError> {
+        use CheckpointPrefix::*;
+        let tail = *cursor;
+        let count = field.iter().fold(0u32, |n, &b| (n << 8) | u32::from(b));
+        match marker {
+            0x80..=0x8f => Ok(Map(u32::from(marker & 15))),
+            0x90..=0x9f => Ok(Array(u32::from(marker & 15))),
+            0xa0..=0xbf | 0xc4..=0xc6 | 0xd9..=0xdb => {
+                let len = if marker < 0xc0 {
+                    usize::from(marker & 31)
+                } else {
+                    count as usize
+                };
+                // A short body leaves its bytes unread (0x3267287).
+                let (body, remaining) = tail
+                    .split_at_checked(len)
+                    .ok_or(DecoderError::Rmp([1, 0x25_0000_0003, 0, 0]))?;
+                *cursor = remaining;
+                if (0xc4..=0xc6).contains(&marker) {
+                    Ok(Binary(body))
+                } else {
+                    Ok(Str(body))
+                }
+            }
+            0xde | 0xdf => Ok(Map(count)),
+            0xdc | 0xdd => Ok(Array(count)),
+            0xc1 => Err(DecoderError::Rmp([0xc102, 0, 0, 0])),
+            _ => unreachable!(),
+        }
+    }
+}
+
 /// Initialized offline images of decoder outputs. Words are opaque handles,
 /// never native pointers to dereference or a promise about Rust enum layout.
 #[derive(Debug, PartialEq, Eq)]
@@ -325,6 +468,36 @@ impl DecoderError {
             }
         }
         self.checkpoint_detail(render)
+    }
+
+    /// Format a checkpoint diagnostic against immutable, relocated snapshots.
+    /// For a custom I/O error the caller models Display(function, receiver).
+    /// No captured function is called. Missing records or failed formatting
+    /// propagate as None.
+    pub fn checkpoint_detail_from_snapshot<'a>(
+        &self,
+        lookup: impl Fn(u64) -> Option<&'a [u8]>,
+        strerror: impl FnOnce(i32, &mut [u8; 128]) -> i32,
+        display: impl FnOnce(u64, u64) -> Option<String>,
+    ) -> Option<String> {
+        let Self::Rmp([header, word, handle, len]) = *self else {
+            return None;
+        };
+        let message = match header as u8 {
+            0 | 1 if word & 3 == 1 => {
+                let object = lookup(word - 1)?;
+                let receiver = snapshot_word(object, 0)?;
+                let table = lookup(snapshot_word(object, 8)?)?;
+                let function = snapshot_word(table, 32)?;
+                display(function, receiver)?
+            }
+            0 | 1 if word & 3 == 0 => RmpArgument::Io(word).borrowed_text(lookup)?.into(),
+            5 | 6 => RmpArgument::Text { handle, len }
+                .borrowed_text(lookup)?
+                .into(),
+            _ => return self.checkpoint_detail_with_os(strerror, |_| unreachable!()),
+        };
+        self.rmp_detail(|_| message)
     }
 
     /// Detail hook for the nine table entries at 0x944260. Do not index

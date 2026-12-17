@@ -333,3 +333,222 @@ impl SideTwoStore {
         true
     }
 }
+
+/// Numeric effects only. Formatting and downstream calls are omitted.
+#[derive(Debug, PartialEq)]
+pub enum QuantityEffect {
+    Missing,
+    Accumulated,
+    Bypassed,
+    Converted(SideTwoScalars),
+}
+
+impl SideTwoStore {
+    /// Event dispatch in 0x2d301b0 assuming successful formatting.
+    /// For tag 200, word is event +8. For tag 418, rows are the slice
+    /// at +16/+24. Other tags use neither in this projection.
+    pub fn event_quantities(
+        &mut self,
+        key: u64,
+        tag: u16,
+        word: u64,
+        rows: &[[u8; 648]],
+        pairs: &[[u64; 2]],
+        tokens: &[Decimals],
+    ) -> Result<QuantityEffect, Stop> {
+        let Some(value) = self.selected(key) else {
+            return Ok(QuantityEffect::Missing);
+        };
+        match tag {
+            418 => {
+                accumulate_side_two(value, rows);
+                Ok(QuantityEffect::Accumulated)
+            }
+            // A register BT uses the low six bits. The nonnegative
+            // fallback index 2 is clear in the same mask.
+            200 if word >> 63 == 0 || (0x07fc_02f9u64 >> (word & 63)) & 1 == 0 => {
+                Ok(QuantityEffect::Bypassed)
+            }
+            _ => side_two_scalars(value[..64].try_into().unwrap(), pairs, tokens)
+                .map(QuantityEffect::Converted),
+        }
+    }
+}
+
+/// Active bytes passed at 0x2d31455 or 0x2d31517, before callee effects.
+#[derive(Debug, PartialEq, Eq)]
+pub enum SideTwoAction {
+    Signal(u64),
+    Queue([u8; 40]),
+}
+
+/// On a second lookup hit, supply the already resolved 12-byte time.
+/// Unlike the display interval, the limit uses whole minutes truncated
+/// directly from binary64 seconds, rejecting non-normal quotients.
+pub fn advance_side_two(
+    value: &mut [u8; 104],
+    key: u64,
+    time: [u8; 12],
+    account: [u8; 20],
+) -> SideTwoAction {
+    value[72..84].copy_from_slice(&time);
+    let word = |offset: usize| u64::from_le_bytes(value[offset..offset + 8].try_into().unwrap());
+    let count = word(64).saturating_add(1);
+    let reached = word(48) >= word(8);
+    let minutes = f64::from_bits(word(16)) / 60.0;
+    let whole = if minutes.is_normal() {
+        minutes as u64
+    } else {
+        0
+    };
+    let limit = whole.saturating_mul(2).saturating_add(1);
+    value[64..72].copy_from_slice(&count.to_le_bytes());
+    if reached || count > limit {
+        SideTwoAction::Signal((1 << 63) + 2)
+    } else {
+        let mut entry = [0; 40];
+        entry[..8].copy_from_slice(&key.to_le_bytes());
+        entry[8..20].copy_from_slice(&time);
+        entry[20..].copy_from_slice(&account);
+        SideTwoAction::Queue(entry)
+    }
+}
+
+/// Decoded caller inputs. The account identifies this store. The key
+/// selects a value within it. Rows are used only for tag 418.
+pub struct SideTwoEvent<'a> {
+    pub account: [u8; 20],
+    pub key: u64,
+    pub tag: u16,
+    pub word: u64,
+    pub rows: &'a [[u8; 648]],
+}
+
+impl SideTwoStore {
+    /// Join the two lookups at 0x2d301b0 and 0x2d30eb0 under stable
+    /// storage. Supply both time helper results, and context +96.
+    /// Stops before the final signal or queue call.
+    pub fn dispatch_quantities(
+        &mut self,
+        event: SideTwoEvent<'_>,
+        pairs: &[[u64; 2]],
+        tokens: &[Decimals],
+        first: [u8; 12],
+        context_time: [u8; 12],
+        adjusted: [u8; 12],
+    ) -> Result<(QuantityEffect, Option<SideTwoAction>), Stop> {
+        let effect =
+            self.event_quantities(event.key, event.tag, event.word, event.rows, pairs, tokens)?;
+        let action = match effect {
+            QuantityEffect::Accumulated | QuantityEffect::Bypassed => {
+                // 0x2d31122 compares the first word signed, then two unsigned.
+                let order = |t: [u8; 12]| {
+                    (
+                        i32::from_le_bytes(t[..4].try_into().unwrap()),
+                        u32::from_le_bytes(t[4..8].try_into().unwrap()),
+                        u32::from_le_bytes(t[8..].try_into().unwrap()),
+                    )
+                };
+                let time = if order(first) < order(context_time) {
+                    adjusted
+                } else {
+                    first
+                };
+                self.selected(event.key)
+                    .map(|value| advance_side_two(value, event.key, time, event.account))
+            }
+            QuantityEffect::Missing | QuantityEffect::Converted(_) => None,
+        };
+        Ok((effect, action))
+    }
+}
+
+/// Successful second-store removal at 0x2d2d6b4. The caller passes
+/// the value to 0x2a81550 after testing the side discriminator.
+#[derive(Debug, PartialEq, Eq)]
+pub struct RemovedQuantity {
+    pub value: [u8; 104],
+    pub cleanup_account: bool,
+}
+
+/// Signal continuation with the first store exhausted (0x2d2d04e)
+/// and the account already resolved to a sorted second-store ring.
+/// Error 212 also covers a removed value with the absent niche at +34.
+/// In that case deletion stands but the account cleanup path is skipped.
+pub fn remove_side_two(ring: &mut SideTwoRing, key: u64) -> Result<RemovedQuantity, u16> {
+    let index = side_two_position(ring, &key).map_err(|_| 212u16)?;
+    let (_, value) = ring.remove(index).unwrap();
+    if value[34] == 2 {
+        return Err(212);
+    }
+    Ok(RemovedQuantity {
+        value,
+        cleanup_account: ring.is_empty(),
+    })
+}
+
+/// The 40-byte queue at owner +0 precedes the account table at +24.
+/// Input must already satisfy the minimum-heap order. Allocation is
+/// assumed to succeed, as on the normal return path of 0x24b96e0.
+#[inline(never)]
+pub fn enqueue_side_two(heap: &mut Vec<[u8; 40]>, entry: &[u8; 40]) {
+    fn priority(row: &[u8; 40]) -> (i32, u32, u32, &[u8], u64) {
+        (
+            i32::from_le_bytes(row[8..12].try_into().unwrap()),
+            u32::from_le_bytes(row[12..16].try_into().unwrap()),
+            u32::from_le_bytes(row[16..20].try_into().unwrap()),
+            &row[20..],
+            u64::from_le_bytes(row[..8].try_into().unwrap()),
+        )
+    }
+    let mut index = heap.len();
+    heap.push(*entry);
+    while index != 0 {
+        let parent = (index - 1) / 2;
+        if priority(&heap[parent]) <= priority(entry) {
+            break;
+        }
+        heap[index] = heap[parent];
+        index = parent;
+    }
+    heap[index] = *entry;
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum QuantityContinuation {
+    NoAction,
+    Queued,
+    RingRemoval(Result<RemovedQuantity, u16>),
+    TreeSignal(u64),
+}
+
+impl SideTwoStore {
+    /// Continue the second lookup under the same assumptions as
+    /// dispatch_quantities and remove_side_two. Times are the first
+    /// candidate, context time and adjusted candidate, in that order.
+    /// A tree signal still requires a separate removal implementation.
+    pub fn schedule_quantities(
+        &mut self,
+        event: SideTwoEvent<'_>,
+        pairs: &[[u64; 2]],
+        tokens: &[Decimals],
+        [first, context, adjusted]: [[u8; 12]; 3],
+        heap: &mut Vec<[u8; 40]>,
+    ) -> Result<(QuantityEffect, QuantityContinuation), Stop> {
+        let key = event.key;
+        let (effect, action) =
+            self.dispatch_quantities(event, pairs, tokens, first, context, adjusted)?;
+        let next = match action {
+            None => QuantityContinuation::NoAction,
+            Some(SideTwoAction::Queue(entry)) => {
+                enqueue_side_two(heap, &entry);
+                QuantityContinuation::Queued
+            }
+            Some(SideTwoAction::Signal(tag)) => match self {
+                Self::Ring(ring) => QuantityContinuation::RingRemoval(remove_side_two(ring, key)),
+                Self::Tree(_) => QuantityContinuation::TreeSignal(tag),
+            },
+        };
+        Ok((effect, next))
+    }
+}

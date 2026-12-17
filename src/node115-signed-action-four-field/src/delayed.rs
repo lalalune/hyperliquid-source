@@ -4,6 +4,93 @@ use super::{
     write_str, write_u64, ContainerMode, FourFieldAction,
 };
 
+fn write_array_len(out: &mut Vec<u8>, len: u32) {
+    match len {
+        0..=15 => out.push(0x90 | len as u8),
+        16..=65535 => {
+            out.push(0xdc);
+            out.extend_from_slice(&(len as u16).to_be_bytes());
+        }
+        _ => {
+            out.push(0xdd);
+            out.extend_from_slice(&len.to_be_bytes());
+        }
+    }
+}
+
+fn cancel_batch(
+    prefix: &[u8],
+    mode: ContainerMode,
+    record: &[u8],
+    snapshot_base: u64,
+    snapshot: &[u8],
+) -> Option<Vec<u8>> {
+    // Vec capacity is not consulted by 0x2271a40. The next byte after
+    // the descriptor selects whether the trailing f field exists.
+    let flag = *record.get(32)?;
+    if flag > 1 {
+        return None;
+    }
+    let count = u32::try_from(u64::from_le_bytes(record[24..32].try_into().ok()?)).ok()?;
+    // 0x22784d0 advances by 20 for client IDs, with no tail padding.
+    let client = record[0] == 0x8a;
+    let stride = if client { 20 } else { 16 };
+    let entries = if count == 0 {
+        &[][..]
+    } else {
+        let ptr = u64::from_le_bytes(record[16..24].try_into().ok()?);
+        let bytes = (count as usize).checked_mul(stride)?;
+        ptr.checked_add(bytes as u64)?;
+        let offset = usize::try_from(ptr.checked_sub(snapshot_base)?).ok()?;
+        snapshot.get(offset..)?.get(..bytes)?
+    };
+    let map = mode == ContainerMode::Map;
+    let pair = if map { 0x82 } else { 0x92 };
+    let mut out = prefix.to_vec();
+    out.push(pair + flag);
+    field_str(
+        &mut out,
+        mode,
+        "type",
+        if client { b"cancelByCloid" } else { b"cancel" },
+    );
+    if map {
+        write_str(&mut out, b"cancels");
+    }
+    write_array_len(&mut out, count);
+    for item in entries.chunks_exact(stride) {
+        out.push(pair);
+        if client {
+            let asset = u32::from_le_bytes(item[16..20].try_into().ok()?);
+            field_u64(&mut out, mode, "asset", asset.into());
+            // 0x25e2bf8 requests fixed-width hex in memory order.
+            let mut id = [0; 34];
+            id[..2].copy_from_slice(b"0x");
+            for (pair, byte) in id[2..].chunks_exact_mut(2).zip(&item[..16]) {
+                pair[0] = hex_digit(byte >> 4);
+                pair[1] = hex_digit(byte & 15);
+            }
+            field_str(&mut out, mode, "cloid", &id);
+        } else {
+            let asset = u32::from_le_bytes(item[8..12].try_into().ok()?);
+            field_u64(&mut out, mode, "a", asset.into());
+            field_u64(
+                &mut out,
+                mode,
+                "o",
+                u64::from_le_bytes(item[..8].try_into().ok()?),
+            );
+        }
+    }
+    if flag != 0 {
+        if map {
+            write_str(&mut out, b"f");
+        }
+        out.push(0xc3);
+    }
+    Some(out)
+}
+
 /// Serialize one supported native action, preserving the caller's output prefix.
 /// The full tag word is required. Only initialized fields need to be supplied.
 /// Snapshot bounds and selector checks are adapter policy.
@@ -18,8 +105,23 @@ pub fn encode_action_record(
     let tag = word(0)?;
     let name: &[u8] = match tag {
         0x86 => b"noop",
+        0x89 | 0x8a => return cancel_batch(prefix, mode, record, snapshot_base, snapshot),
         0x8b => b"claimRewards",
         0x98 => b"scheduleCancel",
+        0xa9 => {
+            // 0x29ab270 emits the trailing asset before the leading TWAP id.
+            let asset = u32::from_le_bytes(record.get(16..20)?.try_into().ok()?);
+            let mut out = prefix.to_vec();
+            out.push(if mode == ContainerMode::Map {
+                0x83
+            } else {
+                0x93
+            });
+            field_str(&mut out, mode, "type", b"twapCancel");
+            field_u64(&mut out, mode, "a", asset.into());
+            field_u64(&mut out, mode, "t", word(8)?);
+            return Some(out);
+        }
         0xc6 => b"reassessFees",
         0xce => b"agentEnableDexAbstraction",
         _ => {
@@ -132,6 +234,62 @@ pub fn encode_delayed_record(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn client_id_preserves_zeroes_and_uses_the_last_four_bytes_for_asset() {
+        let mut r = [0u8; 33];
+        r[0] = 0x8a;
+        r[24] = 1;
+        r[32] = 1;
+        let mut item = [0u8; 20];
+        item[15] = 0xaf;
+        item[16] = 7;
+        let encode = |end| encode_action_record(&[], ContainerMode::Array, &r, 0, &item[..end]);
+        assert_eq!(encode(19), None);
+        assert_eq!(
+            encode(20).unwrap(),
+            b"\x93\xadcancelByCloid\x91\x92\x07\xd9\x220x000000000000000000000000000000af\xc3"
+        );
+    }
+
+    #[test]
+    fn cancellation_lengths_and_last_initialized_byte() {
+        for (n, marker) in [
+            (15, vec![0x9f]),
+            (16, vec![0xdc, 0, 16]),
+            (65535, vec![0xdc, 255, 255]),
+            (65536, vec![0xdd, 0, 1, 0, 0]),
+        ] {
+            let mut out = vec![];
+            write_array_len(&mut out, n);
+            assert_eq!(out, marker);
+        }
+        let mut r = [0u8; 33];
+        r[0] = 0x89;
+        r[24] = 1;
+        let encode =
+            |end, pool: &[u8]| encode_action_record(&[], ContainerMode::Array, &r[..end], 0, pool);
+        assert_eq!(encode(32, &[0; 16]), None);
+        assert_eq!(encode(33, &[0; 15]), None);
+        assert_eq!(encode(33, &[0; 16]).unwrap(), b"\x92\xa6cancel\x91\x92\0\0");
+    }
+
+    #[test]
+    fn twap_cancel_uses_only_twenty_bytes_and_keeps_the_high_id_bits() {
+        let mut r = [0xff; 24];
+        r[..8].copy_from_slice(&0xa9u64.to_le_bytes());
+        r[8..16].copy_from_slice(&(1u64 << 32).to_le_bytes());
+        r[16..20].copy_from_slice(&128u32.to_le_bytes());
+        let encode = |end| encode_action_record(&[1], ContainerMode::Map, &r[..end], 0, &[]);
+        for end in 0..20 {
+            assert!(encode(end).is_none());
+        }
+        assert_eq!(encode(20), encode(24));
+        assert_eq!(
+            encode(20).unwrap(),
+            b"\x01\x83\xa4type\xaatwapCancel\xa1a\xcc\x80\xa1t\xcf\0\0\0\x01\0\0\0\0"
+        );
+    }
 
     #[test]
     fn broadcaster_selects_extent_and_expiry_ignores_padding() {

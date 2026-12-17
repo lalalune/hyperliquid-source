@@ -1,0 +1,10 @@
+# Node 115 journaled SSTORE path
+
+Owned Rust source for the complete node #115 SSTORE path: handler, host store,
+cold storage load with its access-list check, the eth_call cache database and
+folding state reads behind a storage miss, and the journal undo of the entries
+the path writes. Unlike `node115-sstore-warm`, slots may be missing or cold.
+
+See [the evidence packet](../../research/work-items/RE-011-node115-sstore-journaled-db/README.md)
+for addresses, the target-validated vectors, exclusions and reproducible
+checks. This is a scoped contribution to #3918, not a complete EVM or provider.

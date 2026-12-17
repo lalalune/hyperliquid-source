@@ -62,26 +62,14 @@ impl TwapEngine {
         duration_secs: f64,
         first_due: twap_adv::Moment,
     ) {
-        let (days, seconds, nanos) = first_due.fields();
-        let order = twap_adv::Order {
-            total: total_sz.raw(),
-            filled: 0,
-            duration: duration_secs,
-            counter: 0,
-            due: first_due,
-        };
-        self.tracker
-            .users
-            .entry(active.user)
-            .or_default()
-            .insert(active.twap_id, order);
-        self.tracker.queue.push(std::cmp::Reverse(twap_adv::QueueEntry {
-            days,
-            seconds,
-            nanos,
-            user: active.user,
-            order_id: active.twap_id,
-        }));
+        twap_adv::start(
+            &mut self.tracker,
+            active.user,
+            active.twap_id,
+            total_sz.raw(),
+            duration_secs,
+            first_due,
+        );
         self.meta.insert((active.user, active.twap_id), active);
     }
 
