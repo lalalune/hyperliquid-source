@@ -1,0 +1,1684 @@
+{
+  "work_item": "RE-012-i3927-node-runtime-bound-relocations",
+  "issue": 3927,
+  "component": "node-runtime",
+  "target_binary": "artifacts/node/115/hl-node",
+  "target_size": 105896032,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "placed_bin_sha256": "a673c46a467aa990aecc0374ca6d05a2df656f2e3f240c3f5d1fb511264f8a08",
+  "placed_bin_bytes": 7791,
+  "source_packets": [
+    "RE-012-node115-gossip-startup-roots",
+    "RE-012-node115-gossip-snapshot",
+    "RE-012-node115-gossip-evm-pages",
+    "RE-012-node115-gossip-evm-pair",
+    "RE-012-node115-gossip-evm-checkpoint",
+    "RE-012-node115-cli-result-boundaries",
+    "RE-012-node115-replica-serialization",
+    "RE-012-node115-visor-state-publication",
+    "RE-012-node115-gossip-child-status",
+    "RE-012-node115-gossip-child-verified"
+  ],
+  "summary": {
+    "windows_upgraded": 24,
+    "newly_raw_equal_windows": 24,
+    "total_bytes": 7791,
+    "raw_equal_bytes_before": 7004,
+    "raw_equal_bytes_after": 7791,
+    "raw_equal_bytes_gain": 787,
+    "relocations_placed": 206,
+    "remaining_relocations": 0
+  },
+  "negative_controls": {
+    "reloc_shift_plus8_rejected": 206,
+    "body_bitflip_rejected": 24,
+    "window_start_shift_rejected": 24,
+    "disp_sign_flip_rejected": 24
+  },
+  "windows": [
+    {
+      "id": "node115-fp-gossip-startup-error-2af6530",
+      "component": "node-runtime",
+      "start": 45049136,
+      "end": 45049209,
+      "size": 73,
+      "source_evidence": "research/work-items/RE-012-node115-gossip-startup-roots/records.json",
+      "placed_offset": 0,
+      "placed_body_sha256": "87b1df0cb9934a3df19293299d41f04ed955d04b78e0b15badbcb77b73a22ab7",
+      "target_body_sha256": "87b1df0cb9934a3df19293299d41f04ed955d04b78e0b15badbcb77b73a22ab7",
+      "raw_equal_bytes_before": 49,
+      "raw_equal_bytes_after": 73,
+      "raw_equal": true,
+      "relocations_placed": 6,
+      "relocations": [
+        {
+          "offset": 18,
+          "target_va": "0x64e6e88",
+          "addend": -4,
+          "disp32": 60754242
+        },
+        {
+          "offset": 30,
+          "target_va": "0x432c30",
+          "addend": -4,
+          "disp32": -40646946
+        },
+        {
+          "offset": 37,
+          "target_va": "0x6448130",
+          "addend": -4,
+          "disp32": 60103639
+        },
+        {
+          "offset": 48,
+          "target_va": "0x64df6b8",
+          "addend": -4,
+          "disp32": 60723540
+        },
+        {
+          "offset": 61,
+          "target_va": "0x2aaf620",
+          "addend": -4,
+          "disp32": -290641
+        },
+        {
+          "offset": 69,
+          "target_va": "0x63f0a50",
+          "addend": -4,
+          "disp32": 59745495
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-gossip-client-snapshot-4fbac40",
+      "component": "node-runtime",
+      "start": 83602496,
+      "end": 83602821,
+      "size": 325,
+      "source_evidence": "research/work-items/RE-012-node115-gossip-snapshot/records.json",
+      "placed_offset": 73,
+      "placed_body_sha256": "367242da4405d6051e6a1e36e6481aaabde86fcbe8586decfbc503d914f2b201",
+      "target_body_sha256": "367242da4405d6051e6a1e36e6481aaabde86fcbe8586decfbc503d914f2b201",
+      "raw_equal_bytes_before": 281,
+      "raw_equal_bytes_after": 325,
+      "raw_equal": true,
+      "relocations_placed": 11,
+      "relocations": [
+        {
+          "offset": 71,
+          "target_va": "0x64df480",
+          "addend": -4,
+          "disp32": 22169589
+        },
+        {
+          "offset": 102,
+          "target_va": "0x64df508",
+          "addend": -4,
+          "disp32": 22169694
+        },
+        {
+          "offset": 156,
+          "target_va": "0x64df480",
+          "addend": -4,
+          "disp32": 22169504
+        },
+        {
+          "offset": 179,
+          "target_va": "0x64df508",
+          "addend": -4,
+          "disp32": 22169617
+        },
+        {
+          "offset": 247,
+          "target_va": "0x64df490",
+          "addend": -4,
+          "disp32": 22169429
+        },
+        {
+          "offset": 263,
+          "target_va": "0x64df498",
+          "addend": -4,
+          "disp32": 22169421
+        },
+        {
+          "offset": 286,
+          "target_va": "0x64e5be0",
+          "addend": -4,
+          "disp32": 22195838
+        },
+        {
+          "offset": 294,
+          "target_va": "0x64df4c0",
+          "addend": -4,
+          "disp32": 22169430
+        },
+        {
+          "offset": 307,
+          "target_va": "0x4f35660",
+          "addend": -4,
+          "disp32": -546583
+        },
+        {
+          "offset": 315,
+          "target_va": "0x63f0a50",
+          "addend": -4,
+          "disp32": 21191889
+        },
+        {
+          "offset": 321,
+          "target_va": "0x64df4c0",
+          "addend": -4,
+          "disp32": 22169403
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-gossip-evm-pair-2cd7fb0",
+      "component": "node-runtime",
+      "start": 47022000,
+      "end": 47022318,
+      "size": 318,
+      "source_evidence": "research/work-items/RE-012-node115-gossip-evm-pages/records.json",
+      "placed_offset": 398,
+      "placed_body_sha256": "c04da71a8ee200b98299956969e93e8362a620d3662d27fa41793470b2d74620",
+      "target_body_sha256": "c04da71a8ee200b98299956969e93e8362a620d3662d27fa41793470b2d74620",
+      "raw_equal_bytes_before": 294,
+      "raw_equal_bytes_after": 318,
+      "raw_equal": true,
+      "relocations_placed": 6,
+      "relocations": [
+        {
+          "offset": 45,
+          "target_va": "0x2935e30",
+          "addend": -4,
+          "disp32": -3809713
+        },
+        {
+          "offset": 104,
+          "target_va": "0x64df508",
+          "addend": -4,
+          "disp32": 58750188
+        },
+        {
+          "offset": 140,
+          "target_va": "0x2935e30",
+          "addend": -4,
+          "disp32": -3809808
+        },
+        {
+          "offset": 191,
+          "target_va": "0x64df508",
+          "addend": -4,
+          "disp32": 58750101
+        },
+        {
+          "offset": 270,
+          "target_va": "0x231e050",
+          "addend": -4,
+          "disp32": -10199154
+        },
+        {
+          "offset": 305,
+          "target_va": "0x231e050",
+          "addend": -4,
+          "disp32": -10199189
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-gossip-evm-size-232d8b0",
+      "component": "node-runtime",
+      "start": 36886704,
+      "end": 36887003,
+      "size": 299,
+      "source_evidence": "research/work-items/RE-012-node115-gossip-evm-pages/records.json",
+      "placed_offset": 716,
+      "placed_body_sha256": "5df6d623268ca2bbd3ace973c52f9bd7ba3c93c331683103329b2a9425af8053",
+      "target_body_sha256": "5df6d623268ca2bbd3ace973c52f9bd7ba3c93c331683103329b2a9425af8053",
+      "raw_equal_bytes_before": 282,
+      "raw_equal_bytes_after": 299,
+      "raw_equal": true,
+      "relocations_placed": 5,
+      "relocations": [
+        {
+          "offset": 45,
+          "target_va": "0x29360e0",
+          "addend": -4,
+          "disp32": 6326271
+        },
+        {
+          "offset": 113,
+          "target_va": "0x29360e0",
+          "addend": -4,
+          "disp32": 6326203
+        },
+        {
+          "offset": 157,
+          "target_va": "0x29360e0",
+          "addend": -4,
+          "disp32": 6326159
+        },
+        {
+          "offset": 289,
+          "target_va": "0x643b688",
+          "addend": -4,
+          "disp32": 68213939
+        },
+        {
+          "offset": 295,
+          "target_va": "0x64df520",
+          "addend": -4,
+          "disp32": 68885317
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-gossip-evm-message-2787e80",
+      "component": "node-runtime",
+      "start": 41451136,
+      "end": 41451470,
+      "size": 334,
+      "source_evidence": "research/work-items/RE-012-node115-gossip-evm-pages/records.json",
+      "placed_offset": 1015,
+      "placed_body_sha256": "3e219ef5e9ed793237182cdda2fe82d78831be38ac9ba95158d396d37da9fc60",
+      "target_body_sha256": "3e219ef5e9ed793237182cdda2fe82d78831be38ac9ba95158d396d37da9fc60",
+      "raw_equal_bytes_before": 321,
+      "raw_equal_bytes_after": 334,
+      "raw_equal": true,
+      "relocations_placed": 4,
+      "relocations": [
+        {
+          "offset": 120,
+          "target_va": "0x2935e30",
+          "addend": -4,
+          "disp32": 1761076
+        },
+        {
+          "offset": 170,
+          "target_va": "0x2cd7fb0",
+          "addend": -4,
+          "disp32": 5570690
+        },
+        {
+          "offset": 279,
+          "target_va": "0x231e050",
+          "addend": -4,
+          "disp32": -4628299
+        },
+        {
+          "offset": 318,
+          "target_va": "0x231e050",
+          "addend": -4,
+          "disp32": -4628338
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-gossip-evm-decode-pair-2cd7660",
+      "component": "node-runtime",
+      "start": 47019616,
+      "end": 47020073,
+      "size": 457,
+      "source_evidence": "research/work-items/RE-012-node115-gossip-evm-pair/records.json",
+      "placed_offset": 1349,
+      "placed_body_sha256": "2b155afb92cadead60b8d35a93d6597b93691bd702653b96e76c818864369acb",
+      "target_body_sha256": "2b155afb92cadead60b8d35a93d6597b93691bd702653b96e76c818864369acb",
+      "raw_equal_bytes_before": 405,
+      "raw_equal_bytes_after": 457,
+      "raw_equal": true,
+      "relocations_placed": 14,
+      "relocations": [
+        {
+          "offset": 23,
+          "target_va": "0x2cd7960",
+          "addend": -4,
+          "disp32": 741
+        },
+        {
+          "offset": 33,
+          "target_va": "0x232bd60",
+          "addend": -4,
+          "disp32": -10139941
+        },
+        {
+          "offset": 79,
+          "target_va": "0x64df588",
+          "addend": -4,
+          "disp32": 58752725
+        },
+        {
+          "offset": 101,
+          "target_va": "0x64df498",
+          "addend": -4,
+          "disp32": 58752463
+        },
+        {
+          "offset": 172,
+          "target_va": "0x64df4a0",
+          "addend": -4,
+          "disp32": 58752400
+        },
+        {
+          "offset": 185,
+          "target_va": "0x2cd7960",
+          "addend": -4,
+          "disp32": 579
+        },
+        {
+          "offset": 198,
+          "target_va": "0x232bd60",
+          "addend": -4,
+          "disp32": -10140106
+        },
+        {
+          "offset": 244,
+          "target_va": "0x64df588",
+          "addend": -4,
+          "disp32": 58752560
+        },
+        {
+          "offset": 263,
+          "target_va": "0x64df498",
+          "addend": -4,
+          "disp32": 58752301
+        },
+        {
+          "offset": 326,
+          "target_va": "0x64df4a0",
+          "addend": -4,
+          "disp32": 58752246
+        },
+        {
+          "offset": 347,
+          "target_va": "0x64df4a0",
+          "addend": -4,
+          "disp32": 58752225
+        },
+        {
+          "offset": 410,
+          "target_va": "0x64df4a0",
+          "addend": -4,
+          "disp32": 58752162
+        },
+        {
+          "offset": 445,
+          "target_va": "0x64df4a0",
+          "addend": -4,
+          "disp32": 58752127
+        },
+        {
+          "offset": 453,
+          "target_va": "0x63f0a50",
+          "addend": -4,
+          "disp32": 57774631
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-gossip-evm-directory-25d3e50",
+      "component": "node-runtime",
+      "start": 39665232,
+      "end": 39665433,
+      "size": 201,
+      "source_evidence": "research/work-items/RE-012-node115-gossip-evm-checkpoint/records.json",
+      "placed_offset": 1806,
+      "placed_body_sha256": "c2192a121a1608fc5ff73c867917b2bd6eb75fe967ddeba6ee11a042d81bd264",
+      "target_body_sha256": "c2192a121a1608fc5ff73c867917b2bd6eb75fe967ddeba6ee11a042d81bd264",
+      "raw_equal_bytes_before": 166,
+      "raw_equal_bytes_after": 201,
+      "raw_equal": true,
+      "relocations_placed": 9,
+      "relocations": [
+        {
+          "offset": 35,
+          "target_va": "0x25eb3b0",
+          "addend": -4,
+          "disp32": 95545
+        },
+        {
+          "offset": 47,
+          "target_va": "0x434739",
+          "addend": -4,
+          "disp32": -35256138
+        },
+        {
+          "offset": 54,
+          "target_va": "0x64df6e8",
+          "addend": -4,
+          "disp32": 66107486
+        },
+        {
+          "offset": 82,
+          "target_va": "0x2506030",
+          "addend": -4,
+          "disp32": -843382
+        },
+        {
+          "offset": 104,
+          "target_va": "0x64e0a98",
+          "addend": -4,
+          "disp32": 66112476
+        },
+        {
+          "offset": 116,
+          "target_va": "0x43aa84",
+          "addend": -4,
+          "disp32": -35230788
+        },
+        {
+          "offset": 150,
+          "target_va": "0x64df4a0",
+          "addend": -4,
+          "disp32": 66106806
+        },
+        {
+          "offset": 189,
+          "target_va": "0x64df4a0",
+          "addend": -4,
+          "disp32": 66106767
+        },
+        {
+          "offset": 197,
+          "target_va": "0x63f0a50",
+          "addend": -4,
+          "disp32": 65129271
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-gossip-evm-display-25eb3b0",
+      "component": "node-runtime",
+      "start": 39760816,
+      "end": 39760877,
+      "size": 61,
+      "source_evidence": "research/work-items/RE-012-node115-gossip-evm-checkpoint/records.json",
+      "placed_offset": 2007,
+      "placed_body_sha256": "2735145056cf2c1bcbb1cbe3e69ac26fa05cc704585754423ed27d75eb402170",
+      "target_body_sha256": "2735145056cf2c1bcbb1cbe3e69ac26fa05cc704585754423ed27d75eb402170",
+      "raw_equal_bytes_before": 49,
+      "raw_equal_bytes_after": 61,
+      "raw_equal": true,
+      "relocations_placed": 3,
+      "relocations": [
+        {
+          "offset": 22,
+          "target_va": "0x1696d50",
+          "addend": -4,
+          "disp32": -16074362
+        },
+        {
+          "offset": 41,
+          "target_va": "0x43b857",
+          "addend": -4,
+          "disp32": -35322758
+        },
+        {
+          "offset": 52,
+          "target_va": "0x64df6f0",
+          "addend": -4,
+          "disp32": 66011912
+        }
+      ]
+    },
+    {
+      "id": "node115-sysroot-gossip-evm-string-2506030",
+      "component": "node-runtime",
+      "start": 38821936,
+      "end": 38821956,
+      "size": 20,
+      "source_evidence": "research/work-items/RE-012-node115-gossip-evm-checkpoint/records.json",
+      "placed_offset": 2068,
+      "placed_body_sha256": "7c13ff77a9d1f02b7140ca3a6f47ffc0328824cca03dee7828b66ad9cf44f260",
+      "target_body_sha256": "7c13ff77a9d1f02b7140ca3a6f47ffc0328824cca03dee7828b66ad9cf44f260",
+      "raw_equal_bytes_before": 16,
+      "raw_equal_bytes_after": 20,
+      "raw_equal": true,
+      "relocations_placed": 1,
+      "relocations": [
+        {
+          "offset": 16,
+          "target_va": "0x64df720",
+          "addend": -4,
+          "disp32": 66950876
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-runtime-result-2ac9cb0",
+      "component": "node-runtime",
+      "start": 44866736,
+      "end": 44866840,
+      "size": 104,
+      "source_evidence": "research/work-items/RE-012-node115-cli-result-boundaries/records.json",
+      "placed_offset": 2088,
+      "placed_body_sha256": "73c424dc12180321b89fc3b988fb34f265bda2c3f1fc66138acbbfac05e57499",
+      "target_body_sha256": "73c424dc12180321b89fc3b988fb34f265bda2c3f1fc66138acbbfac05e57499",
+      "raw_equal_bytes_before": 72,
+      "raw_equal_bytes_after": 104,
+      "raw_equal": true,
+      "relocations_placed": 8,
+      "relocations": [
+        {
+          "offset": 25,
+          "target_va": "0x64df508",
+          "addend": -4,
+          "disp32": 60905531
+        },
+        {
+          "offset": 41,
+          "target_va": "0x605cd4",
+          "addend": -4,
+          "disp32": -38551561
+        },
+        {
+          "offset": 48,
+          "target_va": "0x64473c8",
+          "addend": -4,
+          "disp32": 60282596
+        },
+        {
+          "offset": 55,
+          "target_va": "0x6447d28",
+          "addend": -4,
+          "disp32": 60284989
+        },
+        {
+          "offset": 71,
+          "target_va": "0x64df6a0",
+          "addend": -4,
+          "disp32": 60905893
+        },
+        {
+          "offset": 86,
+          "target_va": "0x2ab1b50",
+          "addend": -4,
+          "disp32": -98746
+        },
+        {
+          "offset": 94,
+          "target_va": "0x63f0a50",
+          "addend": -4,
+          "disp32": 59927870
+        },
+        {
+          "offset": 100,
+          "target_va": "0x64df4c0",
+          "addend": -4,
+          "disp32": 60905384
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-runtime-result-2cac9f0",
+      "component": "node-runtime",
+      "start": 46844400,
+      "end": 46844504,
+      "size": 104,
+      "source_evidence": "research/work-items/RE-012-node115-cli-result-boundaries/records.json",
+      "placed_offset": 2192,
+      "placed_body_sha256": "bf6b9f5eef5aac5c40f1a20065c5652d6fdc9bfc3724e93c348f3c6ab03471a1",
+      "target_body_sha256": "bf6b9f5eef5aac5c40f1a20065c5652d6fdc9bfc3724e93c348f3c6ab03471a1",
+      "raw_equal_bytes_before": 72,
+      "raw_equal_bytes_after": 104,
+      "raw_equal": true,
+      "relocations_placed": 8,
+      "relocations": [
+        {
+          "offset": 25,
+          "target_va": "0x64df508",
+          "addend": -4,
+          "disp32": 58927867
+        },
+        {
+          "offset": 41,
+          "target_va": "0x60f0b9",
+          "addend": -4,
+          "disp32": -40491364
+        },
+        {
+          "offset": 48,
+          "target_va": "0x644dcf8",
+          "addend": -4,
+          "disp32": 58331860
+        },
+        {
+          "offset": 55,
+          "target_va": "0x644e0c8",
+          "addend": -4,
+          "disp32": 58332829
+        },
+        {
+          "offset": 71,
+          "target_va": "0x64df6a0",
+          "addend": -4,
+          "disp32": 58928229
+        },
+        {
+          "offset": 86,
+          "target_va": "0x2c97880",
+          "addend": -4,
+          "disp32": -86474
+        },
+        {
+          "offset": 94,
+          "target_va": "0x63f0a50",
+          "addend": -4,
+          "disp32": 57950206
+        },
+        {
+          "offset": 100,
+          "target_va": "0x64df4c0",
+          "addend": -4,
+          "disp32": 58927720
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-runtime-result-2ac9c40",
+      "component": "node-runtime",
+      "start": 44866624,
+      "end": 44866729,
+      "size": 105,
+      "source_evidence": "research/work-items/RE-012-node115-cli-result-boundaries/records.json",
+      "placed_offset": 2296,
+      "placed_body_sha256": "467621aec5de9e20b6289168098902583c1aba5f8b4569f3a35ab0376f376f47",
+      "target_body_sha256": "467621aec5de9e20b6289168098902583c1aba5f8b4569f3a35ab0376f376f47",
+      "raw_equal_bytes_before": 77,
+      "raw_equal_bytes_after": 105,
+      "raw_equal": true,
+      "relocations_placed": 7,
+      "relocations": [
+        {
+          "offset": 26,
+          "target_va": "0x64df508",
+          "addend": -4,
+          "disp32": 60905642
+        },
+        {
+          "offset": 42,
+          "target_va": "0x605cea",
+          "addend": -4,
+          "disp32": -38551428
+        },
+        {
+          "offset": 49,
+          "target_va": "0x6447368",
+          "addend": -4,
+          "disp32": 60282611
+        },
+        {
+          "offset": 56,
+          "target_va": "0x6447da0",
+          "addend": -4,
+          "disp32": 60285220
+        },
+        {
+          "offset": 72,
+          "target_va": "0x64df6a0",
+          "addend": -4,
+          "disp32": 60906004
+        },
+        {
+          "offset": 95,
+          "target_va": "0x63f0a50",
+          "addend": -4,
+          "disp32": 59927981
+        },
+        {
+          "offset": 101,
+          "target_va": "0x64df4c0",
+          "addend": -4,
+          "disp32": 60905495
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-runtime-result-2cac980",
+      "component": "node-runtime",
+      "start": 46844288,
+      "end": 46844393,
+      "size": 105,
+      "source_evidence": "research/work-items/RE-012-node115-cli-result-boundaries/records.json",
+      "placed_offset": 2401,
+      "placed_body_sha256": "a61d0d86be7ed744427dfc4873c06e7779b0de2473a7050303048fb5d45548aa",
+      "target_body_sha256": "a61d0d86be7ed744427dfc4873c06e7779b0de2473a7050303048fb5d45548aa",
+      "raw_equal_bytes_before": 77,
+      "raw_equal_bytes_after": 105,
+      "raw_equal": true,
+      "relocations_placed": 7,
+      "relocations": [
+        {
+          "offset": 26,
+          "target_va": "0x64df508",
+          "addend": -4,
+          "disp32": 58927978
+        },
+        {
+          "offset": 42,
+          "target_va": "0x60f0cf",
+          "addend": -4,
+          "disp32": -40491231
+        },
+        {
+          "offset": 49,
+          "target_va": "0x644dcd8",
+          "addend": -4,
+          "disp32": 58331939
+        },
+        {
+          "offset": 56,
+          "target_va": "0x644e140",
+          "addend": -4,
+          "disp32": 58333060
+        },
+        {
+          "offset": 72,
+          "target_va": "0x64df6a0",
+          "addend": -4,
+          "disp32": 58928340
+        },
+        {
+          "offset": 95,
+          "target_va": "0x63f0a50",
+          "addend": -4,
+          "disp32": 57950317
+        },
+        {
+          "offset": 101,
+          "target_va": "0x64df4c0",
+          "addend": -4,
+          "disp32": 58927831
+        }
+      ]
+    },
+    {
+      "id": "node115-cli-dep-runtime-result-2ab1b50",
+      "component": "node-runtime",
+      "start": 44768080,
+      "end": 44768183,
+      "size": 103,
+      "source_evidence": "research/work-items/RE-012-node115-cli-result-boundaries/records.json",
+      "placed_offset": 2506,
+      "placed_body_sha256": "c936ef526ce275cec4e3c476f0cd52b0fa4c375cd5cef11337da709cceec5676",
+      "target_body_sha256": "c936ef526ce275cec4e3c476f0cd52b0fa4c375cd5cef11337da709cceec5676",
+      "raw_equal_bytes_before": 83,
+      "raw_equal_bytes_after": 103,
+      "raw_equal": true,
+      "relocations_placed": 5,
+      "relocations": [
+        {
+          "offset": 38,
+          "target_va": "0x64df4a0",
+          "addend": -4,
+          "disp32": 61004070
+        },
+        {
+          "offset": 49,
+          "target_va": "0x2ab0780",
+          "addend": -4,
+          "disp32": -5125
+        },
+        {
+          "offset": 72,
+          "target_va": "0x64df4a0",
+          "addend": -4,
+          "disp32": 61004036
+        },
+        {
+          "offset": 91,
+          "target_va": "0x64df4a0",
+          "addend": -4,
+          "disp32": 61004017
+        },
+        {
+          "offset": 99,
+          "target_va": "0x63f0a50",
+          "addend": -4,
+          "disp32": 60026521
+        }
+      ]
+    },
+    {
+      "id": "node115-cli-dep-runtime-result-2c97880",
+      "component": "node-runtime",
+      "start": 46758016,
+      "end": 46758119,
+      "size": 103,
+      "source_evidence": "research/work-items/RE-012-node115-cli-result-boundaries/records.json",
+      "placed_offset": 2609,
+      "placed_body_sha256": "b92f5a30ab052fb8cec5ea68a23c9203602cfd24e49eae223c3744d7268b83dd",
+      "target_body_sha256": "b92f5a30ab052fb8cec5ea68a23c9203602cfd24e49eae223c3744d7268b83dd",
+      "raw_equal_bytes_before": 83,
+      "raw_equal_bytes_after": 103,
+      "raw_equal": true,
+      "relocations_placed": 5,
+      "relocations": [
+        {
+          "offset": 38,
+          "target_va": "0x64df4a0",
+          "addend": -4,
+          "disp32": 59014134
+        },
+        {
+          "offset": 49,
+          "target_va": "0x2c96c90",
+          "addend": -4,
+          "disp32": -3109
+        },
+        {
+          "offset": 72,
+          "target_va": "0x64df4a0",
+          "addend": -4,
+          "disp32": 59014100
+        },
+        {
+          "offset": 91,
+          "target_va": "0x64df4a0",
+          "addend": -4,
+          "disp32": 59014081
+        },
+        {
+          "offset": 99,
+          "target_va": "0x63f0a50",
+          "addend": -4,
+          "disp32": 58036585
+        }
+      ]
+    },
+    {
+      "id": "node115-cli-dep-runtime-result-1457040",
+      "component": "node-runtime",
+      "start": 21327936,
+      "end": 21327945,
+      "size": 9,
+      "source_evidence": "research/work-items/RE-012-node115-cli-result-boundaries/records.json",
+      "placed_offset": 2712,
+      "placed_body_sha256": "765c5bf4d0d35f76dcefe0831a321cf6f31c726f320d6e9ee96f17fc3da3f77d",
+      "target_body_sha256": "765c5bf4d0d35f76dcefe0831a321cf6f31c726f320d6e9ee96f17fc3da3f77d",
+      "raw_equal_bytes_before": 5,
+      "raw_equal_bytes_after": 9,
+      "raw_equal": true,
+      "relocations_placed": 1,
+      "relocations": [
+        {
+          "offset": 5,
+          "target_va": "0x64dfc18",
+          "addend": -4,
+          "disp32": 84446159
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-replica-stream-4e09ab0",
+      "component": "node-runtime",
+      "start": 81828528,
+      "end": 81828863,
+      "size": 335,
+      "source_evidence": "research/work-items/RE-012-node115-replica-serialization/records.json",
+      "placed_offset": 2721,
+      "placed_body_sha256": "40dc093b83857712c6fb54b8fa15cb762a3be1fbe115693277670fa933466e70",
+      "target_body_sha256": "40dc093b83857712c6fb54b8fa15cb762a3be1fbe115693277670fa933466e70",
+      "raw_equal_bytes_before": 287,
+      "raw_equal_bytes_after": 335,
+      "raw_equal": true,
+      "relocations_placed": 12,
+      "relocations": [
+        {
+          "offset": 70,
+          "target_va": "0x4d6d890",
+          "addend": -4,
+          "disp32": -639594
+        },
+        {
+          "offset": 115,
+          "target_va": "0x64df480",
+          "addend": -4,
+          "disp32": 23943513
+        },
+        {
+          "offset": 173,
+          "target_va": "0x64df490",
+          "addend": -4,
+          "disp32": 23943471
+        },
+        {
+          "offset": 207,
+          "target_va": "0x64df4a0",
+          "addend": -4,
+          "disp32": 23943453
+        },
+        {
+          "offset": 229,
+          "target_va": "0x9171f2",
+          "addend": -4,
+          "disp32": -72296871
+        },
+        {
+          "offset": 236,
+          "target_va": "0x649cc58",
+          "addend": -4,
+          "disp32": 23670968
+        },
+        {
+          "offset": 243,
+          "target_va": "0x649cee0",
+          "addend": -4,
+          "disp32": 23671609
+        },
+        {
+          "offset": 259,
+          "target_va": "0x64df6a0",
+          "addend": -4,
+          "disp32": 23943913
+        },
+        {
+          "offset": 274,
+          "target_va": "0x4df4c50",
+          "addend": -4,
+          "disp32": -85878
+        },
+        {
+          "offset": 282,
+          "target_va": "0x64df4c0",
+          "addend": -4,
+          "disp32": 23943410
+        },
+        {
+          "offset": 323,
+          "target_va": "0x64df4a0",
+          "addend": -4,
+          "disp32": 23943337
+        },
+        {
+          "offset": 331,
+          "target_va": "0x63f0a50",
+          "addend": -4,
+          "disp32": 22965841
+        }
+      ]
+    },
+    {
+      "id": "node115-stream-dep-replica-stream-4df4c50",
+      "component": "node-runtime",
+      "start": 81742928,
+      "end": 81742998,
+      "size": 70,
+      "source_evidence": "research/work-items/RE-012-node115-replica-serialization/records.json",
+      "placed_offset": 3056,
+      "placed_body_sha256": "f4c5bf68c5783d0db80ba6db19abc0dffcaf20e25791ece78844124d28b2165f",
+      "target_body_sha256": "f4c5bf68c5783d0db80ba6db19abc0dffcaf20e25791ece78844124d28b2165f",
+      "raw_equal_bytes_before": 62,
+      "raw_equal_bytes_after": 70,
+      "raw_equal": true,
+      "relocations_placed": 2,
+      "relocations": [
+        {
+          "offset": 49,
+          "target_va": "0x4df4820",
+          "addend": -4,
+          "disp32": -1125
+        },
+        {
+          "offset": 66,
+          "target_va": "0x64df4a0",
+          "addend": -4,
+          "disp32": 24029194
+        }
+      ]
+    },
+    {
+      "id": "node115-stream-dep-replica-stream-4e00bf0",
+      "component": "node-runtime",
+      "start": 81791984,
+      "end": 81792780,
+      "size": 796,
+      "source_evidence": "research/work-items/RE-012-node115-replica-serialization/records.json",
+      "placed_offset": 3126,
+      "placed_body_sha256": "dc979c659e43ca6ed9132fa89be468692abec09ccba60991ba18af012ecd375c",
+      "target_body_sha256": "dc979c659e43ca6ed9132fa89be468692abec09ccba60991ba18af012ecd375c",
+      "raw_equal_bytes_before": 711,
+      "raw_equal_bytes_after": 796,
+      "raw_equal": true,
+      "relocations_placed": 23,
+      "relocations": [
+        {
+          "offset": 46,
+          "target_va": "0x91589c",
+          "addend": -4,
+          "disp32": -72266630
+        },
+        {
+          "offset": 82,
+          "target_va": "0x917363",
+          "addend": -4,
+          "disp32": -72259811
+        },
+        {
+          "offset": 121,
+          "target_va": "0x46e7c4",
+          "addend": -4,
+          "disp32": -77145257
+        },
+        {
+          "offset": 153,
+          "target_va": "0x57d0ec0",
+          "addend": -4,
+          "disp32": 10289715
+        },
+        {
+          "offset": 181,
+          "target_va": "0x917393",
+          "addend": -4,
+          "disp32": -72259862
+        },
+        {
+          "offset": 220,
+          "target_va": "0x46e7c4",
+          "addend": -4,
+          "disp32": -77145356
+        },
+        {
+          "offset": 252,
+          "target_va": "0x4f0d8d0",
+          "addend": -4,
+          "disp32": 1100768
+        },
+        {
+          "offset": 284,
+          "target_va": "0x450210",
+          "addend": -4,
+          "disp32": -77269760
+        },
+        {
+          "offset": 323,
+          "target_va": "0x46e7c4",
+          "addend": -4,
+          "disp32": -77145459
+        },
+        {
+          "offset": 355,
+          "target_va": "0x5615af0",
+          "addend": -4,
+          "disp32": 8474009
+        },
+        {
+          "offset": 378,
+          "target_va": "0x917381",
+          "addend": -4,
+          "disp32": -72260077
+        },
+        {
+          "offset": 403,
+          "target_va": "0x917374",
+          "addend": -4,
+          "disp32": -72260115
+        },
+        {
+          "offset": 429,
+          "target_va": "0x46e7c5",
+          "addend": -4,
+          "disp32": -77145564
+        },
+        {
+          "offset": 499,
+          "target_va": "0x64078f8",
+          "addend": -4,
+          "disp32": 23096081
+        },
+        {
+          "offset": 519,
+          "target_va": "0x4f0d8d0",
+          "addend": -4,
+          "disp32": 1100501
+        },
+        {
+          "offset": 531,
+          "target_va": "0x46e7c5",
+          "addend": -4,
+          "disp32": -77145666
+        },
+        {
+          "offset": 601,
+          "target_va": "0x64078f8",
+          "addend": -4,
+          "disp32": 23095979
+        },
+        {
+          "offset": 621,
+          "target_va": "0x5615af0",
+          "addend": -4,
+          "disp32": 8473743
+        },
+        {
+          "offset": 630,
+          "target_va": "0x46e7c5",
+          "addend": -4,
+          "disp32": -77145765
+        },
+        {
+          "offset": 700,
+          "target_va": "0x64078f8",
+          "addend": -4,
+          "disp32": 23095880
+        },
+        {
+          "offset": 720,
+          "target_va": "0x57d0ec0",
+          "addend": -4,
+          "disp32": 10289148
+        },
+        {
+          "offset": 741,
+          "target_va": "0x46e7c2",
+          "addend": -4,
+          "disp32": -77145879
+        },
+        {
+          "offset": 767,
+          "target_va": "0x46e84d",
+          "addend": -4,
+          "disp32": -77145766
+        }
+      ]
+    },
+    {
+      "id": "node115-stream-dep-visor-state-5076270",
+      "component": "node-runtime",
+      "start": 84370032,
+      "end": 84370437,
+      "size": 405,
+      "source_evidence": "research/work-items/RE-012-node115-visor-state-publication/records.json",
+      "placed_offset": 3922,
+      "placed_body_sha256": "e6fedce8d46e5e0300c64824d97c50006b422a11f164c1b98b3c4f2164f81662",
+      "target_body_sha256": "e6fedce8d46e5e0300c64824d97c50006b422a11f164c1b98b3c4f2164f81662",
+      "raw_equal_bytes_before": 374,
+      "raw_equal_bytes_after": 405,
+      "raw_equal": true,
+      "relocations_placed": 9,
+      "relocations": [
+        {
+          "offset": 106,
+          "target_va": "0x50a3510",
+          "addend": -4,
+          "disp32": 184882
+        },
+        {
+          "offset": 193,
+          "target_va": "0x4fcd860",
+          "addend": -4,
+          "disp32": -690901
+        },
+        {
+          "offset": 215,
+          "target_va": "0x91c251",
+          "addend": -4,
+          "disp32": -74817786
+        },
+        {
+          "offset": 222,
+          "target_va": "0x64a1ea0",
+          "addend": -4,
+          "disp32": 21150542
+        },
+        {
+          "offset": 233,
+          "target_va": "0x64df730",
+          "addend": -4,
+          "disp32": 21402579
+        },
+        {
+          "offset": 266,
+          "target_va": "0x5963a10",
+          "addend": -4,
+          "disp32": 9361042
+        },
+        {
+          "offset": 305,
+          "target_va": "0x5963a10",
+          "addend": -4,
+          "disp32": 9361003
+        },
+        {
+          "offset": 338,
+          "target_va": "0x5963a10",
+          "addend": -4,
+          "disp32": 9360970
+        },
+        {
+          "offset": 383,
+          "target_va": "0x5963a10",
+          "addend": -4,
+          "disp32": 9360925
+        }
+      ]
+    },
+    {
+      "id": "node115-stream-dep-visor-state-508f390",
+      "component": "node-runtime",
+      "start": 84472720,
+      "end": 84472885,
+      "size": 165,
+      "source_evidence": "research/work-items/RE-012-node115-visor-state-publication/records.json",
+      "placed_offset": 4327,
+      "placed_body_sha256": "9e8caf0493030c0c2d3dc07663184a4b4fd097bdd187e68312bb70eae02d7487",
+      "target_body_sha256": "9e8caf0493030c0c2d3dc07663184a4b4fd097bdd187e68312bb70eae02d7487",
+      "raw_equal_bytes_before": 143,
+      "raw_equal_bytes_after": 165,
+      "raw_equal": true,
+      "relocations_placed": 6,
+      "relocations": [
+        {
+          "offset": 16,
+          "target_va": "0x510d230",
+          "addend": -4,
+          "disp32": 515724
+        },
+        {
+          "offset": 87,
+          "target_va": "0x4fcd720",
+          "addend": -4,
+          "disp32": -793803
+        },
+        {
+          "offset": 113,
+          "target_va": "0x91c251",
+          "addend": -4,
+          "disp32": -74920372
+        },
+        {
+          "offset": 120,
+          "target_va": "0x64a1eb8",
+          "addend": -4,
+          "disp32": 21047980
+        },
+        {
+          "offset": 131,
+          "target_va": "0x64df730",
+          "addend": -4,
+          "disp32": 21299993
+        },
+        {
+          "offset": 155,
+          "target_va": "0x5963a10",
+          "addend": -4,
+          "disp32": 9258465
+        }
+      ]
+    },
+    {
+      "id": "node115-stream-dep-visor-state-57a6f10",
+      "component": "node-runtime",
+      "start": 91909904,
+      "end": 91909985,
+      "size": 81,
+      "source_evidence": "research/work-items/RE-012-node115-visor-state-publication/records.json",
+      "placed_offset": 4492,
+      "placed_body_sha256": "0abb34c2a469d1d1aadb93fd6a1a2fa3fe1443e15829b7ec4ff1acdc181b36f8",
+      "target_body_sha256": "0abb34c2a469d1d1aadb93fd6a1a2fa3fe1443e15829b7ec4ff1acdc181b36f8",
+      "raw_equal_bytes_before": 75,
+      "raw_equal_bytes_after": 81,
+      "raw_equal": true,
+      "relocations_placed": 2,
+      "relocations": [
+        {
+          "offset": 21,
+          "target_va": "0x64e1158",
+          "addend": -4,
+          "disp32": 13869615
+        },
+        {
+          "offset": 77,
+          "target_va": "0x64e1160",
+          "addend": -4,
+          "disp32": 13869567
+        }
+      ]
+    },
+    {
+      "id": "node115-gossip-dep-child-status-50a2ad0",
+      "component": "node-runtime",
+      "start": 84552400,
+      "end": 84552782,
+      "size": 382,
+      "source_evidence": "research/work-items/RE-012-node115-gossip-child-status/records.json",
+      "placed_offset": 4573,
+      "placed_body_sha256": "88f9e4ca6db1d90d5eb2053aef86dfa4249e750ae934feb69d5530fca01e214e",
+      "target_body_sha256": "88f9e4ca6db1d90d5eb2053aef86dfa4249e750ae934feb69d5530fca01e214e",
+      "raw_equal_bytes_before": 360,
+      "raw_equal_bytes_after": 382,
+      "raw_equal": true,
+      "relocations_placed": 8,
+      "relocations": [
+        {
+          "offset": 83,
+          "target_va": "0x91b2fc",
+          "addend": -4,
+          "disp32": -75003947
+        },
+        {
+          "offset": 112,
+          "target_va": "0x91b2fc",
+          "addend": -4,
+          "disp32": -75003976
+        },
+        {
+          "offset": 169,
+          "target_va": "0x50a3340",
+          "addend": -4,
+          "disp32": 1987
+        },
+        {
+          "offset": 199,
+          "target_va": "0x50a3340",
+          "addend": -4,
+          "disp32": 1957
+        },
+        {
+          "offset": 228,
+          "target_va": "0x50a3340",
+          "addend": -4,
+          "disp32": 1928
+        },
+        {
+          "offset": 273,
+          "target_va": "0x50a3510",
+          "addend": -4,
+          "disp32": 2347
+        },
+        {
+          "offset": 339,
+          "target_va": "0x5963a10",
+          "addend": -4,
+          "disp32": 9178601
+        },
+        {
+          "offset": 372,
+          "target_va": "0x5963a10",
+          "addend": -4,
+          "disp32": 9178568
+        }
+      ]
+    },
+    {
+      "id": "node115-gossip-dep-child-verified-4c42ed0",
+      "component": "node-runtime",
+      "start": 79965904,
+      "end": 79968740,
+      "size": 2836,
+      "source_evidence": "research/work-items/RE-012-node115-gossip-child-verified/records.json",
+      "placed_offset": 4955,
+      "placed_body_sha256": "8539420e0361910efe2ee21b56c99033f2a3d87007698feabdcc4d44fa61cfbe",
+      "target_body_sha256": "8539420e0361910efe2ee21b56c99033f2a3d87007698feabdcc4d44fa61cfbe",
+      "raw_equal_bytes_before": 2660,
+      "raw_equal_bytes_after": 2836,
+      "raw_equal": true,
+      "relocations_placed": 44,
+      "relocations": [
+        {
+          "offset": 182,
+          "target_va": "0x64df568",
+          "addend": -4,
+          "disp32": 25806302
+        },
+        {
+          "offset": 228,
+          "target_va": "0x64df568",
+          "addend": -4,
+          "disp32": 25806256
+        },
+        {
+          "offset": 350,
+          "target_va": "0x64df480",
+          "addend": -4,
+          "disp32": 25805902
+        },
+        {
+          "offset": 509,
+          "target_va": "0x64df508",
+          "addend": -4,
+          "disp32": 25805879
+        },
+        {
+          "offset": 638,
+          "target_va": "0x64df568",
+          "addend": -4,
+          "disp32": 25805846
+        },
+        {
+          "offset": 983,
+          "target_va": "0x64df480",
+          "addend": -4,
+          "disp32": 25805269
+        },
+        {
+          "offset": 1136,
+          "target_va": "0x64df508",
+          "addend": -4,
+          "disp32": 25805252
+        },
+        {
+          "offset": 1161,
+          "target_va": "0x64df508",
+          "addend": -4,
+          "disp32": 25805227
+        },
+        {
+          "offset": 1239,
+          "target_va": "0x64df508",
+          "addend": -4,
+          "disp32": 25805149
+        },
+        {
+          "offset": 1378,
+          "target_va": "0x64df568",
+          "addend": -4,
+          "disp32": 25805106
+        },
+        {
+          "offset": 1425,
+          "target_va": "0x64df568",
+          "addend": -4,
+          "disp32": 25805059
+        },
+        {
+          "offset": 1484,
+          "target_va": "0x64df568",
+          "addend": -4,
+          "disp32": 25805000
+        },
+        {
+          "offset": 1818,
+          "target_va": "0x64df480",
+          "addend": -4,
+          "disp32": 25804434
+        },
+        {
+          "offset": 2080,
+          "target_va": "0x64df568",
+          "addend": -4,
+          "disp32": 25804404
+        },
+        {
+          "offset": 2127,
+          "target_va": "0x64df568",
+          "addend": -4,
+          "disp32": 25804357
+        },
+        {
+          "offset": 2187,
+          "target_va": "0x64df568",
+          "addend": -4,
+          "disp32": 25804297
+        },
+        {
+          "offset": 2519,
+          "target_va": "0x649a558",
+          "addend": -4,
+          "disp32": 25521325
+        },
+        {
+          "offset": 2535,
+          "target_va": "0x64df570",
+          "addend": -4,
+          "disp32": 25803957
+        },
+        {
+          "offset": 2547,
+          "target_va": "0x649a570",
+          "addend": -4,
+          "disp32": 25521321
+        },
+        {
+          "offset": 2563,
+          "target_va": "0x64df570",
+          "addend": -4,
+          "disp32": 25803929
+        },
+        {
+          "offset": 2575,
+          "target_va": "0x913461",
+          "addend": -4,
+          "disp32": -70452354
+        },
+        {
+          "offset": 2582,
+          "target_va": "0x649a588",
+          "addend": -4,
+          "disp32": 25521310
+        },
+        {
+          "offset": 2593,
+          "target_va": "0x64df730",
+          "addend": -4,
+          "disp32": 25804347
+        },
+        {
+          "offset": 2609,
+          "target_va": "0x64df490",
+          "addend": -4,
+          "disp32": 25803659
+        },
+        {
+          "offset": 2616,
+          "target_va": "0x913439",
+          "addend": -4,
+          "disp32": -70452435
+        },
+        {
+          "offset": 2623,
+          "target_va": "0x649a540",
+          "addend": -4,
+          "disp32": 25521197
+        },
+        {
+          "offset": 2634,
+          "target_va": "0x64df730",
+          "addend": -4,
+          "disp32": 25804306
+        },
+        {
+          "offset": 2643,
+          "target_va": "0x649a558",
+          "addend": -4,
+          "disp32": 25521201
+        },
+        {
+          "offset": 2659,
+          "target_va": "0x64df570",
+          "addend": -4,
+          "disp32": 25803833
+        },
+        {
+          "offset": 2677,
+          "target_va": "0x64df490",
+          "addend": -4,
+          "disp32": 25803591
+        },
+        {
+          "offset": 2684,
+          "target_va": "0x649a498",
+          "addend": -4,
+          "disp32": 25520968
+        },
+        {
+          "offset": 2690,
+          "target_va": "0x64df830",
+          "addend": -4,
+          "disp32": 25804506
+        },
+        {
+          "offset": 2706,
+          "target_va": "0x64df490",
+          "addend": -4,
+          "disp32": 25803562
+        },
+        {
+          "offset": 2715,
+          "target_va": "0x649a4f8",
+          "addend": -4,
+          "disp32": 25521033
+        },
+        {
+          "offset": 2721,
+          "target_va": "0x64df830",
+          "addend": -4,
+          "disp32": 25804475
+        },
+        {
+          "offset": 2730,
+          "target_va": "0x9133ab",
+          "addend": -4,
+          "disp32": -70452691
+        },
+        {
+          "offset": 2737,
+          "target_va": "0x649a4c8",
+          "addend": -4,
+          "disp32": 25520963
+        },
+        {
+          "offset": 2748,
+          "target_va": "0x64df730",
+          "addend": -4,
+          "disp32": 25804192
+        },
+        {
+          "offset": 2755,
+          "target_va": "0x4585c0",
+          "addend": -4,
+          "disp32": -75412439
+        },
+        {
+          "offset": 2762,
+          "target_va": "0x649a4e0",
+          "addend": -4,
+          "disp32": 25520962
+        },
+        {
+          "offset": 2773,
+          "target_va": "0x64df730",
+          "addend": -4,
+          "disp32": 25804167
+        },
+        {
+          "offset": 2789,
+          "target_va": "0x64df4a0",
+          "addend": -4,
+          "disp32": 25803495
+        },
+        {
+          "offset": 2824,
+          "target_va": "0x64df4a0",
+          "addend": -4,
+          "disp32": 25803460
+        },
+        {
+          "offset": 2832,
+          "target_va": "0x63f0a50",
+          "addend": -4,
+          "disp32": 24825964
+        }
+      ]
+    }
+  ]
+}
