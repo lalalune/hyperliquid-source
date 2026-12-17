@@ -717,3 +717,25 @@ fn epoll_ready(flags: u32) -> u8 {
         | (u8::from(has(PRI)) << 4)
         | (u8::from(has(ERR)) << 5)
 }
+
+/// One Linux driver turn after pending registrations are processed.
+/// The injected wait returns only the initialized prefix, or a raw errno.
+/// Err exposes the driver's fatal branch to the offline caller. EINTR
+/// returns normally to the outer driver without a second wait.
+pub fn wait_epoll<'events, 'driver>(
+    timeout: Option<Duration>,
+    signal: &mut bool,
+    wait: impl FnOnce(i32) -> Result<&'events [[u8; 12]], i32>,
+    resolve: impl FnMut(u64) -> &'driver WriteDriver,
+) -> Result<(), i32> {
+    let millis = timeout.map_or(-1, |delay| {
+        let rounded = delay.as_nanos().div_ceil(1_000_000);
+        i32::try_from(rounded).unwrap_or(i32::MAX)
+    });
+    match wait(millis) {
+        Ok(records) => dispatch_epoll(records, signal, resolve),
+        Err(4) => {}
+        Err(errno) => return Err(errno),
+    }
+    Ok(())
+}
