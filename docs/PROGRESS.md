@@ -20,7 +20,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 65,518 | 299 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 128,776 | 461 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 125,682 | 561 |
-| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 81,576 | 320 |
+| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 82,862 | 323 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 45,730 | 165 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 45,132 | 152 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 58,854 | 154 |
@@ -74,9 +74,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 34,573,029/83,719,936 bytes (41.29605%). Raw-equal positions: 33,929,243/83,719,936 (40.52708%). Whole ELF reproduced: no.
+Compared .text: 34,574,315/83,719,936 bytes (41.29759%). Raw-equal positions: 33,930,425/83,719,936 (40.52849%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 87,595 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 87,598 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -87694,5 +87694,8 @@ Of 135,313 node #115 unwind-index entries, 87,595 start at the address of a comp
 | [Name-checked request wrapper (second)](../research/work-items/RE-015-node115-info-api-identity-batch-4/records.json) | `0x2968b40..0x2968e6a` | first-party clean-room rebuild | 740/810 (91.36%) |
 | [Name-checked request wrapper (third)](../research/work-items/RE-015-node115-info-api-identity-batch-4/records.json) | `0x2968e70..0x296919a` | first-party clean-room rebuild | 740/810 (91.36%) |
 | [rayon drop of JobResult<(CollectResult<Item>, CollectResult<Item>)> for the action recovery collect (0x36da520)](../research/work-items/RE-005-node115-collector-bridge-helper/records.json) | `0x36da520..0x36da6e7` | vendored rayon 1.10.0 build (rustc 1.95.0, ThinLTO, opt-level 3, overflow checks) of the collector stand-in crate (rayon-cgu1/ variant: codegen-units 1, global allocator in its own crate) | 416/455 (91.43%) |
+| [band::within_band (RE-004 i3908-b9 reconstruction; lead l1/src/spot_meta.rs)](../research/work-items/RE-004-i3908-b9-price-band-and-average/README.md) | `0x3c0fe80..0x3c0fffb` | first-party clean-room rebuild | 344/379 (90.77%) |
+| [leverage::asset_state (RE-004 i3908-b9 reconstruction; lead l1/src/perp_meta.rs)](../research/work-items/RE-004-i3908-b9-price-band-and-average/README.md) | `0x42051d0..0x420536a` | first-party clean-room rebuild | 397/410 (96.83%) |
+| [average::update (RE-004 i3908-b9 reconstruction; lead l1/src/perp_meta.rs)](../research/work-items/RE-004-i3908-b9-price-band-and-average/README.md) | `0x4525f90..0x4526181` | first-party clean-room rebuild | 441/497 (88.73%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
