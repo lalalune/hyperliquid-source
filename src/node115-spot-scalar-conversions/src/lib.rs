@@ -284,3 +284,23 @@ pub fn accumulate_side_two(value: &mut [u8; 104], rows: &[[u8; 648]]) {
         value[offset..offset + 8].copy_from_slice(&next.to_le_bytes());
     }
 }
+
+/// Sorted ring variant at 0x2d30277. Each key precedes a converter argument.
+pub type SideTwoRing = std::collections::VecDeque<(u64, [u8; 104])>;
+
+/// Logical index or insertion position, including across the physical split.
+#[inline(never)]
+pub fn side_two_position(ring: &SideTwoRing, key: &u64) -> Result<usize, usize> {
+    ring.binary_search_by(|row| row.0.cmp(key))
+}
+
+/// Project the tag 418 ring path through the two quantity stores.
+/// A miss leaves the ring untouched. The return indicates a lookup hit,
+/// even when the aggregate contributes zero.
+pub fn accumulate_side_two_ring(ring: &mut SideTwoRing, key: u64, rows: &[[u8; 648]]) -> bool {
+    let Ok(index) = side_two_position(ring, &key) else {
+        return false;
+    };
+    accumulate_side_two(&mut ring[index].1, rows);
+    true
+}
