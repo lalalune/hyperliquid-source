@@ -40,7 +40,12 @@ A chain that never returns to head loops forever in the binary; the
 model raises ValueError instead, as a model-only guard. The local
 set's insert helper 0x5f90bb0 is modelled only as insert-if-absent:
 the walk calls it only after its own membership test failed, so its
-rehash internals cannot change the total.
+rehash internals cannot change the total. Only records the walk
+actually reaches are read: node/object records filed at addresses
+the +0x1028 chain and its entry ranges never touch stay unread, so
+colliding or malformed spellings among those unreachable records
+cannot refuse a walk that returns to the head without them. Two
+spellings of a reached address still collide.
 """
 
 MASK64 = (1 << 64) - 1
@@ -60,14 +65,30 @@ def _ptr(value, name="pointer"):
     return value
 
 
-def _masked_map(mapping, name):
-    out = {}
+def _lookup(mapping, target, name):
+    """Resolve one record the walk actually reaches.
+
+    Only the reached address is resolved: records at addresses the
+    walk never touches stay unread, so two unreachable spellings of
+    one address (or a malformed unreachable key) cannot refuse the
+    walk. Two spellings of the reached address itself still
+    collide, as before.
+    """
+    matches = []
     for key, value in mapping.items():
-        masked = _ptr(key, name)
-        if masked in out:
-            raise ValueError("%s keys collide at %r" % (name, masked))
-        out[masked] = value
-    return out
+        try:
+            masked = _ptr(key, name)
+        except ValueError:
+            if key == target:
+                raise
+            continue
+        if masked == target:
+            matches.append(value)
+    if len(matches) > 1:
+        raise ValueError("%s keys collide at %r" % (name, target))
+    if not matches:
+        raise KeyError(target)
+    return matches[0]
 
 
 
@@ -95,8 +116,6 @@ def distinct_key_sum(head, nodes, objects):
     ``head`` is a node id in ``nodes``. Returns the total, or 0 for a
     self-loop head.
     """
-    nodes = _masked_map(nodes, "node address")
-    objects = _masked_map(objects, "object address")
     head = _ptr(head, "head")
     if head is None:
         # The walk reads [head + 0x1028] first; there is no null
@@ -105,7 +124,7 @@ def distinct_key_sum(head, nodes, objects):
         raise KeyError("null head pointer")
     seen = set()
     total = 0
-    node = _ptr(nodes[head]["next"], "next")
+    node = _ptr(_lookup(nodes, head, "node address")["next"], "next")
     visited = set()
     while node != head:
         if node is None:
@@ -115,17 +134,18 @@ def distinct_key_sum(head, nodes, objects):
         if node in visited:
             raise ValueError("chain does not return to head")
         visited.add(node)
-        for entry in nodes[node]["entries"]:
+        record = _lookup(nodes, node, "node address")
+        for entry in record["entries"]:
             obj_id = _ptr(entry["obj"], "entry object")
             if obj_id is None:
                 # F = [E] is read before the key test, so a null
                 # entry object faults even if its key would repeat.
                 raise KeyError("null entry object pointer")
-            obj = objects[obj_id]
+            obj = _lookup(objects, obj_id, "object address")
             key = _u64(obj["key"])
             if key in seen:
                 continue
             seen.add(key)
             total = (total + value_of(obj)) & MASK64
-        node = _ptr(nodes[node]["next"], "next")
+        node = _ptr(record["next"], "next")
     return total
