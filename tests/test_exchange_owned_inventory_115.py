@@ -61,6 +61,13 @@ class ExchangeOwnedInventory(unittest.TestCase):
             if row["state"] != "other-location-specific":
                 self.assertEqual(row["other_specific_locations"], "", row["start"])
 
+    def test_candidate_specific_owners(self):
+        with (PACKET / "candidates.tsv").open() as f:
+            rows = list(csv.DictReader(f, delimiter="\t"))
+        named = [r for r in rows if r["specific_location_owners"]]
+        self.assertEqual(len(named), 9)
+        self.assertTrue(all("exchange" not in r["specific_location_owners"].split() for r in named))
+
     def test_corrected_owners(self):
         windows = {w["start"]: w for w in load_registry(ROOT)["windows"] if w.get("target") == "node115"}
         for start in (0x2C58C70, 0x2C71250, 0x560FA10, 0x560FF80, 0x2C77640):

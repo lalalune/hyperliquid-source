@@ -194,8 +194,11 @@ def build():
             continue
         if incoming[start] and incoming[start] <= owned:
             kinds = sorted({component_of(where[x][0], patterns) or "library" for x in data[start] if x in where})
+            specific = {component_of(x[0], patterns) for x in {where[y] for y in data[start] if y in where}
+                        if copies[x] <= CODE_COPIES} - {None}
             candidates.append([hex(start), hex(ENDS[start]), ENDS[start] - start,
-                               " ".join(hex(c) for c in sorted(incoming[start])[:4]), " ".join(kinds)])
+                               " ".join(hex(c) for c in sorted(incoming[start])[:4]), " ".join(kinds),
+                               " ".join(sorted(specific))])
     shared = sorted((x[0].split("/src/")[-1], x[1], n) for x, n in copies.items()
                     if n > CODE_COPIES and component_of(x[0], patterns) == "exchange")
     callers = {r[0]: sorted(incoming[int(r[0], 16)]) for r in rows if r[3].startswith(("open", "other"))}
@@ -231,6 +234,9 @@ def main():
         print("callers of open", start, " ".join(hex(c) for c in found))
     print("candidates called only by owned functions", len(candidates), "bytes", sum(c[2] for c in candidates))
     print(" ", collections.Counter(c[4] or "no Location" for c in candidates).most_common(8))
+    specific = collections.Counter(c[5] or "none" for c in candidates)
+    print("candidates by specific Location owner", sorted(specific.items()),
+          "bytes", sum(c[2] for c in candidates if c[5]))
     prior = list(csv.DictReader((HERE.parent / "RE-010-node115-exchange-mapped-inventory/inventory.tsv").open(), delimiter="\t"))
     state = {r[0]: r[3] for r in rows} | {c[0]: "candidate" for c in candidates}
     for source in ("bracketed", "src_cited"):
@@ -238,7 +244,8 @@ def main():
         print("earlier inventory, only", source, sorted(found.items()))
     tables = {"inventory.tsv": render(["start", "end", "bytes", "state", "registry", "exchange_locations",
                                          "other_components", "other_specific_locations"], rows),
-              "candidates.tsv": render(["start", "end", "bytes", "callers", "location_owners"], candidates)}
+              "candidates.tsv": render(["start", "end", "bytes", "callers", "location_owners",
+                                          "specific_location_owners"], candidates)}
     if args.check:
         old = {r["start"]: r for r in csv.DictReader((HERE / "inventory.tsv").open(), delimiter="\t")}
         new = {r["start"]: r for r in csv.DictReader(io.StringIO(tables["inventory.tsv"]), delimiter="\t")}

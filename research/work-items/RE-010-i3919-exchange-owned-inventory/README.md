@@ -10,16 +10,19 @@ the identity gate stays false.
 | State | Functions | Bytes | Already compared |
 | --- | ---: | ---: | ---: |
 | owned, own source Location | 35 | 390,091 | 0 |
-| owned, reviewed first-party window | 662 | 815,613 | 662 |
-| **owned, total** | **697** | **1,205,704** | **662 (815,613 B)** |
+| owned, reviewed first-party window | 662 | 815,409 | 662 |
+| **owned, total** | **697** | **1,205,500** | **662 (815,409 B)** |
 | open, only a source line that is inlined in many functions | 26 | 67,904 | 0 |
 | not exchange: only shared exchange lines, plus specific Locations of one other component (rule 5) | 13 | 127,334 | 0 |
 
 [inventory.tsv](inventory.tsv) lists all 736 rows. 697 functions is a lower bound for the component.
 "Reviewed window" counts every registry window with component `exchange` and no dependency tag, including
 exact and differing-callee copies (`xcopy`, `dcopy`), so it is larger than the catalogue's component row.
-[candidates.tsv](candidates.tsv) lists 280 more uncompared functions (450,154 B) whose every direct caller is owned.
-They are leads, not members.
+[candidates.tsv](candidates.tsv) lists 280 more uncompared functions (450,883 B) whose every direct caller is owned.
+They are leads, not members. Nine of them (67,566 B) have Locations seen in at most three functions, and those
+name one other component each (risk 2, vaults 2, bridge 2, evm, l1-shared, node-runtime): by rule 5 they are that
+component's own functions, not exchange leads. Column `specific_location_owners` lists them. The other 271
+(383,317 B) have no such Location.
 
 ## Rule
 
