@@ -62,17 +62,19 @@ fn compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves() {
         let report = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
         assert_eq!(report.source(), RootInputSource::CompactExchange);
         assert_eq!(report.height(), 41);
-        assert_eq!(report.missing_slots().count(), 46);
+        assert_eq!(report.missing_slots().count(), 40);
         assert_eq!(
             report
                 .slots()
                 .filter(|s| s.capture.is_some())
                 .map(|s| s.index)
                 .collect::<Vec<_>>(),
-            [12, 13, 15, 17, 23, 24, 25, 26, 27, 38, 46, 50, 55]
+            [
+                4, 5, 12, 13, 14, 15, 17, 20, 23, 24, 25, 26, 27, 33, 38, 43, 46, 50, 55
+            ]
         );
         let text = report.to_string();
-        assert!(text.contains("missing 46/59 slots"));
+        assert!(text.contains("missing 40/59 slots"));
         assert!(text.contains("[34] user_to_evm_state"));
         assert!(!text.contains("[38] evm_enabled"));
         let mut count = 0;
@@ -200,4 +202,113 @@ fn local_roots_and_restart_never_supply_native_captures() {
     assert_eq!(restored.node115_root_report(), report);
     drop(restored);
     fs::remove_dir_all(data).unwrap();
+}
+
+// The six fields at the writer offsets, in physical (millis, last) order.
+// All eight-byte reference hashes below come from the retained independent
+// BLAKE3 vectors, including zero, unsigned high bits and non-palindromic words.
+const GUARD_CASES: [(usize, usize, u64, u64); 6] = [
+    (4, 0x4158, 37, 0),
+    (5, 0x4168, 1, 0x1020304050607080),
+    (14, 0x4178, 0x1020304050607080, u64::MAX),
+    (20, 0x4188, u64::MAX, 1 << 63),
+    (33, 0x4198, 1 << 63, 0xfedcba9876543210),
+    (43, 0x41d8, 0xfedcba9876543210, 37),
+];
+
+fn guard_image() -> Vec<u8> {
+    let mut image = compact_image();
+    for (_, offset, millis, last) in GUARD_CASES {
+        image[offset..offset + 8].copy_from_slice(&millis.to_le_bytes());
+        image[offset + 8..offset + 16].copy_from_slice(&last.to_le_bytes());
+    }
+    image
+}
+
+fn reference_word(word: u64) -> ReductionNode {
+    let preimage: String = word
+        .to_le_bytes()
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect();
+    let digest = LEAVES
+        .lines()
+        .find_map(|line| {
+            let mut parts = line.split_ascii_whitespace();
+            (parts.nth(2)? == preimage).then(|| parts.next().unwrap())
+        })
+        .expect("independent eight-byte digest");
+    ReductionNode::Leaf(std::array::from_fn(|i| {
+        u8::from_str_radix(&digest[2 * i..2 * i + 2], 16).unwrap()
+    }))
+}
+
+#[test]
+fn guards_use_two_distinct_raw_qwords_in_native_child_order() {
+    use node115_abci::abci_hash::{ReductionRow, compact_exchange::compact_exchange_rows};
+    let image = guard_image();
+    let report = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
+    for (index, _, millis, last) in GUARD_CASES {
+        let expected = CaptureSlot::Value(ReductionNode::Nested(vec![
+            ReductionRow {
+                index: 0,
+                value: reference_word(last),
+            },
+            ReductionRow {
+                index: 1,
+                value: reference_word(millis),
+            },
+        ]));
+        assert_eq!(
+            report.slots().nth(index).unwrap().capture,
+            Some(&expected),
+            "slot {index}"
+        );
+    }
+    let original = compact_exchange_rows(&image, 41).unwrap();
+    assert_eq!(original.len(), 13);
+    for row in original {
+        assert_eq!(
+            report.slots().nth(row.index as usize).unwrap().capture,
+            Some(&CaptureSlot::Value(row.value))
+        );
+    }
+}
+
+#[test]
+fn each_guard_input_bit_changes_only_its_native_child() {
+    let mut image = guard_image();
+    let before = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
+    for (index, offset, _, _) in GUARD_CASES {
+        for bit in 0..128 {
+            let at = offset + bit / 8;
+            image[at] ^= 1 << (bit % 8);
+            let after = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
+            image[at] ^= 1 << (bit % 8);
+            let mut changes = Vec::new();
+            for (a, b) in before.slots().zip(after.slots()).filter(|(a, b)| a != b) {
+                let (
+                    Some(CaptureSlot::Value(ReductionNode::Nested(lhs))),
+                    Some(CaptureSlot::Value(ReductionNode::Nested(rhs))),
+                ) = (a.capture, b.capture)
+                else {
+                    panic!("unexpected slot change {}", a.index);
+                };
+                assert_eq!((lhs.len(), rhs.len()), (2, 2));
+                for (x, y) in lhs.iter().zip(rhs) {
+                    assert_eq!(x.index, y.index);
+                    if x.value != y.value {
+                        changes.push((a.index, x.index));
+                    }
+                }
+            }
+            assert_eq!(changes, [(index, u64::from(bit < 64))]);
+        }
+    }
+    // The last guard is not the sixth consecutive 16-byte field.
+    image[0x41a8..0x41d8].fill(0xff);
+    assert_eq!(
+        Node115RootReport::from_compact_exchange(&image, 41).unwrap(),
+        before
+    );
 }
