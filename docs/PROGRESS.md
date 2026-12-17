@@ -17,7 +17,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 745,195 | 2,062 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 3,552,235 | 3,694 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 631,645 | 615 |
-| [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 817,569 | 665 |
+| [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 818,571 | 668 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 1,083,506 | 978 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 496,221 | 841 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 555,305 | 627 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**371 active Rust implementation areas · 369 top-level Cargo manifests · 10015 #115 research work items.**
+**371 active Rust implementation areas · 369 top-level Cargo manifests · 10016 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,16 +48,16 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 62,923,638/83,719,936 | 75.15968% |
-| Target .text bytes raw-equal | 60,419,912/83,719,936 | 72.16909% |
-| Target .text bytes relocation-qualified | 62,786,171/83,719,936 | 74.99548% |
-| Whole-ELF bytes compared | 62,923,638/105,896,032 | 59.42020% |
-| Whole-ELF bytes raw-equal | 60,419,912/105,896,032 | 57.05588% |
-| First-party .text bytes compared | 16,894,861/83,719,936 | 20.18021% |
-| Indexed unwind starts with a comparison window at the same address | 120,998/135,313 | 89.42082% |
+| Target .text bytes compared | 62,924,640/83,719,936 | 75.16088% |
+| Target .text bytes raw-equal | 60,420,870/83,719,936 | 72.17023% |
+| Target .text bytes relocation-qualified | 62,787,173/83,719,936 | 74.99668% |
+| Whole-ELF bytes compared | 62,924,640/105,896,032 | 59.42115% |
+| Whole-ELF bytes raw-equal | 60,420,870/105,896,032 | 57.05678% |
+| First-party .text bytes compared | 16,895,863/83,719,936 | 20.18141% |
+| Indexed unwind starts with a comparison window at the same address | 121,001/135,313 | 89.42304% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 371/371 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 9,887/10,015 | 98.72% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 9,888/10,016 | 98.72% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -107,9 +107,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 62,923,638/83,719,936 bytes (75.15968%). Raw-equal positions: 60,419,912/83,719,936 (72.16909%). Whole ELF reproduced: no.
+Compared .text: 62,924,640/83,719,936 bytes (75.16088%). Raw-equal positions: 60,420,870/83,719,936 (72.17023%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 120,998 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 121,001 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -122,6 +122,7 @@ Of 135,313 node #115 unwind-index entries, 120,998 start at the address of a com
 | [serde_json pretty JSON record writer, keys o, t (0x2bb39d0)](../research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json) | `0x2bb39d0..0x2bb3c93` | Compiled Rust 1.95.0 serde_json 1.0.154 writer | 635/707 (89.82%) |
 | [Exchange Locus field u row writer: rmp_serde Serialize for {o: Stamp skipped when default, t: L1Set<40-byte key>} (0x2bb3ca0)](../research/work-items/RE-009-i3923-exchange-locus-u-tracker-115/records.json) | `0x2bb3ca0..0x2bb3ee9` | clean-room rust reconstruction | 553/585 (94.53%) |
 | [serde_json pretty JSON record writer, keys e, er (0x2bbb580)](../research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json) | `0x2bbb580..0x2bbb8cb` | Compiled Rust 1.95.0 serde_json 1.0.154 writer | 763/843 (90.51%) |
+| [Exchange Locus sub-record row field v: rmp_serde serialize_field for Option<u64> (owned Vec<u8> serializer) (0x2ce6990)](../research/work-items/RE-009-i3923-exchange-locus-row-v-field-115/records.json) | `0x2ce6990..0x2ce6ade` | clean-room rust reconstruction | 318/334 (95.21%) |
 | [serde_json pretty JSON record writer, keys v, m, b (0x2d20c50)](../research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json) | `0x2d20c50..0x2d20eed` | Compiled Rust 1.95.0 serde_json 1.0.154 writer | 581/669 (86.85%) |
 | [serde_json pretty JSON record writer, keys v, m, b (0x2d20ef0)](../research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json) | `0x2d20ef0..0x2d2118d` | Compiled Rust 1.95.0 serde_json 1.0.154 writer | 581/669 (86.85%) |
 | [Root map visitor, keys then values then length (0x2d4fc80)](../research/work-items/RE-009-i3923-abci-root-maps-wave2-115/records.json) | `0x2d4fc80..0x2d50037` | Independent Rust 1.95.0 layout model | 887/951 (93.27%) |
@@ -138,6 +139,7 @@ Of 135,313 node #115 unwind-index entries, 120,998 start at the address of a com
 | [Exchange Locus field u row writer: rmp_serde Serialize for {o: Stamp skipped when default, t: L1Set<40-byte key>} (0x36923b0)](../research/work-items/RE-009-i3923-exchange-locus-u-tracker-115/records.json) | `0x36923b0..0x36925f9` | clean-room rust reconstruction | 559/585 (95.56%) |
 | [serde_json pretty JSON record writer, keys o, t (0x3692600)](../research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json) | `0x3692600..0x36928c3` | Compiled Rust 1.95.0 serde_json 1.0.154 writer | 642/707 (90.81%) |
 | [serde_json pretty JSON record writer, keys e, er (0x3695530)](../research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json) | `0x3695530..0x36957fb` | Compiled Rust 1.95.0 serde_json 1.0.154 writer | 662/715 (92.59%) |
+| [Exchange Locus sub-record row field v: rmp_serde serialize_field for Option<u64> (owned Vec<u8> serializer) (0x37bd5f0)](../research/work-items/RE-009-i3923-exchange-locus-row-v-field-115/records.json) | `0x37bd5f0..0x37bd73e` | clean-room rust reconstruction | 322/334 (96.41%) |
 | [Clearinghouse oracle field mpcg: rmp_serde Compound::serialize_field for L1Map<u64, 40-byte value> (0x391ad00)](../research/work-items/RE-009-i3923-risk-oracle-mpcg-l1map-115/records.json) | `0x391ad00..0x391ae2a` | clean-room rust reconstruction | 288/298 (96.64%) |
 | [serde_json pretty JSON record writer, keys exchange (0x3c136f0)](../research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json) | `0x3c136f0..0x3c13955` | Compiled Rust 1.95.0 serde_json 1.0.154 writer | 556/613 (90.70%) |
 | [Root map visitor, keys then values then length (0x3c4eff0)](../research/work-items/RE-009-i3923-abci-root-maps-wave2-115/records.json) | `0x3c4eff0..0x3c4f3a7` | Independent Rust 1.95.0 layout model | 888/951 (93.38%) |
@@ -207,6 +209,7 @@ Of 135,313 node #115 unwind-index entries, 120,998 start at the address of a com
 | [serde_json pretty JSON record writer, keys o, t (0x548df30)](../research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json) | `0x548df30..0x548e1f3` | Compiled Rust 1.95.0 serde_json 1.0.154 writer | 640/707 (90.52%) |
 | [serde_json pretty JSON record writer, keys v, m, b (0x5a03950)](../research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json) | `0x5a03950..0x5a03bed` | Compiled Rust 1.95.0 serde_json 1.0.154 writer | 590/669 (88.19%) |
 | [serde_json pretty JSON record writer, keys v, m, b (0x5a03bf0)](../research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json) | `0x5a03bf0..0x5a03e8d` | Compiled Rust 1.95.0 serde_json 1.0.154 writer | 590/669 (88.19%) |
+| [Exchange Locus sub-record row field v: rmp_serde serialize_field for Option<u64> (owned Vec<u8> serializer) (0x5ab06f0)](../research/work-items/RE-009-i3923-exchange-locus-row-v-field-115/records.json) | `0x5ab06f0..0x5ab083e` | clean-room rust reconstruction | 318/334 (95.21%) |
 | [serde_json 1.0.154 value::ser::SerializeStructVariant::serialize_field monomorph, field type H256 (impl-serde raw hex, 66-byte buffer); type is a layout stand-in (0x4feaa00)](../research/work-items/RE-010-i3924-json-struct-variant-fields/records.json) | `0x4feaa00..0x4feabe1` | published-crate rebuild | 442/481 (91.89%) |
 | [serde_json 1.0.154 value::ser::SerializeStructVariant::serialize_field monomorph, field type Result of H160 or a 46-tag enum E (niche tag 0x2e is Ok; Ok/Err newtype variants); type is a layout stand-in (0x4feabf0)](../research/work-items/RE-010-i3924-json-struct-variant-fields/records.json) | `0x4feabf0..0x4feadd3` | published-crate rebuild | 434/483 (89.86%) |
 | [serde_json 1.0.154 value::ser::SerializeStructVariant::serialize_field monomorph, field type String; type is a layout stand-in (0x4feafc0)](../research/work-items/RE-010-i3924-json-struct-variant-fields/records.json) | `0x4feafc0..0x4feb15a` | published-crate rebuild | 367/410 (89.51%) |
