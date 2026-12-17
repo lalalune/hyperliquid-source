@@ -1,0 +1,55 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+54883d0cd2d1cdd755142f61fe154850fe0dd3926c53ec0792a1ff3436a44648  src/node115-signed-action-four-field/src/string_record.rs
+5f02e78576ea7124bd2cf2c83d413a8745b78fd00935dfe1d1f774ebb0a10f7f  src/node115-signed-action-four-field/Cargo.lock
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running unittests src/lib.rs (src/node115-signed-action-four-field/target/debug/deps/node115_signed_action_four_field-2d3c555d06f24cc3)
+
+running 12 tests
+test record::tests::canonical_envelopes ... ok
+test record::tests::initialized_span_and_chain_domain ... ok
+test record::tests::only_two_full_width_words_reach_the_wei_body ... ok
+test string_record::tests::span_is_bounded_by_length_and_snapshot ... ok
+test string_record::tests::layouts_do_not_share_the_chain_offset ... ok
+test string_record::tests::two_span_dispatch_and_time ... ok
+test tests::array_mode_omits_all_field_keys_and_the_map_tag_key ... ok
+test tests::matches_target_case_twenty_five_array_bytes ... ok
+test string_record::tests::string_marker_widths ... ok
+test tests::matches_target_case_zero_byte_for_byte ... ok
+test tests::matches_target_packet_case_300_variant_str8_boundary ... ok
+test tests::u256_hex_is_minimal_lowercase_and_zero_is_explicit ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_signed_action_four_field
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `release` profile [optimized] target(s) in 0.00s
+     Running unittests src/lib.rs (src/node115-signed-action-four-field/target/release/deps/node115_signed_action_four_field-65bbe7510c464b0e)
+
+running 12 tests
+test record::tests::canonical_envelopes ... ok
+test record::tests::initialized_span_and_chain_domain ... ok
+test record::tests::only_two_full_width_words_reach_the_wei_body ... ok
+test string_record::tests::span_is_bounded_by_length_and_snapshot ... ok
+test string_record::tests::layouts_do_not_share_the_chain_offset ... ok
+test string_record::tests::string_marker_widths ... ok
+test string_record::tests::two_span_dispatch_and_time ... ok
+test tests::array_mode_omits_all_field_keys_and_the_map_tag_key ... ok
+test tests::matches_target_case_twenty_five_array_bytes ... ok
+test tests::matches_target_case_zero_byte_for_byte ... ok
+test tests::matches_target_packet_case_300_variant_str8_boundary ... ok
+test tests::u256_hex_is_minimal_lowercase_and_zero_is_explicit ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_signed_action_four_field
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+prior string replay exact
+packet replay exact

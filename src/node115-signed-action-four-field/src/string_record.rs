@@ -1,8 +1,8 @@
 use super::{field_str, field_u64, u256_hex, write_str, ContainerMode, HyperliquidChain};
 
-/// Encode the nested action at 0x2bcbbf0 for the two string-backed bodies
-/// 0x2410010 and 0x240ad50. The record begins at the native action word.
-/// Resolve its string against a supplied snapshot, never a process pointer.
+/// Encode the nested action at 0x2bcbbf0 for supported string-backed bodies.
+/// The record begins at the native action word.
+/// Resolve its strings against a supplied snapshot, never a process pointer.
 /// Preserve raw string bytes (no parsing of amounts, JSON or UTF-8).
 /// Unsupported tags, invalid selectors and unavailable spans return None.
 pub fn encode_string_record(
@@ -13,33 +13,39 @@ pub fn encode_string_record(
     snapshot: &[u8],
 ) -> Option<Vec<u8>> {
     let word = |at: usize| Some(u64::from_le_bytes(record.get(at..at + 8)?.try_into().ok()?));
-    let (variant, key, to_perp, chain) = match word(0)? {
-        0xbb => ("convertToMultiSigUser", "signers", None, *record.get(72)?),
+    let (variant, keys, to_perp, timestamp): (_, &[&str], _, _) = match word(0)? {
+        0xbb => ("convertToMultiSigUser", &["signers"], None, "nonce"),
         0xb9 => {
             let flag = *record.get(72)?;
             if flag > 1 {
                 return None;
             }
-            ("usdClassTransfer", "amount", Some(flag), *record.get(73)?)
+            ("usdClassTransfer", &["amount"], Some(flag), "nonce")
         }
+        // Both slots call 0x2412830 with distinct type literals.
+        0xae => ("usdSend", &["destination", "amount"], None, "time"),
+        0xb6 => ("withdraw3", &["destination", "amount"], None, "time"),
         _ => return None,
     };
-    let chain = HyperliquidChain::from_byte(chain)?;
-    let id = record[32..64].try_into().ok()?;
-    let nonce = word(64)?;
-    // Capacity at +8 is not the number of bytes serialized.
-    let len = u32::try_from(word(24)?).ok()? as usize;
-    let value = if len == 0 {
-        &[][..]
-    } else {
-        let address = word(16)?;
+    // Each native string occupies capacity, pointer and length, in that order.
+    let id_at = 8 + keys.len() * 24;
+    let id = record.get(id_at..id_at + 32)?.try_into().ok()?;
+    let time = word(id_at + 32)?;
+    let chain_at = id_at + 40 + usize::from(to_perp.is_some());
+    let chain = HyperliquidChain::from_byte(*record.get(chain_at)?)?;
+    let span = |at| {
+        let len = u32::try_from(word(at + 16)?).ok()? as usize;
+        if len == 0 {
+            return Some(&[][..]);
+        }
+        let address = word(at + 8)?;
         address.checked_add(len as u64)?;
         let start = usize::try_from(address.checked_sub(snapshot_base)?).ok()?;
-        snapshot.get(start..)?.get(..len)?
+        snapshot.get(start..)?.get(..len)
     };
 
     let mut out = prefix.to_vec();
-    let count = if to_perp.is_some() { 6 } else { 5 };
+    let count = 4 + keys.len() as u8 + u8::from(to_perp.is_some());
     match mode {
         ContainerMode::Map => {
             out.push(0x80 | count);
@@ -55,14 +61,16 @@ pub fn encode_string_record(
         "hyperliquidChain",
         chain.as_str().as_bytes(),
     );
-    field_str(&mut out, mode, key, value);
+    for (index, key) in keys.iter().enumerate() {
+        field_str(&mut out, mode, key, span(8 + index * 24)?);
+    }
     if let Some(flag) = to_perp {
         if mode == ContainerMode::Map {
             write_str(&mut out, b"toPerp");
         }
         out.push(0xc2 | flag);
     }
-    field_u64(&mut out, mode, "nonce", nonce);
+    field_u64(&mut out, mode, timestamp, time);
     Some(out)
 }
 
@@ -138,5 +146,41 @@ mod tests {
             assert!(out[start..].starts_with(marker));
             assert_eq!(&out[start + marker.len() + n..], b"\xa5nonce\x00");
         }
+    }
+
+    #[test]
+    fn two_span_dispatch_and_time() {
+        let mut r = [0; 97];
+        r[16] = 2;
+        r[24] = 1;
+        r[48] = 2;
+        r[56] = 15;
+        r[88..96].fill(255);
+        let encode = |r: &[u8]| encode_string_record(&[], ContainerMode::Array, r, 0, b"12D");
+        for (word, name) in [(0xae, &b"\xa7usdSend"[..]), (0xb6, b"\xa9withdraw3")] {
+            r[0] = word;
+            for n in 0..97 {
+                assert!(encode(&r[..n]).is_none());
+            }
+            assert_eq!(
+                encode(&r).unwrap(),
+                [
+                    &[0x96][..],
+                    name,
+                    b"\xa30xf\xa5Local\xa1D\xa212\xcf",
+                    &[255; 8]
+                ]
+                .concat()
+            );
+        }
+        for at in [16, 40] {
+            let mut bad = r;
+            bad[at] = 3;
+            assert!(encode(&bad).is_none());
+            bad[at + 8..at + 16].fill(0);
+            assert!(encode(&bad).is_some());
+        }
+        r[1] = 1;
+        assert!(encode(&r).is_none());
     }
 }
