@@ -150,27 +150,22 @@ fn withdrawal_request_signing_adversarial_errors_and_finalization() {
     let dest = [0x66; 20];
     let nonce = 77u64;
 
-    // Boundary check at 0x0ccc_cccc_cccc_cccc -> 0x154
-    let err_cap = state
-        .request_withdrawal(user, dest, BRIDGE2_AMOUNT_EXCLUSIVE_MAX, nonce)
-        .unwrap_err();
-    assert_eq!(err_cap.discriminant(), Some(BRIDGE2_ERR_AMOUNT_OUT_OF_RANGE));
-    assert_eq!(state.bal, 10_000);
-
-    // Underflow -> "bridge2 withdrawal balance bug", balance unchanged
-    let err_under = state.request_withdrawal(user, dest, 10_001, nonce).unwrap_err();
-    assert_eq!(err_under.panic_message(), Some(BRIDGE2_WITHDRAWAL_BALANCE_BUG_MSG));
-    assert_eq!(state.bal, 10_000);
+    // Underflow -> "bridge2 withdrawal balance bug", balance unchanged. 0x44d83f0 has no
+    // other limit on the amount.
+    for usd in [10_001, BRIDGE2_AMOUNT_EXCLUSIVE_MAX] {
+        let err_under = state.request_withdrawal(user, dest, usd, nonce).unwrap_err();
+        assert_eq!(err_under.panic_message(), Some(BRIDGE2_WITHDRAWAL_BALANCE_BUG_MSG));
+        assert_eq!(state.bal, 10_000);
+    }
 
     // Valid withdrawal request debits bal
     let payload = state.request_withdrawal(user, dest, 2_500, nonce).unwrap();
     assert_eq!(state.bal, 7_500);
 
     // Duplicate (user, nonce) rejected without double-debiting
-    assert!(matches!(
-        state.request_withdrawal(user, dest, 100, nonce),
-        Err(BridgeMachineError::DuplicateWithdrawal(_))
-    ));
+    let duplicate = state.request_withdrawal(user, dest, 100, nonce).unwrap_err();
+    assert!(matches!(duplicate, BridgeMachineError::DuplicateWithdrawal(_)));
+    assert_eq!(duplicate.discriminant(), Some(0x9e));
     assert_eq!(state.bal, 7_500);
 
     // sign_withdrawal adversarial errors:

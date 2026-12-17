@@ -11,8 +11,8 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 3,715,675 | 3,740 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 42,278 | 147 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 49,649 | 112 |
-| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 61,529 | 137 |
-| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 190,974 | 588 |
+| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 62,339 | 138 |
+| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 191,458 | 589 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 108,892 | 405 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 617,989 | 1,700 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 1,671,960 | 2,548 |
@@ -78,9 +78,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 47,379,641/83,719,936 bytes (56.59302%). Raw-equal positions: 45,839,181/83,719,936 (54.75301%). Whole ELF reproduced: no.
+Compared .text: 47,380,935/83,719,936 bytes (56.59457%). Raw-equal positions: 45,840,358/83,719,936 (54.75441%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 103,553 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 103,555 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -7615,6 +7615,7 @@ Of 135,313 node #115 unwind-index entries, 103,553 start at the address of a com
 | [Consensus hashing and admission: format an address (0x5829820)](../research/work-items/RE-008-node115-consensus-identity-batch-23/records.json) | `0x5829820..0x5829898` | first-party clean-room rebuild | 102/120 (85.00%) |
 | [Consensus hashing and admission: format a flag (0x5829aa0)](../research/work-items/RE-008-node115-consensus-identity-batch-23/records.json) | `0x5829aa0..0x5829b18` | first-party clean-room rebuild | 102/120 (85.00%) |
 | [Clone for a six-variant enum whose payload variant holds an inner enum of BTreeMap or VecDeque (0x5b5b7e0)](../research/work-items/RE-008-node115-deque-or-map-enum-clone/records.json) | `0x5b5b7e0..0x5b5b8e2` | first-party clean-room rebuild | 240/258 (93.02%) |
+| [Clone for a four-variant enum of an 8-byte Copy field with String or Option<String> (0x5b5b5f0)](../research/work-items/RE-008-node115-string-option-enum-clone/records.json) | `0x5b5b5f0..0x5b5b7d4` | first-party clean-room rebuild | 453/484 (93.60%) |
 | [global_constants ChainName RMP visit_str (0x14be010)](../research/work-items/RE-015-i3909-cross-cgu-codec-placements/linked-comparison.json) | `0x14be010..0x14be0a6` | first-party clean-room rebuild (relocations placed) | 150/150 (100.00%) |
 | [global_constants ChainName RMP visit_str (0x2690cd0)](../research/work-items/RE-015-i3909-cross-cgu-codec-placements/linked-comparison.json) | `0x2690cd0..0x2690d66` | first-party clean-room rebuild (relocations placed) | 150/150 (100.00%) |
 | [global_constants ChainName RMP visit_str (0x4682610)](../research/work-items/RE-015-i3909-cross-cgu-codec-placements/linked-comparison.json) | `0x4682610..0x46826a6` | first-party clean-room rebuild (relocations placed) | 150/150 (100.00%) |
@@ -15288,6 +15289,7 @@ Of 135,313 node #115 unwind-index entries, 103,553 start at the address of a com
 | [net_utils channel sender drop, one-pointer item, second copy (0x26a8640)](../research/work-items/RE-012-node115-channel-sender-drop-twins/records.json) | `0x26a8640..0x26a874e` | first-party clean-room rebuild (second copy of a monomorphic drop) | 239/270 (88.52%) |
 | [net_utils channel sender drop, one-pointer item, second copy (0x2775670)](../research/work-items/RE-012-node115-channel-sender-drop-twins/records.json) | `0x2775670..0x277577e` | first-party clean-room rebuild (second copy of a monomorphic drop) | 239/270 (88.52%) |
 | [net_utils channel sender drop, one-pointer item, second copy (0x2a94a40)](../research/work-items/RE-012-node115-channel-sender-drop-twins/records.json) | `0x2a94a40..0x2a94b4e` | first-party clean-room rebuild (second copy of a monomorphic drop) | 239/270 (88.52%) |
+| [IP limiter alert config reader: node115-base read_from_file::<AlertConfig> (expand, is_file, .rmp/JSON dispatch) (0x47735e0)](../research/work-items/RE-012-node115-ip-config-reader/records.json) | `0x47735e0..0x477390a` | first-party clean-room rebuild | 724/810 (89.38%) |
 | [l1/vault VaultRelationship (3-variant) RMP visit_str (0x28675e0)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x28675e0..0x286765e` | first-party clean-room rebuild | 126/126 (100.00%) |
 | [l1/vault VaultRelationship (3-variant) RMP visit_str (0x4447b20)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x4447b20..0x4447b9e` | first-party clean-room rebuild | 126/126 (100.00%) |
 | [l1/vault VaultRelationship (3-variant) RMP visit_str (0x4d63590)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x4d63590..0x4d6360e` | first-party clean-room rebuild | 126/126 (100.00%) |
