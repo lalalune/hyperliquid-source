@@ -26,7 +26,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 194,061 | 284 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 472,208 | 276 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 639,920 | 550 |
-| [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 484,274 | 476 |
+| [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 484,727 | 477 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 78,213 | 145 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 172,526 | 417 |
 | [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 67,343 | 74 |
@@ -74,9 +74,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 55,211,731/83,719,936 bytes (65.94813%). Raw-equal positions: 53,185,978/83,719,936 (63.52845%). Whole ELF reproduced: no.
+Compared .text: 55,212,184/83,719,936 bytes (65.94867%). Raw-equal positions: 53,186,374/83,719,936 (63.52892%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 111,735 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 111,736 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -98543,6 +98543,7 @@ Of 135,313 node #115 unwind-index entries, 111,735 start at the address of a com
 | [l1/dex_registry Clearinghouse::validate_register_asset: Main <= 9999 cap (Err 0x155), HIP-3 MAX_PERPS[chain] ([15,100,100,150]), cross-margin policy gate, prefix format + UnvalidatedString::validate_ref (<=100, Err 0x158), strip_prefix (Err 0x156), 1..=9 suffix length + ASCII uppercase/digit check, optional HIP-3 star lookup (0x447d760)](../research/work-items/RE-007-node115-dex-registry-register-asset/records.json) | `0x447d760..0x447db37` | first-party clean-room rebuild | 877/983 (89.22%) |
 | [l1/dex_registry CloneSrc -> CloneOut: String::from(&str) + L1Map<usize, u64>::clone + tail copy (0x38b4cb0)](../research/work-items/RE-007-node115-dex-registry-register-asset/records.json) | `0x38b4cb0..0x38b4e11` | first-party clean-room rebuild | 315/353 (89.24%) |
 | [l1/dex_registry PerpDex::push_book: constructs 0x120-byte Book via make_book and appends to books Vec (0x3f10940)](../research/work-items/RE-007-node115-dex-registry-register-asset/records.json) | `0x3f10940..0x3f109b2` | first-party clean-room rebuild | 92/114 (80.70%) |
+| [Reserve request weight via first clearinghouse, optional beneficiary and saturating credit (0x2c69b70)](../research/work-items/RE-007-node115-dex-registry-charge/records.json) | `0x2c69b70..0x2c69d35` | first-party clean-room rebuild | 396/453 (87.42%) |
 | [serde Visitor::expecting (struct EvmRpcConfig) (0x17577c0)](../research/work-items/RE-011-i3922-evm-rpc-expecting-and-visitors-raw-equal/comparison.json) | `0x17577c0..0x17577d9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct JsonRpcError) (0x174c710)](../research/work-items/RE-011-i3922-evm-rpc-expecting-and-visitors-raw-equal/comparison.json) | `0x174c710..0x174c729` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct JsonRpcResponse) (0x174c770)](../research/work-items/RE-011-i3922-evm-rpc-expecting-and-visitors-raw-equal/comparison.json) | `0x174c770..0x174c789` | first-party clean-room rebuild | 25/25 (100.00%) |
