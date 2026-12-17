@@ -56,8 +56,8 @@ class ActionSerializeDispatch115Tests(unittest.TestCase):
                          {'main': {'objects': 16, 'adjacent_pairs': 132, 'descending_pairs': 0},
                           'entry-context': {'objects': 5, 'adjacent_pairs': 143, 'descending_pairs': 0}})
         windows = json.loads((PACKET / 'windows.json').read_text(encoding='utf-8'))
-        self.assertEqual([w['start'] for w in windows['windows']], [0x36B1600, 0x471C040, 0x41B1AC0])
-        self.assertEqual([w['start'] for w in windows['already_registered']], [0x36AB7F0])
+        self.assertEqual([w['start'] for w in windows['windows']], [0x471C040, 0x41B1AC0])
+        self.assertEqual([w['start'] for w in windows['already_registered']], [0x36B1600, 0x36AB7F0])
 
     def test_verifier_rederives_the_packet_from_node115(self):
         env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1')
@@ -72,6 +72,12 @@ class ActionSerializeDispatch115Tests(unittest.TestCase):
         self.assertIn('1260 non-relocation byte flips, 481 +8 relocation shifts, 4 extent truncations, '
                       '372 literal mutations, 1 Location mutation, 91 jump-table swaps', out)
         self.assertIn('0x36ab7f0 already registered as node115-fp-i3912-tagged-arm-validator-l1-stream-36ab7f0', out)
+        self.assertIn('0x36b1600 already registered as node115-fde-comptwin-36b1600 (same extent and digest; '
+                      'its source body equals this rebuild)', out)
+        self.assertIn('registry: 2 windows of this packet registered unchanged (502 B), evidence pinned; 0x46d72c0 '
+                      'registered as node115-fp-i3912-tagged-arm-reassess-fees-46d72c0 (same extent and digest; its '
+                      "201 B rebuild has this packet's 198 B instructions and call offsets plus one duplicated "
+                      'mov [rbx], rbp tag store)', out)
         self.assertIn('unmatched 0x46d72c0 (201 B): the 198 B rebuild equals 2 other FDE(s)', out)
         self.assertIn('one flipped byte matches none', out)
         self.assertIn('encoding 81a474797065a46e6f6f70 match', out)
