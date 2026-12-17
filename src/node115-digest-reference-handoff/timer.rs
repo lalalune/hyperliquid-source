@@ -1,0 +1,71 @@
+//! Pending tree decisions after threshold construction (0x51520f0).
+use crate::{ReferenceRow, Registry, TrackerProjection};
+use alloc::{collections::BTreeMap, vec::Vec};
+
+/// Native comparison order. The first word alone compares as signed.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Clock(pub i32, pub u32, pub u32);
+
+/// All three fallback words from node #115 at 0x4679d0.
+pub const FALLBACK: Clock = Clock(0x7fff_d6de, 86_399, 999_999_999);
+
+/// Supply the two constructed thresholds. None selects the range/error
+/// fallback, including the zero helper result. No epoch conversion here.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Thresholds {
+    pub primary: Option<Clock>,
+    pub secondary: Option<Clock>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Action {
+    Extract,
+    Evict,
+    Keep,
+}
+
+/// Snapshot once per scan. Primary removals never consume secondary room.
+pub struct Budget(usize);
+
+impl Budget {
+    pub fn new(pending: usize) -> Self {
+        Self(pending.saturating_sub(1000))
+    }
+
+    pub fn decide(&mut self, now: Clock, thresholds: Thresholds) -> Action {
+        if now >= thresholds.primary.unwrap_or(FALLBACK) {
+            Action::Extract
+        } else if now >= thresholds.secondary.unwrap_or(FALLBACK) && self.0 != 0 {
+            self.0 -= 1;
+            Action::Evict
+        } else {
+            Action::Keep
+        }
+    }
+}
+
+impl TrackerProjection {
+    /// Visit the supplied pending tree in height order on normal return.
+    /// Removal applies only to pending timers, including a primary lookup miss.
+    /// The final queue filter includes rows queued before this pass.
+    pub fn drain_pending_tree(
+        &mut self,
+        pending: &mut BTreeMap<u64, Thresholds>,
+        now: Clock,
+        registry: &Registry,
+        context: u64,
+    ) -> Vec<ReferenceRow> {
+        let mut budget = Budget::new(pending.len());
+        pending.retain(
+            |&height, thresholds| match budget.decide(now, *thresholds) {
+                Action::Extract => {
+                    self.extract_selected(height, registry, context);
+                    false
+                }
+                Action::Evict => false,
+                Action::Keep => true,
+            },
+        );
+        self.drain_ready()
+    }
+}
