@@ -1,0 +1,87 @@
+{
+  "artifact_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "bodies": {
+    "clamped": {
+      "start": "0x3c49220",
+      "end": "0x3c49351",
+      "sha256": "8eaaa859ad85f502d5c340a46655cc2d0135279f1acd4c5db47e515a2ea1f9b3",
+      "hex": "41574156415453504889d34989f74989fe488934244c8ba7880200004c89e048f7d8717f498b86900200004885c00f84b2000000498b8e980200000fb7b8ba0000004189f841c1e00348c7c6a8ffffff48c7c2ffffffff660f1f8400000000004d8d0c304983f9a874264c3b7cd010410f97c14180d9004883c6f848ffc24180f90174dc410fb6f985ff7507eb6966904889fa4883e901724d488b84d0c0000000eb98498dbe880200004889e6e80eb59000a8017530493b96a002000073274903969802000031c04c39e2490f43c44829c2498b869002000048c1e2044801d04883c008eb144c89f74c89feff1556de89024889c2eb064829f0488b104889df4c89fe4c89f1e83563700048b95c8fc2f5285c8f024839ca480f43d3a801480f45da4889d84883c4085b415c415e415fc3"
+    },
+    "multiply": {
+      "start": "0x434f660",
+      "end": "0x434f789",
+      "sha256": "1eec3bfa5c1768fb17ea8c340eb64e771d5c4173e63db689671674beebfe4a19",
+      "hex": "504989d041b9010000004885f67426483b71280f83ec000000488b49204869d6580100000fb64411492a4411480f82af00000075354889f849f7e00f80ae0000004889c14c09c948c1e920740f31d249f7f14889c2b80100000059c331d241f7f189c2b80100000059c30fb6c8f6c101740b41b90a00000083f90174b8a802740e4d6bc96489ca83e2fe83fa0274a6a80474114d69c91027000089ca83e2fc83fa047491a80874154d69c900e1f50589ca83e2f883fa080f8478ffffffa810742148ba0000c16ff28623004c89c848f7e2700f4989c183e1f083f9100f8453ffffff488d3dff721202ff15e10019024889f84c09c848c1e82074174889f831d249f7f1eb14488d3d6c711202ff15be00190289f831d241f7f149f7e04889c2b8000000000f91c059c3"
+    },
+    "fallback": {
+      "start": "0x3c49360",
+      "end": "0x3c49433",
+      "sha256": "3cba201a579f7c81dc4e376af95ddfc2715beba4f1daa86d7865540d56eaefea",
+      "hex": "50488b47284885c00f84ab0000004839c60f83a2000000488b47200fb648494869d6580100002a4c10480f8296000000b801000000750259c30fb6f140f6c601740ab80a00000083fe0174ebf6c102740e486bc06489f283e2fe83fa0274d8f6c10474114869c01027000089f283e2fc83fa0474c2f6c10874114869c000e1f50589f283e2f883fa0874acf6c110741c48b90000c16ff286230048f7e10f90c183e6f083fe10750484c9748b488d3d05d68202ff1517648902488d3db8d48202ff150a648902488d3d03d68202ff1515648902"
+    },
+    "search": {
+      "start": "0x45547e0",
+      "end": "0x4554901",
+      "sha256": "efd8647ce29441653c58a451d7fa514e7242a05e47f8c18e3c8b451d6c96a541",
+      "hex": "488b47184885c00f8497000000488b17488b4f104531c04839d14c0f43c24c29c14829ca4989c14929d1767e4c8b47084d8b10488b3e4939fa0f97c01c000fb6c084c00f84c30000003dff0000000f85b900000031c94983f90174330f1f40004889c84c89ce48d1ee4801f14989ca49c1e2044b393c10480f47c84929f14983f90177dc4889c848c1e0044d8b14004939fa74044883d10031c04939fa0f95c04801cac331d231c9eb064801c84889c24829ca48c1e10448034f08b8010000004885d27459488b3631ff4883fa0174244989f84989d149d1e94c01cf4989fa49c1e2044a393411490f47f84c29ca4883fa0177dc4889fa48c1e20448393411750431c0eb044883d7004889fac348c1e1044c01c1b8010000004885d275a731d2c3"
+    }
+  },
+  "ownership": {
+    "id": "assets",
+    "name": "Assets and fixed-point quantities",
+    "patterns": [
+      "l1/asset/*",
+      "l1/qtys/*",
+      "l1/perp_meta.rs",
+      "l1/spot_meta.rs",
+      "l1/wire_qty.rs"
+    ],
+    "depends_on": [
+      "foundation"
+    ],
+    "scope": "Price, size, notional and wei arithmetic plus asset metadata",
+    "first_task": "Start with bounded arithmetic helpers: recover width, rounding, scale and overflow branches.",
+    "artifact": "node115",
+    "implementation_paths": [
+      "src/node115-quantity-preparation",
+      "src/node115-price-core",
+      "src/node115-signed-bound-kernel",
+      "src/node115-spot-decimal",
+      "src/node115-perp-tier-selector",
+      "src/node115-mixed-tuple-threshold",
+      "src/node115-decimal96-conversion",
+      "src/node115-decimal96-normalize",
+      "src/node115-f64-decimal",
+      "src/node115-five-significant-digits",
+      "src/node115-order-band-gates",
+      "src/node115-quantity-change",
+      "src/node115-ring-span",
+      "src/node115-spot-price-band",
+      "src/node115-spot-scalar-conversions",
+      "src/node115-sub256-borrow",
+      "src/node115-u256-decimal-scale",
+      "src/node115-assets",
+      "src/node115-quantity-preparation-adapter",
+      "src/node115-quantity-notification",
+      "src/node115-quantity-source"
+    ]
+  },
+  "seed_record": {
+    "binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "status": "No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.",
+    "items": []
+  },
+  "source_base": "28db14324bba70fec04fd2692ad2adbec7958044",
+  "overlap": {
+    "caller_prior_packet": "RE-004-i3908-spot-meta-and-px-diff",
+    "caller_prior_gap": "scale_with_token_param and fallback_token_param are black_box stand-ins",
+    "new_scope": "composed real helper path and owned logical API; no added byte coverage"
+  },
+  "source_inputs": {
+    "meta.rs::token_scale_clamped": "ba7c2043033b6dfd6963f624a1ed9b1f4c6b5ae05ac316da0be2a24fcbda296a",
+    "meta.rs::token_mul_floor": "3abfe13090b9208f245fcbfe2d80d2793d0769b808defd2a3c3fbfd1b3e4fa31",
+    "meta.rs::usdc_wei_per_base_sz": "68b52410e5d2115bfa6c84e83a34a4dfa073213278bd5d0848f663820fb55a9b",
+    "src/node115-assets/src/scaled_product.rs": "90e166877d41bbd7d0326d0bda86ed02014be13ab8ff7b22405e358b60681b42",
+    "src/node115-assets/src/meta/scale_map.rs": "dff714648d322382aefa9e83c3d9785b217bc8939a693f98be6251937ae5f7e2"
+  }
+}
