@@ -1,0 +1,51 @@
+$ python3 census.py --verify --rebuild
+0x483c2f0   432 B raw-equal   378 relocations  14 exchange: OutcomeSideSpec derive __Visitor::visit_seq over a msgpack bin byte sequence (serde SeqDeserializer of u8, rmp_serde error)
+functions 1, bytes 432, raw-equal 378, differences outside relocation fields 0
+clean rebuild gives all 1 bodies
+warning: struct `MarkerWriteError` is never constructed
+   --> /home/user/w/assets-p02/src/node115-db/vendor/rmp-0.8.14/src/decode/mod.rs:173:8
+    |
+173 | struct MarkerWriteError<E: RmpReadErr>(E);
+    |        ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /home/user/w/assets-p02/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /home/user/w/assets-p02/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+$ python3 census.py --operands
+0x483c2f0
+  +0x29 .data.rel.ro..Lanon.946b17bcffc1fba530df6a411c9e1776.15 | 0x6499d28 .data.rel.ro -> 0x91154d
+  +0x30 .data.rel.ro..Lanon.946b17bcffc1fba530df6a411c9e1776.16 | 0x64978f8 .data.rel.ro b'\x00\x00\x00\x00\x00\x00\x00\x00\x10\x00\x00\x00\x00\x00\x00\x00\x08\x00\x00\x00\x00\x00\x00\x00'
+  +0x37 .text.unlikely._ZN10serde_core2de5Error14invalid_length17he39c3824c4c145beE | 0x47d2d20 function of 93 B
+  +0x69 anon.61511b2c3d905f550ce697dad4bf9a42.3.llvm.424951584405976886 | 0x649ae78 .data.rel.ro b'\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00'
+  +0x7f _ZN65_$LT$serde_core..de..Unexpected$u20$as$u20$core..fmt..Display$GT$3fmt17h138a37cb1745d | 0x64dfed0 .got -> 0x5c4f380
+  +0x95 _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h81e0f055dd1f4132E | 0x57a6f70 function of 16 B
+  +0xa1 anon.946b17bcffc1fba530df6a411c9e1776.5.llvm.13861054818995656129 | 0x44f07a .rodata b'\x0einvalid type: \xc0\x0b, expec'
+  +0xb0 _ZN66_$LT$rmp_serde..decode..Error$u20$as$u20$serde_core..de..Error$GT$6custom17hf440b1311 | 0x4892290 function of 154 B
+  +0x107 .data.rel.ro..Lanon.946b17bcffc1fba530df6a411c9e1776.15 | 0x6499d28 .data.rel.ro -> 0x91154d
+  +0x10e .data.rel.ro..Lanon.946b17bcffc1fba530df6a411c9e1776.16 | 0x64978f8 .data.rel.ro b'\x00\x00\x00\x00\x00\x00\x00\x00\x10\x00\x00\x00\x00\x00\x00\x00\x08\x00\x00\x00\x00\x00\x00\x00'
+  +0x11e .text.unlikely._ZN10serde_core2de5Error14invalid_length17he39c3824c4c145beE | 0x47d2d20 function of 93 B
+  +0x139 _ZN10serde_core2de7Visitor8visit_u817h5484d2f841f266a1E | 0x5891f90 function of 114 B
+  +0x1a6 anon.61511b2c3d905f550ce697dad4bf9a42.9.llvm.424951584405976886 | 0x649cef8 .data.rel.ro -> 0x4366e1
+  +0x1ac _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow | 0x64df520 .got -> 0x1681da0

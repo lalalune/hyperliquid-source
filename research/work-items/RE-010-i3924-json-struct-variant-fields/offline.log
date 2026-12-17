@@ -1,0 +1,16 @@
+$ cd harness; RUSTFLAGS='-Csave-temps -Csymbol-mangling-version=v0' cargo +1.95.0 build --release --offline --locked -q
+0x4feafc0 410 B  NtNtCslNYArtu3iFV_5alloc6string6StringECsasBGSTeV4WS_6fields  non-relocation diffs 0  raw-equal 367/410  relocations 11
+0x4feaa00 481 B  NtCsasBGSTeV4WS_6fields4H256EB2s_  non-relocation diffs 0  raw-equal 442/481  relocations 10
+0x4feb160 472 B  INtNtCsgEmfK2I1SDS_4core6option6OptionNtCsasBGSTeV4WS_6fields7SuspectEEB  non-relocation diffs 0  raw-equal 413/472  relocations 15
+0x4feb340 446 B  NtCsasBGSTeV4WS_6fields8EndpointEB2s_  non-relocation diffs 0  raw-equal 404/446  relocations 11
+0x4feb760 477 B  INtNtCsgEmfK2I1SDS_4core6option6OptionNtCsasBGSTeV4WS_6fields8EndpointEE  non-relocation diffs 0  raw-equal 435/477  relocations 11
+0x4feabf0 483 B  INtNtCsgEmfK2I1SDS_4core6result6ResultNtCsasBGSTeV4WS_6fields4H160NtB34_  non-relocation diffs 0  raw-equal 434/483  relocations 13
+functions 6, bytes 2769, raw-equal 2495, non-relocation diffs 0
+$ python3 verify.py --build
+rebuild equals rebuilt.hex (6 functions)
+0x4feafc0 ok raw-equal 367/410
+0x4feaa00 ok raw-equal 442/481
+0x4feb160 ok raw-equal 413/472
+0x4feb340 ok raw-equal 404/446
+0x4feb760 ok raw-equal 435/477
+0x4feabf0 ok raw-equal 434/483
