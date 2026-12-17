@@ -1,0 +1,87 @@
+RE-010 #3924 / action-dispatch / StartFeeTrial after shared admission
+Linux x86-64 node #115, source base 202dc96f4b3c2301a3af9c8a61ce3aa5f32e32a3.
+Test-only extension in src/action-dispatch/src/fees.rs. Production agrees.
+
+Static observations (linked ELF VAs, raw instructions in adjacent records.json)
+The wrapper calls through 0x64e50b8 at 0x2385647. In 0x3c18390..0x3c18a7e,
+0x3c183c8..0x3c183fc combines a 16-byte compare with the zero-extended
+last four bytes against 0x453b70. 0x3c18402..0x3c18431 repeats this for
+0xfe using 0x455bb0 and 0x4543c0. Both require mask 0xffff. Only the exact
+keys branch to 0x3c1848a or 0x3c18600, clearing CL and skipping 0x3c18446.
+A populated caller row tests +0x70 against zero at 0x3c1846a even for a
+past date. With disabled zero, presence returns 0x149 via 0x3c1861c before
+conversion at 0x3c184d6. After template match, 0x3c186a4 reloads the original
+key saved at 0x3c183aa for a second lookup. +0xc0 plus 90 days strictly
+after today returns 0x14c (0x3c186b1..0x3c186cc).
+
+Inference tested for each of ff and fe with four zero rates requested
+* Changing only byte 19 restores the active-row rejection ahead of cooldown.
+* Exact key on day 89 still hits cooldown. Day 90 reaches zero benefit
+  (0x3c187eb to 0x3c18a5c, 0x14b). All three leave both rows intact.
+* With the changed key, no caller trial and day 90, lower rates replace
+  even an active child's settings, then the caller's (0x3c188b0, 0x3c189e0).
+  Success 0x1a2 at 0x3c18a4b. Last-trial date unchanged in all eight cases.
+No transfer is involved. Synthetic handler inputs only. Reachability of these
+states through outer admission and downstream expiry remain open. No binary
+execution, compiled equivalence or gate claim.
+
+Offline replay from repo root, GNU binutils 2.42, Python 3.12.3
+objdump -d -Mintel --start-address=0x3c18390 --stop-address=0x3c18a7e artifacts/node/115/hl-node
+readelf -rW artifacts/node/115/hl-node | grep -E '^00000000064(e50b8|e0aa8) '
+00000000064e0aa8  0000000000000008 R_X86_64_RELATIVE                         1506a00
+00000000064e50b8  0000000000000008 R_X86_64_RELATIVE                         3c18390
+
+python3 -B research/work-items/RE-010-node115-fee-trial-dispatch/verify.py
+ValueError: 0x2c15383
+Installed Capstone 4.0.2 prints 48c7c3ffffffff as mov rbx, -1 where
+the 5.0.7 record uses 0xffffffffffffffff. Full verifier blocked. Direct
+byte replay below checks recorded offsets without masks or re-decoding.
+python3 - <<'PY'
+import hashlib,json,pathlib
+r=json.loads(pathlib.Path('research/work-items/RE-010-node115-fee-trial-dispatch/records.json').read_text())
+b=pathlib.Path('artifacts/node/115/hl-node').read_bytes()
+assert hashlib.sha256(b).hexdigest()==r['sha256']
+print(r['sha256'])
+for s in r['sites']:
+    i=s['offset']
+    v=bytes.fromhex(s['raw'])
+    assert b[i:i+len(v)]==v
+print(len(r['sites']), 'raw sites match')
+for s in r['constants']:
+    i=int(s['va'],16)
+    v=bytes.fromhex(s['raw'])
+    assert b[i:i+len(v)]==v
+    print(s['va'],v.hex())
+PY
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+2373 raw sites match
+0x4592b0 000000000000f03f
+0x453b70 ffffffff000000000000000000000000
+0x455bb0 fefefefe000000000000000000000000
+0x4543c0 fefefefefefefefefefefefefefefefe
+
+Locked debug build, installed stable rustc and cargo 1.97.1 (pinned 1.95.0
+unavailable). Same command for each block, stdout excerpts only.
+RUSTUP_TOOLCHAIN=stable cargo test -q --offline --locked --manifest-path src/action-dispatch/Cargo.toml --lib --test handler_admission fees:: -- --test-threads=1
+
+Negative control inserted temporarily after tracker.effective_settings(&user)
+in start_fee_trial, then removed. This drops the final four comparison bytes.
+if user[..16] == [0xff; 16] || user[..16] == [0xfe; 16] { row = Default::default(); }
+
+base
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 22 filtered out; finished in 0.05s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 108 filtered out; finished in 0.30s
+
+prefix-base
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 22 filtered out; finished in 0.04s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 108 filtered out; finished in 0.33s
+
+prefix-tested
+fees::tests::trial_special_keys_skip_active_settings_but_still_check_cooldown --- FAILED
+  left: Err(Rejected(332))
+ right: Err(Rejected(329))
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 22 filtered out; finished in 0.05s
+
+restored
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 22 filtered out; finished in 0.05s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 108 filtered out; finished in 0.40s
