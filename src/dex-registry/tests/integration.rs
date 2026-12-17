@@ -251,6 +251,33 @@ fn registry_pdi_lookup_name_index_and_deployer_authorization() {
     let fresh = route("missing", 0, &stranger).unwrap();
     let existing = route("abc", sentinel, &deployer).unwrap();
     let zero = route("missing", 0, &[0; 20]).unwrap();
+    for bypass in [zero, existing] {
+        bypass
+            .check_creation_class(0, 0, |_| unreachable!())
+            .unwrap();
+    }
+    for (class, first, second, allowed) in [
+        (0, 0, 0, true),
+        (1, 0, 0, true),
+        (2, 1, 0, false),
+        (3, 0, 2, true),
+        (4, 0, 1, false),
+        (4, 128, 0, true),
+        (255, 1, 0, false),
+    ] {
+        let result = fresh.check_creation_class(first, second, |key| {
+            assert_eq!(key, &stranger);
+            class
+        });
+        assert_eq!(
+            result,
+            if allowed {
+                Ok(())
+            } else {
+                Err(RegistryError::RegistrationClassDenied)
+            }
+        );
+    }
     let bound = 0x0ccc_cccc_cccc_cccb;
     for registration in [fresh, existing, zero] {
         for odd in [1, 3, u64::MAX] {

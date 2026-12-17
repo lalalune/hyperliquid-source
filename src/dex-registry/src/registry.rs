@@ -71,6 +71,28 @@ impl AssetRegistration {
         }
         Ok(())
     }
+
+    /// Registration-only class gate after the helper prefix. The lookup
+    /// supplies the effective byte at +0x3c of the result of 0x2a8a770.
+    /// Existing rows and the zero deployer never consult it.
+    pub fn check_creation_class(
+        &self,
+        flag_7b8: u8,
+        flag_7b9: u8,
+        lookup: impl FnOnce(&Address) -> u8,
+    ) -> Result<(), RegistryError> {
+        if self.route == AssetRegistrationRoute::PrepareNew && self.deployer != [0; 20] {
+            let allowed = match lookup(&self.deployer) {
+                0 | 1 => true,
+                4 => flag_7b8 != 0,
+                _ => flag_7b9 != 0,
+            };
+            if !allowed {
+                return Err(RegistryError::RegistrationClassDenied);
+            }
+        }
+        Ok(())
+    }
 }
 
 /// Errors returned by checked DEX registry lookups and registration.
@@ -90,6 +112,8 @@ pub enum RegistryError {
     RegistrationValueTooLarge,
     /// A nonzero caller needs a context pointer at 0x2c4e310 (0x190).
     RegistrationContextAbsent,
+    /// The effective deployer class failed the creation check (0x180).
+    RegistrationClassDenied,
     /// Caller lacks deployer or sub-deployer authority for the action.
     UnauthorizedDeployer,
     /// DEX is disabled by the user, validators or quote-token migration.
