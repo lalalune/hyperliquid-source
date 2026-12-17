@@ -91,3 +91,8 @@ pub use tracker::{Allowance, apply_approval, clear_named, erase_decoded, write_p
 
 #[cfg(feature = "tracker")]
 pub mod approval;
+
+#[cfg(feature = "tracker")]
+mod cleanup;
+#[cfg(feature = "tracker")]
+pub use cleanup::consume_pending;
