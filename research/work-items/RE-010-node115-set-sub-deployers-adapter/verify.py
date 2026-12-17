@@ -70,6 +70,7 @@ BODIES = {
 DECODED = {
     CALLER: (0x2c1cbc9, 'caller of the adapter (0x2c1c9e1)'),
     SERIALIZER: (0x28c34c3, 'Hip3DeployAction serializer (variant table 0x5fbdf4)'),
+    0x2bdbaa0: (0x2bdcb65, 'router whose arm 68 calls the adapter (0x2bdca84)'),
 }
 
 # (VA, capstone text, RIP-relative address or None, what it shows)
@@ -127,6 +128,13 @@ ANCHORS = [
     (0x294703a, 'jmp 0x29475a1', None, 'arm 17 -> nested block'),
     (0x29475f5, 'lea rcx, [rip - 0x234906c]', NESTED_TABLE, 'nested table of arm 17'),
     (0x2947603, 'jmp rax', None, 'nested dispatch of arm 17'),
+    (0x2bdca61, 'add r12, 8', None, 'router 0x2bdbaa0: value = Action+8'),
+    (0x2bdca72, 'movaps xmmword ptr [rsp], xmm0', None, 'router: identity bytes 0..15 at rsp'),
+    (0x2bdca76, 'lea rdi, [rsp + 0x70]', None, 'router: out'),
+    (0x2bdca7b, 'mov rdx, rsp', None, 'router: identity copy'),
+    (0x2bdca7e, 'mov rsi, r12', None, 'router: Hip3DeployAction value'),
+    (0x2bdca81, 'mov rcx, r15', None, 'router: state'),
+    (0x2bdca84, 'call 0x29467e0', None, 'router -> adapter'),
     (0x2c4693c, 'cmp al, 2', None, 'registration gate in 0x2c46270: byte below 2 passes'),
     (0x46f1c4b, 'lea rsi, [rip - 0x3f139c3]', 0x7de28f, 'Display arm of status 0x185: text'),
     (0x46f1c52, 'mov edx, 0x2e', None, 'its length 46'),
@@ -262,6 +270,13 @@ def check_static(image, failures):
         if slot not in ins.SLOTS or ins.SLOTS[slot] != name:
             failures.append('slot %#x is not the %s model' % (slot, name))
     check_nested(image, failures)
+    found = static_references(image, list(REFERENCES))
+    for target, want in REFERENCES.items():
+        got = sorted(found[target], key=lambda r: r[1])
+        print('static references to %#x: %s' % (target, ', '.join('%s at %#x (fn %#x)' % (
+            kind, at, image.fde(at)[0] if kind != 'relocation' else 0) for kind, at in got) or 'none'))
+        if got != want:
+            failures.append('references to %#x: %s' % (target, got))
 
 
 def check_nested(image, failures):
@@ -314,6 +329,44 @@ def buffer_bytes(m, ptr, count):
         return m.memory.bytes_at(ptr, count)
     except x.Halt:
         return None
+
+
+def static_references(image, targets):
+    """Byte scan of .text for every rel32 call, jmp or jcc and every RIP-relative
+    lea (REX.W 8d /r, mod 00, r/m 101) that resolves to a target, plus every
+    R_X86_64_RELATIVE slot holding it. The scan does not follow instruction
+    boundaries, so it finds a superset of the aligned references."""
+    import re
+    lo, data = image.text_bytes()
+    found = {t: [] for t in targets}
+    for m in re.finditer(rb'[\xe8\xe9]', data):
+        i = m.start()
+        t = lo + i + 5 + int.from_bytes(data[i + 1:i + 5], 'little', signed=True)
+        if t in found:
+            found[t].append(('call' if data[i] == 0xe8 else 'jmp', lo + i))
+    for m in re.finditer(rb'\x0f[\x80-\x8f]', data):
+        i = m.start()
+        t = lo + i + 6 + int.from_bytes(data[i + 2:i + 6], 'little', signed=True)
+        if t in found:
+            found[t].append(('jcc', lo + i))
+    for m in re.finditer(rb'[\x48\x4c]\x8d', data):
+        i = m.start()
+        if i + 7 <= len(data) and data[i + 2] & 0xc7 == 0x05:
+            t = lo + i + 7 + int.from_bytes(data[i + 3:i + 7], 'little', signed=True)
+            if t in found:
+                found[t].append(('lea', lo + i))
+    for slot, value in image.relative().items():
+        if value in found:
+            found[value].append(('relocation', slot))
+    return found
+
+
+# Every static reference: the dispatcher only from the adapter's call, the
+# adapter from 0x2c1c680 and from the router 0x2bdbaa0.
+REFERENCES = {
+    DISPATCH: [('call', CALL_SITE)],
+    ADAPTER: [('call', 0x2bdca84), ('call', 0x2c1c9e1)],
+}
 
 
 def spans(offsets):

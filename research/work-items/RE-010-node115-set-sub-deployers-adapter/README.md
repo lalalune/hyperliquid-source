@@ -25,7 +25,9 @@
   call hooked (10 records, and a 72-run grid of the account gate in `gate.tsv`), and the
   dispatcher run from its bytes on the 29 vectors of
   [`RE-010-node115-set-sub-deployers-action`](../RE-010-node115-set-sub-deployers-action/README.md).
-  The call site in `0x2c1c680` and the `Hip3DeployAction` serializer `0x28c25c0` are decoded only.
+  The call sites in `0x2c1c680` and the router `0x2bdbaa0` and the `Hip3DeployAction` serializer
+  `0x28c25c0` are decoded only. A byte scan of `.text` and the relocations lists every static
+  reference to the dispatcher and the adapter.
 - Scope excluded: the other 17 arms (arm 14 serves only as a control); the checks `0x2c1c680` makes
   before its call; the lookup's hash path (`0x2b6e540`, `0x26fe6d0`) and its lazy fallback record;
   the action decoder and signature checks; any progress gate.
@@ -103,6 +105,21 @@ exactly when +0x7b8 is nonzero (6 of 9). Bytes 3, 5, 0x80 and 0xff pass exactly 
 nonzero (6 of 9 each). Every other run returns 0xf with 0x185 (15). Any nonzero state byte counts,
 0x80 included.
 
+## Who reaches the dispatcher
+
+`verify.py` scans `.text` bytes for every rel32 `call`, `jmp` and `jcc` and every RIP-relative
+`lea` that resolves to a target, and the `R_X86_64_RELATIVE` slots that hold it. The byte scan
+ignores instruction boundaries, so it finds a superset of the real references.
+
+- The deploy dispatcher `0x2c47660` has one: the call at `0x294767d`. Every deploy action
+  therefore reaches the dispatcher through this adapter and its account gate.
+- The adapter has two calls: `0x2c1c9e1` in `0x2c1c680`, and `0x2bdca84` in the router `0x2bdbaa0`
+  (index 68, `hip3_deploy`, in `RE-010-node115-dispatch-switches/arms.tsv`). The router passes the
+  same arguments without `0x2c1c680`'s earlier checks: `rsi` = Action+8 (`add r12, 8` at
+  `0x2bdca61`), `rdx` = a 20-byte identity copy at `rsp`, `rdi` = `rsp+0x70` and `rcx` = R15.
+
+## The registration gate
+
 The registration gate in `0x2c46270` reads the same byte with another bound
 (`cmp al, 2` at `0x2c4693c`). `AssetRegistration::check_creation_class` in `src/dex-registry`
 models that one (bytes 0 and 1 pass), not this one, where byte 2 passes too.
@@ -114,7 +131,9 @@ models that one (bytes 0 and 1 pass), not this one, where byte 2 passes too.
 - the FDE extents and SHA-256 of the adapter (`0x29467e0..0x2947ff0`, 6,160 B), the lookup
   (`0x2a8a770..0x2a8a8df`, 367 B), the caller `0x2c1c680` (1,353 B; the same digest as
   `RE-010-node115-dispatch-admission/calls.tsv` row 68) and the serializer (3,843 B);
-- 74 decoded anchors with their RIP-relative targets, 5 strings, and 5 table entries;
+- the extent and digest of the router `0x2bdbaa0` (`0x2bdbaa0..0x2bdcb65`, 4,293 B);
+- 81 decoded anchors with their RIP-relative targets, 5 strings, and 5 table entries;
+- the static references above;
 - the relocation of GOT `0x64e71a8` to the lazy fallback record `0x64fd9b0`, whose dword at
   +0x40 is 3 in the file.
 
@@ -211,7 +230,12 @@ gate in that copy. Each one fails the replay:
 - What the record byte values mean is open. Only the 0x185 text, `Action disabled when unified
   account is active`, suggests an account mode.
 - Only arm 11 is emulated. The other arms are only decoded through the sweep.
-- **Next question:** which `Hip3DeployAction` variants reach `0x29467e0`, and does any other path
-  to the deploy dispatcher `0x2c47660` skip the account gate? Its callers other than `0x2c1c9e1`
-  would answer that. Once the caller's record (state +0x970/+0x978) is modelled, the Rust deploy
-  entry can call `deploy_account_gate_allows` before `DexRegistry::set_sub_deployers`.
+- No path to the dispatcher skips the gate statically. Code that computes the address at run time
+  without a relocation or a `lea` would not show in the scan.
+- **Next question:** what does `0x2c1c680` check before its call at `0x2c1c9e1` (its calls
+  `0x2a8ab70`, `0x4717440`, `0x3ed25b0`, the two `memcmp`s at `0x2c1c811` and `0x2c1c8a1`,
+  `0x2947ff0`, `0x2c202b0` and `0x2c206b0`, and the 0x1a2 test at `0x2c1c9b1`)? The router
+  `0x2bdbaa0` calls the adapter without them at `0x2bdca84`. Emulate `0x2c1c680` from its entry
+  on a raw 11 action up to the adapter. Once the caller's record (state +0x970/+0x978) is
+  modelled, the Rust deploy entry can call `deploy_account_gate_allows` before
+  `DexRegistry::set_sub_deployers`.
