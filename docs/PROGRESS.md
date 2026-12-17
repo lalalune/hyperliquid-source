@@ -22,7 +22,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 158,582 | 595 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 133,486 | 391 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 63,759 | 193 |
-| [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 65,479 | 181 |
+| [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 65,627 | 182 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 105,673 | 229 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 459,808 | 264 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 610,687 | 521 |
@@ -44,7 +44,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
-| node115 | rust-alloc | 5,466,451/5,553,353 (98.44%) | 5,500/8,681 (63.36%) | 8,491/8,681 (97.81%) |
+| node115 | rust-alloc | 5,468,916/5,556,173 (98.43%) | 5,500/8,691 (63.28%) | 8,501/8,691 (97.81%) |
 | node115 | rust-core | 5,571,228/5,660,287 (98.43%) | 9,440/14,688 (64.27%) | 14,392/14,688 (97.98%) |
 | node115 | rust-std | 473,448/489,957 (96.63%) | 593/1,159 (51.16%) | 1,150/1,159 (99.22%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
@@ -76,9 +76,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 43,266,834/83,719,936 bytes (51.68044%). Raw-equal positions: 42,021,278/83,719,936 (50.19268%). Whole ELF reproduced: no.
+Compared .text: 43,269,802/83,719,936 bytes (51.68399%). Raw-equal positions: 42,023,879/83,719,936 (50.19578%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 99,317 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 99,328 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -12520,6 +12520,7 @@ Of 135,313 node #115 unwind-index entries, 99,317 start at the address of a comp
 | [vaults serde_json Serialize of the e/x/d unit enum written under key m by caller 0x2bc6fd0, 0x2bc5ac0](../research/work-items/RE-001-i3925-vaults-mode-enum-json/records.json) | `0x2bc5ac0..0x2bc5bed` | first-party clean-room rebuild | 269/301 (89.37%) |
 | [vaults serde_json Serialize of the e/x/d unit enum written under key m by caller 0x44a3bd0, 0x44a2430](../research/work-items/RE-001-i3925-vaults-mode-enum-json/records.json) | `0x44a2430..0x44a255d` | first-party clean-room rebuild | 270/301 (89.70%) |
 | [vaults serde_json Serialize of the e/x/d unit enum written under key m by caller 0x54a1170, 0x54a0510](../research/work-items/RE-001-i3925-vaults-mode-enum-json/records.json) | `0x54a0510..0x54a063d` | first-party clean-room rebuild | 273/301 (90.70%) |
+| [vaults checked ratio helper (RE-007 i3925-b7 reconstruction; called from l1/src/vault/mod.rs:382:34)](../research/work-items/RE-007-node115-vaults-identity-batch-7/windows.json) | `0x14ca350..0x14ca3e4` | first-party clean-room rebuild | 136/148 (91.89%) |
 | [bzip2-sys 0.1.13+1.0.8: fallbackSort.isra.0](../research/work-items/RE-002-node115-bzip2-sort-error-link/linked-comparison.json) | `0x63152c0..0x6315ed1` | linked public C source build | 3,089/3,089 (100.00%) |
 | [bzip2-sys 0.1.13+1.0.8: mainSort.isra.0](../research/work-items/RE-002-node115-bzip2-sort-error-link/linked-comparison.json) | `0x6315ee0..0x6317e09` | linked public C source build | 7,977/7,977 (100.00%) |
 | [bzip2-sys 0.1.13+1.0.8: BZ2_blockSort](../research/work-items/RE-002-node115-bzip2-sort-error-link/linked-comparison.json) | `0x6317e10..0x6317f31` | linked public C source build | 289/289 (100.00%) |
@@ -95549,6 +95550,16 @@ Of 135,313 node #115 unwind-index entries, 99,317 start at the address of a comp
 | [core (rustc 1.95.0 sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x53da3d0)](../research/work-items/RE-001-node115-upper-l1map-ops-free/records.json) | `0x53da3d0..0x53da49a` | sysroot-crate rebuild | 183/202 (90.59%) |
 | [alloc (rustc 1.95.0 sysroot) Drop for vec::IntoIter of L1Map rows [stand-in types] (0x59d2210)](../research/work-items/RE-001-node115-upper-l1map-ops-free/records.json) | `0x59d2210..0x59d22cc` | sysroot-crate rebuild | 168/188 (89.36%) |
 | [alloc (rustc 1.95.0 sysroot) Drop for vec::IntoIter of L1Map rows [stand-in types] (0x59d3c70)](../research/work-items/RE-001-node115-upper-l1map-ops-free/records.json) | `0x59d3c70..0x59d3d2c` | sysroot-crate rebuild | 168/188 (89.36%) |
+| [alloc (rustc 1.95.0) VecDeque<T>::insert_mut, element size 0xb0, align 8 [layout-equivalent representative E<18>; element type, grow, wrap_copy and element drop callees not identified]](../research/work-items/RE-001-node115-foundation-vecdeque-insert-variants/windows.json) | `0x24b98a0..0x24b99ba` | rustc 1.95.0 compiler object (layout-equivalent harness) | 244/282 (86.52%) |
+| [alloc (rustc 1.95.0) VecDeque<T>::insert_mut, element size 0x130, align 8 [layout-equivalent representative E<34>; element type, grow, wrap_copy and element drop callees not identified]](../research/work-items/RE-001-node115-foundation-vecdeque-insert-variants/windows.json) | `0x24ba4d0..0x24ba5ea` | rustc 1.95.0 compiler object (layout-equivalent harness) | 244/282 (86.52%) |
+| [alloc (rustc 1.95.0) VecDeque<T>::insert_mut, element size 0xd0, align 8 [layout-equivalent representative E<22>; element type, grow, wrap_copy and element drop callees not identified]](../research/work-items/RE-001-node115-foundation-vecdeque-insert-variants/windows.json) | `0x24bc8f0..0x24bca0a` | rustc 1.95.0 compiler object (layout-equivalent harness) | 244/282 (86.52%) |
+| [alloc (rustc 1.95.0) VecDeque<T>::insert_mut, element size 0x110, align 8 [layout-equivalent representative E<30>; element type, grow, wrap_copy and element drop callees not identified]](../research/work-items/RE-001-node115-foundation-vecdeque-insert-variants/windows.json) | `0x24bcc30..0x24bcd4a` | rustc 1.95.0 compiler object (layout-equivalent harness) | 244/282 (86.52%) |
+| [alloc (rustc 1.95.0) VecDeque<T>::insert_mut, element size 0x98, align 8 [layout-equivalent representative E<15>; element type, grow, wrap_copy and element drop callees not identified]](../research/work-items/RE-001-node115-foundation-vecdeque-insert-variants/windows.json) | `0x4546360..0x454647a` | rustc 1.95.0 compiler object (layout-equivalent harness) | 244/282 (86.52%) |
+| [alloc (rustc 1.95.0) VecDeque<T>::insert_mut, element size 0x130, align 8 [layout-equivalent representative E<34>; element type, grow, wrap_copy and element drop callees not identified]](../research/work-items/RE-001-node115-foundation-vecdeque-insert-variants/windows.json) | `0x454a1f0..0x454a30a` | rustc 1.95.0 compiler object (layout-equivalent harness) | 244/282 (86.52%) |
+| [alloc (rustc 1.95.0) VecDeque<T>::insert_mut, element size 0x198, align 8 [layout-equivalent representative E<47>; element type, grow, wrap_copy and element drop callees not identified]](../research/work-items/RE-001-node115-foundation-vecdeque-insert-variants/windows.json) | `0x57e9bc0..0x57e9cda` | rustc 1.95.0 compiler object (layout-equivalent harness) | 250/282 (88.65%) |
+| [alloc (rustc 1.95.0) VecDeque<T>::insert_mut, element size 0x130, align 8 [layout-equivalent representative E<34>; element type, grow, wrap_copy and element drop callees not identified]](../research/work-items/RE-001-node115-foundation-vecdeque-insert-variants/windows.json) | `0x57ea950..0x57eaa6a` | rustc 1.95.0 compiler object (layout-equivalent harness) | 250/282 (88.65%) |
+| [alloc (rustc 1.95.0) VecDeque<T>::insert_mut, element size 0x110, align 8 [layout-equivalent representative E<30>; element type, grow, wrap_copy and element drop callees not identified]](../research/work-items/RE-001-node115-foundation-vecdeque-insert-variants/windows.json) | `0x57ed710..0x57ed82a` | rustc 1.95.0 compiler object (layout-equivalent harness) | 250/282 (88.65%) |
+| [alloc (rustc 1.95.0) VecDeque<T>::insert_mut, element size 0xd0, align 8 [layout-equivalent representative E<22>; element type, grow, wrap_copy and element drop callees not identified]](../research/work-items/RE-001-node115-foundation-vecdeque-insert-variants/windows.json) | `0x57ef400..0x57ef51a` | rustc 1.95.0 compiler object (layout-equivalent harness) | 251/282 (89.01%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2920..0x38d2af8` | first-party clean-room rebuild | 410/472 (86.86%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2b00..0x38d2cd8` | first-party clean-room rebuild | 410/472 (86.86%) |
 | [l1/utils rmp_keccak256 (l1/src/utils.rs:19:42)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2ce0..0x38d2ee5` | first-party clean-room rebuild | 463/517 (89.56%) |
