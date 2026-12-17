@@ -1,5 +1,5 @@
 $ git rev-parse HEAD
-f86fd4353becb3ab728adcacb42f2727931d982e
+1a70f4bd2b789b0efcfd14c865b3cbc3f6415391
 exit=0
 
 $ python3 -B research/work-items/RE-001-node115-constants-scope-census/census.py
@@ -22,9 +22,14 @@ $ python3 -B -c import json; d=json.load(open('research/work-items/RE-001-node11
 0x2e11b00 0x2e13c3a 8506 False [] ['loc:global_constants/src/aws_name.rs:213:29', 'static-config-got']
 exit=0
 
+$ python3 -B research/work-items/RE-001-node115-constants-scope-census/owners.py
+awsname-names-a data relocs into 0 code FDEs [('0x14bf120', ['constants']), ('0x14c07c0', ['constants']), ('0x14c12b0', ['constants'])] sites outside FDEs 0
+awsname-f64 data relocs into 0 code FDEs [('0x15474d0', ['constants'])] sites outside FDEs 0
+exit=0
+
 $ python3 -B -m pytest -q tests/test_constants_scope_census_115.py
-...                                                                      [100%]
-3 passed in 6.46s
+....                                                                     [100%]
+4 passed in 8.74s
 exit=0
 
 $ python3 -B -c import importlib.util, collections; s=importlib.util.spec_from_file_location('c', 'research/work-items/RE-001-node115-constants-scope-census/census.py'); c=importlib.util.module_from_spec(s); s.loader.exec_module(c); reg=c.registry(); [print('data', a, hex(lo), sz, [w['id'] for w in reg if w['start'] < lo+sz and w['end'] > lo]) for a, lo, sz in [('awsname-f64', 0x4671d0, 632), ('awsname-names-a', 0x63f8788, 1264), ('awsname-names-b', 0x6410ce8, 1264), ('global_constants-locations', 0x64111d8, 0x78)]]; print('constants windows by source_kind', dict(collections.Counter(w.get('source_kind') for w in reg if w['component'] == 'constants')))
@@ -36,6 +41,6 @@ constants windows by source_kind {'first-party clean-room rebuild': 34, 'Rust gl
 exit=0
 
 $ python3 -B -c import json, sys, collections; sys.path.insert(0, 'tools'); from elf_index import sections; d=open('artifacts/node/115/hl-node', 'rb').read(); secs=[s for s in sections(d) if s['address']]; top=json.load(open('research/byte-windows.json')); ws=list(top.get('windows', [])); [ws.extend(json.load(open(p))['windows']) for p in top.get('shards', [])]; c=collections.Counter(next((x['name'] for x in secs if x['address'] <= w['start'] < x['address'] + x['size']), '?') for w in ws if w.get('target') == 'node115'); print('live registry node115 windows by section', dict(c))
-live registry node115 windows by section {'.text': 95840}
+live registry node115 windows by section {'.text': 96466}
 exit=0
 

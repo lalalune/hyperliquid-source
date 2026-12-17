@@ -18,6 +18,15 @@ class ConstantsScopeCensus115(unittest.TestCase):
         r = run('scope.py')
         self.assertEqual(r.returncode, 0, r.stderr)
 
+    def test_owners_reproduce(self):
+        r = run('owners.py')
+        self.assertEqual(r.returncode, 0, r.stderr)
+        o = json.loads((PACKET / 'owners.json').read_text())
+        for name in ('awsname-names-a', 'awsname-f64'):
+            self.assertEqual(o[name]['data_relocations_into'], [])
+            self.assertEqual(o[name]['sites_outside_fdes'], [])
+            self.assertTrue(all(f['components'] == ['constants'] for f in o[name]['code_fdes']))
+
     def test_recorded_numbers(self):
         c = json.loads((PACKET / 'census.json').read_text())
         s = json.loads((PACKET / 'scope.json').read_text())

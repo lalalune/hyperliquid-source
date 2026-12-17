@@ -32,6 +32,16 @@ plus `Chain::fmt`, every registered `component=constants` window, and the FDEs t
 - Source kinds of the 77 constants windows: 26 are `first-party clean-room rebuild (relocations placed)`, the
   placed-operand class under policy review.
 
+## Owner of name table A and the f64 table (owners.py, owners.json)
+
+RE-015-node115-constants-cgu-data-identity leaves the owner of `0x63f8788` and `0x4671d0` open. Observations:
+no `R_X86_64_RELATIVE` relocation points into either table, and no raw disp32 candidate site for them lies
+outside an FDE. The only capstone-confirmed code references come from constants windows: name table A from the
+AwsName serde visitors `0x14bf120`, `0x14c07c0` and `0x14c12b0`, and the f64 table from
+`static_config::scheduled_factor` `0x15474d0`. Inference: both tables belong to `constants`, in the CGU of those
+visitors, not the 40-FDE CGU. Their bytes are not compared yet. A register-computed pointer reached through another
+object would not show up in these checks.
+
 ## Gate review: constants identity (what is missing)
 
 1. **Declared full scope.** The gate closure declares one 40-FDE CGU. The component has at least 39 more extents
@@ -41,7 +51,7 @@ plus `Chain::fmt`, every registered `component=constants` window, and the FDEs t
 2. **Ownership of `0x2e11b00`.** Its only constants content is an inlined assert, so it belongs to the caller's
    component. The union overcounts by this extent.
 3. **Data identity.** RE-015-node115-constants-cgu-data-identity closes 3,984 B of CGU data. Still open: name table
-   `0x63f8788` and the f64 table `0x4671d0` (owner not established), the `.rodata.cst4/.cst8` entries, the CGU GOT slots
+   `0x63f8788` and the f64 table `0x4671d0` (owner: constants, see above; bytes not compared), the `.rodata.cst4/.cst8` entries, the CGU GOT slots
    and the `STATIC_CONFIG` object. No data result is in the byte-window registry.
 4. **Relocation policy.** 26 windows wait on the placed-operand review before they can count.
 5. **Unwind/LSDA bytes** of the scope FDEs are not compared.
