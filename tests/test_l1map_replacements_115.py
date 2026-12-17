@@ -1,5 +1,6 @@
 """RE-001 #3906. Distinguish two equal object bodies by their actual uses in #115."""
 import contextlib
+from copy import deepcopy
 import io
 import json
 from pathlib import Path
@@ -112,6 +113,52 @@ class MapReplacementTests(unittest.TestCase):
             target[0xba] ^= 1
             with self.assertRaisesRegex(ValueError, 'code mismatch'):
                 V['replacement'](self.im, r['mode'], r, self.code, target)
+
+    def test_compiler_replay_in_two_checkout_roots(self):
+        raw = (HERE / 'compiler.json').read_bytes()
+        samples = json.loads((HERE / 'checkout-roots.json').read_bytes())
+        self.assertEqual(V['digest'](raw), samples['compiler_sha256'])
+        self.assertEqual(set(samples['roots']), {'/tmp/re-115-a', '/tmp/re-115-b'})
+        V['check_compiler'](self.compiler, self.compiler)
+        for root, sample in samples['roots'].items():
+            with self.subTest(root=root):
+                report = raw
+                for old, new in sample['hashes'].items():
+                    report = report.replace(f'17h{old}E'.encode(), f'17h{new}E'.encode())
+                self.assertEqual(V['digest'](report), sample['compiler_sha256'])
+                fresh = json.loads(report)
+                with contextlib.redirect_stdout(io.StringIO()):
+                    V['check_compiler'](fresh, self.compiler)
+                self.assertEqual(fresh, json.loads(report))
+                self.assertEqual(self.compiler, json.loads(raw))
+                # All 12 hashes differ from the archive. Two profiles may
+                # still not share a new hash, even with the same symbol stem.
+                fresh['signed']['thin'][0]['symbol'] = fresh['signed']['ordinary']['symbol']
+                with self.assertRaisesRegex(ValueError, 'compiler symbol mapping'):
+                    V['check_compiler'](fresh, self.compiler)
+
+    def test_compiler_rejects_aliases_swaps_and_other_changes(self):
+        def reject(edit):
+            fresh = deepcopy(self.compiler)
+            edit(fresh['signed']['ordinary'], fresh['unsigned']['ordinary'], fresh['signed']['thin'])
+            with self.assertRaisesRegex(ValueError, 'compiler'):
+                V['check_compiler'](fresh, self.compiler)
+
+        for suffix in ('xyzE', 'A' * 16 + 'E', '0' * 16 + 'E', '0' * 15 + 'E', '0' * 17 + 'E'):
+            reject(lambda x, y, t: x.update(symbol=x['symbol'][:-17] + suffix))
+        reject(lambda x, y, t: x.update(symbol=x['symbol'].replace('replace', 'unknown')))
+        reject(lambda x, y, t: x.update(symbol=y['symbol']))
+        reject(lambda x, y, t: x['relocations'][0].update(symbol=y['relocations'][0]['symbol']))
+        reject(lambda x, y, t: x['relocations'][1].update(symbol=y['relocations'][1]['symbol']))
+        reject(lambda x, y, t: x['relocations'][0].update(offset=28))
+        reject(lambda x, y, t: x['frame'].update(fde='00' + x['frame']['fde'][2:]))
+        reject(lambda x, y, t: t[1].update(sha256='0' * 64))
+        reject(lambda x, y, t: t.reverse())
+        reject(lambda x, y, t: t[4].update(symbol=t[1]['symbol']))
+
+        def swap(x, y, t):
+            x['symbol'], y['symbol'] = y['symbol'], x['symbol']
+        reject(swap)
 
     def test_keep_profile_disagreements(self):
         for mode in ('signed', 'unsigned'):

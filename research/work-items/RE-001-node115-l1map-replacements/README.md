@@ -128,3 +128,27 @@ The tests redirect calls to the other specialization, swap panic locations,
 change the caller conditions and removal threshold, and corrupt the code and
 unwind instructions. New source is MIT. Earlier compiler excerpts and
 dependencies retain their original terms.
+
+## Replaying a fresh build in another checkout
+
+The two fresh builds in [checkout-replay.log](checkout-replay.log) failed
+the original compiler comparison. Both reproduced the same body, relocation
+records, helper bytes and unwind data. Only the last 16 lowercase hexadecimal
+digits in 12 legacy Rust symbols differed. The exact absolute source roots
+were `/tmp/re-115-a` and `/tmp/re-115-b`. Each used `work/local` as its
+relative output directory. Run the build and verification commands above
+from either root with that output path to repeat the check.
+
+For each value mode the ordinary symbols are the replacement, its entry
+call at +27 and ordinary insert. In ThinLTO they are the replacement,
+entry and remove. The verifier checks the complete mangled stem in each
+slot, including the section prefix. The 12 suffixes must all stay unchanged
+or map one-to-one to 12 new hashes. The rest of both reports must agree
+exactly. The standard library symbols distinguish the modes even when the
+body bytes coincide. The hashes alone cannot establish a source type.
+
+[checkout-roots.json](checkout-roots.json) preserves both full compiler
+reports as lossless deltas from `compiler.json`. Replace each recorded
+`17h<old>E` with `17h<new>E` in the original bytes and check the resulting
+SHA-256. Only the tests use these example hashes. The archived target
+comparison, original negative results and byte accounting are unchanged.

@@ -1,7 +1,9 @@
 """RE-001 #3906. Bind the two #115 L1Map replacements to a caller and their children."""
 import argparse
+from copy import deepcopy
 import json
 from pathlib import Path
+import re
 import runpy
 import struct
 import sys
@@ -393,6 +395,35 @@ def check_profiles(im, rows, by_address, mode):
     return result
 
 
+def check_compiler(fresh, archived):
+    """Only the local Rust symbol hashes vary between the two build roots."""
+    def local_symbols(report):
+        for mode in ROOTS:
+            ordinary, thin = report[mode]['ordinary'], report[mode]['thin']
+            # replace, entry (the +27 direct call), ordinary insert or ThinLTO remove
+            yield from (ordinary, ordinary['relocations'][0], ordinary['ordinary_insert'])
+            yield from (thin[0], thin[1], thin[4])
+
+    # Compare the full mangled stem, including any .text. section prefix.
+    # The caller has already resolved these symbols against each fresh object.
+    candidate = deepcopy(fresh)
+    renamed = {}
+    for row, ref in zip(local_symbols(candidate), local_symbols(archived), strict=True):
+        before = re.fullmatch(r'(.+17h)([0-9a-f]{16})E', ref['symbol'])
+        after = re.fullmatch(r'(.+17h)([0-9a-f]{16})E', row['symbol'])
+        require(before and after and before[1] == after[1], 'compiler symbol role or hash')
+        require(renamed.setdefault(before[2], after[2]) == after[2], 'compiler symbol reference')
+        row['symbol'] = ref['symbol']
+    require(candidate == archived, 'compiler replay')
+    if fresh != archived:
+        # Both complete builds renamed all 12 local symbols. Reject partial
+        # edits, aliases and reuse of an archived hash in a different role.
+        reserved = set(re.findall(r'17h([0-9a-f]{16})E', json.dumps(archived)))
+        require(len(renamed) == len(set(renamed.values())) == 12
+                and reserved.isdisjoint(renamed.values()), 'compiler symbol mapping')
+        print('Checkout-dependent Rust hashes', renamed)
+
+
 def run(directory=None, save=False):
     require(not save or directory, 'a fresh compiler directory is required to save')
     # Both ordinary builds reproduce the same bytes. Keep just one copy,
@@ -410,7 +441,7 @@ def run(directory=None, save=False):
             fresh[mode] = dict(ordinary=t, thin=thin_profile(directory, mode))
         if save:
             inputs.write_text(json.dumps(fresh, indent=2) + '\n')
-        require(fresh == json.loads(inputs.read_bytes()), 'compiler replay')
+        check_compiler(fresh, json.loads(inputs.read_bytes()))
     data = json.loads(inputs.read_bytes())
     builds = {}
     for mode, row in zip(ROOTS, previous['records'], strict=True):
