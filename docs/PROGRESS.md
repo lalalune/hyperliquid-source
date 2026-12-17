@@ -8,7 +8,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 5,041,548 | 4,909 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 5,042,774 | 4,911 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 56,539 | 168 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 61,504 | 126 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 77,037 | 176 |
@@ -75,9 +75,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 54,673,381/83,719,936 bytes (65.30509%). Raw-equal positions: 52,672,877/83,719,936 (62.91557%). Whole ELF reproduced: no.
+Compared .text: 54,674,607/83,719,936 bytes (65.30656%). Raw-equal positions: 52,674,065/83,719,936 (62.91699%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 111,043 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 111,045 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -103463,6 +103463,8 @@ Of 135,313 node #115 unwind-index entries, 111,043 start at the address of a com
 | [<<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Rows<alt_state_decode::oracle_hip3::ReferenceOracleKey, alt_state_decode::trackers::ReferenceOracleCon (0x59bd9d0)](../research/work-items/RE-008-alt-oracle-hip3-template/census.json) | `0x59bd9d0..0x59bdc29` | first-party clean-room rebuild | 561/601 (93.34%) |
 | [<<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Rows<alt_state_decode::oracle_hip3::ReferenceOracleKey, alt_state_decode::small::ErrDurGuard> as serde (0x59bde60)](../research/work-items/RE-008-alt-oracle-hip3-template/census.json) | `0x59bde60..0x59be103` | first-party clean-room rebuild | 635/675 (94.07%) |
 | [<<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Rows<alt_state_decode::CValidator, alt_state_decode::small::LatestValue<alt_state_decode::Px>> as serd (0x59c0ad0)](../research/work-items/RE-008-alt-oracle-hip3-template/census.json) | `0x59c0ad0..0x59c0d4d` | first-party clean-room rebuild | 597/637 (93.72%) |
+| [base L1Map::remove, 16-byte row, representative scalar types (0x4ddd300)](../research/work-items/RE-001-node115-l1map-scalar-removal/records.json) | `0x4ddd300..0x4ddd565` | first-party clean-room rebuild | 594/613 (96.90%) |
+| [base L1Map::remove, 16-byte row, representative scalar types (0x4ddda90)](../research/work-items/RE-001-node115-l1map-scalar-removal/records.json) | `0x4ddda90..0x4dddcf5` | first-party clean-room rebuild | 594/613 (96.90%) |
 | [info_server InfoRequest (55-variant) JSON visit_str (0x2744200)](../research/work-items/RE-015-alt-info-selector/linked-comparison.json) | `0x2744200..0x2744bfa` | first-party clean-room rebuild | 2,554/2,554 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ActiveAssetData) (0x27737f0)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x27737f0..0x2773809` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ApprovedBuilders) (0x2773a30)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x2773a30..0x2773a49` | first-party clean-room rebuild | 25/25 (100.00%) |
