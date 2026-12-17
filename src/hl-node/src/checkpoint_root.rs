@@ -1,0 +1,174 @@
+//! Availability of node #115 root inputs. The local checkpoint protocol is separate.
+//!
+//! Slot numbers are the compact capture positions at 0x4e34ce0 and 0x54423c0,
+//! joined to both checkpoint writers in RE-009-node115-checkpoint-to-root-slots.
+//! A missing input must never become an empty or omitted capture in the fold.
+
+use std::fmt;
+
+use crate::engine::NodeEngine;
+use node115_abci::abci_hash::{
+    CaptureSlot, ROOT_CAPTURE_SLOT_COUNT,
+    compact_exchange::{FragmentError, compact_exchange_rows},
+};
+
+// Slot 0 groups sixteen Locus inputs. The wire-only aux trailer has no slot.
+// The final msc is the Exchange field, distinct from the one inside Locus.
+const FIELDS: [&str; ROOT_CAPTURE_SLOT_COUNT] = [
+    "locus",
+    "perp_dexs",
+    "spot_books",
+    "agent_tracker",
+    "funding_distribute_guard",
+    "funding_update_guard",
+    "sub_account_tracker",
+    "allowed_liquidators",
+    "bridge2",
+    "staking",
+    "c_staking",
+    "funding_err_dur_guard",
+    "max_order_distance_from_anchor",
+    "scheduled_freeze_height",
+    "cancel_aggressive_orders_at_open_interest_cap_guard",
+    "last_hlp_cancel_time",
+    "post_only_until_time",
+    "post_only_until_height",
+    "spot_twap_tracker",
+    "user_to_display_name",
+    "book_empty_user_states_pruning_guard",
+    "user_to_scheduled_cancel",
+    "hyperliquidity",
+    "spot_disabled",
+    "prune_agent_idx",
+    "max_hlp_withdraw_fraction_per_day",
+    "hlp_start_of_day_account_value",
+    "pvs",
+    "register_token_gas_auction",
+    "perp_deploy_gas_auction",
+    "spot_pair_deploy_gas_auction",
+    "hyper_evm",
+    "vtg",
+    "begin_block_logic_guard",
+    "user_to_evm_state",
+    "multi_sig_tracker",
+    "reserve_accumulators",
+    "partial_liquidation_cooldown",
+    "evm_enabled",
+    "validator_l1_vote_tracker",
+    "staking_link_tracker",
+    "action_delayer",
+    "default_hip3_limits",
+    "hip3_stale_mark_px_guard",
+    "disabled_precompiles",
+    "lvt",
+    "hip3_no_cross",
+    "initial_usdc_evm_system_balance",
+    "validator_l1_stream_tracker",
+    "user_to_evm_to_l1_wei_remaining",
+    "dex_abstraction_enabled",
+    "hil",
+    "oh",
+    "pt",
+    "pmi",
+    "pmn",
+    "lhvt",
+    "advt",
+    "msc",
+];
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RootInputSource {
+    LocalEngine,
+    CompactExchange,
+}
+
+/// One position in the capture, including positions whose inputs are unavailable.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RootSlot<'a> {
+    pub index: usize,
+    pub field: &'static str,
+    /// None means unknown. Even a known empty or omitted capture requires evidence.
+    pub capture: Option<&'a CaptureSlot>,
+}
+
+/// A diagnostic only. Neither source supplies all the inputs to a #115 root.
+/// No partial digest, local fallback or reference-root comparison is provided.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Node115RootReport {
+    height: u64,
+    source: RootInputSource,
+    slots: [Option<CaptureSlot>; ROOT_CAPTURE_SLOT_COUNT],
+}
+
+impl NodeEngine {
+    /// Local block, ledger and KVS digests supply no #115 capture outcomes.
+    /// Keep the same missing inputs after a local checkpoint restore.
+    pub fn node115_root_report(&self) -> Node115RootReport {
+        Node115RootReport {
+            height: self.latest_height(),
+            source: RootInputSource::LocalEngine,
+            slots: std::array::from_fn(|_| None),
+        }
+    }
+}
+
+impl Node115RootReport {
+    /// Inspect a materialized 0x42c8-byte compact Exchange object at a caller-pinned
+    /// height, before startup rewriting. This does not decode a serialized file,
+    /// authenticate that object or associate it with a running engine.
+    pub fn from_compact_exchange(image: &[u8], height: u64) -> Result<Self, FragmentError> {
+        let mut slots = std::array::from_fn(|_| None);
+        for row in compact_exchange_rows(image, height)? {
+            // Indices are constants of the recovered visitors, never supplied
+            // by the checkpoint. Do not compact the gaps between those indices.
+            let slot = &mut slots[row.index as usize];
+            assert!(slot.is_none(), "duplicate compact Exchange visitor");
+            *slot = Some(CaptureSlot::Value(row.value));
+        }
+        Ok(Self {
+            height,
+            source: RootInputSource::CompactExchange,
+            slots,
+        })
+    }
+
+    pub fn height(&self) -> u64 {
+        self.height
+    }
+
+    pub fn source(&self) -> RootInputSource {
+        self.source
+    }
+
+    pub fn slots(&self) -> impl ExactSizeIterator<Item = RootSlot<'_>> {
+        self.slots.iter().enumerate().map(|(index, slot)| RootSlot {
+            index,
+            field: FIELDS[index],
+            capture: slot.as_ref(),
+        })
+    }
+
+    pub fn missing_slots(&self) -> impl Iterator<Item = RootSlot<'_>> {
+        self.slots().filter(|slot| slot.capture.is_none())
+    }
+}
+
+impl fmt::Display for Node115RootReport {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let source = match self.source {
+            RootInputSource::LocalEngine => "local engine",
+            RootInputSource::CompactExchange => "compact Exchange image",
+        };
+        write!(
+            f,
+            "#115 root unavailable at height {} ({source}), missing {}/{} slots",
+            self.height,
+            self.missing_slots().count(),
+            ROOT_CAPTURE_SLOT_COUNT
+        )?;
+        for slot in self.missing_slots() {
+            write!(f, " [{}] {}", slot.index, slot.field)?;
+        }
+        Ok(())
+    }
+}

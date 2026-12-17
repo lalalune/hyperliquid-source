@@ -1,0 +1,88 @@
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000005c45050 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1033e0>:
+ 5c45050:	50                   	push   %rax
+ 5c45051:	8b 47 08             	mov    0x8(%rdi),%eax
+ 5c45054:	3d 99 99 99 19       	cmp    $0x19999999,%eax
+ 5c45059:	76 0e                	jbe    5c45069 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1033c7>
+ 5c4505b:	85 f6                	test   %esi,%esi
+ 5c4505d:	40 0f 99 c7          	setns  %dil
+ 5c45061:	31 d2                	xor    %edx,%edx
+ 5c45063:	40 0f b6 c7          	movzbl %dil,%eax
+ 5c45067:	59                   	pop    %rcx
+ 5c45068:	c3                   	ret
+ 5c45069:	48 8b 0f             	mov    (%rdi),%rcx
+ 5c4506c:	83 fe 13             	cmp    $0x13,%esi
+ 5c4506f:	7e 45                	jle    5c450b6 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x10337a>
+ 5c45071:	41 89 f0             	mov    %esi,%r8d
+ 5c45074:	41 83 e8 1c          	sub    $0x1c,%r8d
+ 5c45078:	0f 84 c4 00 00 00    	je     5c45142 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1032ee>
+ 5c4507e:	41 f7 d8             	neg    %r8d
+ 5c45081:	49 63 d0             	movslq %r8d,%rdx
+ 5c45084:	48 8d 7a ff          	lea    -0x1(%rdx),%rdi
+ 5c45088:	83 fa 09             	cmp    $0x9,%edx
+ 5c4508b:	0f 83 be 00 00 00    	jae    5c4514f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1032e1>
+ 5c45091:	48 8d 3c 7f          	lea    (%rdi,%rdi,2),%rdi
+ 5c45095:	4c 8d 0d 70 f7 cf fa 	lea    -0x5300890(%rip),%r9        # 94480c <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x5403c24>
+ 5c4509c:	41 3b 44 b9 08       	cmp    0x8(%r9,%rdi,4),%eax
+ 5c450a1:	73 31                	jae    5c450d4 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x10335c>
+ 5c450a3:	41 01 f0             	add    %esi,%r8d
+ 5c450a6:	0f 80 c2 00 00 00    	jo     5c4516e <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1032c2>
+ 5c450ac:	40 0f 99 c7          	setns  %dil
+ 5c450b0:	40 0f b6 c7          	movzbl %dil,%eax
+ 5c450b4:	59                   	pop    %rcx
+ 5c450b5:	c3                   	ret
+ 5c450b6:	40 b7 01             	mov    $0x1,%dil
+ 5c450b9:	ba 09 00 00 00       	mov    $0x9,%edx
+ 5c450be:	83 f8 04             	cmp    $0x4,%eax
+ 5c450c1:	72 a0                	jb     5c45063 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1033cd>
+ 5c450c3:	75 0f                	jne    5c450d4 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x10335c>
+ 5c450c5:	49 b8 ba 2c a5 b5 09 	movabs $0x4b82fa09b5a52cba,%r8
+ 5c450cc:	fa 82 4b
+ 5c450cf:	4c 39 c1             	cmp    %r8,%rcx
+ 5c450d2:	72 8f                	jb     5c45063 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1033cd>
+ 5c450d4:	31 d2                	xor    %edx,%edx
+ 5c450d6:	3d c5 a7 00 00       	cmp    $0xa7c5,%eax
+ 5c450db:	76 12                	jbe    5c450ef <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x103341>
+ 5c450dd:	3d 37 89 41 00       	cmp    $0x418937,%eax
+ 5c450e2:	76 1d                	jbe    5c45101 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x10332f>
+ 5c450e4:	3d 29 5c 8f 02       	cmp    $0x28f5c29,%eax
+ 5c450e9:	48 83 d2 01          	adc    $0x1,%rdx
+ 5c450ed:	eb 24                	jmp    5c45113 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x10331d>
+ 5c450ef:	3d ad 01 00 00       	cmp    $0x1ad,%eax
+ 5c450f4:	76 16                	jbe    5c4510c <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x103324>
+ 5c450f6:	3d c7 10 00 00       	cmp    $0x10c7,%eax
+ 5c450fb:	48 83 d2 05          	adc    $0x5,%rdx
+ 5c450ff:	eb 12                	jmp    5c45113 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x10331d>
+ 5c45101:	3d b9 8d 06 00       	cmp    $0x68db9,%eax
+ 5c45106:	48 83 d2 03          	adc    $0x3,%rdx
+ 5c4510a:	eb 07                	jmp    5c45113 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x10331d>
+ 5c4510c:	83 f8 2b             	cmp    $0x2b,%eax
+ 5c4510f:	48 83 d2 07          	adc    $0x7,%rdx
+ 5c45113:	48 8d 7a ff          	lea    -0x1(%rdx),%rdi
+ 5c45117:	4c 8d 04 7f          	lea    (%rdi,%rdi,2),%r8
+ 5c4511b:	4c 8d 0d ea f6 cf fa 	lea    -0x5300916(%rip),%r9        # 94480c <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x5403c24>
+ 5c45122:	43 3b 44 81 08       	cmp    0x8(%r9,%r8,4),%eax
+ 5c45127:	75 0b                	jne    5c45134 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1032fc>
+ 5c45129:	4b 8d 04 81          	lea    (%r9,%r8,4),%rax
+ 5c4512d:	48 3b 08             	cmp    (%rax),%rcx
+ 5c45130:	48 0f 47 d7          	cmova  %rdi,%rdx
+ 5c45134:	01 d6                	add    %edx,%esi
+ 5c45136:	70 29                	jo     5c45161 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1032cf>
+ 5c45138:	40 0f 99 c7          	setns  %dil
+ 5c4513c:	40 0f b6 c7          	movzbl %dil,%eax
+ 5c45140:	59                   	pop    %rcx
+ 5c45141:	c3                   	ret
+ 5c45142:	48 8d 3d 5f c0 87 00 	lea    0x87c05f(%rip),%rdi        # 64c11a8 <__register_atfork@plt+0xcf618>
+ 5c45149:	ff 15 f9 a6 89 00    	call   *0x89a6f9(%rip)        # 64df848 <__register_atfork@plt+0xedcb8>
+ 5c4514f:	48 8d 15 6a c0 87 00 	lea    0x87c06a(%rip),%rdx        # 64c11c0 <__register_atfork@plt+0xcf630>
+ 5c45156:	be 08 00 00 00       	mov    $0x8,%esi
+ 5c4515b:	ff 15 bf a4 89 00    	call   *0x89a4bf(%rip)        # 64df620 <__register_atfork@plt+0xeda90>
+ 5c45161:	48 8d 3d 70 c0 87 00 	lea    0x87c070(%rip),%rdi        # 64c11d8 <__register_atfork@plt+0xcf648>
+ 5c45168:	ff 15 b2 a3 89 00    	call   *0x89a3b2(%rip)        # 64df520 <__register_atfork@plt+0xed990>
+ 5c4516e:	48 8d 3d 7b c0 87 00 	lea    0x87c07b(%rip),%rdi        # 64c11f0 <__register_atfork@plt+0xcf660>
+ 5c45175:	ff 15 a5 a3 89 00    	call   *0x89a3a5(%rip)        # 64df520 <__register_atfork@plt+0xed990>

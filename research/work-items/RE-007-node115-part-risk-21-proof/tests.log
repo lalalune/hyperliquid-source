@@ -1,0 +1,115 @@
+   Compiling node115-quantity-notification v0.1.0 (/var/tmp/hl115/part-risk-21/tree/src/node115-quantity-notification)
+   Compiling node115-position-transition v0.1.0 (/var/tmp/hl115/part-risk-21/tree/src/node115-position-transition)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.10s
+     Running unittests src/lib.rs (src/node115-position-transition/target/debug/deps/node115_position_transition-d850679cd0fd279c)
+
+running 10 tests
+test tree::bulk_requires_a_nonempty_sorted_live_run ... ok
+test tree::first_insert_initializes_height_and_reuses_leaf ... ok
+test tree::consume::invalid_links_and_length_fail ... ok
+test tree::cascade_rejects_an_absent_internal_pivot_before_mutation ... ok
+test tree::full_leaf_still_permits_replacement ... ok
+test tree::removing_separator_can_shrink_the_root ... ok
+test tree::repeated_left_splits_reindex_the_old_rightmost_leaf ... ok
+test tree::tests::invalid_path_is_distinct_from_vacancy ... ok
+test tree::snapshot_recounts_live_slots_and_skips_empty_roots ... ok
+test tree::split_rejects_a_sentinel_and_checks_the_parent_edge ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/account_indexes.rs (src/node115-position-transition/target/debug/deps/account_indexes-a2bc8b5ea0e65c6d)
+
+running 2 tests
+test stopped_update_keeps_first_insert_only ... ok
+test membership_matrix ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/book.rs (src/node115-position-transition/target/debug/deps/book-84a6d45c98e73b63)
+
+running 3 tests
+test miss_and_zero_pairs_have_distinct_writeback ... ok
+test count_stores_follow_zero_crossings_only ... ok
+test overflow_reports_precede_writeback ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/collection.rs (src/node115-position-transition/target/debug/deps/collection-35fc0d12a1aa13f6)
+
+running 5 tests
+test occupied_pass_precedes_lower_unmatched_keys ... ok
+test overlaps_are_consumed_once_and_leftovers_bypass_arithmetic ... ok
+test second_pass_preserves_all_72_byte_labels ... ok
+test unsigned_order_matters_for_saturated_counts_and_events ... ok
+test unmatched_count_and_full_record_boundaries ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/merge.rs (src/node115-position-transition/target/debug/deps/merge-e0911693a9af520f)
+
+running 3 tests
+test target_layout_and_divide_before_multiply ... ok
+test six_report_edges_in_target_order ... ok
+test wide_integer_boundary_grid ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/physical.rs (src/node115-position-transition/target/debug/deps/physical-b43e78c947e6e9b4)
+
+running 5 tests
+test close_before_promotion_then_insert_zero_and_negative ... ok
+test empty_source_does_not_demote ... ok
+test merge_again_after_promotion ... ok
+test source_keeps_nodes_until_demotion ... ok
+test sixty_fourth_row_stays_in_ring ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/residual.rs (src/node115-position-transition/target/debug/deps/residual-f8d32d4b73355b70)
+
+running 2 tests
+test last_ring_slot_is_still_a_ring ... ok
+test shared_close_then_residuals_cross_threshold ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/ring.rs (src/node115-position-transition/target/debug/deps/ring-54649b31195a2ec6)
+
+running 2 tests
+test split_before_marker ... ok
+test dimensions ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/ring_insert.rs (src/node115-position-transition/target/debug/deps/ring_insert-1545a3d7e74d231e)
+
+running 2 tests
+test only_vacancy_promotes_at_64 ... ok
+test grow_then_shift_on_both_ties ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/ring_merge.rs (src/node115-position-transition/target/debug/deps/ring_merge-3476a1a7e10d2e3c)
+
+running 2 tests
+test marker_consumed_before_absence ... ok
+test wrap_both_books_and_close_middle ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/transition.rs (src/node115-position-transition/target/debug/deps/transition-c382114a2a68f947)
+
+running 5 tests
+test reduces_with_division_before_multiplication_in_binary64 ... ok
+test captures_exact_tag_side_size_and_account ... ok
+test saturation_and_refusals_preserve_native_store_order ... ok
+test saved_side_selects_value_and_row_size_selects_quantity_counter ... ok
+test zero_growth_reduction_and_crossing_both_directions ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_position_transition
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

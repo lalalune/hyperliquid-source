@@ -81,15 +81,46 @@ pub fn append_quorum_field(out: &mut Vec<u8>, mode: u8, quorum: u64) {
     .unwrap();
 }
 
+/// Reproduce the result-buffer writes at #115 VA 0x2459ba0. The callback
+/// supplies the two words returned by the unsigned writer at 0x25e9f10.
+/// On success only the discriminant is overwritten. The remaining words
+/// may still contain an earlier error and must be ignored in that case.
+#[inline]
+pub fn write_quorum_status(
+    status: &mut [u64; 3],
+    out: &mut Vec<u8>,
+    mode: u8,
+    quorum: u64,
+    write: impl FnOnce(&mut Vec<u8>, u64) -> [u64; 2],
+) {
+    append_quorum_key(out, mode);
+    let result = write(out, quorum);
+    const ERROR: u64 = 1 << 63;
+    status[0] = if result[0] == 2 {
+        ERROR + 4
+    } else {
+        let detail = result[1];
+        status[1] = result[0];
+        status[2] = detail;
+        ERROR
+    };
+}
+
+#[inline]
+fn append_quorum_key(out: &mut Vec<u8>, mode: u8) {
+    if mode != 0 {
+        out.extend_from_slice(&[0xa6]);
+        out.extend_from_slice(b"quorum");
+    }
+}
+
 fn try_append_quorum<E>(
     out: &mut Vec<u8>,
     mode: u8,
     quorum: u64,
     write: impl FnOnce(&mut Vec<u8>, u64) -> Result<(), E>,
 ) -> Result<(), E> {
-    if mode != 0 {
-        append_name(out, "quorum");
-    }
+    append_quorum_key(out, mode);
     write(out, quorum)
 }
 
@@ -353,4 +384,19 @@ mod tests {
         assert_eq!(visit_category(b"ecosystem "), None);
         assert_eq!(visit_vote(&[b'y', b'e', 0xff]), None);
     }
+}
+
+#[test]
+fn quorum_success_preserves_previous_error_words() {
+    let mut status = [0; 3];
+    let mut out = Vec::new();
+    write_quorum_status(&mut status, &mut out, 255, 128, |_, _| [1, 42]);
+    assert_eq!(status, [1 << 63, 1, 42]);
+    assert_eq!(out, b"\xa6quorum");
+    write_quorum_status(&mut status, &mut out, 0, 128, |buf, n| {
+        append_uint(buf, n);
+        [2, 99]
+    });
+    assert_eq!(status, [(1 << 63) + 4, 1, 42]);
+    assert_eq!(out, b"\xa6quorum\xcc\x80");
 }

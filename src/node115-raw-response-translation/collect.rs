@@ -17,8 +17,19 @@ pub enum Content<'a> {
 }
 
 #[derive(Debug, PartialEq, Eq)]
+pub enum Unexpected {
+    Sequence,
+    Bool(bool),
+    Null,
+    String,
+    Number,
+}
+
+#[derive(Debug, PartialEq, Eq)]
 pub enum Halt {
+    /// Non-object response at the native type diagnostic call.
     BeforeTypeError {
+        kind: Unexpected,
         cursor: usize,
     },
     Value(Stop),
@@ -46,7 +57,7 @@ fn object<'a>(
         let (key, cursor) = match next {
             Member::Value { key, cursor } => (key, cursor),
             Member::End { cursor } => return Ok((rows, cursor)),
-            Member::BeforeTypeError { cursor } => return Err(Halt::BeforeTypeError { cursor }),
+            Member::BeforeTypeError { cursor } => return Err(non_object(input, cursor)),
             Member::Syntax { code, cursor, .. } | Member::StringError { code, cursor } => {
                 return Err(Halt::Value(Stop::Syntax { code, cursor }));
             }
@@ -56,6 +67,23 @@ fn object<'a>(
         rows.push((key, content));
         next = member::after_value(input, end);
     }
+}
+
+// 0x1707681 calls 0x17006b0 only after excluding EOF and an opening
+// brace. A sequence is diagnosed on sight. Scalars must parse first.
+fn non_object(input: &[u8], cursor: usize) -> Halt {
+    let (kind, cursor) = match value::read(input, cursor) {
+        Err(Stop::BeforeContainer { cursor }) => (Unexpected::Sequence, cursor),
+        Err(Stop::BeforeNumber { negative, cursor }) => match integer(input, cursor, negative) {
+            Ok((_, end)) => (Unexpected::Number, end),
+            Err(error) => return error,
+        },
+        Err(stop) => return Halt::Value(stop),
+        Ok((Value::Bool(b), end)) => (Unexpected::Bool(b), end),
+        Ok((Value::Null, end)) => (Unexpected::Null, end),
+        Ok((Value::Bytes(_), end)) => (Unexpected::String, end),
+    };
+    Halt::BeforeTypeError { kind, cursor }
 }
 
 /// A RawValue string starts its own parser at 0x1700d90. Its trailing

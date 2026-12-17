@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """RE-010 #3924. Router-2 spec clone handler 0x58c39e0 (234 B) rebuilt and placed (two GOT calls, one direct call, one Location)."""
 import argparse
+from copy import deepcopy
 import hashlib
 import importlib.util
 import json
@@ -49,14 +50,16 @@ def build(extra=(), source=None):
                "--crate-name=sc", "--emit=obj", "--out-dir", temp, "-Csave-temps", "-Awarnings",
                str(source or HERE / "main.rs")]
         subprocess.run(cmd, check=True, cwd=ROOT)
-        found, defined = [], {}
+        found, locations, clones = [], {}, {}
         for path in sorted(Path(temp).glob("*.o")):
             obj = d.Object(path.read_bytes())
             for sym, index, value, size in obj.symbols:
-                if sym.startswith("anon.") and 0 < index < len(obj.sections):
+                if FIELDS[2]["pattern"].match(sym) and 0 < index < len(obj.sections):
                     data = obj.data[obj.sections[index]["name"]]
-                    defined[sym] = bytes(data[value:value + size])
+                    locations.setdefault(sym, []).append((path, bytes(data[value:value + size])))
             for name, index, value, size in obj.functions:
+                if index and size and FIELDS[0]["pattern"].search(name):
+                    clones.setdefault(name, []).append(path)
                 text = ".text." + name
                 if SYMBOL.match(name) and text in obj.data:
                     body = obj.data[text]
@@ -65,9 +68,12 @@ def build(extra=(), source=None):
                     found.append((name, body, rel))
         require(len(found) == 1, "one spec_clone_handler body")
         name, body, rel = found[0]
-        loc = [defined.get(r["symbol"]) for r in rel if FIELDS[2]["pattern"].match(r["symbol"])]
-        require(len(loc) == 1 and loc[0] is not None and len(loc[0]) == 24, "rebuilt Location defined")
-        return name, body, rel, struct.unpack_from("<QII", loc[0], 8)
+        symbols = {field_of(r)["name"]: r["symbol"] for r in rel}
+        loc = locations.get(symbols["location"], [])
+        require(len(loc) == 1 and len(loc[0][1]) == 24, "rebuilt Location defined")
+        owner, data = loc[0]
+        require(clones.get(symbols["clone_subtree"]) == [owner], "clone and Location must share a defining object")
+        return name, body, rel, struct.unpack_from("<QII", data, 8)
 
 
 def field_of(r):
@@ -173,6 +179,21 @@ def run():
     ), placed
 
 
+def comparison_text(record):
+    """Keep every field except the shared ThinLTO promotion number of the two local definitions."""
+    view = deepcopy(record)
+    ids = {}
+    for relocation in view["rebuilt"]["relocations"]:
+        role = field_of(relocation)["name"]
+        if role in ("clone_subtree", "location"):
+            stem, sep, number = relocation["symbol"].rpartition(".llvm.")
+            require(sep and re.fullmatch(r"[0-9]+", number), "missing numeric ThinLTO suffix")
+            ids[role] = number
+            relocation["symbol"] = stem
+    require(len(ids) == 2 and len(set(ids.values())) == 1, "inconsistent ThinLTO promotion numbers")
+    return json.dumps(view, indent=1)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--write", action="store_true")
@@ -184,7 +205,10 @@ def main(argv=None):
         for start, code in placed.items():
             (HERE / ("%x.hex" % start)).write_text(code.hex() + "\n")
     else:
-        require((HERE / "records.json").read_text() == text, "records.json is stale")
+        archived = (HERE / "records.json").read_text()
+        original = json.loads(archived)
+        require(archived == json.dumps(original, indent=1) + "\n" and
+                comparison_text(original) == comparison_text(record), "records.json is stale")
         for start, code in placed.items():
             require(bytes.fromhex((HERE / ("%x.hex" % start)).read_text()) == code, "hex is stale")
     print(json.dumps(dict(placed_equal=[c["start"] for c in record["copies"]],

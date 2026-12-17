@@ -1,0 +1,637 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "section": ".gnu.version_r",
+  "va": "0x370c",
+  "file_offset": "0x370c",
+  "size": 960,
+  "section_metadata": {
+    "target_alignment": 4,
+    "rebuilt_alignment": 4,
+    "target_type": "SHT_GNU_verneed",
+    "rebuilt_type": "SHT_PROGBITS",
+    "scope": "payload only; final ELF section headers not reconstructed"
+  },
+  "semantic_input_sha256": "2da89bc2ef7352cad80ec1614875039514f236fc19d9b81819410c922ab8bcd1",
+  "dynstr_layout_input_sha256": "33aa214389a2667568ab85827e0541f8cfe4402a16dd14b5d8b2538d40ae7c93",
+  "source_sha256": "c9071794d82a9288d99957e7edc0b4c13e06f8a8b7a8ed917226f7eff45a2c55",
+  "target_section_sha256": "dc88232d80442faee86560441e78c842bbb3d88478fd99cece5c01199de847a1",
+  "rebuilt_section_sha256": "dc88232d80442faee86560441e78c842bbb3d88478fd99cece5c01199de847a1",
+  "object_sha256": "2720346335d4ca58684cb7331d19c4fbb6b363da22748ba8901d0f9e194c7225",
+  "two_builds_identical": true,
+  "comparison": {
+    "target_size": 960,
+    "rebuilt_size": 960,
+    "raw_equal_bytes": 960,
+    "mismatches": []
+  },
+  "normalized_bytes": 0,
+  "normalization_masks": [],
+  "object_relocations": [],
+  "target_relocations": [],
+  "dynamic_binding": {
+    "DT_VERNEED": "0x370c",
+    "DT_VERNEEDNUM": 7
+  },
+  "field_provenance_bytes": {
+    "computed_hash_counts_and_links": 494,
+    "captured_semantic_revision_flags_and_indices": 226,
+    "external_dynstr_offsets": 240
+  },
+  "libraries": 7,
+  "versions": 53,
+  "controls": {
+    "single_byte_mutations_rejected": 960,
+    "truncation_rejected": true,
+    "extension_rejected": true,
+    "missing_name_rejected": true,
+    "changed_index": {
+      "target_size": 960,
+      "rebuilt_size": 960,
+      "raw_equal_bytes": 959,
+      "mismatches": [
+        {
+          "offset": 118,
+          "target": 35,
+          "rebuilt": 34
+        }
+      ]
+    },
+    "changed_name": {
+      "target_size": 960,
+      "rebuilt_size": 960,
+      "raw_equal_bytes": 955,
+      "mismatches": [
+        {
+          "offset": 112,
+          "target": 116,
+          "rebuilt": 137
+        },
+        {
+          "offset": 113,
+          "target": 41,
+          "rebuilt": 127
+        },
+        {
+          "offset": 114,
+          "target": 146,
+          "rebuilt": 41
+        },
+        {
+          "offset": 115,
+          "target": 8,
+          "rebuilt": 2
+        },
+        {
+          "offset": 120,
+          "target": 80,
+          "rebuilt": 92
+        }
+      ]
+    }
+  },
+  "tools": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2",
+    "python": "3.12.3",
+    "pyelftools": "0.33",
+    "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.42"
+  },
+  "rustc_options": [
+    "--crate-name",
+    "verneed",
+    "--crate-type=lib",
+    "--emit=obj",
+    "--edition=2021",
+    "--target=x86_64-unknown-linux-gnu",
+    "-Copt-level=2",
+    "-Cpanic=abort",
+    "-Ccodegen-units=1"
+  ],
+  "records": [
+    {
+      "offset": 0,
+      "kind": "Verneed",
+      "owner": "libstdc++.so.6",
+      "target_hex": "01001400412e00007000000010000000",
+      "rebuilt_hex": "01001400412e00007000000010000000"
+    },
+    {
+      "offset": 16,
+      "kind": "Verneed",
+      "owner": "libssl.so.3",
+      "target_hex": "010001006b2f0000a001000010000000",
+      "rebuilt_hex": "010001006b2f0000a001000010000000"
+    },
+    {
+      "offset": 32,
+      "kind": "Verneed",
+      "owner": "libcrypto.so.3",
+      "target_hex": "01000100852f0000a001000010000000",
+      "rebuilt_hex": "01000100852f0000a001000010000000"
+    },
+    {
+      "offset": 48,
+      "kind": "Verneed",
+      "owner": "libgcc_s.so.1",
+      "target_hex": "01000300942f0000a001000010000000",
+      "rebuilt_hex": "01000300942f0000a001000010000000"
+    },
+    {
+      "offset": 64,
+      "kind": "Verneed",
+      "owner": "libm.so.6",
+      "target_hex": "01000200bc2f0000c001000010000000",
+      "rebuilt_hex": "01000200bc2f0000c001000010000000"
+    },
+    {
+      "offset": 80,
+      "kind": "Verneed",
+      "owner": "libc.so.6",
+      "target_hex": "01001900dd2f0000d001000010000000",
+      "rebuilt_hex": "01001900dd2f0000d001000010000000"
+    },
+    {
+      "offset": 96,
+      "kind": "Verneed",
+      "owner": "ld-linux-x86-64.so.2",
+      "target_hex": "01000100e03000005003000000000000",
+      "rebuilt_hex": "01000100e03000005003000000000000"
+    },
+    {
+      "offset": 112,
+      "kind": "Vernaux",
+      "owner": "libstdc++.so.6",
+      "version": "GLIBCXX_3.4",
+      "index": 35,
+      "target_hex": "7429920800002300502e000010000000",
+      "rebuilt_hex": "7429920800002300502e000010000000"
+    },
+    {
+      "offset": 128,
+      "kind": "Vernaux",
+      "owner": "libstdc++.so.6",
+      "version": "GLIBCXX_3.4.9",
+      "index": 47,
+      "target_hex": "897f290200002f005c2e000010000000",
+      "rebuilt_hex": "897f290200002f005c2e000010000000"
+    },
+    {
+      "offset": 144,
+      "kind": "Vernaux",
+      "owner": "libstdc++.so.6",
+      "version": "GLIBCXX_3.4.11",
+      "index": 41,
+      "target_hex": "61f89702000029006a2e000010000000",
+      "rebuilt_hex": "61f89702000029006a2e000010000000"
+    },
+    {
+      "offset": 160,
+      "kind": "Vernaux",
+      "owner": "libstdc++.so.6",
+      "version": "GLIBCXX_3.4.14",
+      "index": 40,
+      "target_hex": "64f8970200002800792e000010000000",
+      "rebuilt_hex": "64f8970200002800792e000010000000"
+    },
+    {
+      "offset": 176,
+      "kind": "Vernaux",
+      "owner": "libstdc++.so.6",
+      "version": "GLIBCXX_3.4.15",
+      "index": 45,
+      "target_hex": "65f8970200002d00882e000010000000",
+      "rebuilt_hex": "65f8970200002d00882e000010000000"
+    },
+    {
+      "offset": 192,
+      "kind": "Vernaux",
+      "owner": "libstdc++.so.6",
+      "version": "GLIBCXX_3.4.17",
+      "index": 50,
+      "target_hex": "67f8970200003200972e000010000000",
+      "rebuilt_hex": "67f8970200003200972e000010000000"
+    },
+    {
+      "offset": 208,
+      "kind": "Vernaux",
+      "owner": "libstdc++.so.6",
+      "version": "GLIBCXX_3.4.18",
+      "index": 39,
+      "target_hex": "68f8970200002700a62e000010000000",
+      "rebuilt_hex": "68f8970200002700a62e000010000000"
+    },
+    {
+      "offset": 224,
+      "kind": "Vernaux",
+      "owner": "libstdc++.so.6",
+      "version": "GLIBCXX_3.4.19",
+      "index": 48,
+      "target_hex": "69f8970200003000b52e000010000000",
+      "rebuilt_hex": "69f8970200003000b52e000010000000"
+    },
+    {
+      "offset": 240,
+      "kind": "Vernaux",
+      "owner": "libstdc++.so.6",
+      "version": "GLIBCXX_3.4.20",
+      "index": 43,
+      "target_hex": "70f8970200002b00c42e000010000000",
+      "rebuilt_hex": "70f8970200002b00c42e000010000000"
+    },
+    {
+      "offset": 256,
+      "kind": "Vernaux",
+      "owner": "libstdc++.so.6",
+      "version": "GLIBCXX_3.4.21",
+      "index": 33,
+      "target_hex": "71f8970200002100d32e000010000000",
+      "rebuilt_hex": "71f8970200002100d32e000010000000"
+    },
+    {
+      "offset": 272,
+      "kind": "Vernaux",
+      "owner": "libstdc++.so.6",
+      "version": "GLIBCXX_3.4.22",
+      "index": 49,
+      "target_hex": "72f8970200003100e22e000010000000",
+      "rebuilt_hex": "72f8970200003100e22e000010000000"
+    },
+    {
+      "offset": 288,
+      "kind": "Vernaux",
+      "owner": "libstdc++.so.6",
+      "version": "GLIBCXX_3.4.26",
+      "index": 46,
+      "target_hex": "76f8970200002e00f12e000010000000",
+      "rebuilt_hex": "76f8970200002e00f12e000010000000"
+    },
+    {
+      "offset": 304,
+      "kind": "Vernaux",
+      "owner": "libstdc++.so.6",
+      "version": "GLIBCXX_3.4.29",
+      "index": 37,
+      "target_hex": "79f8970200002500002f000010000000",
+      "rebuilt_hex": "79f8970200002500002f000010000000"
+    },
+    {
+      "offset": 320,
+      "kind": "Vernaux",
+      "owner": "libstdc++.so.6",
+      "version": "GLIBCXX_3.4.30",
+      "index": 44,
+      "target_hex": "40f8970200002c000f2f000010000000",
+      "rebuilt_hex": "40f8970200002c000f2f000010000000"
+    },
+    {
+      "offset": 336,
+      "kind": "Vernaux",
+      "owner": "libstdc++.so.6",
+      "version": "CXXABI_1.3",
+      "index": 34,
+      "target_hex": "d3af6b05000022001e2f000010000000",
+      "rebuilt_hex": "d3af6b05000022001e2f000010000000"
+    },
+    {
+      "offset": 352,
+      "kind": "Vernaux",
+      "owner": "libstdc++.so.6",
+      "version": "CXXABI_1.3.5",
+      "index": 38,
+      "target_hex": "75d1af0b00002600292f000010000000",
+      "rebuilt_hex": "75d1af0b00002600292f000010000000"
+    },
+    {
+      "offset": 368,
+      "kind": "Vernaux",
+      "owner": "libstdc++.so.6",
+      "version": "CXXABI_1.3.7",
+      "index": 52,
+      "target_hex": "77d1af0b00003400362f000010000000",
+      "rebuilt_hex": "77d1af0b00003400362f000010000000"
+    },
+    {
+      "offset": 384,
+      "kind": "Vernaux",
+      "owner": "libstdc++.so.6",
+      "version": "CXXABI_1.3.8",
+      "index": 36,
+      "target_hex": "78d1af0b00002400432f000010000000",
+      "rebuilt_hex": "78d1af0b00002400432f000010000000"
+    },
+    {
+      "offset": 400,
+      "kind": "Vernaux",
+      "owner": "libstdc++.so.6",
+      "version": "CXXABI_1.3.9",
+      "index": 32,
+      "target_hex": "79d1af0b00002000502f000010000000",
+      "rebuilt_hex": "79d1af0b00002000502f000010000000"
+    },
+    {
+      "offset": 416,
+      "kind": "Vernaux",
+      "owner": "libstdc++.so.6",
+      "version": "CXXABI_1.3.11",
+      "index": 42,
+      "target_hex": "f117fd0a00002a005d2f000000000000",
+      "rebuilt_hex": "f117fd0a00002a005d2f000000000000"
+    },
+    {
+      "offset": 432,
+      "kind": "Vernaux",
+      "owner": "libssl.so.3",
+      "version": "OPENSSL_3.0.0",
+      "index": 6,
+      "target_hex": "202b700600000600772f000000000000",
+      "rebuilt_hex": "202b700600000600772f000000000000"
+    },
+    {
+      "offset": 448,
+      "kind": "Vernaux",
+      "owner": "libcrypto.so.3",
+      "version": "OPENSSL_3.0.0",
+      "index": 7,
+      "target_hex": "202b700600000700772f000000000000",
+      "rebuilt_hex": "202b700600000700772f000000000000"
+    },
+    {
+      "offset": 464,
+      "kind": "Vernaux",
+      "owner": "libgcc_s.so.1",
+      "version": "GCC_3.0",
+      "index": 4,
+      "target_hex": "5026790b00000400a22f000010000000",
+      "rebuilt_hex": "5026790b00000400a22f000010000000"
+    },
+    {
+      "offset": 480,
+      "kind": "Vernaux",
+      "owner": "libgcc_s.so.1",
+      "version": "GCC_3.3",
+      "index": 19,
+      "target_hex": "5326790b00001300aa2f000010000000",
+      "rebuilt_hex": "5326790b00001300aa2f000010000000"
+    },
+    {
+      "offset": 496,
+      "kind": "Vernaux",
+      "owner": "libgcc_s.so.1",
+      "version": "GCC_4.2.0",
+      "index": 31,
+      "target_hex": "6060270900001f00b22f000000000000",
+      "rebuilt_hex": "6060270900001f00b22f000000000000"
+    },
+    {
+      "offset": 512,
+      "kind": "Vernaux",
+      "owner": "libm.so.6",
+      "version": "GLIBC_2.2.5",
+      "index": 53,
+      "target_hex": "751a690900003500c62f000010000000",
+      "rebuilt_hex": "751a690900003500c62f000010000000"
+    },
+    {
+      "offset": 528,
+      "kind": "Vernaux",
+      "owner": "libm.so.6",
+      "version": "GLIBC_2.29",
+      "index": 8,
+      "target_hex": "8991960600000800d22f000000000000",
+      "rebuilt_hex": "8991960600000800d22f000000000000"
+    },
+    {
+      "offset": 544,
+      "kind": "Vernaux",
+      "owner": "libc.so.6",
+      "version": "GLIBC_2.2.5",
+      "index": 3,
+      "target_hex": "751a690900000300c62f000010000000",
+      "rebuilt_hex": "751a690900000300c62f000010000000"
+    },
+    {
+      "offset": 560,
+      "kind": "Vernaux",
+      "owner": "libc.so.6",
+      "version": "GLIBC_2.3",
+      "index": 24,
+      "target_hex": "1369690d00001800e72f000010000000",
+      "rebuilt_hex": "1369690d00001800e72f000010000000"
+    },
+    {
+      "offset": 576,
+      "kind": "Vernaux",
+      "owner": "libc.so.6",
+      "version": "GLIBC_2.3.2",
+      "index": 10,
+      "target_hex": "7219690900000a00f12f000010000000",
+      "rebuilt_hex": "7219690900000a00f12f000010000000"
+    },
+    {
+      "offset": 592,
+      "kind": "Vernaux",
+      "owner": "libc.so.6",
+      "version": "GLIBC_2.3.4",
+      "index": 12,
+      "target_hex": "7419690900000c00fd2f000010000000",
+      "rebuilt_hex": "7419690900000c00fd2f000010000000"
+    },
+    {
+      "offset": 608,
+      "kind": "Vernaux",
+      "owner": "libc.so.6",
+      "version": "GLIBC_2.4",
+      "index": 18,
+      "target_hex": "1469690d000012000930000010000000",
+      "rebuilt_hex": "1469690d000012000930000010000000"
+    },
+    {
+      "offset": 624,
+      "kind": "Vernaux",
+      "owner": "libc.so.6",
+      "version": "GLIBC_2.5",
+      "index": 28,
+      "target_hex": "1569690d00001c001330000010000000",
+      "rebuilt_hex": "1569690d00001c001330000010000000"
+    },
+    {
+      "offset": 640,
+      "kind": "Vernaux",
+      "owner": "libc.so.6",
+      "version": "GLIBC_2.6",
+      "index": 54,
+      "target_hex": "1669690d000036001d30000010000000",
+      "rebuilt_hex": "1669690d000036001d30000010000000"
+    },
+    {
+      "offset": 656,
+      "kind": "Vernaux",
+      "owner": "libc.so.6",
+      "version": "GLIBC_2.7",
+      "index": 14,
+      "target_hex": "1769690d00000e002730000010000000",
+      "rebuilt_hex": "1769690d00000e002730000010000000"
+    },
+    {
+      "offset": 672,
+      "kind": "Vernaux",
+      "owner": "libc.so.6",
+      "version": "GLIBC_2.9",
+      "index": 15,
+      "target_hex": "1969690d00000f003130000010000000",
+      "rebuilt_hex": "1969690d00000f003130000010000000"
+    },
+    {
+      "offset": 688,
+      "kind": "Vernaux",
+      "owner": "libc.so.6",
+      "version": "GLIBC_2.10",
+      "index": 16,
+      "target_hex": "90919606000010003b30000010000000",
+      "rebuilt_hex": "90919606000010003b30000010000000"
+    },
+    {
+      "offset": 704,
+      "kind": "Vernaux",
+      "owner": "libc.so.6",
+      "version": "GLIBC_2.14",
+      "index": 5,
+      "target_hex": "94919606000005004630000010000000",
+      "rebuilt_hex": "94919606000005004630000010000000"
+    },
+    {
+      "offset": 720,
+      "kind": "Vernaux",
+      "owner": "libc.so.6",
+      "version": "GLIBC_2.15",
+      "index": 22,
+      "target_hex": "95919606000016005130000010000000",
+      "rebuilt_hex": "95919606000016005130000010000000"
+    },
+    {
+      "offset": 736,
+      "kind": "Vernaux",
+      "owner": "libc.so.6",
+      "version": "GLIBC_2.16",
+      "index": 30,
+      "target_hex": "9691960600001e005c30000010000000",
+      "rebuilt_hex": "9691960600001e005c30000010000000"
+    },
+    {
+      "offset": 752,
+      "kind": "Vernaux",
+      "owner": "libc.so.6",
+      "version": "GLIBC_2.17",
+      "index": 9,
+      "target_hex": "97919606000009006730000010000000",
+      "rebuilt_hex": "97919606000009006730000010000000"
+    },
+    {
+      "offset": 768,
+      "kind": "Vernaux",
+      "owner": "libc.so.6",
+      "version": "GLIBC_2.18",
+      "index": 27,
+      "target_hex": "9891960600001b007230000010000000",
+      "rebuilt_hex": "9891960600001b007230000010000000"
+    },
+    {
+      "offset": 784,
+      "kind": "Vernaux",
+      "owner": "libc.so.6",
+      "version": "GLIBC_2.25",
+      "index": 26,
+      "target_hex": "8591960600001a007d30000010000000",
+      "rebuilt_hex": "8591960600001a007d30000010000000"
+    },
+    {
+      "offset": 800,
+      "kind": "Vernaux",
+      "owner": "libc.so.6",
+      "version": "GLIBC_2.27",
+      "index": 29,
+      "target_hex": "8791960600001d008830000010000000",
+      "rebuilt_hex": "8791960600001d008830000010000000"
+    },
+    {
+      "offset": 816,
+      "kind": "Vernaux",
+      "owner": "libc.so.6",
+      "version": "GLIBC_2.28",
+      "index": 25,
+      "target_hex": "88919606000019009330000010000000",
+      "rebuilt_hex": "88919606000019009330000010000000"
+    },
+    {
+      "offset": 832,
+      "kind": "Vernaux",
+      "owner": "libc.so.6",
+      "version": "GLIBC_2.29",
+      "index": 21,
+      "target_hex": "8991960600001500d22f000010000000",
+      "rebuilt_hex": "8991960600001500d22f000010000000"
+    },
+    {
+      "offset": 848,
+      "kind": "Vernaux",
+      "owner": "libc.so.6",
+      "version": "GLIBC_2.30",
+      "index": 17,
+      "target_hex": "b0919606000011009e30000010000000",
+      "rebuilt_hex": "b0919606000011009e30000010000000"
+    },
+    {
+      "offset": 864,
+      "kind": "Vernaux",
+      "owner": "libc.so.6",
+      "version": "GLIBC_2.32",
+      "index": 23,
+      "target_hex": "b291960600001700a930000010000000",
+      "rebuilt_hex": "b291960600001700a930000010000000"
+    },
+    {
+      "offset": 880,
+      "kind": "Vernaux",
+      "owner": "libc.so.6",
+      "version": "GLIBC_2.33",
+      "index": 11,
+      "target_hex": "b391960600000b00b430000010000000",
+      "rebuilt_hex": "b391960600000b00b430000010000000"
+    },
+    {
+      "offset": 896,
+      "kind": "Vernaux",
+      "owner": "libc.so.6",
+      "version": "GLIBC_2.34",
+      "index": 2,
+      "target_hex": "b491960600000200bf30000010000000",
+      "rebuilt_hex": "b491960600000200bf30000010000000"
+    },
+    {
+      "offset": 912,
+      "kind": "Vernaux",
+      "owner": "libc.so.6",
+      "version": "GLIBC_2.38",
+      "index": 51,
+      "target_hex": "b891960600003300ca30000010000000",
+      "rebuilt_hex": "b891960600003300ca30000010000000"
+    },
+    {
+      "offset": 928,
+      "kind": "Vernaux",
+      "owner": "libc.so.6",
+      "version": "GLIBC_2.39",
+      "index": 20,
+      "target_hex": "b991960600001400d530000000000000",
+      "rebuilt_hex": "b991960600001400d530000000000000"
+    },
+    {
+      "offset": 944,
+      "kind": "Vernaux",
+      "owner": "ld-linux-x86-64.so.2",
+      "version": "GLIBC_2.3",
+      "index": 13,
+      "target_hex": "1369690d00000d00e72f000000000000",
+      "rebuilt_hex": "1369690d00000d00e72f000000000000"
+    }
+  ]
+}

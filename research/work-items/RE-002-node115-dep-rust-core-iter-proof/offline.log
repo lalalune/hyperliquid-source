@@ -1,0 +1,42 @@
+node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+capstone 5.0.7
+fde 0x114ec90 0x28286e0 192 lsda 0x23de58
+fde 0x1110288 0x24716c0 730 lsda 0x21d744
+fde 0x10a5f90 0x1c59de0 80 lsda 0x1bfcb8
+0x1c59de7 call 0x28286e0
+fde 0x10ad054 0x1d34940 2616 lsda 0x1c5f40
+0x1d35187 call 0x28286e0
+LSDA bytes ff9b15010f3d05760085010cba010191012f00007f00000000000000
+LSDA bytes ffff010b00c9050000c9050dd8050000
+RELATIVE 0x64df4a0 0x635de30
+RELATIVE 0x64df4c0 0x1680cab
+RELATIVE 0x64df830 0x1680c10
+0x28286e0 + 62 type 4 .text._ZN55_$LT$imap..Payload$u20$as$u20$core..ops..drop..Drop$GT$4drop 0x24716c0
+0x28286e0 + 104 type 9 _rjem_sdallocx 0x64df4a0
+0x28286e0 + 141 type 4 .text._ZN55_$LT$imap..Payload$u20$as$u20$core..ops..drop..Drop$GT$4drop 0x24716c0
+0x28286e0 + 174 type 9 _rjem_sdallocx 0x64df4a0
+0x28286e0 + 182 type 4 _Unwind_Resume 0x63f0a50
+0x28286e0 + 188 type 9 panic_in_cleanup 0x64df4c0
+prior +44 0x10 rebuilt 0x28 target 0x28
+release raw 4157415641554154534889fb488b7f08488b43184829f848c1e80549bcabaaaaaaaaaaaaaa4c0fafe04883c72849ffc44983fc0174114c8d7f6049ffcce8000000004c89ffebe9488b43104885c0741c488b3b48c1e005488d344031d25b415c415d415e415fff25000000005b415c415d415e415fc34989c60f1f800000000049ffcc74114d8d6f604c89ffe8000000004d89efebea488b43104885c07413488b3b48c1e005488d344031d2ff15000000004c89f7e800000000ff1500000000
+release target b458dd1ceb3f3e54c6ee9bef1328815d63c5843a1655eceacce09f2c77efb49d raw unequal [62, 63, 64, 65, 104, 105, 106, 107, 141, 142, 143, 144, 174, 175, 176, 177, 182, 183, 184, 185, 188, 189, 190, 191]
+rejected prior field offset: non-relocation mismatch
+release branches [(52, 71), (69, 48), (78, 108), (131, 150), (148, 128), (157, 178)] 168/168 outside RELA
+0x24716c0 + 51 type 9 _rjem_sdallocx 0x64df4a0
+0x24716c0 + 586 type 9 _rjem_sdallocx 0x64df4a0
+0x24716c0 + 669 type 9 _rjem_sdallocx 0x64df4a0
+0x24716c0 + 709 type 9 _rjem_sdallocx 0x64df4a0
+0x24716c0 + 716 type 2 .data.rel.ro. 0x642fba8
+0x24716c0 + 722 type 9 unwrap_failed 0x64df830
+helper outside RELA differences [67, 68, 69, 70, 72, 73, 74, 246, 247, 248, 250, 428, 429, 430, 431, 433, 434, 435]
+67 source then target b8000000004889df 4889dfb800000000 [('mov', 'eax, 0'), ('mov', 'rdi, rbx')]
+246 source then target 4531ed31c0 31c04531ed [('xor', 'r13d, r13d'), ('xor', 'eax, eax')]
+428 source then target b8000000004889df 4889dfb800000000 [('mov', 'eax, 0'), ('mov', 'rdi, rbx')]
+PASS release only

@@ -1,0 +1,41 @@
+RE-015 #3921 parent 0950eb3690130d187e3066a11819e5fa925b8080
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+d3ff06540da7ea2e961f8d0725d5edb506a4e0a5dab90f9e1f50f4764988f0a2  src/node115-info-request-value/src/lib.rs
+9c10b5263f5765ee54e9e278bd69e1719b93a36f246673a9c617e2df5ad45f73  src/node115-info-request-value/src/unit_content.rs
+c4aea661470240719e0caa0963c8a9ccf2548e4b300d83f58712af3d92dfb210  src/node115-info-request-value/tests/unit_content.rs
+rustc 1.95.0 (59807616e 2026-04-14)
+Linux x86_64
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9806 evidence-packet manifests and 71430 entries (2651 grandfathered rows reference no committed file).
+cargo +1.95.0 test -j2 --offline --locked --manifest-path src/node115-info-request-value/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test addresses_format_as_lowercase_0x_prefixed_42_char_hex_and_null_when_none ... ok
+test all_55_request_variants_produce_distinct_type_discriminators ... ok
+test boundary_integers_and_snake_case_db_flags_are_preserved ... ok
+test file_snapshot_referrer_states_has_exact_nested_object ... ok
+test file_snapshot_l4_omits_optional_coin_and_false_details_flag ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test frozen_whole_values ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test unit_map_discards_extra_pairs_and_uses_the_wire_spelling ... ok
+test unit_sequence_requires_empty_remainder ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test -j2 --release --offline --locked --manifest-path src/node115-info-request-value/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test addresses_format_as_lowercase_0x_prefixed_42_char_hex_and_null_when_none ... ok
+test all_55_request_variants_produce_distinct_type_discriminators ... ok
+test boundary_integers_and_snake_case_db_flags_are_preserved ... ok
+test file_snapshot_l4_omits_optional_coin_and_false_details_flag ... ok
+test file_snapshot_referrer_states_has_exact_nested_object ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test frozen_whole_values ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test unit_map_discards_extra_pairs_and_uses_the_wire_spelling ... ok
+test unit_sequence_requires_empty_remainder ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
