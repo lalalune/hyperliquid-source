@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**372 active Rust implementation areas · 370 top-level Cargo manifests · 10114 #115 research work items.**
+**372 active Rust implementation areas · 370 top-level Cargo manifests · 10115 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -57,7 +57,7 @@ These inventory counts describe available work, not completed components.
 | Indexed unwind starts with a comparison window at the same address | 121,350/135,313 | 89.68096% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 372/372 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 9,987/10,114 | 98.74% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 9,988/10,115 | 98.74% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -117533,7 +117533,7 @@ Of 135,313 node #115 unwind-index entries, 121,350 start at the address of a com
 | [open interest, cached try_fold](../research/work-items/RE-007-node115-asset-notional-folds/records.json) | `0x37c1480..0x37c16e8` | first-party clean-room rebuild | 589/616 (95.62%) |
 | [serde-derived Serialize of the 4-key struct (QuestionSpec) into the buffering rmp_serde::Serializer<Vec<u8>> that rmp-serde MaybeUnknownLengthCompound keeps per element: fixmap/fixarray header byte from the flag at +0x1b, one-byte keys inlined as 0xa1 + letter, String fields through write_str 0x41c6610 (Vec<u8> writer), the +0x30 field through write_uint 0x3d51450, o through collect_seq 0x4138f30 (0x3c03900)](../research/work-items/RE-007-i3916-risk-relocations-wave1/comparison.json) | `0x3c03900..0x3c03c0d` | first-party clean-room rebuild | 774/781 (99.10%) |
 | [serde-derived Serialize of Question into the buffering rmp_serde::Serializer<Vec<u8>> that rmp-serde MaybeUnknownLengthCompound keeps per element: fixmap/fixarray header byte from the flag at +0x1b, one-byte keys inlined as 0xa1 + letter, String fields through write_str 0x41c6610 (Vec<u8> writer), the +0x30 field through write_uint 0x3d51450, o through collect_seq 0x4151ca0 and so through 0x4138f30 (0x3c0c360)](../research/work-items/RE-007-i3916-risk-relocations-wave1/comparison.json) | `0x3c0c360..0x3c0c6ab` | first-party clean-room rebuild | 829/843 (98.34%) |
-| [consensus drop_in_place of a two-Arc struct (0x5a51340), second payload drop nounwind; caller FDE 0x5a7b2c0 references server.rs](../research/work-items/RE-008-node115-consensus-arc-pair-enum-drop-bytes/records.json) | `0x5a51340..0x5a513a1` | first-party clean-room rebuild | 85/97 (87.63%) |
+| [consensus drop_in_place of a two-Arc struct (0x5a51340), second payload drop nounwind; caller FDE 0x5a7b2c0 references server.rs](../research/work-items/RE-012-node115-runtime-high-cache-pair/records.json) | `0x5a51340..0x5a513a1` | clean-room-rust-1.95.0 | 85/97 (87.63%) |
 | [consensus drop_in_place of an enum A(two-Arc struct) | B(Arc) (0x5a516f0) with null-pointer niche; caller FDE 0x5a7b2c0 references server.rs](../research/work-items/RE-008-node115-consensus-arc-pair-enum-drop-bytes/records.json) | `0x5a516f0..0x5a51774` | first-party clean-room rebuild | 117/132 (88.64%) |
 | [serde (1.0.229) TaggedSerializer<&mut rmp_serde::Serializer>::serialize_unit_struct (0x471c040)](../research/work-items/RE-005-node115-action-serialize-dispatch/records.json) | `0x471c040..0x471c15b` | published-crate rebuild | 259/283 (91.52%) |
 | [serde_core (1.0.229) SerializeMap::serialize_entry::<str, str> for rmp_serde (1.3.0) MaybeUnknownLengthCompound (0x41b1ac0)](../research/work-items/RE-005-node115-action-serialize-dispatch/records.json) | `0x41b1ac0..0x41b1b9b` | published-crate rebuild | 199/219 (90.87%) |
