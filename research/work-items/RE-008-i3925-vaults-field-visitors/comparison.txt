@@ -42,4 +42,10 @@
 0x4d60650..0x4d60c8f vault::visit_bytes_rmp bytes=1599 raw_equal=1595 relocation_bytes=4 non_relocation_differences=0 data_references=1 data_equal=1 MATCH
     +0x13 -> 0x913828 jump table of 24 block offsets: equal source=[32, 1590, 1590, 713, 1590, 647, 1590, 1590, 539, 296, 402, 761, 1590, 887, 1209, 1590, 1033, 1590, 1590, 1590, 1590, 1590, 1590, 50] target=[32, 1590, 1590, 713, 1590, 647, 1590, 1590, 539, 296, 402, 761, 1590, 887, 1209, 1590, 1033, 1590, 1590, 1590, 1590, 1590, 1590, 50]
     called from FDE 0x498ca00 naming ['struct Vault with 13 elements']
-TOTAL 8/8 relocation-qualified, 7842 B, 7730 raw-equal bytes, 28/28 data references equal
+0x1828160..0x18282cb sub_account_tracker::local_bytes_rmp bytes=363 raw_equal=363 relocation_bytes=0 non_relocation_differences=0 data_references=0 data_equal=0 MATCH
+    called from FDE 0x18c1e80 naming ['struct SubAccountTracker with 2 elements']
+0x2fadfe0..0x2fae14b sub_account_tracker::local_bytes_rmp bytes=363 raw_equal=363 relocation_bytes=0 non_relocation_differences=0 data_references=0 data_equal=0 MATCH
+    called from FDE 0x318db60 naming ['struct SubAccountTracker with 2 elements']
+0x4801510..0x480167b sub_account_tracker::local_bytes_rmp bytes=363 raw_equal=363 relocation_bytes=0 non_relocation_differences=0 data_references=0 data_equal=0 MATCH
+    called from FDE 0x4c0b3f0 naming ['struct SubAccountTracker with 2 elements']
+TOTAL 11/11 relocation-qualified, 8931 B, 8819 raw-equal bytes, 28/28 data references equal

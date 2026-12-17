@@ -1,0 +1,63 @@
+RE-012-node115-timed-attempt, 2026-12-17, Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Offline log; vendor warnings and machine paths omitted.
+
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+
+$ bash research/work-items/RE-012-node115-ip-semaphore-constructor/build.sh DIR
+    Finished `release` profile [optimized] target(s)
+
+$ python3 research/work-items/RE-012-node115-timed-attempt/check.py DIR
+target 0x47849c0..0x4784cf9: 825 bytes, 197 instructions
+rebuild _ZN24ip_semaphore_constructor12ip_semaphore7Profile13timed_acquire17h6f5db858303f407bE: 818 bytes, 196 instructions
+rebuild body sha256 (unrelocated) d5699b11b46fde0273f311a68a8ff543104785117660124ab3fa2c722e443d82
+normalized lines only in target: 2, only in rebuild: 1
+  -call QWORD PTR [rip+X]
+  +call L
+  -call QWORD PTR [rip+X]
+same extent: no
+
+$ python3 research/work-items/RE-012-node115-ip-semaphore-constructor/check.py DIR
+0x47710e0 Pool constructor: 1402/1402 unmatched
+0x4771660 compute closure call body: 239/239 relocation-qualified
+0x476fee0 compute closure call_once shim: 99/99 relocation-qualified
+0x4770550 compute closure capture drop: 21/21 relocation-qualified
+0x4770730 Registry drop: 109/109 relocation-qualified
+0x47702e0 Mutex<Registry> drop: 112/112 relocation-qualified
+0x4770f40 global then per-IP acquisition (regression): 409/409 relocation-qualified
+0x4770650 observer drop through the comparison layout: 144/144 relocation-qualified
+
+$ python3 research/work-items/RE-012-node115-lock-site-wrapper/check.py DIR
+0x4774c50 lock-site wrapper (LockId::track instance): 603/603 unmatched; residual pairs at [403, 473]
+caller 0x4770f40 binds the instance at [168]
+
+$ (cd src/net-utils && cargo +1.95.0 test --offline --all-features)
+     Running unittests src/lib.rs
+test result: ok. 94 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+     Running tests/lz4_block_bytes.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+     Running tests/rate_buckets.rs
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+     Running tests/rate_config.rs
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+     Running tests/stream_protocols.rs
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+     Running tests/tcp_admission.rs
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+     Running tests/tcp_bind_arguments.rs
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+     Running tests/tcp_connection.rs
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+     Running tests/tcp_greeting_write.rs
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+     Running tests/tcp_polls.rs
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+     Running tests/tcp_reports.rs
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+     Running tests/tcp_selected_send.rs
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+     Running tests/tcp_typed.rs
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+     Running tests/transport_integration.rs
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 

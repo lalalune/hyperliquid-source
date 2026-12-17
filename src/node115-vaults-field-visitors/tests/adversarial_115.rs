@@ -49,3 +49,17 @@ fn key_from_bytes_rmp_keeps_the_out_slot_when_the_length_overruns() {
     vault::key_from_bytes_rmp(b"leaderXX", 6, &mut out);
     assert_eq!(out, Ok(Field::Leader));
 }
+
+#[test]
+fn sub_account_tracker_raw_key_matcher_selects_both_maps_and_ignores_the_rest() {
+    use node115_vaults_field_visitors::sub_account_tracker::{self as t, Field as F};
+    assert_eq!(t::visit_bytes_rmp(b"user_to_sub_accounts"), Ok(F::UserToSubAccounts));
+    assert_eq!(t::visit_bytes_rmp(b"sub_account_to_master"), Ok(F::SubAccountToMaster));
+    for bad in [&b""[..], b"user_to_sub_account", b"sub_account_to_masters", b"master"] {
+        assert_eq!(t::visit_bytes_rmp(bad), Ok(F::Ignore));
+    }
+    let mut out = Ok(F::Ignore);
+    t::key_from_bytes_rmp(b"sub_account_to_master", 21, &mut out);
+    assert_eq!(out, Ok(F::SubAccountToMaster));
+    assert_eq!(F::Ignore as u8, 2);
+}

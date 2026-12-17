@@ -29,7 +29,8 @@ def windows(document, windows_path, bodies_path):
                               "src/node115-vaults-field-visitors; every relocation field resolved and its "
                               "referenced constant or jump table compared",
             "evidence": windows_path,
-            "relocations": {"path": windows_path, "pointer": ["records", index, "relocations"]},
+            "relocations": ({"path": windows_path, "pointer": ["records", index, "relocations"]}
+                            if record["relocations"] else None),
         }
 
 
@@ -38,7 +39,11 @@ def main():
     bodies_path = f"{PACKET}/bodies.bin"
     document = json.loads((ROOT / windows_path).read_text())
     evidence = {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in (windows_path, bodies_path)}
-    replaced, added = vreg.upsert_windows(list(windows(document, windows_path, bodies_path)), evidence=evidence)
+    current = {w["id"]: w for w in vreg.load()["windows"]}
+    # Keep windows a later packet already upgraded (they hold this packet's window as prior_candidate).
+    mine = [w for w in windows(document, windows_path, bodies_path)
+            if current.get(w["id"], w)["evidence"] == windows_path]
+    replaced, added = vreg.upsert_windows(mine, evidence=evidence)
 
     components_file = ROOT / "research/components.json"
     components = json.loads(components_file.read_text())
