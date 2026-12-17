@@ -1,0 +1,78 @@
+$ python3 -B research/work-items/RE-010-node115-dispatch-admission/resolver-probe/probe.py
+RE-010 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+target 0x2a8ab70 size 741 frame 0x68 sha256 e52ae1c214bfab7f000a6156f14eca08bcc9f26e5021dd5f78e716dce0a6b519
+committed_cell           local size 742 frame 0x88 hunks exact 31 normalized 24 raw_equal False
+committed_cell           cross size 763 frame 0x88 hunks exact 21 normalized 17 raw_equal False
+value_select             local size 716 frame 0x68 hunks exact 37 normalized 27 raw_equal False
+value_select             cross size 746 frame 0x68 hunks exact 22 normalized 27 raw_equal False
+pointer_select           local size 682 frame 0x48 hunks exact 29 normalized 22 raw_equal False
+pointer_select           cross size 721 frame 0x58 hunks exact 17 normalized 16 raw_equal False
+row_select               local size 697 frame 0x48 hunks exact 30 normalized 27 raw_equal False
+row_select               cross size 722 frame 0x58 hunks exact 17 normalized 17 raw_equal False
+local_copy_select        local size 716 frame 0x68 hunks exact 37 normalized 27 raw_equal False
+local_copy_select        cross size 746 frame 0x68 hunks exact 22 normalized 27 raw_equal False
+mut_key_early_return     local size 749 frame 0x68 hunks exact 33 normalized 20 raw_equal False
+mut_key_early_return     cross size 755 frame 0x68 hunks exact 36 normalized 31 raw_equal False
+mut_key_pointer_select   local size 753 frame 0x88 hunks exact 40 normalized 27 raw_equal False
+mut_key_pointer_select   cross size 815 frame 0x88 hunks exact 34 normalized 27 raw_equal False
+best pointer_select/cross
+== replace
+  T 11 mov qword ptr [rsp + 8], rdi
+  S 11 mov qword ptr [rsp + 0x10], rdi
+== replace
+  T 3f mov qword ptr [rsp], rax
+  S 3f mov qword ptr [rsp + 8], rax
+== replace
+  T 58 mov rbp, qword ptr [rip + 0x3a54f81]
+  S 59 mov rbp, qword ptr [rip]
+== replace
+  T 69 mov rax, qword ptr [rsp]
+  S 6a mov rax, qword ptr [rsp + 8]
+== replace
+  T 9b nop dword ptr [rax + rax]
+  S 9d nop dword ptr [rax]
+== replace
+  T 116 call 0xffffffffffa428e0
+  S 116 call qword ptr [rip]
+== replace
+  T 135 mov rax, qword ptr [rsp + 8]
+  S 136 mov rax, qword ptr [rsp + 0x10]
+== replace
+  T 152 mov rax, qword ptr [rsp]
+  S 153 mov rax, qword ptr [rsp + 8]
+== replace
+  T 164 mov qword ptr [rsp], rax
+  S 166 mov qword ptr [rsp + 8], rax
+== replace
+  T 186 nop word ptr cs:[rax + rax]
+  S 189 nop dword ptr [rax]
+== replace
+  T 1ee mov rax, qword ptr [rsp]
+  S 1ee mov rax, qword ptr [rsp + 8]
+== replace
+  T 211 mov qword ptr [rsp], rax
+  S 212 mov qword ptr [rsp + 8], rax
+== replace
+  T 262 call 0xffffffffffa428e0
+  S 264 call qword ptr [rip]
+== replace
+  T 274 mov rcx, qword ptr [rsp]
+  S 277 mov rcx, qword ptr [rsp + 8]
+== replace
+  T 296 mov rax, qword ptr [rsp + 8]
+  T 29b mov ecx, dword ptr [r12 + 0x10]
+  T 2a0 mov dword ptr [rsp + 0x30], ecx
+  T 2a4 movups xmm0, xmmword ptr [r12]
+  T 2a9 movaps xmmword ptr [rsp + 0x20], xmm0
+  T 2ae lea rdx, [rbx + 0xa0]
+  S 29a mov rax, qword ptr [rsp + 0x10]
+  S 29f lea rcx, [rbx + 0xa0]
+== replace
+  T 2b8 lea rcx, [rsp + 0x20]
+  T 2bd cmovne rcx, rdx
+  T 2c1 mov edx, dword ptr [rcx + 0x10]
+  T 2c4 mov dword ptr [rax + 0x11], edx
+  S 2a9 cmove rcx, r12
+== insert
+  S 2b0 mov ecx, dword ptr [rcx + 0x10]
+  S 2b3 mov dword ptr [rax + 0x11], ecx
