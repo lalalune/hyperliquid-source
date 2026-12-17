@@ -1,0 +1,42 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+GOT 0x64df830 -> 0x1680c10
+GOT 0x64df570 -> 0x16817e0
+rustc 1.95.0 (59807616e 2026-04-14) LLVM version: 22.1.2 -O -Ccodegen-units=16
+PASS 720 boundary and 4097 large-history queries per representation
+0x595e796 e8e5fc46ff call 0x4dce480
+0x595e7d7 e8446e89ff call 0x51f5620
+stakes provider=0x595e5c0 calls=0x595e796,0x595e7d7 stride=64
+0x4dce480 FDE=0xf228c8 bytes=247 raw=232 linked=equal +34->0x4d391b0 +4b->0x57f35c0 +e8->0x64bb250 +f3->0x64df570 4a1946e30fc3370ee4c03d2d2ca8fa0ae00ca92305d43eba3fa25681a3597e92
+location 0x64bb250 -> 0x44d3f6 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/slice/index.rs 1020 51
+0x57f35c0 FDE=0xf96a9c bytes=234 raw=234 linked=equal  15770fba5acab8249a2e466650d0bfdd64b1786130a1c913b8f124cae0af5954
+0x4d391b0 FDE=0xf17004 bytes=472 raw=468 linked=equal +9d->0x912fe4 aa3e604fd78063f4a58406eb85826cc886a57f96a8ba9f5cfe7befd7518d97fa
+table 0x912fe4 ac6242040c634204606342047c634204 0x4d39290 0x4d392f0 0x4d39344 0x4d39360
+PASS rejected corrupted jump displacement 0x912fe4
+0x51f5620 FDE=0x1330d9c bytes=428 raw=412 linked=equal +1e->0x64a3778 +24->0x64df830 +46->0x64a3790 +4c->0x64df830 72def9efb8b3caccda373fc9fb0bc47f7fbfe2bb3aecaca3f3e4a1d338a96107
+location 0x64a3778 -> 0x43a956 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 94 52
+location 0x64a3790 -> 0x43a956 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 95 51
+0x595c57f e82c2247ff call 0x4dce7b0
+0x595c5c0 e8ab8e89ff call 0x51f5470
+jailed provider=0x595c3a0 calls=0x595c57f,0x595c5c0 stride=32
+0x4dce7b0 FDE=0xf22948 bytes=247 raw=232 linked=equal +34->0x4d38fd0 +4b->0x57f2b50 +e8->0x64bb250 +f3->0x64df570 43f027a18ef406a795b89cdccfe8862294aeda188ac15490532dcd6f6564f932
+location 0x64bb250 -> 0x44d3f6 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/slice/index.rs 1020 51
+0x57f2b50 FDE=0xf9694c bytes=234 raw=234 linked=equal  4cc60ac8c07cb5a8a8f0b189cc876f83176e05237b9d254598f6e6220571ca0f
+0x4d38fd0 FDE=0xf16fcc bytes=472 raw=468 linked=equal +9d->0x912fd4 a72f2b2ec01f0b979ec7818a2e30177fb7d99053b92c0115d66db11aca101c8f
+table 0x912fd4 dc6042043c61420490614204ac614204 0x4d390b0 0x4d39110 0x4d39164 0x4d39180
+PASS rejected corrupted jump displacement 0x912fd4
+0x51f5470 FDE=0x1330d74 bytes=429 raw=413 linked=equal +1e->0x64a3778 +24->0x64df830 +46->0x64a3790 +4c->0x64df830 35c48ac1b7878619663007671f578db2d9b1aa43c4cee9c4c999720da5af8300
+location 0x64a3778 -> 0x43a956 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 94 52
+location 0x64a3790 -> 0x43a956 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 95 51
+mapped 850 exact spans in any component 721 absent 129 absent bytes 342784
+0x4d38fd0 mapped False overlapping windows 0
+0x4d391b0 mapped False overlapping windows 0
+0x4dce480 mapped True overlapping windows 0
+0x4dce7b0 mapped False overlapping windows 0
+0x57f2b50 mapped False overlapping windows 0
+0x57f35c0 mapped True overlapping windows 0
+0x51f5470 node115-w13-mono-51f5470 alloc (1.95.0) _ZN5alloc11collections5btree8navigate35LeafRange$LT$BorrowType$C$
+0x51f5620 node115-w20-sysroot-mono-51f5620 rustc 1.95.0 alloc::collections::btree::navigate::LeafRange<BorrowType,K,V>::per
+0x16817e0 node115-std-16817e0 rustc 1.95.0 _RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail
+0x1680c10 node115-std-1680c10 rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed
+0x595e5c0 node115-fp-consensus-595e5c0 Consensus stakes history (0x595e5c0)
+0x595c3a0 node115-fp-consensus-595c3a0 Consensus jailed validators history (0x595c3a0)
