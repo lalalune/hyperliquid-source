@@ -14,7 +14,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 69,463 | 147 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 204,752 | 619 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 124,144 | 447 |
-| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 631,165 | 1,744 |
+| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 632,345 | 1,748 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 1,586,132 | 2,397 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 276,766 | 410 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 115,828 | 382 |
@@ -78,9 +78,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 49,284,594/83,719,936 bytes (58.86841%). Raw-equal positions: 47,648,506/83,719,936 (56.91417%). Whole ELF reproduced: no.
+Compared .text: 49,285,774/83,719,936 bytes (58.86982%). Raw-equal positions: 47,649,646/83,719,936 (56.91553%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 105,206 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 105,210 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -1961,6 +1961,10 @@ Of 135,313 node #115 unwind-index entries, 105,206 start at the address of a com
 | [batch runner parallel code: drop rayon_core..job..StackJob$LT$rayon_core..latch..SpinLatch$C$ (0x29eb890)](../research/work-items/RE-009-node115-abci-batch-runner-parallel/compiled.json) | `0x29eb890..0x29eb8db` | Rust sysroot generic over a clean-room layout | 59/75 (78.67%) |
 | [batch runner parallel code: drop rayon_core..job..StackJob$LT$rayon_core..latch..LatchRef$LT$ (0x29ebe20)](../research/work-items/RE-009-node115-abci-batch-runner-parallel/compiled.json) | `0x29ebe20..0x29ebe6d` | Rust sysroot generic over a clean-room layout | 61/77 (79.22%) |
 | [ABCI batch runner: one batch (0x2706500)](../research/work-items/RE-009-node115-abci-batch-fold/compiled.json) | `0x2706500..0x2706847` | first-party clean-room rebuild | 793/839 (94.52%) |
+| [ABCI rmp_serde SerializeStruct::serialize_field, key user_states, L1Map with 48-byte rows (row type inferred) through collect_seq, staking struct writer 0x56751e0](../research/work-items/RE-009-node115-abci-rmp-l1map-staking-wide-row-serialize-fields/compiled.json) | `0x3d2eab0..0x3d2ebda` | first-party clean-room rebuild | 288/298 (96.64%) |
+| [ABCI rmp_serde SerializeStruct::serialize_field, key proposals, L1Map with 160-byte rows (row type inferred) through collect_seq, staking struct writer 0x56751e0](../research/work-items/RE-009-node115-abci-rmp-l1map-staking-wide-row-serialize-fields/compiled.json) | `0x3d30a90..0x3d30bba` | first-party clean-room rebuild | 288/298 (96.64%) |
+| [ABCI rmp_serde SerializeStruct::serialize_field, key retired_signers, L1Map with 56-byte rows (row type inferred) through collect_seq, staking struct writer 0x56751e0](../research/work-items/RE-009-node115-abci-rmp-l1map-staking-wide-row-serialize-fields/compiled.json) | `0x3d32c00..0x3d32d1e` | first-party clean-room rebuild | 276/286 (96.50%) |
+| [ABCI rmp_serde SerializeStruct::serialize_field, key validator_to_state, L1Map with 48-byte rows (row type inferred) through collect_seq, staking struct writer 0x56751e0](../research/work-items/RE-009-node115-abci-rmp-l1map-staking-wide-row-serialize-fields/compiled.json) | `0x3d35ef0..0x3d3601a` | first-party clean-room rebuild | 288/298 (96.64%) |
 | [l1/action Action (92-variant) RMP visit_str (0x2ba1af0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x2ba1af0..0x2ba2bde` | first-party clean-room rebuild | 4,306/4,334 (99.35%) |
 | [l1/action Action (92-variant) RMP visit_str (0x3662730)](../research/work-items/RE-010-i3924-action-dispatch-peer-relocations/comparison.json) | `0x3662730..0x366381e` | first-party clean-room rebuild | 4,318/4,334 (99.63%) |
 | [l1/action Action (92-variant) RMP visit_str (0x4d67530)](../research/work-items/RE-010-i3924-action-dispatch-peer-relocations/comparison.json) | `0x4d67530..0x4d6861e` | first-party clean-room rebuild | 4,318/4,334 (99.63%) |
