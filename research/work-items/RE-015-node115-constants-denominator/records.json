@@ -1,0 +1,367 @@
+{
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "window_set": {
+  "windows": 74,
+  "bytes": 46521,
+  "distinct_extents": 74,
+  "not_complete_fde": [],
+  "body_hash_mismatch": [],
+  "duplicate_extents": [],
+  "overlaps": [],
+  "first_party": 47,
+  "first_party_bytes": 36372,
+  "first_party_raw_equal": 43,
+  "first_party_normalized_only": 4,
+  "dependency_lane": 27,
+  "dependency_lane_bytes": 10149,
+  "dependency_lane_raw_equal": 27,
+  "dependency_lanes": {
+   "rust-alloc": 2,
+   "rust-core": 7,
+   "rust-std": 2,
+   "vendored-crates": 16
+  },
+  "raw_equal": 70,
+  "normalized_only": 4,
+  "normalized_only_ids": [
+   "0x14be160",
+   "0x14be630",
+   "0x14c2880",
+   "0x154aa00"
+  ],
+  "all_relocation_qualified": true
+ },
+ "cgu": {
+  "node_fdes_in_span": 40,
+  "inventory_plus_chain_fmt": 41,
+  "inventory_equals_node_fdes": true,
+  "in_window_set": 39,
+  "foundation_lane": [
+   "0x1775ee0",
+   "0x1776c20"
+  ],
+  "unaccounted": [],
+  "foundation_lane_components": {
+   "0x1775ee0": [
+    "foundation"
+   ],
+   "0x1776c20": [
+    "foundation"
+   ]
+  }
+ },
+ "own_anchor_census": {
+  "own_anchor_fdes": 9,
+  "in_window_set": 8,
+  "disposed": [
+   "0x2e11b00"
+  ],
+  "unaccounted": []
+ },
+ "dispositions": [
+  {
+   "start": "0x2c7ee90",
+   "end": "0x2c7f0f5",
+   "bytes": 613,
+   "reason": "STATIC_CONFIG consumer: node_config.json watcher constructor",
+   "own_anchor_operands": {},
+   "static_config_force_operands": 0,
+   "static_config_operands": 1,
+   "aws_name_rs_213_29_sites": [],
+   "direct_calls_into_window_set": [],
+   "registered_components": []
+  },
+  {
+   "start": "0x2c7f100",
+   "end": "0x2c7f353",
+   "bytes": 595,
+   "reason": "STATIC_CONFIG consumer: file_mod_time_tracker firewall_ips watcher constructor",
+   "own_anchor_operands": {},
+   "static_config_force_operands": 0,
+   "static_config_operands": 1,
+   "aws_name_rs_213_29_sites": [],
+   "direct_calls_into_window_set": [],
+   "registered_components": []
+  },
+  {
+   "start": "0x2e11b00",
+   "end": "0x2e13c3a",
+   "bytes": 8506,
+   "reason": "caller-owned: validator-pair disconnect monitor that inlines the aws_name.rs:213:29 assert",
+   "own_anchor_operands": {
+    "relro_cgu": 2,
+    "rodata_cgu": 2
+   },
+   "static_config_force_operands": 4,
+   "static_config_operands": 2,
+   "aws_name_rs_213_29_sites": [
+    "0x2e13a24",
+    "0x2e13a3f"
+   ],
+   "direct_calls_into_window_set": [],
+   "registered_components": []
+  },
+  {
+   "start": "0x5a6dd30",
+   "end": "0x5a6e1e0",
+   "bytes": 1200,
+   "reason": "consumer: loads AwsName::fmt from a GOT slot as a Display pointer",
+   "own_anchor_operands": {
+    "cgu_got": 1
+   },
+   "static_config_force_operands": 2,
+   "static_config_operands": 1,
+   "aws_name_rs_213_29_sites": [],
+   "direct_calls_into_window_set": [],
+   "registered_components": []
+  }
+ ],
+ "masked_twins": {
+  "windows_scanned": 71,
+  "twin_pairs_by_registered_component": {
+   "(unregistered)": 27,
+   "abci": 4,
+   "action-wire": 12,
+   "assets": 24,
+   "consensus": 7,
+   "dex-registry": 6,
+   "evm": 28,
+   "evm-rpc": 4,
+   "exchange": 30,
+   "fees": 15,
+   "foundation": 366,
+   "in_window_set": 68,
+   "l1-shared": 9,
+   "node-runtime": 11,
+   "orderbook": 37,
+   "risk": 24,
+   "serialization": 2,
+   "staking": 24,
+   "storage": 5,
+   "transport": 4,
+   "vaults": 6
+  },
+  "unregistered_twin_pairs": [
+   {
+    "window": "0x14c2880",
+    "twin": "0x15a0230",
+    "bytes": 47,
+    "fields": 2,
+    "fields_with_different_destination": 2,
+    "same_destination_twin": false
+   },
+   {
+    "window": "0x14c2880",
+    "twin": "0x15ea2a0",
+    "bytes": 47,
+    "fields": 2,
+    "fields_with_different_destination": 2,
+    "same_destination_twin": false
+   },
+   {
+    "window": "0x14c2880",
+    "twin": "0x16c67c0",
+    "bytes": 47,
+    "fields": 2,
+    "fields_with_different_destination": 2,
+    "same_destination_twin": false
+   },
+   {
+    "window": "0x14c2880",
+    "twin": "0x16c6e70",
+    "bytes": 47,
+    "fields": 2,
+    "fields_with_different_destination": 2,
+    "same_destination_twin": false
+   },
+   {
+    "window": "0x14c2880",
+    "twin": "0x16f0f60",
+    "bytes": 47,
+    "fields": 2,
+    "fields_with_different_destination": 2,
+    "same_destination_twin": false
+   },
+   {
+    "window": "0x14c2880",
+    "twin": "0x177dc70",
+    "bytes": 47,
+    "fields": 2,
+    "fields_with_different_destination": 2,
+    "same_destination_twin": false
+   },
+   {
+    "window": "0x14c2880",
+    "twin": "0x17aab70",
+    "bytes": 47,
+    "fields": 2,
+    "fields_with_different_destination": 2,
+    "same_destination_twin": false
+   },
+   {
+    "window": "0x14c2880",
+    "twin": "0x24a63b0",
+    "bytes": 47,
+    "fields": 2,
+    "fields_with_different_destination": 2,
+    "same_destination_twin": false
+   },
+   {
+    "window": "0x14c2880",
+    "twin": "0x24a7840",
+    "bytes": 47,
+    "fields": 2,
+    "fields_with_different_destination": 2,
+    "same_destination_twin": false
+   },
+   {
+    "window": "0x14c2880",
+    "twin": "0x25eacf0",
+    "bytes": 47,
+    "fields": 2,
+    "fields_with_different_destination": 2,
+    "same_destination_twin": false
+   },
+   {
+    "window": "0x14c2880",
+    "twin": "0x29af600",
+    "bytes": 47,
+    "fields": 2,
+    "fields_with_different_destination": 2,
+    "same_destination_twin": false
+   },
+   {
+    "window": "0x14c2880",
+    "twin": "0x2a8d920",
+    "bytes": 47,
+    "fields": 2,
+    "fields_with_different_destination": 2,
+    "same_destination_twin": false
+   },
+   {
+    "window": "0x14c2880",
+    "twin": "0x2c7c710",
+    "bytes": 47,
+    "fields": 2,
+    "fields_with_different_destination": 2,
+    "same_destination_twin": false
+   },
+   {
+    "window": "0x14c2880",
+    "twin": "0x2e4eed0",
+    "bytes": 47,
+    "fields": 2,
+    "fields_with_different_destination": 2,
+    "same_destination_twin": false
+   },
+   {
+    "window": "0x14c2880",
+    "twin": "0x44db560",
+    "bytes": 47,
+    "fields": 2,
+    "fields_with_different_destination": 2,
+    "same_destination_twin": false
+   },
+   {
+    "window": "0x14c2880",
+    "twin": "0x51ad190",
+    "bytes": 47,
+    "fields": 2,
+    "fields_with_different_destination": 2,
+    "same_destination_twin": false
+   },
+   {
+    "window": "0x14c2880",
+    "twin": "0x57d15b0",
+    "bytes": 47,
+    "fields": 2,
+    "fields_with_different_destination": 1,
+    "same_destination_twin": false
+   },
+   {
+    "window": "0x14c2880",
+    "twin": "0x5a2e0b0",
+    "bytes": 47,
+    "fields": 2,
+    "fields_with_different_destination": 2,
+    "same_destination_twin": false
+   },
+   {
+    "window": "0x14c2880",
+    "twin": "0x5bdb080",
+    "bytes": 47,
+    "fields": 2,
+    "fields_with_different_destination": 2,
+    "same_destination_twin": false
+   },
+   {
+    "window": "0x1774c60",
+    "twin": "0x5c4d33b",
+    "bytes": 25,
+    "fields": 1,
+    "fields_with_different_destination": 1,
+    "same_destination_twin": false
+   },
+   {
+    "window": "0x1774e40",
+    "twin": "0x2a8dff0",
+    "bytes": 25,
+    "fields": 1,
+    "fields_with_different_destination": 1,
+    "same_destination_twin": false
+   },
+   {
+    "window": "0x1774e40",
+    "twin": "0x46dd930",
+    "bytes": 25,
+    "fields": 1,
+    "fields_with_different_destination": 1,
+    "same_destination_twin": false
+   },
+   {
+    "window": "0x1774e40",
+    "twin": "0x4e395c0",
+    "bytes": 25,
+    "fields": 1,
+    "fields_with_different_destination": 1,
+    "same_destination_twin": false
+   },
+   {
+    "window": "0x1774e40",
+    "twin": "0x564a6f0",
+    "bytes": 25,
+    "fields": 1,
+    "fields_with_different_destination": 1,
+    "same_destination_twin": false
+   },
+   {
+    "window": "0x17785b0",
+    "twin": "0x159d5e0",
+    "bytes": 25,
+    "fields": 1,
+    "fields_with_different_destination": 1,
+    "same_destination_twin": false
+   },
+   {
+    "window": "0x46ddb50",
+    "twin": "0x24202c0",
+    "bytes": 25,
+    "fields": 1,
+    "fields_with_different_destination": 1,
+    "same_destination_twin": false
+   },
+   {
+    "window": "0x57d1bb0",
+    "twin": "0x24202c0",
+    "bytes": 25,
+    "fields": 1,
+    "fields_with_different_destination": 1,
+    "same_destination_twin": false
+   }
+  ],
+  "unregistered_same_destination_twins": []
+ }
+}

@@ -1,0 +1,478 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-011-node115-evm-rpc-mapped-inventory",
+  "component": "evm-rpc",
+  "issue": 3922,
+  "target_binary": {
+    "path": "artifacts/node/115/hl-node",
+    "size": 105896032,
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "coordinate_system": "ELF virtual address"
+  },
+  "source_counts": {
+    "closure_location_fdes": 48,
+    "registered_evm_rpc_windows": 176,
+    "bracketed_residual_fdes": 5,
+    "bracketed_residual_fdes_still_unregistered": 2,
+    "method_xref_fdes": 11,
+    "unified_distinct_fdes": 206,
+    "unified_total_bytes": 200877,
+    "registered_bytes_in_unified_set": 83718,
+    "unified_fdes_without_registered_window": 30,
+    "unified_bytes_without_registered_window": 117159
+  },
+  "category_counts": {
+    "bracketed_residual": 5,
+    "closure_location": 48,
+    "method_xref": 11,
+    "reach_data_pointer": 127,
+    "reach_direct_call": 1,
+    "reach_root": 3,
+    "reach_unreached": 75,
+    "registered_window": 176
+  },
+  "bracketed_residual_extents": [
+    {
+      "start": "0x2a238e0",
+      "end": "0x2a2487f",
+      "size": 3999,
+      "registered_now": false
+    },
+    {
+      "start": "0x2a24be0",
+      "end": "0x2a254f7",
+      "size": 2327,
+      "registered_now": true
+    },
+    {
+      "start": "0x2a25500",
+      "end": "0x2a25e4a",
+      "size": 2378,
+      "registered_now": true
+    },
+    {
+      "start": "0x2a25e50",
+      "end": "0x2a2679d",
+      "size": 2381,
+      "registered_now": true
+    },
+    {
+      "start": "0x2a26d40",
+      "end": "0x2a28300",
+      "size": 5568,
+      "registered_now": false
+    }
+  ],
+  "rpc_methods": [
+    {
+      "method": "eth_bigBlockGasPrice",
+      "rodata_va": "0x602571",
+      "xref_fdes": [
+        "0x2a05f60",
+        "0x2a25e50"
+      ]
+    },
+    {
+      "method": "eth_blockNumber",
+      "rodata_va": "0x6023d3",
+      "xref_fdes": [
+        "0x2a05f60",
+        "0x2a21c70"
+      ]
+    },
+    {
+      "method": "eth_call",
+      "rodata_va": "0x459618",
+      "xref_fdes": [
+        "0x2a05f60",
+        "0x2a2a0e0"
+      ]
+    },
+    {
+      "method": "eth_chainId",
+      "rodata_va": "0x6023e2",
+      "xref_fdes": [
+        "0x2a05f60"
+      ]
+    },
+    {
+      "method": "eth_estimateGas",
+      "rodata_va": "0x6023ed",
+      "xref_fdes": [
+        "0x2a05f60",
+        "0x2a225c0"
+      ]
+    },
+    {
+      "method": "eth_feeHistory",
+      "rodata_va": "0x6023fc",
+      "xref_fdes": [
+        "0x2a05f60"
+      ]
+    },
+    {
+      "method": "eth_gasPrice",
+      "rodata_va": "0x60240a",
+      "xref_fdes": [
+        "0x2a05f60",
+        "0x2a2f0d0"
+      ]
+    },
+    {
+      "method": "eth_getBalance",
+      "rodata_va": "0x602416",
+      "xref_fdes": [
+        "0x2a05f60"
+      ]
+    },
+    {
+      "method": "eth_getBlockByHash",
+      "rodata_va": "0x602424",
+      "xref_fdes": [
+        "0x2a05f60"
+      ]
+    },
+    {
+      "method": "eth_getBlockByNumber",
+      "rodata_va": "0x602436",
+      "xref_fdes": [
+        "0x2a05f60"
+      ]
+    },
+    {
+      "method": "eth_getBlockReceipts",
+      "rodata_va": "0x60244a",
+      "xref_fdes": [
+        "0x2a05f60"
+      ]
+    },
+    {
+      "method": "eth_getBlockTransactionCountByHash",
+      "rodata_va": "0x60245e",
+      "xref_fdes": [
+        "0x2a05f60"
+      ]
+    },
+    {
+      "method": "eth_getBlockTransactionCountByNumber",
+      "rodata_va": "0x602480",
+      "xref_fdes": [
+        "0x2a05f60"
+      ]
+    },
+    {
+      "method": "eth_getCode",
+      "rodata_va": "0x6024a4",
+      "xref_fdes": [
+        "0x2a05f60",
+        "0x2a2c200"
+      ]
+    },
+    {
+      "method": "eth_getLogs",
+      "rodata_va": "0x6024af",
+      "xref_fdes": [
+        "0x2a05f60"
+      ]
+    },
+    {
+      "method": "eth_getStorageAt",
+      "rodata_va": "0x450c50",
+      "xref_fdes": [
+        "0x2a05f60",
+        "0x2a1f3b0"
+      ]
+    },
+    {
+      "method": "eth_getSystemTxsByBlockHash",
+      "rodata_va": "0x602585",
+      "xref_fdes": [
+        "0x2a05f60"
+      ]
+    },
+    {
+      "method": "eth_getSystemTxsByBlockNumber",
+      "rodata_va": "0x6025a0",
+      "xref_fdes": [
+        "0x2a05f60"
+      ]
+    },
+    {
+      "method": "eth_getTransactionByBlockHashAndIndex",
+      "rodata_va": "0x6024ba",
+      "xref_fdes": [
+        "0x2a05f60"
+      ]
+    },
+    {
+      "method": "eth_getTransactionByBlockNumberAndIndex",
+      "rodata_va": "0x6024df",
+      "xref_fdes": [
+        "0x2a05f60"
+      ]
+    },
+    {
+      "method": "eth_getTransactionByHash",
+      "rodata_va": "0x602506",
+      "xref_fdes": [
+        "0x2a05f60"
+      ]
+    },
+    {
+      "method": "eth_getTransactionCount",
+      "rodata_va": "0x60251e",
+      "xref_fdes": [
+        "0x2a05f60"
+      ]
+    },
+    {
+      "method": "eth_getTransactionReceipt",
+      "rodata_va": "0x602535",
+      "xref_fdes": [
+        "0x2a05f60"
+      ]
+    },
+    {
+      "method": "eth_maxPriorityFeePerGas",
+      "rodata_va": "0x60254e",
+      "xref_fdes": [
+        "0x2a05f60"
+      ]
+    },
+    {
+      "method": "eth_sendRawTransaction",
+      "rodata_va": "0x4806e7",
+      "xref_fdes": [
+        "0x17512c0"
+      ]
+    },
+    {
+      "method": "eth_syncing",
+      "rodata_va": "0x602566",
+      "xref_fdes": [
+        "0x2a05f60"
+      ]
+    },
+    {
+      "method": "eth_usingBigBlocks",
+      "rodata_va": "0x6025bd",
+      "xref_fdes": [
+        "0x2a05f60",
+        "0x2a24be0"
+      ]
+    },
+    {
+      "method": "net_version",
+      "rodata_va": "0x6025cf",
+      "xref_fdes": [
+        "0x2e375a0"
+      ]
+    },
+    {
+      "method": "web3_clientVersion",
+      "rodata_va": "0x6025da",
+      "xref_fdes": [
+        "0x2e375a0"
+      ]
+    }
+  ],
+  "rpc_method_roots": {
+    "core_registration_0x2a05f60": {
+      "va": "0x2a05f60",
+      "end": "0x2a06528"
+    },
+    "extra_registration_0x2e375a0": {
+      "va": "0x2e375a0",
+      "end": "0x2e3863e"
+    },
+    "write_forwarder_registration_0x17512c0": {
+      "va": "0x17512c0",
+      "end": "0x175137e"
+    }
+  },
+  "data_items_verified": {
+    "rodata_literals": 12,
+    "rodata_constants": 3,
+    "instruction_anchors": 10,
+    "location_records": 57,
+    "location_files": [
+      "evm_rpc/src/evm_rpc.rs",
+      "evm_rpc/src/evm_store.rs",
+      "evm_rpc/src/evm_write_forwarder.rs",
+      "evm_rpc/src/expensive_call_limiter.rs",
+      "evm_rpc/src/method_router.rs",
+      "evm_rpc/src/reth_rpc_helpers_copied.rs"
+    ]
+  },
+  "call_graph_summary": {
+    "roots": 3,
+    "internal_e8_e9_edges": 177,
+    "reachable_from_roots_by_direct_branches": 4,
+    "relocated_data_pointers_to_unified_fdes": 87,
+    "reachable_with_data_pointer_seeds": 131,
+    "unified_fdes_not_reached": 75,
+    "outbound_edges_by_registered_component": {
+      "action-wire": 1,
+      "evm": 1,
+      "foundation": 402,
+      "info-api": 1,
+      "storage": 37,
+      "transport": 2
+    },
+    "outbound_distinct_uncompared_callees": 163,
+    "note": "Edges are direct E8/E9 landings on .eh_frame FDE starts; indirect calls through vtables or dyn dispatch are not resolved. Callees outside the unified set belong to dependency or sibling components, so total_function_windows stays null for identity."
+  },
+  "unregistered_unified_fdes": [
+    {
+      "start": "0x16b3dd0",
+      "end": "0x16b471d",
+      "size": 2381
+    },
+    {
+      "start": "0x17480e0",
+      "end": "0x174bd5e",
+      "size": 15486
+    },
+    {
+      "start": "0x17512c0",
+      "end": "0x175137e",
+      "size": 190
+    },
+    {
+      "start": "0x232dff0",
+      "end": "0x232e7c5",
+      "size": 2005
+    },
+    {
+      "start": "0x2a04070",
+      "end": "0x2a0465c",
+      "size": 1516
+    },
+    {
+      "start": "0x2a0acc0",
+      "end": "0x2a0b327",
+      "size": 1639
+    },
+    {
+      "start": "0x2a0b330",
+      "end": "0x2a0b969",
+      "size": 1593
+    },
+    {
+      "start": "0x2a0b970",
+      "end": "0x2a0bf44",
+      "size": 1492
+    },
+    {
+      "start": "0x2a0bf50",
+      "end": "0x2a0c2ce",
+      "size": 894
+    },
+    {
+      "start": "0x2a0c920",
+      "end": "0x2a0ced9",
+      "size": 1465
+    },
+    {
+      "start": "0x2a1fd20",
+      "end": "0x2a21c6d",
+      "size": 8013
+    },
+    {
+      "start": "0x2a225c0",
+      "end": "0x2a2334f",
+      "size": 3471
+    },
+    {
+      "start": "0x2a238e0",
+      "end": "0x2a2487f",
+      "size": 3999
+    },
+    {
+      "start": "0x2a26d40",
+      "end": "0x2a28300",
+      "size": 5568
+    },
+    {
+      "start": "0x2a2a0e0",
+      "end": "0x2a2b882",
+      "size": 6050
+    },
+    {
+      "start": "0x2a2cb70",
+      "end": "0x2a2f0c7",
+      "size": 9559
+    },
+    {
+      "start": "0x2b215d0",
+      "end": "0x2b22006",
+      "size": 2614
+    },
+    {
+      "start": "0x2b29f80",
+      "end": "0x2b2a966",
+      "size": 2534
+    },
+    {
+      "start": "0x2d04540",
+      "end": "0x2d04ff8",
+      "size": 2744
+    },
+    {
+      "start": "0x2d058b0",
+      "end": "0x2d062ec",
+      "size": 2620
+    },
+    {
+      "start": "0x2d062f0",
+      "end": "0x2d06f86",
+      "size": 3222
+    },
+    {
+      "start": "0x2d06f90",
+      "end": "0x2d07e0a",
+      "size": 3706
+    },
+    {
+      "start": "0x2d07e10",
+      "end": "0x2d087d6",
+      "size": 2502
+    },
+    {
+      "start": "0x2d087e0",
+      "end": "0x2d09986",
+      "size": 4518
+    },
+    {
+      "start": "0x2d0ab90",
+      "end": "0x2d0b587",
+      "size": 2551
+    },
+    {
+      "start": "0x2d0bee0",
+      "end": "0x2d0d282",
+      "size": 5026
+    },
+    {
+      "start": "0x2d0d290",
+      "end": "0x2d0dfca",
+      "size": 3386
+    },
+    {
+      "start": "0x2e375a0",
+      "end": "0x2e3863e",
+      "size": 4254
+    },
+    {
+      "start": "0x2e38640",
+      "end": "0x2e3941e",
+      "size": 3550
+    },
+    {
+      "start": "0x2e3cb60",
+      "end": "0x2e3ed03",
+      "size": 8611
+    }
+  ],
+  "inventory_tsv_sha256": "90de8d01a3faf830858fbbe58d5fe1776ac6cf6b78e9072c6825b2edd88362c2"
+}
