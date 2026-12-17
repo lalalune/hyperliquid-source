@@ -81,7 +81,7 @@ impl DecoderDiagnostics for MockRuntime {
     type Error = &'static str;
     fn detail(error: &DecoderError) -> String {
         assert_eq!(*error, DecoderError::Rmp([8, 11, 22, 33]));
-        error.rmp_detail(|_| unreachable!()).unwrap()
+        error.checkpoint_detail(|_| unreachable!()).unwrap()
     }
     fn wrap(message: String) -> Self::Error {
         assert_eq!(
@@ -680,4 +680,26 @@ fn rmp_diagnostic_bounds_and_packed_fields() {
         detail([7, 19, 0x300, 0]).unwrap(),
         "string found to be invalid utf8: incomplete utf-8 byte sequence from index 19"
     );
+}
+
+#[test]
+fn checkpoint_marker_uses_internal_tag_and_signed_payload() {
+    let detail =
+        |header| DecoderError::Rmp([header, 0, 0, 0]).checkpoint_detail(|_| unreachable!());
+    for (header, expected) in [
+        (0xff_e0_02, "FixNeg(-1)"),
+        (0x80_e0_02, "FixNeg(-128)"),
+        (0xff_00_02, "FixPos(255)"),
+        (0xab_c1_02, "Reserved"),
+        (0x09_90_02, "FixArray(9)"),
+        (0x00_df_02, "Map32"),
+    ] {
+        assert_eq!(
+            detail(header),
+            Some(format!("wrong msgpack marker {expected}"))
+        );
+    }
+    for invalid in [0x01, 0x8f, 0xbf, 0xe1, 0xff] {
+        assert_eq!(detail((invalid << 8) | 2), None);
+    }
 }

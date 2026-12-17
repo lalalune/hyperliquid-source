@@ -111,6 +111,96 @@ impl<F: Fn()> Drop for Cleanup<F> {
     }
 }
 
+/// In-memory checkpoint type mismatch at error offsets +1 and +2.
+/// The tag selects a variant at 0x943edc. It is not a wire byte.
+#[repr(u8)]
+#[derive(Debug, PartialEq, Eq)]
+pub enum CheckpointMarker {
+    FixPos(u8) = 0,
+    FixNeg(i8) = 0xe0,
+    FixMap(u8) = 0x80,
+    FixArray(u8) = 0x90,
+    FixStr(u8) = 0xa0,
+    Null = 0xc0,
+    Reserved,
+    False,
+    True,
+    Bin8,
+    Bin16,
+    Bin32,
+    Ext8,
+    Ext16,
+    Ext32,
+    F32,
+    F64,
+    U8,
+    U16,
+    U32,
+    U64,
+    I8,
+    I16,
+    I32,
+    I64,
+    FixExt1,
+    FixExt2,
+    FixExt4,
+    FixExt8,
+    FixExt16,
+    Str8,
+    Str16,
+    Str32,
+    Array16,
+    Array32,
+    Map16,
+    Map32,
+}
+
+impl CheckpointMarker {
+    pub fn from_record([tag, value]: [u8; 2]) -> Option<Self> {
+        use CheckpointMarker::*;
+        Some(match tag {
+            0 => FixPos(value),
+            0x80 => FixMap(value),
+            0x90 => FixArray(value),
+            0xa0 => FixStr(value),
+            0xe0 => FixNeg(value as i8),
+            0xc0 => Null,
+            0xc1 => Reserved,
+            0xc2 => False,
+            0xc3 => True,
+            0xc4 => Bin8,
+            0xc5 => Bin16,
+            0xc6 => Bin32,
+            0xc7 => Ext8,
+            0xc8 => Ext16,
+            0xc9 => Ext32,
+            0xca => F32,
+            0xcb => F64,
+            0xcc => U8,
+            0xcd => U16,
+            0xce => U32,
+            0xcf => U64,
+            0xd0 => I8,
+            0xd1 => I16,
+            0xd2 => I32,
+            0xd3 => I64,
+            0xd4 => FixExt1,
+            0xd5 => FixExt2,
+            0xd6 => FixExt4,
+            0xd7 => FixExt8,
+            0xd8 => FixExt16,
+            0xd9 => Str8,
+            0xda => Str16,
+            0xdb => Str32,
+            0xdc => Array16,
+            0xdd => Array32,
+            0xde => Map16,
+            0xdf => Map32,
+            _ => return None,
+        })
+    }
+}
+
 /// External display arguments for the checkpoint Rmp error formatter.
 /// Text uses an offline handle and byte length. Marker includes both bytes
 /// following the error tag so the renderer can inspect the variant payload.
@@ -122,6 +212,19 @@ pub enum RmpArgument {
 }
 
 impl DecoderError {
+    /// Resolve marker diagnostics locally, leaving only external IO and
+    /// text handles to the caller. Reject invalid marker records safely.
+    pub fn checkpoint_detail(&self, render: impl FnOnce(RmpArgument) -> String) -> Option<String> {
+        if let Self::Rmp([header, ..]) = self {
+            let [tag, variant, value, ..] = header.to_le_bytes();
+            if tag == 2 {
+                let marker = CheckpointMarker::from_record([variant, value])?;
+                return self.rmp_detail(|_| format!("{:?}", &marker));
+            }
+        }
+        self.rmp_detail(render)
+    }
+
     /// Detail hook for the nine table entries at 0x944260. Do not index
     /// beyond the table on success records or unrecognized fixture tags.
     pub fn rmp_detail(&self, render: impl FnOnce(RmpArgument) -> String) -> Option<String> {
