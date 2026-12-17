@@ -1680,3 +1680,78 @@ impl ClientWire {
         }
     }
 }
+
+/// Scalar order at #115 0x5aabd20. Units of the four fields are unresolved.
+#[derive(Debug, PartialEq, Eq)]
+pub struct GossipStatusWire {
+    pub fields: [u64; 4],
+    pub round: Option<u64>,
+}
+
+impl Decode for GossipStatusWire {
+    fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
+        // Each call charges separately, including on truncated records.
+        let mut fields = [0; 4];
+        for field in &mut fields {
+            *field = decoder.read_u64()?;
+        }
+        let round = decode_option(
+            decoder,
+            "core::option::Option<l1::node_types::round::Round>",
+        )?;
+        Ok(Self { fields, round })
+    }
+}
+
+impl Decode for node115_gossip_address_vector::Record {
+    fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
+        let found = decoder.read_u32()?;
+        if found != 0 {
+            return Err(DecodeError::UnexpectedVariant {
+                type_name: "NodeIp",
+                allowed: &AllowedEnumVariants::Range { min: 0, max: 0 },
+                found,
+            });
+        }
+        // 0x5aaa528 loads four raw octets before the flag charge.
+        let mut bytes = [0; 4];
+        decoder.reader_mut().read(&mut bytes)?;
+        Ok(Self {
+            fixed: u32::from_le_bytes(bytes).into(),
+            flag: bool::decode(decoder)?,
+            value: decoder.read_usize()? as u64,
+        })
+    }
+}
+
+/// Logical #115 GossipRpcResponse, in wire tag order.
+#[derive(Debug, PartialEq, Eq)]
+pub enum GossipResponseWire {
+    ClientBlocks(Result<Vec<ClientWire>, ClientBlocksErrorWire>),
+    Addresses(Vec<node115_gossip_address_vector::Record>),
+    Status(Option<GossipStatusWire>),
+}
+
+impl GossipResponseWire {
+    /// Decode one prefix using the caller's calendar for nested block dates.
+    pub fn decode_with_calendar<R: Reader>(
+        decoder: &mut DecoderImpl<R>,
+        date_from_ce_days: impl FnMut(i32) -> u32,
+    ) -> Result<Self, DecodeError> {
+        match decoder.read_u32()? {
+            0 => ClientWire::decode_result_with_calendar(decoder, date_from_ce_days)
+                .map(Self::ClientBlocks),
+            1 => decode_elements(decoder, 24).map(Self::Addresses),
+            2 => decode_option(
+                decoder,
+                "core::option::Option<node::gossip_rpc::GossipStatus>",
+            )
+            .map(Self::Status),
+            found => Err(DecodeError::UnexpectedVariant {
+                type_name: "GossipRpcResponse",
+                allowed: &AllowedEnumVariants::Range { min: 0, max: 2 },
+                found,
+            }),
+        }
+    }
+}
