@@ -4,7 +4,7 @@
 //! `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 //! Evidence: `research/work-items/RE-001-node115-entropy-provider-emulation`
 //! interprets the complete FDE with hooked import slots, and
-//! `research/work-items/RE-001-node115-entropy-provider-rust` replays its 47
+//! `research/work-items/RE-001-node115-entropy-provider-rust` replays its 53
 //! rows through this crate. The reseed helper `0x5bb9850` calls the body
 //! through slot `0x64e22f8` at `0x5bb987c`; [`entropy_outcome`] maps that
 //! call to the `EntropyOutcome` of `node115-rng-buffer-selection`.

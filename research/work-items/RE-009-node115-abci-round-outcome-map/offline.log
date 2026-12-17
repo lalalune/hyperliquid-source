@@ -1,0 +1,39 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+bundle_drop 0x2ddfaa0 96 88/88 2 bound apply_block only
+bundle_drop 0x242d350 96 88/88 2 bound apply_block only
+bundle_drop 0x2300ff0 96 88/88 2 bound apply_block only
+bundle_drop 0x26ab2b0 96 88/88 2 bound apply_block only
+bundle_drop 0x1c54f90 96 88/88 2 bound apply_block only
+bundle_drop 0x5b11f60 96 88/88 2 bound apply_block only
+pair_drop 0x24ad3c0 96 88/88 2 bound apply_block only
+bundle_vec_drop 0x2de4f80 183 171/171 3 bound apply_block only
+bundle_vec_drop 0x2303a90 183 171/171 3 bound apply_block only
+bundle_vec_drop 0x2aa32c0 183 171/171 3 bound shared
+pair_vec_drop 0x2430e80 199 187/187 3 bound apply_block only
+pair_vec_drop 0x2304840 199 187/187 3 bound apply_block only
+executed_drop 0x230d1e0 60 44/44 4 bound shared
+executed_drop 0x230c350 60 44/44 4 bound shared
+executed_drop 0x5b20c00 60 44/44 4 bound shared
+executed_drop 0x5b1f750 60 44/44 4 bound shared
+executed_vec_drop 0x2dfb1e0 209 177/177 8 bound apply_block only
+executed_vec_drop 0x2312100 209 177/177 8 bound apply_block only
+executed_vec_drop 0x5b26500 209 177/177 8 bound apply_block only
+executed_vec_drop_far 0x5a4eda0 241 205/205 9 bound shared
+executed_vec_drop_far 0x56373e0 241 205/205 9 bound shared
+pair_into_iter_drop 0x28281b0 184 172/172 3 bound apply_block only
+tree_iter_guard_drop 0x2481850 164 148/148 4 bound apply_block only
+tree_drop 0x247a260 260 244/244 4 bound apply_block only
+deque_drop 0x24feb30 337 321/321 4 bound apply_block only
+deque_search 0x24c8560 289 289/289 0 bound apply_block only
+deque_search 0x57f8cd0 289 289/289 0 bound apply_block only
+tree_bulk_push 0x1d09a40 2806 2682/2682 31 bound apply_block only
+tree_from_deque 0x23b8e90 389 353/353 9 bound apply_block only
+deque_insert 0x24be7c0 297 265/265 8 bound apply_block only
+30 bodies 7983 bytes
+rejected {'control': '24-byte bundle head', 'start': '0x2de4f80', 'native_bytes': 183, 'body_bytes': [203]}
+rejected {'control': 'sixteen code generation units', 'start': '0x2de4f80', 'native_bytes': 183, 'body_bytes': [86]}
+rejected {'control': 'descending key order', 'start': '0x24c8560', 'native_bytes': 289, 'body_bytes': [289]}
+rejected {'control': 'pair type local to the crate', 'start': '0x24be7c0', 'native_bytes': 297, 'body_bytes': [296]}
+rejected {'control': 'pair type local to the crate', 'start': '0x23b8e90', 'native_bytes': 389, 'body_bytes': [388]}
+bodies.bin b3573e709d208afb4a3859ebba8a1ea64c70135f6949f5d83f40bf7014af05bf
+compiled.json d8bea053a6d9b9cededf0a36c713eef1a7895b8b2d69abcb97957511c472a4f1
