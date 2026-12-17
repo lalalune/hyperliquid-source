@@ -1,0 +1,49 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+python3 -B research/work-items/RE-012-i3911-a-promotion/verify_promotion.py work/transport-a/local
+RE-012-i3911-a-promotion a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x4765e70 420 raw 381 bindings 12 LSDA 48
+0x475f320 1634 raw 1528 bindings 27 LSDA 88
+0x475cab0 32 raw 28 bindings 1 LSDA 0
+0x475cb90 90 raw 72 bindings 5 LSDA 28
+python3 -B research/work-items/RE-012-i3911-a-promotion/verify_promotion.py work/transport-a/proof2
+RE-012-i3911-a-promotion a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x4765e70 420 raw 381 bindings 12 LSDA 48
+0x475f320 1634 raw 1528 bindings 27 LSDA 88
+0x475cab0 32 raw 28 bindings 1 LSDA 0
+0x475cb90 90 raw 72 bindings 5 LSDA 28
+python3 -B -m unittest discover -s tests -p test_transport_a_promotion_115.py -v
+test_exact_fdes_and_unwind (test_transport_a_promotion_115.Promotion.test_exact_fdes_and_unwind) ... ok
+test_operand_corruption_and_data (test_transport_a_promotion_115.Promotion.test_operand_corruption_and_data) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.372s
+
+OK
+cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --features async-tcp,tokio-permits (selected output)
+test result: ok. 84 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test promotion_preserves_each_live_owner_and_refunds_failed_requests ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+python3 tools/byte_window_overlaps.py
+exit 0
