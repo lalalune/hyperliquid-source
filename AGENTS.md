@@ -74,7 +74,7 @@ return format; a worker's status message is not validation.
   functions, exact body sizes or component ownership. Use actual FDE/CFG/data
   analysis before publishing a matched-window denominator.
 - Use the connected REA server directly when available; pin CLI work through
-  `python3 tools/rea.py` (6.8.0). `make rea-doctor` checks the selected native
+  `python3 tools/rea.py` (7.2.0). `make rea-doctor` checks the selected native
   provider; `make rea-install` restores its lockfile. Do not rerun user-level
   registration setup when a working connection already exists.
 - Prefer installed native tools; `make doctor` reports their availability.
