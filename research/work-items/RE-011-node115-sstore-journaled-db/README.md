@@ -25,7 +25,8 @@
   the undo of the three journal tags the path writes, and the SLOAD handlers of
   both tables (status, gas and stack effects, composed with loader A over its
   retained rows). Excluded: the static (warm) SLOAD and SSTORE gas charged
-  outside the handlers, physical hashbrown layout and growth, allocation failure, the state backend
+  outside the handlers (now mapped by `RE-011-node115-dispatch-static-gas`:
+  SLOAD 50/200/800/100 by spec set, SSTORE 0), physical hashbrown layout and growth, allocation failure, the state backend
   reads `0x3d48970`/`0x3d48700` themselves, account and code handling in
   `0x5be5c20`/`0x5be5980` beyond the state byte and code hash, other journal
   tags, and the log, depth and watermark parts of the checkpoint revert.
@@ -192,7 +193,8 @@ modern cutoff, cold surcharge, reserve, folding, cache bit 0 and insertion,
 revert flag and order, address exemption, not-existing balance, basic-read
 nonce, tag-8 target field; SLOAD failure status, cutoff, skip gate, cold charge
 before spec 7, warm charge, skipped push, pushed field, absent-account
-lookup); each fails at least one of the 14 tests (`mutations.json`).
+lookup); each fails at least one of the crate's 17 tests (`mutations.json`;
+14 here plus the 3 dispatch tests of `RE-011-node115-dispatch-static-gas`).
 
 ## Executed-code validation
 
@@ -313,9 +315,7 @@ controls rejected; 32/32 mutations caught.
 - The `+0x78` dword's meaning and the spec numbering are unknown.
 - No component gate is requested.
 
-Next question: neither SLOAD nor SSTORE handler charges the static price
-(the warm read), and several RE-011 packets exclude "the dispatcher that charges
-the static gas". Which loop in drivers `0x2962aa0` (`0x2962fd5` loads table
-`0x6441210`) and `0x29a1290` (`0x29a1535`, table `0x6441f00`) indexes the
-tables and charges a per-opcode price before the call, and what price does it
-charge for opcodes 0x54 and 0x55 by spec byte `+0x1a9`?
+Next question: the static price both handlers leave to the dispatch loop is now
+mapped (`RE-011-node115-dispatch-static-gas`). Which undo arms of `0x5be3400`
+beyond tags 2, 8 and 9 does an SSTORE/SLOAD revert reach, and do the cache
+database reads with raw tags above 2 agree with `0x43c8f80` when executed?

@@ -13,7 +13,8 @@ ITEMS = ROOT / 'research/work-items'
 PACKETS = {'RE-012-node115-node-error-release': 'rows', 'RE-012-node115-node-disabler-launch': 'state',
            'RE-012-node115-node-checkpoint-worker': None,
            'RE-012-node115-node-time-lock-directory': None, 'RE-012-node115-abci-latency-record': None,
-           'RE-012-node115-json-line-writer': None}
+           'RE-012-node115-json-line-writer': None, 'RE-012-node115-tuple-line-writers': None,
+           'RE-012-node115-hl-node-arguments': None}
 
 
 class NodeRuntimeRegistration(unittest.TestCase):
@@ -21,7 +22,7 @@ class NodeRuntimeRegistration(unittest.TestCase):
         rows = {w['start']: w for w in load_registry(ROOT)['windows']}
         for packet, dependency in PACKETS.items():
             for record in json.loads((ITEMS / packet / 'records.json').read_bytes())['records']:
-                if record['function'] == 'earlier_startup':  # Another packet registers this body.
+                if record['function'] in ('earlier_startup', 'wallet'):  # Other packets register these.
                     continue
                 with self.subTest(packet=packet, start=hex(record['start'])):
                     row = rows[record['start']]
