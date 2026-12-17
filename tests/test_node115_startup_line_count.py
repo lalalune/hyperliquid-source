@@ -4,6 +4,7 @@ from pathlib import Path
 import re
 import struct
 import subprocess
+import os
 import sys
 import tempfile
 import unittest
@@ -197,6 +198,48 @@ class StartupLineCountEvidence(unittest.TestCase):
         self.assertEqual(r.quote(b''), b"''")  # collector filters empty views first
         with self.assertRaisesRegex(ValueError, 'NUL'):
             r.command_relation(b'a\0b')
+
+
+
+class Node115StartupLineCountExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-012-node115-startup-line-count', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _B(bytes):
+            pass
+        class _D(dict):
+            pass
+        class _S(str):
+            pass
+        _secs = [{'type': 1, 'address': 0, 'offset': 0, 'size': 4, 'name': '.text'}]
+        tool._exact_tables()
+        with self.assertRaisesRegex(ValueError, 'must be an exact bool'):
+            tool.require(1, _S('msg'))
+        with self.assertRaisesRegex(ValueError, 'must be exact text'):
+            tool.require(True, _S('msg'))
+        with self.assertRaisesRegex(ValueError, 'must be an exact Path'):
+            tool.load('x')
+        with self.assertRaises(ValueError):
+            tool.span(_B(b'abcd'), _secs, True, 2)
+        with self.assertRaisesRegex(ValueError, 'must be an exact integer'):
+            tool.span(b'abcd', _secs, True, 2)
+        with self.assertRaises(ValueError):
+            tool.span(b'abcd', tuple(_secs), 1, 2)
+        with self.assertRaisesRegex(ValueError, 'must be an exact dict'):
+            tool.checked_frame(_D({(1, 2): ['f']}), {'start': '0x1', 'end': '0x2', 'fde': 'f'})
+        with self.assertRaises(ValueError):
+            tool.collect(_B(b'abcd'))
+        with self.assertRaisesRegex(ValueError, 'argv must be'):
+            tool.main('x')
+        self.assertIsNone(tool.require(True, 'msg'))
+        self.assertEqual(tool.span(b'abcd', _secs, 1, 2), b'bc')
+        self.assertEqual(tool.checked_frame({(1, 2): ['f']}, {'start': '0x1', 'end': '0x2', 'fde': 'f'}), 'f')
+
 
 
 if __name__ == '__main__':
