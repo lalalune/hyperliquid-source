@@ -1,8 +1,8 @@
-"""MessagePack bin-as-sequence reader of OutcomeSpec in node #115 (issue 3920).
+"""MessagePack bin-as-sequence readers of OutcomeSpec and Book in node #115 (issue 3920).
 
-visit.py --write OBJDIR    search a harness build, write bodies.bin and census.json
+visit.py --write OBJDIR...  search the harness builds (harness, harness-book), write bodies.bin and census.json
 visit.py --register        write the packet shard and pin the evidence digests
-visit.py --verify [--rebuild OBJDIR]
+visit.py --verify [--rebuild OBJDIR...]
 
 The object reader, operand checks and byte comparison are those of RE-008-alt-state-decoders/census.py. This file
 selects the derived visit_seq over serde's SeqDeserializer<Copied<Iter<u8>>> and also requires, in #115, the
@@ -22,11 +22,11 @@ census = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(census)
 census.HERE = HERE
 CRATE = "alt_state_decode"
-VISITOR = re.compile(r"^<<" + CRATE + r"::exch::(OutcomeSpec) as serde_core::de::Deserialize>::deserialize::__Visitor(<[^ ]*>)? "
+VISITOR = re.compile(r"^<<" + CRATE + r"::exch::(OutcomeSpec|Book) as serde_core::de::Deserialize>::deserialize::__Visitor(<[^ ]*>)? "
                      r"as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::iter::adapters::copied::Copied<"
                      r"core::slice::iter::Iter<u8>>, rmp_serde::decode::Error>>$")
-FIELDS = {"OutcomeSpec": 5}
-COMPONENT = {"OutcomeSpec": "dex-registry"}
+FIELDS = {"OutcomeSpec": 5, "Book": 8}
+COMPONENT = {"OutcomeSpec": "dex-registry", "Book": "orderbook"}
 
 
 def sha(data):
@@ -50,9 +50,17 @@ def str_operands(t, start, relocations):
     return out
 
 
-def write(objdir):
+def found_in(t, objdirs):
+    found = {}
+    for d in objdirs:
+        for a, rows in census.candidates(t, d, CRATE).items():
+            found.setdefault(a, []).extend(rows)
+    return found
+
+
+def write(objdirs):
     t, hit = census.Target(), census.occupied()
-    found = census.candidates(t, objdir, CRATE)
+    found = found_in(t, objdirs)
     flat = [f for a in sorted(found) for _, f in found[a]]
     names = dict(zip([f[0] for f in flat], census.demangle([f[0] for f in flat])))
     pool, windows, where, skipped = bytearray(), [], {}, {"registered": 0, "operand": 0, "text": 0}
@@ -106,7 +114,8 @@ def show(d):
 
 
 def label(w):
-    return f"{w['type']} MessagePack visit_seq over bin bytes, SeqDeserializer<Copied<Iter<u8>>> ({w['start']:#x})"
+    what = w["type"] if w["type"] == "OutcomeSpec" else "Book (8 fields, first a SideMap; other field types not fixed by the body)"
+    return f"{what} MessagePack visit_seq over bin bytes, SeqDeserializer<Copied<Iter<u8>>> ({w['start']:#x})"
 
 
 def register():
@@ -133,17 +142,22 @@ def register():
     print("registered", len(rows), "in", shard)
 
 
-def verify(objdir=None):
+def verify(objdirs=None):
     census.HERE = HERE
-    d = census.verify(objdir)
+    d = census.verify(None)
     t = census.Target()
+    if objdirs:
+        fresh = found_in(t, objdirs)
+        for w in d["windows"]:
+            assert any(sha(f[1]) == w["body_sha256"] and not census.operand_check(t, o, f, w["start"])[1]
+                       for o, f in fresh.get(w["start"], ())), "rebuild does not reproduce " + hex(w["start"])
     for w in d["windows"]:
         m = VISITOR.match(w["symbol"])
         assert m and m.group(1) == w["type"], hex(w["start"])
         texts = str_operands(t, w["start"], w["relocations"])
         assert w["invalid_length_text"].encode() in texts, hex(w["start"])
         assert any(x.startswith(b"tuple struct SideMap") for x in texts), hex(w["start"])
-    if objdir:
+    if objdirs:
         print("rebuild reproduces", len(d["windows"]), "windows")
     show(d)
     return d
@@ -151,10 +165,10 @@ def verify(objdir=None):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("--write", metavar="OBJDIR")
+    p.add_argument("--write", metavar="OBJDIR", nargs="+")
     p.add_argument("--register", action="store_true")
     p.add_argument("--verify", action="store_true")
-    p.add_argument("--rebuild", metavar="OBJDIR")
+    p.add_argument("--rebuild", metavar="OBJDIR", nargs="+")
     a = p.parse_args()
     if a.write:
         write(a.write)

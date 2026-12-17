@@ -18,7 +18,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 3,552,235 | 3,694 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 631,645 | 615 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 817,569 | 665 |
-| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 1,083,506 | 978 |
+| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 1,083,946 | 980 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 496,221 | 841 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 555,305 | 627 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 337,681 | 340 |
@@ -48,13 +48,13 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 62,923,858/83,719,936 | 75.15995% |
-| Target .text bytes raw-equal | 60,420,093/83,719,936 | 72.16930% |
-| Target .text bytes relocation-qualified | 62,786,391/83,719,936 | 74.99575% |
-| Whole-ELF bytes compared | 62,923,858/105,896,032 | 59.42041% |
-| Whole-ELF bytes raw-equal | 60,420,093/105,896,032 | 57.05605% |
-| First-party .text bytes compared | 16,895,081/83,719,936 | 20.18048% |
-| Indexed unwind starts with a comparison window at the same address | 120,999/135,313 | 89.42156% |
+| Target .text bytes compared | 62,924,298/83,719,936 | 75.16047% |
+| Target .text bytes raw-equal | 60,420,455/83,719,936 | 72.16973% |
+| Target .text bytes relocation-qualified | 62,786,831/83,719,936 | 74.99627% |
+| Whole-ELF bytes compared | 62,924,298/105,896,032 | 59.42083% |
+| Whole-ELF bytes raw-equal | 60,420,455/105,896,032 | 57.05639% |
+| First-party .text bytes compared | 16,895,521/83,719,936 | 20.18100% |
+| Indexed unwind starts with a comparison window at the same address | 121,001/135,313 | 89.42304% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 371/371 | 100.00% |
 | Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 9,881/10,009 | 98.72% |
@@ -107,9 +107,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 62,923,858/83,719,936 bytes (75.15995%). Raw-equal positions: 60,420,093/83,719,936 (72.16930%). Whole ELF reproduced: no.
+Compared .text: 62,924,298/83,719,936 bytes (75.16047%). Raw-equal positions: 60,420,455/83,719,936 (72.16973%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 120,999 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 121,001 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -87788,6 +87788,8 @@ Of 135,313 node #115 unwind-index entries, 120,999 start at the address of a com
 | [serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h25a1fcb444adcf18E (node #115 instance: SetGossipPriority::Params) [relabelled by RE-002-node115-data-objects: node has "struct variant SetGossipPriority::Params with 1 element"; "struct variant AuctionSettings::P with 1 element" of the labelled build is absent from the node]](../research/work-items/RE-002-node115-deps-wave-requests/census.json) | `0x5796c90..0x57978bc` | rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json | 2,806/3,116 (90.05%) |
 | [serde 1.0.229 _ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant17h0e1df8234f65e1eaE (node #115 instance: VoteGlobalAction::SetPerpDexDailyPxRange) [relabelled by RE-002-node115-data-objects: node has "struct variant VoteGlobalAction::SetPerpDexDailyPxRange with 2 elements"; "struct variant VoteGlobalAction::Tt_ with 2 elements" of the labelled build is absent from the node]](../research/work-items/RE-002-node115-deps-wave-requests/census.json) | `0x579a3b0..0x579b291` | rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json | 3,545/3,809 (93.07%) |
 | [serde_core 1.0.229 _ZN59_$LT$$RF$mut$u20$A$u20$as$u20$serde_core..de..SeqAccess$GT$12next_element17h328fd211a59b85a0E](../research/work-items/RE-002-node115-deps-wave-requests/census.json) | `0x57ae050..0x57ae196` | rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json | 294/326 (90.18%) |
+| [Book (8 fields, first a SideMap; other field types not fixed by the body) MessagePack visit_seq over bin bytes, SeqDeserializer<Copied<Iter<u8>>> (0x1827e00)](../research/work-items/RE-007-i3920-outcome-spec-bin-visitors/census.json) | `0x1827e00..0x1827edc` | first-party clean-room rebuild | 181/220 (82.27%) |
+| [Book (8 fields, first a SideMap; other field types not fixed by the body) MessagePack visit_seq over bin bytes, SeqDeserializer<Copied<Iter<u8>>> (0x1827ee0)](../research/work-items/RE-007-i3920-outcome-spec-bin-visitors/census.json) | `0x1827ee0..0x1827fbc` | first-party clean-room rebuild | 181/220 (82.27%) |
 | [OutcomeSpec MessagePack visit_seq over bin bytes, SeqDeserializer<Copied<Iter<u8>>> (0x1864ff0)](../research/work-items/RE-007-i3920-outcome-spec-bin-visitors/census.json) | `0x1864ff0..0x18650cc` | first-party clean-room rebuild | 181/220 (82.27%) |
 | [same compiled body as node115-fp-w3-exp-209-struct-variant-nodeinforequest-userdexabstractio-2773090 (0x2773090), but 1 of 1 callee/data referents differ: +0xe 0x641016->0x458c67. Concrete type not established](../research/work-items/RE-001-node115-exact-copy-registration/differing.json) | `0x1436ce0..0x1436cf9` | compiled body of the source window, reused for a copy whose callees or data differ | 21/25 (84.00%) |
 | [same compiled body as node115-tracing-sub-5d00090 (0x5d00090), but 1 of 1 callee/data referents differ: +0xa 0x64c71f8->0x63f50d0. Concrete type not established](../research/work-items/RE-001-node115-exact-copy-registration/differing.json) | `0x1439a20..0x1439a37` | compiled body of the source window, reused for a copy whose callees or data differ | 19/23 (82.61%) |
