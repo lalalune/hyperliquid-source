@@ -35,7 +35,7 @@ masking linked addresses. Another 20.3 MB is not yet assigned to a module or a m
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **65%** | 554 of 690 | 838 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **64%** | 284 of 345 | 305 KB |
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | **63%** | 4,971 of 6,853 | 8,073 KB |
-| [DEX registry](docs/COMPONENTS.md#dex-registry) | **62%** | 477 of 610 | 776 KB |
+| [DEX registry](docs/COMPONENTS.md#dex-registry) | **63%** | 478 of 610 | 776 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **57%** | 1,787 of 2,265 | 1,134 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **55%** | 178 of 213 | 138 KB |
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | **48%** | 126 of 176 | 128 KB |
