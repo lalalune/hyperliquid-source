@@ -1,0 +1,20 @@
+Base: d448906aa8ddf1433cf75a57e8d4757c278f0a54
+Commands: all via assigned ./run controller; no networking or captured execution.
+rustc --version: rustc 1.95.0 (59807616e 2026-04-14)
+cargo --version: cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+python3 --version: Python 3.12.3
+objdump --version: GNU objdump (GNU Binutils for Ubuntu) 2.42
+Capstone: 5.0.7
+pyelftools: 0.33
+9692cb03f5b3729f7b37901ded19f3267e0443d0a5b916d0b16b3a3d2f82f8ec  src/node115-hip3-disabled-record/Cargo.lock
+make doctor: passed (work/w38/doctor.log)
+make verify: passed (work/w38/verify.log; 10599 packet manifests, 76997 entries)
+make reproduce: passed (work/w38/reproduce.log; both inventories reproduced)
+No-argument replay.py: passed in debug and release; 420 retained cases, 11264 dynamic schedules, 80974 failure prefixes, 88 result-tag boundary cases per profile.
+Four semantic mutants rejected.
+git diff --check: passed.
+Full suite/catalogue: coordinator-owned, not run here.
+Initial replay development failures: expected 13 calls corrected to the actual 12; tuple/list JSON representation corrected. No failed checks bypassed.
+Intermediate make verify failed: Packet file digest mismatch: src/node115-hip3-disabled-record/lib.rs. Resolved by removing only the authored export and retaining recovery in candidate.rs; tracked crate sources now unchanged.
+Final make doctor: passed (work/w38/doctor-final.log).
+Final make verify: passed (work/w38/verify-final.log; 10600 evidence-packet manifests and 77004 entries, one grandfathered row).
