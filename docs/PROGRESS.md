@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**370 active Rust implementation areas · 368 top-level Cargo manifests · 9707 #115 research work items.**
+**370 active Rust implementation areas · 368 top-level Cargo manifests · 9708 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,16 +48,16 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 61,463,953/83,719,936 | 73.41615% |
-| Target .text bytes raw-equal | 59,047,942/83,719,936 | 70.53032% |
-| Target .text bytes relocation-qualified | 61,309,474/83,719,936 | 73.23163% |
-| Whole-ELF bytes compared | 61,463,953/105,896,032 | 58.04179% |
-| Whole-ELF bytes raw-equal | 59,047,942/105,896,032 | 55.76030% |
+| Target .text bytes compared | 61,476,634/83,719,936 | 73.43130% |
+| Target .text bytes raw-equal | 59,060,303/83,719,936 | 70.54509% |
+| Target .text bytes relocation-qualified | 61,322,155/83,719,936 | 73.24678% |
+| Whole-ELF bytes compared | 61,476,634/105,896,032 | 58.05377% |
+| Whole-ELF bytes raw-equal | 59,060,303/105,896,032 | 55.77197% |
 | First-party .text bytes compared | 16,337,551/83,719,936 | 19.51453% |
-| Indexed unwind starts with a comparison window at the same address | 119,240/135,313 | 88.12161% |
+| Indexed unwind starts with a comparison window at the same address | 119,250/135,313 | 88.12900% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 367/370 | 99.19% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 9,579/9,707 | 98.68% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 9,580/9,708 | 98.68% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -80,7 +80,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | compiler-builtins | 3,003/3,003 (100.00%) | 18/18 (100.00%) | 18/18 (100.00%) |
 | node115 | native-libraries | 7,132,888/7,132,888 (100.00%) | 12,353/12,353 (100.00%) | 12,353/12,353 (100.00%) |
 | node115 | rust-alloc | 5,967,656/6,081,486 (98.13%) | 5,523/9,411 (58.69%) | 9,367/9,411 (99.53%) |
-| node115 | rust-core | 6,500,861/6,660,114 (97.61%) | 9,803/18,135 (54.06%) | 17,981/18,135 (99.15%) |
+| node115 | rust-core | 6,513,222/6,672,795 (97.61%) | 9,803/18,145 (54.03%) | 17,991/18,145 (99.15%) |
 | node115 | rust-std | 502,472/522,236 (96.22%) | 609/1,267 (48.07%) | 1,258/1,267 (99.29%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 23,522,585/24,723,803 (95.14%) | 36,509/57,809 (63.15%) | 57,559/57,809 (99.57%) |
@@ -107,9 +107,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 61,463,953/83,719,936 bytes (73.41615%). Raw-equal positions: 59,047,942/83,719,936 (70.53032%). Whole ELF reproduced: no.
+Compared .text: 61,476,634/83,719,936 bytes (73.43130%). Raw-equal positions: 59,060,303/83,719,936 (70.54509%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 119,240 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 119,250 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -114392,6 +114392,16 @@ Of 135,313 node #115 unwind-index entries, 119,240 start at the address of a com
 | [Duplicate-rejecting IndexMap sequence visitor, SeqMap Pairs::visit_seq over pair sequence (0x46fb050)](../research/work-items/RE-001-node115-foundation-seqmap-bin-visitors/census.json) | `0x46fb050..0x46fb48b` | Independent Rust 1.95.0 rebuild, 16 codegen units, hashbrown with allocator-api2 | 971/1,083 (89.66%) |
 | [Duplicate-rejecting IndexMap sequence visitor, SeqMap Pairs::visit_seq over rmp_serde bin bytes as a sequence (0x4708e40)](../research/work-items/RE-001-node115-foundation-seqmap-bin-visitors/census.json) | `0x4708e40..0x47092ac` | Independent Rust 1.95.0 rebuild, 16 codegen units, hashbrown with allocator-api2 | 1,014/1,132 (89.58%) |
 | [Duplicate-rejecting IndexMap sequence visitor, SeqMap Pairs::visit_seq over rmp_serde bin bytes as a sequence (0x4709dc0)](../research/work-items/RE-001-node115-foundation-seqmap-bin-visitors/census.json) | `0x4709dc0..0x470a20b` | Independent Rust 1.95.0 rebuild, 16 codegen units, hashbrown with allocator-api2 | 989/1,099 (89.99%) |
+| [core (rustc 1.95.0) stable::drift::sort for a stand-in element: 352 bytes, descending, u64 chosen by a five-variant enum at 0x10 (0x3e61d00)](../research/work-items/RE-002-node115-rust-core-stable-sort-clusters/records.json) | `0x3e61d00..0x3e624b3` | Rust sysroot monomorphization | 1,919/1,971 (97.36%) |
+| [core (rustc 1.95.0) stable::drift::sort for a stand-in element: 32 bytes, Option<u64> at 0x10 with None as 0 (0x3e6dbc0)](../research/work-items/RE-002-node115-rust-core-stable-sort-clusters/records.json) | `0x3e6dbc0..0x3e6e273` | Rust sysroot monomorphization | 1,691/1,715 (98.60%) |
+| [core (rustc 1.95.0) stable::quicksort for a stand-in element: 32 bytes, Option<u64> at 0x10 with None as 0 (0x42885f0)](../research/work-items/RE-002-node115-rust-core-stable-sort-clusters/records.json) | `0x42885f0..0x4288bb9` | Rust sysroot monomorphization | 1,439/1,481 (97.16%) |
+| [core (rustc 1.95.0) median3_rec for a stand-in element: 352 bytes, descending, u64 chosen by a five-variant enum at 0x10 (0x4360630)](../research/work-items/RE-002-node115-rust-core-stable-sort-clusters/records.json) | `0x4360630..0x4360726` | Rust sysroot monomorphization | 230/246 (93.50%) |
+| [core (rustc 1.95.0) median3_rec for a stand-in element: 32 bytes, Option<u64> at 0x10 with None as 0 (0x4361ea0)](../research/work-items/RE-002-node115-rust-core-stable-sort-clusters/records.json) | `0x4361ea0..0x4361f8e` | Rust sysroot monomorphization | 226/238 (94.96%) |
+| [core (rustc 1.95.0) small_sort_general_with_scratch for a stand-in element: 32 bytes, Option<u64> at 0x10 with None as 0 (0x43aff30)](../research/work-items/RE-002-node115-rust-core-stable-sort-clusters/records.json) | `0x43aff30..0x43b055f` | Rust sysroot monomorphization | 1,571/1,583 (99.24%) |
+| [core (rustc 1.95.0) median3_rec for a stand-in element: 64 bytes, [u8; 20] at 0 then u64 at 0x18 (0x4e669a0)](../research/work-items/RE-002-node115-rust-core-stable-sort-clusters/records.json) | `0x4e669a0..0x4e66aaf` | Rust sysroot monomorphization | 263/271 (97.05%) |
+| [core (rustc 1.95.0) stable::quicksort for a stand-in element: 72 bytes, u64 at 0x40 (0x4e72f90)](../research/work-items/RE-002-node115-rust-core-stable-sort-clusters/records.json) | `0x4e72f90..0x4e735fb` | Rust sysroot monomorphization | 1,601/1,643 (97.44%) |
+| [core (rustc 1.95.0) stable::quicksort for a stand-in element: 64 bytes, [u8; 20] at 0 then u64 at 0x18 (0x4e84790)](../research/work-items/RE-002-node115-rust-core-stable-sort-clusters/records.json) | `0x4e84790..0x4e84ef2` | Rust sysroot monomorphization | 1,820/1,890 (96.30%) |
+| [core (rustc 1.95.0) stable::quicksort for a stand-in element: 72 bytes, u64 at 0x40 (0x4ea3550)](../research/work-items/RE-002-node115-rust-core-stable-sort-clusters/records.json) | `0x4ea3550..0x4ea3bbb` | Rust sysroot monomorphization | 1,601/1,643 (97.44%) |
 | [Rust optional weak value drop at 0x15bc370 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/weak-values/records.json) | `0x15bc370..0x15bc38f` | rustc 1.95.0 ThinLTO unplaced compiler section | 27/31 (87.10%) |
 | [Rust optional weak value drop at 0x16b7ad0 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/weak-values/records.json) | `0x16b7ad0..0x16b7aef` | rustc 1.95.0 ThinLTO unplaced compiler section | 27/31 (87.10%) |
 | [Rust optional weak value drop at 0x2aa8830 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/weak-values/records.json) | `0x2aa8830..0x2aa884f` | rustc 1.95.0 ThinLTO unplaced compiler section | 27/31 (87.10%) |
