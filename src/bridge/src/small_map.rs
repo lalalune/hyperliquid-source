@@ -7,7 +7,7 @@
 //! Evidence: `research/work-items/RE-011-node115-bridge-identity-batch-21/`.
 
 use std::borrow::BorrowMut;
-use std::collections::{BTreeMap, VecDeque};
+use std::collections::{btree_map, vec_deque, BTreeMap, VecDeque};
 use std::mem;
 
 /// A tree with fewer rows than this becomes flat again after a removal.
@@ -19,6 +19,41 @@ pub const TREE_MIN_ROWS: usize = 32;
 pub enum SmallMap<K, V, T = BTreeMap<K, V>> {
     Flat(VecDeque<(K, V)>),
     Tree(T),
+}
+
+/// Rows of either form.
+#[derive(Clone, Debug)]
+pub enum Iter<'a, K, V> {
+    Flat(vec_deque::Iter<'a, (K, V)>),
+    Tree(btree_map::Iter<'a, K, V>),
+}
+
+impl<'a, K, V> Iterator for Iter<'a, K, V> {
+    type Item = (&'a K, &'a V);
+
+    #[inline]
+    fn next(&mut self) -> Option<Self::Item> {
+        match self {
+            Self::Flat(rows) => rows.next().map(|(key, value)| (key, value)),
+            Self::Tree(rows) => rows.next(),
+        }
+    }
+}
+
+impl<K, V> SmallMap<K, V> {
+    /// Rows in key order.
+    #[inline]
+    pub fn iter(&self) -> Iter<'_, K, V> {
+        match self {
+            Self::Flat(rows) => Iter::Flat(rows.iter()),
+            Self::Tree(tree) => Iter::Tree(tree.iter()),
+        }
+    }
+
+    #[inline]
+    pub fn keys(&self) -> impl Iterator<Item = &K> {
+        self.iter().map(|(key, _)| key)
+    }
 }
 
 impl<K: Ord, V, T: BorrowMut<BTreeMap<K, V>>> SmallMap<K, V, T> {
