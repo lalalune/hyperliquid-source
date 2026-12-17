@@ -100,7 +100,7 @@ Agent-created handler splits and central dispatch.
 Trading orchestration, block hooks, deployment and ledger updates.
 
 - Target: node115.
-- Implementation paths: `src/exchange`, `src/node115-abstraction-kind-decoder`, `src/node115-bole-entry-prefix`, `src/node115-bole-record-bound`, `src/node115-exchange-freeze-prelude`, `src/node115-funding-premium`, `src/node115-funding-rate`, `src/node115-funding-read-reset`, `src/node115-funding-settlement-user`, `src/node115-modify-window-admission`, `src/node115-outcome-account-projection`, `src/node115-outcome-fraction-scale`, `src/node115-stake-cursor`, `src/node115-symbol-prefix`, `src/node115-user-admission-prefix`.
+- Implementation paths: `src/exchange`, `src/node115-abstraction-kind-decoder`, `src/node115-bole-entry-prefix`, `src/node115-bole-record-bound`, `src/node115-exchange-freeze-prelude`, `src/node115-funding-premium`, `src/node115-funding-rate`, `src/node115-funding-read-reset`, `src/node115-funding-settlement-user`, `src/node115-modify-window-admission`, `src/node115-outcome-account-projection`, `src/node115-outcome-fraction-scale`, `src/node115-stake-cursor`, `src/node115-symbol-prefix`, `src/node115-user-admission-prefix`, `src/node115-exchange-outcome-deploy-limit`.
 - Observed diagnostic paths: 15.
 - First task: Trace order placement through risk checks, matching, fees and ledger writes.
 
