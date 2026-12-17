@@ -48,7 +48,7 @@ FIRST_PARTY_PREFIXES = (
 )
 
 sys.path.insert(0, str(ROOT / "tools"))
-from byte_progress import RELAXATIONS, TLS_RELAXATIONS, compare, relaxation_bytes  # noqa: E402
+from byte_progress import RELAXATIONS, TLS_RELAXATIONS, compare, load_registry, relaxation_bytes  # noqa: E402
 from census_evidence import is_target_disassembly, own_placements  # noqa: E402
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
@@ -473,6 +473,10 @@ def verify():
     text, loc_by_va, _, fde_by_start = load_node115_elf(data)
     t_va, t_off = text["address"], text["offset"]
     occupied = load_registry_intervals()
+    registry = [w for w in load_registry(ROOT)["windows"] if w.get("target") == "node115"]
+    registered = {w["id"] for w in registry}
+    held = {(w["start"], w["end"]) for w in registry}
+    superseded = 0
     try:
         import capstone  # noqa: F401
         have_cs = True
@@ -488,7 +492,12 @@ def verify():
         assert s >= prev_end and s < TEXT_MID
         prev_end = e
         assert fde_by_start.get(s) == e, f"not an exact FDE at {s:#x}"
-        assert not overlaps_any(occupied, s, e), f"occupied overlap at {s:#x}"
+        if r["id"] in registered:
+            assert not overlaps_any(occupied, s, e), f"occupied overlap at {s:#x}"
+        else:
+            # Only an unmatched candidate may give way to a later window, and only at the same extent.
+            assert not r["relocation_qualified"] and (s, e) in held, f"missing record at {s:#x}"
+            superseded += 1
         assert classify_symbol(r["source_symbol"]) == (r["dependency"], r["crate"])
         assert r["crate"] not in members[r["source_build"]], (hex(s), r["crate"])
         body = bodies[r["source_offset"]:r["source_offset"] + r["bytes"]]
@@ -508,7 +517,7 @@ def verify():
     assert total == doc["total_bytes"] and raw == doc["raw_equal_bytes"]
     assert len(doc["records"]) == doc["window_count"] and rq == doc["relocation_qualified_windows"]
     n = len(doc["records"])
-    print(f"VERIFIED: {n} same-extent windows, {total:,} B, {rq} relocation-qualified, {raw:,} raw-equal B")
+    print(f"VERIFIED: {n} same-extent windows, {total:,} B, {rq} relocation-qualified, {raw:,} raw-equal B; {superseded} superseded by same-extent windows")
 
 
 def main():
