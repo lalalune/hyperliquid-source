@@ -63,3 +63,30 @@ pub fn debit_bridge2_balance(balance: &mut u64, amount: u64) -> Result<u64, &'st
         None => Err(BRIDGE2_WITHDRAWAL_BALANCE_BUG_MSG),
     }
 }
+
+/// Early exits from the #115 withdrawal lookup wrapper at 0x44d7b10.
+#[derive(Debug, PartialEq, Eq)]
+pub enum WithdrawalEntryError {
+    /// Tag 0x154 with the rejected word at output +8.
+    AmountOutOfRange(u64),
+    /// The 112-byte helper result is forwarded verbatim, including its tag.
+    /// Use initialized offline images only. Inactive bytes have no defined meaning.
+    Forwarded([u8; 112]),
+}
+
+/// Gate the amount at input +0x28 before consulting the helper at 0x36ca5b0.
+/// The callback supplies a synthetic native result image. Only its first 34
+/// bytes are consumed on success. The returned bytes feed the later +0xb8 call.
+pub fn withdrawal_entry(
+    amount: u64,
+    lookup: impl FnOnce() -> [u8; 112],
+) -> Result<[u8; 32], WithdrawalEntryError> {
+    if amount >= 0x0ccc_cccc_cccc_cccc {
+        return Err(WithdrawalEntryError::AmountOutOfRange(amount));
+    }
+    let image = lookup();
+    if image[..2] != BRIDGE2_OK_DISCRIMINANT.to_le_bytes() {
+        return Err(WithdrawalEntryError::Forwarded(image));
+    }
+    Ok(image[2..34].try_into().unwrap())
+}
