@@ -48,17 +48,30 @@ so a refused patch leaves the map unchanged.
 
 The result byte is `0x11` on success and `0x04` otherwise. The diagnostics are dropped.
 
+**Callers.** Slot `0x64e6c08` is called from three functions and nowhere else: `0x28cd7a0`,
+`0x538cd30` and `0x5397b50`. The [staking map](../RE-008-node115-staking-closure/) assigns
+them to `l1/src/action/vote_global.rs`, so a global vote is what sets a reserve. All three
+do the same:
+
+1. Refuse any supplied cap at or above `u64::MAX / 20`, with tag `0x154`. The operation
+   itself does not test this.
+2. Convert the lower, then the upper price bound (`0x46c7f50`), and look up the price
+   (`0x3c48800`).
+3. Call the operation. A refusal becomes tag `0xf1` with subtype `0x0c`.
+
 ## Results
 
 - 469 check rows, each with the quote tokens in a ring buffer and in a B-tree.
 - 702 operation rows (29 created, 139 patched, 534 refused), each with the reserves in a
   ring, in a small tree that the lookup converts to a ring, and in a tree of 36 or 37.
+- 625 cap combinations, each through all three callers and with both operation results.
+  The patch they pass equals the one they decoded.
 - The Rust matches every row in debug and release builds.
 - 424 of 462 and 268 of 297 instructions were interpreted.
 
 ## Negative controls
 
-Twelve one-byte changes to the target each change rows or stop the run. Nine wrong Rust
+Fifteen one-byte changes to the target each change rows or stop the run. Eleven wrong Rust
 sources compile and fail.
 
 ## Reproduction
@@ -74,6 +87,8 @@ Python 3.12.3 and Cargo 1.95.0; [offline.log](offline.log) has the output.
 
 - Allocation, `memcpy`, `memmove`, string formatting and vector growth are hooks. The
   diagnostic arguments are compared, not the final text.
+- Only the last stretch of each caller is interpreted, from the cap test on. Their decoding
+  of the vote is not, and the bound conversion and price lookup are hooks there.
 - [verification.json](verification.json) lists the instructions not reached, mostly
   unwinding. It also counts those reached in the map functions below.
 - The collection behind `is_quote_token` maps each token to one byte. Only its keys are
@@ -83,5 +98,5 @@ Python 3.12.3 and Cargo 1.95.0; [offline.log](offline.log) has the output.
 - Machine code is not compared. No captured binary was executed, and no gate or byte
   count changes.
 
-Next: the three callers through slot `0x64e6c08` (`0x28d7d04`, `0x5396dac`, `0x53a1bcc`),
-to learn which action supplies the patch and what happens to a refusal.
+Next: `0x46c7f50`, which turns a voted price bound into the stored integer, and
+`0x4493270`, which produces the four rate-curve words.
