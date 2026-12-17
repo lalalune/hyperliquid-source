@@ -70,7 +70,7 @@ f8: 415d pop r13
 fa: 415e pop r14
 fc: 415f pop r15
 fe: 5d pop rbp
-ff: c3 ret 
+ff: c3 ret
 100: 488b0424 mov rax, qword ptr [rsp]
 104: 488b742410 mov rsi, qword ptr [rsp + 0x10]
 109: 4829f0 sub rax, rsi
@@ -165,7 +165,7 @@ d5: 415c pop r12
 d7: 415d pop r13
 d9: 415e pop r14
 db: 415f pop r15
-dd: c3 ret 
+dd: c3 ret
 de: 488b442408 mov rax, qword ptr [rsp + 8]
 e3: 488b742418 mov rsi, qword ptr [rsp + 0x18]
 e8: 4829f0 sub rax, rsi

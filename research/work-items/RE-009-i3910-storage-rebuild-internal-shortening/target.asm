@@ -1,4 +1,4 @@
-6144fd0: f30f1efa endbr64 
+6144fd0: f30f1efa endbr64
 6144fd4: 4157 push r15
 6144fd6: 4156 push r14
 6144fd8: 4155 push r13
@@ -74,7 +74,7 @@
 61450f0: 415d pop r13
 61450f2: 415e pop r14
 61450f4: 415f pop r15
-61450f6: c3 ret 
+61450f6: c3 ret
 61450f7: 660f1f840000000000 nop word ptr [rax + rax]
 6145100: 4885db test rbx, rbx
 6145103: 0f85de000000 jne 0x61451e7
@@ -127,10 +127,10 @@
 61451e7: 4c89ef mov rdi, r13
 61451ea: 4c8d7c2430 lea r15, [rsp + 0x30]
 61451ef: e952ffffff jmp 0x6145146
-61451f4: f30f1efa endbr64 
+61451f4: f30f1efa endbr64
 61451f8: 4889c3 mov rbx, rax
 61451fb: e9a6fdffff jmp 0x6144fa6
-6145230: f30f1efa endbr64 
+6145230: f30f1efa endbr64
 6145234: 4157 push r15
 6145236: 4156 push r14
 6145238: 4155 push r13
@@ -200,7 +200,7 @@
 6145336: 415d pop r13
 6145338: 415e pop r14
 614533a: 415f pop r15
-614533c: c3 ret 
+614533c: c3 ret
 614533d: 0f1f00 nop dword ptr [rax]
 6145340: 4885db test rbx, rbx
 6145343: 0f85de000000 jne 0x6145427
@@ -253,7 +253,7 @@
 6145427: 4c89ef mov rdi, r13
 614542a: 4c8d7c2420 lea r15, [rsp + 0x20]
 614542f: e952ffffff jmp 0x6145386
-6145434: f30f1efa endbr64 
+6145434: f30f1efa endbr64
 6145438: 4889c3 mov rbx, rax
 614543b: e9c0fdffff jmp 0x6145200
 6144fa6: 4c89ff mov rdi, r15

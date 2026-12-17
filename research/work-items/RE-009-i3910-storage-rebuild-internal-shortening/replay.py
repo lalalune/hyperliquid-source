@@ -59,7 +59,7 @@ def main():
                 r=next(r for r in sec.iter_relocations() if r['r_offset']==got)
                 plt[hex(dest)]={'got':hex(got),'type':r['r_info_type'],'symbol':syms.get_symbol(r['r_info_sym']).name}
         observations.append(dict(name=name,start=hex(start),end=hex(end),fde_file_offset=hex(bounds[start]['fde']),body_hex=body.hex(),sha256=sha(body),edges=edges,rip_data=data,body_relocations=reloc))
-        assembly += [f'{i.address:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}' for i in ins]
+        assembly += [f'{i.address:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in ins]
     assert read(0x9702ab,1)==b'\x16'
     # Validate focused catalogue records against target, not the mutable registry.
     records=json.loads((P/'focused-records.json').read_text());assert records['target_sha256']==DIGEST
@@ -97,7 +97,7 @@ def main():
                         rr.append(dict(offset=r['r_offset']-off,type=r['r_info_type'],addend=r['r_addend'],symbol=rsym.name,section=local.name if local else None,section_sha256=sha(local.data()) if local else None))
         target=read(start,end-start)
         comparisons.append(dict(name=name,symbol=sym.name,source_size=len(body),target_size=len(target),source_sha256=sha(body),source_body_hex=body.hex(),target_sha256=sha(target),raw_equal=body==target,mode='extent-mismatch' if len(body)!=len(target) else 'equal-extent',relocations=rr,edges=edges,rip_data=data))
-        candidate_asm += [name]+[f'{i.address:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}' for i in ins]
+        candidate_asm += [name]+[f'{i.address:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in ins]
     record=dict(target_sha256=DIGEST,rustc=run(['rustc','--version']).strip(),flags=flags,source_sha256=sha((P/'candidate.rs').read_bytes()),object_sha256=sha(objbytes),functions=observations,xrefs=xrefs,plt_helpers=plt,sentinel=dict(va='0x9702ab',hex='16'),comparisons=comparisons,normalization='none',captured_execution=False)
     outputs={'observations.json':json.dumps(record,indent=2)+'\n','target.asm':'\n'.join(assembly)+'\n','candidate.asm':'\n'.join(candidate_asm)+'\n'}
     for name,value in outputs.items():
