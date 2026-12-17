@@ -214,7 +214,8 @@ pub enum SnapshotRead {
 }
 
 /// Follow the node #115 dispatcher at 0x38be030 in a contiguous capture.
-/// The remaining callbacks receive the original input and gas. They return
+/// Position reads reach the external provider only for admitted markets.
+/// External callbacks receive the original input and gas. They return
 /// None if their state is unavailable.
 pub fn dispatch_snapshot_read(
     image: &[u8],
@@ -240,7 +241,11 @@ pub fn dispatch_snapshot_read(
         Some(false) => {}
     }
     let result = match suffix {
-        0x0806 | 0x0807 => capture.perp_price(context, suffix, input, gas_limit),
+        0x0800 | 0x0813 | 0x0806 | 0x0807 => {
+            capture.perp_read(context, suffix, input, gas_limit, || {
+                other(suffix, input, gas_limit)
+            })
+        }
         0x0808 => SpotSnapshot::execute_context(image, base, context, input, gas_limit),
         0x0809 => {
             // 0x38e3b9d reads the block only after phase one, even
@@ -259,14 +264,15 @@ pub fn dispatch_snapshot_read(
 }
 
 impl SpotSnapshot<'_> {
-    // 0x38e76f0 and 0x38e8e40 share the group/market bounds but
-    // select different qwords of the same price record.
-    fn perp_price(
+    // Position helper 0x38bebf0 and price callbacks 0x38e76f0 and
+    // 0x38e8e40 check the same group and market lengths.
+    fn perp_read(
         &self,
         context: u64,
         suffix: u16,
         input: &[u8],
         gas_limit: u64,
+        position: impl FnOnce() -> Option<ReadPrecompileOutput>,
     ) -> Option<ReadPrecompileOutput> {
         use crate::system::{decode_integer_read, IntegerReadInput};
         use ReadPrecompileOutput::{Error, OutOfGas};
@@ -275,8 +281,10 @@ impl SpotSnapshot<'_> {
             return Some(OutOfGas);
         }
         let state = self.word(context, 8)?;
-        let Some(Ok(IntegerReadInput::Index(asset))) = decode_integer_read(suffix, input) else {
-            return Some(Error("Invalid input".into()));
+        let asset = match decode_integer_read(suffix, input) {
+            Some(Ok(IntegerReadInput::Index(asset))) => asset,
+            Some(Ok(IntegerReadInput::AddressAndValue(_, asset))) => u32::try_from(asset).ok()?,
+            _ => return Some(Error("Invalid input".into())),
         };
         let group = u64::from(asset / 10_000);
         let market = u64::from(asset % 10_000);
@@ -291,6 +299,11 @@ impl SpotSnapshot<'_> {
         let row = groups.checked_add(group * 0x510)?;
         if market >= self.word(row, 0x10)? {
             return Some(range());
+        }
+        if matches!(suffix, 0x0800 | 0x0813) {
+            // The next lookup uses the user map at row+0x60, independent
+            // of the price vector. Leave account state to the provider.
+            return position();
         }
         // A short parallel vector reaches a native bounds panic, not
         // the ordinary range error. Reject this inconsistent capture.
