@@ -1,0 +1,18 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+e6c05dd2d658405c99da6d609b55fc9393ac186a80f030ef55b187d1523768fe  research/work-items/RE-002-node115-hashbrown-io-dispatch-qualified/rebuild.py
+python3 -B research/work-items/RE-002-node115-hashbrown-io-dispatch-qualified/rebuild.py thinlto-surge w20-unattributed-a/w6_log4rs_chrono_hyper16 --prior work/map45/research/work-items --output-dir work/map45/rvproof1
+12 FDEs, 32/32 raw, 12 descriptors, 7 same-layout controls, 324 other aliases
+256 bit and 24 extent corruptions rejected
+10 FDEs, 558/624 raw, 544/544 outside 20 unresolved fields
+624 byte controls, 20 missing-field, 20 extent, 10 unmasked, 2 prior extent failures
+3ecf194bc62b037bb8d873f4ed5269546369046da3331a222bac09add956bef8 bodies.bin
+e3009c50720bd783bb80cfa19de19f1a578f166c55db2420a5ad34f72ffd311c records.json
+python3 -B research/work-items/RE-002-node115-hashbrown-io-dispatch-qualified/rebuild.py clean59 pr-merger-1-w6e --prior work/map45/research/work-items --output-dir work/map45/rvproof2
+12 FDEs, 32/32 raw, 12 descriptors, 7 same-layout controls, 324 other aliases
+256 bit and 24 extent corruptions rejected
+10 FDEs, 558/624 raw, 544/544 outside 20 unresolved fields
+624 byte controls, 20 missing-field, 20 extent, 10 unmasked, 2 prior extent failures
+3ecf194bc62b037bb8d873f4ed5269546369046da3331a222bac09add956bef8 bodies.bin
+e3009c50720bd783bb80cfa19de19f1a578f166c55db2420a5ad34f72ffd311c records.json
+cmp work/map45/rvproof{1,2}/records.json && cmp work/map45/rvproof{1,2}/bodies.bin
+exit 0
