@@ -336,6 +336,34 @@ def _parse_int(v):
     return None
 
 
+# This peer explicitly excludes its capture destructor from registry credit.
+# Pin the complete observation, then replay both bodies; a same-address claim
+# alone is insufficient. See peer-overlap-replay.md for provenance and limits.
+WRITE_SAMPLING_PEER = 'RE-012-i3911-b-write-sampling'
+WRITE_SAMPLING_ROW_SHA256 = 'd8e2f72d74981dc7b94355319fe86be2419feac9725a740a46460f758c342439'
+NODE115_SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
+
+
+def write_sampling_recomparison(owned, packet, row, source, target):
+    """Recognize only the reviewed, uncredited 131-byte peer experiment."""
+    start, end = 0x47837f0, 0x4783873
+    owner = owned.get((start, end))
+    if (not isinstance(packet, dict) or packet.get('target_sha256') != NODE115_SHA256
+            or not owner or owner.get('id') != WINDOW_PREFIX + 'vendored-crates-47837f0'
+            or owner.get('target') != 'node115'
+            or (owner.get('start'), owner.get('end')) != (start, end)):
+        return False
+    if sha(json.dumps(row, sort_keys=True, separators=(',', ':')).encode()) != WRITE_SAMPLING_ROW_SHA256:
+        return False
+    if (len(source) != end - start or len(target) != end - start
+            or sha(source) != row['source_body_sha256']
+            or sha(target) != row['target_body_sha256']
+            or owner.get('target_body_sha256') != row['target_body_sha256']):
+        return False
+    result = bp.compare(source, target, row['relocations'])
+    return result == row['comparison'] and result['relocation_qualified']
+
+
 def collect_peer_intervals():
     owned = owned_bodies(ROOT, WINDOW_PREFIX)
     intervals = []
@@ -355,6 +383,18 @@ def collect_peer_intervals():
                     continue
                 if repeats_body(owned, d, r):
                     continue
+                if (rec_file.parent.name == WRITE_SAMPLING_PEER
+                        and rec_file.name == 'records.json'
+                        and r.get('start') == 0x47837f0):
+                    source_blob = bytes.fromhex((rec_file.parent / 'rebuilt.hex').read_text())
+                    data = (ROOT / TARGET).read_bytes()
+                    if sha(data) != NODE115_SHA256:
+                        raise AssertionError('target node115 SHA-256 mismatch')
+                    text = next(s for s in sections(data) if s['name'] == '.text')
+                    off = text['offset'] + 0x47837f0 - text['address']
+                    if write_sampling_recomparison(
+                            owned, d, r, source_blob[1007:1138], data[off:off + 131]):
+                        continue
                 v = _parse_int(r.get('start_va', r.get('start', r.get('vaddr'))))
                 if v is None:
                     continue
