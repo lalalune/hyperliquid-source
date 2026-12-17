@@ -23,7 +23,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 95,551 | 399 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 50,211 | 172 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 64,576 | 178 |
-| [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 74,902 | 178 |
+| [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 86,493 | 193 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 67,447 | 205 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 491,101 | 495 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 205,138 | 405 |
@@ -73,9 +73,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 36,841,341/83,719,936 bytes (44.00546%). Raw-equal positions: 36,053,983/83,719,936 (43.06499%). Whole ELF reproduced: no.
+Compared .text: 36,852,932/83,719,936 bytes (44.01930%). Raw-equal positions: 36,064,935/83,719,936 (43.07807%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 91,600 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 91,615 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -4641,6 +4641,21 @@ Of 135,313 node #115 unwind-index entries, 91,600 start at the address of a comp
 | [Remove votes (0x36898b0)](../research/work-items/RE-011-node115-bridge-identity-batch-20/records.json) | `0x36898b0..0x3689fc5` | Rust 1.95.0 bridge::hard_quorum, thin LTO, import limit 71, tree map release kept as a call | 1,749/1,813 (96.47%) |
 | [Release signature entry (0x36d5a80)](../research/work-items/RE-011-node115-bridge-identity-batch-20/records.json) | `0x36d5a80..0x36d5b4c` | Rust 1.95.0 bridge::hard_quorum, thin LTO, import limit 71, tree map release kept as a call | 186/204 (91.18%) |
 | [Release vote entry (0x36d42f0)](../research/work-items/RE-011-node115-bridge-identity-batch-20/records.json) | `0x36d42f0..0x36d43ba` | Rust 1.95.0 bridge::hard_quorum, thin LTO, import limit 71, tree map release kept as a call | 184/202 (91.09%) |
+| [Find a vote row by key (0x4557cc0)](../research/work-items/RE-011-node115-bridge-identity-batch-21/records.json) | `0x4557cc0..0x4557fa3` | Rust 1.95.0 standard library code and drop glue reached from bridge::small_map, thin LTO | 719/739 (97.29%) |
+| [Remove a signature row from the tree (0x37127f0)](../research/work-items/RE-011-node115-bridge-identity-batch-21/records.json) | `0x37127f0..0x371294e` | Rust 1.95.0 standard library code and drop glue reached from bridge::small_map, thin LTO | 310/350 (88.57%) |
+| [Remove a vote row from the tree (0x3712690)](../research/work-items/RE-011-node115-bridge-identity-batch-21/records.json) | `0x3712690..0x37127ee` | Rust 1.95.0 standard library code and drop glue reached from bridge::small_map, thin LTO | 310/350 (88.57%) |
+| [Remove a signature row from a leaf (0x35ad220)](../research/work-items/RE-011-node115-bridge-identity-batch-21/records.json) | `0x35ad220..0x35adf39` | Rust 1.95.0 standard library code and drop glue reached from bridge::small_map, thin LTO | 3,229/3,353 (96.30%) |
+| [Remove a vote row from a leaf (0x35adf40)](../research/work-items/RE-011-node115-bridge-identity-batch-21/records.json) | `0x35adf40..0x35aec59` | Rust 1.95.0 standard library code and drop glue reached from bridge::small_map, thin LTO | 3,229/3,353 (96.30%) |
+| [Collect signature rows (0x3dbbcd0)](../research/work-items/RE-011-node115-bridge-identity-batch-21/records.json) | `0x3dbbcd0..0x3dbbf5d` | Rust 1.95.0 standard library code and drop glue reached from bridge::small_map, thin LTO | 603/653 (92.34%) |
+| [Collect vote rows (0x3db4bb0)](../research/work-items/RE-011-node115-bridge-identity-batch-21/records.json) | `0x3db4bb0..0x3db4e3d` | Rust 1.95.0 standard library code and drop glue reached from bridge::small_map, thin LTO | 602/653 (92.19%) |
+| [Release remaining signature rows (0x393b810)](../research/work-items/RE-011-node115-bridge-identity-batch-21/records.json) | `0x393b810..0x393b963` | Rust 1.95.0 standard library code and drop glue reached from bridge::small_map, thin LTO | 306/339 (90.27%) |
+| [Release remaining vote rows (0x393ed40)](../research/work-items/RE-011-node115-bridge-identity-batch-21/records.json) | `0x393ed40..0x393ee96` | Rust 1.95.0 standard library code and drop glue reached from bridge::small_map, thin LTO | 307/342 (89.77%) |
+| [Unwind guard of 0x393b810 (0x38f61e0)](../research/work-items/RE-011-node115-bridge-identity-batch-21/records.json) | `0x38f61e0..0x38f6320` | Rust 1.95.0 standard library code and drop glue reached from bridge::small_map, thin LTO | 296/320 (92.50%) |
+| [Unwind guard of 0x393ed40 (0x38f5cc0)](../research/work-items/RE-011-node115-bridge-identity-batch-21/records.json) | `0x38f5cc0..0x38f5e03` | Rust 1.95.0 standard library code and drop glue reached from bridge::small_map, thin LTO | 299/323 (92.57%) |
+| [Release a signature row (0x36d85a0)](../research/work-items/RE-011-node115-bridge-identity-batch-21/records.json) | `0x36d85a0..0x36d866c` | Rust 1.95.0 standard library code and drop glue reached from bridge::small_map, thin LTO | 186/204 (91.18%) |
+| [Release a vote row (0x36d6610)](../research/work-items/RE-011-node115-bridge-identity-batch-21/records.json) | `0x36d6610..0x36d66dc` | Rust 1.95.0 standard library code and drop glue reached from bridge::small_map, thin LTO | 186/204 (91.18%) |
+| [Release a signature row, second copy (0x34a76d0)](../research/work-items/RE-011-node115-bridge-identity-batch-21/records.json) | `0x34a76d0..0x34a779c` | Rust 1.95.0 standard library code and drop glue reached from bridge::small_map, thin LTO | 185/204 (90.69%) |
+| [Release a vote row, second copy (0x34a6ad0)](../research/work-items/RE-011-node115-bridge-identity-batch-21/records.json) | `0x34a6ad0..0x34a6b9c` | Rust 1.95.0 standard library code and drop glue reached from bridge::small_map, thin LTO | 185/204 (90.69%) |
 | [l1/governance VoteChoice RMP visit_str (0x23c18b0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x23c18b0..0x23c1926` | first-party clean-room rebuild | 118/118 (100.00%) |
 | [l1/governance VoteChoice RMP visit_str (0x3bd6f00)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x3bd6f00..0x3bd6f76` | first-party clean-room rebuild | 118/118 (100.00%) |
 | [l1/governance VoteChoice RMP visit_str (0x4d69bd0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x4d69bd0..0x4d69c46` | first-party clean-room rebuild | 118/118 (100.00%) |

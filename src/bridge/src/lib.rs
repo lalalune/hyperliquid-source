@@ -16,6 +16,7 @@ pub mod machine;
 pub mod request;
 pub mod state;
 pub mod serialize;
+pub mod small_map;
 pub mod tracker_field;
 pub mod vote_decision;
 
