@@ -433,6 +433,151 @@
      "if let Ok(Resp::Done(_, p)) = ob_perp_req_t2c3cf30(e, ex) {"
     ]
    ]
+  ],
+  [
+   "wff_direct_some",
+   [
+    [
+     "fn ob_perp_req_t2c3cf30(env: Env<'_>, ex: &ExM) -> Resp {",
+     "fn ob_perp_req_t2c3cf30(env: Env<'_>, ex: &ExM) -> Option<Resp> {"
+    ],
+    [
+     "        d.set(d.get().saturating_sub(1));\n        out\n    }",
+     "        let res = Some(out);\n        d.set(d.get().saturating_sub(1));\n        res\n    }"
+    ],
+    [
+     "if let Resp::Done(_, p) = ob_perp_req_t2c3cf30(e, ex) {",
+     "if let Some(Resp::Done(_, p)) = ob_perp_req_t2c3cf30(e, ex) {"
+    ],
+    [
+     "        Failed(Head, [u64; 6]) = 0x1a2,",
+     "        Failed(Fail) = 0x1a2,"
+    ],
+    [
+     "r.map_or_else(|e| Resp::Failed(e.head, e.tail),",
+     "r.map_or_else(Resp::Failed,"
+    ],
+    [
+     "        let out = r.map_or_else(Resp::Failed, |p| Resp::Done(wire_id(*env.asset), p));\n        let res = Some(out);",
+     "        let res = Some(r.map_or_else(Resp::Failed, |p| Resp::Done(wire_id(*env.asset), p)));"
+    ]
+   ]
+  ],
+  [
+   "wff_enum_unit",
+   [
+    [
+     "fn ob_perp_req_t2c3cf30(env: Env<'_>, ex: &ExM) -> Resp {",
+     "fn ob_perp_req_t2c3cf30(env: Env<'_>, ex: &ExM) -> Wrap {"
+    ],
+    [
+     "        d.set(d.get().saturating_sub(1));\n        out\n    }",
+     "        let res = Wrap::R(out);\n        d.set(d.get().saturating_sub(1));\n        res\n    }"
+    ],
+    [
+     "if let Resp::Done(_, p) = ob_perp_req_t2c3cf30(e, ex) {",
+     "if let Wrap::R(Resp::Done(_, p)) = ob_perp_req_t2c3cf30(e, ex) {"
+    ],
+    [
+     "        Failed(Head, [u64; 6]) = 0x1a2,",
+     "        Failed(Fail) = 0x1a2,"
+    ],
+    [
+     "r.map_or_else(|e| Resp::Failed(e.head, e.tail),",
+     "r.map_or_else(Resp::Failed,"
+    ],
+    [
+     "    pub enum Reply {",
+     "    pub enum Wrap {\n        R(Resp),\n        Other,\n    }\n\n    pub enum Reply {"
+    ]
+   ]
+  ],
+  [
+   "wff_enum_u64",
+   [
+    [
+     "fn ob_perp_req_t2c3cf30(env: Env<'_>, ex: &ExM) -> Resp {",
+     "fn ob_perp_req_t2c3cf30(env: Env<'_>, ex: &ExM) -> Wrap {"
+    ],
+    [
+     "        d.set(d.get().saturating_sub(1));\n        out\n    }",
+     "        let res = Wrap::R(out);\n        d.set(d.get().saturating_sub(1));\n        res\n    }"
+    ],
+    [
+     "if let Resp::Done(_, p) = ob_perp_req_t2c3cf30(e, ex) {",
+     "if let Wrap::R(Resp::Done(_, p)) = ob_perp_req_t2c3cf30(e, ex) {"
+    ],
+    [
+     "        Failed(Head, [u64; 6]) = 0x1a2,",
+     "        Failed(Fail) = 0x1a2,"
+    ],
+    [
+     "r.map_or_else(|e| Resp::Failed(e.head, e.tail),",
+     "r.map_or_else(Resp::Failed,"
+    ],
+    [
+     "    pub enum Reply {",
+     "    pub enum Wrap {\n        R(Resp),\n        Other(u64),\n    }\n\n    pub enum Reply {"
+    ]
+   ]
+  ],
+  [
+   "wff_direct_some_match",
+   [
+    [
+     "fn ob_perp_req_t2c3cf30(env: Env<'_>, ex: &ExM) -> Resp {",
+     "fn ob_perp_req_t2c3cf30(env: Env<'_>, ex: &ExM) -> Option<Resp> {"
+    ],
+    [
+     "        d.set(d.get().saturating_sub(1));\n        out\n    }",
+     "        let res = Some(out);\n        d.set(d.get().saturating_sub(1));\n        res\n    }"
+    ],
+    [
+     "if let Resp::Done(_, p) = ob_perp_req_t2c3cf30(e, ex) {",
+     "if let Some(Resp::Done(_, p)) = ob_perp_req_t2c3cf30(e, ex) {"
+    ],
+    [
+     "        Failed(Head, [u64; 6]) = 0x1a2,",
+     "        Failed(Fail) = 0x1a2,"
+    ],
+    [
+     "r.map_or_else(|e| Resp::Failed(e.head, e.tail),",
+     "r.map_or_else(Resp::Failed,"
+    ],
+    [
+     "        let out = r.map_or_else(Resp::Failed, |p| Resp::Done(wire_id(*env.asset), p));\n        let res = Some(out);",
+     "        let res = Some(match r {\n            Ok(p) => Resp::Done(wire_id(*env.asset), p),\n            Err(e) => Resp::Failed(e),\n        });"
+    ]
+   ]
+  ],
+  [
+   "wff_direct_into",
+   [
+    [
+     "fn ob_perp_req_t2c3cf30(env: Env<'_>, ex: &ExM) -> Resp {",
+     "fn ob_perp_req_t2c3cf30(env: Env<'_>, ex: &ExM) -> Option<Resp> {"
+    ],
+    [
+     "        d.set(d.get().saturating_sub(1));\n        out\n    }",
+     "        let res = Some(out);\n        d.set(d.get().saturating_sub(1));\n        res\n    }"
+    ],
+    [
+     "if let Resp::Done(_, p) = ob_perp_req_t2c3cf30(e, ex) {",
+     "if let Some(Resp::Done(_, p)) = ob_perp_req_t2c3cf30(e, ex) {"
+    ],
+    [
+     "        Failed(Head, [u64; 6]) = 0x1a2,",
+     "        Failed(Fail) = 0x1a2,"
+    ],
+    [
+     "r.map_or_else(|e| Resp::Failed(e.head, e.tail),",
+     "r.map_or_else(Resp::Failed,"
+    ],
+    [
+     "        let out = r.map_or_else(Resp::Failed, |p| Resp::Done(wire_id(*env.asset), p));\n        let res = Some(out);",
+     "        let res = r.map_or_else(Resp::Failed, |p| Resp::Done(wire_id(*env.asset), p)).into();"
+    ]
+   ]
   ]
  ]
 }

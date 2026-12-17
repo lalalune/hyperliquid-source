@@ -358,15 +358,17 @@ by its `_t<address>` suffix.
   (`Option<Resp>` or `Result<Resp, ()>`, niche-packed into the 0x60-byte layout) also keeps the
   local, because it is moved into a variant field; wrapping it before the decrement
   (`let res = Some(out); depth -1; res`) reproduces the target order (common store tail, then
-  the decrement) at 919 B / 124 lines with `Failed(Fail)` (130 with `Failed(head, tail)`).
-  Still different: stack slots (the target reuses the request slot for the 32-byte slice and the
-  owned slot for the 48-byte slice; frame 0x168 vs 0x198) and the Result niche test (the target
+  the decrement) at 919 B / 124 lines with `Failed(Fail)` (130 with `Failed(head, tail)`);
+  wrapping the `map_or_else` value directly (`let res = Some(r.map_or_else(..)); depth -1; res`)
+  gives 901 B / 116 lines with frame 0x158 (target 0x168); a local two-variant enum wrapper gives
+  the same as `Option`. Still different: stack slots (the target reuses the request slot for the
+  32-byte slice and the owned slot for the 48-byte slice) and the Result niche test (the target
   loads word 0 as a scalar, `neg`/`jno`, and reuses it as the failure's first word; ours tests
   it in memory and copies it inside a 16-byte vector). The sibling `0x2c3cb80` returns the same
   response inside a 0x80-byte wrapper at +0x10 with the same tail-then-decrement order. Inference:
   `0x2c3cf30` returns a niche-packed wrapper of the response; its type is unknown (the caller
   `0x2c3a010` passes its own return slot through). `variants.py perpreq_variants.json` reruns
-  all 29 spellings. No window is claimed.
+  all 34 spellings. No window is claimed.
 - Unmatched, localized only: `0x46a6370` (1260 B, `l1/src/book/book/mod.rs`) computes an
   average fill price of one book side for a notional budget. Observed: it walks the side's
   SmallMap levels in key order (VecDeque of 0x88-B entries or BTreeMap, `Iter::next`
