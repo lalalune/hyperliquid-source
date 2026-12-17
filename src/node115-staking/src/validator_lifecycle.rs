@@ -357,8 +357,6 @@ impl ValidatorLifecycleState {
         let prev_commission = existing.profile.commission_bps;
         let old_signer = existing.profile.signer;
         let signer_changed = old_signer != new_profile.signer;
-        let signer_or_ip_changed =
-            signer_changed || existing.profile.node_ip != new_profile.node_ip;
         let last_val_change = existing.last_signer_or_ip_change;
 
         self.validate_profile_in_state(validator, &new_profile, Some(prev_commission))?;
@@ -367,27 +365,25 @@ impl ValidatorLifecycleState {
             return Err(ValidatorLifecycleError::InvalidInput);
         }
 
-        if signer_or_ip_changed {
-            let val_unlock =
-                add_secs_saturating(last_val_change, self.per_validator_change_cooldown_secs);
-            if val_unlock > now {
-                return Err(ValidatorLifecycleError::ValidatorSignerOrIpChangedRecently);
-            }
-            if let Some(last_global) = self.last_global_signer_or_ip_change {
-                let global_unlock =
-                    add_secs_saturating(last_global, self.global_change_cooldown_secs);
-                if global_unlock > now {
-                    return Err(ValidatorLifecycleError::OtherValidatorSignerOrIpChangedRecently);
-                }
-            }
-            self.last_global_signer_or_ip_change = Some(now);
+        // 0x3c3e970 tests input presence. A full replacement supplies
+        // both fields even if their values match the stored profile.
+        let val_unlock =
+            add_secs_saturating(last_val_change, self.per_validator_change_cooldown_secs);
+        if val_unlock > now {
+            return Err(ValidatorLifecycleError::ValidatorSignerOrIpChangedRecently);
         }
+        if let Some(last_global) = self.last_global_signer_or_ip_change {
+            let global_unlock =
+                add_secs_saturating(last_global, self.global_change_cooldown_secs);
+            if global_unlock > now {
+                return Err(ValidatorLifecycleError::OtherValidatorSignerOrIpChangedRecently);
+            }
+        }
+        self.last_global_signer_or_ip_change = Some(now);
 
         if let Some(entry) = self.validators.get_mut(&validator) {
             entry.profile = new_profile;
-            if signer_or_ip_changed {
-                entry.last_signer_or_ip_change = now;
-            }
+            entry.last_signer_or_ip_change = now;
         }
         // 0x3c3ea31 skips retirement when all 20 signer bytes are unchanged.
         // Only a successful signer change reaches 0x3c36ba0 via 0x3c3ea49.
