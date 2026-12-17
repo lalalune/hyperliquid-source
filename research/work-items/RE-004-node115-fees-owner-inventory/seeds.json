@@ -1,0 +1,79 @@
+{
+ "core": {
+  "source": "research/work-items/RE-004-node115-fees-closure/records.json",
+  "pointer": "fee_tracker_business_fdes"
+ },
+ "struct_writers": {
+  "0x56795d0": [
+   "fee_schedule",
+   "user_states",
+   "referrer_states",
+   "code_to_referrer",
+   "referral_bucket_millis",
+   "total_fees_collected",
+   "total_spot_fees_collected",
+   "trials_disabled",
+   "unrewarded_users"
+  ]
+ },
+ "field_roots": [
+  {
+   "start": "0x4196d10",
+   "parent": "0x3c13960",
+   "call": "0x3c144f2",
+   "key": "user_states"
+  },
+  {
+   "start": "0x414f2d0",
+   "parent": "0x3c13960",
+   "call": "0x3c145c5",
+   "key": "referrer_states"
+  },
+  {
+   "start": "0x413d530",
+   "parent": "0x3c13960",
+   "call": "0x3c14698",
+   "key": "code_to_referrer"
+  },
+  {
+   "start": "0x220fe90",
+   "parent": "0x28b7cf0",
+   "call": "0x28b7e11",
+   "key": "user_states"
+  },
+  {
+   "start": "0x2d55e70",
+   "parent": "0x28b7cf0",
+   "call": "0x28b7e52",
+   "key": "referrer_states"
+  },
+  {
+   "start": "0x2d56750",
+   "parent": "0x28b7cf0",
+   "call": "0x28b7e93",
+   "key": "code_to_referrer"
+  },
+  {
+   "start": "0x528ece0",
+   "parent": "0x56795d0",
+   "call": "0x56799dd",
+   "key": "user_states"
+  },
+  {
+   "start": "0x4da9070",
+   "parent": "0x56795d0",
+   "call": "0x5679a1e",
+   "key": "referrer_states"
+  },
+  {
+   "start": "0x4daa060",
+   "parent": "0x56795d0",
+   "call": "0x5679a5f",
+   "key": "code_to_referrer"
+  }
+ ],
+ "disputed": {
+  "0x54c6a10": "registered fees, but its callee 0x5185480 leads to the order-placement bucket 0x5617780",
+  "0x54c6c90": "registered fees, but its callee 0x5185200 leads to the order-placement bucket 0x5617ba0"
+ }
+}

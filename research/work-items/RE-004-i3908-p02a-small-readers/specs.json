@@ -1,0 +1,108 @@
+{
+ "prefix": "node115-fp-i3908-p02a-",
+ "bin": "hl_i3908_p02a_bin",
+ "windows": [
+  {
+   "start": "0x4525870",
+   "symbol": [
+    "bounded_4525870"
+   ],
+   "component": "exchange",
+   "label": "small map of at most 100 entries, else error 0x158 (outcome template deploy)",
+   "dependency": null
+  },
+  {
+   "start": "0x4525a80",
+   "symbol": [
+    "bounded_4525a80"
+   ],
+   "component": "exchange",
+   "label": "list of at most 10 templates, else error 0x158 (outcome template deploy)",
+   "dependency": null
+  },
+  {
+   "start": "0x4545a30",
+   "symbol": [
+    "LinkedList",
+    "push_back"
+   ],
+   "component": "foundation",
+   "label": "LinkedList<Vec<48-byte row>>::push_back (rayon collect caller)",
+   "dependency": "rust-alloc"
+  },
+  {
+   "start": "0x46a69d0",
+   "symbol": [
+    "PerpNtli",
+    "fmt"
+   ],
+   "component": "assets",
+   "label": "Debug text of a signed perp notional: Ntli(value, Perp)",
+   "dependency": null
+  },
+  {
+   "start": "0x46aa470",
+   "symbol": [
+    "spot_name_46aa470"
+   ],
+   "component": "assets",
+   "label": "spot pair name: PURR/USDC, @index or hash-sign index",
+   "dependency": null
+  },
+  {
+   "start": "0x483c4a0",
+   "symbol": [
+    "field_483c4a0"
+   ],
+   "component": "consensus",
+   "label": "field name reader: dry_run, latency_ema_jail_threshold",
+   "dependency": null
+  },
+  {
+   "start": "0x54a8780",
+   "symbol": [
+    "scan_54a8780"
+   ],
+   "component": "exchange",
+   "label": "parallel scan of a state into a sorted small map (state with rows at +0x14e0)",
+   "dependency": null
+  },
+  {
+   "start": "0x54a8800",
+   "symbol": [
+    "scan_54a8780"
+   ],
+   "component": "exchange",
+   "label": "parallel scan of a state into a sorted small map (state with rows at +0x970)",
+   "dependency": null
+  },
+  {
+   "start": "0x55cf460",
+   "symbol": [
+    "expired_55cf460"
+   ],
+   "component": "exchange",
+   "label": "true when more than 183 days have passed since a time (stake requirement caller)",
+   "dependency": null
+  },
+  {
+   "start": "0x59442e0",
+   "symbol": [
+    "check_59442e0"
+   ],
+   "component": "orderbook",
+   "label": "collect resting orders that no longer reduce the position",
+   "dependency": null
+  },
+  {
+   "start": "0x59450b0",
+   "symbol": [
+    "drop_in_place",
+    "Keyed"
+   ],
+   "component": "foundation",
+   "label": "drop glue of a key with a deque-or-tree small map of 32-byte rows",
+   "dependency": "rust-core"
+  }
+ ]
+}
