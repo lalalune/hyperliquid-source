@@ -190,6 +190,20 @@ pub fn encode_string_record(
             }
             ("usdClassTransfer", &["amount"], Some(flag), "nonce")
         }
+        // 0x2407270 passes descriptor five to the amount writer at 0x24599a0.
+        0xcb => (
+            "sendAsset",
+            &[
+                "destination",
+                "sourceDex",
+                "destinationDex",
+                "token",
+                "amount",
+                "fromSubAccount",
+            ],
+            None,
+            "nonce",
+        ),
         0xa3 => (
             "spotSend",
             &["destination", "token", "amount"],
@@ -251,6 +265,27 @@ fn address_hex(bytes: &[u8; 20]) -> [u8; 42] {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn send_asset_keeps_all_six_spans_even_when_empty() {
+        let mut record = [0; 193];
+        record[0] = 0xcb;
+        record[184] = 127;
+        let encode = |r: &[u8]| encode_string_record(&[], ContainerMode::Array, r, 10, b"abcdef");
+        for end in 0..193 {
+            assert!(encode(&record[..end]).is_none());
+        }
+        assert!(encode(&record)
+            .unwrap()
+            .ends_with(b"\xa0\xa0\xa0\xa0\xa0\xa0\x7f"));
+        for i in 0..6 {
+            record[16 + i * 24] = 10 + i as u8;
+            record[24 + i * 24] = 1;
+        }
+        let out = encode(&record).unwrap();
+        assert!(out.starts_with(b"\x9a\xa9sendAsset"));
+        assert!(out.ends_with(b"\xa1a\xa1b\xa1c\xa1d\xa1e\xa1f\x7f"));
+    }
 
     #[test]
     fn delegation_keeps_wei_and_nonce_on_opposite_sides_of_flag() {
