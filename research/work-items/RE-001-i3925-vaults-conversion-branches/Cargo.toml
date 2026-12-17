@@ -1,0 +1,17 @@
+[package]
+name = "vault-extra-conversion"
+version = "0.1.0"
+license = "MIT"
+edition = "2021"
+publish = false
+
+[lib]
+path = "amount.rs"
+
+[dependencies]
+node115-vault-weight-update = { path = "../../../src/node115-vault-weight-update" }
+
+[profile.release]
+overflow-checks = true
+
+[workspace]
