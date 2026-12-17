@@ -1,0 +1,117 @@
+{
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2\n",
+  "flags": [
+    "--crate-name",
+    "vault_ring",
+    "--crate-type=lib",
+    "--edition=2021",
+    "--emit=obj",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "codegen-units=1"
+  ],
+  "source_sha256": "9f36a4078ad5a431907268aed11f3bf0685189c1e6ac50acd9ded44a6600ba79",
+  "object_sha256": "1b930f75a383dc7ba4cbb12e945ec967744efe8fe5a93ddec609a19ec8711629",
+  "two_builds_equal": true,
+  "compiler_body_size": 536,
+  "compiler_body_sha256": "bb5e7736ed0d6b557a2f7ed2450a47cb54f13d288cd2586a37a3b898fee6bb64",
+  "native_insert_body_size": 254,
+  "comparison": "unequal extent; no aligned comparison, masks, or identity credit",
+  "compiler_relocations": [
+    {
+      "offset": 425,
+      "type": 2,
+      "addend": -4,
+      "symbol": "",
+      "symbol_value": 0,
+      "section": "8"
+    },
+    {
+      "offset": 440,
+      "type": 9,
+      "addend": -4,
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+      "symbol_value": 0,
+      "section": "SHN_UNDEF"
+    },
+    {
+      "offset": 447,
+      "type": 2,
+      "addend": -4,
+      "symbol": "",
+      "symbol_value": 0,
+      "section": "6"
+    },
+    {
+      "offset": 462,
+      "type": 9,
+      "addend": -4,
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+      "symbol_value": 0,
+      "section": "SHN_UNDEF"
+    },
+    {
+      "offset": 469,
+      "type": 2,
+      "addend": -4,
+      "symbol": "",
+      "symbol_value": 0,
+      "section": "14"
+    },
+    {
+      "offset": 484,
+      "type": 9,
+      "addend": -4,
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+      "symbol_value": 0,
+      "section": "SHN_UNDEF"
+    },
+    {
+      "offset": 498,
+      "type": 2,
+      "addend": -4,
+      "symbol": "",
+      "symbol_value": 0,
+      "section": "12"
+    },
+    {
+      "offset": 510,
+      "type": 9,
+      "addend": -4,
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+      "symbol_value": 0,
+      "section": "SHN_UNDEF"
+    },
+    {
+      "offset": 517,
+      "type": 2,
+      "addend": -4,
+      "symbol": "",
+      "symbol_value": 0,
+      "section": "10"
+    },
+    {
+      "offset": 532,
+      "type": 9,
+      "addend": -4,
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+      "symbol_value": 0,
+      "section": "SHN_UNDEF"
+    }
+  ],
+  "mutation_controls": {
+    "tie_to_suffix": {
+      "exit": 101,
+      "failed_test": "every_small_ring_matches_snapshot_insertion_and_physical_writes"
+    },
+    "suffix_forward": {
+      "exit": 101,
+      "failed_test": "every_small_ring_matches_snapshot_insertion_and_physical_writes"
+    },
+    "omit_padding_byte": {
+      "exit": 101,
+      "failed_test": "every_small_ring_matches_snapshot_insertion_and_physical_writes"
+    }
+  }
+}

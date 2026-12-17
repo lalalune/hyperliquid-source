@@ -1,0 +1,75 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "body": {
+    "start": "0x531cd60",
+    "end": "0x531ceab",
+    "sha256": "9a47b36c950ed1453c88b213adc83751c00886c304cbe5921b9aac7cf6422547",
+    "instructions": 95,
+    "reached": 86
+  },
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "capstone": "5.0.7",
+  "cases": 2280,
+  "synthetic_header_error_lengths": [
+    4294967295,
+    4294967296,
+    4294967297,
+    9223372036854775807
+  ],
+  "target_branch_corruption_detected": true,
+  "memcpy_relocation": {
+    "slot": "0x64df508",
+    "type": 6,
+    "symbol": "memcpy",
+    "addend": 0
+  },
+  "results": {
+    "build-a": {
+      "mismatches": 0,
+      "rlib_sha256": "3e71ecd150d3e1d36de657bbdac14d0c76aa51902caacd6e4f919821f0267aa2"
+    },
+    "build-b": {
+      "mismatches": 0,
+      "rlib_sha256": "3e71ecd150d3e1d36de657bbdac14d0c76aa51902caacd6e4f919821f0267aa2"
+    },
+    "inverted-mode": {
+      "mismatches": 2280,
+      "rlib_sha256": "ecd98b21ef5e16dc23d962a20917f08568f104584070c721a59c3d24461d6133"
+    },
+    "reserve-on-equality": {
+      "mismatches": 48,
+      "rlib_sha256": "d3f539a1aef9c4a75356af46ebb86f3e0895c3c954f7f51e3f2ca596b56e3b42"
+    },
+    "wrong-error-tag": {
+      "mismatches": 1824,
+      "rlib_sha256": "3d57914095b45a8a3bb7860de609b95bb9c4bd74bc9d8b3e27315649d4a582f6"
+    },
+    "omit-payload": {
+      "mismatches": 212,
+      "rlib_sha256": "ac2461cfa61863e3b9c2d61fbfa0547b15a9c962b4822e4df681f6bd1ccaff46"
+    }
+  },
+  "case_output_sha256": "b581f4483b0fce8b231a80ac078060a84d61cb2958152597219791c9a8a620a4",
+  "relocations": {
+    "0x64df4a0": {
+      "file_offset": "0x1349b8",
+      "addend": "0x635de30"
+    }
+  },
+  "unreached": [
+    "0x531ce8c",
+    "0x531ce8f",
+    "0x531ce93",
+    "0x531ce96",
+    "0x531ce98",
+    "0x531ce9b",
+    "0x531ce9d",
+    "0x531cea3",
+    "0x531cea6"
+  ],
+  "sources": {
+    "src/node115-read-precompile-result/src/lib.rs": "7b720d11179bf188c1ee2da11749592fd61a439efe07bfac1db54cd8c6a30eca",
+    "research/work-items/RE-011-i3918-evm-rebuild-bytes-adapter/probe.rs": "ea8f7d1f3549f2a8b19e157401faf32d5ea327567d8e08e045f49a9c602c5acb",
+    "research/work-items/RE-011-i3918-evm-rebuild-bytes-adapter/replay.py": "32252e7d60e37cc7e68c1c66b340fb49bac8d60e9b23bf05db52a058996060e2"
+  }
+}

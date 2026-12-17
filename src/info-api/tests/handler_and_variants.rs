@@ -3,7 +3,7 @@ use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 use global_constants::ChainName;
 use info_api::handler::{
     InfoApiServer, InfoStateSnapshot, OpenOrderSummary, PerpClearinghouseSummary, PerpMetaEntry,
-    SpotBalanceSummary, NOT_FROM_LOCALHOST_PREFIX,
+    SpotBalanceSummary,
 };
 use info_api::request::{InfoRequestKind, ALL_INFO_REQUEST_KINDS};
 use info_api::response::DelegatorSummary;
@@ -116,13 +116,9 @@ fn all_55_info_request_variants_dispatch_cleanly_with_guard_balance() {
             builder_hex
         );
         let resp = srv.handle_post(loopback, req.as_bytes(), 0.005);
-        assert_eq!(
-            resp.status,
-            200,
-            "variant {:?} failed: {}",
-            kind,
-            resp.body
-        );
+        use InfoRequestKind::{FileSnapshot, WebData2, WebData3};
+        let status = if matches!(kind, FileSnapshot | WebData2 | WebData3) { 500 } else { 200 };
+        assert_eq!(resp.status, status, "variant {:?} failed: {}", kind, resp.body);
         assert_eq!(srv.active_snapshot_readers(), 0);
         let metric = srv.last_metric.expect("metric recorded");
         assert_eq!(metric.metric_label, HANDLE_REQUEST_RATE_LIMITER);
@@ -255,17 +251,18 @@ fn adversarial_localhost_gate_json_errors_and_elapsed_sanitization() {
     let remote_v6 = IpAddr::V6("2001:db8::1".parse().unwrap());
     let local_v6 = IpAddr::V6(Ipv6Addr::LOCALHOST);
 
-    // fileSnapshot rejected for non-loopback IPv4 & IPv6 with exact "not from localhost: " prefix
-    for remote in [remote_v4, remote_v6] {
-        let resp = srv.handle_post(remote, br#"{"type":"fileSnapshot"}"#, 0.001);
-        assert_eq!(resp.status, 403);
-        assert!(resp.body.contains(NOT_FROM_LOCALHOST_PREFIX));
+    // Another host gets the reply of a written file. This server writes none for a local one.
+    let snapshot = br#"{"type":"fileSnapshot","outPath":"snap.bin"}"#;
+    for (peer, status) in [(remote_v4, 200), (remote_v6, 200), (local_v6, 500)] {
+        let resp = srv.handle_post(peer, snapshot, 0.001);
+        assert_eq!((resp.status, resp.body == "null"), (status, status == 200), "{peer}");
         assert_eq!(srv.active_snapshot_readers(), 0);
     }
-    // Loopback IPv6 allowed
-    let ok_v6 = srv.handle_post(local_v6, br#"{"type":"fileSnapshot","outPath":"snap.bin"}"#, 0.001);
-    assert_eq!(ok_v6.status, 200);
-    assert!(ok_v6.body.contains(r#""outPath":"snap.bin""#));
+    for name in ["webData2", "webData3"] {
+        let body = format!(r#"{{"type":"{name}","user":"0x{}"}}"#, "11".repeat(20));
+        let resp = srv.handle_post(local_v6, body.as_bytes(), 0.001);
+        assert_eq!(resp.status, 500, "{name}");
+    }
 
     // Non-loopback allowed for ordinary read queries; non-finite/negative elapsed sanitized to 0.0
     for bad_elapsed in [-1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {

@@ -1,0 +1,73 @@
+RE-012 #11358
+baseline d31950852d7f73c5c27495bf42a3a5646caaed54
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+baseline startup
+dry-run: Missing config file: override_gossip_config.json
+hl-node 0.1.0 dry-run ok: chain=Mainnet subcommand=run-non-validator replica_style=actions serve_evm_rpc=false serve_info=false subsystems=26
+revised startup
+dry-run: Missing config file: override_gossip_config.json
+hl-node 0.1.0 dry-run ok: chain=Mainnet subcommand=run-non-validator replica_style=actions serve_evm_rpc=false serve_info=false subsystems=6
+hl-node 0.1.0 dry-run ok: chain=Mainnet subcommand=run-validator replica_style=actions serve_evm_rpc=false serve_info=false subsystems=6
+focused integration tests
+     Running tests/cli_and_workspace.rs
+test cli_aux_writers_follow_setter_order_with_and_without_rpc ... ok
+test cli_rejects_invalid_node115_validator_inputs ... ok
+test address_options_use_the_same_fixed_width_reader_as_the_runtime ... ok
+test independent_component_probes_do_not_count_as_startup ... ok
+test cli_parses_all_14_node115_subcommands_and_aliases ... ok
+test workspace_health_reports_only_direct_common_run_inputs ... ok
+test sandbox_health_does_not_report_the_local_chain_address ... ok
+test reconstructed_binary_requires_a_chain_before_running_an_offline_command ... ok
+test compiled_hl_node_binary_runs_offline_version_help_and_dry_run ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/nonvalidator_output.rs
+test policy_failure_prevents_writes_but_missing_roots_follow_writes ... ok
+test mode_two_opens_output_between_alerter_and_root_selection ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/nonvalidator_startup.rs
+test chain_gate_precedes_loading_and_listener ... ok
+test alerter_records_use_provider_order_and_independent_fallbacks ... ok
+test checkpoint::fresh_checks_chain_but_stale_and_missing_seed_the_child ... ok
+test mode_two_checks_both_directories_only_after_explicit_enable ... ok
+test decimal_rejections_do_not_replace_an_earlier_index ... ok
+test ready::absent_vector_selects_chain_table_after_bind ... ok
+test checkpoint::selected_override_survives_file_removal_and_wait_interruption ... ok
+test checkpoint::root_deadline_and_freeze_are_applied_once_before_retries ... ok
+test required_policy_crosses_first_poll_or_stops_startup ... ok
+test checkpoint::override_snapshot_is_owned_and_preserves_failed_and_repeated_roots ... ok
+test ready::pending_listener_defers_override_and_retains_policy ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/wired_node115_modules.rs
+test newly_linked_class1_mit_crates_execute_natively ... ok
+test newly_linked_phase5_mit_crates_execute_natively ... ok
+test wired_node115_recovered_modules_pass_positive_and_negative_controls ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo check --tests exit 0
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 54.74s
+compiled MIR controls and target evidence
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+FDE 0x1778c60 0x1778cca 928ae9f6c3500053b7333a92774c89b03859595193aadeb5b84b2694826ff099
+FDE 0x564d390 0x564d6d8 67c2f23fbee5aae4002666e123be679dda3551d15f7a7d2f53c06a4a898d8557
+FDE 0x5654bf0 0x5655d5c 5bbea908a8728b798041c362137dd30f5153f8e4310598b835ee5e13a0ed07e3
+caller 0x56550de ff15d46be900 0x64ebcb8
+caller 0x56551e9 ff15c96ae900 0x64ebcb8
+R_X86_64_RELATIVE 0x64ebcb8 -> 0x564d390
+node115-startup-output OutputSettings::read::
+node-runtime validate_chains( AuxStreamConfig::validate(
+global-constants <ChainDisplay as ToString>::to_string(
+node115-base split_unix_day_seconds(
+bincode-fork encode_to_vec::<u64>( decode_from_slice::<u64>(
+net-utils compress_prepend_size( decompress_size_prepended(
+rejected = OutputSettings::read::
+rejected = compress_prepend_size(
+rejected const "net-utils"
+source SHA-256 at review
+f275cefb7c7e61cae07730dc1544f1f2940e1c2ac12a3461784cbb6cdceade63  src/hl-node/src/wiring.rs
+a9cd6f01f817291f8bcf7cde5b97033ed17b661c132373147b1862006f5342eb  src/hl-node/src/lib.rs
+2f48ff908249afe1ac9e2aee61d0716c4e04b44dc9c02f98935691db0d783606  src/hl-node/src/main.rs
+d4b091c42bacfb4c36445ae227e92dd133a2a98d62216738019f06858d1aaf12  src/hl-node/src/cli.rs
+2dc8efebb4dafd917dd9b87847c7eaf8fadb5cc931fc64b6ac19cae98e11b7dd  src/hl-node/tests/cli_and_workspace.rs
+afd582fbfb79caac17e0e76c85619a68f0f95d9aae6261189e6f3e19ebcf5321  src/hl-node/Cargo.toml
+2ee55e113c8977f3c71b8ae883e3c4ef9152a9197394cbd809edeef8e95b798c  src/hl-node/Cargo.lock
