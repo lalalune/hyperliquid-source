@@ -28,10 +28,16 @@ fn borrowed_in_logical_order_across_ring_and_tree() {
                     (n > 1100).then_some(&expected)
                 );
             }
-            for limit in [0, 1, 9, 10, 11, usize::MAX] {
+            for limit in [0, 1, 2, 3, 4, 5, 9, 10, 11, usize::MAX] {
                 let refs = collect_keys(flat().take(limit));
                 assert_eq!(refs.len(), n.min(limit));
-                assert_eq!(refs, collect_keys(sorted().take(limit)));
+                let tree_refs = collect_keys(sorted().take(limit));
+                assert_eq!(refs, tree_refs);
+                // #115 0x2376a0f empty descriptor, 0x2376a2b..5a capacity floor.
+                let count = n.min(limit);
+                let capacity = if count == 0 { 0 } else { count.max(4) };
+                assert_eq!(refs.capacity(), capacity);
+                assert_eq!(tree_refs.capacity(), capacity);
                 for (i, key) in refs.iter().enumerate() {
                     assert!(std::ptr::eq(*key, &rows[i].0));
                 }
