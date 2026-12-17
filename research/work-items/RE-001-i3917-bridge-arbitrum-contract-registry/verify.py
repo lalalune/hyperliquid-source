@@ -29,6 +29,7 @@ FUNCS = dict(
     inner_fold=(0x155cd10, 0x155cec7, 12, ("Map<alloc::collections::btree::map::IntoIter<&str, &str>", ">::fold")),
 )
 LTO_FUNCS = dict(
+    outer_collect=(0x1533700, 0x15339f8, 20, ("^<alloc::collections::btree::map::BTreeMap<ext::EvmChain, ", " as core::iter::traits::collect::FromIterator", ">::from_iter")),
     from_iter=(0x1533a00, 0x1533d31, 17, ("^<alloc::collections::btree::map::BTreeMap<arb_probe::Cid, arb_probe::H160> as core::iter::traits::collect::FromIterator", ">::from_iter")),
 )
 START, END, NREL = FUNCS["contract_addresses"][:3]
