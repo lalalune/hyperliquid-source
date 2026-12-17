@@ -22,7 +22,7 @@ Observations (target)
 ---------------------
 
 * The second timed router 0x55faa80 calls it directly at 0x55fb854 (the
-  verifier checks that call). The call-free prefix occurs once in the
+  verifier checks that call). The 54-byte call-free prefix occurs three times in the
   image (`records.json`, `call_free_prefix_hits_in_image`).
 * Payload words +0, +8, +0x10 are root pointer, height and length of a
   `BTreeMap`. Length zero writes an empty map to the stack; otherwise a
@@ -65,3 +65,22 @@ commands and outputs.
 
 Unknowns: callee bodies, names, unwind/CFI bytes, the router arm number and
 whole-module identity. No gate change.
+
+Replaying the archived record
+-----------------------------
+
+On base `5314014a39`, the #3924 check
+`python3 -B -m unittest discover -s tests -p test_action_dispatch_spec_clone_115.py -v`
+failed with `records.json is stale`. Only the shared ThinLTO suffix of
+`clone_subtree` at offset 55 and the anonymous `Location` at offset 224
+changed, from `.llvm.4138933723571919644` to `.llvm.428659519179127049`.
+Both fresh builds produced the same full names and the same 234 placed
+bytes. Each symbol resolved uniquely in the same object,
+`sc.sc.628346dcc2cbbfe7-cgu.1.rcgu.o`.
+
+The verifier checks those definitions using their full names and compares
+both fresh relocation lists exactly. For comparison with the archive only,
+it removes the final numeric suffix from those two names after checking the
+numbers agree within each build. All remaining symbol text, relocation
+fields and record values must match. The test pins the original record
+digest and checks that divergent suffixes or changed fields fail.

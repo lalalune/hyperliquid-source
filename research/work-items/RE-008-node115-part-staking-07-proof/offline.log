@@ -1,0 +1,32 @@
+RE-008 #3928 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+rustc 1.95.0 (59807616e 2026-04-14)
+FDE 0x124425c [0x3c3c260,0x3c3cfb1) 739 instructions b387996ef14332e6b19e43707973a90126307b0471d0d890adae6acc92a196b7
+FDE 0xea4458 [0x4375f50,0x4376133) 128 instructions efb40f115de20a18694b81e28e7ede9ffdb360a3ae5eca2189f957a5c1c4a93c
+3c3c890 e88b2c1300 call 0x3d6f520
+3c3c895 488bbc2498000000 mov rdi, qword ptr [rsp + 0x98]
+3c3c89d 4c8ba424a0000000 mov r12, qword ptr [rsp + 0xa0]
+3c3c8a5 4983fc02 cmp r12, 2
+3c3c8a9 0f835b060000 jae 0x3c3cf0a
+3c3cf0a 4989ff mov r15, rdi
+3c3cf0d 4983fc15 cmp r12, 0x15
+3c3cf11 7334 jae 0x3c3cf47
+3c3cf13 488d4c240f lea rcx, [rsp + 0xf]
+3c3cf18 ba01000000 mov edx, 1
+3c3cf1d 4c89ff mov rdi, r15
+3c3cf20 4c89e6 mov rsi, r12
+3c3cf23 e828907300 call 0x4375f50
+3c3cf42 e975f9ffff jmp 0x3c3c8bc
+4375fbd 4539c8 cmp r8d, r9d
+4375fc0 410f9cc2 setl r10b
+4375fc4 410f9fc1 setg r9b
+4376024 4c8b4910 mov r9, qword ptr [rcx + 0x10]
+4376028 4c3b49f8 cmp r9, qword ptr [rcx - 8]
+437602c 0f8373ffffff jae 0x4375fa5
+4376080 4e3b4c37f8 cmp r9, qword ptr [rdi + r14 - 8]
+4376085 0f830affffff jae 0x4375f95
+cargo +1.95.0 rustc -j2 --offline --locked --manifest-path src/node115-staking/Cargo.toml --release --lib --target-dir work/<fresh> -- -Ccodegen-units=16 -Coverflow-checks=yes --emit=obj
+submit_vote+0x984 call _ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17hdd71645e8605ff14E
+weighted_median_jail_until+0xd0 call _ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17hdd71645e8605ff14E
+raw equal 483 efb40f115de20a18694b81e28e7ede9ffdb360a3ae5eca2189f957a5c1c4a93c masks=0 relocations=0
+control 0x437602c jae -> jge rejected: raw helper mismatch
+control 0x4376085 jae -> jge rejected: raw helper mismatch

@@ -1,0 +1,22 @@
+test tests::every_power_of_ten_boundary ... ok
+test tests::examples ... ok
+test tests::small_values_are_unchanged ... ok
+test tests::result_never_exceeds_input_and_keeps_five_digits ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test tests::every_power_of_ten_boundary ... ok
+test tests::small_values_are_unchanged ... ok
+test tests::examples ... ok
+test tests::result_never_exceeds_input_and_keeps_five_digits ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+                 U memcpy
+                 U _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const23panic_const_div_by_zero
+0000000000000000 000000000000018d T _ZN31node115_five_significant_digits5scale17h7e77324c2b869366E
+0000000000000000 00000000000001d5 T _ZN31node115_five_significant_digits8truncate17h95a881178dda775bE
+Relocation section '.rela.text._ZN31node115_five_significant_digits8truncate17h95a881178dda775bE' at offset 0x6b0 contains 4 entries:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000000015  0000000400000002 R_X86_64_PC32          0000000000000000 .rodata..Lanon.7a38a2e960f89772c6e1b40db68f2e46.0 - 4
+0000000000000023  0000000800000009 R_X86_64_GOTPCREL      0000000000000000 memcpy - 4
+00000000000001cb  0000000600000002 R_X86_64_PC32          0000000000000000 .data.rel.ro..Lanon.7a38a2e960f89772c6e1b40db68f2e46.2 - 4
+00000000000001d1  0000000a00000009 R_X86_64_GOTPCREL      0000000000000000 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const23panic_const_div_by_zero - 4

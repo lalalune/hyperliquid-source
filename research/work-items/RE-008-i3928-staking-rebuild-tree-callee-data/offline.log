@@ -1,0 +1,19 @@
+positive Rust checks: 0
+
+running 3 tests
+search comparisons=4794
+test closure_checks::exact_duplicate_position_and_missing_gap ... ok
+caller comparisons=18900
+test closure_checks::real_search_composes_with_parent_in_both_layouts ... ok
+tree pointer/value comparisons=76528; 224 schedules; clone and fused exhaustion checked
+test tree_callee_checks::cursor_front_back_clone_and_exhaustion ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+negative Rust checks: 101
+assertion `left == right` failed
+  left: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]
+ right: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+two builds agree; iterator 537/537 outside 16 actual relocation bytes; complete extent 553
+two Location payloads and filename relocations agree; both GOT calls reach 0x1680c10
+caller extent 822 != 838; extra 5-byte wrapper retained; no caller identity claim

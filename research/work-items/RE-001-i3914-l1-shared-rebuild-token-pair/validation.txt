@@ -1,0 +1,92 @@
+Linux x86-64; node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Captured binaries read as data only.
+
+$ make doctor verify
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9664 evidence-packet manifests and 70624 entries (1 grandfathered rows reference no committed file).
+
+$ check.py --objects work/worker40-final-a --write
+event-triple: target=327 source=327 relocation-qualified
+unsigned-element: target=316 source=316 relocation-qualified
+token-pair: target=305 source=313 extent-mismatch
+token-spec: target=340 source=357 extent-mismatch
+tuple-end: target=489 source=1444 extent-mismatch
+PASS: 2 relocation-qualified FDEs (643 bytes), 3 extent mismatches retained; 6 negative controls rejected
+
+$ check.py --objects work/worker40-final-b
+event-triple: target=327 source=327 relocation-qualified
+unsigned-element: target=316 source=316 relocation-qualified
+token-pair: target=305 source=313 extent-mismatch
+token-spec: target=340 source=357 extent-mismatch
+tuple-end: target=489 source=1444 extent-mismatch
+PASS: 2 relocation-qualified FDEs (643 bytes), 3 extent mismatches retained; 6 negative controls rejected
+
+$ check.py (stored output)
+event-triple: target=327 source=327 relocation-qualified
+unsigned-element: target=316 source=316 relocation-qualified
+token-pair: target=305 source=313 extent-mismatch
+token-spec: target=340 source=357 extent-mismatch
+tuple-end: target=489 source=1444 extent-mismatch
+PASS: 2 relocation-qualified FDEs (643 bytes), 3 extent mismatches retained; 6 negative controls rejected
+
+$ CARGO_BUILD_JOBS=2 CARGO_TARGET_DIR=work/worker40-final-a RUSTFLAGS="-C save-temps" cargo +1.95.0 test --offline --locked --release --manifest-path research/work-items/RE-001-i3914-l1-shared-rebuild-token-pair/harness/Cargo.toml
+
+     Running unittests src/main.rs (work/worker40-final-a/release/deps/token_pair_115-55a9f5a17d5160a7)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/encoding.rs (work/worker40-final-a/release/deps/encoding-46ed20d7caedb4de)
+
+running 3 tests
+test event_triple_width_boundaries ... ok
+test writer_errors_propagate_at_each_encoding_byte ... ok
+test frozen_encoding_corpus_and_compact_negative ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests token_pair_115
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+$ make reproduce
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+Build B: CARGO_BUILD_JOBS=2 CARGO_TARGET_DIR=work/worker40-final-b RUSTFLAGS="-C save-temps" cargo +1.95.0 build --offline --locked --release --manifest-path research/work-items/RE-001-i3914-l1-shared-rebuild-token-pair/harness/Cargo.toml
+   Compiling token_pair_115 v0.1.0 (/home/user/jobs/7/research/work-items/RE-001-i3914-l1-shared-rebuild-token-pair/harness)
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 1m 03s
+Vendored dependencies emit existing cfg/dead-code warnings. No full suite or hosted CI claimed.
+
+Final checker also validates the PLT relocation names _Unwind_Resume.
+$ check.py --objects work/worker40-final-b --write; check.py --objects work/worker40-final-a; check.py
+event-triple: target=327 source=327 relocation-qualified
+unsigned-element: target=316 source=316 relocation-qualified
+token-pair: target=305 source=313 extent-mismatch
+token-spec: target=340 source=357 extent-mismatch
+tuple-end: target=489 source=1444 extent-mismatch
+PASS: 2 relocation-qualified FDEs (643 bytes), 3 extent mismatches retained; 6 negative controls rejected
+event-triple: target=327 source=327 relocation-qualified
+unsigned-element: target=316 source=316 relocation-qualified
+token-pair: target=305 source=313 extent-mismatch
+token-spec: target=340 source=357 extent-mismatch
+tuple-end: target=489 source=1444 extent-mismatch
+PASS: 2 relocation-qualified FDEs (643 bytes), 3 extent mismatches retained; 6 negative controls rejected
+event-triple: target=327 source=327 relocation-qualified
+unsigned-element: target=316 source=316 relocation-qualified
+token-pair: target=305 source=313 extent-mismatch
+token-spec: target=340 source=357 extent-mismatch
+tuple-end: target=489 source=1444 extent-mismatch
+PASS: 2 relocation-qualified FDEs (643 bytes), 3 extent mismatches retained; 6 negative controls rejected

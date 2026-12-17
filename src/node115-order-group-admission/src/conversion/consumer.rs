@@ -677,3 +677,74 @@ impl Scaled {
         }
     }
 }
+
+/// Next edge of the first spot conversion after the market query.
+/// Reject carries the converter image before the preparation caller frees input.
+#[derive(Debug, PartialEq, Eq)]
+pub enum SpotPriceRoute {
+    Reject(Image),
+    Trigger { reference: u64, inverted_side: u8 },
+    Classify { reference: u64, inverted_side: u8 },
+}
+
+impl SpotChecked {
+    /// #115 0x517c25e. The query supplies RAX and the opaque low eight
+    /// bytes of XMM0 on return from 0x3c11570. Only 0x6d copies that residue.
+    /// Earlier terminal stages have no price edge. Keep self for later checks.
+    pub fn price_route(
+        &self,
+        query: impl FnOnce(u64) -> (u64, [u8; 8]),
+    ) -> Result<Option<SpotPriceRoute>, super::RouteError> {
+        let Self::Continue {
+            row,
+            market,
+            price,
+            lots,
+            destination,
+            variant,
+            ..
+        } = self
+        else {
+            return Ok(None);
+        };
+        let inverted_side = row[53] ^ 1;
+        let (reference, residue) = query(*market);
+        if row[9] != 2 {
+            return Ok(Some(SpotPriceRoute::Trigger {
+                reference,
+                inverted_side,
+            }));
+        }
+        let reject = |code: u16, payload: Option<[u8; 8]>| {
+            let mut image = *destination;
+            image[..2].copy_from_slice(&code.to_le_bytes());
+            if let Some(bytes) = payload {
+                image[8..16].copy_from_slice(&bytes);
+            }
+            Ok(Some(SpotPriceRoute::Reject(image)))
+        };
+        let weight = match variant[0] {
+            0 | 2 => 10,
+            1 | 3 => 1,
+            4 => return reject(0x85, None),
+            _ => return Err(super::RouteError::UnknownSelector),
+        };
+        // check_size already rejected zero lots. The broad bound also
+        // proves that the narrower price product below fits in u64.
+        if price
+            .max(&reference)
+            .checked_mul(*lots)
+            .is_none_or(|v| v > u64::MAX / 10)
+        {
+            return reject(0x6d, Some(residue));
+        }
+        let limit = weight * 50_000_000_000_000u64;
+        if *price * *lots > limit {
+            return reject(0x6c, Some((limit as f64 / 100_000_000.0).to_le_bytes()));
+        }
+        Ok(Some(SpotPriceRoute::Classify {
+            reference,
+            inverted_side,
+        }))
+    }
+}

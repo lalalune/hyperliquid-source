@@ -1,4 +1,4 @@
-//! Fresh gossip connection after normal timer construction. Only the queue
+//! Fresh gossip connection with a supplied timer clock. Only the queue
 //! caller at 0x2cc5265 supplies the fixed selector modeled here.
 use crate::attempt::Attempt;
 use std::net::{Ipv4Addr, SocketAddrV4};
@@ -13,11 +13,31 @@ pub struct FirstPoll {
 impl Attempt {
     /// Use the builder clock sample. The overflow fallback is outside this path.
     pub fn first_poll(&self, seconds: i64, nanos: u32) -> Option<FirstPoll> {
-        Some(FirstPoll {
+        Some(self.with_deadline(self.deadline(seconds, nanos)?))
+    }
+
+    /// Start at the builder sample (0x2b14546), after caller timing.
+    /// Supply normalized signed clock readings and assume a valid timer context.
+    /// A second overflow panics in the fallback before a poll can be built.
+    pub fn first_poll_with_clock(&self, mut now: impl FnMut() -> (i64, u32)) -> FirstPoll {
+        let (seconds, nanos) = now();
+        let deadline = self.deadline(seconds, nanos).unwrap_or_else(|| {
+            // 0x5cf1ef0 samples again. Both parts of the first sample are discarded.
+            let (fresh, fraction) = now();
+            let expiry = fresh
+                .checked_add(946_080_000)
+                .expect("overflow when adding duration to instant");
+            (expiry, fraction)
+        });
+        self.with_deadline(deadline)
+    }
+
+    fn with_deadline(&self, deadline: (i64, u32)) -> FirstPoll {
+        FirstPoll {
             destination: SocketAddrV4::new(Ipv4Addr::from(self.key), 4001),
             flags: self.flags,
-            deadline: self.deadline(seconds, nanos)?,
-        })
+            deadline,
+        }
     }
 }
 
@@ -36,6 +56,30 @@ impl FirstPoll {
 mod tests {
     use super::*;
     use crate::{current, draw::draw_with};
+
+    #[test]
+    fn resample_only_after_signed_overflow() {
+        for (mode, delta) in [(0, 5), (1, 60), (255, 60)] {
+            let attempt = Attempt::new([192, 0, 2, 1], [mode, 7]);
+            let last = i64::MAX - delta;
+            let mut samples = [(last, 999_999_999), (last + 1, 42), (-1, 17)].into_iter();
+            let mut now = || samples.next().unwrap();
+            let normal = attempt.first_poll_with_clock(&mut now);
+            assert_eq!(normal.deadline, (i64::MAX, 999_999_999));
+            let recovered = attempt.first_poll_with_clock(now);
+            assert_eq!(recovered.deadline, (946_079_999, 17));
+            assert_eq!(recovered.destination, normal.destination);
+            assert_eq!(recovered.flags, [mode, 7]);
+            assert_eq!(samples.next(), None);
+        }
+    }
+
+    #[test]
+    #[should_panic(expected = "overflow when adding duration to instant")]
+    fn monotonically_increasing_samples_can_overflow_twice() {
+        let mut samples = [(i64::MAX - 1, 0), (i64::MAX, 1)].into_iter();
+        Attempt::new([0; 4], [0; 2]).first_poll_with_clock(|| samples.next().unwrap());
+    }
 
     #[test]
     fn selected_key_reaches_the_ipv4_argument_in_storage_order() {

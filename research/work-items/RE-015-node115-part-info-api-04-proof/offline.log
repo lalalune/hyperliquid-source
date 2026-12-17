@@ -1,0 +1,73 @@
+RE-015 #3921 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+3.12.3 capstone 5.0.7 pyelftools 0.32
+FDE 273bf30..273ebc0 2238 533860cfc14dc8fe1bc4ff61982132061fc24246cf045ffd5504b505b60f481d
+FDE 273ebc0..273f3ad 398 7bf9581a46f3e3f9a8397b8099f107dc67eb9c46f7e5030e0226112a0bc467b7
+FDE 1fd1cd0..1fd2043 233 400ca0239df8bdfe99b22930b2ed87a8e95ffbcf7f8bb33f521f41fd19595ca2
+FDE 21def40..21defde 47 adf9aa25b14f2f894899531c65c9ae44de9d6d18b5f178cefd59138401d7ea48
+FDE 2cf1300..2cf1352 17 6a2ac5aa98824c38300bc1b4bfb0a78219823920c71c531cff4801574c82e15e
+FDE 2744200..2744bfa 593 d901c6fe0ad2458f3c3c5cf51fe9435e544b95958d9d72b7d87155e487f80aaf
+273bf66 48630481 movsxd rax, dword ptr [rcx + rax*4]
+273bf6a 4801c8 add rax, rcx
+273bf6d ffe0 jmp rax
+273bf5f -> 5f45d0 entries=55
+273ec4d 48630481 movsxd rax, dword ptr [rcx + rax*4]
+273ec51 4801c8 add rax, rcx
+273ec54 ffe0 jmp rax
+273ec46 -> 5f46ac entries=55
+1fd1ceb 48630481 movsxd rax, dword ptr [rcx + rax*4]
+1fd1cef 4801c8 add rax, rcx
+1fd1cf2 ffe0 jmp rax
+1fd1ce4 -> 5da5b0 entries=22
+273ec43 0fb6c0 movzx eax, al
+1fd1ce1 0fb607 movzx eax, byte ptr [rdi]
+273bf43 49bf0500000000000080 movabs r15, 0x8000000000000005
+273bf50 4a8d0c38 lea rcx, [rax + r15]
+273bf54 4883c1fc add rcx, -4
+273bf58 48c1f83f sar rax, 0x3f
+273bf5c 4821c8 and rax, rcx
+2744a90 b937000000 mov ecx, 0x37
+ 5 273f04a 273f085->1fd1cd0 273d77d 273d80c->26ec2b0 OutcomeMeta outcomeMeta
+10 273f124 273f15f->1fd1cd0 273db07 273db96->26ec2b0 ExchangeStatus exchangeStatus
+13 273f0ae 273f0e9->1fd1cd0 273d8d3 273d962->26ec2b0 MaxMarketOrderNtls maxMarketOrderNtls
+23 273f246 273f277->1fd1cd0 273e185 273e214->26ec2b0 SpotPairDeployAuctionStatus spotPairDeployAuctionStatus
+24 273ef16 273ef51->1fd1cd0 273d042 273d0d1->26ec2b0 PerpDeployAuctionStatus perpDeployAuctionStatus
+33 273ee34 273ee6f->1fd1cd0 273c8da 273c969->26ec2b0 ValidatorL1Votes validatorL1Votes
+35 273ecf6 273ed27->1fd1cd0 273c3fa 273c489->26ec2b0 PerpDexs perpDexs
+36 273ed48 273ed79->1fd1cd0 273c493 273c522->26ec2b0 AllPerpMetas allPerpMetas
+41 273efe6 273f017->1fd1cd0 273d627 273d6b6->26ec2b0 AllBoleReserveStates allBorrowLendReserveStates
+44 273edd0 273ee0b->1fd1cd0 273c784 273c813->26ec2b0 PerpCategories perpCategories
+45 273f1ac 273f1dd->1fd1cd0 273ddf8 273de87->26ec2b0 PerpConciseAnnotations perpConciseAnnotations
+47 273eca4 273ecd5->1fd1cd0 273c361 273c3f0->26ec2b0 TokenConciseAnnotations tokenConciseAnnotations
+51 273f355 273f386->1fd1cd0 273e757 273e7fa->26ec2b0 GossipPriorityAuctionStatus gossipPriorityAuctionStatus
+52 273f2f2 273f32d->1fd1cd0 273e5f0 273e67f->26ec2b0 OutcomeTemplates outcomeTemplates
+corrupt dispatch swap 5/10 rejected ('niche', 5)
+1fd1db6 488b5f18 mov rbx, qword ptr [rdi + 0x18]
+1fd1dbd 48c1e205 shl rdx, 5
+1fd1ddf 4885db test rbx, rbx
+1fd1de2 0f85d5010000 jne 0x1fd1fbd
+1fd1de8 31c0 xor eax, eax
+1fd1fbd 48c7042400000000 mov qword ptr [rsp], 0
+1fd1fcf 4889df mov rdi, rbx
+1fd1fd2 e829f3d100 call 0x2cf1300
+1fd1d20 488b4f18 mov rcx, qword ptr [rdi + 0x18]
+1fd1d27 49c1e506 shl r13, 6
+1fd1d54 0f8436010000 je 0x1fd1e90
+1fd1d5e 4983c740 add r15, 0x40
+1fd1d64 0f8585000000 jne 0x1fd1def
+1fd1e55 e856702000 call 0x21d8eb0
+1fd1e5d e84e702000 call 0x21d8eb0
+1fd1e65 7415 je 0x1fd1e7c
+1fd1e6b 4983c740 add r15, 0x40
+1fd1e78 75a6 jne 0x1fd1e20
+1fd1e81 4c8b7c2430 mov r15, qword ptr [rsp + 0x30]
+1fd1e86 4c897c2460 mov qword ptr [rsp + 0x60], r15
+1fd1e95 e8a6d02000 call 0x21def40
+21def50 4c8b7b28 mov r15, qword ptr [rbx + 0x28]
+21def54 4c8b7338 mov r14, qword ptr [rbx + 0x38]
+21def5d 4d39fe cmp r14, r15
+21def60 7446 je 0x21defa8
+21def86 e87523b100 call 0x2cf1300
+21defa8 31c0 xor eax, eax
+length format b'\x0finvalid length \xc0\x0b, expected \xc0\x00'
+Rust PASS 14 unit tags x (maps 0/2, sequences 0/1/2, to_value), 41 non-unit tags
+corrupt guard rejected 0f84d5010000 ('0x1fd1de2', 'je 0x1fd1fbd', 'jne 0x1fd1fbd')

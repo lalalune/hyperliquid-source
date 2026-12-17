@@ -3,6 +3,7 @@
 //! This is not the original ABI or a complete raw-signature-tracker model.
 
 pub mod byte_slices;
+pub mod identifier_check;
 pub mod inline_fields;
 pub mod optional_tail;
 pub mod optional_widths;

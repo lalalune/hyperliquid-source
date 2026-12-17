@@ -1,0 +1,27 @@
+running 2 tests
+test every_amount_bit_survives_the_zero_gate ... FAILED
+test zero_is_decodable_but_never_a_native_effect ... FAILED
+
+failures:
+
+---- every_amount_bit_survives_the_zero_gate stdout ----
+
+thread 'every_amount_bit_survives_the_zero_gate' (69737) panicked at tests/received_gate.rs:37:9:
+assertion `left == right` failed: bit 0
+  left: [HypeReceived { tx_index: 9, user: [161, 161, 161, 161, 161, 161, 161, 161, 161, 161, 161, 161, 161, 161, 161, 161, 161, 161, 161, 161], amount: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }, HypeReceived { tx_index: 9, user: [161, 161, 161, 161, 161, 161, 161, 161, 161, 161, 161, 161, 161, 161, 161, 161, 161, 161, 161, 161], amount: [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }]
+ right: [HypeReceived { tx_index: 9, user: [161, 161, 161, 161, 161, 161, 161, 161, 161, 161, 161, 161, 161, 161, 161, 161, 161, 161, 161, 161], amount: [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- zero_is_decodable_but_never_a_native_effect stdout ----
+
+thread 'zero_is_decodable_but_never_a_native_effect' (69738) panicked at tests/received_gate.rs:23:9:
+assertion failed: extract_l1_effects(9, &[log.clone()], &|_, _| false).is_empty()
+
+
+failures:
+    every_amount_bit_survives_the_zero_gate
+    zero_is_decodable_but_never_a_native_effect
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test received_gate`

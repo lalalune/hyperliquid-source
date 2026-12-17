@@ -1,0 +1,102 @@
+RE-009 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+FDE 17b82e0..17b85b5 instructions=189 84d9da6ee4b6669f4a65d492689823e295b99321ebd76ec27ceb2b14fb792a24
+FDE 18c10c0..18c1788 instructions=447 0da84aebd379ec27b36460a3947a76d6c82ca67dc1bc7147c052f42a15fdc9b6
+FDE 22dc350..22dc41b instructions=60 c8b65df77172eb0ce7582f0badb0c7178a0121bf3b392bb2ca57ab17bf580877
+FDE 16815e0..16817d7 instructions=143 3ff2fdb7228f89579b15327cfe53871b0d275e0c54668dfeca9b349800836de0
+FDE 141ca00..141cc35 instructions=149 78d424ddd336f24cf3baac2c2f00199b8109d70ce638e25f8bc528f0dc2a4c85
+c0..df 3a934001ec9440013a9340013a9340012a95400176944001579440015893400158934001589340013a9340013a9340013a9340013a9340013a9340013a9340013a9340013a9340013a9340013a9340015893400158934001589340015893400158934001ae9540017a954001c99540014d9540010395400190944001c1944001
+17b83d3 ba01000000 mov edx, 1
+17b83d8 e8e38c1000 call 0x18c10c0
+18c1131 4180e01f and r8b, 0x1f
+18c1137 0f82d5010000 jb 0x18c1312
+18c114f 41ffe2 jmp r10
+18c1287 0fc9 bswap ecx
+18c149e 66c1c108 rol cx, 8
+18c1360 e94c010000 jmp 0x18c14b1
+18c14b6 725e jb 0x18c1516
+18c14c4 84d2 test dl, dl
+18c14c6 0f849e010000 je 0x18c166a
+18c14d5 e876aea100 call 0x22dc350
+18c14da e989fcffff jmp 0x18c1168
+18c14e6 66c1c208 rol dx, 8
+18c1505 0fc8 bswap eax
+18c1514 7316 jae 0x18c152c
+1681612 49bb8080808080808080 movabs r11, 0x8080808080808080
+16817be 48894808 mov qword ptr [rax + 8], rcx
+16817c9 b901000000 mov ecx, 1
+16817ce 488908 mov qword ptr [rax], rcx
+18c154e 833c2401 cmp dword ptr [rsp], 1
+18c1552 7520 jne 0x18c1574
+18c155f e8ecada100 call 0x22dc350
+18c1564 807c242009 cmp byte ptr [rsp + 0x20], 9
+18c1569 755b jne 0x18c15c6
+18c1581 e89aaea100 call 0x22dc420
+18c15d3 41c60707 mov byte ptr [r15], 7
+18c15ef e80cdffdff call 0x189f500
+22dc3ca e8d1f751ff call 0x17fbba0
+141cacf 42c6443302bd mov byte ptr [rbx + r14 + 2], 0xbd
+141cad5 6642c70433efbf mov word ptr [rbx + r14], 0xbfef
+22dc3f0 31d2 xor edx, edx
+22dc40b 31d2 xor edx, edx
+18c1141 lea -> 4b7e18
+22dc3a0 call -> 64df640
+18c1548 call -> 64dfca8
+22dc3b5 lea -> 642d0b8
+22dc3f2 call -> 64df4a0
+22dc40d call -> 64df4a0
+rejected six dispatch corruptions and three visitor corruptions
+22dc350 4157 push r15
+22dc352 4156 push r14
+22dc354 53 push rbx
+22dc355 4883ec40 sub rsp, 0x40
+22dc359 4889f8 mov rax, rdi
+22dc35c 4883fa07 cmp rdx, 7
+22dc360 7536 jne 0x22dc398
+22dc362 803e52 cmp byte ptr [rsi], 0x52
+22dc365 7531 jne 0x22dc398
+22dc367 807e0165 cmp byte ptr [rsi + 1], 0x65
+22dc36b 752b jne 0x22dc398
+22dc36d 807e0274 cmp byte ptr [rsi + 2], 0x74
+22dc371 7525 jne 0x22dc398
+22dc373 807e0368 cmp byte ptr [rsi + 3], 0x68
+22dc377 751f jne 0x22dc398
+22dc379 807e0431 cmp byte ptr [rsi + 4], 0x31
+22dc37d 7519 jne 0x22dc398
+22dc37f 807e0531 cmp byte ptr [rsi + 5], 0x31
+22dc383 7513 jne 0x22dc398
+22dc385 807e0635 cmp byte ptr [rsi + 6], 0x35
+22dc389 750d jne 0x22dc398
+22dc38b c60009 mov byte ptr [rax], 9
+22dc38e 4883c440 add rsp, 0x40
+22dc392 5b pop rbx
+22dc393 415e pop r14
+22dc395 415f pop r15
+22dc397 c3 ret
+target 41574156534883ec404889f84883fa077536803e527531807e0165752b807e02747525807e0368751f807e04317519807e05317513807e0635750dc600094883c4405b415e415fc34989c7488d7c2408ff159a322004488b5c24084c8b742410488b542418488d0dfc0c1504488d7c242041b8010000004c89f6e8d1f751ff0f104424200f104c24304c89f8410f114f10410f11074885db7ea44c89f74889de31d2ff15a83020044c89f8eb914989c74885db7e0e4c89f74889de31d2ff158d3020044c89ffe835461104
+cargo +1.95.0 test --manifest-path src/node115-db/archive-block/Cargo.toml --release --offline --locked -j2 --target-dir work/arc08 --test envelope --test variant_bytes --message-format=json -- --nocapture --test-threads=1
+
+running 4 tests
+test block_variant_is_case_sensitive_and_uses_a_single_entry ... ok
+test map_requires_block_and_receipts_and_rejects_duplicates ... ok
+test positional_fields_require_the_nil_slot ... ok
+test unknown_fields_consume_a_value_with_the_same_depth_budget ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test archive_identifier_dispatch ... marker=c4 ascii_unknown=889 lossy_unknown=896 utf8_error=0
+marker=c5 ascii_unknown=889 lossy_unknown=896 utf8_error=0
+marker=c6 ascii_unknown=889 lossy_unknown=896 utf8_error=0
+marker=a0 ascii_unknown=889 lossy_unknown=0 utf8_error=896
+marker=d9 ascii_unknown=889 lossy_unknown=0 utf8_error=896
+marker=da ascii_unknown=889 lossy_unknown=0 utf8_error=896
+marker=db ascii_unknown=889 lossy_unknown=0 utf8_error=896
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+envelope length 209 raw common prefix 82 equal False
+41574156534883ec404889f84883fa077536803e527531807e0165752b807e02747525807e0368751f807e04317519807e05317513807e0635750dc600094883c4405b415e415fc34989c7488d7c2408ff1582e10900488b5c24084c8b742410488b542418488d0d84620900488d7c242041b8010000004c89f6e81119ffff0f104424200f104c24304c89f8410f114f10410f11074885db7ea4ba010000004c89f74889deff157de009004c89f8eb8e4989c74885db7e11ba010000004c89f74889deff155fe009004c89ffe81f470900
+variant_bytes length 206 raw common prefix 1 equal False
+4156534883ec384889f84883fa077534803e52752f807e01657529807e02747523807e0368751d807e04317517807e05317511807e0635750bc600094883c4385b415ec34989c64889e7ff1550c80900488b5c2408488b542410488d0d4f4a0900488d7c241841b8010000004889dee8bc40ffff0f104424180f104c24284c89f0410f114e10410f1106488b34244885f67ea9ba010000004889dfff15afc609004c89f04883c4385b415ec34989c6488b34244885f67e0eba010000004889dfff158ac609004c89f7e812330900
