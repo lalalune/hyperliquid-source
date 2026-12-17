@@ -1,0 +1,230 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-004-node115-book-ratio-size",
+  "component": "assets",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "size": 105896032
+  },
+  "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "profile": "cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked; profile opt-level=3, overflow-checks=true, lto=\"thin\", [profile.release.package.hl_br_l1] codegen-units=256; tikv-jemallocator =0.6.0 global allocator; RUSTFLAGS=\"-C save-temps\" only to retain post-LTO objects",
+  "summary": {
+    "windows": 1,
+    "unique_bodies": 1,
+    "bytes": 695,
+    "raw_equal_bytes": 632,
+    "relocation_bytes": 64,
+    "non_relocation_bytes": 631,
+    "bodies_bin_sha256": "997ba4abc2bd69b87d764dc4e5031b0a05cdd64ec0522709acef9b5999605e07"
+  },
+  "windows": [
+    {
+      "id": "node115-re004-bkratio-assets-38b7060",
+      "label": "scaled(book: &Book<u64, Val 48 B>, asset, n, meta) -> u64: r = book.get(&asset) (hybrid VecDeque<(u64, Val)> binary_search_by out of line 0x455cc40 / BTreeMap search inlined) .and_then(ratio).unwrap_or(0.0) with ratio = None if (d as f64) < c, else a / b when a, b and the quotient are finite and |b| >= 1e-15; meta.asset(asset).unwrap() (l1/src/perp_meta.rs:163:38); x = ((1 + r.clamp(-1, 1)) * n as f64).round() (GOT 0x63efe40) .max(0); finite and capped at 2^64 else 0; (x as u64).max(1) (RE-004 reconstruction; names inferred)",
+      "component": "assets",
+      "target": "node115",
+      "start": 59469920,
+      "end": 59470615,
+      "target_body_sha256": "a92259c159f42c720533b140cb648a302a65ae9c87c82914082768bebcfa972e",
+      "source": {
+        "path": "research/work-items/RE-004-node115-book-ratio-size/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "997ba4abc2bd69b87d764dc4e5031b0a05cdd64ec0522709acef9b5999605e07"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-node115-book-ratio-size)",
+      "evidence": "research/work-items/RE-004-node115-book-ratio-size/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-node115-book-ratio-size/windows.json",
+        "pointer": [
+          "relocations",
+          0
+        ]
+      }
+    }
+  ],
+  "relocations": [
+    [
+      {
+        "offset": 174,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 243,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 251,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 372,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 384,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 409,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 417,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 439,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 482,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 496,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 516,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 549,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 616,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 628,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 685,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 691,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      }
+    ]
+  ],
+  "comparisons": [
+    {
+      "id": "node115-re004-bkratio-assets-38b7060",
+      "start_hex": "0x38b7060",
+      "end_hex": "0x38b7317",
+      "lead": "l1/src/perp_meta.rs",
+      "compiled_symbol": "_ZN8hl_br_l12br6scaled17h5f1c16081e3cf27aE",
+      "bytes": 695,
+      "raw_equal_bytes": 632,
+      "relocation_bytes": 64,
+      "non_relocation_bytes": 631,
+      "relocation_count": 16,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        174,
+        175,
+        176,
+        243,
+        244,
+        245,
+        246,
+        251,
+        252,
+        253,
+        254,
+        372,
+        373,
+        374,
+        375,
+        384,
+        385,
+        386,
+        387,
+        409,
+        410,
+        411,
+        412,
+        417,
+        418,
+        419,
+        420,
+        439,
+        440,
+        441,
+        442,
+        482,
+        483,
+        484,
+        485,
+        496,
+        497,
+        498,
+        499,
+        516,
+        517,
+        518,
+        519,
+        549,
+        550,
+        551,
+        552,
+        616,
+        617,
+        618,
+        619,
+        628,
+        629,
+        630,
+        631,
+        685,
+        686,
+        687,
+        688,
+        691,
+        692,
+        693,
+        694
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  ]
+}

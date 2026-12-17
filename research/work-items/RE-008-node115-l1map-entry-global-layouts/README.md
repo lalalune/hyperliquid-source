@@ -1,7 +1,7 @@
-# RE-008 node 115: twenty-five global L1Map::entry instances and fourteen callees (users outside the l1map module)
+# RE-008 node 115: twenty-six global L1Map::entry instances and fourteen callees (users outside the l1map module)
 
-Status: **forty-five functions matched, relocation-qualified.** One rustc 1.95.0 build of `candidate.rs` (with the upstream
-rlib `bridge.rs`) reproduces twenty-five complete global `L1Map<K, V>::entry` FDEs and fourteen complete std callees outside
+Status: **forty-six functions matched, relocation-qualified.** One rustc 1.95.0 build of `candidate.rs` (with the upstream
+rlib `bridge.rs`) reproduces twenty-six complete global `L1Map<K, V>::entry` FDEs and fourteen complete std callees outside
 their relocation fields, with byte-equal LSDAs where the target has one. `candidate.rs` compiles
 the foundation [`src/node115-base/src/l1_map.rs`](../../../src/node115-base/src/l1_map.rs) unchanged through
 `#[path]` and calls `entry` from the crate root, so `entry` is a global symbol. This complements the internal-entry
@@ -39,6 +39,7 @@ These windows count for the foundation component. This packet does not close a g
 | `0x2dbc240..0x2dbc536` | 758 | `L1Map<u64, MM>::entry` | 10 | 40 B equal |
 | `0x3cce350..0x3cce6d9` | 905 | `L1Map<[u8; 20], M2>::entry` | 11 | 40 B equal |
 | `0x2db50f0..0x2db54eb` | 1019 | `L1Map<(IpAddr, u16), u64>::entry` | 9 | 36 B equal |
+| `0x4dccf20..0x4dcd300` | 992 | `L1Map<Ipv4Addr, [u64; 2]>::entry` (callees `0x57fafd0`, `0x5155ec0`, `0x5b99ef0`, `0x51e8720` are registered by other packets) | 8 | 36 B equal |
 | `0x2376cb0..0x2376f81` | 721 | `Vec<(([u8; 20], u64), [u64; 4])>::from_iter` called by `0x2db54f0` | 14 | 64 B equal |
 | `0x24c9aa0..0x24c9d61` | 705 | `VecDeque<(([u8; 20], u64), [u64; 4])>::binary_search_by` called by `0x2db54f0` | 5 | none |
 | `0x23a99d0..0x23a9b73` | 419 | `BTreeMap<([u8; 20], u64), [u64; 4]>::from_iter(VecDeque)` called by `0x2db54f0` | 9 | 28 B equal |
@@ -59,7 +60,7 @@ These windows count for the foundation component. This packet does not close a g
 | `0x23ad430..0x23ad5bf` | 399 | `BTreeMap<(IpAddr, u16), u64>::from_iter(VecDeque)` called by `0x2db50f0` | 9 | 32 B equal |
 | `0x24b7100..0x24b7471` | 881 | `[((IpAddr, u16), u64)]::binary_search_by` (core) called by `0x24c9eb0` | 0 | none |
 
-* Total 35,172 bytes, 0 differences outside relocation fields (`0x4553c50` and `0x24b7100` have no relocations and are raw-equal). No
+* Total 36,164 bytes, 0 differences outside relocation fields (`0x4553c50` and `0x24b7100` have no relocations and are raw-equal). No
   other evidence registered these starts. The callee rows are reached through the resolved relocations of the
   matched entry bodies. The `BTreeMap::from_iter` callees call `driftsort_main` through a GOT slot whose RELATIVE target is checked; `bridge.rs` defines `W` and `E3` and instantiates the same `from_iter` upstream (also for `(IpAddr, u16) -> u64`: without `up_ipp` the `0x23ad430` callee builds 415 B, scratch run not recorded) so the downstream build takes that GOT form.
 * All source symbols are global (`T`). Every relocation resolves consistently: Rust callees to FDE starts, imports to
@@ -67,6 +68,14 @@ These windows count for the foundation component. This packet does not close a g
   stub. The log lists each destination and the windows registered there at the recorded run.
 * Negative control `control-internal.rs` (the same users inside a verbatim copy of `l1_map.rs`, so `entry` is local
   `t`): 1105, 953 and 985 bytes against targets of 1108, 959 and 995 (for `SSOV2` and `LB`: 752 against 755; for `MM`: 755 against 758; for `M2`: 889 against 905). The difference is the internal/global form.
+
+## Ipv4Addr key, 16-byte value (0x4dccf20, issue #3928)
+
+* Observed: the entry calls the registered VecDeque search `0x57fafd0` (gossip packet: IPv4 keys compared byte-swapped)
+  and `dying_next` `0x51e8720`, whose leaf node has `len` at 0xe6 and edges at 0xe8 (eleven 4-byte keys and eleven
+  16-byte values); its row buffer is freed as `24 * capacity` bytes. offline.log records the objdump lines.
+* Inferred: `Ipv4Addr` and `[u64; 2]` are layout stand-ins; the value type is unknown (16 bytes, align 8). The internal
+  form of the same layout builds to 1018 bytes (negative control in offline.log); the global form recorded here matches.
 
 ## Inferences
 

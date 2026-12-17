@@ -9,12 +9,12 @@ use action_wire::Address;
 use action_wire::user::orders::{Modification, OrderId};
 use exchange::action_dispatch::accounts::AccountState;
 use exchange::action_dispatch::selection::{ActionView, DispatchError, SelectorState};
-use exchange::orchestrator::Exchange;
 use exchange::perp_pretrade::PerpPretrade;
 use exchange::placement::PlacementRequest;
 use exchange::trading::{OrderError, PreparedType};
 
 use crate::perp_ledger::{self, PerpLedger};
+use crate::trades::Venue;
 use crate::usd;
 
 /// The tag words of router arms 2 and 12.
@@ -99,7 +99,7 @@ impl Request {
 /// others. The outer error refuses the block, and the inner one is the tag of
 /// an action that runs no row.
 pub(crate) fn run(
-    ex: &mut Exchange,
+    venue: &mut Venue,
     ledger: &PerpLedger,
     user: Address,
     time_ms: u64,
@@ -110,7 +110,7 @@ pub(crate) fn run(
     }
     let mut results = Vec::with_capacity(request.rows.len());
     for (id, order) in &request.rows {
-        let result = replace(ex, ledger, user, time_ms, *id, order, request.always)?;
+        let result = replace(venue, ledger, user, time_ms, *id, order, request.always)?;
         // An error without a tag means missing state, not a decision of #115.
         if let Err(error) = result
             && error.status().is_none()
@@ -124,7 +124,7 @@ pub(crate) fn run(
 
 /// `0x555f0d0`
 fn replace(
-    ex: &mut Exchange,
+    venue: &mut Venue,
     ledger: &PerpLedger,
     user: Address,
     time_ms: u64,
@@ -133,13 +133,13 @@ fn replace(
     always: bool,
 ) -> Result<Result<u64, OrderError>, String> {
     let context = ledger.order_context(user, time_ms)?;
-    let mut order = match ex.prepare_perp_order(row, &context) {
+    let mut order = match venue.prepare_perp_order(row, &context) {
         Ok(order) => order,
         Err(error) => return Ok(Err(error)),
     };
 
     // `0x58f9900` looks in the book of the new order only.
-    let book = ex.perp_books.get(&order.asset);
+    let book = venue.perp_books.get(&order.asset);
     let old = book.and_then(|book| match id {
         OrderId::Numeric(oid) => book.get_order(oid).filter(|old| old.user == user),
         OrderId::Client(cloid) => book.get_order_by_cloid(&user, cloid),
@@ -165,7 +165,7 @@ fn replace(
                 };
             }
             let (asset, oid) = (order.asset.0 as u32, old.oid);
-            perp_ledger::cancel(ex, &user, asset, OrderId::Numeric(oid))?
+            perp_ledger::cancel(venue, &user, asset, OrderId::Numeric(oid))?
                 .map_err(|error| format!("order not removed: {error:?}"))?;
         }
     }
@@ -174,7 +174,7 @@ fn replace(
     // not update the margin table of the account.
     let inputs = PerpPretrade { context: &context, priority_alo: false, risk_flag: false };
     let request = PlacementRequest { index: 0, user, order: &order, builder: None, bid: 0 };
-    Ok(match perp_ledger::rest(ex, &request, inputs)? {
+    Ok(match perp_ledger::execute(&mut venue.ex, &mut venue.live, &request, inputs)? {
         Ok(placed) => Ok(placed.oid),
         Err(error) if error.status() == Some(TAG_MARKET) => Err(OrderError::Status(TAG_NOT_PLACED)),
         Err(error) => Err(error),

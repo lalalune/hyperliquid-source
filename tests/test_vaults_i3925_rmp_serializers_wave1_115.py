@@ -111,6 +111,9 @@ class VaultsRmpSerializersWave1Tests(unittest.TestCase):
             start, end = int(rec["start"]), int(rec["end"])
             if wid in existing_ids:
                 continue
+            if (start, end) in existing_spans:
+                # Same FDE already registered by another packet (0x46d80d0 by RE-005-i3912, action-wire).
+                continue
             self.assertFalse(
                 _overlaps_existing(start, end, existing_spans),
                 f"Window {wid} [0x{start:x}, 0x{end:x}) overlaps an existing window",

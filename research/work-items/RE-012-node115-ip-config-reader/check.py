@@ -17,8 +17,10 @@ import foundation_lsda_call_site as lsda
 
 NODE = ROOT / 'artifacts/node/115/hl-node'
 SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
-# (start, end, symbol prefix): read_from_file::<AlertConfig>, FDE extent without padding.
-TARGETS = [(0x47735e0, 0x477390a, '_ZN5model14read_from_file17')]
+READERS = [(0x47735e0, 0x477390a, '_ZN5model4load'), (0x50dd140, 0x50dd46a, '_ZN6reload4load')]
+# Closures not registered elsewhere, by reader record: rmp, JSON and read failure of the
+# first instance; read and rmp failure of the reload instance.
+CLOSURES = [(0, 0x4773910, 163), (0, 0x47739c0, 198), (0, 0x4773b10, 115), (1, 0x50dd470, 115), (1, 0x50dd570, 160)]
 PC, PLT = 2, 4
 GOT = (9, 41, 42)
 
@@ -91,7 +93,7 @@ def call_sites(data, secs, start):
 
 def compare_one(node, nsecs, nslots, data, secs, syms, rslots, start, end, prefix, source_offset):
     native = read_va(node, nsecs, start, end - start)
-    (name, _, _, va, size), = [s for s in syms if s[1] == 2 and s[0].startswith(prefix)]
+    (name, _, _, va, size), = [s for s in syms if s[1] == 2 and s[3] == prefix and s[4]]
     code = read_va(data, secs, va, size)
     rela = secs['.rela.text']
     relocations, rebuilt_names = [], []
@@ -114,7 +116,7 @@ def compare_one(node, nsecs, nslots, data, secs, syms, rslots, start, end, prefi
     pairs = {(x['rebuilt_referent'], x['native_referent']) for x in bindings}
     bijective = len(pairs) == len({p[0] for p in pairs}) == len({p[1] for p in pairs})
     native_sites, rebuilt_sites = call_sites(node, nsecs, start), call_sites(data, secs, va)
-    record = dict(start=start, end=end, symbol=name, source_offset=source_offset, source_size=size,
+    record = dict(start=start, end=end, symbol=name, rebuilt_va=va, source_offset=source_offset, source_size=size,
                   source_body_sha256=hashlib.sha256(code).hexdigest(),
                   target_body_sha256=hashlib.sha256(native).hexdigest(),
                   relocations=relocations, bindings=bindings, referent_bijection=bijective,
@@ -135,6 +137,29 @@ def common_prefix(a, b):
     return n
 
 
+def callee(data, secs, syms, prefix, target_prefix):
+    (_, _, _, va, size), = [s for s in syms if s[1] == 2 and s[0].startswith(prefix)]
+    rela = secs['.rela.text']
+    found = set()
+    for i in range(0, rela['size'], 24):
+        off, info, add = struct.unpack_from('<QQq', data, rela['offset'] + i)
+        sym = syms[info >> 32]
+        if va <= off < va + size and sym[0].startswith(target_prefix):
+            found.add(sym[3])
+    value, = found
+    return value
+
+
+def jump_table(blob, s, table, start, size):
+    """Targets (relative to the function start) of a table of i32 offsets from the table."""
+    out = []
+    while True:
+        entry, = struct.unpack('<i', read_va(blob, s, table + 4 * len(out), 4))
+        if not start <= table + entry < start + size:
+            return out
+        out.append(table + entry - start)
+
+
 def main():
     binary = Path(sys.argv[1]) / 'release/ip-config-reader'
     node = NODE.read_bytes()
@@ -145,21 +170,34 @@ def main():
     syms = symtab(data, secs)
     rslots, nslots = got_slots(data, secs), got_slots(node, nsecs)
     blob, records = b'', []
-    for start, end, prefix in TARGETS:
-        code, record = compare_one(node, nsecs, nslots, data, secs, syms, rslots, start, end, prefix, len(blob))
+    for start, end, caller in READERS:
+        va = callee(data, secs, syms, caller, '_ZN5model14read_from_file17')
+        code, record = compare_one(node, nsecs, nslots, data, secs, syms, rslots, start, end, va, len(blob))
+        record['caller'] = caller
         blob += code
         records.append(record)
-    reader, = records
-    literals = []
-    for x in reader['bindings']:
-        if x['kind'] != PC:
-            continue
-        b, n = int(x['rebuilt_referent'], 16), int(x['native_referent'], 16)
-        if rodata(data, secs, b) and rodata(node, nsecs, n):
-            rb, nb = read_va(data, secs, b, 64), read_va(node, nsecs, n, 64)
-            shared = common_prefix(rb, nb)
-            literals.append(dict(offset=x['offset'], rebuilt=rb[:max(shared, 16)].hex(), shared_prefix=shared))
-    reader['rodata_literals'] = literals
+    readers = list(records)
+    for index, start, size in CLOSURES:
+        va, = {int(x['rebuilt_referent'], 16) for x in readers[index]['bindings'] if x['native_referent'] == hex(start)}
+        code, record = compare_one(node, nsecs, nslots, data, secs, syms, rslots, start, start + size, va, len(blob))
+        blob += code
+        records.append(record)
+    for reader in records:
+        literals = []
+        for x in reader['bindings']:
+            if x['kind'] != PC:
+                continue
+            b, n = int(x['rebuilt_referent'], 16), int(x['native_referent'], 16)
+            if rodata(data, secs, b) and rodata(node, nsecs, n):
+                rb, nb = read_va(data, secs, b, 64), read_va(node, nsecs, n, 64)
+                shared = common_prefix(rb, nb)
+                row = dict(offset=x['offset'], rebuilt=rb[:max(shared, 16)].hex(), shared_prefix=shared)
+                if not shared:
+                    rtab = jump_table(data, secs, b, reader['rebuilt_va'], reader['source_size'])
+                    ntab = jump_table(node, nsecs, n, reader['start'], reader['end'] - reader['start'])
+                    row.update(jump_table=rtab, jump_table_equal=bool(rtab) and rtab == ntab)
+                literals.append(row)
+        reader['rodata_literals'] = literals
     doc = dict(target_sha256=SHA256, records=records)
     text = json.dumps(doc, indent=1) + chr(10)
     hexed = blob.hex() + chr(10)
@@ -175,7 +213,8 @@ def main():
                               relocation_bytes=c['relocation_bytes'],
                               relocation_qualified=c['relocation_qualified'], relocations=len(r['relocations']),
                               referent_bijection=r['referent_bijection'], call_sites_equal=r['call_sites_equal'],
-                              rodata_shared_prefixes=[x['shared_prefix'] for x in r['rodata_literals']])))
+                              rodata_shared_prefixes=[x['shared_prefix'] for x in r.get('rodata_literals', [])],
+                              jump_tables_equal=[x['jump_table_equal'] for x in r['rodata_literals'] if 'jump_table' in x])))
 
 
 if __name__ == '__main__':

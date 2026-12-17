@@ -8,7 +8,7 @@ ROOT = HERE.parents[2]
 REL = HERE.relative_to(ROOT).as_posix()
 TEXT_VA, TEXT_OFF = 0x1419300, 0x1418300
 BASIS = "Complete .eh_frame FDE; every RELA field destination read from the target is checked against an FDE start or an equal .rodata literal; the shared rmp and rmp-serde callees bind to the same destination in all bodies and each body has its own collect_seq destination"
-KIND = "Rust 1.95.0 probe: serde-derived VoteTrackerInner and UniqueKeyState (name, unit-struct hsc, i: L1Map from a separate base crate, collect_seq over an identity-mapped L1Iter) on rmp-serde 1.3.0 with the rmp 0.8.15 writers and (except for the H256 and WithdrawalVote bodies, built without that patch) rmp-serde serialize_newtype_variant kept out of line; rlib linked into a bin with thin LTO, post-LTO unlinked object; K and V are size-only stand-ins"
+KIND = "Rust 1.95.0 probe: serde-derived VoteTrackerInner and UniqueKeyState (name, unit-struct hsc, i: L1Map from a separate base crate, collect_seq over an identity-mapped L1Iter) on rmp-serde 1.3.0 with the rmp 0.8.15 writers and (except for the H256 and WithdrawalVote bodies, built without that patch) rmp-serde serialize_newtype_variant kept out of line (the five bodies serialized into the owned-Vec unknown-length buffer come from the same build with no rmp patch: the target inlines the writers there); rlib linked into a bin with thin LTO, post-LTO unlinked object; K and V are size-only stand-ins"
 WINDOWS = [
     ("withdrawal_row104_a", "node115-i3917-bridge-vote-tracker-ser-3683980",
      "Bridge2 VoteTrackerInner MessagePack serialize (name, hsc, i), 104-byte L1Map rows, 0x3683980"),
@@ -28,6 +28,26 @@ WINDOWS = [
      "Bridge2 UniqueKeyState MessagePack serialize (qst: QuorumStatus Q(WithdrawalVote)/N, vts: L1Map), withdrawal tracker, 0x3680740"),
     ("withdrawal_vote", "node115-i3917-bridge-withdrawal-vote-ser-44d6240",
      "Bridge2 withdrawal vote value MessagePack serialize (destination: H160 hex, usd: u64), 0x44d6240"),
+    ("buffered_votes_struct", "node115-i3917-bridge-vote-key-state-buf-ser-3681900",
+     "Bridge2 UniqueKeyState MessagePack serialize into the rmp-serde unknown-length buffer (qst: QuorumStatus Q(WithdrawalVote)/N, vts: L1Map), withdrawal tracker, 0x3681900"),
+    ("buffered_votes_h256", "node115-i3917-bridge-vote-key-state-buf-ser-367fc60",
+     "Bridge2 UniqueKeyState MessagePack serialize into the rmp-serde unknown-length buffer (qst: QuorumStatus Q(H256 hex)/N, vts: L1Map), withdrawal tracker, 0x367fc60"),
+    ("buffered_votes_sig", "node115-i3917-bridge-vote-key-state-buf-ser-367f3a0",
+     "Bridge2 UniqueKeyState MessagePack serialize into the rmp-serde unknown-length buffer (qst: QuorumStatus Q(())/N, vts: L1Map), signature ValueState rows, 0x367f3a0"),
+    ("buffered_votes_unit", "node115-i3917-bridge-vote-key-state-buf-ser-367d400",
+     "Bridge2 UniqueKeyState MessagePack serialize into the rmp-serde unknown-length buffer (qst: QuorumStatus Q(())/N, vts: L1Map), unit ValueState rows, 0x367d400"),
+    ("buffered_vote", "node115-i3917-bridge-withdrawal-vote-buf-ser-44d5d30",
+     "Bridge2 withdrawal vote value MessagePack serialize into the rmp-serde unknown-length buffer (destination: H160 hex, usd: u64), 0x44d5d30"),
+    ("deposit_row136", "node115-i3917-bridge-vote-tracker-ser-3685970",
+     "Bridge2 VoteTrackerInner MessagePack serialize (name, hsc: two-f64 policy q/i, i), 136-byte L1Map rows, 0x3685970"),
+    ("deposit_votes_struct", "node115-i3917-bridge-vote-key-state-ser-3682ea0",
+     "Bridge2 UniqueKeyState MessagePack serialize (qst: QuorumStatus Q(user/usd vote)/N, vts: L1Map), 0x3682ea0"),
+    ("deposit_vote", "node115-i3917-bridge-user-usd-vote-ser-44d39a0",
+     "Bridge2 vote value MessagePack serialize (user: H160 hex, usd: u64), 0x44d39a0"),
+    ("buffered_deposit_votes_struct", "node115-i3917-bridge-vote-key-state-buf-ser-3680340",
+     "Bridge2 UniqueKeyState MessagePack serialize into the rmp-serde unknown-length buffer (qst: QuorumStatus Q(user/usd vote)/N, vts: L1Map), 0x3680340"),
+    ("buffered_deposit_vote", "node115-i3917-bridge-user-usd-vote-buf-ser-44d3ae0",
+     "Bridge2 vote value MessagePack serialize into the rmp-serde unknown-length buffer (user: H160 hex, usd: u64), 0x44d3ae0"),
 ]
 
 

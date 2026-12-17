@@ -5,6 +5,7 @@
 """
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -12,10 +13,56 @@ ITEM = "research/work-items/RE-001-node115-upper-l1map-row-drops"
 SHARD = "research/byte-windows/foundation-upper-l1map-row-drops.json"
 LABEL = {
     "drop_in_place": "core (rustc 1.95.0 sysroot) drop_in_place for an L1Map of %d-byte rows whose values own nested heap data [stand-in types]",
-    "spec_from_iter": "alloc (rustc 1.95.0 sysroot) Vec SpecFromIterNested::from_iter over a BTreeMap IntoIter of %d-byte L1Map rows [stand-in types]",
+    "from_iter_btree": "alloc (rustc 1.95.0 sysroot) Vec SpecFromIterNested::from_iter over a BTreeMap IntoIter of %d-byte L1Map rows [stand-in types]",
+    "from_iter_ring": "alloc (rustc 1.95.0 sysroot) Vec SpecFromIterNested::from_iter over a VecDeque IntoIter of %d-byte L1Map rows [stand-in types]",
     "driftsort": "core (rustc 1.95.0 sysroot) slice::sort::stable::driftsort_main for %d-byte L1Map rows (sort_by closure of BTreeMap::from_iter) [stand-in types]",
+    "btree_drop": "alloc (rustc 1.95.0 sysroot) BTreeMap Drop::drop for %d-byte L1Map rows [stand-in types]",
+    "insert_entry": "alloc (rustc 1.95.0 sysroot) BTreeMap VacantEntry::insert_entry for %d-byte L1Map rows [stand-in types]",
+    "insert_recursing": "alloc (rustc 1.95.0 sysroot) BTreeMap leaf edge Handle::insert_recursing (VacantEntry::insert_entry split closure) for %d-byte L1Map rows [stand-in types]",
 }
-SIZES = {"Ayjd_": 136, "Ayj11_": 168, "Ayj22_": 304, "Ayjf_": 152}
+CORE = {"drop_in_place", "driftsort"}
+
+
+def family(f):
+    s = f["symbol"]
+    if f["kind"] == "drop_in_place":
+        return "drop_in_place"
+    if "21spec_from_iter_nested" in s:
+        if "9vec_deque9into_iter8IntoIter" in s:
+            return "from_iter_ring"
+        if "5btree3map8IntoIter" in s:
+            return "from_iter_btree"
+        raise ValueError(s)
+    if "8BTreeMap" in s and "4core3ops4drop4Drop4drop" in s and s.startswith("_RNvX"):
+        return "btree_drop"
+    for name, mark in (("driftsort", "14driftsort_main"), ("insert_recursing", "16insert_recursing"),
+                       ("insert_entry", "12insert_entry")):
+        if mark in s:
+            return name
+    raise ValueError(s)
+
+
+def row_size(symbol):
+    """Row (K, (V, [u64; k])) of the probes: K = Three (1 byte), Bytes<N> or u64; V = Vec<String> (24 bytes) or
+    one to three L1Map<u64, u64> (32 bytes each; a repeated map is a back-reference); the row is padded to 8 bytes.
+
+    A back-referenced array length cannot be followed, because records keep symbols without the probe crate hash;
+    the only const that precedes the array length in these symbols is N of a Bytes key, so that is the length.
+    """
+    m = re.search(r"(6string6String|5L1Mapyy)E((?:B[0-9a-zA-Z]*_)*)Ay(j[0-9a-f]*_|B[0-9a-zA-Z]*_)", symbol)
+    const = m[3]
+    if const[0] == "B":
+        const = re.search(r"Kj[0-9a-f]+_", symbol)[0][1:]
+    maps = 1 + m[2].count("_")
+    value = (24 if m[1] == "6string6String" else 32 * maps) + 8 * int(const[1:-1] or "0", 16)
+    key = re.search(r"layouts5BytesKj([0-9a-f]+)_", symbol)
+    if key:
+        size = int(key[1], 16)
+    elif "layouts5Three" in symbol:
+        size = 1
+    else:
+        size = 8
+    return (size + value + 7) // 8 * 8
 
 
 def windows(root=Path(".")):
@@ -24,12 +71,12 @@ def windows(root=Path(".")):
     out = []
     for i, r in enumerate(report["records"]):
         f = report["functions"][r["function"]]
-        family = f["kind"] if f["kind"] == "drop_in_place" else ("driftsort" if "driftsort" in f["symbol"] else "spec_from_iter")
-        crate = "rust-alloc" if family == "spec_from_iter" else "rust-core"
-        size = next(v for k, v in SIZES.items() if k in f["symbol"])
+        fam = family(f)
+        crate = "rust-core" if fam in CORE else "rust-alloc"
+        size = row_size(f["symbol"])
         code = blob[f["source_offset"]:f["source_offset"] + f["length"]]
         assert hashlib.sha256(code).hexdigest() == r["source_body_sha256"]
-        out.append({"id": "node115-upper-l1map-rowdrop-%x" % r["start"], "label": LABEL[family] % size + " (0x%x)" % r["start"],
+        out.append({"id": "node115-upper-l1map-rowdrop-%x" % r["start"], "label": LABEL[fam] % size + " (0x%x)" % r["start"],
                     "component": "foundation", "dependency": crate, "target": "node115",
                     "start": r["start"], "end": r["end"], "target_body_sha256": r["target_body_sha256"],
                     "source": {"path": ITEM + "/bodies.bin", "encoding": "binary", "offset": f["source_offset"],

@@ -1,0 +1,38 @@
+running 3 tests
+test empty_collection_routes_to_account_but_stopped_collection_does_not ... FAILED
+test last_equal_key_survivor_receives_signed_residual_with_saturation ... FAILED
+test truncation_remainder_goes_to_first_sorted_difference_only ... FAILED
+
+failures:
+
+---- empty_collection_routes_to_account_but_stopped_collection_does_not stdout ----
+
+thread 'empty_collection_routes_to_account_but_stopped_collection_does_not' (239270) panicked at tests/backstop_residual.rs:67:9:
+assertion `left == right` failed
+  left: -9223372036854775808
+ right: 9223372036854775807
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- last_equal_key_survivor_receives_signed_residual_with_saturation stdout ----
+
+thread 'last_equal_key_survivor_receives_signed_residual_with_saturation' (239271) panicked at tests/backstop_residual.rs:51:9:
+assertion `left == right` failed
+  left: ([[3, 1, 9223372036854775809, 7]], false)
+ right: ([[3, 2, 9223372036854775808, 7]], false)
+
+---- truncation_remainder_goes_to_first_sorted_difference_only stdout ----
+
+thread 'truncation_remainder_goes_to_first_sorted_difference_only' (239272) panicked at tests/backstop_residual.rs:35:5:
+assertion `left == right` failed
+  left: [[0, 2, 0, 2], [1, 1, 0, 2]]
+ right: [[0, 1, 1, 2], [1, 1, 0, 2]]
+
+
+failures:
+    empty_collection_routes_to_account_but_stopped_collection_does_not
+    last_equal_key_survivor_receives_signed_residual_with_saturation
+    truncation_remainder_goes_to_first_sorted_difference_only
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test backstop_residual`

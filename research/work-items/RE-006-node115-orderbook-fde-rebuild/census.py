@@ -144,7 +144,8 @@ def candidates():
     doc = json.loads((HERE / CANDIDATES).read_text())
     if doc['target_sha256'] != TARGET_SHA256:
         raise SystemExit('candidate list digest mismatch')
-    return {int(x['start'], 16): (int(x['end'], 16), x['attribution']) for x in doc['fdes']}
+    return {int(x['start'], 16): (int(x['end'], 16), x['attribution'])
+            for x in doc['fdes'] + doc.get('extension_fdes', [])}
 
 
 def object_functions(obj):

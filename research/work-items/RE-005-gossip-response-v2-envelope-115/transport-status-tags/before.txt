@@ -1,0 +1,29 @@
+running 2 tests
+test inner_round_marker ... FAILED
+test outer_status_marker ... FAILED
+
+failures:
+
+---- inner_round_marker stdout ----
+
+thread 'inner_round_marker' (218795) panicked at tests/gossip_status_tags.rs:33:9:
+assertion `left == right` failed
+  left: (Err(UnexpectedVariant { type_name: "Option", allowed: Range { min: 0, max: 1 }, found: 2 }), 7, 38)
+ right: (Err(UnexpectedVariant { type_name: "core::option::Option<l1::node_types::round::Round>", allowed: Range { min: 0, max: 1 }, found: 2 }), 7, 38)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- outer_status_marker stdout ----
+
+thread 'outer_status_marker' (218796) panicked at tests/gossip_status_tags.rs:33:9:
+assertion `left == right` failed
+  left: (Err(UnexpectedVariant { type_name: "Option", allowed: Range { min: 0, max: 1 }, found: 2 }), 2, 5)
+ right: (Err(UnexpectedVariant { type_name: "core::option::Option<node::gossip_rpc::GossipStatus>", allowed: Range { min: 0, max: 1 }, found: 2 }), 2, 5)
+
+
+failures:
+    inner_round_marker
+    outer_status_marker
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test gossip_status_tags`

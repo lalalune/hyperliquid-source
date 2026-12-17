@@ -5,8 +5,9 @@ Component `dex-registry`, Linux x86-64 node #115, SHA-256
 
 Question: identity-batch-9 left the MessagePack readers of `Hip3State` and
 `Hip3BackstopLiquidatorState` and all JSON readers open. What types do they
-use? 55 complete FDEs (82,104 bytes) that no packet held match outside
-relocation fields. Results are in [census.json](census.json).
+use? 55 complete FDEs (82,104 bytes) match outside relocation
+fields. Results are in [census.json](census.json). Another packet registered 11
+of the `rust-core` FDEs first; this one registers the other 44 (78,525 bytes).
 
 | Attribution | Windows | Bytes | Raw-equal bytes |
 |---|---:|---:|---:|

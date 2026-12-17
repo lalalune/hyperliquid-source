@@ -1,0 +1,10 @@
+[package]
+name = "support"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(neg_readonly_sink)", "cfg(neg_light_ev)"] }

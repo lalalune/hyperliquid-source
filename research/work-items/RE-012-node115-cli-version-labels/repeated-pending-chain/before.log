@@ -1,0 +1,99 @@
+RE-001 #3906 Linux x86-64 node #115
+84df54db84cd29504328f349028dc75f4edbc476
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+e729afcf0462fb930a327d7d8aa533b45ec455f4dbe8c72419b5c5efd624e711  work/3906/src/hl-node/Cargo.lock
+252da6fc0fef17ae4b5689da5eb54da19bcefb3d046ef41ef7d629c24927cca8  work/3906/src/hl-node/src/cli.rs
+ab8ecb42046f5434b40a20abbe854cf02a00b879bfd5c6afd2053ba52bd6d19e  work/3906/src/hl-node/tests/root_chain.rs
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+cargo +stable test --locked --offline --manifest-path work/3906/src/hl-node/Cargo.toml --target-dir work/3906/target --config "patch.crates-io.cpufeatures.path='$PWD/src/node115-db/vendor/cpufeatures-0.3.1'" --test root_chain --test root_chain_scope --test pending_child --test pending_run_values --test writer_switch_suffix --test child_switches --test command_help --test command_version -- --test-threads=1
+     Running tests/child_switches.rs (work/3906/target/debug/deps/child_switches-7c7765e1ec356c64)
+
+running 2 tests
+test repeated_child_arguments_are_checked_after_their_values ... ok
+test snapshot_switches_keep_presence_without_binding_suffix_values ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/command_help.rs (work/3906/target/debug/deps/command_help-926fcc6db7d4642b)
+
+running 4 tests
+test both_help_forms_select_each_of_the_fourteen_commands ... ok
+test missing_subcommand_reports_root_help_as_a_failure ... ok
+test root_help_and_unknown_help_targets_stay_separate ... ok
+test snapshot_help_distinguishes_required_values_and_flags ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.85s
+
+     Running tests/command_version.rs (work/3906/target/debug/deps/command_version-be2603ca80611ab3)
+
+running 2 tests
+test child_version_reports_qualified_command_name_and_child_version ... ok
+test root_version_reports_target_build_stamp ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/pending_child.rs (work/3906/target/debug/deps/pending_child-bcddf57253d1cd18)
+
+running 2 tests
+test attached_switch_spelling_is_a_path_but_separate_switch_is_not ... ok
+test pending_child_values_preserve_scan_errors_and_command_actions ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/pending_run_values.rs (work/3906/target/debug/deps/pending_run_values-f130a29ee64288c2)
+
+running 3 tests
+test omitted_empty_attached_and_separate_values_are_distinct ... ok
+test pending_values_do_not_fall_back_or_consume_the_next_long_switch ... ok
+test run_value_callbacks_precede_the_same_keys_count_check ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/root_chain.rs (work/3906/target/debug/deps/root_chain-81a87d9be271269e)
+
+running 9 tests
+test attached_display_text_is_still_a_chain_value ... ok
+test chain_callbacks_precede_occurrence_limit ... ok
+test long_display_flags_use_the_name_before_the_first_equals ... ok
+test pending_chain_counts_the_next_chain_as_an_option ... FAILED
+test pending_chain_leaves_display_flags_at_the_root ... ok
+test pending_style_leaves_short_display_flags_with_the_child ... ok
+test recursive_results_precede_the_parent_callback ... ok
+test repeated_pending_chain_defers_to_child_and_display_actions ... FAILED
+test repeated_pending_chain_validates_only_supplied_values ... FAILED
+
+failures:
+
+---- pending_chain_counts_the_next_chain_as_an_option stdout ----
+
+thread 'pending_chain_counts_the_next_chain_as_an_option' (173726) panicked at tests/root_chain.rs:122:13:
+assertion `left == right` failed: ["--chain", "--chain", "Testnet", "run-validator"]
+  left: Err(UnknownSubcommand("Testnet"))
+ right: Err(RepeatedOption("chain"))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- repeated_pending_chain_defers_to_child_and_display_actions stdout ----
+
+thread 'repeated_pending_chain_defers_to_child_and_display_actions' (173730) panicked at tests/root_chain.rs:161:5:
+assertion `left == right` failed
+  left: Err(UnknownSubcommand("Sandbox"))
+ right: Ok(CommandVersion(RunValidator))
+
+---- repeated_pending_chain_validates_only_supplied_values stdout ----
+
+thread 'repeated_pending_chain_validates_only_supplied_values' (173731) panicked at tests/root_chain.rs:142:9:
+assertion `left == right` failed: ["--chain", "--chain=bad", "run-validator"]
+  left: Err(InvalidChain("--chain=bad"))
+ right: Err(InvalidChain("bad"))
+
+
+failures:
+    pending_chain_counts_the_next_chain_as_an_option
+    repeated_pending_chain_defers_to_child_and_display_actions
+    repeated_pending_chain_validates_only_supplied_values
+
+test result: FAILED. 6 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test root_chain`
+exit 101

@@ -1,0 +1,18 @@
+[package]
+name = "node"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[[bin]]
+name = "hl"
+path = "src/main.rs"
+
+[dependencies]
+base = { path = "../base" }
+logs = { path = "../logs" }
+sampler = { path = "../sampler" }
+anyhow = "=1.0.86"
+parking_lot = "=0.12.3"
+tikv-jemallocator = "=0.6.0"

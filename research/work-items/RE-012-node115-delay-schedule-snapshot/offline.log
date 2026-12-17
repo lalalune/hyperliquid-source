@@ -1,0 +1,287 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ bash research/work-items/RE-012-node115-delay-schedule-snapshot/build.sh /tmp/fmt/out2
+rustc 1.95.0 (59807616e 2026-04-14)
+405 |     pub fn chain(&self) -> Chain {
+help: use `'_` for type paths
+405 |     pub fn chain(&self) -> Chain<'_> {
+894 |     fn erase(&self) -> Ref<ErrorImpl> {
+help: use `'_` for type paths
+894 |     fn erase(&self) -> Ref<'_, ErrorImpl> {
+903 |     pub(crate) unsafe fn error(this: Ref<Self>) -> &(dyn StdError + Send + Sync + 'static) {
+help: use `'_` for type paths
+903 |     pub(crate) unsafe fn error(this: Ref<'_, Self>) -> &(dyn StdError + Send + Sync + 'static) {
+910 |     pub(crate) unsafe fn error_mut(this: Mut<Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+help: use `'_` for type paths
+910 |     pub(crate) unsafe fn error_mut(this: Mut<'_, Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+926 |     pub(crate) unsafe fn backtrace(this: Ref<Self>) -> &Backtrace {
+help: use `'_` for type paths
+926 |     pub(crate) unsafe fn backtrace(this: Ref<'_, Self>) -> &Backtrace {
+48 |     pub fn by_ref(&self) -> Ref<T> {
+help: use `'_` for type paths
+48 |     pub fn by_ref(&self) -> Ref<'_, T> {
+55 |     pub fn by_mut(&mut self) -> Mut<T> {
+help: use `'_` for type paths
+55 |     pub fn by_mut(&mut self) -> Mut<'_, T> {
+48 |     target_arch = "mipsel",
+            [lints.rust]
+            unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_arch, values("mipsel"))'] }
+57 |     target_arch = "powerpc64le",
+            [lints.rust]
+            unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_arch, values("powerpc64le"))'] }
+$ python3 -B research/work-items/RE-012-node115-delay-schedule-snapshot/verify.py --model /tmp/fmt/out2/hl --check
+{"delay-schedule": {"target_bytes": 976, "model_bytes": 980, "target_instructions": 214, "model_instructions": 215, "aligned_equal_instructions": 206, "residual_hunks": 8}, "controls_rejected": 4}
+$ python3 -B research/work-items/RE-012-node115-delay-schedule-snapshot/verify.py --check
+{"delay-schedule": {"target_bytes": 976, "model_bytes": 980, "target_instructions": 214, "model_instructions": 215, "aligned_equal_instructions": 206, "residual_hunks": 8}, "controls_rejected": 4}
+$ python3 -B research/work-items/RE-012-node115-delay-schedule-snapshot/experiments.py /tmp/fmt/exp
+{"variant": "baseline", "model_bytes": 980, "model_instructions": 215, "aligned_equal_instructions": 206, "residual_hunks": 8}
+{"variant": "flag passed by value", "model_bytes": 974, "model_instructions": 214, "aligned_equal_instructions": 204, "residual_hunks": 9}
+{"variant": "flag read first inside the closure", "model_bytes": 984, "model_instructions": 218, "aligned_equal_instructions": 199, "residual_hunks": 11}
+{"variant": "no separate timed() tuple layer", "model_bytes": 939, "model_instructions": 211, "aligned_equal_instructions": 146, "residual_hunks": 29}
+{"variant": "sample check without the allow argument", "model_bytes": 980, "model_instructions": 215, "aligned_equal_instructions": 206, "residual_hunks": 8}
+{"variant": "closure consumes the guard", "model_bytes": 978, "model_instructions": 219, "aligned_equal_instructions": 142, "residual_hunks": 30}
+$ python3 /tmp/fmt/facts.py   (callee registry lookup, script inlined below)
+import json, glob
+want = {0x583f8e0: "VecDeque clone", 0x5219820: "BTreeMap clone_subtree", 0x4e395b0: "&anyhow::Error Display",
+        0x582a220: "LimitedDisplay Display", 0x57d2c90: "tracked file reload", 0x4f0fce0: "caller",
+        0x1562120: "sampler", 0x150b310: "report"}
+seen = {}
+for f in sorted(glob.glob("research/byte-windows/*.json")):
+    for w in json.load(open(f))["windows"]:
+        s = w["start"] if isinstance(w["start"], int) else int(w["start"], 16)
+        if s in want:
+            seen[s] = (w["id"], w["component"], f.split("/")[-1])
+for s, what in want.items():
+    print(hex(s), what, "registered:", seen.get(s, "no window"))
+0x583f8e0 VecDeque clone registered: ('node115-deps-wave-copies-583f8e0', 'foundation', 'deps-wave-3929.json')
+0x5219820 BTreeMap clone_subtree registered: ('node115-w4-thinlto-rust-alloc-5219820', 'foundation', 'dep-rust-alloc-01.json')
+0x4e395b0 &anyhow::Error Display registered: ('node115-rateconfig-4e395b0', 'transport', 'dep-rust-core-01.json')
+0x582a220 LimitedDisplay Display registered: ('node115-fp-abci-state-diagnostic-message-582a220', 'abci', 'fp-abci.json')
+0x57d2c90 tracked file reload registered: no window
+0x4f0fce0 caller registered: ('node115-fp-foundation-lock-snapshot-4f0fce0', 'foundation', 'fp-foundation.json')
+0x1562120 sampler registered: ('node115-fp-sampler-1562120', 'foundation', 'fp-foundation.json')
+0x150b310 report registered: no window
+$ readelf -rW artifacts/node/115/hl-node | grep -E slots
+000000000649f950  0000000000000008 R_X86_64_RELATIVE                         445db6
+00000000064a3eb8  0000000000000008 R_X86_64_RELATIVE                         4449e9
+00000000064b0c18  0000000000000008 R_X86_64_RELATIVE                         4345eb
+00000000064df830  0000000000000008 R_X86_64_RELATIVE                         1680c10
+00000000064e01f8  0000000000000008 R_X86_64_RELATIVE                         5bb59d0
+00000000064e0b18  0000000000000008 R_X86_64_RELATIVE                         150b310
+00000000064e0f38  0000000000000008 R_X86_64_RELATIVE                         5bb5650
+00000000064e1028  0000000000000008 R_X86_64_RELATIVE                         1562120
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x4fbb630 --stop-address=0x4fbba00 artifacts/node/115/hl-node
+ 4fbb630:	push   rbp
+ 4fbb631:	push   r15
+ 4fbb633:	push   r14
+ 4fbb635:	push   r13
+ 4fbb637:	push   r12
+ 4fbb639:	push   rbx
+ 4fbb63a:	sub    rsp,0xb8
+ 4fbb641:	mov    rbx,rsi
+ 4fbb644:	mov    QWORD PTR [rsp+0xa8],rdi
+ 4fbb64c:	movzx  r14d,BYTE PTR [rdx]
+ 4fbb650:	mov    edi,0x1
+ 4fbb655:	call   5c842e0
+ 4fbb65a:	mov    r12,rax
+ 4fbb65d:	mov    r13d,edx
+ 4fbb660:	mov    cl,0x1
+ 4fbb662:	xor    eax,eax
+ 4fbb664:	lock cmpxchg BYTE PTR [rbx],cl
+ 4fbb668:	jne    4fbb962
+ 4fbb66e:	mov    edi,0x1
+ 4fbb673:	call   5c842e0
+ 4fbb678:	mov    r15,rax
+ 4fbb67b:	mov    ebp,edx
+ 4fbb67d:	mov    QWORD PTR [rsp],rax
+ 4fbb681:	mov    DWORD PTR [rsp+0x8],edx
+ 4fbb685:	mov    QWORD PTR [rsp+0x70],r12
+ 4fbb68a:	mov    DWORD PTR [rsp+0x78],r13d
+ 4fbb68f:	lea    rdi,[rsp+0x20]
+ 4fbb694:	mov    r12,rsp
+ 4fbb697:	lea    rdx,[rsp+0x70]
+ 4fbb69c:	mov    rsi,r12
+ 4fbb69f:	call   5c84210
+ 4fbb6a4:	cmp    BYTE PTR [rsp+0x20],0x0
+ 4fbb6a9:	xorpd  xmm0,xmm0
+ 4fbb6ad:	movsd  QWORD PTR [rsp+0x58],xmm0
+ 4fbb6b3:	jne    4fbb6eb
+ 4fbb6b5:	movsd  xmm1,QWORD PTR [rsp+0x28]
+ 4fbb6bb:	xorps  xmm0,xmm0
+ 4fbb6be:	cvtsi2sd xmm0,DWORD PTR [rsp+0x30]
+ 4fbb6c4:	unpcklps xmm1,XMMWORD PTR [rip+0xfffffffffb495b45]        # 451210
+ 4fbb6cb:	subpd  xmm1,XMMWORD PTR [rip+0xfffffffffb494a9d]        # 450170
+ 4fbb6d3:	movapd xmm2,xmm1
+ 4fbb6d7:	unpckhpd xmm2,xmm1
+ 4fbb6db:	addsd  xmm2,xmm1
+ 4fbb6df:	divsd  xmm0,QWORD PTR [rip+0xfffffffffb49d669]        # 458d50
+ 4fbb6e7:	addsd  xmm0,xmm2
+ 4fbb6eb:	ucomisd xmm0,QWORD PTR [rip+0xfffffffffb49d91d]        # 459010
+ 4fbb6f3:	je     4fbb6fb
+ 4fbb6f5:	movsd  QWORD PTR [rsp+0x58],xmm0
+ 4fbb6fb:	lea    rdi,[rbx+0x8]
+ 4fbb6ff:	lea    rsi,[rip+0x14e424a]        # 649f950
+ 4fbb706:	call   57d2c90
+ 4fbb70b:	cmp    QWORD PTR [rbx+0x60],0x0
+ 4fbb710:	je     4fbb797
+ 4fbb716:	lea    rax,[rbx+0x60]
+ 4fbb71a:	mov    QWORD PTR [rsp+0xb0],rax
+ 4fbb722:	mov    QWORD PTR [rsp+0x20],0x0
+ 4fbb72b:	mov    DWORD PTR [rsp+0x30],0x0
+ 4fbb733:	mov    WORD PTR [rsp+0x34],0x0
+ 4fbb73a:	lea    rax,[rsp+0xb0]
+ 4fbb742:	mov    QWORD PTR [rsp],rax
+ 4fbb746:	lea    rax,[rip+0xffffffffffe7de63]        # 4e395b0
+ 4fbb74d:	mov    QWORD PTR [rsp+0x8],rax
+ 4fbb752:	lea    rax,[rip+0xfffffffffb48850e]        # 443c67
+ 4fbb759:	mov    QWORD PTR [rsp+0x60],rax
+ 4fbb75e:	mov    QWORD PTR [rsp+0x68],r12
+ 4fbb763:	lea    rax,[rsp+0x60]
+ 4fbb768:	mov    QWORD PTR [rsp+0x70],rax
+ 4fbb76d:	lea    rax,[rip+0x86eaac]        # 582a220
+ 4fbb774:	mov    QWORD PTR [rsp+0x78],rax
+ 4fbb779:	lea    rsi,[rip+0xfffffffffb4800d7]        # 43b857
+ 4fbb780:	lea    rcx,[rip+0x14f5491]        # 64b0c18
+ 4fbb787:	lea    rdi,[rsp+0x20]
+ 4fbb78c:	lea    rdx,[rsp+0x70]
+ 4fbb791:	call   QWORD PTR [rip+0x1525381]        # 64e0b18
+ 4fbb797:	cmp    BYTE PTR [rbx+0x40],0x0
+ 4fbb79b:	jne    4fbb7ba
+ 4fbb79d:	test   r14b,0x1
+ 4fbb7a1:	jne    4fbb7ba
+ 4fbb7a3:	movabs rax,0x8000000000000000
+ 4fbb7ad:	inc    rax
+ 4fbb7b0:	mov    QWORD PTR [rsp+0x70],rax
+ 4fbb7b5:	jmp    4fbb850
+ 4fbb7ba:	lea    rsi,[rbx+0x20]
+ 4fbb7be:	xor    eax,eax
+ 4fbb7c0:	cmp    rax,QWORD PTR [rsi]
+ 4fbb7c3:	jno    4fbb7f1
+ 4fbb7c5:	movabs r14,0x8000000000000000
+ 4fbb7cf:	cmp    QWORD PTR [rbx+0x38],0x0
+ 4fbb7d4:	je     4fbb817
+ 4fbb7d6:	mov    rsi,QWORD PTR [rbx+0x28]
+ 4fbb7da:	test   rsi,rsi
+ 4fbb7dd:	je     4fbb985
+ 4fbb7e3:	mov    rdx,QWORD PTR [rbx+0x30]
+ 4fbb7e7:	mov    rdi,rsp
+ 4fbb7ea:	call   5219820
+ 4fbb7ef:	jmp    4fbb828
+ 4fbb7f1:	lea    rdi,[rsp+0x20]
+ 4fbb7f6:	call   583f8e0
+ 4fbb7fb:	mov    r14,QWORD PTR [rsp+0x20]
+ 4fbb800:	movupd xmm0,XMMWORD PTR [rsp+0x28]
+ 4fbb806:	movapd XMMWORD PTR [rsp],xmm0
+ 4fbb80b:	mov    rax,QWORD PTR [rsp+0x38]
+ 4fbb810:	mov    QWORD PTR [rsp+0x10],rax
+ 4fbb815:	jmp    4fbb828
+ 4fbb817:	mov    QWORD PTR [rsp],0x0
+ 4fbb81f:	mov    QWORD PTR [rsp+0x10],0x0
+ 4fbb828:	mov    QWORD PTR [rsp+0x70],r14
+ 4fbb82d:	mov    rax,QWORD PTR [rsp]
+ 4fbb831:	mov    QWORD PTR [rsp+0x78],rax
+ 4fbb836:	mov    rax,QWORD PTR [rsp+0x8]
+ 4fbb83b:	mov    QWORD PTR [rsp+0x80],rax
+ 4fbb843:	mov    rax,QWORD PTR [rsp+0x10]
+ 4fbb848:	mov    QWORD PTR [rsp+0x88],rax
+ 4fbb850:	xor    ecx,ecx
+ 4fbb852:	mov    al,0x1
+ 4fbb854:	lock cmpxchg BYTE PTR [rbx],cl
+ 4fbb858:	jne    4fbb975
+ 4fbb85e:	mov    edi,0x1
+ 4fbb863:	call   5c842e0
+ 4fbb868:	mov    QWORD PTR [rsp+0x60],rax
+ 4fbb86d:	mov    DWORD PTR [rsp+0x68],edx
+ 4fbb871:	mov    QWORD PTR [rsp],r15
+ 4fbb875:	mov    DWORD PTR [rsp+0x8],ebp
+ 4fbb879:	lea    rdi,[rsp+0x20]
+ 4fbb87e:	lea    rsi,[rsp+0x60]
+ 4fbb883:	mov    rdx,rsp
+ 4fbb886:	call   5c84210
+ 4fbb88b:	cmp    BYTE PTR [rsp+0x20],0x0
+ 4fbb890:	xorpd  xmm0,xmm0
+ 4fbb894:	xorpd  xmm1,xmm1
+ 4fbb898:	jne    4fbb8d0
+ 4fbb89a:	movsd  xmm2,QWORD PTR [rsp+0x28]
+ 4fbb8a0:	xorps  xmm1,xmm1
+ 4fbb8a3:	cvtsi2sd xmm1,DWORD PTR [rsp+0x30]
+ 4fbb8a9:	unpcklps xmm2,XMMWORD PTR [rip+0xfffffffffb495960]        # 451210
+ 4fbb8b0:	subpd  xmm2,XMMWORD PTR [rip+0xfffffffffb4948b8]        # 450170
+ 4fbb8b8:	movapd xmm3,xmm2
+ 4fbb8bc:	unpckhpd xmm3,xmm2
+ 4fbb8c0:	addsd  xmm3,xmm2
+ 4fbb8c4:	divsd  xmm1,QWORD PTR [rip+0xfffffffffb49d484]        # 458d50
+ 4fbb8cc:	addsd  xmm1,xmm3
+ 4fbb8d0:	ucomisd xmm1,QWORD PTR [rip+0xfffffffffb49d738]        # 459010
+ 4fbb8d8:	je     4fbb8de
+ 4fbb8da:	movapd xmm0,xmm1
+ 4fbb8de:	movups xmm1,XMMWORD PTR [rsp+0x70]
+ 4fbb8e3:	movupd xmm2,XMMWORD PTR [rsp+0x80]
+ 4fbb8ec:	movaps XMMWORD PTR [rsp+0x20],xmm1
+ 4fbb8f1:	movapd XMMWORD PTR [rsp+0x30],xmm2
+ 4fbb8f7:	movsd  xmm1,QWORD PTR [rsp+0x58]
+ 4fbb8fd:	movsd  QWORD PTR [rsp+0x40],xmm1
+ 4fbb903:	movsd  QWORD PTR [rsp+0x48],xmm0
+ 4fbb909:	cmp    BYTE PTR [rbx+0x340],0x1
+ 4fbb910:	jne    4fbb91d
+ 4fbb912:	mov    edi,0x32
+ 4fbb917:	call   QWORD PTR [rip+0x152570b]        # 64e1028
+ 4fbb91d:	movaps xmm0,XMMWORD PTR [rsp+0x20]
+ 4fbb922:	movaps xmm1,XMMWORD PTR [rsp+0x30]
+ 4fbb927:	movaps xmm2,XMMWORD PTR [rsp+0x40]
+ 4fbb92c:	movaps XMMWORD PTR [rsp+0x90],xmm2
+ 4fbb934:	movaps XMMWORD PTR [rsp+0x80],xmm1
+ 4fbb93c:	movaps XMMWORD PTR [rsp+0x70],xmm0
+ 4fbb941:	mov    rax,QWORD PTR [rsp+0xa8]
+ 4fbb949:	movups XMMWORD PTR [rax+0x10],xmm1
+ 4fbb94d:	movups XMMWORD PTR [rax],xmm0
+ 4fbb950:	add    rsp,0xb8
+ 4fbb957:	pop    rbx
+ 4fbb958:	pop    r12
+ 4fbb95a:	pop    r13
+ 4fbb95c:	pop    r14
+ 4fbb95e:	pop    r15
+ 4fbb960:	pop    rbp
+ 4fbb961:	ret
+ 4fbb962:	mov    rdi,rbx
+ 4fbb965:	mov    edx,0x3b9aca00
+ 4fbb96a:	call   QWORD PTR [rip+0x1524888]        # 64e01f8
+ 4fbb970:	jmp    4fbb66e
+ 4fbb975:	mov    rdi,rbx
+ 4fbb978:	xor    esi,esi
+ 4fbb97a:	call   QWORD PTR [rip+0x15255b8]        # 64e0f38
+ 4fbb980:	jmp    4fbb85e
+ 4fbb985:	lea    rdi,[rip+0x14e852c]        # 64a3eb8
+ 4fbb98c:	call   QWORD PTR [rip+0x1523e9e]        # 64df830
+ 4fbb992:	ud2
+ 4fbb994:	mov    r14,rax
+ 4fbb997:	lea    rdi,[rsp+0x20]
+ 4fbb99c:	call   4f30810
+ 4fbb9a1:	jmp    4fbb9e5
+ 4fbb9a3:	call   QWORD PTR [rip+0x1523b17]        # 64df4c0
+ 4fbb9a9:	mov    r14,rax
+ 4fbb9ac:	lea    rdi,[rsp+0x70]
+ 4fbb9b1:	call   4f2d6d0
+ 4fbb9b6:	jmp    4fbb9e5
+ 4fbb9b8:	mov    r14,rax
+ 4fbb9bb:	xor    ecx,ecx
+ 4fbb9bd:	mov    al,0x1
+ 4fbb9bf:	lock cmpxchg BYTE PTR [rbx],cl
+ 4fbb9c3:	je     4fbb9e5
+ 4fbb9c5:	mov    rdi,rbx
+ 4fbb9c8:	xor    esi,esi
+ 4fbb9ca:	call   QWORD PTR [rip+0x1525568]        # 64e0f38
+ 4fbb9d0:	jmp    4fbb9e5
+ 4fbb9d2:	call   QWORD PTR [rip+0x1523ae8]        # 64df4c0
+ 4fbb9d8:	mov    r14,rax
+ 4fbb9db:	xor    ecx,ecx
+ 4fbb9dd:	mov    al,0x1
+ 4fbb9df:	lock cmpxchg BYTE PTR [rbx],cl
+ 4fbb9e3:	jne    4fbb9ed
+ 4fbb9e5:	mov    rdi,r14
+ 4fbb9e8:	call   63f0a50 <_Unwind_Resume@plt>
+ 4fbb9ed:	mov    rdi,rbx
+ 4fbb9f0:	xor    esi,esi
+ 4fbb9f2:	call   QWORD PTR [rip+0x1525540]        # 64e0f38
+ 4fbb9f8:	jmp    4fbb9e5
+ 4fbb9fa:	call   QWORD PTR [rip+0x1523ac0]        # 64df4c0

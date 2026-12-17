@@ -1,5 +1,5 @@
 [workspace]
-members = ["boundary", "model"]
+members = ["boundary", "model", "reload"]
 
 [package]
 name = "ip-config-reader"
@@ -10,6 +10,7 @@ license = "MIT"
 
 [dependencies]
 model = { path = "model" }
+reload = { path = "reload" }
 anyhow = { path = "../../../src/node115-base/vendor/anyhow-1.0.86" }
 tikv-jemallocator = "=0.6.0"
 
@@ -18,7 +19,7 @@ lto = "thin"
 overflow-checks = true
 
 [profile.release.package.model]
-codegen-units = 16
+codegen-units = 5
 
 [patch.crates-io]
 autocfg = { path = "../../../src/node-runtime/vendor/autocfg-1.5.1" }

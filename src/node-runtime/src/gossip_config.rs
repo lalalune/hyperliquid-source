@@ -267,8 +267,8 @@ impl GossipConfigReloader {
         }
     }
 
-    /// Apply `candidate` only if `metadata_gate_opens(stamp, cached_stamp)` is true
-    /// and `candidate.validate()` succeeds. Returns `Ok(true)` if reloaded.
+    /// Apply a decoded snapshot only for a strictly newer stamp. The root
+    /// assertion belongs to initial construction, not replacement (0x57d311e).
     pub fn try_reload(
         &mut self,
         stamp: [u32; 3],
@@ -289,6 +289,15 @@ impl GossipConfigReloader {
             .map_err(|err| NodeError::Config(format!("metadata for {}: {err}", path.display())))?;
         let stamp = metadata_stamp(path, &metadata)?;
         self.try_reload_with(stamp, || load(path))
+            .inspect_err(|error| {
+                // Only a failed decode of the watched file writes +0x78
+                // (0x57d3104). Stat errors and stale stamps bypass that store.
+                if let Some(file) = &mut self.file
+                    && file.path == path
+                {
+                    file.last_error = Some(error.clone());
+                }
+            })
     }
 
     /// Reload the native gossip configuration file, including its extension-selected decoder.
@@ -296,7 +305,7 @@ impl GossipConfigReloader {
     pub fn try_reload_file(&mut self, path: &Path) -> Result<bool, NodeError> {
         let path = file::resolve_path(path);
         self.try_reload_from_path(&path, |resolved| {
-            GossipConfigFile::read_resolved(resolved)?.into_runtime()
+            GossipConfigFile::read_resolved(resolved).map(GossipConfigFile::into_snapshot)
         })
     }
 
@@ -308,9 +317,7 @@ impl GossipConfigReloader {
         if !metadata_gate_opens(stamp, self.cached_stamp) {
             return Ok(false);
         }
-        let candidate = load()?;
-        candidate.validate()?;
-        self.current = candidate;
+        self.current = load()?;
         self.cached_stamp = stamp;
         #[cfg(unix)]
         if let Some(file) = &mut self.file {

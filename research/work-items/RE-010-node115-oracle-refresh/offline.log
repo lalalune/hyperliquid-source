@@ -1,0 +1,16 @@
+$ python3 research/work-items/RE-010-node115-oracle-refresh/verify.py
+src/exchange/tests/data/oracle_refresh.tsv: 1711 rows
+src/exchange/tests/data/borrow_lend_due.tsv: 788 rows
+0x369a480: 653/802 instructions interpreted
+0x369f730: 120/120 instructions interpreted
+0x4506810: 107/145 instructions interpreted
+0x452aec0: 71/99 instructions interpreted
+0x45547e0: 92/92 instructions interpreted
+0x2be79b4: 62/62 instructions interpreted
+controls: 46, all effective
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/exchange/Cargo.toml --test oracle_refresh
+running 2 tests
+test due_steps_match_the_target ... ok
+test refreshes_match_the_target ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s

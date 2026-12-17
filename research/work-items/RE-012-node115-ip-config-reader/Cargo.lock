@@ -40,6 +40,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "model",
+ "reload",
  "tikv-jemallocator",
 ]
 
@@ -87,6 +88,15 @@ name = "quote"
 version = "1.0.47"
 dependencies = [
  "proc-macro2",
+]
+
+[[package]]
+name = "reload"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "model",
+ "serde",
 ]
 
 [[package]]

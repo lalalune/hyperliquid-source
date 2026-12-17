@@ -1,49 +1,66 @@
 $ rustc +1.95.0 --version
 rustc 1.95.0 (59807616e 2026-04-14)
 $ git rev-parse HEAD  (tree the search ran against)
-d337654c018ba0f05aac4282bcd751e8b82e2bc1
+a26c4fc003705ee8e064dba945498260b4c6bdff
+$ python3 research/work-items/RE-001-node115-upper-l1map-row-drops/gen_sweep.py
+442 layouts in 74 programs
 $ python3 -B research/work-items/RE-001-node115-upper-l1map-row-drops/rebuild.py --build /tmp/l1rows-build --write --discover
-    Finished `release` profile [optimized] target(s) in 4.60s
-lower-half matches not recorded: 33 0x187c720 0x1889bc0 0x188b570 0x188ef10 0x1896bc0 0x18a6a20 0x18aaed0 0x1c57e40 0x1d958b0 0x1da0e10 0x1da1b90 0x1da3d40 0x1da77e0 0x1db4390 0x1db8790 0x22fbcd0 0x23069a0 0x2315980 0x24296d0 0x2433070 0x24b13c0 0x26a92e0 0x26ad620 0x26b7240 0x277d0f0 0x2930c70 0x2deeb20 0x2dffb40 0x30114b0 0x3013ce0 0x302ee70 0x3030160 0x36d2b20
-{"functions": 6, "windows": 30, "bytes": 6606, "relocation_fields": 159, "drop_in_place": {"windows": 28, "bytes": 5672}, "from_iter": {"windows": 2, "bytes": 934}}
+    Finished `release` profile [optimized] target(s) in 2m 04s
+lower-half matches not recorded: 21 0x1c6a640 0x23543f0 0x236f460 0x23766d0 0x246ea90 0x246f1d0 0x24799d0 0x26da020 0x26de670 0x26def20 0x2823500 0x34d1f10 0x34f2b10 0x34f5e40 0x370b790 0x370dcc0 0x38ec6e0 0x38f1740 0x3931530 0x3932d00 0x3938550
+{"functions": 30, "windows": 59, "bytes": 26559, "relocation_fields": 513, "drop": {"windows": 8, "bytes": 1635}, "drop_in_place": {"windows": 28, "bytes": 5672}, "from_iter": {"windows": 19, "bytes": 12256}, "insert_entry": {"windows": 4, "bytes": 6996}}
 $ python3 -B research/work-items/RE-001-node115-upper-l1map-row-drops/rebuild.py   (stored bodies compared with the node again)
-{"functions": 6, "windows": 30, "bytes": 6606, "relocation_fields": 159, "drop_in_place": {"windows": 28, "bytes": 5672}, "from_iter": {"windows": 2, "bytes": 934}}
+{"functions": 30, "windows": 59, "bytes": 26559, "relocation_fields": 513, "drop": {"windows": 8, "bytes": 1635}, "drop_in_place": {"windows": 28, "bytes": 5672}, "from_iter": {"windows": 19, "bytes": 12256}, "insert_entry": {"windows": 4, "bytes": 6996}}
 $ python3 -B research/work-items/RE-001-node115-upper-l1map-row-drops/register.py --write
-windows 30 shard ok
+windows 59 shard ok
 $ python3 -B research/work-items/RE-001-node115-upper-l1map-row-drops/callees.py
-0x3d11430 +89 0x458d960 unregistered
-0x3d11430 +151 0x393e830 unregistered
 0x3d12590 +151 0x393e140 unregistered
-0x3f2b040 +89 0x458d960 unregistered
-0x3f2b040 +151 0x393e830 unregistered
+0x3dcaa40 +559 0x38fb190 unregistered
+0x3dcaa40 +669 0x393fde0 unregistered
+0x3dcaa40 +697 0x393fde0 unregistered
+0x3dcaa40 +718 0x38f3520 unregistered
+0x3dcaa40 +750 0x393fde0 unregistered
+0x3dd4480 +749 0x3938ab0 unregistered
+0x3dd4480 +777 0x3938ab0 unregistered
+0x3dd4480 +798 0x38f3000 unregistered
+0x3dd4480 +830 0x3938ab0 unregistered
 0x3f2c7c0 +151 0x393e140 unregistered
-0x3f41a70 +89 0x458d960 unregistered
-0x3f41a70 +151 0x393e830 unregistered
 0x3f42b80 +151 0x393e140 unregistered
 0x484f040 +151 0x5255470 unregistered
 0x4851420 +155 0x5252e30 unregistered
-0x485e4c0 +89 0x5858d10 unregistered
-0x485e4c0 +151 0x5251430 unregistered
 0x485fea0 +155 0x5252e30 unregistered
 0x4863720 +155 0x5252e30 unregistered
 0x486b0f0 +89 0x585dd60 unregistered
 0x486b0f0 +151 0x5253790 unregistered
-0x487aa00 +89 0x5858d10 unregistered
-0x487aa00 +151 0x5251430 unregistered
 0x487ee80 +155 0x5252e30 unregistered
 0x4c2d560 +89 0x585dd60 unregistered
 0x4c2d560 +151 0x5253790 unregistered
+0x4c6e510 +5583 0x4c29b40 unregistered
 0x4de7040 +151 0x5255470 unregistered
 0x4df2100 +89 0x585dd60 unregistered
 0x4df2100 +151 0x5253790 unregistered
-0x4dfab40 +89 0x5858d10 unregistered
-0x4dfab40 +151 0x5251430 unregistered
 0x4f44670 +183 0x4f8ebb0 unregistered
 0x4f44670 +240 0x4f35690 unregistered
 0x50f2030 +89 0x585ba80 unregistered
 0x50f2030 +155 0x5255d70 unregistered
+0x51b04c0 +146 0x51c1320 unregistered
+0x51b04c0 +188 0x51bb4a0 unregistered
+0x51b4830 +143 0x51c5150 unregistered
+0x51b4830 +185 0x51bcb40 unregistered
+0x51ba520 +187 0x51bf9f0 unregistered
 0x51bca10 +89 0x585dd60 unregistered
 0x51bca10 +151 0x5253790 unregistered
+0x51f2020 +95 0x4c552b0 unregistered
+0x51f3f50 +95 0x4c77b70 unregistered
+0x51f3f50 +391 0x4c30c00 unregistered
+0x51f3f50 +410 0x51c1320 unregistered
+0x5243540 +143 0x51c5150 unregistered
+0x5243540 +185 0x51bcb40 unregistered
+0x5248150 +146 0x51c1320 unregistered
+0x5248150 +188 0x51bb4a0 unregistered
+0x524c040 +183 0x51bd170 unregistered
+0x524c6b0 +146 0x51c3c40 unregistered
+0x524c6b0 +188 0x51bb160 unregistered
+0x524e3b0 +187 0x51bf9f0 unregistered
 0x53da510 +89 0x585dd60 unregistered
 0x53da510 +151 0x5253790 unregistered
 0x57de810 +89 0x585dd60 unregistered
@@ -56,9 +73,33 @@ $ python3 -B research/work-items/RE-001-node115-upper-l1map-row-drops/callees.py
 0x5b18830 +89 0x585dd60 unregistered
 0x5b18830 +151 0x5253790 unregistered
 0x5b28c30 +155 0x5252e30 unregistered
+0x5b7e150 +473 0x5252bc0 unregistered
+0x5b7e150 +565 0x5252bc0 unregistered
+0x5b7e150 +599 0x5252bc0 unregistered
+0x5b7e150 +628 0x5252bc0 unregistered
+0x5b808c0 +608 0x5b0fee0 unregistered
+0x5b808c0 +621 0x5b15150 unregistered
+0x5b8c210 +621 0x5b10d20 unregistered
+0x5b8d870 +495 0x585dd60 unregistered
+0x5b8d870 +608 0x5b183c0 unregistered
+0x5b8e9b0 +473 0x52546f0 unregistered
+0x5b8e9b0 +565 0x52546f0 unregistered
+0x5b8e9b0 +599 0x52546f0 unregistered
+0x5b8e9b0 +628 0x52546f0 unregistered
+0x5b99050 +593 0x5255d70 unregistered
+0x5b99050 +684 0x5255d70 unregistered
+0x5b99050 +718 0x5255d70 unregistered
+0x5b99050 +728 0x5b0fdd0 unregistered
+0x5b99050 +753 0x5255d70 unregistered
 0x5b9de10 +524 0x585ba80 unregistered
 0x5b9de10 +645 0x5b0fdd0 unregistered
-{'unregistered': 47, 'registered': 79}
+0x5b9e6a0 +527 0x585f990 unregistered
+0x5ba51e0 +415 0x5255470 unregistered
+0x5ba51e0 +509 0x5255470 unregistered
+0x5ba51e0 +540 0x5255470 unregistered
+0x5ba51e0 +569 0x5255470 unregistered
+0x5ba5960 +621 0x5b13d70 unregistered
+{'registered': 304, 'unregistered': 86}
 $ python3 work/prsodd/ovl.py   (overlapping node115 windows after registration)
 overlapping pairs 0
 $ python3 research/work-items/RE-001-node115-upper-l1map-row-drops/census.py   (run after registration; count, (length, ring element size, direct calls, registered?, half), example)
@@ -66,11 +107,10 @@ $ python3 research/work-items/RE-001-node115-upper-l1map-row-drops/census.py   (
 3 (194, 56, 3, 'reg', 'U') 0x3d0f180
 1 (194, 104, 3, 'reg', 'L') 0x3002c80
 2 (194, 104, 3, 'reg', 'U') 0x3cee610
-2 (200, 152, 3, 'free', 'L') 0x3013ce0
+2 (200, 152, 3, 'reg', 'L') 0x3013ce0
 3 (200, 152, 3, 'reg', 'U') 0x3d12590
 4 (200, 168, 3, 'reg', 'U') 0x484f040
-18 (200, 304, 3, 'free', 'L') 0x1889bc0
-2 (200, 304, 3, 'reg', 'L') 0x2abe6e0
+20 (200, 304, 3, 'reg', 'L') 0x1889bc0
 16 (200, 304, 3, 'reg', 'U') 0x3d11430
 3 (200, 408, 3, 'reg', 'L') 0x2aa2d70
 2 (202, 40, 3, 'reg', 'L') 0x2c8d1c0
@@ -81,7 +121,7 @@ $ python3 research/work-items/RE-001-node115-upper-l1map-row-drops/census.py   (
 2 (202, 72, 3, 'reg', 'U') 0x3cf6740
 25 (202, 96, 3, 'reg', 'L') 0x1892ee0
 16 (202, 96, 3, 'reg', 'U') 0x3cfb7c0
-13 (208, None, 3, 'free', 'L') 0x187c720
+13 (208, None, 3, 'reg', 'L') 0x187c720
 9 (208, None, 3, 'reg', 'U') 0x4851420
 1 (242, 304, 3, 'free', 'L') 0x2db0800
 1 (242, 304, 3, 'free', 'U') 0x4dc0bd0
