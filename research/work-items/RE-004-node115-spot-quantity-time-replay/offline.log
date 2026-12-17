@@ -1,43 +1,50 @@
 # RE-004 #3908 offline checks, node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
-# base 9879ab85d30c442a60f0e2e493420d26bc94cd40; Linux x86_64; Python 3.12.3; rustc 1.95.0 (59807616e 2026-04-14); rustc 1.94.1 (e408947bf 2026-03-25)
+# base 89d0e0cd3ba0d8986f6106200c5cb39eb0a3397a; Linux x86_64; Python 3.12.3; rustc 1.95.0 (59807616e 2026-04-14); rustc 1.94.1 (e408947bf 2026-03-25)
+# after review finding a202 (T1 leap correction, T6 first-candidate fallback); the last section shows T1 and T6 NOT REJECTED by the 3,072 seeded rows alone
 $ python3 -B research/work-items/RE-004-node115-spot-quantity-time-replay/verify.py --check
 verify: committed vectors and records reproduced
 {
- "cases": 3072,
+ "cases": 3918,
  "controls": {
-  "data: maximum clock seconds 86399 -> 86398": 16,
-  "data: period 30.0 -> 31.0": 2924,
+  "data: maximum clock seconds 86399 -> 86398": 290,
+  "data: period 30.0 -> 31.0": 3490,
   "patch: date setl -> setg": [
-   1337,
+   1895,
    0
   ],
   "patch: nanosecond saturation inverted (cmovne -> cmove)": [
-   2956,
+   3522,
    0
   ],
   "patch: nanoseconds jb -> jae": [
-   114,
+   122,
    0
   ],
   "patch: period count not scaled (mulsd -> nops)": [
-   1593,
+   2151,
    0
   ],
   "patch: seconds setb -> seta": [
    641,
    0
   ],
-  "spec: floor": 1404,
+  "spec: first_keeps_stored": 105,
+  "spec: first_keeps_stored (seeded cases only)": 0,
+  "spec: floor": 1961,
+  "spec: leap_uncorrected": 27,
+  "spec: leap_uncorrected (seeded cases only)": 0,
   "spec: no_saturation": 648,
-  "spec: period31": 2924,
-  "spec: unsigned_date": 95
+  "spec: period31": 3490,
+  "spec: unsigned_date": 281
  },
  "coverage": {
-  "leap_context": 112,
-  "leap_stored": 79,
-  "maximum": 18,
+  "first_overflow": 265,
+  "leap_context": 744,
+  "leap_context_below_first": 558,
+  "leap_stored": 104,
+  "maximum": 298,
   "saturated_nanoseconds": 648,
-  "year_changed": 1145
+  "year_changed": 1517
  },
  "interpreted": {
   "bytes": [
@@ -77,37 +84,42 @@ verify: committed vectors and records reproduced
  },
  "routes": {
   "missing/-": 98,
-  "queue/adjusted": 460,
-  "queue/first": 214,
-  "signal/adjusted": 1632,
-  "signal/first": 668
+  "queue/adjusted": 606,
+  "queue/first": 263,
+  "signal/adjusted": 2122,
+  "signal/first": 829
  },
- "vectors_sha256": "3a3f60b74537dcd3bf37900b16b625cd237074bb56b9e12e3c1b34bb6236d971"
+ "seeded": 3072,
+ "targeted": {
+  "leap_context": 558,
+  "year_end": 288
+ },
+ "vectors_sha256": "8b1312ce800a25fdd4f42428f81daadad7d51ba7a7503e07775d000bc716004f"
 }
 $ cargo +1.95.0 test --offline --locked --manifest-path src/node115-spot-scalar-conversions/Cargo.toml --test time_vectors
 running 2 tests
 test next_time_and_advance_match_machine_replay ... ok
 test corrupted_times_are_rejected ... ok
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
 $ cargo +1.94.1 test --offline --locked --release --manifest-path src/node115-spot-scalar-conversions/Cargo.toml --test time_vectors
 running 2 tests
 test next_time_and_advance_match_machine_replay ... ok
 test corrupted_times_are_rejected ... ok
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 $ cargo +1.95.0 test --offline --locked --manifest-path src/node115-spot-scalar-conversions/Cargo.toml
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
-test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 $ cargo +1.95.0 clippy --offline --locked --manifest-path src/node115-spot-scalar-conversions/Cargo.toml --all-targets -- -D warnings
 error: this `if` statement can be collapsed
    --> src/lib.rs:852:9
-error: could not compile `node115-spot-scalar-conversions` (lib test) due to 1 previous error
-warning: build failed, waiting for other jobs to finish...
 error: could not compile `node115-spot-scalar-conversions` (lib) due to 1 previous error
+error: could not compile `node115-spot-scalar-conversions` (lib test) due to 1 previous error
 exit 101
 $ cargo +1.95.0 clippy --offline --locked --manifest-path src/node115-spot-scalar-conversions/Cargo.toml --all-targets -- -D warnings -A clippy::collapsible_if
 exit 0
@@ -121,4 +133,19 @@ control date order unsigned: exit 101, rejected, failed ['next_time_and_advance_
 control dispatch keeps the first candidate: exit 101, rejected, failed ['next_time_and_advance_match_machine_replay']
 control weekday flags off by one: exit 101, rejected, failed ['next_time_and_advance_match_machine_replay']
 control common-year bit inverted: exit 101, rejected, failed ['next_time_and_advance_match_machine_replay']
+control leap context not taken off the elapsed time (T1): exit 101, rejected, failed ['next_time_and_advance_match_machine_replay']
+control overflowing first candidate keeps the stored clock (T6): exit 101, rejected, failed ['next_time_and_advance_match_machine_replay']
 controls ok
+# Before the fix: the same controls.py (with T1 and T6 added) run against the committed 3,072 seeded rows
+unmodified: exit 0, passed ['corrupted_times_are_rejected', 'next_time_and_advance_match_machine_replay'], failed []
+control periods round down: exit 101, rejected, failed ['next_time_and_advance_match_machine_replay']
+control no nanosecond cap: exit 101, rejected, failed ['next_time_and_advance_match_machine_replay']
+control first candidate 31 s: exit 101, rejected, failed ['next_time_and_advance_match_machine_replay']
+control leap second kept: exit 101, rejected, failed ['next_time_and_advance_match_machine_replay']
+control date order unsigned: exit 101, rejected, failed ['next_time_and_advance_match_machine_replay']
+control dispatch keeps the first candidate: exit 101, rejected, failed ['next_time_and_advance_match_machine_replay']
+control weekday flags off by one: exit 101, rejected, failed ['next_time_and_advance_match_machine_replay']
+control common-year bit inverted: exit 101, rejected, failed ['next_time_and_advance_match_machine_replay']
+control leap context not taken off the elapsed time (T1): exit 0, NOT REJECTED, failed []
+control overflowing first candidate keeps the stored clock (T6): exit 0, NOT REJECTED, failed []
+controls 2 problems

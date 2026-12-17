@@ -19,10 +19,13 @@ offline, execute a fetched block and keep the result when it is killed?
 1. The follower restores a checkpoint of block 1 with open orders 1 and 2.
 2. The seed starts. The follower fetches block 2 from it on ports 3999 and
    4002, executes the signed cancel in it and has the state root computed in
-   advance by a native build. Only order 2 is left in `openOrders`.
+   advance by a native build. Only order 2 is left (read from `webData2`).
 3. Both are killed. The follower restarts alone with the same root and order.
 4. Negative control: with one byte of each stored `ledgers.bin` changed, the
    follower refuses to start and exits with code 4.
+
+The log is from a version of the script that read `openOrders`. A run of the
+present one is in [open-orders-reply](../RE-012-i3929-open-orders-reply/offline.log).
 
 The containers have UID 10000, a read-only root file system and no
 capabilities. They share the loopback interface of a container without a network.

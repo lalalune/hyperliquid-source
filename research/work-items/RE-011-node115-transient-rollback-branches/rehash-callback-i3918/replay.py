@@ -64,6 +64,7 @@ for iteration in range(2):
         r.S.mkdir()
         for name in ("Cargo.lock", "lib.rs", "remove.rs"):
             shutil.copyfile(source/name, r.S/name)
+        (r.S/"vendor").symlink_to((source/"vendor").resolve())
         manifest = (source/"Cargo.toml").read_text()
         assert manifest.count('"inline-more", ') == 1
         (r.S/"Cargo.toml").write_text(manifest.replace('"inline-more", ', ''))

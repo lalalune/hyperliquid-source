@@ -9,6 +9,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
+from byte_progress import load_registry
 from elf_index import sections
 
 PACKET = Path("research/work-items/RE-002-node115-serde-expected-tables-link")
@@ -43,7 +44,7 @@ class SerdeExpectedTables(unittest.TestCase):
         earlier = json.loads((ROOT / SEGMENTS / "comparison.json").read_bytes())["records"]
         partial = (ROOT / SEGMENTS / "placed.bin").read_bytes()
         previous = json.loads((ROOT / PACKET / "previous.json").read_bytes())
-        registry = json.loads((ROOT / "research/byte-windows.json").read_bytes())
+        registry = load_registry(ROOT)
         group = [w for w in registry["windows"] if w["id"].startswith("node115-serde-core-vis")]
         self.assertEqual((len(group), sum(w["end"] - w["start"] for w in group)), (28184, 3333920))
         self.assertTrue(all(w["source"]["body_sha256"] == w["target_body_sha256"] for w in group))

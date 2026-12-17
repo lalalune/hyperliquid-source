@@ -1,0 +1,26 @@
+$ python3 -B research/work-items/RE-009-node115-vtg-record-root/verify.py   # Python 3.12.3, Capstone 5.0.7
+PASS: node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS: 30 functions, 10 descriptors, 13 slots, 81 instructions
+PASS: hand-over + runner replay 17, full slot 32 30, map value 18 runs equal the model
+PASS: controls 6 Some tags, non-empty inner map, 19 result-code checks; 2 mutations
+PASS: 21 oracle lines reproduced
+$ cargo test --offline --locked --manifest-path src/node115-abci/Cargo.toml --test vtg_tracker_root --test signature_tracker_root --test tracker_map_traversal   # rustc 1.95.0
+running 3 tests
+test time_leaves_match_calendar_seconds_including_years_before_one ... ok
+test tracker_subtrees_match_the_independent_reference ... ok
+test order_discriminants_and_counts_change_the_subtree ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test ring_visit_order_matches_the_native_replay ... ok
+test wrapped_ring_feeds_the_tracker_in_visit_order ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 4 tests
+test map_value_sets_keep_their_children_apart ... ok
+test spelled_rows_equal_the_model_and_alternatives_are_rejected ... ok
+test map_values_match_the_emulated_oracle ... ok
+test slot32_subtrees_match_the_emulated_oracle ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ cargo test --offline --locked --manifest-path src/node115-abci/Cargo.toml   # whole crate, summed over test binaries
+passed 160, failed 0, ignored 1
+$ cargo clippy --offline --locked --manifest-path src/node115-abci/Cargo.toml --all-targets   # no diagnostic in vtg_tracker.rs or vtg_tracker_root.rs
+0

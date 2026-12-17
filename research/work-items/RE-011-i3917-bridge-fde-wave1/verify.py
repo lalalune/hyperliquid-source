@@ -334,11 +334,11 @@ def build_and_verify(write: bool = False, double_build: bool = False, test_rust:
         check((PACKET_DIR / "placed.bin").read_bytes() == placed_blob, "placed.bin mismatch")
         check((PACKET_DIR / "comparison.json").read_bytes() == comp_bytes, "comparison.json mismatch")
 
-    # Verify zero overlap against every registered node115 window in the sharded registry
+    # Verify zero overlap against every non-self registered node115 window in the sharded registry (post-promotion safe)
     for rec in records:
         rs, re_ = rec["start"], rec["end"]
         for w in windows:
-            if w.get("target") != "node115":
+            if w.get("target") != "node115" or w["id"].startswith("node115-i3917-bridge-w1-"):
                 continue
             ws, we = w["start"], w["end"]
             check(re_ <= ws or rs >= we, f"Wave 1 window {rec['id']} overlaps {w['id']} ({ws:#x}..{we:#x})")

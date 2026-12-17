@@ -5,7 +5,7 @@ use std::hint::black_box;
 #[global_allocator]
 static ALLOC: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
 fn compact(a: &Action) -> serde_json::Result<Vec<u8>> {
-    serde_json::to_vec(a)
+    node115_alt_trading_action_serialize::to_json(a)
 }
 fn pretty(a: &Action) -> serde_json::Result<Vec<u8>> {
     serde_json::to_vec_pretty(a)

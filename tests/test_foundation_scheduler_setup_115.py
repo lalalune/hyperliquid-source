@@ -12,7 +12,7 @@ import capstone as cs
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from bole_rate115 import load_image
-from byte_progress import compare
+from byte_progress import compare, load_registry
 
 HERE = Path("research/work-items/RE-002-node115-foundation-scheduler-setup")
 TARGET = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -41,7 +41,7 @@ class SchedulerSetup(unittest.TestCase):
         cls.original = load("original.bin")
         cls.fields = cls.doc["objects"][0]["fields"]
         cls.addresses = {r["start"] for r in cls.setups}
-        db = json.loads((ROOT / "research/byte-windows.json").read_bytes())
+        db = load_registry(ROOT)
         cls.windows = {w["start"]: w for w in db["windows"] if w["target"] == "node115"}
 
     def body(self, a):

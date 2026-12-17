@@ -48,11 +48,12 @@ c=src/node115-spot-scalar-conversions/Cargo.toml
 python3 -B $p/verify.py --check   # without --check it rewrites records.json and the vectors
 cargo +1.95.0 test --offline --locked --manifest-path $c --test time_vectors
 cargo +1.94.1 test --offline --locked --release --manifest-path $c --test time_vectors
-python3 -B $p/controls.py         # eight planted model errors must each fail the test
+python3 -B $p/controls.py         # ten planted model errors must each fail the test
 (cd $p && sha256sum -c MANIFEST.sha256)
 ```
 
-`verify.py` takes about 15 s and is deterministic (seed 3908, 3,072 cases).
+`verify.py` takes about 17 s and is deterministic: 3,072 seeded cases (seed 3908), then
+846 targeted clock pairs whose layouts come from seed 3909.
 
 The shared interpreter does not decode `cvtsi2sd xmm1, esi` (`0x2d31185`, 32-bit
 source, no REX.W). `verify.py` decodes that one form in a local `Machine`
@@ -136,12 +137,13 @@ previous 31 December with Monday as 7. The leap-second rule:
 selected value, the other entries, the route, the signal payload `(1<<63)+2` and
 the 40-byte queue entry.
 
-Vectors: 3,072 cases, two thirds rings and one third trees.
+Vectors: 3,918 cases. The first 3,072 are the seeded draw, two thirds rings and one
+third trees.
 
 - Rings have capacity n..n+2 and a random head (1,019 with spare capacity). Trees are
   a leaf root (519) or a height-1 root over 2–4 leaves (505).
 - Stored clocks span years -262143..262142, with year and leap-day boundaries.
-  Among the hits, 79 stored clocks and 112 contexts are leap seconds
+  Among the seeded hits, 79 stored clocks and 112 contexts are leap seconds
   (`secs % 60 == 59`).
 - Contexts fall at the first candidate ±1 ns and ±(1e9-1) ns, -5..95 s and
   30..3600 s after the stored clock, ±days, about 292 years after it (so the
@@ -150,38 +152,96 @@ Vectors: 3,072 cases, two thirds rings and one third trees.
   values. The binary64 seconds at +16 include ±0, ±inf, NaN, subnormals and
   1.2e21.
 
+The seeded draw never reached two branches of the time rule (review finding a202,
+below). Rows 3,072.. are fixed clock pairs for them, interpreted like the others,
+with the key always present:
+
+- `year_end` (288): stored clocks in the last 31 s of 262142-12-31, every second
+  from 86,369 s with cycling nanoseconds, plus 86,369 s + 0 and + 999,999,999 ns,
+  86,370 s + 0 ns and two leap seconds at 86,399 s. From 86,370 s the first
+  candidate leaves the year range and `0x2d310ee` selects the maximum clock;
+  86,369 s + 999,999,999 ns reaches it without overflowing. Each stored clock meets
+  eight contexts: 2024-060 12:00, 86,000 s on the same day, the stored clock itself,
+  86,399 s + 0 ns, the maximum clock - 1 ns, the maximum clock, and the leap
+  seconds 86,399 s + 1e9 ns and + (2e9-1) ns after it.
+- `leap_context` (558): for the day pairs 2016-366/2017-001, 2024-059/2024-060 and
+  -0001-365/0000-001, the first candidate sweeps 86,340..86,399 s of the first day
+  with (candidate, context - 1e9) nanoseconds (0, 0), (5e8, 0) and (0, 1e9-1), and
+  the context is 00:00:59 of the next day inside a leap second. Eighteen more use a
+  leap-second stored clock (86,339 s + 1.5e9 ns) or a context three days on at
+  00:59:59 + 1e9.. ns. In all 558 the context's seconds of day are below the
+  candidate's, so `0x162a290` takes one second off the elapsed time.
+
+All 3,918 rows:
+
 | Route | first candidate | adjusted |
 |---|---:|---:|
-| signal | 668 | 1,632 |
-| queue | 214 | 460 |
+| signal | 829 | 2,122 |
+| queue | 263 | 606 |
 | missing | 98 | |
 
-- Among the hits, 1,145 results change the year and 648 adjusted results hit the
-  `i64::MAX` nanosecond cap.
-- 18 results are the maximum clock. The data control on its seconds changes 16
+- Among the hits, 1,517 results change the year and 648 adjusted results hit the
+  `i64::MAX` nanosecond cap. 265 first candidates overflow the year range (264
+  targeted, one seeded: case 1,960).
+- 298 results are the maximum clock. The data control on its seconds changes 290
   of them.
+- 104 stored clocks and 744 contexts are leap seconds; 558 hits run the leap
+  correction.
 
 Each control must change at least one result:
 
 - byte patches, as (changed results, interpreter errors):
-  - date `setl`→`setg` (1,337, 0);
+  - date `setl`→`setg` (1,895, 0);
   - seconds `setb`→`seta` (641, 0);
-  - nanoseconds `jb`→`jae` (114, 0);
-  - first-candidate saturation inverted, `cmovne`→`cmove` (2,956, 0);
-  - period count not multiplied by 30.0, `mulsd` replaced by `nop`s (1,593, 0);
-- data words: period 30.0→31.0 (2,924), maximum clock seconds 86,399→86,398 (16);
-- Python spec mutants: round down (1,404), no nanosecond cap (648), unsigned date
-  order (95) and a 31 s period (2,924);
-- `controls.py` plants eight wrong rules in a scratch copy of the crate and runs the
+  - nanoseconds `jb`→`jae` (122, 0);
+  - first-candidate saturation inverted, `cmovne`→`cmove` (3,522, 0);
+  - period count not multiplied by 30.0, `mulsd` replaced by `nop`s (2,151, 0);
+- data words: period 30.0→31.0 (3,490), maximum clock seconds 86,399→86,398 (290);
+- Python spec mutants: round down (1,961), no nanosecond cap (648), unsigned date
+  order (281), a 31 s period (3,490), no leap correction (27; 0 among the seeded
+  rows) and an overflowing first candidate that keeps the stored clock (105; 0
+  among the seeded rows);
+- `controls.py` plants ten wrong rules in a scratch copy of the crate and runs the
   test. They are: round down, no cap, a 31 s first candidate, a kept leap second,
-  an unsigned date order, dispatch keeping the first candidate, and two year-flag
-  errors. Each is rejected and the unmodified copy passes;
+  an unsigned date order, dispatch keeping the first candidate, two year-flag
+  errors, and the review's T1 (no leap correction in `seconds_between`) and T6
+  (an overflowing first candidate keeps the stored clock). Each is rejected and
+  the unmodified copy passes;
 - `corrupted_times_are_rejected` flips one digit of the native time or count in
-  every hit, and all 2,974 are rejected.
+  every hit, and all 3,820 are rejected.
+
+### Review correction (finding a202)
+
+The first version of this packet said `side_two_times` matched the vectors
+including leap seconds and the year-range ends. An independent review showed that
+two branches had no vector that could tell them apart:
+
+- T1, the leap correction `later[1] < earlier[1] && later[2] >= NANOS` in
+  `seconds_between`. It runs only for a leap-second context whose seconds of day
+  are below the first candidate's, and no seeded hit had one.
+- T6, the maximum-clock fallback when the first candidate overflows. Only seeded
+  case 1,960 overflows, and its context is later than the stored clock, so keeping
+  the stored clock gives the same maximum clock.
+
+Reproduced here before the fix: with the 3,072 seeded vectors, `controls.py`
+reported both planted rules as NOT REJECTED, and the two Python spec mutants change
+0 seeded results (`records.json`). The targeted rows were added and
+regenerated from the interpreter. All 846 agree with the Python reading and the
+unmodified crate, so the model had no divergence; the vectors were too weak. T1
+now changes 27 results and T6 105, and `controls.py` rejects both. Example from
+the sweep: stored 2016-366 86,339 s + 0 ns, context 2017-001 59 s + 1e9 ns. The
+native time is 2017-001 59 s + 0 ns, 90 s after the first candidate. Without the
+correction the elapsed time is 91 s, giving four periods instead of three.
+
+The other leap branch of `seconds_between`, `later[1] > earlier[1] &&
+earlier[2] >= NANOS`, cannot run in `side_two_times`: its earlier operand is the
+first candidate, which `clock_add` never leaves inside a leap second, and the
+maximum clock is not a leap second either. It mirrors `0x162a290` and has no
+vector.
 
 ## Results and limitations
 
-- 3,072/3,072 vectors match the interpreted #115 bytes. On every hit
+- 3,918/3,918 vectors match the interpreted #115 bytes. On every hit
   `side_two_times` reproduces the native time: first candidate, strict order and
   rounded-up 30 s periods. `dispatch_quantities` and `advance_side_two` reproduce
   the count, the signal or queue choice and the entry. No divergence was found.

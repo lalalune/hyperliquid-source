@@ -7,7 +7,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::num::NonZeroU32;
 
 use node115_assets::qtys::{OverflowKind, RecordingOverflowSink};
-use node115_fees::lifecycle::{FeeLifecycleError, FeeLifecycleTracker};
+use node115_fees::lifecycle::{FeeLifecycleError, FeeLifecycleTracker, UserRewardEntry};
 use node115_fees::selection::{
     AccountWindows, FeeState, FeeStateMap, MmRow, SPECIAL_USERS, SelectionRefusal, StakeRow,
     TierTables, VipRow, WINDOW_DAYS, account_volume, aggregate_accounts, current_state,
@@ -823,4 +823,86 @@ fn lanes_of(rates: BaseFeeRates) -> [f64; 4] {
         rates.spot_cross,
         rates.spot_add,
     ]
+}
+
+/// `research/work-items/RE-010-node115-netting-fees/quotes.tsv`: 1,536 quotes that its `quotes.py`
+/// interprets through `0x3c15ba0` (with `0x3c17390` and `0x3c15810` as real code), the vectors
+/// action-dispatch `Quotes::quote` is tested against. A row is in the scope of
+/// [`quote_standard_perp`] when the record has no trial date (column 6 is 0 or 1; an active record
+/// without one rejoins the no-record path at `0x3c16177`), the multiplier is +0.0 (the operand an
+/// absent multiplier gets from `xorpd` at `0x3c15cfe`) and the reduced byte `+0x10` is clear. The
+/// rate is read through [`FeeStateMap::perp_rate`] and the referral discount through
+/// `FeeLifecycleTracker::active_referral_discount`.
+const NETTING_QUOTES: &str =
+    include_str!("../../../research/work-items/RE-010-node115-netting-fees/quotes.tsv");
+
+#[test]
+fn standard_perp_quotes_match_the_interpreted_netting_records() {
+    // Zero quotes, debits and rebates among the rows in scope.
+    let mut checked = [0; 3];
+    for (case, line) in NETTING_QUOTES.lines().enumerate() {
+        let row: Vec<&str> = line.split_whitespace().collect();
+        assert_eq!(row.len(), 25, "case {case}");
+        let n = |i: usize| row[i].parse::<u64>().unwrap();
+        let f = |i: usize| row[i].parse::<f64>().unwrap();
+        if n(6) == 2 || f(16).to_bits() != 0 || n(17) != 0 {
+            continue;
+        }
+        let user = [n(0) as u8; 20];
+        let mut map = FeeStateMap {
+            base: [f(7), f(8), 0.0, 0.0],
+            states: BTreeMap::new(),
+        };
+        if n(6) == 1 {
+            let state = FeeState {
+                rates: [f(7), f(8), 0.0, 0.0],
+                level: f(11),
+                trial: None,
+                factor: f(13),
+            };
+            map.states.insert(user, state);
+        }
+        let rate = map.perp_rate(&user, n(4) == 1);
+        let schedule = FeeSchedule {
+            rates: BaseFeeRates {
+                perp_cross: f(7),
+                perp_add: f(8),
+                spot_cross: 0.0,
+                spot_add: 0.0,
+            },
+            vip_tiers: Vec::new(),
+            mm_tiers: Vec::new(),
+            referral_discount: f(14),
+            referrer_keep: f(15),
+            destination: [0; 20],
+            extra_destination_fractions: Vec::new(),
+            stake_discount_tiers: Vec::new(),
+            weigh_spot_volume_double: false,
+        };
+        let mut tracker = FeeLifecycleTracker::new(schedule, 1);
+        let state = tracker.user_states.entry(user).or_default();
+        state.referrer = (n(1) != 0).then_some([n(1) as u8; 20]);
+        // One ring row; quotes.py adds a second row of 1 to saturate at u64::MAX.
+        let rows: &[u64] = if n(3) == u64::MAX {
+            &[u64::MAX, 1]
+        } else {
+            &[n(3)]
+        };
+        for (token, &cum_raw_vlm) in rows.iter().enumerate() {
+            let entry = UserRewardEntry {
+                cum_raw_vlm,
+                ..UserRewardEntry::default()
+            };
+            state.token_states.insert(token, entry);
+        }
+        let discount = tracker.active_referral_discount(&user);
+        let quote = quote_standard_perp(rate, discount, n(2)).expect("notional below 2^63");
+        assert_eq!(
+            (quote.debit, quote.rebate, 0),
+            (n(18), n(19), n(20)),
+            "case {case}: {line}"
+        );
+        checked[usize::from(quote.debit != 0) + 2 * usize::from(quote.rebate != 0)] += 1;
+    }
+    assert_eq!(checked, [28, 25, 18]);
 }

@@ -7,28 +7,93 @@
   "component": "storage",
   "dependency": "vendored-crates",
   "window_prefix": "node115-i3910-resid-",
-  "window_count": 1,
+  "window_count": 5,
   "raw_equal_windows": 0,
   "tls_relaxed_windows": 0,
   "location_proven_windows": 0,
   "rejected_first_party_location": 0,
-  "total_bytes": 100,
-  "raw_equal_bytes": 84,
-  "unique_bodies": 1,
-  "bodies_sha256": "53f9518d70b5f838836418f1d5a3aaecab30979bef8d630877ced06edbed6e53",
+  "rejected_small_unbound": 2,
+  "rejected_small_unbound_candidates": [
+    {
+      "start": 74305424,
+      "bytes": 9,
+      "source_symbol": "_ZN6anyhow5error60_$LT$impl$u20$core..fmt..Debug$u20$for$u20$anyhow..Error$GT$3fmt17he0d53e34032955f5E",
+      "relocation_symbols": [
+        "_ZN6anyhow3fmt42_$LT$impl$u20$anyhow..error..ErrorImpl$GT$5debug17h21d6571d75f7f302E"
+      ]
+    },
+    {
+      "start": 90268064,
+      "bytes": 9,
+      "source_symbol": "_ZN6anyhow5error60_$LT$impl$u20$core..fmt..Debug$u20$for$u20$anyhow..Error$GT$3fmt17he0d53e34032955f5E",
+      "relocation_symbols": [
+        "_ZN6anyhow3fmt42_$LT$impl$u20$anyhow..error..ErrorImpl$GT$5debug17h21d6571d75f7f302E"
+      ]
+    }
+  ],
+  "total_bytes": 153,
+  "raw_equal_bytes": 122,
+  "unique_bodies": 4,
+  "bodies_sha256": "b75c72eea57199ae18a81e700fedc2a932c2b7e11d6f616cf4a7ea706328f82e",
   "by_crate": {
     "anyhow": {
       "windows": 1,
       "bytes": 100
+    },
+    "core": {
+      "windows": 4,
+      "bytes": 53
     }
   },
   "records": [
+    {
+      "id": "node115-i3910-resid-1695cd0",
+      "target": "node115",
+      "component": "storage",
+      "dependency": "rust-core",
+      "dependency_identity": "rust-core",
+      "tier": "label-bound-small",
+      "crate": "core",
+      "crate_version": "rustc-1.95.0-sysroot",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 23682256,
+      "end": 23682268,
+      "bytes": 12,
+      "raw_equal": false,
+      "raw_equal_bytes": 8,
+      "relocation_qualified": true,
+      "target_body_sha256": "4ec2d7188ed164c3cd660feaebe5b9d4bdcad377d96105674990188f8acfcdd9",
+      "source_symbol": "_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h8803075e6f9201d7E",
+      "source_body_sha256": "2af153ff34a5defbe547788ed5bbcbc22ca8dfacc39c2aa69e7f01919777b295",
+      "source_offset": 0,
+      "source_body_len": 12,
+      "relocations": [
+        {
+          "offset": 8,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 8,
+          "symbol": "_ZN6anyhow3fmt42_$LT$impl$u20$anyhow..error..ErrorImpl$GT$5debug17h21d6571d75f7f302E",
+          "destination": 105774104,
+          "status": "label-bound",
+          "label": "anyhow (1.0.86) _ZN6anyhow3fmt42_$LT$impl$u20$anyhow..error..ErrorImpl$GT$5debug17hb4600b16adf7c975E"
+        }
+      ],
+      "locations": []
+    },
     {
       "id": "node115-i3910-resid-1696120",
       "target": "node115",
       "component": "storage",
       "dependency": "vendored-crates",
       "dependency_identity": "vendored-crates:anyhow",
+      "tier": "standard",
       "crate": "anyhow",
       "crate_version": "1.0.86",
       "license": "MIT OR Apache-2.0",
@@ -42,7 +107,7 @@
       "target_body_sha256": "815fd044b488356f59f4508bca9dfcf20d9dc483e6931459d4e0af5808571155",
       "source_symbol": "_ZN6anyhow4kind5Adhoc3new17hec33b426c632f2adE",
       "source_body_sha256": "53f9518d70b5f838836418f1d5a3aaecab30979bef8d630877ced06edbed6e53",
-      "source_offset": 0,
+      "source_offset": 12,
       "source_body_len": 100,
       "relocations": [
         {
@@ -94,6 +159,129 @@
           "symbol": "_Unwind_Resume",
           "destination": 104794704,
           "status": "consistent"
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3910-resid-1698d10",
+      "target": "node115",
+      "component": "storage",
+      "dependency": "rust-core",
+      "dependency_identity": "rust-core",
+      "tier": "label-bound-small",
+      "crate": "core",
+      "crate_version": "rustc-1.95.0-sysroot",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 23694608,
+      "end": 23694631,
+      "bytes": 23,
+      "raw_equal": false,
+      "raw_equal_bytes": 19,
+      "relocation_qualified": true,
+      "target_body_sha256": "844d78ac3480a70ead10171cf3fa40212a8a4e03bbe214485c34f1b0e6a32e11",
+      "source_symbol": "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h087f23490bd8c6a3E",
+      "source_body_sha256": "a6708684984e892cd83dd6552e66a8dd8afd5c0670fd51004fe15eeefcd47d26",
+      "source_offset": 112,
+      "source_body_len": 23,
+      "relocations": [
+        {
+          "offset": 19,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 19,
+          "symbol": "_RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter3pad",
+          "destination": 105772832,
+          "status": "label-bound",
+          "label": "rustc 1.95.0 _RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter3pad"
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3910-resid-46dcf90",
+      "target": "node115",
+      "component": "storage",
+      "dependency": "rust-core",
+      "dependency_identity": "rust-core",
+      "tier": "label-bound-small",
+      "crate": "core",
+      "crate_version": "rustc-1.95.0-sysroot",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 74305424,
+      "end": 74305433,
+      "bytes": 9,
+      "raw_equal": false,
+      "raw_equal_bytes": 5,
+      "relocation_qualified": true,
+      "target_body_sha256": "48c1d0995c1e4a9bd874782e5416953553eebbc1df6b0d621623d8d9ed4e47cd",
+      "source_symbol": "_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h331f4c830ab301fbE",
+      "source_body_sha256": "12538037abecfcbb7da84e8557750e6142da2f8206314ca3ce9f3e0ca23eb153",
+      "source_offset": 135,
+      "source_body_len": 9,
+      "relocations": [
+        {
+          "offset": 5,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 5,
+          "symbol": "_RNvXs6_NtNtCsjrHSEGnQ3l9_3std2io5errorNtNtB5_14repr_bitpacked4ReprNtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt",
+          "destination": 105781368,
+          "status": "label-bound",
+          "label": "std (rustc-1.95.0-sysroot) _RNvXs6_NtNtCsjrHSEGnQ3l9_3std2io5errorNtNtB5_14repr_bitpacked4ReprNtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt"
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3910-resid-56161a0",
+      "target": "node115",
+      "component": "storage",
+      "dependency": "rust-core",
+      "dependency_identity": "rust-core",
+      "tier": "label-bound-small",
+      "crate": "core",
+      "crate_version": "rustc-1.95.0-sysroot",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 90268064,
+      "end": 90268073,
+      "bytes": 9,
+      "raw_equal": false,
+      "raw_equal_bytes": 6,
+      "relocation_qualified": true,
+      "target_body_sha256": "56980810105a89bb1abf6919d2c84042672ee991ab973c9957072cc4ea93858a",
+      "source_symbol": "_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h331f4c830ab301fbE",
+      "source_body_sha256": "12538037abecfcbb7da84e8557750e6142da2f8206314ca3ce9f3e0ca23eb153",
+      "source_offset": 135,
+      "source_body_len": 9,
+      "relocations": [
+        {
+          "offset": 5,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 5,
+          "symbol": "_RNvXs6_NtNtCsjrHSEGnQ3l9_3std2io5errorNtNtB5_14repr_bitpacked4ReprNtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt",
+          "destination": 105781368,
+          "status": "label-bound",
+          "label": "std (rustc-1.95.0-sysroot) _RNvXs6_NtNtCsjrHSEGnQ3l9_3std2io5errorNtNtB5_14repr_bitpacked4ReprNtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt"
         }
       ],
       "locations": []

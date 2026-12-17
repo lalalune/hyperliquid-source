@@ -1,0 +1,15 @@
+[package]
+name = "hl_tcell_bin"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+tokio = { version = "=1.53.1", features = ["rt-multi-thread"] }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16

@@ -1,0 +1,337 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-007-node115-vaults-identity-batch-3",
+  "component": "vaults",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "size": 105896032
+  },
+  "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "profile": "cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked; profile opt-level=3, overflow-checks=true, lto=\"thin\", [profile.release.package.hl_i3925_b3_l1] codegen-units=256 (external crate: tikv-jemallocator =0.6.0 as global allocator); RUSTFLAGS=\"-C save-temps\" only to retain post-LTO objects",
+  "summary": {
+    "windows": 1,
+    "unique_bodies": 1,
+    "bytes": 895,
+    "raw_equal_bytes": 791,
+    "relocation_bytes": 108,
+    "non_relocation_bytes": 787,
+    "bodies_bin_sha256": "50b58779cf4ee96b34cc79e23ba22f0ab3833c56049889d88c16d0e0ca596545"
+  },
+  "windows": [
+    {
+      "id": "node115-i3925-b3-vaults-44a9430",
+      "label": "vaults vault_amount (RE-007 i3925-b3 reconstruction; lead l1/src/vault/mod.rs)",
+      "component": "vaults",
+      "target": "node115",
+      "start": 71996464,
+      "end": 71997359,
+      "target_body_sha256": "8493cdb73b53f8f5358ea7359a0ac90b864002c0c6b406b3229f7dfe021d2945",
+      "source": {
+        "path": "research/work-items/RE-007-node115-vaults-identity-batch-3/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "50b58779cf4ee96b34cc79e23ba22f0ab3833c56049889d88c16d0e0ca596545"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-007-node115-vaults-identity-batch-3)",
+      "evidence": "research/work-items/RE-007-node115-vaults-identity-batch-3/windows.json",
+      "relocations": {
+        "path": "research/work-items/RE-007-node115-vaults-identity-batch-3/windows.json",
+        "pointer": [
+          "relocations",
+          0
+        ]
+      }
+    }
+  ],
+  "relocations": [
+    [
+      {
+        "offset": 48,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 54,
+        "kind": 2,
+        "addend": 116,
+        "width": 4
+      },
+      {
+        "offset": 72,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 111,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 155,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 161,
+        "kind": 2,
+        "addend": 76,
+        "width": 4
+      },
+      {
+        "offset": 179,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 326,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 334,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 428,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 550,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 558,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 600,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 684,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 706,
+        "kind": 2,
+        "addend": 116,
+        "width": 4
+      },
+      {
+        "offset": 713,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 720,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 739,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 754,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 776,
+        "kind": 2,
+        "addend": 76,
+        "width": 4
+      },
+      {
+        "offset": 783,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 790,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 809,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 824,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 835,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 864,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 872,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      }
+    ]
+  ],
+  "comparisons": [
+    {
+      "id": "node115-i3925-b3-vaults-44a9430",
+      "start_hex": "0x44a9430",
+      "end_hex": "0x44a97af",
+      "lead": "l1/src/vault_amount.rs",
+      "compiled_symbol": "_ZN14hl_i3925_b3_l112vault_amount8Accounts12vault_amount17h364d4724b42b2362E",
+      "bytes": 895,
+      "raw_equal_bytes": 791,
+      "relocation_bytes": 108,
+      "non_relocation_bytes": 787,
+      "relocation_count": 27,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        48,
+        49,
+        50,
+        54,
+        55,
+        56,
+        57,
+        72,
+        73,
+        74,
+        75,
+        111,
+        112,
+        113,
+        114,
+        155,
+        156,
+        157,
+        161,
+        162,
+        163,
+        164,
+        179,
+        180,
+        181,
+        182,
+        326,
+        327,
+        328,
+        329,
+        334,
+        335,
+        336,
+        428,
+        429,
+        430,
+        431,
+        550,
+        551,
+        552,
+        553,
+        558,
+        559,
+        560,
+        600,
+        601,
+        602,
+        603,
+        684,
+        685,
+        686,
+        687,
+        706,
+        707,
+        708,
+        709,
+        713,
+        714,
+        715,
+        716,
+        720,
+        721,
+        722,
+        723,
+        739,
+        740,
+        741,
+        742,
+        754,
+        755,
+        756,
+        757,
+        776,
+        777,
+        778,
+        779,
+        783,
+        784,
+        785,
+        786,
+        790,
+        791,
+        792,
+        793,
+        809,
+        810,
+        811,
+        812,
+        824,
+        825,
+        826,
+        827,
+        835,
+        836,
+        837,
+        838,
+        864,
+        865,
+        866,
+        867,
+        872,
+        873,
+        874,
+        875
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  ]
+}

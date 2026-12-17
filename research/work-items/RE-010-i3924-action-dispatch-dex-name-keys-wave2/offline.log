@@ -1,0 +1,27 @@
+$ python3 research/work-items/RE-010-i3924-action-dispatch-dex-name-keys-wave2/verify.py --double-build --rust-tests --stage-check
+
+running 2 tests
+test tests::layout_sizes_and_1330_boundary_match_node115 ... ok
+test tests::rejects_names_over_100_bytes_with_tag_0x158 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+CHECK PASS: {'fdes_matched': 2, 'total_bytes': 582, 'raw_equal_bytes': 558, 'non_reloc_mismatch_bytes': 0, 'placed_relocations': 4, 'surviving_relocations': 6}
+STAGE CHECK PASS: action-dispatch windows=219 bytes=196714 raw_equal_bytes=192051 relocation_bytes=5072
+
+$ python3 -O -m unittest -v tests/test_action_dispatch_i3924_dex_name_keys_wave2_115.py
+
+running 2 tests
+test tests::layout_sizes_and_1330_boundary_match_node115 ... ok
+test tests::rejects_names_over_100_bytes_with_tag_0x158 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+test_committed_artifacts_match_fresh_double_build (tests.test_action_dispatch_i3924_dex_name_keys_wave2_115.ActionDispatchDexNameKeysWave2Tests.test_committed_artifacts_match_fresh_double_build) ... ok
+test_negative_controls_all_rejected (tests.test_action_dispatch_i3924_dex_name_keys_wave2_115.ActionDispatchDexNameKeysWave2Tests.test_negative_controls_all_rejected) ... ok
+test_staged_byte_progress_load_coverage_passes (tests.test_action_dispatch_i3924_dex_name_keys_wave2_115.ActionDispatchDexNameKeysWave2Tests.test_staged_byte_progress_load_coverage_passes) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 5.704s
+
+OK

@@ -32,9 +32,10 @@ Result: 749 of 749 bytes in extent, 721 of 721 outside operands.
   whole 0x70-byte error is copied (640 bytes). The neighbor 0x420db30 stores
   an address at +8 of the same kind of slot and then moves it to +2.
 * In the probe that value is the address, four bytes and the row reference. An
-  address followed by a reference alone gives 701 to 705 bytes. What the four
-  bytes are is unknown. The target never reads them. The probe copies them
-  from the row only to have a defined value.
+  address followed by a reference alone gives 701 to 705 bytes. The
+  [row lookup](../RE-010-node115-exchange-outcome-deployer-row/) at 0x420de90
+  shows that the four bytes are padding. This probe fills them from the row
+  only to have a defined value.
 * All type, field and function names are inferred.
 
 ## Comparison

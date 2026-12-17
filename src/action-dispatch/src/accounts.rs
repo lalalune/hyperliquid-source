@@ -77,7 +77,7 @@ pub struct AccountState {
 }
 
 /// 0x43099f0 followed by 0x5c44b40 in both the stream and settlement paths.
-pub(crate) fn decimal_f64(text: &str) -> Result<f64, DispatchError> {
+pub fn decimal_f64(text: &str) -> Result<f64, DispatchError> {
     Decimal::from_str_exact(text)
         .ok()
         .or_else(|| Decimal::try_from(text.parse::<f64>().ok()?).ok())

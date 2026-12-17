@@ -32,6 +32,19 @@ crates, so the 28 out-of-CGU FDEs (2,856 B) here are localized, not matched.
     definition is `mov R, [GOT 0x64e0918]`. Proven: **178/188** consumer FDEs. Every one of the 14 vtables
     has at least one proven `STATIC_CONFIG` site. Left over: 8 `partial_GOT_SC` sites (some paths load from the
     GOT, others are not resolved) and 5 `unresolved` sites. That is a tool limit, not a negative result.
+  - Second pass (`once_call_sites_noreturn_cfg`, kept beside the first pass above, which is unchanged).
+    Three changes. (1) A `call` ends its block when the callee is noreturn. The callee is read
+    from the GOT slot through its `.rela.dyn` RELATIVE addend. An FDE counts as noreturn when it has no
+    `ret`, no indirect `jmp`, and every `jmp` out of it reaches another noreturn FDE. 19 callees qualify,
+    and they are listed in `records.json`. (2) `rdi` is traced from the call itself. A definition
+    `add R, 0x50` or `lea R, [B+0x50]` is proven when its base only reaches `mov B, [GOT 0x64e0918]`.
+    (3) The vtable in `rcx` is followed through register-to-register `mov`s, as at `0x4d56d92`
+    (`mov rcx, rax` after `lea rax, 0x6411220`).
+    Result: all 207 sites on the 14 vtables classify `STATIC_CONFIG`, with 0 `unresolved` sites.
+    **188/188** `STATIC_CONFIG@GOT` consumer FDEs contain a proven force site, and 0 consumer FDEs lack one.
+    `0x6476b20` still gives `other_static:0x64fd9a8` for all 138 of its sites. Of the 13 leftover sites,
+    8 were lost through fall-through past noreturn panic calls (for example `0x38d83a1` -> `0x38d83a7`),
+    and 5 through a `mov rdi, R` whose `R = R'+0x50`.
 - The `STATIC_CONFIG` (`0x64f06c0`) and `0x64fd958` LazyLock images share the same 11-word layout:
   `R init_fn`, nine zero words, then `3` at +0x50 (the Once state word). Only the init pointer differs.
 
@@ -40,13 +53,14 @@ crates, so the 28 out-of-CGU FDEs (2,856 B) here are localized, not matched.
 - The node has one force-closure copy per consuming CGU, not a single shared instance. The copies match on
   body shape across `LazyLock` types with this layout. The 0x6476b20 copy serves another static, so the
   closure body alone does not identify `STATIC_CONFIG`. The function is attributed to `STATIC_CONFIG` by
-  its call sites (co-occurrence 100%, CFG provenance 178/188 FDEs), not by its bytes.
+  its call sites (co-occurrence 100%; CFG provenance 178/188 FDEs in the first pass and 188/188 in the noreturn-aware pass), not by its bytes.
 - The per-CGU `Location` copies come from the same std source line, once.rs:219:49, which is the
   `f.take().unwrap()` in `Once::call_once_force`.
 
 ## Unknowns
 
-- Provenance for the remaining 13 partial/unresolved sites that this analysis does not resolve.
+- The noreturn test is syntactic: it does not look at callee semantics such as diverging calls through a
+  function pointer. A misclassified callee could hide a path. The 19 callees are listed for review.
 - Which crate or CGU owns each of the 14 out-of-CGU copies, and who owns LazyLock `0x64fd958` (init `0x3d25c00`).
 - Whether a multi-crate harness reproduces the per-CGU copies (and their Location placements).
 

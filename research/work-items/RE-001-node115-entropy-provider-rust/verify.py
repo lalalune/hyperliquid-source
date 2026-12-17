@@ -4,10 +4,14 @@
 1. Re-derive the 47 target rows from the pinned ELF by running the emulation
    packet's verify.py (it interprets 0x17718f0..0x1771bdc with hooked imports
    and fails on any drift from its vectors.tsv).
+   It also runs RE-001-node115-rng-reseed-emulation/verify.py, which
+   re-derives the 127 reseed rows that the composition test consumes.
 2. Run the crate's tests in debug and release on Rust 1.95.0; the replay test
-   compares status, both caches, the buffer and the whole trace of every row.
+   compares status, both caches, the buffer and the whole trace of every row,
+   the adapter test maps every 32-byte row to its EntropyOutcome, and the
+   composition test drives the policy crate's reseed rows through the adapter.
 3. Build compiled source mutants of src/lib.rs in a scratch copy under work/.
-   Each must fail exactly the target rows recorded for it.
+   Each must fail exactly the rows recorded for it across the three replays.
 
 Default mode fails on any difference from verification.json; --write
 regenerates it after review. The captured node is never executed.
@@ -26,8 +30,12 @@ ROOT = P.parents[2]
 CRATE = ROOT / 'src/node115-entropy-provider'
 EMULATION = ROOT / 'research/work-items/RE-001-node115-entropy-provider-emulation'
 VECTORS = EMULATION / 'vectors.tsv'
+RESEED = ROOT / 'research/work-items/RE-001-node115-rng-reseed-emulation'
+RESEED_ROWS = ROOT / 'src/node115-rng-buffer-selection/tests/target_emulation.tsv'
 TOOLCHAIN = '+1.95.0'
-SOURCES = ('Cargo.toml', 'Cargo.lock', 'src/lib.rs', 'tests/target_vectors.rs')
+SOURCES = ('Cargo.toml', 'Cargo.lock', 'src/lib.rs', 'tests/target_vectors.rs', 'tests/reseed_composition.rs')
+REPLAYS = ('target_rows_replay_exactly', 'adapter_outcome_follows_target_status',
+           'provider_outcomes_reproduce_reseed_rows')
 # Two levels below the root, so the test's include_str! path still resolves.
 SCRATCH = ROOT / 'work/entropy-provider-mutant'
 SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -72,6 +80,12 @@ MUTANTS = {
         '(errno != EAGAIN && errno != EINTR as i32) {\n            os.close(random);',
         '(errno != EAGAIN && errno != EINTR as i32) {',
         'a failed poll does not close the /dev/random descriptor'),
+    'adapter-nonzero-status-seed': (
+        '_ => EntropyOutcome::Unavailable,', '_ => EntropyOutcome::Seed(seed),',
+        'the adapter returns the buffer whatever the status'),
+    'adapter-seed-discarded': (
+        '0 => EntropyOutcome::Seed(seed),', '0 => EntropyOutcome::Seed([0; SEED_BYTES]),',
+        'the adapter returns a zero seed instead of the filled buffer'),
 }
 
 
@@ -113,15 +127,21 @@ def mutants():
     manifest = (SCRATCH / 'Cargo.toml').read_text()
     # Path dependencies are relative to src/; the scratch copy lives in work/.
     (SCRATCH / 'Cargo.toml').write_text(manifest.replace('path = "../', 'path = "%s/src/' % ROOT))
+    composition = SCRATCH / 'tests/reseed_composition.rs'
+    text = composition.read_text()
+    need(text.count('"../../node115-rng-buffer-selection/') == 1, 'composition include path')
+    composition.write_text(text.replace('"../../node115-rng-buffer-selection/', '"%s/src/node115-rng-buffer-selection/' % ROOT))
     original = (CRATE / 'src/lib.rs').read_text()
     results = {}
     for name, (old, new, meaning) in MUTANTS.items():
         need(original.count(old) == 1, 'mutant anchor %s occurs %d times' % (name, original.count(old)))
         (SCRATCH / 'src/lib.rs').write_text(original.replace(old, new))
-        out = run(['cargo', TOOLCHAIN, 'test', '--offline', '--locked', '--test', 'target_vectors',
-                   'target_rows_replay_exactly', '--', '--exact', '--nocapture'], SCRATCH, check=False)
+        out = run(['cargo', TOOLCHAIN, 'test', '--offline', '--locked', '--no-fail-fast',
+                   '--test', 'target_vectors', '--test', 'reseed_composition', '--',
+                   '--exact', '--nocapture', *REPLAYS], SCRATCH, check=False)
         text = out.stdout + out.stderr
-        need('running 1 test' in text, 'mutant %s did not build and run:\n%s' % (name, text[-3000:]))
+        need('running 2 tests' in text and 'running 1 test\n' in text,
+             'mutant %s did not build and run:\n%s' % (name, text[-3000:]))
         rows = sorted(set(re.findall(r'^MISMATCH (\S+) ', text, re.M)))
         need(out.returncode != 0 and rows, 'mutant %s was not detected' % name)
         results[name] = {'models': meaning, 'failing_rows': rows}
@@ -136,6 +156,9 @@ def main():
     # tools/x86_115.load_image authenticates the ELF SHA-256 before any row.
     emulation = run([sys.executable, '-B', str(EMULATION / 'verify.py')], ROOT)
     emulated = json.loads(emulation.stdout.strip().splitlines()[-1])
+    run([sys.executable, '-B', str(RESEED / 'verify.py')], ROOT)
+    reseed_rows = [line for line in RESEED_ROWS.read_text().splitlines() if not line.startswith('#')]
+    need(len(reseed_rows) == 127, 'reseed row count')
     rows = VECTORS.read_text().splitlines()[1:]
     need(len(rows) == emulated['cases'] == 47, 'row count')
     rustc = run(['rustc', TOOLCHAIN, '-vV'], ROOT).stdout
@@ -145,6 +168,8 @@ def main():
         'vectors': {'path': str(VECTORS.relative_to(ROOT)), 'sha256': sha256(VECTORS), 'rows': len(rows),
                     'emulation_executed_instructions': emulated['executed'],
                     'emulation_instructions': emulated['instructions']},
+        'reseed_rows': {'path': str(RESEED_ROWS.relative_to(ROOT)), 'sha256': sha256(RESEED_ROWS),
+                        'rows': len(reseed_rows)},
         'sources_sha256': {name: sha256(CRATE / name) for name in SOURCES},
         'rustc': rustc.splitlines()[0],
         'debug': cargo_tests('debug'),
@@ -157,7 +182,7 @@ def main():
     }
     for profile in ('debug', 'release'):
         need(all(failed == 0 for _, failed in result[profile]['test_results']), profile + ' failures')
-        need('target_rows_replay_exactly' in result[profile]['tests_ok'], profile + ' replay test')
+        need(set(REPLAYS) <= set(result[profile]['tests_ok']), profile + ' replay tests')
     text = json.dumps(result, indent=2, sort_keys=True) + '\n'
     if args.write:
         (P / 'verification.json').write_text(text)

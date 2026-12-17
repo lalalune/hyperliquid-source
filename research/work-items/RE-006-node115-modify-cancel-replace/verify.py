@@ -719,14 +719,20 @@ class Emulator:
         book, user, keylane, copy, oids, extra, ex, journal = (base + k * 0x1000 for k in range(1, 9))
         identity = bytes(range(0x41, 0x55))  # 20-byte user identity
         m.memory.put_bytes(user, identity)
-        oid_values = [int(o, 16) for o in row['oids']]
-        for i, o in enumerate(oid_values):
+        # The oid buffer holds `capacity` qwords, of which the first `length` are live. The
+        # capacity, the length and the second Vec's two counts all differ, so a load from the
+        # wrong field changes the recorded events.
+        buffer = [int(o, 16) for o in row['oid_buffer']]
+        require(0 < row['length'] < len(buffer) and row['extra_length'] != row['extra_capacity'],
+                f'emulation counts must differ {row["label"]}')
+        for i, o in enumerate(buffer):
             m.memory.write(oids + 8 * i, 8, o)
-        m.memory.write(copy + 0x30, 8, len(oid_values))  # Vec<u64> capacity
-        m.memory.write(copy + 0x38, 8, oids)              # pointer
-        m.memory.write(copy + 0x40, 8, len(oid_values))  # length
-        m.memory.write(copy + 0x58, 8, 1)                 # second Vec: capacity 1 (32-byte elements)
+        m.memory.write(copy + 0x30, 8, len(buffer))                # Vec<u64> capacity
+        m.memory.write(copy + 0x38, 8, oids)                       # pointer
+        m.memory.write(copy + 0x40, 8, row['length'])              # length
+        m.memory.write(copy + 0x58, 8, row['extra_capacity'])      # second Vec (32-byte elements)
         m.memory.write(copy + 0x60, 8, extra)
+        m.memory.write(copy + 0x68, 8, row['extra_length'])        # its next word
         names = {book: 'book', user: 'user', keylane: 'keylane', copy: 'copy', oids: 'oids',
                  extra: 'extra', ex: 'exchange', journal: 'journal'}
         events = []

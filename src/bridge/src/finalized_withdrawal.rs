@@ -8,8 +8,10 @@
 //! `0x54f2b10` is the same instruction sequence (only an unwind cleanup
 //! callee differs). `0x54f2840` is a second instantiation with other
 //! Exchange offsets. Its sink is `0x51fb310` (slot `0x64ebc18`), which
-//! records the update. It builds the same delta. Evidence:
-//! `research/work-items/RE-005-node115-bridge-request-mutation/finalized-withdrawal-ledger-event/`.
+//! records the update ([`RecordingLedger`]). It builds the same delta.
+//! Evidence:
+//! `research/work-items/RE-005-node115-bridge-request-mutation/finalized-withdrawal-ledger-event/`
+//! and, for the recorder, `.../ledger-recorder-emulation/`.
 
 mod epoch;
 
@@ -117,6 +119,197 @@ impl LedgerSink for DiscardLedger {
         _delta: LedgerDelta,
     ) {
     }
+}
+
+/// A packed chrono `NaiveDateTime`: the date word (year << 13 | ordinal << 4
+/// | flags), the seconds of the day and the nanoseconds (1e9 or more inside
+/// a leap second), each little-endian.
+pub type Clock = [u8; 12];
+
+/// The 12 bytes at `0x4679d0`, 262142-12-31 23:59:59.999999999. A shifted
+/// `local_time` that leaves the date range becomes this value.
+pub const CLOCK_MAX: Clock = [
+    0xde, 0xd6, 0xff, 0x7f, 0x7f, 0x51, 0x01, 0x00, 0xff, 0xc9, 0x9a, 0x3b,
+];
+
+/// `0x15ed960` applied to the f64 0.1 at `0x4593e0`: 0 s and 1e8 ns.
+pub const LOCAL_TIME_SHIFT_NANOS: i64 = 100_000_000;
+
+/// One update as `0x51fb310` lays it out at `rsp+0x1c0` (0xf8 bytes): users
+/// at +0x00, the delta at +0x18, the hash at +0xc8 and the block time at
+/// +0xe8. The event-line serializer `0x51cb290` writes `time` (+0xe8),
+/// `hash` (+0xc8) and `inner` (+0x00).
+#[derive(Clone, Debug, PartialEq)]
+pub struct LedgerRecord {
+    pub users: Vec<[u8; 20]>,
+    pub delta: LedgerDelta,
+    pub hash: [u8; 32],
+    pub time: [u8; 12],
+}
+
+/// The 0x118-byte block line that `0x51ca4e0` builds on its stack. The
+/// serializer `0x51ce1a0` writes `local_time` (+0x100), `block_time`
+/// (+0x10c), `block_number` (+0xf8) and `events` (the record at +0x00).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct BlockLine<'a> {
+    pub record: &'a LedgerRecord,
+    pub block_number: u64,
+    pub local_time: Clock,
+    pub block_time: Clock,
+}
+
+/// The line writers that `0x51ca4e0` calls with the recorder (state
+/// +0xf58) as receiver. Their file handling is outside this model.
+pub trait LineWriter {
+    /// `0x4e3c5a0`, given the collector's clock reading.
+    fn event_line(&mut self, now: &Clock, record: &LedgerRecord);
+    /// `0x4e3be20`, given `local_time` and the block line.
+    fn block_line(&mut self, local_time: &Clock, line: &BlockLine<'_>);
+}
+
+/// The word at recorder +0xb0 (state +0x1008), with its niche in a vector
+/// capacity. `0x51ca4e0` reads 1 for a capacity and `word ^ 2^63` otherwise.
+#[derive(Clone, Debug, PartialEq)]
+pub enum RecorderMode {
+    /// `0x8000000000000000`: one event line per update.
+    EventLine,
+    /// A capacity, with the pointer at +0xb8 and the length at +0xc0. The
+    /// record is moved to `pointer + 0xf8 * length` (`0x51ca541`).
+    Buffer(Vec<LedgerRecord>),
+    /// `0x8000000000000002`: one block line per update, if a block time is
+    /// set.
+    BlockLine,
+}
+
+/// The recorder at state +0xf58: the writer's 0xb0 bytes, then the mode.
+#[derive(Clone, Debug, PartialEq)]
+pub struct LedgerRecorder<W> {
+    pub writer: W,
+    pub mode: RecorderMode,
+}
+
+/// `0x51fb310` (slot `0x64ebc18`), the sink of the recording instantiation
+/// `0x54f2840`, and the recorder `0x51ca4e0` it calls. The fields are read
+/// relative to its RDI, state +0x7c0.
+pub struct RecordingLedger<W, C> {
+    /// State +0xf58 (`self+0x798`). It is `None` when its first word is
+    /// `0x8000000000000000` (`0x51fb369`). The update is then dropped
+    /// without a clock read.
+    pub recorder: Option<LedgerRecorder<W>>,
+    /// The u64 at state +0x1310 (`self+0xb50`), the block line's
+    /// `block_number`.
+    pub block_number: u64,
+    /// The `Option<NaiveDateTime>` at state +0x1318 (`self+0xb58`), the
+    /// block line's `block_time`. It is `None` when its date word is 0
+    /// (`0x51ca582`).
+    pub block_time: Option<Clock>,
+    /// The byte at state +0x1328 (`self+0xb68`). If it is nonzero, the block
+    /// line's `local_time` is 0.1 s later (`0x51ca5a3`).
+    pub shift: u8,
+    /// The wall clock behind slot `0x64e0990` (`0x1629690`).
+    pub clock: C,
+}
+
+impl<W: LineWriter, C: FnMut() -> Clock> LedgerSink for RecordingLedger<W, C> {
+    fn record(
+        &mut self,
+        users: Vec<[u8; 20]>,
+        time: &[u8; 12],
+        hash: &[u8; 32],
+        delta: LedgerDelta,
+    ) {
+        let Some(recorder) = self.recorder.as_mut() else {
+            return;
+        };
+        let now = (self.clock)();
+        let record = LedgerRecord {
+            users,
+            delta,
+            hash: *hash,
+            time: *time,
+        };
+        match &mut recorder.mode {
+            RecorderMode::EventLine => recorder.writer.event_line(&now, &record),
+            RecorderMode::Buffer(records) => records.push(record),
+            RecorderMode::BlockLine => {
+                let Some(block_time) = self.block_time else {
+                    return;
+                };
+                let mut local_time = (self.clock)();
+                if self.shift != 0 {
+                    local_time = shifted_local_time(local_time);
+                }
+                let line = BlockLine {
+                    record: &record,
+                    block_number: self.block_number,
+                    local_time,
+                    block_time,
+                };
+                recorder.writer.block_line(&local_time, &line);
+            }
+        }
+    }
+}
+
+fn clock_word(clock: &Clock, index: usize) -> u32 {
+    u32::from_le_bytes(clock[4 * index..4 * index + 4].try_into().unwrap())
+}
+
+/// Days from 0001-01-01 to 1 January of `year`.
+fn days_before(year: i64) -> i64 {
+    let past = year - 1;
+    365 * past + past.div_euclid(4) - past.div_euclid(100) + past.div_euclid(400)
+}
+
+/// chrono's packed date for the first ordinal of `year`. The flags are the
+/// common-year bit and a weekday code (1 to 7, from the previous 31
+/// December).
+fn first_day_of(year: i64) -> u32 {
+    let common = year % 4 != 0 || (year % 100 == 0 && year % 400 != 0);
+    let weekday = ((days_before(year) - 1).rem_euclid(7) + 6) % 7 + 1;
+    (year as u32) << 13 | 1 << 4 | u32::from(common) << 3 | weekday as u32
+}
+
+/// `local_time + 0.1 s`, as `0x162a9a0` and `0x16290d0` compute it.
+/// Inside a leap second the addition stays there unless it reaches 2e9 ns.
+/// A carry past midnight advances the date. A date past 262142-12-31
+/// gives [`CLOCK_MAX`].
+fn shifted_local_time(clock: Clock) -> Clock {
+    const NANOS: i64 = 1_000_000_000;
+    let mut date = clock_word(&clock, 0);
+    let mut seconds = i64::from(clock_word(&clock, 1));
+    let mut nanos = i64::from(clock_word(&clock, 2));
+    if nanos >= NANOS {
+        if nanos < 2 * NANOS - LOCAL_TIME_SHIFT_NANOS {
+            let mut out = clock;
+            out[8..].copy_from_slice(&((nanos + LOCAL_TIME_SHIFT_NANOS) as u32).to_le_bytes());
+            return out;
+        }
+        nanos -= NANOS;
+    }
+    nanos += LOCAL_TIME_SHIFT_NANOS;
+    if nanos >= NANOS {
+        nanos -= NANOS;
+        seconds += 1;
+    }
+    if seconds >= 86_400 {
+        seconds -= 86_400;
+        let ordinal = date >> 4 & 0x1ff;
+        let leap = date & 8 == 0;
+        let year = i64::from(date as i32 >> 13);
+        if ordinal < 365 + u32::from(leap) {
+            date += 1 << 4;
+        } else if year < 262_142 {
+            date = first_day_of(year + 1);
+        } else {
+            return CLOCK_MAX;
+        }
+    }
+    let mut out = [0u8; 12];
+    out[..4].copy_from_slice(&date.to_le_bytes());
+    out[4..8].copy_from_slice(&(seconds as u32).to_le_bytes());
+    out[8..].copy_from_slice(&(nanos as u32).to_le_bytes());
+    out
 }
 
 /// Exchange fields that `0x2c02dd0` reads besides the state step's inputs.

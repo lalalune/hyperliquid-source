@@ -18,25 +18,30 @@ class QcErrorDropCgu16Bytes(unittest.TestCase):
         mod = self.load()
         if not mod.TARGET.exists():
             self.skipTest('node 115 artifact not materialized')
-        cmp = mod.check()
-        self.assertEqual((cmp['bytes'], cmp['relocation_bytes']), (101, 8))
-        self.assertEqual(cmp['equal_non_relocation_bytes'], cmp['non_relocation_bytes'])
-        self.assertTrue(cmp['relocation_qualified'])
+        cmps = mod.check()
+        self.assertEqual([(c['bytes'], c['relocation_bytes'], c['raw_equal_bytes']) for c in cmps], [(101, 8, 95), (101, 8, 93)])
+        for c in cmps:
+            self.assertEqual(c['equal_non_relocation_bytes'], c['non_relocation_bytes'])
+            self.assertTrue(c['relocation_qualified'])
 
     def test_records_and_codegen_unit_control(self):
-        rec = json.loads((PACKET / 'records.json').read_text())['records'][0]
-        self.assertEqual((rec['start'], rec['end']), (0x5a4da30, 0x5a4da95))
-        self.assertEqual(len(rec['direct_callers']), 11)
-        self.assertIn(0x59f979b, [c['pc'] for c in rec['direct_callers']])
-        self.assertEqual(rec['control']['codegen_units'], 1)
-        self.assertEqual(rec['control']['source_length'], 92)
-        self.assertFalse(rec['control']['same_length'])
+        recs = json.loads((PACKET / 'records.json').read_text())['records']
+        self.assertEqual([(r['start'], r['end']) for r in recs], [(0x5a4da30, 0x5a4da95), (0x2dfa490, 0x2dfa4f5)])
+        self.assertEqual([len(r['direct_callers']) for r in recs], [11, 21])
+        self.assertIn(0x59f979b, [c['pc'] for c in recs[0]['direct_callers']])
+        for rec in recs:
+            self.assertEqual(rec['control']['codegen_units'], 1)
+            self.assertEqual(rec['control']['source_length'], 92)
+            self.assertFalse(rec['control']['same_length'])
 
-    def test_registry_row(self):
+    def test_registry_rows(self):
         reg = json.loads((ROOT / 'research/byte-windows.json').read_text())
-        rows = [w for w in reg['windows'] if w['id'] == 'node115-fp-re008-qc-error-drop-5a4da30']
-        self.assertEqual(len(rows), 1)
-        self.assertEqual((rows[0]['start'], rows[0]['end'], rows[0]['component']), (0x5a4da30, 0x5a4da95, 'consensus'))
+        for i, (wid, start, end) in enumerate([('node115-fp-re008-qc-error-drop-5a4da30', 0x5a4da30, 0x5a4da95),
+                                               ('node115-fp-re008-qc-error-drop-2dfa490', 0x2dfa490, 0x2dfa4f5)]):
+            rows = [w for w in reg['windows'] if w['id'] == wid]
+            self.assertEqual(len(rows), 1)
+            self.assertEqual((rows[0]['start'], rows[0]['end'], rows[0]['component']), (start, end, 'consensus'))
+            self.assertEqual(rows[0]['relocations']['pointer'], ['records', i, 'relocations'])
 
 
 if __name__ == '__main__':

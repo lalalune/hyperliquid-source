@@ -5,6 +5,9 @@
 --verify     re-derive every window from bodies.bin + the target (default)
 --rebuild    with --verify: rebuild the sources into a temp dir and require every committed
              body to be reproduced byte-for-byte
+--diff ADDR  build the sources and print a unified diff of the normalized disassembly (Capstone;
+             RIP-relative operands and call targets masked) of target FDE ADDR against the built
+             body named for it, for near misses recorded under unmatched_attempts
 """
 import argparse
 import bisect
@@ -390,13 +393,41 @@ def verify(do_rebuild=False, doc=None, bodies=None, quiet=False):
     return len(ws), total, raw
 
 
+def diff(addr):
+    import difflib
+    from capstone import CS_ARCH_X86, CS_MODE_64, Cs
+    md = Cs(CS_ARCH_X86, CS_MODE_64)
+
+    def norm(body):
+        out = []
+        for i in md.disasm(body, 0):
+            op = 'REL' if 'rip' in i.op_str or i.mnemonic == 'call' else i.op_str
+            out.append(f'{i.mnemonic} {op}'.strip())
+        return out
+
+    data, text, fde_end = load_target()
+    tgt = tbytes(data, text, addr, fde_end[addr])
+    with tempfile.TemporaryDirectory() as d:
+        built = [(sym, body) for _, sym, body, _ in build(d) if target_of(sym) == addr]
+    if not built:
+        raise SystemExit(f'no built body named for {addr:#x}')
+    for sym, body in built:
+        lines = list(difflib.unified_diff(norm(tgt), norm(body), 'target', 'built', n=1, lineterm=''))
+        changed = sum(1 for x in lines[2:] if x[:1] in '+-')
+        print(f'{addr:#x} target {len(tgt)} B, built {sym} {len(body)} B, {changed} changed lines')
+        print('\n'.join(lines))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--generate', action='store_true')
     ap.add_argument('--verify', action='store_true')
     ap.add_argument('--rebuild', action='store_true')
+    ap.add_argument('--diff', type=lambda x: int(x, 16))
     a = ap.parse_args()
-    if a.generate:
+    if a.diff is not None:
+        diff(a.diff)
+    elif a.generate:
         generate()
     else:
         try:

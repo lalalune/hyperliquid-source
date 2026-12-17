@@ -174,14 +174,16 @@ impl<E: Clone> NativeMap<'_, E> {
     }
 }
 
-enum Node {
+/// Native collector child: absent, leaf bytes or branch. Shared with the
+/// slot 32 `vtg` subtree in [`super::vtg_tracker`].
+pub(super) enum Node {
     Absent,
     Leaf(Vec<u8>),
     Branch(Vec<Node>),
 }
 
 impl Node {
-    fn branch(children: usize) -> Self {
+    pub(super) fn branch(children: usize) -> Self {
         Node::Branch((0..children).map(|_| Node::Absent).collect())
     }
 
@@ -192,7 +194,7 @@ impl Node {
         }
     }
 
-    fn sub(&mut self, index: usize, children: usize) -> &mut Node {
+    pub(super) fn sub(&mut self, index: usize, children: usize) -> &mut Node {
         let slot = &mut self.children()[index];
         if matches!(slot, Node::Absent) {
             *slot = Node::branch(children);
@@ -200,7 +202,7 @@ impl Node {
         slot
     }
 
-    fn put(&mut self, index: usize, bytes: &[u8]) {
+    pub(super) fn put(&mut self, index: usize, bytes: &[u8]) {
         let slot = &mut self.children()[index];
         if matches!(slot, Node::Absent) {
             *slot = Node::Leaf(Vec::new());
@@ -211,7 +213,7 @@ impl Node {
         }
     }
 
-    fn reduce(self) -> Option<ReductionNode> {
+    pub(super) fn reduce(self) -> Option<ReductionNode> {
         match self {
             Node::Absent => None,
             Node::Leaf(bytes) => Some(ReductionNode::Leaf(blake3_hash(&bytes))),
@@ -231,7 +233,7 @@ impl Node {
     }
 }
 
-fn count(len: usize) -> [u8; 8] {
+pub(super) fn count(len: usize) -> [u8; 8] {
     (len as u64).to_le_bytes()
 }
 

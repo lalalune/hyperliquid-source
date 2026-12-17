@@ -1,4 +1,5 @@
 //! One struct per `Action` payload.
+use crate::outcome::OutcomeDeployOperation;
 use crate::types::*;
 use serde::Serialize;
 use std::collections::BTreeSet;

@@ -29,6 +29,7 @@ PERMISSIVE_VENDOR_LICENSES = frozenset({
     '(MIT OR Apache-2.0) AND Unicode-3.0',
     'CC0-1.0',
     'BSD-3-Clause',
+    'Zlib',
 })
 LICENSE_FILE_TOKENS = ('license', 'copying', 'unlicense')
 

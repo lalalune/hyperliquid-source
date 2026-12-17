@@ -91,7 +91,9 @@ fn next_time_and_advance_match_machine_replay() {
         let route = check(n, line).unwrap_or_else(|e| panic!("vector {n}: {e}\n{line}"));
         *routes.entry(route).or_insert(0) += 1;
     }
-    assert_eq!(routes.values().sum::<usize>(), 3072);
+    // 3,072 seeded cases, then 846 targeted ones: the year-range end and
+    // leap-second contexts below the first candidate (review finding a202).
+    assert_eq!(routes.values().sum::<usize>(), 3918);
     assert_eq!(routes.len(), 3, "{routes:?}");
 }
 

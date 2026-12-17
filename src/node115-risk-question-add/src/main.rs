@@ -103,7 +103,7 @@ pub struct Question {
     pub description: String,
     pub fallback: u64,
     pub outcomes: BTreeSet<u64>,
-    pub settled: std::collections::BTreeMap<u64, u64>,
+    pub settled: BTreeSet<(u64, u64)>,
     pub marker: std::cell::Cell<()>,
 }
 

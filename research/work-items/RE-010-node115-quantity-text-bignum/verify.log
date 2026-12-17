@@ -1,0 +1,22 @@
+input artifacts/node/115/hl-node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+allocator_calls: {"malloc": 315, "realloc": 319}
+boundary_mul_pow10_shift: {"pow2-259": [77], "pow2-259+ulp": [78]}
+calls_into_mul_pow2: {"0x1683abb": "returns to 0x1683ac1 in 0x1683960", "0x1683ebe": "returns to 0x1683ec1 in 0x1683960", "0x1683ee2": "returns to 0x1683ee5 in 0x1683960", "0x1683f06": "returns to 0x1683f09 in 0x1683960", "0x1685dbd": "returns to 0x1685dc3 in 0x1685bd0"}
+emulated_steps: 33550993
+fdes: {"0x167bc20": "0x167c039 float_to_decimal_common_exact (RE-002-node115-binary64-exact-format-source)", "0x167de30": "0x167e026 Big32x40::mul_pow2 (RE-002-node115-big32-shift-source)", "0x1683960": "0x16848e3 exact fallback called by 0x167bc20 through slot 0x64e1e80", "0x1685bd0": "0x1686057 Dragon scaling body (RE-002-node115-dragon-powers-source)", "0x44a61d0": "0x44a6312 quantity helper"}
+mul_pow2_calls_by_site: {"0x1683abb": 315, "0x1683ebe": 315, "0x1683ee2": 315, "0x1683f06": 315, "0x1685dbd": 315}
+oracle: "all 315 texts equal Python '%.10f' with the trim rules"
+shared_decoder_refusals: {"0x167df48": "movss between registers at 0x167df48", "0x167df4c": "movss between registers at 0x167df4c", "0x167df6b": "undecodable opcode 0xf at 0x167df6b", "0x167df6f": "undecodable opcode 0xf at 0x167df6f", "0x167df73": "undecodable opcode 0xf at 0x167df73", "0x167df7b": "undecodable opcode 0xf at 0x167df7b"}
+vector_calls_by_site: {"0x1683ebe": "312, first at pow2-259+ulp", "0x1683ee2": "312, first at pow2-259+ulp", "0x1683f06": "312, first at pow2-259+ulp", "0x1685dbd": "256, first at 1e111"}
+vector_loop_bignum_sizes: "9..32 (32-bit digits)"
+vector_loop_bit_counts: "31 of 31: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]"
+vectors: "315 rows, 312 reach the vector loop, 2240 rounds in all"
+consistency scalar loop forced at 0x167df18          all 315 texts equal, 0 vector rounds
+consistency shared decoder only                      312 rows stop at 0x167df48, 3 equal
+control movss xmm1, xmm2 at 0x167df48                rejected: 16 of 16 rows differ or stop
+control psrld xmm4, xmm0 at 0x167df6b                rejected: 16 of 16 rows differ or stop
+control pslld xmm3, xmm1 at 0x167df7b                rejected: 16 of 16 rows differ or stop
+control local movss reads dword 1                    rejected: 16 of 16 rows differ or stop
+control local shift directions swapped               rejected: 16 of 16 rows differ or stop
+control local count masked to 4 bits                 rejected: 16 of 16 rows differ or stop
+controls 6 rejected 0 accepted

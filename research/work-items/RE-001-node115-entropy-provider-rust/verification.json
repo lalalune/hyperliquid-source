@@ -1,8 +1,147 @@
 {
   "captured_binary_executed": false,
   "compiled_mutants": {
+    "adapter-nonzero-status-seed": {
+      "failing_rows": [
+        "adapter/f-eagain",
+        "adapter/f-eof",
+        "adapter/f-errno0",
+        "adapter/f-overcount",
+        "adapter/g-eagain",
+        "adapter/g-efault",
+        "adapter/g-enosys-cached",
+        "adapter/g-errno-negative",
+        "adapter/g-errno0",
+        "adapter/g-minus2",
+        "adapter/g-overcount",
+        "adapter/g-split-overcount",
+        "adapter/g-zero",
+        "adapter/i-poll-enomem",
+        "adapter/i-poll-errno0",
+        "adapter/i-random-enoent",
+        "adapter/i-random-errno0",
+        "adapter/i-read-eio",
+        "adapter/i-urandom-eacces",
+        "adapter/i-urandom-errno0",
+        "reseed/alloc-abort-b65536",
+        "reseed/alloc-abort-overflow-base",
+        "reseed/reseed-b-1-fail1",
+        "reseed/reseed-b-9223372036854775551-fail1",
+        "reseed/reseed-b-9223372036854775552-fail1",
+        "reseed/reseed-b-9223372036854775553-fail1",
+        "reseed/reseed-b-9223372036854775807-fail1",
+        "reseed/reseed-b-9223372036854775808-fail1",
+        "reseed/reseed-b0-fail1",
+        "reseed/reseed-b1-fail1",
+        "reseed/reseed-b255-fail1",
+        "reseed/reseed-b256-fail1",
+        "reseed/reseed-b65536-fail1",
+        "reseed/reseed-b9223372036854775807-fail1"
+      ],
+      "models": "the adapter returns the buffer whatever the status"
+    },
+    "adapter-seed-discarded": {
+      "failing_rows": [
+        "adapter/f-cached",
+        "adapter/f-eintr",
+        "adapter/f-fd-upper-bits",
+        "adapter/f-split",
+        "adapter/g-bytewise",
+        "adapter/g-cache-2",
+        "adapter/g-eintr",
+        "adapter/g-eintr-split",
+        "adapter/g-full",
+        "adapter/g-split",
+        "adapter/i-fd0",
+        "adapter/i-ok",
+        "adapter/i-open-eintr",
+        "adapter/i-poll-eagain",
+        "adapter/i-poll-eintr",
+        "adapter/i-poll-zero",
+        "adapter/i-race",
+        "adapter/p-einval",
+        "adapter/p-enosys",
+        "adapter/p-eperm",
+        "adapter/p-errno0",
+        "adapter/p-ok",
+        "adapter/p-positive",
+        "reseed/arm-cached-avx-b-9223372036854775553",
+        "reseed/arm-cached-avx-b65536",
+        "reseed/arm-cached-no-avx-b-9223372036854775553",
+        "reseed/arm-cached-no-avx-b65536",
+        "reseed/arm-detect-avx-b-9223372036854775553",
+        "reseed/arm-detect-avx-b65536",
+        "reseed/arm-detect-sse-b-9223372036854775553",
+        "reseed/arm-detect-sse-b65536",
+        "reseed/reseed-b-1-ok",
+        "reseed/reseed-b-9223372036854775551-ok",
+        "reseed/reseed-b-9223372036854775552-ok",
+        "reseed/reseed-b-9223372036854775553-ok",
+        "reseed/reseed-b-9223372036854775807-ok",
+        "reseed/reseed-b-9223372036854775808-ok",
+        "reseed/reseed-b0-ok",
+        "reseed/reseed-b1-ok",
+        "reseed/reseed-b255-ok",
+        "reseed/reseed-b256-ok",
+        "reseed/reseed-b65536-ok",
+        "reseed/reseed-b9223372036854775807-ok",
+        "reseed/select-c64-r-1-ahead1",
+        "reseed/select-c64-r-1-behind1",
+        "reseed/select-c64-r-1-diff2^63",
+        "reseed/select-c64-r-1-diff2^63-1",
+        "reseed/select-c64-r-1-same",
+        "reseed/select-c64-r-9223372036854775808-ahead1",
+        "reseed/select-c64-r-9223372036854775808-behind1",
+        "reseed/select-c64-r-9223372036854775808-diff2^63",
+        "reseed/select-c64-r-9223372036854775808-diff2^63-1",
+        "reseed/select-c64-r-9223372036854775808-same",
+        "reseed/select-c64-r0-ahead1",
+        "reseed/select-c64-r0-behind1",
+        "reseed/select-c64-r0-diff2^63",
+        "reseed/select-c64-r0-diff2^63-1",
+        "reseed/select-c64-r0-same",
+        "reseed/select-c64-r1-behind1",
+        "reseed/select-c64-r1-diff2^63",
+        "reseed/select-c64-r256-behind1",
+        "reseed/select-c64-r256-diff2^63",
+        "reseed/select-c64-r257-behind1",
+        "reseed/select-c64-r257-diff2^63",
+        "reseed/select-c64-r9223372036854775807-behind1",
+        "reseed/select-c64-r9223372036854775807-diff2^63",
+        "reseed/select-c65-r0-same",
+        "reseed/select-cmax-r-1-ahead1",
+        "reseed/select-cmax-r-1-behind1",
+        "reseed/select-cmax-r-1-diff2^63",
+        "reseed/select-cmax-r-1-diff2^63-1",
+        "reseed/select-cmax-r-1-same",
+        "reseed/select-cmax-r-9223372036854775808-ahead1",
+        "reseed/select-cmax-r-9223372036854775808-behind1",
+        "reseed/select-cmax-r-9223372036854775808-diff2^63",
+        "reseed/select-cmax-r-9223372036854775808-diff2^63-1",
+        "reseed/select-cmax-r-9223372036854775808-same",
+        "reseed/select-cmax-r0-ahead1",
+        "reseed/select-cmax-r0-behind1",
+        "reseed/select-cmax-r0-diff2^63",
+        "reseed/select-cmax-r0-diff2^63-1",
+        "reseed/select-cmax-r0-same",
+        "reseed/select-cmax-r1-behind1",
+        "reseed/select-cmax-r1-diff2^63",
+        "reseed/select-cmax-r256-behind1",
+        "reseed/select-cmax-r256-diff2^63",
+        "reseed/select-cmax-r257-behind1",
+        "reseed/select-cmax-r257-diff2^63",
+        "reseed/select-cmax-r9223372036854775807-behind1",
+        "reseed/select-cmax-r9223372036854775807-diff2^63",
+        "reseed/select-wrap-global0"
+      ],
+      "models": "the adapter returns a zero seed instead of the filled buffer"
+    },
     "errno-0-not-floored": {
       "failing_rows": [
+        "adapter/f-errno0",
+        "adapter/g-errno0",
+        "adapter/i-random-errno0",
+        "adapter/i-urandom-errno0",
         "f-errno0",
         "g-errno0",
         "i-random-errno0",
@@ -12,24 +151,30 @@
     },
     "fd-cache-full-width": {
       "failing_rows": [
+        "adapter/f-fd-upper-bits",
         "f-fd-upper-bits"
       ],
       "models": "a cache word above 32 bits is treated as uninitialized"
     },
     "has-cache-only-1": {
       "failing_rows": [
+        "adapter/g-cache-2",
         "g-cache-2"
       ],
       "models": "only cached 1, not any nonzero value, selects getrandom"
     },
     "no-recheck-under-lock": {
       "failing_rows": [
+        "adapter/i-race",
         "i-race"
       ],
       "models": "a descriptor published while waiting for the mutex is ignored"
     },
     "overcount-clamped": {
       "failing_rows": [
+        "adapter/f-overcount",
+        "adapter/g-overcount",
+        "adapter/g-split-overcount",
         "f-overcount",
         "g-overcount",
         "g-split-overcount"
@@ -38,12 +183,15 @@
     },
     "poll-eagain-not-retried": {
       "failing_rows": [
+        "adapter/i-poll-eagain",
         "i-poll-eagain"
       ],
       "models": "poll retries only errno 4"
     },
     "poll-failure-keeps-fd": {
       "failing_rows": [
+        "adapter/i-poll-enomem",
+        "adapter/i-poll-errno0",
         "i-poll-enomem",
         "i-poll-errno0"
       ],
@@ -51,18 +199,21 @@
     },
     "probe-eperm-available": {
       "failing_rows": [
+        "adapter/p-eperm",
         "p-eperm"
       ],
       "models": "probe caches 1 after EPERM"
     },
     "probe-nonpositive-unavailable": {
       "failing_rows": [
+        "adapter/p-errno0",
         "p-errno0"
       ],
       "models": "probe caches 0 after errno <= 0"
     },
     "retry-errno-5": {
       "failing_rows": [
+        "adapter/i-read-eio",
         "i-read-eio"
       ],
       "models": "fill loops retry errno 5 as well as 4"
@@ -82,7 +233,11 @@
         0
       ],
       [
-        3,
+        4,
+        0
+      ],
+      [
+        4,
         0
       ],
       [
@@ -91,8 +246,13 @@
       ]
     ],
     "tests_ok": [
+      "adapter_outcome_follows_target_status",
       "corrupted_target_fields_are_detected",
       "errno_policy_deviations_fail_target_rows",
+      "provider_deviations_fail_reseed_rows",
+      "provider_outcomes_reproduce_reseed_rows",
+      "sampled_provider_statuses_stay_in_range",
+      "status_premises_outside_the_provider_range_have_no_script",
       "target_rows_replay_exactly"
     ]
   },
@@ -108,7 +268,11 @@
         0
       ],
       [
-        3,
+        4,
+        0
+      ],
+      [
+        4,
         0
       ],
       [
@@ -117,17 +281,28 @@
       ]
     ],
     "tests_ok": [
+      "adapter_outcome_follows_target_status",
       "corrupted_target_fields_are_detected",
       "errno_policy_deviations_fail_target_rows",
+      "provider_deviations_fail_reseed_rows",
+      "provider_outcomes_reproduce_reseed_rows",
+      "sampled_provider_statuses_stay_in_range",
+      "status_premises_outside_the_provider_range_have_no_script",
       "target_rows_replay_exactly"
     ]
   },
+  "reseed_rows": {
+    "path": "src/node115-rng-buffer-selection/tests/target_emulation.tsv",
+    "rows": 127,
+    "sha256": "0e6b059d086b426873fdbf5583373cae4534e7caf5ed9a8296df8ef4c4d4a7dc"
+  },
   "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
   "sources_sha256": {
-    "Cargo.lock": "3045a79c46afb30964ff2ad50a7620ce40f8ed32655b190f9c9bde7661fd6e2e",
-    "Cargo.toml": "9015bd8686e8da58f195a348fd1442cc585069c1d325e79808f45c833db939f8",
-    "src/lib.rs": "47565aefc559d9a564fb453c6bb2141c6e1f0f6405087fa668c6610d6ae7a91c",
-    "tests/target_vectors.rs": "f19e9db3452f9c1610a9d45d320119cc035373e5262ae00d14dd47b8c4e040e8"
+    "Cargo.lock": "a9412a974d34f59b975d98a66d57d4451c434ff2c98cc9a7f1678897c1cec231",
+    "Cargo.toml": "3a64df2e5fa7641c61537f7e28728b6547cd40dc665f54ff9beafffc70541797",
+    "src/lib.rs": "ef3b47a82ef2f63fec4c31bf967147ee578f3f75b1a187b9b76d1a8841504fb0",
+    "tests/reseed_composition.rs": "ec1cd89e721e433458721cb7086be8d00d54d79246e12da169b7da69b3fc2827",
+    "tests/target_vectors.rs": "ca4c4af4aae623f0153c4ec7b8984e06ea6dca8516c98e2c071819bc8dbe4034"
   },
   "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
   "vectors": {

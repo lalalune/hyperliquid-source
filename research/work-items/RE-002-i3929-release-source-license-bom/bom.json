@@ -13,20 +13,20 @@
   },
   "ownership_reconciliation": {
     "components_count": 23,
-    "src_top_level_dirs": 335,
-    "src_cargo_top_level_dirs": 335,
+    "src_top_level_dirs": 336,
+    "src_cargo_top_level_dirs": 336,
     "src_bare_rs_dirs": 0,
-    "registered_src_dirs": 335,
+    "registered_src_dirs": 336,
     "unlisted_src_dirs": [],
     "missing_component_src_paths": []
   },
   "manifest_inventory": {
-    "total_cargo_manifests": 496,
-    "top_level_manifests": 335,
+    "total_cargo_manifests": 498,
+    "top_level_manifests": 336,
     "nested_subcrate_manifests": 41,
-    "vendored_manifests": 120,
+    "vendored_manifests": 121,
     "first_party_license_counts": {
-      "MIT": 376
+      "MIT": 377
     },
     "vendored_license_counts": {
       "(MIT OR Apache-2.0) AND Unicode-3.0": 1,
@@ -38,7 +38,8 @@
       "MIT": 18,
       "MIT OR Apache-2.0": 79,
       "MIT/Apache-2.0": 3,
-      "Unlicense OR MIT": 2
+      "Unlicense OR MIT": 2,
+      "Zlib": 1
     },
     "first_party_missing_explicit_license_count": 0,
     "first_party_missing_explicit_license": [],
@@ -56,7 +57,7 @@
     "lock_nested_first_party_count": 13,
     "lock_vendored_third_party_count": 27,
     "lock_unresolved_packages": [],
-    "unlinked_top_level_crates_count": 22,
+    "unlinked_top_level_crates_count": 23,
     "unlinked_top_level_crates": [
       {
         "path": "src/node115-alt-chain-fields",
@@ -155,6 +156,13 @@
       {
         "path": "src/node115-risk-question-outcome",
         "name": "node115-risk-question-outcome",
+        "components": [
+          "risk"
+        ]
+      },
+      {
+        "path": "src/node115-risk-question-settle",
+        "name": "node115-risk-question-settle",
         "components": [
           "risk"
         ]
@@ -1107,18 +1115,6 @@
       "manifest_sha256": "4c43171921da7db4e1a52c7eb43aa1f5321a7dee887d6b185d2adb6f3d4d3469"
     },
     {
-      "name": "hashbrown",
-      "version": "0.17.2",
-      "path": "src/node115-l1-block-number-precompile/vendor/hashbrown-0.17.2",
-      "license": "MIT OR Apache-2.0",
-      "license_files": [
-        "LICENSE-APACHE",
-        "LICENSE-MIT"
-      ],
-      "in_hl_node_lock": false,
-      "manifest_sha256": "9a0455dd00e68c6dc1d9e9acd3af92ee9e544d550c82a45c29dd8e087c1bf11f"
-    },
-    {
       "name": "heck",
       "version": "0.5.0",
       "path": "src/node115-l1-block-number-precompile/vendor/heck-0.5.0",
@@ -1640,6 +1636,29 @@
       ],
       "in_hl_node_lock": false,
       "manifest_sha256": "a5a3c4f7c5f63081513389dc914e4e04ccd877f442ca3f9621e102606b7611e6"
+    },
+    {
+      "name": "foldhash",
+      "version": "0.2.0",
+      "path": "src/node115-transient-rollback-branches/physical/vendor/foldhash-0.2.0",
+      "license": "Zlib",
+      "license_files": [
+        "LICENSE"
+      ],
+      "in_hl_node_lock": false,
+      "manifest_sha256": "0a76cc29da1c33f4bdb505f5828ecdc20859c4cb9faa402e000f5f10511a27cc"
+    },
+    {
+      "name": "hashbrown",
+      "version": "0.17.2",
+      "path": "src/node115-transient-rollback-branches/physical/vendor/hashbrown-0.17.2",
+      "license": "MIT OR Apache-2.0",
+      "license_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "in_hl_node_lock": false,
+      "manifest_sha256": "9a0455dd00e68c6dc1d9e9acd3af92ee9e544d550c82a45c29dd8e087c1bf11f"
     }
   ],
   "external_dep_specifiers_in_src": [
@@ -2165,6 +2184,24 @@
       "spec": "=2.10.0"
     },
     {
+      "manifest": "src/node115-risk-question-settle/Cargo.toml",
+      "section": "dependencies",
+      "dependency": "indexmap",
+      "optional": false,
+      "patched_in_hl_node": false,
+      "patched_in_manifest": true,
+      "spec": "=2.10.0"
+    },
+    {
+      "manifest": "src/node115-risk-question-settle/Cargo.toml",
+      "section": "dependencies",
+      "dependency": "tikv-jemallocator",
+      "optional": false,
+      "patched_in_hl_node": false,
+      "patched_in_manifest": true,
+      "spec": "=0.6.0"
+    },
+    {
       "manifest": "src/node115-risk-question-template/Cargo.toml",
       "section": "dependencies",
       "dependency": "indexmap",
@@ -2256,7 +2293,7 @@
       "dependency": "foldhash",
       "optional": false,
       "patched_in_hl_node": false,
-      "patched_in_manifest": false,
+      "patched_in_manifest": true,
       "spec": {
         "version": "=0.2.0",
         "features": [
@@ -2270,7 +2307,7 @@
       "dependency": "hashbrown",
       "optional": false,
       "patched_in_hl_node": false,
-      "patched_in_manifest": false,
+      "patched_in_manifest": true,
       "spec": {
         "version": "=0.17.2",
         "default-features": false,
@@ -2297,7 +2334,7 @@
         "code": "let sample = include_bytes!(\"../../../artifacts/node/115/node_metadata.json\");"
       }
     ],
-    "forbid_unsafe_code_files": 230,
+    "forbid_unsafe_code_files": 231,
     "prod_unsafe_files_count": 19,
     "prod_unsafe_files": [
       "src/node115-buffer-hash32/src/lib.rs",

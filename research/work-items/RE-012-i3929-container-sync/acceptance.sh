@@ -31,7 +31,7 @@ reaches() { # port height root
 }
 orders() { # port expected-oids
     local got
-    got=$(http "$1" POST /info "{\"type\":\"openOrders\",\"user\":\"$user\"}" | grep -o '"oid":[0-9]*' | cut -d: -f2 | sort -n | xargs)
+    got=$(http "$1" POST /info "{\"type\":\"webData2\",\"user\":\"$user\"}" | grep -o '"oid":[0-9]*' | cut -d: -f2 | sort -n | xargs)
     [[ $got == "$2" ]] || fail "orders '$got', expected '$2'"
     echo "port $1: open order ids: $got"
 }

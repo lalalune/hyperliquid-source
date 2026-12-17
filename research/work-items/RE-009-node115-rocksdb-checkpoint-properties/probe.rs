@@ -114,8 +114,16 @@ fn main() {
     let bad =
         RocksDbShard::EvmState.checkpoint_complete_marker_path(&dest.checkpoint_dir_for_height(39));
     fs::create_dir_all(&bad).unwrap();
+    // 2026-12-17: 0x1692e90 publishes through 0x1505a50. A directory is not a
+    // regular file, so the staged empty file is moved into it with success.
     let result = checkpoint_evm(&dbs, &dest, 39, |_| {}).unwrap();
-    assert!(result.marker.unwrap().is_err());
+    result.marker.unwrap().unwrap();
+    let moved = fs::read_dir(&bad)
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .collect::<Vec<_>>();
+    assert_eq!(moved.len(), 1);
+    assert_eq!(fs::read(&moved[0]).unwrap(), b"");
     assert!(dest.find_checkpoint_at(39).is_none());
     assert!(
         dest.checkpoint_dir_for_height(39)
@@ -128,5 +136,7 @@ fn main() {
     assert!(checkpoint_evm(&dbs, &dest, 40, |_| {}).is_err());
     assert_eq!(fs::read(file).unwrap(), b"collision");
     assert!(dest.find_checkpoint_at(40).is_none());
-    println!("missing shard, marker error and checkpoint creation failure distinguished");
+    println!(
+        "missing shard, directory at the marker and checkpoint creation failure distinguished"
+    );
 }

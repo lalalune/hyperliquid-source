@@ -51,6 +51,17 @@ class ForceInstancesRecords(unittest.TestCase):
         self.assertEqual(words["0x64f06c0"][1:], words["0x64fd958"][1:])
         self.assertNotEqual(words["0x64f06c0"][0], words["0x64fd958"][0])
 
+    def test_noreturn_cfg_pass_proves_all_consumers(self):
+        n = self.rec["once_call_sites_noreturn_cfg"]
+        self.assertEqual((n["proven_fdes_total"], n["proven_fdes_inside_got_consumers"]), (188, 188))
+        self.assertEqual(n["got_consumer_fdes_without_force_site"], 0)
+        self.assertEqual(n["per_vtable"]["0x6476b20"], {"other_static:0x64fd9a8": 138})
+        sc = {k: v for k, v in n["per_vtable"].items() if k != "0x6476b20"}
+        self.assertEqual(len(sc), 14)
+        self.assertTrue(all(set(v) == {"STATIC_CONFIG"} for v in sc.values()), sc)
+        self.assertEqual(sum(v["STATIC_CONFIG"] for v in sc.values()), 207)
+        self.assertEqual(len(n["noreturn_callees"]), 19)
+
     def test_reference_pair_is_cgu_member(self):
         rows = [r for r in self.rec["rows"] if r["in_constants_cgu"]]
         self.assertEqual([(r["vtable"], r["call_once"], r["call_mut"]) for r in rows], [("0x6411220", "0x1774c80", "0x1774bf0")])

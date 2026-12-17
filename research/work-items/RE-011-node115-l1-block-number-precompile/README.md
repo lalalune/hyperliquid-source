@@ -86,7 +86,8 @@ No gate is requested: this is one more complete evm function in the identity den
 ## Offline dependencies (#3929 RR-03)
 
 `[patch.crates-io]` resolves all 68 locked packages from vendored trees: 15 already in
-`src/`, 53 added under `src/node115-l1-block-number-precompile/vendor/` from `cargo vendor`.
+`src/`, 53 added from `cargo vendor` ([inventory](packages.tsv)). 52 are in this crate's `vendor/`;
+`hashbrown` is shared from `src/node115-transient-rollback-branches/physical/vendor/`.
 No version changed; the lock went from 68 registry sources to 0. With an empty `CARGO_HOME`
 `replay.py` still places 429/429 with the same SHA-256, and all 7 crate tests pass.
 

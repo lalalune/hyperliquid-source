@@ -176,8 +176,8 @@ def decode_varint32(buf, start=0, limit=None):
     Decodes a varint32 starting at buf[start], bounded by limit
     (default: end of buf). Returns (value, end_index). On failure
     (start >= limit, or the shift passes 28) returns (0, start)
-    matching the binary: the callee returns 0 as the end pointer and
-    leaves the out slot untouched (the host pre-zeroes it).
+    as a Python sentinel. The native decoder returns a null pointer
+    without storing. Both insert calls pre-zero their dword output.
     """
     buf = _bytes_like(buf, "varint buffer")
     if type(start) is not int or start < 0:

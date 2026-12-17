@@ -1,0 +1,41 @@
+RE-010 #3914 Linux x86-64 #115 python3 research/work-items/RE-010-node115-tick-size-identity/verify.py --write --controls
+rustc 1.95.0 (59807616e 2026-04-14)
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+{"control": "asc_lt", "size": 801, "target_size": 807, "raw_differing_bytes": null}
+{"control": "desc_ge", "size": 767, "target_size": 807, "raw_differing_bytes": null}
+{"control": "seq", "size": 807, "target_size": 807, "raw_differing_bytes": 362}
+{"control": "nest_l", "size": 807, "target_size": 807, "raw_differing_bytes": 42}
+{"control": "option_helper", "size": 807, "target_size": 807, "raw_differing_bytes": 59}
+{"control": "main_minimal", "size": 699, "target_size": 807, "raw_differing_bytes": null}
+[807, 767, 767]
+second run, read-only (records.json and body.bin must not drift):
+[807, 767, 767]
+indexmap version check: line 762 of src/map.rs in published crates (https://static.crates.io/crates/indexmap/indexmap-V.crate)
+2.0.0: });
+2.1.0: });
+2.2.6: ///
+2.3.0: /// the index it had.
+2.4.0: ///
+2.5.0: pub fn get_full_mut<Q>(&mut self, key: &Q) -> Option<(usize, &K, &mut V)>
+2.6.0: pub fn get_full_mut<Q>(&mut self, key: &Q) -> Option<(usize, &K, &mut V)>
+2.7.0: pub fn get_full_mut<Q>(&mut self, key: &Q) -> Option<(usize, &K, &mut V)>
+2.7.1: _ => {
+2.8.0: _ => {
+2.9.0: _ => {
+2.10.0: let entry = &self.as_entries()[i];
+2.11.0: /// ```
+2.12.0: /// use indexmap::IndexMap;
+indexmap 2.10.0 src/map.rs lines 755-766:
+    ///
+    /// Computes in **O(1)** time (average).
+    pub fn get<Q>(&self, key: &Q) -> Option<&V>
+    where
+        Q: ?Sized + Hash + Equivalent<K>,
+    {
+        if let Some(i) = self.get_index_of(key) {
+            let entry = &self.as_entries()[i];
+            Some(&entry.value)
+        } else {
+            None
+        }

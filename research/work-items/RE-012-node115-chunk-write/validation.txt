@@ -287,3 +287,25 @@ python3 -B -m unittest discover -s tests -p test_tls_lock_id_static.py
 Ran 6 tests in 51.714s
 OK
 status=0
+
+Refresh 2026-12-17 (transport #3911): vendored chrono needs num-traits/autocfg; packet lock drifted.
+Added [patch.crates-io] autocfg/num-traits (vendored), relocked offline. Location line tcp/asynchronous.rs 410 -> 433 (source moved); rebuilt.hex unchanged.
++ python3 -B research/work-items/RE-012-node115-chunk-write/replay.py work/tp/multi work/tp/single
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 1418, 'raw_equal_bytes': 1251, 'relocation_bytes': 220, 'non_relocation_bytes': 1198, 'equal_non_relocation_bytes': 1198, 'windows': 10, 'raw_equal_windows': 0, 'relocation_qualified_windows': 10} {'unmasked': 1198, 'redirected': 55, 'switch': 4}
+45 calls
+single 0x5ab6ce0 267 267 230
+multi 0x5a5c270 102 102 89
+multi 0x5a3bb10 93 93 82
+multi 0x5a419b0 51 51 48
+multi 0x5a47f20 202 202 189
+multi 0x5a483f0 109 109 99
+multi 0x5a44d30 174 174 148
+multi 0x5a59590 160 160 138
+multi 0x5a47700 141 141 125
+multi 0x5a47a00 119 119 103
+single 0x5ab2e60 3053 2968 extent mismatch
+single 0x5ab5be0 4348 3819 extent mismatch
+single 0x5a59590 160 155 extent mismatch
+multi 0x5ab2e60 3053 1899 extent mismatch
+multi 0x5ab6ce0 267 3027 extent mismatch
+multi 0x5ab5be0 4348 3030 extent mismatch

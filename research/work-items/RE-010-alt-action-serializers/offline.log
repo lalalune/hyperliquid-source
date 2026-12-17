@@ -1,4 +1,4 @@
-{"recorded_operands": 11158, "checked_operands": 3233, "by_code": 550, "functions": 1283, "bytes": 575138, "raw_equal": 522704, "by_caller": 46, "by_literals": 687}
+{"recorded_operands": 21166, "by_code": 1356, "functions": 2453, "bytes": 1084764, "raw_equal": 990348, "checked_operands": 4689, "by_caller": 69, "by_literals": 1028}
 test_changed_code_and_bounds_are_rejected (__main__.ActionSerializers.test_changed_code_and_bounds_are_rejected) ... ok
 test_every_record_replays (__main__.ActionSerializers.test_every_record_replays) ... ok
 test_library_generic_needs_enough_code (__main__.ActionSerializers.test_library_generic_needs_enough_code) ... ok
@@ -11,9 +11,10 @@ Ran 6 tests in Xs
 
 OK
 test tests::false_flags_are_omitted ... ok
-test tests::maps_are_lists_of_pairs_in_both_representations ... ok
 test tests::numbers_drop_leading_zeros_and_byte_strings_keep_them ... ok
 test tests::orders_use_short_keys_and_decimal_strings ... ok
+test tests::maps_are_lists_of_pairs_in_both_representations ... ok
+test tests::votes_are_tagged_by_type_and_short_name ... ok
 test tests::decimals_above_the_signed_range_panic - should panic ... ok
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in Xs
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in Xs
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in Xs

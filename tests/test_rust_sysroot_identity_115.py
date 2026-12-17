@@ -28,7 +28,7 @@ class RustSysrootIdentity115Tests(unittest.TestCase):
         cls.node = NODE.read_bytes()
         cls.secs = sections(cls.node)
         cls.identity = json.loads((PACKET / 'identity.json').read_text())
-        cls.registry = json.loads((ROOT / 'research/byte-windows.json').read_text())
+        cls.registry = byte_progress.load_registry(ROOT)
         cls.by_id = {w['id']: w for w in cls.registry['windows']}
         cls.census = json.loads((CENSUS / 'census.json').read_text())
 

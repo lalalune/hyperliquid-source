@@ -1,8 +1,8 @@
 //! Scalars and nested payload types of `Action`.
 //!
 //! Field order, keys, enum variants and container kinds follow the target's serializers.
-//! [`OutcomeDeployOperation`] and [`Rows`] are not modelled: they only reproduce size and
-//! alignment, so their wire form here says nothing about the target's.
+//! [`Rows`] is not modelled: it only reproduces size and alignment, so its wire form here says
+//! nothing about the target's.
 pub use crate::bytes::{Cloid, EvmBytes, Hash, H160, U256};
 pub use crate::unvalidated::{Unvalidated, UnvalidatedCollection};
 use serde::{Serialize, Serializer};
@@ -37,7 +37,7 @@ macro_rules! opaque {
         }
     )*};
 }
-opaque!(Rows 3, OutcomeDeployOperation 4);
+opaque!(Rows 3);
 
 /// Sorted map kept as a ring while small and as a tree when large; written as pairs.
 pub enum L1Map<K, V> {

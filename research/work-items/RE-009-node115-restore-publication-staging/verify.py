@@ -46,6 +46,7 @@ FUNCTIONS = {
     "fs_write": (0x5CA5110, 0x5CA53A1),
     "runner": (0x1535FD0, 0x153661E),
     "wait": (0x5C94A80, 0x5C94BB0),
+    "checkpoint_create": (0x1692CA0, 0x1692FE9),
 }
 
 TEXT = "text"
@@ -56,6 +57,9 @@ FACTS = {
     0x4468700: ("slot", 0x64E0A18, 0x15028F0),
     0x446851E: ("slot", 0x64E09E0, 0x1505A50),
     0x446852F: (TEXT, "call qword ptr [rcx]"),
+    # checkpoint creation 0x1692ca0: the typed marker and its dropped error.
+    0x1692E90: ("slot", 0x64E09E0, 0x1505A50),
+    0x1692EA1: (TEXT, "call qword ptr [rcx]"),
     0x446860A: ("slot", 0x64E0A58, 0x1505DE0),
     0x4468731: ("lea", "rax", 0x43CD590),
     0x446873D: ("lea", "rax", 0x648B880),
@@ -190,6 +194,9 @@ FACTS = {
     0x15021B5: ("call", 0x1500B90),
     # std::fs::write 0x5ca5110 option record (RE-012-file-write-lifecycle-115).
     0x5CA5130: (TEXT, "movabs rax, 0x1b600000000"),
+    # 0x5ca513e/0x5ca5145 clear the six flags; create_new (rbp - 0x2b) stays clear.
+    0x5CA513E: (TEXT, "mov dword ptr [rbp - 0x30], 0"),
+    0x5CA5145: (TEXT, "mov word ptr [rbp - 0x2c], 0"),
     0x5CA514B: (TEXT, "mov byte ptr [rbp - 0x2f], 1"),
     0x5CA514F: (TEXT, "mov byte ptr [rbp - 0x2c], 1"),
     0x5CA5153: (TEXT, "mov byte ptr [rbp - 0x2d], 1"),
@@ -499,6 +506,32 @@ def direct_refs(img, targets):
         if i is not None and i.operands and i.operands[0].type == X86.X86_OP_IMM:
             confirmed.append(site)
     return confirmed
+
+
+# Every reference to the marker body (README "Contradictions"): one
+# relocated slot, eleven `call [rip + slot]` sites, no direct branch.
+MARKER, MARKER_SLOT = 0x1505A50, 0x64E09E0
+MARKER_CALLERS = {
+    0x1692E90: 0x1692CA0, 0x1696B3B: 0x1696B10, 0x22ED310: 0x22ED1F0, 0x2AD9768: 0x2AD7140,
+    0x2B27B3B: 0x2B27960, 0x2B2B5CB: 0x2B2B3F0, 0x2CB11E8: 0x2CAD9B0, 0x446851E: 0x44681E0,
+    0x4468BC9: 0x4468B70, 0x5485B80: 0x5485A60, 0x54860A0: 0x5485F80,
+}
+
+
+def marker_callers(img):
+    slots = sorted(s for s, a in img.relative.items() if a == MARKER)
+    require(slots == [MARKER_SLOT], "one relocated slot holds 0x1505a50")
+    refs = rip_refs(img, [(MARKER_SLOT, MARKER_SLOT + 8), (MARKER, MARKER + 1)])
+    sites, _, outside = refs[(MARKER_SLOT, MARKER_SLOT + 8)]
+    require(not refs[(MARKER, MARKER + 1)][0] and not direct_refs(img, {MARKER}), "no other reference")
+    out = []
+    for site in sites:
+        raw = img.read(site, 6)
+        require(img.valid(site, raw, ("slot", MARKER_SLOT, MARKER)), f"marker call {site:#x}")
+        out.append([hex(site), hex(img.fde(site)[0])])
+    require(outside == 0 and {int(s, 16): int(f, 16) for s, f in out} == MARKER_CALLERS,
+            "marker callers")
+    return out
 
 
 LEAF = (0x7D2284, 0x7D2284 + 20)
@@ -826,6 +859,7 @@ def main():
     present, sync, referrers = sync_sites(img)
     sync_bodies = sorted({f for _, f, _ in sync})
     emulated = emulate(img)
+    callers = marker_callers(img)
     reached, imports, indirect, leaves = closure(img, ROOTS)
     hit = sorted(set(imports) & set(SYNC_RENAME))
     require(not hit, f"sync or rename import reachable: {hit}")
@@ -848,6 +882,7 @@ def main():
                      imports=sorted(imports), indirect_branches=dict(sorted(indirect.items())),
                      sync_bodies_reached=[], sync_imports_reached=hit),
         emulation=emulated,
+        marker_callers=callers,
         controls=controls,
         equivalent_rex_b_encodings=equivalent,
     )
@@ -857,6 +892,7 @@ def main():
           "equivalent REX.B encodings")
     print("closure", len(reached), "functions,", len(imports), "imports,", dict(indirect))
     print("sync/rename call sites", len(sync), "in", len(sync_bodies), "bodies; none reachable")
+    print("0x1505a50 callers through slot 0x64e09e0:", len(callers), "sites, incl. 0x1692e90 in 0x1692ca0")
     text = json.dumps(payload, indent=1, sort_keys=True) + "\n"
     path = HERE / "records.json"
     if args.write:
