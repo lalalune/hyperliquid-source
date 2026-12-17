@@ -1927,6 +1927,21 @@ fn spot_fees_distinguish_bid_trial_from_ask_builder_and_referral() {
         ),
         (9023, 902, [1937, 5169])
     );
+    for (multiplier, share) in [
+        (-1.5, 0.375),
+        (f64::NAN, 0.375),
+        (1.5, -0.375),
+        (1.5, f64::INFINITY),
+    ] {
+        ex.spot_orders.outcome_fee_multiplier = Some(multiplier);
+        ex.spot_orders.outcome_fee_shares.insert(41, share);
+        assert_eq!(
+            ex.spot_fee_quote(request, &accounts),
+            Err(OrderError::InvalidLayout)
+        );
+    }
+    ex.spot_orders.outcome_fee_multiplier = Some(1.5);
+    ex.spot_orders.outcome_fee_shares.insert(41, 0.375);
     ex.spot_orders.quote_halted.insert(Token(1), true);
     assert_eq!(
         ex.spot_fee_scale(asset, &accounts),
