@@ -1,4 +1,4 @@
-61bd990: f30f1efa endbr64 
+61bd990: f30f1efa endbr64
 61bd994: 488b4e08 mov rcx, qword ptr [rsi + 8]
 61bd998: 4889f7 mov rdi, rsi
 61bd99b: 4885c9 test rcx, rcx
@@ -21,8 +21,8 @@
 61bd9cb: 488d7001 lea rsi, [rax + 1]
 61bd9cf: e91c362300 jmp 0x63f0ff0
 61bd9d4: 0f1f4000 nop dword ptr [rax]
-61bd9d8: c3 ret 
-61bd9e0: f30f1efa endbr64 
+61bd9d8: c3 ret
+61bd9e0: f30f1efa endbr64
 61bd9e4: 4c8b4a08 mov r9, qword ptr [rdx + 8]
 61bd9e8: 4c8b4608 mov r8, qword ptr [rsi + 8]
 61bd9ec: 4889f7 mov rdi, rsi
@@ -59,7 +59,7 @@
 61bda54: 7c3a jl 0x61bda90
 61bda56: 4c39c6 cmp rsi, r8
 61bda59: 720a jb 0x61bda65
-61bda5b: c3 ret 
+61bda5b: c3 ret
 61bda5c: 0f1f4000 nop dword ptr [rax]
 61bda60: 4c39c6 cmp rsi, r8
 61bda63: 7323 jae 0x61bda88
@@ -73,15 +73,15 @@
 61bda7a: 31d2 xor edx, edx
 61bda7c: e96f352300 jmp 0x63f0ff0
 61bda81: 0f1f8000000000 nop dword ptr [rax]
-61bda88: c3 ret 
+61bda88: c3 ret
 61bda89: 0f1f8000000000 nop dword ptr [rax]
 61bda90: 4183c201 add r10d, 1
 61bda94: 31d2 xor edx, edx
 61bda96: 458813 mov byte ptr [r11], r10b
 61bda99: e952352300 jmp 0x63f0ff0
-61bda9e: 6690 nop 
-61bdaa0: c3 ret 
-61bdab0: f30f1efa endbr64 
+61bda9e: 6690 nop
+61bdaa0: c3 ret
+61bdab0: f30f1efa endbr64
 61bdab4: 488b4a08 mov rcx, qword ptr [rdx + 8]
 61bdab8: 4889f7 mov rdi, rsi
 61bdabb: 488b7608 mov rsi, qword ptr [rsi + 8]
@@ -107,9 +107,9 @@
 61bdaf7: 4883ee01 sub rsi, 1
 61bdafb: 4839f0 cmp rax, rsi
 61bdafe: 7210 jb 0x61bdb10
-61bdb00: c3 ret 
+61bdb00: c3 ret
 61bdb01: 0f1f8000000000 nop dword ptr [rax]
-61bdb08: c3 ret 
+61bdb08: c3 ret
 61bdb09: 0f1f8000000000 nop dword ptr [rax]
 61bdb10: 488d7001 lea rsi, [rax + 1]
 61bdb14: 31d2 xor edx, edx

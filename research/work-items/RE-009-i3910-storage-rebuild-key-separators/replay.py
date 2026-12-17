@@ -50,7 +50,7 @@ def main():
         targets.append(dict(name=name,start=hex(start),end=hex(end),fde_file_offset=hex(fde['fde']),
             bytes=len(raw),sha256=sha(raw),body_hex=raw.hex(),edges=edges,
             vtable_relocation=dict(slot=hex(slot),type='R_X86_64_RELATIVE',addend=hex(start)),body_dynamic_relocations=inside))
-        assembly += [f'{i.address:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}' for i in ins]
+        assembly += [f'{i.address:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in ins]
     # Resolve the only target helper via the PLT's RIP-relative GOT jump.
     plt=list(md.disasm(read_va(data,0x63f0ff0,16),0x63f0ff0))
     jump=next(i for i in plt if i.mnemonic=='jmp')
