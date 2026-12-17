@@ -162,3 +162,89 @@ pub fn finish_locus(
         },
     })
 }
+
+/// Map entry after the decoded chn key, or sequence after element five.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ChainSite {
+    Map(Option<ChainName>),
+    Sequence,
+}
+
+impl LocusError {
+    fn message(text: &'static str) -> Self {
+        Self {
+            diagnostic: Diagnostic::Message(text),
+            line: 0,
+            column: 0,
+        }
+    }
+
+    fn syntax(code: usize, line: usize, column: usize) -> Self {
+        Self {
+            diagnostic: Diagnostic::Syntax(code),
+            line,
+            column,
+        }
+    }
+}
+
+fn chain_result(value: JsonValueRead) -> Result<ChainName, LocusError> {
+    use super::JsonKeyError;
+    let (diagnostic, line, column) = match value {
+        JsonValueRead::InvalidType { error: e, .. } => {
+            (Diagnostic::InvalidType(e.message), e.line, e.column)
+        }
+        JsonValueRead::Chain(key) => match key.result {
+            Ok(name) => return Ok(name),
+            Err(JsonKeyError::Syntax { code, line, column }) => {
+                return Err(LocusError::syntax(code, line, column))
+            }
+            Err(JsonKeyError::Unknown(e)) => (Diagnostic::Unknown(e.message), e.line, e.column),
+        },
+    };
+    Err(LocusError {
+        diagnostic,
+        line,
+        column,
+    })
+}
+
+/// On success retain the returned name and continue the visitor with its
+/// current depth. On failure finish the enclosing container immediately.
+/// None means the read is outside the model and commits neither state change.
+pub fn read_locus_chain(
+    site: ChainSite,
+    input: &[u8],
+    cursor: &mut usize,
+    remaining: &mut Option<u8>,
+) -> Option<Result<ChainName, LocusError>> {
+    use super::{read_chain_field, ChainFieldRead};
+    let (mut at, mut depth) = (*cursor, *remaining);
+    let (form, visit) = match site {
+        ChainSite::Map(mut slot) => {
+            let field = read_chain_field("chn", input, &mut at, &mut depth, &mut slot)?;
+            let result = match field {
+                ChainFieldRead::Other => return None,
+                ChainFieldRead::Duplicate(text) => Err(LocusError::message(text)),
+                ChainFieldRead::Value(value) => chain_result(value),
+            };
+            (Container::Map, result)
+        }
+        ChainSite::Sequence => {
+            let result = match read_sequence_chain(input, &mut at, &mut depth)? {
+                SequenceChain::InvalidLength(text) => Err(LocusError::message(text)),
+                SequenceChain::Separator { code, line, column } => {
+                    Err(LocusError::syntax(code, line, column))
+                }
+                SequenceChain::Value(value) => chain_result(value),
+            };
+            (Container::Sequence, result)
+        }
+    };
+    let result = match visit {
+        Ok(name) => Ok(name),
+        Err(e) => finish_locus(form, input, &mut at, &mut depth, Err(e))?,
+    };
+    (*cursor, *remaining) = (at, depth);
+    Some(result)
+}

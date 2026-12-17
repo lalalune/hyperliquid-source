@@ -79,3 +79,30 @@ fn outer_completion_is_atomic_on_depth_overflow_and_bad_offsets() {
         assert_eq!((at, depth), initial);
     }
 }
+
+#[test]
+fn failure_finishes_but_success_continues() {
+    use node115_chain_name_codec::ChainName;
+    let (mut at, mut depth) = (0, Some(2));
+    assert_eq!(
+        read_locus_chain(ChainSite::Sequence, b",\"Local\",", &mut at, &mut depth),
+        Some(Ok(ChainName::Local))
+    );
+    assert_eq!((at, depth), (8, Some(2)));
+    at = 0;
+    let err = read_locus_chain(ChainSite::Sequence, b",\"local\",\n ]", &mut at, &mut depth)
+        .unwrap()
+        .unwrap_err();
+    assert!(matches!(err.diagnostic, Diagnostic::Unknown(_)));
+    assert_eq!((err.line, err.column, at, depth), (1, 8, 11, Some(3)));
+}
+
+#[test]
+fn unsupported_exit_preserves_entry_state() {
+    let (mut at, mut depth) = (0, Some(255));
+    assert_eq!(
+        read_locus_chain(ChainSite::Map(None), b":\"local\"}", &mut at, &mut depth),
+        None
+    );
+    assert_eq!((at, depth), (0, Some(255)));
+}
