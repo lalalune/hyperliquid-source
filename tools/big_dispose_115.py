@@ -560,6 +560,13 @@ def _clear_embedded(mem, state, fns, trace):
             pairs.append((arg, fn))
         sort_pairs(pairs)
         kept = unique_pairs(pairs)
+        # The sort and unique run in place on the pair array:
+        # unique compacts the kept pairs to the front (writing
+        # only below the new end, so the sorted tail beyond it
+        # stays), and the disposers below observe that array.
+        for i, (arg, fn) in enumerate(kept + pairs[len(kept):]):
+            mem.write_qword(begin + i * PAIR_SIZE, arg)
+            mem.write_qword(begin + i * PAIR_SIZE + 0x08, fn)
         trace["pairs_sorted"] = list(pairs)
         trace["pairs_kept"] = list(kept)
         for arg, fn in kept:
