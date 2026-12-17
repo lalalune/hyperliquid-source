@@ -11,7 +11,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 1,279,475 | 1,670 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 29,019 | 120 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 38,930 | 93 |
-| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 38,654 | 110 |
+| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 40,127 | 111 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 127,581 | 361 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 40,227 | 198 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 586,781 | 1,660 |
@@ -19,7 +19,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 209,816 | 246 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 78,992 | 338 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 133,665 | 470 |
-| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 131,607 | 577 |
+| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 132,563 | 579 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 92,933 | 353 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 49,782 | 171 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 59,486 | 173 |
@@ -66,16 +66,15 @@ Both complete source and target extents are authenticated. These candidates have
 | node115: TCP write body poll (0x5ab5be0) | transport | 4,348 | 3,819 | Unmatched; no aligned-byte comparison |
 | node115: TCP RPC frame poll (0x5ab4390) | transport | 6,077 | 5,130 | Unmatched; no aligned-byte comparison |
 | node115: TCP listener frame poll (0x2b788e0) | transport | 5,454 | 5,130 | Unmatched; no aligned-byte comparison |
-| node115: TCP greeting limited decode wrapper (0x2700010) | transport | 1,473 | 563 | Unmatched; no aligned-byte comparison |
 | node115: TCP listener write with inlined body (0x2b7a290) | transport | 4,755 | 3,027 | Unmatched; no aligned-byte comparison |
 | node115: Registry reduction of equal labels in 48-byte rows (0x231ab80) | rust-alloc | 498 | 491 | Unmatched; no aligned-byte comparison |
 | node115: id map (IndexMap<u64, u64> at self+0) then row lookup (error 0x04); Ok(Some((id, A|B))) when Row+0x18 or Row+0x38 equals the key, error 0x02 otherwise; Ok(None) for an unknown key (extent mismatch: 341 B built vs 338 B) (0x3c087b0) | risk | 338 | 341 | Unmatched; no aligned-byte comparison |
 
 ## Full target coverage
 
-Compared .text: 36,424,537/83,719,936 bytes (43.50760%). Raw-equal positions: 35,680,904/83,719,936 (42.61936%). Whole ELF reproduced: no.
+Compared .text: 36,426,966/83,719,936 bytes (43.51050%). Raw-equal positions: 35,683,231/83,719,936 (42.62214%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 90,401 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 90,404 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -9768,6 +9767,7 @@ Of 135,313 node #115 unwind-index entries, 90,401 start at the address of a comp
 | [TCP greeting read poll (0x2b79e30)](../research/work-items/RE-012-i3911-transport-fp-relocations/comparison.json) | `0x2b79e30..0x2b7a0a3` | first-party rebuild | 627/627 (100.00%) |
 | [TCP greeting error conversion (0x2b7a0b0)](../research/work-items/RE-012-i3911-transport-fp-relocations/comparison.json) | `0x2b7a0b0..0x2b7a140` | first-party rebuild | 144/144 (100.00%) |
 | [TCP RPC decode error conversion (0x5ab25f0)](../research/work-items/RE-012-i3911-transport-fp-relocations/comparison.json) | `0x5ab25f0..0x5ab2680` | first-party rebuild | 144/144 (100.00%) |
+| [TCP greeting limited decode wrapper (0x2700010)](../research/work-items/RE-012-node115-transport-limited-decode/records.json) | `0x2700010..0x27005d1` | first-party rebuild | 1,473/1,473 (100.00%) |
 | [TCP greeting Decode instance (0x2ce1590)](../research/work-items/RE-012-node115-transport-greeting-decode/placed-decoder/results.json) | `0x2ce1590..0x2ce172e` | first-party rebuild | 414/414 (100.00%) |
 | [TCP ABCI greeting send poll (0x2b7a140)](../research/work-items/RE-012-i3911-transport-fp-relocations/comparison.json) | `0x2b7a140..0x2b7a28e` | first-party rebuild | 334/334 (100.00%) |
 | [TCP shared greeting encode wrapper (0x2700cc0)](../research/work-items/RE-012-node115-transport-shared-encode/records.json) | `0x2700cc0..0x2701045` | first-party rebuild | 901/901 (100.00%) |
@@ -90499,5 +90499,7 @@ Of 135,313 node #115 unwind-index entries, 90,401 start at the address of a comp
 | [Book: rest an order on its price level, by priority or at the tail (0x2b8-byte events) (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x5911890..0x5911b27` | first-party rebuild | 601/663 (90.65%) |
 | [Book: rest an order on its price level, by priority or at the tail (0x2c8-byte events) (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x5911b30..0x5911dc7` | first-party rebuild | 601/663 (90.65%) |
 | [Vec<(usize, &Book)>::from_iter over the with_books closure (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x5b840b0..0x5b841eb` | sysroot-crate rebuild | 291/315 (92.38%) |
+| [serde-derived rmp-serde Serialize into &mut rmp_serde::Serializer<&mut Vec<u8>>: runtime struct-map flag at +0xb selects write_map_len 0x3d4f6d0 or write_array_len 0x3d50270, then per field the key through write_str 0x41c6110 when named; fields N (String +0x0 via write_str), D (String +0x18), u (+0x30 via serialize_u64 0x3d517e0, read after the key write), o (+0x38 collect_seq) (0x3c03730)](../research/work-items/RE-007-node115-risk-question-rmp/records.json) | `0x3c03730..0x3c038f1` | first-party clean-room rebuild | 403/449 (89.76%) |
+| [serde-derived rmp-serde Serialize into &mut rmp_serde::Serializer<&mut Vec<u8>>: runtime struct-map flag at +0xb selects write_map_len 0x3d4f6d0 or write_array_len 0x3d50270, then per field the key through write_str 0x41c6110 when named; fields N, D, u, o (+0x38 collect_seq 0x417c7e0), so (+0x50 collect_seq 0x4175b60) (0x3c0bfe0)](../research/work-items/RE-007-node115-risk-question-rmp/records.json) | `0x3c0bfe0..0x3c0c1db` | first-party clean-room rebuild | 451/507 (88.95%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
