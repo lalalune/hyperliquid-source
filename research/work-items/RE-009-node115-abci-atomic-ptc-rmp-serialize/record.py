@@ -47,7 +47,7 @@ def call_sites(target, start):
 
 PROBE = HERE / "probe"
 TOKEN = "SerializeStruct$GT$15serialize_field17h"
-UNITS = tuple(("atomic_ptc_rmp_%x" % a, a, "Ptc$GT$9serialize17h") for a in (0x276EE60, 0x5B065E0))
+UNITS = tuple(("atomic_ptc_rmp_%x" % a, a, "Ptc$GT$9serialize17h") for a in (0x276EE60, 0x36CB410, 0x5B065E0))
 COPIES = ["0x276ee60", "0x36cb410", "0x5b065e0"]
 CALLEES = dict([("13write_map_len17h", "rmp map header"), ("15write_array_len17h", "rmp array header"),
                 ("3str9write_str17h", "rmp str writer"), ("4uint10write_uint17h", "rmp uint writer")])
@@ -59,6 +59,34 @@ CONTROLS = dict([
     ("ptc declared as AtomicU32",
      [("        ptc: std::sync::atomic::AtomicU64,", "        ptc: std::sync::atomic::AtomicU32,")]),
 ])
+
+
+def abci_chain(target, start, windows, depth=3):
+    """Walk direct callers (e8/e9) upward until each path reaches a registered window; return the paths."""
+    _, ents = elf_index.unwind_index(target.data)
+    starts = sorted(e["start"] for e in ents)
+
+    def fde(a):
+        import bisect
+        return starts[bisect.bisect_right(starts, a) - 1]
+
+    def owner(a):
+        return [(w["id"], w.get("component")) for w in windows if w["start"] <= a < w["end"]]
+
+    paths, frontier = [], [[start]]
+    for _ in range(depth):
+        nxt = []
+        for path in frontier:
+            for site in call_sites(target, path[-1]):
+                hit = owner(site)
+                if hit:
+                    paths.append(dict(path=[hex(x) for x in path], site=hex(site), windows=hit))
+                else:
+                    nxt.append(path + [fde(site)])
+        frontier = nxt
+    require(paths and all(c == "abci" for p in paths for _, c in p["windows"]), "caller chain %x" % start)
+    require(not frontier, "unresolved caller paths %x" % start)
+    return paths
 
 
 def build(out, probe=PROBE):
@@ -145,11 +173,12 @@ def audit(out, write):
         print("  census", len(body), cens[role])
         require(COPIES is None or cens[role] == COPIES, "census %x" % start)
         comp = dict((w["id"], w.get("component")) for w in windows)
-        require(any(comp[i] == "abci" for k in inside for i in k), "no abci caller %x" % start)
+        owners = abci_chain(target, start, windows)
+        print("  caller chain", [(p["path"], p["site"], [i for i, _ in p["windows"]]) for p in owners])
         records.append(dict(role=role, symbol=name, start=start, end=start + len(native),
                             target_body_sha256=sha(native), source_offset=len(blob), source_length=len(body),
                             source_body_sha256=sha(body), relocations=relocs, comparison=comparison, links=links,
-                            call_sites=sites, caller_windows=inside))
+                            call_sites=sites, caller_windows=inside, caller_chain=owners))
         blob += body
     result = dict(target_sha256=sha(target.data), records=records, census=cens,
                   controls=controls(out, target.body(0x5B065E0)))
