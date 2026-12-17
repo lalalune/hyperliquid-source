@@ -1,0 +1,4533 @@
+{
+ "packet": "RE-007-node115-margin-table-registration",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "size": 105896032
+ },
+ "tools": {
+  "python": "3.12.3",
+  "capstone": "5.0.7",
+  "numpy": "2.3.5"
+ },
+ "fdes": [
+  {
+   "name": "validator",
+   "start": "0x469be20",
+   "end": "0x469c4f4",
+   "unwind_end": "0x469c4f4",
+   "size": 1748,
+   "linear_decode_complete": true,
+   "instructions": 377
+  },
+  {
+   "name": "tier_map_insert",
+   "start": "0x3cdd240",
+   "end": "0x3cdd6f9",
+   "unwind_end": "0x3cdd6f9",
+   "size": 1209,
+   "linear_decode_complete": true,
+   "instructions": 266
+  },
+  {
+   "name": "tier_map_search",
+   "start": "0x45577c0",
+   "end": "0x45578dc",
+   "unwind_end": "0x45578dc",
+   "size": 284,
+   "linear_decode_complete": true,
+   "instructions": 90
+  },
+  {
+   "name": "error_drop",
+   "start": "0x46ec470",
+   "end": "0x46ec7ba",
+   "unwind_end": "0x46ec7ba",
+   "size": 842,
+   "linear_decode_complete": true,
+   "instructions": 235
+  },
+  {
+   "name": "error_display",
+   "start": "0x46ef710",
+   "end": "0x46f312f",
+   "unwind_end": "0x46f312f",
+   "size": 14879,
+   "linear_decode_complete": true,
+   "instructions": 3478
+  },
+  {
+   "name": "reason_formatter",
+   "start": "0x46dd7f0",
+   "end": "0x46dd803",
+   "unwind_end": "0x46dd803",
+   "size": 19,
+   "linear_decode_complete": true,
+   "instructions": 5
+  },
+  {
+   "name": "str_pad",
+   "start": "0x167fa70",
+   "end": "0x167fe99",
+   "unwind_end": "0x167fe99",
+   "size": 1065,
+   "linear_decode_complete": true,
+   "instructions": 298
+  },
+  {
+   "name": "caller_a1",
+   "start": "0x28cd7a0",
+   "end": "0x28d8ac4",
+   "unwind_end": "0x28d8ac4",
+   "size": 45860,
+   "linear_decode_complete": true,
+   "instructions": 8407
+  },
+  {
+   "name": "caller_b1",
+   "start": "0x2c47660",
+   "end": "0x2c4d2e9",
+   "unwind_end": "0x2c4d2e9",
+   "size": 23689,
+   "linear_decode_complete": true,
+   "instructions": 4776
+  },
+  {
+   "name": "caller_c",
+   "start": "0x38b4700",
+   "end": "0x38b4a38",
+   "unwind_end": "0x38b4a38",
+   "size": 824,
+   "linear_decode_complete": true,
+   "instructions": 175
+  },
+  {
+   "name": "caller_a2",
+   "start": "0x538cd30",
+   "end": "0x5397b4d",
+   "unwind_end": "0x5397b4d",
+   "size": 44573,
+   "linear_decode_complete": true,
+   "instructions": 8182
+  },
+  {
+   "name": "caller_a3",
+   "start": "0x5397b50",
+   "end": "0x53a296d",
+   "unwind_end": "0x53a296d",
+   "size": 44573,
+   "linear_decode_complete": true,
+   "instructions": 8182
+  },
+  {
+   "name": "caller_b2",
+   "start": "0x55aca20",
+   "end": "0x55b271b",
+   "unwind_end": "0x55b271b",
+   "size": 23803,
+   "linear_decode_complete": true,
+   "instructions": 4797
+  },
+  {
+   "name": "caller_b3",
+   "start": "0x55b2720",
+   "end": "0x55b841b",
+   "unwind_end": "0x55b841b",
+   "size": 23803,
+   "linear_decode_complete": true,
+   "instructions": 4797
+  },
+  {
+   "name": "table_insert",
+   "start": "0x3c42880",
+   "end": "0x3c43141",
+   "unwind_end": "0x3c43141",
+   "size": 2241,
+   "linear_decode_complete": true,
+   "instructions": 490
+  },
+  {
+   "name": "resolver",
+   "start": "0x3c43150",
+   "end": "0x3c432f4",
+   "unwind_end": "0x3c432f4",
+   "size": 420,
+   "linear_decode_complete": true,
+   "instructions": 107
+  },
+  {
+   "name": "seed",
+   "start": "0x3c41b70",
+   "end": "0x3c41fcf",
+   "unwind_end": "0x3c41fcf",
+   "size": 1119,
+   "linear_decode_complete": true,
+   "instructions": 235
+  },
+  {
+   "name": "seed_caller",
+   "start": "0x447edf0",
+   "end": "0x447f948",
+   "unwind_end": "0x447f948",
+   "size": 2904,
+   "linear_decode_complete": true,
+   "instructions": 434
+  },
+  {
+   "name": "table_clone",
+   "start": "0x38b4cb0",
+   "end": "0x38b4e11",
+   "unwind_end": "0x38b4e11",
+   "size": 353,
+   "linear_decode_complete": true,
+   "instructions": 94
+  },
+  {
+   "name": "builtin_init",
+   "start": "0x38dfb50",
+   "end": "0x38e00fa",
+   "unwind_end": "0x38e00fa",
+   "size": 1450,
+   "linear_decode_complete": true,
+   "instructions": 315
+  },
+  {
+   "name": "json_tier_body",
+   "start": "0x1f31100",
+   "end": "0x1f3184b",
+   "unwind_end": "0x1f3184b",
+   "size": 1867,
+   "linear_decode_complete": true,
+   "instructions": 432
+  },
+  {
+   "name": "json_tier_vec",
+   "start": "0x2684d20",
+   "end": "0x2684e7b",
+   "unwind_end": "0x2684e7b",
+   "size": 347,
+   "linear_decode_complete": true,
+   "instructions": 88
+  },
+  {
+   "name": "json_nonzero_u8",
+   "start": "0x1e23ec0",
+   "end": "0x1e2404b",
+   "unwind_end": "0x1e2404b",
+   "size": 395,
+   "linear_decode_complete": true,
+   "instructions": 101
+  },
+  {
+   "name": "nonzero_u8_expecting_a",
+   "start": "0x26a1490",
+   "end": "0x26a14a9",
+   "unwind_end": "0x26a14a9",
+   "size": 25,
+   "linear_decode_complete": true,
+   "instructions": 6
+  },
+  {
+   "name": "nonzero_u8_expecting_b",
+   "start": "0x38db980",
+   "end": "0x38db999",
+   "unwind_end": "0x38db999",
+   "size": 25,
+   "linear_decode_complete": true,
+   "instructions": 6
+  },
+  {
+   "name": "nonzero_u8_expecting_c",
+   "start": "0x5942090",
+   "end": "0x59420a9",
+   "unwind_end": "0x59420a9",
+   "size": 25,
+   "linear_decode_complete": true,
+   "instructions": 6
+  },
+  {
+   "name": "bytes_tier_body_1",
+   "start": "0x184fe50",
+   "end": "0x184ff61",
+   "unwind_end": "0x184ff61",
+   "size": 273,
+   "linear_decode_complete": true,
+   "instructions": 77
+  },
+  {
+   "name": "bytes_tier_body_2",
+   "start": "0x2fd6ab0",
+   "end": "0x2fd6bc1",
+   "unwind_end": "0x2fd6bc1",
+   "size": 273,
+   "linear_decode_complete": true,
+   "instructions": 77
+  },
+  {
+   "name": "bytes_tier_body_3",
+   "start": "0x48276c0",
+   "end": "0x48277d1",
+   "unwind_end": "0x48277d1",
+   "size": 273,
+   "linear_decode_complete": true,
+   "instructions": 77
+  },
+  {
+   "name": "bytes_reject_1a",
+   "start": "0x25d5850",
+   "end": "0x25d58c2",
+   "unwind_end": "0x25d58c2",
+   "size": 114,
+   "linear_decode_complete": true,
+   "instructions": 25
+  },
+  {
+   "name": "bytes_reject_1b",
+   "start": "0x25d5200",
+   "end": "0x25d5272",
+   "unwind_end": "0x25d5272",
+   "size": 114,
+   "linear_decode_complete": true,
+   "instructions": 25
+  },
+  {
+   "name": "bytes_reject_2a",
+   "start": "0x469aa10",
+   "end": "0x469aa82",
+   "unwind_end": "0x469aa82",
+   "size": 114,
+   "linear_decode_complete": true,
+   "instructions": 25
+  },
+  {
+   "name": "bytes_reject_2b",
+   "start": "0x469afa0",
+   "end": "0x469b012",
+   "unwind_end": "0x469b012",
+   "size": 114,
+   "linear_decode_complete": true,
+   "instructions": 25
+  },
+  {
+   "name": "bytes_reject_3a",
+   "start": "0x50bb340",
+   "end": "0x50bb3b2",
+   "unwind_end": "0x50bb3b2",
+   "size": 114,
+   "linear_decode_complete": true,
+   "instructions": 25
+  },
+  {
+   "name": "bytes_reject_3b",
+   "start": "0x50bb520",
+   "end": "0x50bb592",
+   "unwind_end": "0x50bb592",
+   "size": 114,
+   "linear_decode_complete": true,
+   "instructions": 25
+  },
+  {
+   "name": "error_custom_1",
+   "start": "0x18be120",
+   "end": "0x18be1ba",
+   "unwind_end": "0x18be1ba",
+   "size": 154,
+   "linear_decode_complete": true,
+   "instructions": 46
+  },
+  {
+   "name": "error_custom_2",
+   "start": "0x3046740",
+   "end": "0x30467da",
+   "unwind_end": "0x30467da",
+   "size": 154,
+   "linear_decode_complete": true,
+   "instructions": 46
+  },
+  {
+   "name": "error_custom_3",
+   "start": "0x4892290",
+   "end": "0x489232a",
+   "unwind_end": "0x489232a",
+   "size": 154,
+   "linear_decode_complete": true,
+   "instructions": 46
+  },
+  {
+   "name": "unvalidated_expecting",
+   "start": "0x25eb470",
+   "end": "0x25eb489",
+   "unwind_end": "0x25eb489",
+   "size": 25,
+   "linear_decode_complete": true,
+   "instructions": 6
+  }
+ ],
+ "anchors": [
+  {
+   "claim": "V0",
+   "va": "0x469be34",
+   "fde": "validator",
+   "note": "description capacity [rsi]",
+   "boundary": true,
+   "hex": "4c8b26",
+   "asm": "mov r12, qword ptr [rsi]"
+  },
+  {
+   "claim": "V0",
+   "va": "0x469be3b",
+   "fde": "validator",
+   "note": "description length [rsi+0x10]",
+   "boundary": true,
+   "hex": "488b6e10",
+   "asm": "mov rbp, qword ptr [rsi + 0x10]"
+  },
+  {
+   "claim": "V0",
+   "va": "0x469be3f",
+   "fde": "validator",
+   "note": "tiers capacity [rsi+0x18]",
+   "boundary": true,
+   "hex": "488b5e18",
+   "asm": "mov rbx, qword ptr [rsi + 0x18]"
+  },
+  {
+   "claim": "V0",
+   "va": "0x469be43",
+   "fde": "validator",
+   "note": "tiers pointer [rsi+0x20]",
+   "boundary": true,
+   "hex": "4c8b7e20",
+   "asm": "mov r15, qword ptr [rsi + 0x20]"
+  },
+  {
+   "claim": "V0",
+   "va": "0x469bea6",
+   "fde": "validator",
+   "note": "tiers length [rsi+0x28]",
+   "boundary": true,
+   "hex": "4c8b6e28",
+   "asm": "mov r13, qword ptr [rsi + 0x28]"
+  },
+  {
+   "claim": "V0",
+   "va": "0x469be92",
+   "fde": "validator",
+   "note": "tier element size 16 (dealloc size = cap << 4)",
+   "boundary": true,
+   "hex": "48c1e304",
+   "asm": "shl rbx, 4"
+  },
+  {
+   "claim": "V0",
+   "va": "0x469c30f",
+   "fde": "validator",
+   "note": "loop stride 16",
+   "boundary": true,
+   "hex": "4883c610",
+   "asm": "add rsi, 0x10"
+  },
+  {
+   "claim": "V1",
+   "va": "0x469be47",
+   "fde": "validator",
+   "note": "description length limit 0xfb",
+   "boundary": true,
+   "hex": "4881fdfb000000",
+   "asm": "cmp rbp, 0xfb"
+  },
+  {
+   "claim": "V1",
+   "va": "0x469be4e",
+   "fde": "validator",
+   "note": "below limit continues",
+   "boundary": true,
+   "hex": "7251",
+   "asm": "jb 0x469bea1"
+  },
+  {
+   "claim": "V1",
+   "va": "0x469be60",
+   "fde": "validator",
+   "note": "temporary InvalidInputLength 0x158",
+   "boundary": true,
+   "hex": "66c78424c00000005801",
+   "asm": "mov word ptr [rsp + 0xc0], 0x158"
+  },
+  {
+   "claim": "V1",
+   "va": "0x469be7a",
+   "fde": "validator",
+   "note": "temporary dropped through the error drop glue",
+   "boundary": true,
+   "hex": "e8f1050500",
+   "asm": "call 0x46ec470"
+  },
+  {
+   "claim": "V1",
+   "va": "0x469be7f",
+   "fde": "validator",
+   "note": "length carried at +0x18",
+   "boundary": true,
+   "hex": "49896e18",
+   "asm": "mov qword ptr [r14 + 0x18], rbp"
+  },
+  {
+   "claim": "V1",
+   "va": "0x469be83",
+   "fde": "validator",
+   "note": "result tag 0x16c",
+   "boundary": true,
+   "hex": "6641c7066c01",
+   "asm": "mov word ptr [r14], 0x16c"
+  },
+  {
+   "claim": "V2",
+   "va": "0x469beaa",
+   "fde": "validator",
+   "note": "tier count limit 4",
+   "boundary": true,
+   "hex": "4983fd04",
+   "asm": "cmp r13, 4"
+  },
+  {
+   "claim": "V2",
+   "va": "0x469beae",
+   "fde": "validator",
+   "note": "below limit continues",
+   "boundary": true,
+   "hex": "7234",
+   "asm": "jb 0x469bee4"
+  },
+  {
+   "claim": "V2",
+   "va": "0x469bec7",
+   "fde": "validator",
+   "note": "count carried at +0x18",
+   "boundary": true,
+   "hex": "4d896e18",
+   "asm": "mov qword ptr [r14 + 0x18], r13"
+  },
+  {
+   "claim": "V2",
+   "va": "0x469becb",
+   "fde": "validator",
+   "note": "result tag 0x158",
+   "boundary": true,
+   "hex": "6641c7065801",
+   "asm": "mov word ptr [r14], 0x158"
+  },
+  {
+   "claim": "V3",
+   "va": "0x469bee4",
+   "fde": "validator",
+   "note": "count zero test",
+   "boundary": true,
+   "hex": "4d85ed",
+   "asm": "test r13, r13"
+  },
+  {
+   "claim": "V3",
+   "va": "0x469bee7",
+   "fde": "validator",
+   "note": "zero -> empty tiers",
+   "boundary": true,
+   "hex": "7435",
+   "asm": "je 0x469bf1e"
+  },
+  {
+   "claim": "V3",
+   "va": "0x469bf1e",
+   "fde": "validator",
+   "note": "tag 0x16b",
+   "boundary": true,
+   "hex": "6641c7066b01",
+   "asm": "mov word ptr [r14], 0x16b"
+  },
+  {
+   "claim": "V3",
+   "va": "0x469bf24",
+   "fde": "validator",
+   "note": "message 'empty tiers'",
+   "boundary": true,
+   "hex": "488d059ff313fc",
+   "asm": "lea rax, [rip - 0x3ec0c61]",
+   "rip_target": "0x7db2ca"
+  },
+  {
+   "claim": "V3",
+   "va": "0x469bf2f",
+   "fde": "validator",
+   "note": "message length 11",
+   "boundary": true,
+   "hex": "49c746100b000000",
+   "asm": "mov qword ptr [r14 + 0x10], 0xb"
+  },
+  {
+   "claim": "V4",
+   "va": "0x469bee9",
+   "fde": "validator",
+   "note": "limit 0x0ccccccccccccccc",
+   "boundary": true,
+   "hex": "48b9cccccccccccccc0c",
+   "asm": "movabs rcx, 0xccccccccccccccc"
+  },
+  {
+   "claim": "V4",
+   "va": "0x469bef3",
+   "fde": "validator",
+   "note": "first lower bound",
+   "boundary": true,
+   "hex": "498b07",
+   "asm": "mov rax, qword ptr [r15]"
+  },
+  {
+   "claim": "V4",
+   "va": "0x469bef6",
+   "fde": "validator",
+   "note": "compare with limit",
+   "boundary": true,
+   "hex": "4839c8",
+   "asm": "cmp rax, rcx"
+  },
+  {
+   "claim": "V4",
+   "va": "0x469bef9",
+   "fde": "validator",
+   "note": "at or above -> 0x154",
+   "boundary": true,
+   "hex": "7341",
+   "asm": "jae 0x469bf3c"
+  },
+  {
+   "claim": "V4",
+   "va": "0x469bf3c",
+   "fde": "validator",
+   "note": "tag 0x154",
+   "boundary": true,
+   "hex": "6641c7065401",
+   "asm": "mov word ptr [r14], 0x154"
+  },
+  {
+   "claim": "V4",
+   "va": "0x469bf42",
+   "fde": "validator",
+   "note": "value carried at +8",
+   "boundary": true,
+   "hex": "49894608",
+   "asm": "mov qword ptr [r14 + 8], rax"
+  },
+  {
+   "claim": "V5",
+   "va": "0x469befb",
+   "fde": "validator",
+   "note": "first bound zero test",
+   "boundary": true,
+   "hex": "4885c0",
+   "asm": "test rax, rax"
+  },
+  {
+   "claim": "V5",
+   "va": "0x469befe",
+   "fde": "validator",
+   "note": "zero continues",
+   "boundary": true,
+   "hex": "744b",
+   "asm": "je 0x469bf4b"
+  },
+  {
+   "claim": "V5",
+   "va": "0x469bf00",
+   "fde": "validator",
+   "note": "tag 0x16b",
+   "boundary": true,
+   "hex": "6641c7066b01",
+   "asm": "mov word ptr [r14], 0x16b"
+  },
+  {
+   "claim": "V5",
+   "va": "0x469bf06",
+   "fde": "validator",
+   "note": "message 'lower bound should start at 0'",
+   "boundary": true,
+   "hex": "488d05a0f313fc",
+   "asm": "lea rax, [rip - 0x3ec0c60]",
+   "rip_target": "0x7db2ad"
+  },
+  {
+   "claim": "V5",
+   "va": "0x469bf11",
+   "fde": "validator",
+   "note": "message length 29",
+   "boundary": true,
+   "hex": "49c746101d000000",
+   "asm": "mov qword ptr [r14 + 0x10], 0x1d"
+  },
+  {
+   "claim": "V6",
+   "va": "0x469bf4b",
+   "fde": "validator",
+   "note": "max leverage byte at tier +8",
+   "boundary": true,
+   "hex": "410fb67708",
+   "asm": "movzx esi, byte ptr [r15 + 8]"
+  },
+  {
+   "claim": "V6",
+   "va": "0x469bf50",
+   "fde": "validator",
+   "note": "limit 0x33",
+   "boundary": true,
+   "hex": "4883fe33",
+   "asm": "cmp rsi, 0x33"
+  },
+  {
+   "claim": "V6",
+   "va": "0x469bf54",
+   "fde": "validator",
+   "note": "at or above -> 0x42",
+   "boundary": true,
+   "hex": "0f83cf000000",
+   "asm": "jae 0x469c029"
+  },
+  {
+   "claim": "V6",
+   "va": "0x469c029",
+   "fde": "validator",
+   "note": "value carried",
+   "boundary": true,
+   "hex": "400fb6ce",
+   "asm": "movzx ecx, sil"
+  },
+  {
+   "claim": "V6",
+   "va": "0x469c02d",
+   "fde": "validator",
+   "note": "tag 0x42",
+   "boundary": true,
+   "hex": "66b84200",
+   "asm": "mov ax, 0x42"
+  },
+  {
+   "claim": "V6",
+   "va": "0x469c07c",
+   "fde": "validator",
+   "note": "max leverage stored at +2",
+   "boundary": true,
+   "hex": "41894e02",
+   "asm": "mov dword ptr [r14 + 2], ecx"
+  },
+  {
+   "claim": "V7",
+   "va": "0x469bf5f",
+   "fde": "validator",
+   "note": "single tier test",
+   "boundary": true,
+   "hex": "4983fd01",
+   "asm": "cmp r13, 1"
+  },
+  {
+   "claim": "V7",
+   "va": "0x469bf63",
+   "fde": "validator",
+   "note": "more than one tier -> loop",
+   "boundary": true,
+   "hex": "0f85cd000000",
+   "asm": "jne 0x469c036"
+  },
+  {
+   "claim": "V7",
+   "va": "0x469bf71",
+   "fde": "validator",
+   "note": "empty deque capacity 0",
+   "boundary": true,
+   "hex": "48c784249000000000000000",
+   "asm": "mov qword ptr [rsp + 0x90], 0"
+  },
+  {
+   "claim": "V7",
+   "va": "0x469bf7d",
+   "fde": "validator",
+   "note": "empty deque pointer 8",
+   "boundary": true,
+   "hex": "48c784249800000008000000",
+   "asm": "mov qword ptr [rsp + 0x98], 8"
+  },
+  {
+   "claim": "V7",
+   "va": "0x469bf94",
+   "fde": "validator",
+   "note": "deduction 0",
+   "boundary": true,
+   "hex": "4531c9",
+   "asm": "xor r9d, r9d"
+  },
+  {
+   "claim": "V7",
+   "va": "0x469bf9c",
+   "fde": "validator",
+   "note": "upper bound None",
+   "boundary": true,
+   "hex": "4531c0",
+   "asm": "xor r8d, r8d"
+  },
+  {
+   "claim": "V7",
+   "va": "0x469bf9f",
+   "fde": "validator",
+   "note": "key 0",
+   "boundary": true,
+   "hex": "31d2",
+   "asm": "xor edx, edx"
+  },
+  {
+   "claim": "V7",
+   "va": "0x469bfa1",
+   "fde": "validator",
+   "note": "value +0 upper-bound tag",
+   "boundary": true,
+   "hex": "4c898424c0000000",
+   "asm": "mov qword ptr [rsp + 0xc0], r8"
+  },
+  {
+   "claim": "V7",
+   "va": "0x469bfa9",
+   "fde": "validator",
+   "note": "value +8 upper-bound payload",
+   "boundary": true,
+   "hex": "4c899424c8000000",
+   "asm": "mov qword ptr [rsp + 0xc8], r10"
+  },
+  {
+   "claim": "V7",
+   "va": "0x469bfb1",
+   "fde": "validator",
+   "note": "value +0x10 deduction",
+   "boundary": true,
+   "hex": "4c898c24d0000000",
+   "asm": "mov qword ptr [rsp + 0xd0], r9"
+  },
+  {
+   "claim": "V7",
+   "va": "0x469bfb9",
+   "fde": "validator",
+   "note": "value +0x18 max leverage",
+   "boundary": true,
+   "hex": "48898c24d8000000",
+   "asm": "mov qword ptr [rsp + 0xd8], rcx"
+  },
+  {
+   "claim": "V7",
+   "va": "0x469bfd9",
+   "fde": "validator",
+   "note": "insert into the tier map",
+   "boundary": true,
+   "hex": "e8621264ff",
+   "asm": "call 0x3cdd240"
+  },
+  {
+   "claim": "V7",
+   "va": "0x469c0ff",
+   "fde": "validator",
+   "note": "loop map: empty deque capacity 0",
+   "boundary": true,
+   "hex": "48c784249000000000000000",
+   "asm": "mov qword ptr [rsp + 0x90], 0"
+  },
+  {
+   "claim": "V7",
+   "va": "0x469c10b",
+   "fde": "validator",
+   "note": "loop map: empty deque pointer 8",
+   "boundary": true,
+   "hex": "48c784249800000008000000",
+   "asm": "mov qword ptr [rsp + 0x98], 8"
+  },
+  {
+   "claim": "V8",
+   "va": "0x469bfee",
+   "fde": "validator",
+   "note": "tier map words 2,3 -> +0x30",
+   "boundary": true,
+   "hex": "410f114e30",
+   "asm": "movups xmmword ptr [r14 + 0x30], xmm1"
+  },
+  {
+   "claim": "V8",
+   "va": "0x469bff3",
+   "fde": "validator",
+   "note": "tier map words 0,1 -> +0x20",
+   "boundary": true,
+   "hex": "410f114620",
+   "asm": "movups xmmword ptr [r14 + 0x20], xmm0"
+  },
+  {
+   "claim": "V8",
+   "va": "0x469bff8",
+   "fde": "validator",
+   "note": "description capacity -> +8",
+   "boundary": true,
+   "hex": "4d896608",
+   "asm": "mov qword ptr [r14 + 8], r12"
+  },
+  {
+   "claim": "V8",
+   "va": "0x469c001",
+   "fde": "validator",
+   "note": "description pointer -> +0x10",
+   "boundary": true,
+   "hex": "49894610",
+   "asm": "mov qword ptr [r14 + 0x10], rax"
+  },
+  {
+   "claim": "V8",
+   "va": "0x469c005",
+   "fde": "validator",
+   "note": "description length -> +0x18",
+   "boundary": true,
+   "hex": "49896e18",
+   "asm": "mov qword ptr [r14 + 0x18], rbp"
+  },
+  {
+   "claim": "V8",
+   "va": "0x469c011",
+   "fde": "validator",
+   "note": "third argument (metadata) -> +0x40",
+   "boundary": true,
+   "hex": "49894640",
+   "asm": "mov qword ptr [r14 + 0x40], rax"
+  },
+  {
+   "claim": "V8",
+   "va": "0x469c015",
+   "fde": "validator",
+   "note": "Ok tag 0x1a2",
+   "boundary": true,
+   "hex": "6641c706a201",
+   "asm": "mov word ptr [r14], 0x1a2"
+  },
+  {
+   "claim": "V8",
+   "va": "0x46f1da7",
+   "fde": "error_display",
+   "note": "0x16b Display: argument formatter 0x46dd7f0",
+   "boundary": true,
+   "hex": "488d0542bafeff",
+   "asm": "lea rax, [rip - 0x145be]",
+   "rip_target": "0x46dd7f0"
+  },
+  {
+   "claim": "V8",
+   "va": "0x46f1dba",
+   "fde": "error_display",
+   "note": "0x16b Display: template 'Invalid new margin table: {}'",
+   "boundary": true,
+   "hex": "488d15910fd4fb",
+   "asm": "lea rdx, [rip - 0x42bf06f]",
+   "rip_target": "0x432d52"
+  },
+  {
+   "claim": "V8",
+   "va": "0x46dd7fd",
+   "fde": "reason_formatter",
+   "note": "&str formatter tail call through slot 0x64df720",
+   "boundary": true,
+   "hex": "ff251d1fe001",
+   "asm": "jmp qword ptr [rip + 0x1e01f1d]",
+   "rip_target": "0x64df720",
+   "slot_target": "0x167fa70"
+  },
+  {
+   "claim": "V8",
+   "va": "0x167fa88",
+   "fde": "str_pad",
+   "note": "width/precision flag test (Formatter::pad, not Debug)",
+   "boundary": true,
+   "hex": "41f7c600000018",
+   "asm": "test r14d, 0x18000000"
+  },
+  {
+   "claim": "V9",
+   "va": "0x469c036",
+   "fde": "validator",
+   "note": "second tier",
+   "boundary": true,
+   "hex": "498d4f10",
+   "asm": "lea rcx, [r15 + 0x10]"
+  },
+  {
+   "claim": "V9",
+   "va": "0x469c04a",
+   "fde": "validator",
+   "note": "Ntl input limit",
+   "boundary": true,
+   "hex": "7325",
+   "asm": "jae 0x469c071"
+  },
+  {
+   "claim": "V9",
+   "va": "0x469c04c",
+   "fde": "validator",
+   "note": "bound limit 1e15",
+   "boundary": true,
+   "hex": "48b80080c6a47e8d0300",
+   "asm": "movabs rax, 0x38d7ea4c68000"
+  },
+  {
+   "claim": "V9",
+   "va": "0x469c05b",
+   "fde": "validator",
+   "note": "compare",
+   "boundary": true,
+   "hex": "4839c7",
+   "asm": "cmp rdi, rax"
+  },
+  {
+   "claim": "V9",
+   "va": "0x469c05e",
+   "fde": "validator",
+   "note": "at or below continues",
+   "boundary": true,
+   "hex": "0f8683000000",
+   "asm": "jbe 0x469c0e7"
+  },
+  {
+   "claim": "V9",
+   "va": "0x469c064",
+   "fde": "validator",
+   "note": "tag 0x16b",
+   "boundary": true,
+   "hex": "66b86b01",
+   "asm": "mov ax, 0x16b"
+  },
+  {
+   "claim": "V9",
+   "va": "0x469c068",
+   "fde": "validator",
+   "note": "message 'ntl bound too large'",
+   "boundary": true,
+   "hex": "488d3da1f213fc",
+   "asm": "lea rdi, [rip - 0x3ec0d5f]",
+   "rip_target": "0x7db310"
+  },
+  {
+   "claim": "V9",
+   "va": "0x469c08b",
+   "fde": "validator",
+   "note": "message length 19",
+   "boundary": true,
+   "hex": "49c7461013000000",
+   "asm": "mov qword ptr [r14 + 0x10], 0x13"
+  },
+  {
+   "claim": "V9",
+   "va": "0x469c071",
+   "fde": "validator",
+   "note": "tag 0x154",
+   "boundary": true,
+   "hex": "66b85401",
+   "asm": "mov ax, 0x154"
+  },
+  {
+   "claim": "V10",
+   "va": "0x469c1aa",
+   "fde": "validator",
+   "note": "current bound Ntl limit",
+   "boundary": true,
+   "hex": "4839ce",
+   "asm": "cmp rsi, rcx"
+  },
+  {
+   "claim": "V10",
+   "va": "0x469c1b3",
+   "fde": "validator",
+   "note": "current max leverage",
+   "boundary": true,
+   "hex": "0fb64a08",
+   "asm": "movzx ecx, byte ptr [rdx + 8]"
+  },
+  {
+   "claim": "V10",
+   "va": "0x469c1bf",
+   "fde": "validator",
+   "note": "max limit 0x33",
+   "boundary": true,
+   "hex": "4080fe33",
+   "asm": "cmp sil, 0x33"
+  },
+  {
+   "claim": "V10",
+   "va": "0x469c1c3",
+   "fde": "validator",
+   "note": "at or above -> 0x42",
+   "boundary": true,
+   "hex": "0f83f5010000",
+   "asm": "jae 0x469c3be"
+  },
+  {
+   "claim": "V10",
+   "va": "0x469c1c9",
+   "fde": "validator",
+   "note": "compare with previous max",
+   "boundary": true,
+   "hex": "3a4c2410",
+   "asm": "cmp cl, byte ptr [rsp + 0x10]"
+  },
+  {
+   "claim": "V10",
+   "va": "0x469c1cd",
+   "fde": "validator",
+   "note": "not decreasing -> error",
+   "boundary": true,
+   "hex": "0f83f9010000",
+   "asm": "jae 0x469c3cc"
+  },
+  {
+   "claim": "V10",
+   "va": "0x469c3cc",
+   "fde": "validator",
+   "note": "message length 42",
+   "boundary": true,
+   "hex": "41b82a000000",
+   "asm": "mov r8d, 0x2a"
+  },
+  {
+   "claim": "V10",
+   "va": "0x469c3d2",
+   "fde": "validator",
+   "note": "tag 0x16b",
+   "boundary": true,
+   "hex": "66be6b01",
+   "asm": "mov si, 0x16b"
+  },
+  {
+   "claim": "V10",
+   "va": "0x469c3d6",
+   "fde": "validator",
+   "note": "message 'max leverage should decrease for each tier'",
+   "boundary": true,
+   "hex": "488d0d026013fc",
+   "asm": "lea rcx, [rip - 0x3ec9ffe]",
+   "rip_target": "0x7d23df"
+  },
+  {
+   "claim": "V10",
+   "va": "0x469c3be",
+   "fde": "validator",
+   "note": "tag 0x42 (loop)",
+   "boundary": true,
+   "hex": "66be4200",
+   "asm": "mov si, 0x42"
+  },
+  {
+   "claim": "V11",
+   "va": "0x469c1dc",
+   "fde": "validator",
+   "note": "divisor 2*max_i",
+   "boundary": true,
+   "hex": "8d3400",
+   "asm": "lea esi, [rax + rax]"
+  },
+  {
+   "claim": "V11",
+   "va": "0x469c1ef",
+   "fde": "validator",
+   "note": "64-bit divide",
+   "boundary": true,
+   "hex": "48f7f6",
+   "asm": "div rsi"
+  },
+  {
+   "claim": "V11",
+   "va": "0x469c1f6",
+   "fde": "validator",
+   "note": "32-bit divide",
+   "boundary": true,
+   "hex": "f7f6",
+   "asm": "div esi"
+  },
+  {
+   "claim": "V11",
+   "va": "0x469c1fd",
+   "fde": "validator",
+   "note": "previous max",
+   "boundary": true,
+   "hex": "0fb6742410",
+   "asm": "movzx esi, byte ptr [rsp + 0x10]"
+  },
+  {
+   "claim": "V11",
+   "va": "0x469c202",
+   "fde": "validator",
+   "note": "divisor 2*max_{i-1}",
+   "boundary": true,
+   "hex": "01f6",
+   "asm": "add esi, esi"
+  },
+  {
+   "claim": "V11",
+   "va": "0x469c210",
+   "fde": "validator",
+   "note": "64-bit divide",
+   "boundary": true,
+   "hex": "48f7f6",
+   "asm": "div rsi"
+  },
+  {
+   "claim": "V11",
+   "va": "0x469c21c",
+   "fde": "validator",
+   "note": "32-bit divide",
+   "boundary": true,
+   "hex": "f7f6",
+   "asm": "div esi"
+  },
+  {
+   "claim": "V11",
+   "va": "0x469c228",
+   "fde": "validator",
+   "note": "add lb/(2*max_i)",
+   "boundary": true,
+   "hex": "4803742428",
+   "asm": "add rsi, qword ptr [rsp + 0x28]"
+  },
+  {
+   "claim": "V11",
+   "va": "0x469c22d",
+   "fde": "validator",
+   "note": "carry -> diagnostic and saturate",
+   "boundary": true,
+   "hex": "0f824e010000",
+   "asm": "jb 0x469c381"
+  },
+  {
+   "claim": "V11",
+   "va": "0x469c233",
+   "fde": "validator",
+   "note": "subtract lb/(2*max_{i-1})",
+   "boundary": true,
+   "hex": "482b742440",
+   "asm": "sub rsi, qword ptr [rsp + 0x40]"
+  },
+  {
+   "claim": "V11",
+   "va": "0x469c238",
+   "fde": "validator",
+   "note": "no borrow continues",
+   "boundary": true,
+   "hex": "7311",
+   "asm": "jae 0x469c24b"
+  },
+  {
+   "claim": "V11",
+   "va": "0x469c23c",
+   "fde": "validator",
+   "note": "Location l1/src/qtys/impl_ntl.rs:26:1",
+   "boundary": true,
+   "hex": "488d3525f8de01",
+   "asm": "lea rsi, [rip + 0x1def825]",
+   "rip_target": "0x648ba68",
+   "slot_target": "0x43df4b"
+  },
+  {
+   "claim": "V11",
+   "va": "0x469c243",
+   "fde": "validator",
+   "note": "diagnostic call",
+   "boundary": true,
+   "hex": "ff155f8ce401",
+   "asm": "call qword ptr [rip + 0x1e48c5f]",
+   "rip_target": "0x64e4ea8",
+   "slot_target": "0x4524e40"
+  },
+  {
+   "claim": "V11",
+   "va": "0x469c249",
+   "fde": "validator",
+   "note": "borrow saturates to 0",
+   "boundary": true,
+   "hex": "31f6",
+   "asm": "xor esi, esi"
+  },
+  {
+   "claim": "V11",
+   "va": "0x469c3a1",
+   "fde": "validator",
+   "note": "carry saturates to u64::MAX",
+   "boundary": true,
+   "hex": "480f42f0",
+   "asm": "cmovb rsi, rax"
+  },
+  {
+   "claim": "V12",
+   "va": "0x469c262",
+   "fde": "validator",
+   "note": "next bound Ntl limit",
+   "boundary": true,
+   "hex": "4839c7",
+   "asm": "cmp rdi, rax"
+  },
+  {
+   "claim": "V12",
+   "va": "0x469c270",
+   "fde": "validator",
+   "note": "bound limit 1e15",
+   "boundary": true,
+   "hex": "48b80080c6a47e8d0300",
+   "asm": "movabs rax, 0x38d7ea4c68000"
+  },
+  {
+   "claim": "V12",
+   "va": "0x469c27a",
+   "fde": "validator",
+   "note": "compare",
+   "boundary": true,
+   "hex": "4839c7",
+   "asm": "cmp rdi, rax"
+  },
+  {
+   "claim": "V12",
+   "va": "0x469c27d",
+   "fde": "validator",
+   "note": "at or below continues",
+   "boundary": true,
+   "hex": "7607",
+   "asm": "jbe 0x469c286"
+  },
+  {
+   "claim": "V12",
+   "va": "0x469c412",
+   "fde": "validator",
+   "note": "tag 0x16b",
+   "boundary": true,
+   "hex": "66be6b01",
+   "asm": "mov si, 0x16b"
+  },
+  {
+   "claim": "V12",
+   "va": "0x469c416",
+   "fde": "validator",
+   "note": "message 'ntl bound too large'",
+   "boundary": true,
+   "hex": "488d0df3ee13fc",
+   "asm": "lea rcx, [rip - 0x3ec110d]",
+   "rip_target": "0x7db310"
+  },
+  {
+   "claim": "V13",
+   "va": "0x469c286",
+   "fde": "validator",
+   "note": "previous bound",
+   "boundary": true,
+   "hex": "488b542460",
+   "asm": "mov rdx, qword ptr [rsp + 0x60]"
+  },
+  {
+   "claim": "V13",
+   "va": "0x469c28b",
+   "fde": "validator",
+   "note": "compare with current",
+   "boundary": true,
+   "hex": "483b542420",
+   "asm": "cmp rdx, qword ptr [rsp + 0x20]"
+  },
+  {
+   "claim": "V13",
+   "va": "0x469c290",
+   "fde": "validator",
+   "note": "not increasing -> error",
+   "boundary": true,
+   "hex": "0f834b010000",
+   "asm": "jae 0x469c3e1"
+  },
+  {
+   "claim": "V13",
+   "va": "0x469c3e1",
+   "fde": "validator",
+   "note": "tag 0x16b",
+   "boundary": true,
+   "hex": "6641c7066b01",
+   "asm": "mov word ptr [r14], 0x16b"
+  },
+  {
+   "claim": "V13",
+   "va": "0x469c3e7",
+   "fde": "validator",
+   "note": "message 'lower bound should increase for each tier'",
+   "boundary": true,
+   "hex": "488d0596ee13fc",
+   "asm": "lea rax, [rip - 0x3ec116a]",
+   "rip_target": "0x7db284"
+  },
+  {
+   "claim": "V13",
+   "va": "0x469c3f2",
+   "fde": "validator",
+   "note": "message length 41",
+   "boundary": true,
+   "hex": "49c7461029000000",
+   "asm": "mov qword ptr [r14 + 0x10], 0x29"
+  },
+  {
+   "claim": "V14",
+   "va": "0x469c2a5",
+   "fde": "validator",
+   "note": "upper-bound tag",
+   "boundary": true,
+   "hex": "488b442458",
+   "asm": "mov rax, qword ptr [rsp + 0x58]"
+  },
+  {
+   "claim": "V14",
+   "va": "0x469c2b2",
+   "fde": "validator",
+   "note": "upper bound = current lower bound",
+   "boundary": true,
+   "hex": "488b442468",
+   "asm": "mov rax, qword ptr [rsp + 0x68]"
+  },
+  {
+   "claim": "V14",
+   "va": "0x469c2bf",
+   "fde": "validator",
+   "note": "previous deduction",
+   "boundary": true,
+   "hex": "488b442430",
+   "asm": "mov rax, qword ptr [rsp + 0x30]"
+  },
+  {
+   "claim": "V14",
+   "va": "0x469c2cc",
+   "fde": "validator",
+   "note": "previous max",
+   "boundary": true,
+   "hex": "488b442410",
+   "asm": "mov rax, qword ptr [rsp + 0x10]"
+  },
+  {
+   "claim": "V14",
+   "va": "0x469c2f1",
+   "fde": "validator",
+   "note": "insert into the tier map",
+   "boundary": true,
+   "hex": "e84a0f64ff",
+   "asm": "call 0x3cdd240"
+  },
+  {
+   "claim": "V14",
+   "va": "0x469c373",
+   "fde": "validator",
+   "note": "end of tiers",
+   "boundary": true,
+   "hex": "4c39ee",
+   "asm": "cmp rsi, r13"
+  },
+  {
+   "claim": "V14",
+   "va": "0x469c376",
+   "fde": "validator",
+   "note": "continue",
+   "boundary": true,
+   "hex": "0f85c9fdffff",
+   "asm": "jne 0x469c145"
+  },
+  {
+   "claim": "V14",
+   "va": "0x469c37c",
+   "fde": "validator",
+   "note": "final insert and Ok",
+   "boundary": true,
+   "hex": "e920fcffff",
+   "asm": "jmp 0x469bfa1"
+  },
+  {
+   "claim": "L1",
+   "va": "0x3cdd26c",
+   "fde": "tier_map_insert",
+   "note": "length [map+0x18]",
+   "boundary": true,
+   "hex": "488b4618",
+   "asm": "mov rax, qword ptr [rsi + 0x18]"
+  },
+  {
+   "claim": "L1",
+   "va": "0x3cdd276",
+   "fde": "tier_map_insert",
+   "note": "tree test: negation overflows only for the niche",
+   "boundary": true,
+   "hex": "0f90c1",
+   "asm": "seto cl"
+  },
+  {
+   "claim": "L1",
+   "va": "0x3cdd279",
+   "fde": "tier_map_insert",
+   "note": "tree-to-flat threshold 32",
+   "boundary": true,
+   "hex": "4883f820",
+   "asm": "cmp rax, 0x20"
+  },
+  {
+   "claim": "L1",
+   "va": "0x3cdd3bb",
+   "fde": "tier_map_insert",
+   "note": "tree niche 0x8000000000000000",
+   "boundary": true,
+   "hex": "48bb0000000000000080",
+   "asm": "movabs rbx, 0x8000000000000000"
+  },
+  {
+   "claim": "L1",
+   "va": "0x3cdd3c5",
+   "fde": "tier_map_insert",
+   "note": "representation test",
+   "boundary": true,
+   "hex": "4939df",
+   "asm": "cmp r15, rbx"
+  },
+  {
+   "claim": "L1",
+   "va": "0x3cdd3d9",
+   "fde": "tier_map_insert",
+   "note": "binary search",
+   "boundary": true,
+   "hex": "e8e2a38700",
+   "asm": "call 0x45577c0"
+  },
+  {
+   "claim": "L1",
+   "va": "0x3cdd3e8",
+   "fde": "tier_map_insert",
+   "note": "flat-to-tree threshold 64",
+   "boundary": true,
+   "hex": "4883fe40",
+   "asm": "cmp rsi, 0x40"
+  },
+  {
+   "claim": "L1",
+   "va": "0x3cdd3ec",
+   "fde": "tier_map_insert",
+   "note": "missing key and length >= 64",
+   "boundary": true,
+   "hex": "400f93c7",
+   "asm": "setae dil"
+  },
+  {
+   "claim": "L1",
+   "va": "0x3cdd4ce",
+   "fde": "tier_map_insert",
+   "note": "VecDeque insert at search position",
+   "boundary": true,
+   "hex": "e81d0e8700",
+   "asm": "call 0x454e2f0"
+  },
+  {
+   "claim": "L1",
+   "va": "0x3cdd687",
+   "fde": "tier_map_insert",
+   "note": "returns None (2)",
+   "boundary": true,
+   "hex": "48c70002000000",
+   "asm": "mov qword ptr [rax], 2"
+  },
+  {
+   "claim": "L1",
+   "va": "0x3cdd5b8",
+   "fde": "tier_map_insert",
+   "note": "tree keys u64 at node+0x168",
+   "boundary": true,
+   "hex": "4d3ba4d270010000",
+   "asm": "cmp r12, qword ptr [r10 + rdx*8 + 0x170]"
+  },
+  {
+   "claim": "L2",
+   "va": "0x455782c",
+   "fde": "tier_map_search",
+   "note": "40-byte entry stride",
+   "boundary": true,
+   "hex": "4c8d14b6",
+   "asm": "lea r10, [rsi + rsi*4]"
+  },
+  {
+   "claim": "L2",
+   "va": "0x4557830",
+   "fde": "tier_map_search",
+   "note": "key compare",
+   "boundary": true,
+   "hex": "4a390cd7",
+   "asm": "cmp qword ptr [rdi + r10*8], rcx"
+  },
+  {
+   "claim": "L2",
+   "va": "0x455784e",
+   "fde": "tier_map_search",
+   "note": "insertion point",
+   "boundary": true,
+   "hex": "4883d600",
+   "asm": "adc rsi, 0"
+  },
+  {
+   "claim": "L2",
+   "va": "0x4557857",
+   "fde": "tier_map_search",
+   "note": "found=0 / missing=1",
+   "boundary": true,
+   "hex": "0f95c0",
+   "asm": "setne al"
+  },
+  {
+   "claim": "E1",
+   "va": "0x46ec475",
+   "fde": "error_drop",
+   "note": "error drop glue reads the u16 tag",
+   "boundary": true,
+   "hex": "0fb707",
+   "asm": "movzx eax, word ptr [rdi]"
+  },
+  {
+   "claim": "B1",
+   "va": "0x28cf6ba",
+   "fde": "caller_a1",
+   "note": "site a1 out",
+   "boundary": true,
+   "hex": "488d7c2420",
+   "asm": "lea rdi, [rsp + 0x20]"
+  },
+  {
+   "claim": "B1",
+   "va": "0x28cf6c2",
+   "fde": "caller_a1",
+   "note": "site a1 metadata 0",
+   "boundary": true,
+   "hex": "31d2",
+   "asm": "xor edx, edx"
+  },
+  {
+   "claim": "B1",
+   "va": "0x28cf6c4",
+   "fde": "caller_a1",
+   "note": "site a1 validator",
+   "boundary": true,
+   "hex": "ff154e74c103",
+   "asm": "call qword ptr [rip + 0x3c1744e]",
+   "rip_target": "0x64e6b18",
+   "slot_target": "0x469be20"
+  },
+  {
+   "claim": "B1",
+   "va": "0x28cf6cf",
+   "fde": "caller_a1",
+   "note": "site a1 Ok test",
+   "boundary": true,
+   "hex": "3da2010000",
+   "asm": "cmp eax, 0x1a2"
+  },
+  {
+   "claim": "B1",
+   "va": "0x28cf6d4",
+   "fde": "caller_a1",
+   "note": "site a1 error branch",
+   "boundary": true,
+   "hex": "0f858d1c0000",
+   "asm": "jne 0x28d1367"
+  },
+  {
+   "claim": "B1",
+   "va": "0x28cf72b",
+   "fde": "caller_a1",
+   "note": "site a1 clearinghouse select",
+   "boundary": true,
+   "hex": "ff15a773c103",
+   "asm": "call qword ptr [rip + 0x3c173a7]",
+   "rip_target": "0x64e6ad8",
+   "slot_target": "0x446b3f0"
+  },
+  {
+   "claim": "B1",
+   "va": "0x28cf77e",
+   "fde": "caller_a1",
+   "note": "site a1 table argument",
+   "boundary": true,
+   "hex": "488d942430010000",
+   "asm": "lea rdx, [rsp + 0x130]"
+  },
+  {
+   "claim": "B1",
+   "va": "0x28cf789",
+   "fde": "caller_a1",
+   "note": "site a1 insert",
+   "boundary": true,
+   "hex": "ff159173c103",
+   "asm": "call qword ptr [rip + 0x3c17391]",
+   "rip_target": "0x64e6b20",
+   "slot_target": "0x3c42880"
+  },
+  {
+   "claim": "B1",
+   "va": "0x2c49d7a",
+   "fde": "caller_b1",
+   "note": "site b1 metadata [ch+0x58]",
+   "boundary": true,
+   "hex": "498b5558",
+   "asm": "mov rdx, qword ptr [r13 + 0x58]"
+  },
+  {
+   "claim": "B1",
+   "va": "0x2c49d7e",
+   "fde": "caller_b1",
+   "note": "site b1 out",
+   "boundary": true,
+   "hex": "488dbc24f0000000",
+   "asm": "lea rdi, [rsp + 0xf0]"
+  },
+  {
+   "claim": "B1",
+   "va": "0x2c49d8e",
+   "fde": "caller_b1",
+   "note": "site b1 validator",
+   "boundary": true,
+   "hex": "ff1584cd8903",
+   "asm": "call qword ptr [rip + 0x389cd84]",
+   "rip_target": "0x64e6b18",
+   "slot_target": "0x469be20"
+  },
+  {
+   "claim": "B1",
+   "va": "0x2c49d9c",
+   "fde": "caller_b1",
+   "note": "site b1 Ok test",
+   "boundary": true,
+   "hex": "3da2010000",
+   "asm": "cmp eax, 0x1a2"
+  },
+  {
+   "claim": "B1",
+   "va": "0x2c49da1",
+   "fde": "caller_b1",
+   "note": "site b1 error branch",
+   "boundary": true,
+   "hex": "0f8517110000",
+   "asm": "jne 0x2c4aebe"
+  },
+  {
+   "claim": "B1",
+   "va": "0x2c49dfd",
+   "fde": "caller_b1",
+   "note": "site b1 table argument",
+   "boundary": true,
+   "hex": "488d9424d0060000",
+   "asm": "lea rdx, [rsp + 0x6d0]"
+  },
+  {
+   "claim": "B1",
+   "va": "0x2c49e05",
+   "fde": "caller_b1",
+   "note": "site b1 same clearinghouse",
+   "boundary": true,
+   "hex": "4c89ee",
+   "asm": "mov rsi, r13"
+  },
+  {
+   "claim": "B1",
+   "va": "0x2c49e08",
+   "fde": "caller_b1",
+   "note": "site b1 insert",
+   "boundary": true,
+   "hex": "ff1512cd8903",
+   "asm": "call qword ptr [rip + 0x389cd12]",
+   "rip_target": "0x64e6b20",
+   "slot_target": "0x3c42880"
+  },
+  {
+   "claim": "B1",
+   "va": "0x38b478a",
+   "fde": "caller_c",
+   "note": "site c metadata [ch+0x58]",
+   "boundary": true,
+   "hex": "488b5558",
+   "asm": "mov rdx, qword ptr [rbp + 0x58]"
+  },
+  {
+   "claim": "B1",
+   "va": "0x38b478e",
+   "fde": "caller_c",
+   "note": "site c out",
+   "boundary": true,
+   "hex": "488d7c2410",
+   "asm": "lea rdi, [rsp + 0x10]"
+  },
+  {
+   "claim": "B1",
+   "va": "0x38b4796",
+   "fde": "caller_c",
+   "note": "site c validator",
+   "boundary": true,
+   "hex": "ff157c23c302",
+   "asm": "call qword ptr [rip + 0x2c3237c]",
+   "rip_target": "0x64e6b18",
+   "slot_target": "0x469be20"
+  },
+  {
+   "claim": "B1",
+   "va": "0x38b47a1",
+   "fde": "caller_c",
+   "note": "site c Ok test",
+   "boundary": true,
+   "hex": "3da2010000",
+   "asm": "cmp eax, 0x1a2"
+  },
+  {
+   "claim": "B1",
+   "va": "0x38b47a6",
+   "fde": "caller_c",
+   "note": "site c error branch",
+   "boundary": true,
+   "hex": "757c",
+   "asm": "jne 0x38b4824"
+  },
+  {
+   "claim": "B1",
+   "va": "0x38b47e9",
+   "fde": "caller_c",
+   "note": "site c table argument",
+   "boundary": true,
+   "hex": "488d9424d0000000",
+   "asm": "lea rdx, [rsp + 0xd0]"
+  },
+  {
+   "claim": "B1",
+   "va": "0x38b47f1",
+   "fde": "caller_c",
+   "note": "site c same clearinghouse",
+   "boundary": true,
+   "hex": "4889ee",
+   "asm": "mov rsi, rbp"
+  },
+  {
+   "claim": "B1",
+   "va": "0x38b47f4",
+   "fde": "caller_c",
+   "note": "site c insert",
+   "boundary": true,
+   "hex": "ff152623c302",
+   "asm": "call qword ptr [rip + 0x2c32326]",
+   "rip_target": "0x64e6b20",
+   "slot_target": "0x3c42880"
+  },
+  {
+   "claim": "B1",
+   "va": "0x538ecde",
+   "fde": "caller_a2",
+   "note": "site a2 out",
+   "boundary": true,
+   "hex": "488d7c2420",
+   "asm": "lea rdi, [rsp + 0x20]"
+  },
+  {
+   "claim": "B1",
+   "va": "0x538ece6",
+   "fde": "caller_a2",
+   "note": "site a2 metadata 0",
+   "boundary": true,
+   "hex": "31d2",
+   "asm": "xor edx, edx"
+  },
+  {
+   "claim": "B1",
+   "va": "0x538ece8",
+   "fde": "caller_a2",
+   "note": "site a2 validator",
+   "boundary": true,
+   "hex": "ff152a7e1501",
+   "asm": "call qword ptr [rip + 0x1157e2a]",
+   "rip_target": "0x64e6b18",
+   "slot_target": "0x469be20"
+  },
+  {
+   "claim": "B1",
+   "va": "0x538ecf3",
+   "fde": "caller_a2",
+   "note": "site a2 Ok test",
+   "boundary": true,
+   "hex": "3da2010000",
+   "asm": "cmp eax, 0x1a2"
+  },
+  {
+   "claim": "B1",
+   "va": "0x538ecf8",
+   "fde": "caller_a2",
+   "note": "site a2 error branch",
+   "boundary": true,
+   "hex": "0f85e51b0000",
+   "asm": "jne 0x53908e3"
+  },
+  {
+   "claim": "B1",
+   "va": "0x538ed4f",
+   "fde": "caller_a2",
+   "note": "site a2 clearinghouse select",
+   "boundary": true,
+   "hex": "ff15837d1501",
+   "asm": "call qword ptr [rip + 0x1157d83]",
+   "rip_target": "0x64e6ad8",
+   "slot_target": "0x446b3f0"
+  },
+  {
+   "claim": "B1",
+   "va": "0x538eda2",
+   "fde": "caller_a2",
+   "note": "site a2 table argument",
+   "boundary": true,
+   "hex": "488d942430010000",
+   "asm": "lea rdx, [rsp + 0x130]"
+  },
+  {
+   "claim": "B1",
+   "va": "0x538edad",
+   "fde": "caller_a2",
+   "note": "site a2 insert",
+   "boundary": true,
+   "hex": "ff156d7d1501",
+   "asm": "call qword ptr [rip + 0x1157d6d]",
+   "rip_target": "0x64e6b20",
+   "slot_target": "0x3c42880"
+  },
+  {
+   "claim": "B1",
+   "va": "0x5399afe",
+   "fde": "caller_a3",
+   "note": "site a3 out",
+   "boundary": true,
+   "hex": "488d7c2420",
+   "asm": "lea rdi, [rsp + 0x20]"
+  },
+  {
+   "claim": "B1",
+   "va": "0x5399b06",
+   "fde": "caller_a3",
+   "note": "site a3 metadata 0",
+   "boundary": true,
+   "hex": "31d2",
+   "asm": "xor edx, edx"
+  },
+  {
+   "claim": "B1",
+   "va": "0x5399b08",
+   "fde": "caller_a3",
+   "note": "site a3 validator",
+   "boundary": true,
+   "hex": "ff150ad01401",
+   "asm": "call qword ptr [rip + 0x114d00a]",
+   "rip_target": "0x64e6b18",
+   "slot_target": "0x469be20"
+  },
+  {
+   "claim": "B1",
+   "va": "0x5399b13",
+   "fde": "caller_a3",
+   "note": "site a3 Ok test",
+   "boundary": true,
+   "hex": "3da2010000",
+   "asm": "cmp eax, 0x1a2"
+  },
+  {
+   "claim": "B1",
+   "va": "0x5399b18",
+   "fde": "caller_a3",
+   "note": "site a3 error branch",
+   "boundary": true,
+   "hex": "0f85e51b0000",
+   "asm": "jne 0x539b703"
+  },
+  {
+   "claim": "B1",
+   "va": "0x5399b6f",
+   "fde": "caller_a3",
+   "note": "site a3 clearinghouse select",
+   "boundary": true,
+   "hex": "ff1563cf1401",
+   "asm": "call qword ptr [rip + 0x114cf63]",
+   "rip_target": "0x64e6ad8",
+   "slot_target": "0x446b3f0"
+  },
+  {
+   "claim": "B1",
+   "va": "0x5399bc2",
+   "fde": "caller_a3",
+   "note": "site a3 table argument",
+   "boundary": true,
+   "hex": "488d942430010000",
+   "asm": "lea rdx, [rsp + 0x130]"
+  },
+  {
+   "claim": "B1",
+   "va": "0x5399bcd",
+   "fde": "caller_a3",
+   "note": "site a3 insert",
+   "boundary": true,
+   "hex": "ff154dcf1401",
+   "asm": "call qword ptr [rip + 0x114cf4d]",
+   "rip_target": "0x64e6b20",
+   "slot_target": "0x3c42880"
+  },
+  {
+   "claim": "B1",
+   "va": "0x55af13a",
+   "fde": "caller_b2",
+   "note": "site b2 metadata [ch+0x58]",
+   "boundary": true,
+   "hex": "498b5558",
+   "asm": "mov rdx, qword ptr [r13 + 0x58]"
+  },
+  {
+   "claim": "B1",
+   "va": "0x55af13e",
+   "fde": "caller_b2",
+   "note": "site b2 out",
+   "boundary": true,
+   "hex": "488dbc24f0000000",
+   "asm": "lea rdi, [rsp + 0xf0]"
+  },
+  {
+   "claim": "B1",
+   "va": "0x55af14e",
+   "fde": "caller_b2",
+   "note": "site b2 validator",
+   "boundary": true,
+   "hex": "ff15c479f300",
+   "asm": "call qword ptr [rip + 0xf379c4]",
+   "rip_target": "0x64e6b18",
+   "slot_target": "0x469be20"
+  },
+  {
+   "claim": "B1",
+   "va": "0x55af15c",
+   "fde": "caller_b2",
+   "note": "site b2 Ok test",
+   "boundary": true,
+   "hex": "3da2010000",
+   "asm": "cmp eax, 0x1a2"
+  },
+  {
+   "claim": "B1",
+   "va": "0x55af161",
+   "fde": "caller_b2",
+   "note": "site b2 error branch",
+   "boundary": true,
+   "hex": "0f8535110000",
+   "asm": "jne 0x55b029c"
+  },
+  {
+   "claim": "B1",
+   "va": "0x55af1bd",
+   "fde": "caller_b2",
+   "note": "site b2 table argument",
+   "boundary": true,
+   "hex": "488d9424d0060000",
+   "asm": "lea rdx, [rsp + 0x6d0]"
+  },
+  {
+   "claim": "B1",
+   "va": "0x55af1c5",
+   "fde": "caller_b2",
+   "note": "site b2 same clearinghouse",
+   "boundary": true,
+   "hex": "4c89ee",
+   "asm": "mov rsi, r13"
+  },
+  {
+   "claim": "B1",
+   "va": "0x55af1c8",
+   "fde": "caller_b2",
+   "note": "site b2 insert",
+   "boundary": true,
+   "hex": "ff155279f300",
+   "asm": "call qword ptr [rip + 0xf37952]",
+   "rip_target": "0x64e6b20",
+   "slot_target": "0x3c42880"
+  },
+  {
+   "claim": "B1",
+   "va": "0x55b4e3a",
+   "fde": "caller_b3",
+   "note": "site b3 metadata [ch+0x58]",
+   "boundary": true,
+   "hex": "498b5558",
+   "asm": "mov rdx, qword ptr [r13 + 0x58]"
+  },
+  {
+   "claim": "B1",
+   "va": "0x55b4e3e",
+   "fde": "caller_b3",
+   "note": "site b3 out",
+   "boundary": true,
+   "hex": "488dbc24f0000000",
+   "asm": "lea rdi, [rsp + 0xf0]"
+  },
+  {
+   "claim": "B1",
+   "va": "0x55b4e4e",
+   "fde": "caller_b3",
+   "note": "site b3 validator",
+   "boundary": true,
+   "hex": "ff15c41cf300",
+   "asm": "call qword ptr [rip + 0xf31cc4]",
+   "rip_target": "0x64e6b18",
+   "slot_target": "0x469be20"
+  },
+  {
+   "claim": "B1",
+   "va": "0x55b4e5c",
+   "fde": "caller_b3",
+   "note": "site b3 Ok test",
+   "boundary": true,
+   "hex": "3da2010000",
+   "asm": "cmp eax, 0x1a2"
+  },
+  {
+   "claim": "B1",
+   "va": "0x55b4e61",
+   "fde": "caller_b3",
+   "note": "site b3 error branch",
+   "boundary": true,
+   "hex": "0f8535110000",
+   "asm": "jne 0x55b5f9c"
+  },
+  {
+   "claim": "B1",
+   "va": "0x55b4ebd",
+   "fde": "caller_b3",
+   "note": "site b3 table argument",
+   "boundary": true,
+   "hex": "488d9424d0060000",
+   "asm": "lea rdx, [rsp + 0x6d0]"
+  },
+  {
+   "claim": "B1",
+   "va": "0x55b4ec5",
+   "fde": "caller_b3",
+   "note": "site b3 same clearinghouse",
+   "boundary": true,
+   "hex": "4c89ee",
+   "asm": "mov rsi, r13"
+  },
+  {
+   "claim": "B1",
+   "va": "0x55b4ec8",
+   "fde": "caller_b3",
+   "note": "site b3 insert",
+   "boundary": true,
+   "hex": "ff15521cf300",
+   "asm": "call qword ptr [rip + 0xf31c52]",
+   "rip_target": "0x64e6b20",
+   "slot_target": "0x3c42880"
+  },
+  {
+   "claim": "B2",
+   "va": "0x3c428a1",
+   "fde": "table_insert",
+   "note": "custom map length [store+0x48]",
+   "boundary": true,
+   "hex": "488b4648",
+   "asm": "mov rax, qword ptr [rsi + 0x48]"
+  },
+  {
+   "claim": "B2",
+   "va": "0x3c428a5",
+   "fde": "table_insert",
+   "note": "tag 0x17b",
+   "boundary": true,
+   "hex": "66b97b01",
+   "asm": "mov cx, 0x17b"
+  },
+  {
+   "claim": "B2",
+   "va": "0x3c428a9",
+   "fde": "table_insert",
+   "note": "limit 99",
+   "boundary": true,
+   "hex": "4883f863",
+   "asm": "cmp rax, 0x63"
+  },
+  {
+   "claim": "B2",
+   "va": "0x3c428ad",
+   "fde": "table_insert",
+   "note": "at or below continues",
+   "boundary": true,
+   "hex": "7669",
+   "asm": "jbe 0x3c42918"
+  },
+  {
+   "claim": "B2",
+   "va": "0x3c4291b",
+   "fde": "table_insert",
+   "note": "custom map at store+0x30",
+   "boundary": true,
+   "hex": "4c8d5630",
+   "asm": "lea r10, [rsi + 0x30]"
+  },
+  {
+   "claim": "B2",
+   "va": "0x3c4292f",
+   "fde": "table_insert",
+   "note": "tag 0x16d (empty tree)",
+   "boundary": true,
+   "hex": "66b96d01",
+   "asm": "mov cx, 0x16d"
+  },
+  {
+   "claim": "B2",
+   "va": "0x3c42a27",
+   "fde": "table_insert",
+   "note": "tree last key (u32 keys at node+0x2c8)",
+   "boundary": true,
+   "hex": "4881c2c4020000",
+   "asm": "add rdx, 0x2c4"
+  },
+  {
+   "claim": "B2",
+   "va": "0x3c42a57",
+   "fde": "table_insert",
+   "note": "flat length test",
+   "boundary": true,
+   "hex": "4885c0",
+   "asm": "test rax, rax"
+  },
+  {
+   "claim": "B2",
+   "va": "0x3c42a5a",
+   "fde": "table_insert",
+   "note": "empty -> 0x16d",
+   "boundary": true,
+   "hex": "0f84f8000000",
+   "asm": "je 0x3c42b58"
+  },
+  {
+   "claim": "B2",
+   "va": "0x3c42a7b",
+   "fde": "table_insert",
+   "note": "72-byte flat entries",
+   "boundary": true,
+   "hex": "488d14c9",
+   "asm": "lea rdx, [rcx + rcx*8]"
+  },
+  {
+   "claim": "B2",
+   "va": "0x3c42a87",
+   "fde": "table_insert",
+   "note": "last key",
+   "boundary": true,
+   "hex": "448b2a",
+   "asm": "mov r13d, dword ptr [rdx]"
+  },
+  {
+   "claim": "B2",
+   "va": "0x3c42a8a",
+   "fde": "table_insert",
+   "note": "new id = last + 1",
+   "boundary": true,
+   "hex": "41ffc5",
+   "asm": "inc r13d"
+  },
+  {
+   "claim": "B2",
+   "va": "0x3c42a8d",
+   "fde": "table_insert",
+   "note": "tag 0x16d",
+   "boundary": true,
+   "hex": "66b96d01",
+   "asm": "mov cx, 0x16d"
+  },
+  {
+   "claim": "B2",
+   "va": "0x3c42a91",
+   "fde": "table_insert",
+   "note": "id limit 50",
+   "boundary": true,
+   "hex": "4183fd32",
+   "asm": "cmp r13d, 0x32"
+  },
+  {
+   "claim": "B2",
+   "va": "0x3c42a95",
+   "fde": "table_insert",
+   "note": "id <= 50 -> 0x16d",
+   "boundary": true,
+   "hex": "0f8614feffff",
+   "asm": "jbe 0x3c428af"
+  },
+  {
+   "claim": "B2",
+   "va": "0x3c42a9b",
+   "fde": "table_insert",
+   "note": "tree test against the niche",
+   "boundary": true,
+   "hex": "4939ec",
+   "asm": "cmp r12, rbp"
+  },
+  {
+   "claim": "B2",
+   "va": "0x3c42aa9",
+   "fde": "table_insert",
+   "note": "tree-to-flat threshold 32",
+   "boundary": true,
+   "hex": "4883f820",
+   "asm": "cmp rax, 0x20"
+  },
+  {
+   "claim": "B2",
+   "va": "0x3c42b96",
+   "fde": "table_insert",
+   "note": "tree collected into a flat deque",
+   "boundary": true,
+   "hex": "e895261800",
+   "asm": "call 0x3dc5230"
+  },
+  {
+   "claim": "B2",
+   "va": "0x3c42c48",
+   "fde": "table_insert",
+   "note": "search the new id",
+   "boundary": true,
+   "hex": "e803409100",
+   "asm": "call 0x4556c50"
+  },
+  {
+   "claim": "B2",
+   "va": "0x3c42c57",
+   "fde": "table_insert",
+   "note": "flat-to-tree threshold 64",
+   "boundary": true,
+   "hex": "4883fe40",
+   "asm": "cmp rsi, 0x40"
+  },
+  {
+   "claim": "B2",
+   "va": "0x3c42ca0",
+   "fde": "table_insert",
+   "note": "flat-to-tree conversion (only caller of 0x387e910)",
+   "boundary": true,
+   "hex": "e86bbcc3ff",
+   "asm": "call 0x387e910"
+  },
+  {
+   "claim": "B2",
+   "va": "0x3c42cdc",
+   "fde": "table_insert",
+   "note": "table words 0,1",
+   "boundary": true,
+   "hex": "410f1006",
+   "asm": "movups xmm0, xmmword ptr [r14]"
+  },
+  {
+   "claim": "B2",
+   "va": "0x3c42d09",
+   "fde": "table_insert",
+   "note": "entry key = new id",
+   "boundary": true,
+   "hex": "44896c2410",
+   "asm": "mov dword ptr [rsp + 0x10], r13d"
+  },
+  {
+   "claim": "B2",
+   "va": "0x3c42d0e",
+   "fde": "table_insert",
+   "note": "table words 0,1 (entry)",
+   "boundary": true,
+   "hex": "410f1006",
+   "asm": "movups xmm0, xmmword ptr [r14]"
+  },
+  {
+   "claim": "B2",
+   "va": "0x3c42d12",
+   "fde": "table_insert",
+   "note": "table words 2,3 (entry)",
+   "boundary": true,
+   "hex": "410f104e10",
+   "asm": "movups xmm1, xmmword ptr [r14 + 0x10]"
+  },
+  {
+   "claim": "B2",
+   "va": "0x3c42d17",
+   "fde": "table_insert",
+   "note": "table words 4,5 (entry)",
+   "boundary": true,
+   "hex": "410f105620",
+   "asm": "movups xmm2, xmmword ptr [r14 + 0x20]"
+  },
+  {
+   "claim": "B2",
+   "va": "0x3c42d1c",
+   "fde": "table_insert",
+   "note": "table words 6,7 (entry)",
+   "boundary": true,
+   "hex": "410f105e30",
+   "asm": "movups xmm3, xmmword ptr [r14 + 0x30]"
+  },
+  {
+   "claim": "B2",
+   "va": "0x3c42d21",
+   "fde": "table_insert",
+   "note": "entry value +0",
+   "boundary": true,
+   "hex": "0f11442418",
+   "asm": "movups xmmword ptr [rsp + 0x18], xmm0"
+  },
+  {
+   "claim": "B2",
+   "va": "0x3c42d26",
+   "fde": "table_insert",
+   "note": "entry value +0x10",
+   "boundary": true,
+   "hex": "0f114c2428",
+   "asm": "movups xmmword ptr [rsp + 0x28], xmm1"
+  },
+  {
+   "claim": "B2",
+   "va": "0x3c42d2b",
+   "fde": "table_insert",
+   "note": "entry value +0x20",
+   "boundary": true,
+   "hex": "0f11542438",
+   "asm": "movups xmmword ptr [rsp + 0x38], xmm2"
+  },
+  {
+   "claim": "B2",
+   "va": "0x3c42d30",
+   "fde": "table_insert",
+   "note": "entry value +0x30",
+   "boundary": true,
+   "hex": "0f115c2448",
+   "asm": "movups xmmword ptr [rsp + 0x48], xmm3"
+  },
+  {
+   "claim": "B2",
+   "va": "0x3c42d4b",
+   "fde": "table_insert",
+   "note": "VecDeque insert (only caller of 0x4549c40)",
+   "boundary": true,
+   "hex": "e8f06e9000",
+   "asm": "call 0x4549c40"
+  },
+  {
+   "claim": "B2",
+   "va": "0x3c42f37",
+   "fde": "table_insert",
+   "note": "tree vacant insert",
+   "boundary": true,
+   "hex": "e8646facff",
+   "asm": "call 0x3709ea0"
+  },
+  {
+   "claim": "B2",
+   "va": "0x3c4303d",
+   "fde": "table_insert",
+   "note": "Ok tag 0x1a2",
+   "boundary": true,
+   "hex": "66c703a201",
+   "asm": "mov word ptr [rbx], 0x1a2"
+  },
+  {
+   "claim": "B3",
+   "va": "0x3c4315d",
+   "fde": "resolver",
+   "note": "id limit 50",
+   "boundary": true,
+   "hex": "83fa32",
+   "asm": "cmp edx, 0x32"
+  },
+  {
+   "claim": "B3",
+   "va": "0x3c43160",
+   "fde": "resolver",
+   "note": "custom branch",
+   "boundary": true,
+   "hex": "732f",
+   "asm": "jae 0x3c43191"
+  },
+  {
+   "claim": "B3",
+   "va": "0x3c43162",
+   "fde": "resolver",
+   "note": "built-in metadata [store+0x58]",
+   "boundary": true,
+   "hex": "488b5e58",
+   "asm": "mov rbx, qword ptr [rsi + 0x58]"
+  },
+  {
+   "claim": "B3",
+   "va": "0x3c43177",
+   "fde": "resolver",
+   "note": "32-byte built-in stride",
+   "boundary": true,
+   "hex": "49c1e605",
+   "asm": "shl r14, 5"
+  },
+  {
+   "claim": "B3",
+   "va": "0x3c4317b",
+   "fde": "resolver",
+   "note": "built-in array 0x64fb8f0",
+   "boundary": true,
+   "hex": "488d0d6e878b02",
+   "asm": "lea rcx, [rip + 0x28b876e]",
+   "rip_target": "0x64fb8f0",
+   "slot_target": "0x38dfb50"
+  },
+  {
+   "claim": "B3",
+   "va": "0x3c43185",
+   "fde": "resolver",
+   "note": "built-in name pointer 1",
+   "boundary": true,
+   "hex": "ba01000000",
+   "asm": "mov edx, 1"
+  },
+  {
+   "claim": "B3",
+   "va": "0x3c4318a",
+   "fde": "resolver",
+   "note": "built-in name length 0",
+   "boundary": true,
+   "hex": "31c0",
+   "asm": "xor eax, eax"
+  },
+  {
+   "claim": "B3",
+   "va": "0x3c43191",
+   "fde": "resolver",
+   "note": "custom map at store+0x30",
+   "boundary": true,
+   "hex": "488b5e30",
+   "asm": "mov rbx, qword ptr [rsi + 0x30]"
+  },
+  {
+   "claim": "B3",
+   "va": "0x3c43217",
+   "fde": "resolver",
+   "note": "custom map address",
+   "boundary": true,
+   "hex": "488d4630",
+   "asm": "lea rax, [rsi + 0x30]"
+  },
+  {
+   "claim": "B3",
+   "va": "0x3c4322c",
+   "fde": "resolver",
+   "note": "same search as the insert",
+   "boundary": true,
+   "hex": "e81f3a9100",
+   "asm": "call 0x4556c50"
+  },
+  {
+   "claim": "B3",
+   "va": "0x3c4325d",
+   "fde": "resolver",
+   "note": "72-byte flat entries",
+   "boundary": true,
+   "hex": "488d0cd2",
+   "asm": "lea rcx, [rdx + rdx*8]"
+  },
+  {
+   "claim": "B3",
+   "va": "0x3c43265",
+   "fde": "resolver",
+   "note": "value = entry + 8",
+   "boundary": true,
+   "hex": "4883c008",
+   "asm": "add rax, 8"
+  },
+  {
+   "claim": "B3",
+   "va": "0x3c4326e",
+   "fde": "resolver",
+   "note": "tree value",
+   "boundary": true,
+   "hex": "4883c0c0",
+   "asm": "add rax, -0x40"
+  },
+  {
+   "claim": "B3",
+   "va": "0x3c43272",
+   "fde": "resolver",
+   "note": "tier map = value + 0x18",
+   "boundary": true,
+   "hex": "488d4818",
+   "asm": "lea rcx, [rax + 0x18]"
+  },
+  {
+   "claim": "B3",
+   "va": "0x3c43276",
+   "fde": "resolver",
+   "note": "metadata = value + 0x38",
+   "boundary": true,
+   "hex": "488b5838",
+   "asm": "mov rbx, qword ptr [rax + 0x38]"
+  },
+  {
+   "claim": "B3",
+   "va": "0x3c4327a",
+   "fde": "resolver",
+   "note": "name pointer = value + 8",
+   "boundary": true,
+   "hex": "488b5008",
+   "asm": "mov rdx, qword ptr [rax + 8]"
+  },
+  {
+   "claim": "B3",
+   "va": "0x3c4327e",
+   "fde": "resolver",
+   "note": "name length = value + 0x10",
+   "boundary": true,
+   "hex": "488b4010",
+   "asm": "mov rax, qword ptr [rax + 0x10]"
+  },
+  {
+   "claim": "B3",
+   "va": "0x3c43289",
+   "fde": "resolver",
+   "note": "returned tier map",
+   "boundary": true,
+   "hex": "48894f10",
+   "asm": "mov qword ptr [rdi + 0x10], rcx"
+  },
+  {
+   "claim": "B3",
+   "va": "0x3c432e7",
+   "fde": "resolver",
+   "note": "missing id panic location",
+   "boundary": true,
+   "hex": "488d3dd2358302",
+   "asm": "lea rdi, [rip + 0x28335d2]",
+   "rip_target": "0x64768c0",
+   "slot_target": "0x437df7"
+  },
+  {
+   "claim": "B4",
+   "va": "0x3c41ba4",
+   "fde": "seed",
+   "note": "name pointer 1 (empty)",
+   "boundary": true,
+   "hex": "48c744241001000000",
+   "asm": "mov qword ptr [rsp + 0x10], 1"
+  },
+  {
+   "claim": "B4",
+   "va": "0x3c41bad",
+   "fde": "seed",
+   "note": "name length 0",
+   "boundary": true,
+   "hex": "48c744241800000000",
+   "asm": "mov qword ptr [rsp + 0x18], 0"
+  },
+  {
+   "claim": "B4",
+   "va": "0x3c41bb6",
+   "fde": "seed",
+   "note": "builtin[50] = 0x64fb8f0 + 50*32",
+   "boundary": true,
+   "hex": "488d0573a38b02",
+   "asm": "lea rax, [rip + 0x28ba373]",
+   "rip_target": "0x64fbf30"
+  },
+  {
+   "claim": "B4",
+   "va": "0x3c41bc2",
+   "fde": "seed",
+   "note": "metadata argument",
+   "boundary": true,
+   "hex": "4889742428",
+   "asm": "mov qword ptr [rsp + 0x28], rsi"
+  },
+  {
+   "claim": "B4",
+   "va": "0x3c41bd1",
+   "fde": "seed",
+   "note": "clone through slot 0x64e94f0",
+   "boundary": true,
+   "hex": "ff1519798a02",
+   "asm": "call qword ptr [rip + 0x28a7919]",
+   "rip_target": "0x64e94f0",
+   "slot_target": "0x38b4cb0"
+  },
+  {
+   "claim": "B4",
+   "va": "0x3c41bea",
+   "fde": "seed",
+   "note": "search key 50",
+   "boundary": true,
+   "hex": "b932000000",
+   "asm": "mov ecx, 0x32"
+  },
+  {
+   "claim": "B4",
+   "va": "0x3c41d08",
+   "fde": "seed",
+   "note": "vacant key 50",
+   "boundary": true,
+   "hex": "48c78424d000000032000000",
+   "asm": "mov qword ptr [rsp + 0xd0], 0x32"
+  },
+  {
+   "claim": "B4",
+   "va": "0x3c41d5a",
+   "fde": "seed",
+   "note": "tree insert",
+   "boundary": true,
+   "hex": "e84181acff",
+   "asm": "call 0x3709ea0"
+  },
+  {
+   "claim": "B4",
+   "va": "0x3c41e87",
+   "fde": "seed",
+   "note": "flat if at most 64 entries",
+   "boundary": true,
+   "hex": "4883fa40",
+   "asm": "cmp rdx, 0x40"
+  },
+  {
+   "claim": "B4",
+   "va": "0x3c41ee6",
+   "fde": "seed",
+   "note": "flat conversion",
+   "boundary": true,
+   "hex": "e875ad9200",
+   "asm": "call 0x456cc60"
+  },
+  {
+   "claim": "B4",
+   "va": "0x447f01b",
+   "fde": "seed_caller",
+   "note": "only caller of the seed (slot 0x64e9658)",
+   "boundary": true,
+   "hex": "ff1537a60602",
+   "asm": "call qword ptr [rip + 0x206a637]",
+   "rip_target": "0x64e9658",
+   "slot_target": "0x3c41b70"
+  },
+  {
+   "claim": "B4",
+   "va": "0x38b4d47",
+   "fde": "table_clone",
+   "note": "flat tier map clone",
+   "boundary": true,
+   "hex": "e84456cd00",
+   "asm": "call 0x458a390"
+  },
+  {
+   "claim": "B4",
+   "va": "0x38b4d2c",
+   "fde": "table_clone",
+   "note": "tree tier map clone",
+   "boundary": true,
+   "hex": "e85fd00600",
+   "asm": "call 0x3921d90"
+  },
+  {
+   "claim": "B4",
+   "va": "0x38b4da9",
+   "fde": "table_clone",
+   "note": "tier map word 0 -> +0x18",
+   "boundary": true,
+   "hex": "49894618",
+   "asm": "mov qword ptr [r14 + 0x18], rax"
+  },
+  {
+   "claim": "B4",
+   "va": "0x38b4dc0",
+   "fde": "table_clone",
+   "note": "metadata -> +0x38",
+   "boundary": true,
+   "hex": "49896e38",
+   "asm": "mov qword ptr [r14 + 0x38], rbp"
+  },
+  {
+   "claim": "B5",
+   "va": "0x38dfb89",
+   "fde": "builtin_init",
+   "note": "empty deque words (0x458830)",
+   "boundary": true,
+   "hex": "0f1005a08cb7fc",
+   "asm": "movups xmm0, xmmword ptr [rip - 0x3487360]",
+   "rip_target": "0x458830"
+  },
+  {
+   "claim": "B5",
+   "va": "0x38dfb90",
+   "fde": "builtin_init",
+   "note": "empty deque words (0x458820)",
+   "boundary": true,
+   "hex": "0f100d898cb7fc",
+   "asm": "movups xmm1, xmmword ptr [rip - 0x3487377]",
+   "rip_target": "0x458820"
+  },
+  {
+   "claim": "B5",
+   "va": "0x38dfbde",
+   "fde": "builtin_init",
+   "note": "256 entries (0x2000 bytes)",
+   "boundary": true,
+   "hex": "483d60200000",
+   "asm": "cmp rax, 0x2060"
+  },
+  {
+   "claim": "B5",
+   "va": "0x38dfbe6",
+   "fde": "builtin_init",
+   "note": "first index 1",
+   "boundary": true,
+   "hex": "41bf01000000",
+   "asm": "mov r15d, 1"
+  },
+  {
+   "claim": "B5",
+   "va": "0x38dfc66",
+   "fde": "builtin_init",
+   "note": "max leverage = index",
+   "boundary": true,
+   "hex": "4488bc24a0000000",
+   "asm": "mov byte ptr [rsp + 0xa0], r15b"
+  },
+  {
+   "claim": "B5",
+   "va": "0x38dfc6e",
+   "fde": "builtin_init",
+   "note": "deduction 0",
+   "boundary": true,
+   "hex": "48c784249800000000000000",
+   "asm": "mov qword ptr [rsp + 0x98], 0"
+  },
+  {
+   "claim": "B5",
+   "va": "0x38dfc7a",
+   "fde": "builtin_init",
+   "note": "upper bound None",
+   "boundary": true,
+   "hex": "48c784248800000000000000",
+   "asm": "mov qword ptr [rsp + 0x88], 0"
+  },
+  {
+   "claim": "B5",
+   "va": "0x38dfc90",
+   "fde": "builtin_init",
+   "note": "zero",
+   "boundary": true,
+   "hex": "0f57c0",
+   "asm": "xorps xmm0, xmm0"
+  },
+  {
+   "claim": "B5",
+   "va": "0x38dfc93",
+   "fde": "builtin_init",
+   "note": "key 0",
+   "boundary": true,
+   "hex": "410f1106",
+   "asm": "movups xmmword ptr [r14], xmm0"
+  },
+  {
+   "claim": "B5",
+   "va": "0x38dfca5",
+   "fde": "builtin_init",
+   "note": "single-entry insert",
+   "boundary": true,
+   "hex": "e846e3e2ff",
+   "asm": "call 0x370dff0"
+  },
+  {
+   "claim": "B5",
+   "va": "0x38dfcaa",
+   "fde": "builtin_init",
+   "note": "current index",
+   "boundary": true,
+   "hex": "4c897c2410",
+   "asm": "mov qword ptr [rsp + 0x10], r15"
+  },
+  {
+   "claim": "B5",
+   "va": "0x38dfcaf",
+   "fde": "builtin_init",
+   "note": "next index",
+   "boundary": true,
+   "hex": "49ffc7",
+   "asm": "inc r15"
+  },
+  {
+   "claim": "B5",
+   "va": "0x38dfd24",
+   "fde": "builtin_init",
+   "note": "32-byte slot",
+   "boundary": true,
+   "hex": "48c1e005",
+   "asm": "shl rax, 5"
+  },
+  {
+   "claim": "B5",
+   "va": "0x38dfc38",
+   "fde": "builtin_init",
+   "note": "last index 255",
+   "boundary": true,
+   "hex": "48817c2410ff000000",
+   "asm": "cmp qword ptr [rsp + 0x10], 0xff"
+  },
+  {
+   "claim": "B5",
+   "va": "0x38dfc4e",
+   "fde": "builtin_init",
+   "note": "done",
+   "boundary": true,
+   "hex": "0f841f040000",
+   "asm": "je 0x38e0073"
+  },
+  {
+   "claim": "B5",
+   "va": "0x38e007b",
+   "fde": "builtin_init",
+   "note": "copy 8192 bytes",
+   "boundary": true,
+   "hex": "ba00200000",
+   "asm": "mov edx, 0x2000"
+  },
+  {
+   "claim": "N1",
+   "va": "0x1f3153c",
+   "fde": "json_tier_body",
+   "note": "map value maxLeverage -> NonZeroU8 decoder",
+   "boundary": true,
+   "hex": "e87f29efff",
+   "asm": "call 0x1e23ec0"
+  },
+  {
+   "claim": "N1",
+   "va": "0x1f312ec",
+   "fde": "json_tier_body",
+   "note": "decoded value",
+   "boundary": true,
+   "hex": "440fb67c2401",
+   "asm": "movzx r15d, byte ptr [rsp + 1]"
+  },
+  {
+   "claim": "N1",
+   "va": "0x1f315be",
+   "fde": "json_tier_body",
+   "note": "seq element 1 -> NonZeroU8 decoder",
+   "boundary": true,
+   "hex": "e8fd28efff",
+   "asm": "call 0x1e23ec0"
+  },
+  {
+   "claim": "N1",
+   "va": "0x1f315cd",
+   "fde": "json_tier_body",
+   "note": "decoded value",
+   "boundary": true,
+   "hex": "440fb67c2401",
+   "asm": "movzx r15d, byte ptr [rsp + 1]"
+  },
+  {
+   "claim": "N1",
+   "va": "0x1f31566",
+   "fde": "json_tier_body",
+   "note": "map value lowerBound -> u64 decoder",
+   "boundary": true,
+   "hex": "e8755de4ff",
+   "asm": "call 0x1d772e0"
+  },
+  {
+   "claim": "N1",
+   "va": "0x1f31279",
+   "fde": "json_tier_body",
+   "note": "seq element 0 -> u64 decoder",
+   "boundary": true,
+   "hex": "e86260e4ff",
+   "asm": "call 0x1d772e0"
+  },
+  {
+   "claim": "N1",
+   "va": "0x1f314cd",
+   "fde": "json_tier_body",
+   "note": "duplicate maxLeverage test (0 = unset)",
+   "boundary": true,
+   "hex": "4584ff",
+   "asm": "test r15b, r15b"
+  },
+  {
+   "claim": "N1",
+   "va": "0x1f315e3",
+   "fde": "json_tier_body",
+   "note": "missing maxLeverage test (0 = unset)",
+   "boundary": true,
+   "hex": "4584ff",
+   "asm": "test r15b, r15b"
+  },
+  {
+   "claim": "N1",
+   "va": "0x1f315f1",
+   "fde": "json_tier_body",
+   "note": "missing_field 'maxLeverage'",
+   "boundary": true,
+   "hex": "488d0573316afe",
+   "asm": "lea rax, [rip - 0x195ce8d]",
+   "rip_target": "0x5d476b"
+  },
+  {
+   "claim": "N1",
+   "va": "0x1f312c5",
+   "fde": "json_tier_body",
+   "note": "Ok lower bound -> +0",
+   "boundary": true,
+   "hex": "488918",
+   "asm": "mov qword ptr [rax], rbx"
+  },
+  {
+   "claim": "N1",
+   "va": "0x1f312c8",
+   "fde": "json_tier_body",
+   "note": "Ok max leverage -> +8",
+   "boundary": true,
+   "hex": "44887808",
+   "asm": "mov byte ptr [rax + 8], r15b"
+  },
+  {
+   "claim": "N1",
+   "va": "0x1f3172b",
+   "fde": "json_tier_body",
+   "note": "Err box -> +0",
+   "boundary": true,
+   "hex": "488901",
+   "asm": "mov qword ptr [rcx], rax"
+  },
+  {
+   "claim": "N1",
+   "va": "0x1f31731",
+   "fde": "json_tier_body",
+   "note": "Err: byte +8 = 0",
+   "boundary": true,
+   "hex": "4531ff",
+   "asm": "xor r15d, r15d"
+  },
+  {
+   "claim": "N1",
+   "va": "0x2684dc2",
+   "fde": "json_tier_vec",
+   "note": "Vec<RawMarginTier> element",
+   "boundary": true,
+   "hex": "e839c38aff",
+   "asm": "call 0x1f31100"
+  },
+  {
+   "claim": "N1",
+   "va": "0x2684dc7",
+   "fde": "json_tier_vec",
+   "note": "consumer reads byte +8",
+   "boundary": true,
+   "hex": "0fb65c2428",
+   "asm": "movzx ebx, byte ptr [rsp + 0x28]"
+  },
+  {
+   "claim": "N1",
+   "va": "0x2684dcc",
+   "fde": "json_tier_vec",
+   "note": "zero test",
+   "boundary": true,
+   "hex": "84db",
+   "asm": "test bl, bl"
+  },
+  {
+   "claim": "N1",
+   "va": "0x2684dce",
+   "fde": "json_tier_vec",
+   "note": "zero -> error path",
+   "boundary": true,
+   "hex": "743d",
+   "asm": "je 0x2684e0d"
+  },
+  {
+   "claim": "N2",
+   "va": "0x1e23f68",
+   "fde": "json_nonzero_u8",
+   "note": "parsed number kind",
+   "boundary": true,
+   "hex": "488b4c2428",
+   "asm": "mov rcx, qword ptr [rsp + 0x28]"
+  },
+  {
+   "claim": "N2",
+   "va": "0x1e23fb6",
+   "fde": "json_nonzero_u8",
+   "note": "kind 1 (u64)",
+   "boundary": true,
+   "hex": "83f901",
+   "asm": "cmp ecx, 1"
+  },
+  {
+   "claim": "N2",
+   "va": "0x1e23fbb",
+   "fde": "json_nonzero_u8",
+   "note": "kind 2 (i64)",
+   "boundary": true,
+   "hex": "83f902",
+   "asm": "cmp ecx, 2"
+  },
+  {
+   "claim": "N2",
+   "va": "0x1e23fc0",
+   "fde": "json_nonzero_u8",
+   "note": "i64 range",
+   "boundary": true,
+   "hex": "488d8800ffffff",
+   "asm": "lea rcx, [rax - 0x100]"
+  },
+  {
+   "claim": "N2",
+   "va": "0x1e23fc7",
+   "fde": "json_nonzero_u8",
+   "note": "i64 range",
+   "boundary": true,
+   "hex": "4881f900ffffff",
+   "asm": "cmp rcx, -0x100"
+  },
+  {
+   "claim": "N2",
+   "va": "0x1e23fce",
+   "fde": "json_nonzero_u8",
+   "note": "i64 in 1..=255 accepted",
+   "boundary": true,
+   "hex": "771c",
+   "asm": "ja 0x1e23fec"
+  },
+  {
+   "claim": "N2",
+   "va": "0x1e23fdc",
+   "fde": "json_nonzero_u8",
+   "note": "u64 range",
+   "boundary": true,
+   "hex": "488d8800ffffff",
+   "asm": "lea rcx, [rax - 0x100]"
+  },
+  {
+   "claim": "N2",
+   "va": "0x1e23fe3",
+   "fde": "json_nonzero_u8",
+   "note": "u64 range",
+   "boundary": true,
+   "hex": "4881f900ffffff",
+   "asm": "cmp rcx, -0x100"
+  },
+  {
+   "claim": "N2",
+   "va": "0x1e23fea",
+   "fde": "json_nonzero_u8",
+   "note": "u64 outside 1..=255 rejected",
+   "boundary": true,
+   "hex": "7639",
+   "asm": "jbe 0x1e24025"
+  },
+  {
+   "claim": "N2",
+   "va": "0x1e23fec",
+   "fde": "json_nonzero_u8",
+   "note": "Ok value",
+   "boundary": true,
+   "hex": "884301",
+   "asm": "mov byte ptr [rbx + 1], al"
+  },
+  {
+   "claim": "N2",
+   "va": "0x1e23fef",
+   "fde": "json_nonzero_u8",
+   "note": "Ok tag 0",
+   "boundary": true,
+   "hex": "31c0",
+   "asm": "xor eax, eax"
+  },
+  {
+   "claim": "N2",
+   "va": "0x1e2402a",
+   "fde": "json_nonzero_u8",
+   "note": "Unexpected::Unsigned",
+   "boundary": true,
+   "hex": "c644241001",
+   "asm": "mov byte ptr [rsp + 0x10], 1"
+  },
+  {
+   "claim": "N2",
+   "va": "0x1e2402f",
+   "fde": "json_nonzero_u8",
+   "note": "expected = nonzero-u8 visitor vtable",
+   "boundary": true,
+   "hex": "488d153a116104",
+   "asm": "lea rdx, [rip + 0x461113a]",
+   "rip_target": "0x6435170"
+  },
+  {
+   "claim": "N2",
+   "va": "0x1e24040",
+   "fde": "json_nonzero_u8",
+   "note": "invalid_value",
+   "boundary": true,
+   "hex": "ff15cac86b04",
+   "asm": "call qword ptr [rip + 0x46bc8ca]",
+   "rip_target": "0x64e0910",
+   "slot_target": "0x5c54c30"
+  },
+  {
+   "claim": "N2",
+   "va": "0x1e23fff",
+   "fde": "json_nonzero_u8",
+   "note": "float -> invalid_type with the same vtable",
+   "boundary": true,
+   "hex": "488d156a116104",
+   "asm": "lea rdx, [rip + 0x461116a]",
+   "rip_target": "0x6435170"
+  },
+  {
+   "claim": "N3",
+   "va": "0x26a149b",
+   "fde": "nonzero_u8_expecting_a",
+   "note": "expecting 'a nonzero u8'",
+   "boundary": true,
+   "hex": "488d35f23c2afe",
+   "asm": "lea rsi, [rip - 0x1d5c30e]",
+   "rip_target": "0x945194"
+  },
+  {
+   "claim": "N3",
+   "va": "0x26a14a2",
+   "fde": "nonzero_u8_expecting_a",
+   "note": "length 12",
+   "boundary": true,
+   "hex": "ba0c000000",
+   "asm": "mov edx, 0xc"
+  },
+  {
+   "claim": "N3",
+   "va": "0x38db98b",
+   "fde": "nonzero_u8_expecting_b",
+   "note": "expecting 'a nonzero u8'",
+   "boundary": true,
+   "hex": "488d35029806fd",
+   "asm": "lea rsi, [rip - 0x2f967fe]",
+   "rip_target": "0x945194"
+  },
+  {
+   "claim": "N3",
+   "va": "0x38db992",
+   "fde": "nonzero_u8_expecting_b",
+   "note": "length 12",
+   "boundary": true,
+   "hex": "ba0c000000",
+   "asm": "mov edx, 0xc"
+  },
+  {
+   "claim": "N3",
+   "va": "0x594209b",
+   "fde": "nonzero_u8_expecting_c",
+   "note": "expecting 'a nonzero u8'",
+   "boundary": true,
+   "hex": "488d35f23000fb",
+   "asm": "lea rsi, [rip - 0x4ffcf0e]",
+   "rip_target": "0x945194"
+  },
+  {
+   "claim": "N3",
+   "va": "0x59420a2",
+   "fde": "nonzero_u8_expecting_c",
+   "note": "length 12",
+   "boundary": true,
+   "hex": "ba0c000000",
+   "asm": "mov edx, 0xc"
+  },
+  {
+   "claim": "N4",
+   "va": "0x184fea1",
+   "fde": "bytes_tier_body_1",
+   "note": "body 1 element 0 output rsp+8",
+   "boundary": true,
+   "hex": "488d7c2408",
+   "asm": "lea rdi, [rsp + 8]"
+  },
+  {
+   "claim": "N4",
+   "va": "0x184fea6",
+   "fde": "bytes_tier_body_1",
+   "note": "body 1 element 0",
+   "boundary": true,
+   "hex": "e8a559d800",
+   "asm": "call 0x25d5850"
+  },
+  {
+   "claim": "N4",
+   "va": "0x184feab",
+   "fde": "bytes_tier_body_1",
+   "note": "body 1 element 0 tag read",
+   "boundary": true,
+   "hex": "0fb6442408",
+   "asm": "movzx eax, byte ptr [rsp + 8]"
+  },
+  {
+   "claim": "N4",
+   "va": "0x184ff36",
+   "fde": "bytes_tier_body_1",
+   "note": "body 1 only Ok tag store",
+   "boundary": true,
+   "hex": "c60309",
+   "asm": "mov byte ptr [rbx], 9"
+  },
+  {
+   "claim": "N4",
+   "va": "0x2fd6b01",
+   "fde": "bytes_tier_body_2",
+   "note": "body 2 element 0 output rsp+8",
+   "boundary": true,
+   "hex": "488d7c2408",
+   "asm": "lea rdi, [rsp + 8]"
+  },
+  {
+   "claim": "N4",
+   "va": "0x2fd6b0b",
+   "fde": "bytes_tier_body_2",
+   "note": "body 2 element 0 tag read",
+   "boundary": true,
+   "hex": "0fb6442408",
+   "asm": "movzx eax, byte ptr [rsp + 8]"
+  },
+  {
+   "claim": "N4",
+   "va": "0x2fd6b96",
+   "fde": "bytes_tier_body_2",
+   "note": "body 2 only Ok tag store",
+   "boundary": true,
+   "hex": "c60309",
+   "asm": "mov byte ptr [rbx], 9"
+  },
+  {
+   "claim": "N4",
+   "va": "0x4827711",
+   "fde": "bytes_tier_body_3",
+   "note": "body 3 element 0 output rsp+8",
+   "boundary": true,
+   "hex": "488d7c2408",
+   "asm": "lea rdi, [rsp + 8]"
+  },
+  {
+   "claim": "N4",
+   "va": "0x482771b",
+   "fde": "bytes_tier_body_3",
+   "note": "body 3 element 0 tag read",
+   "boundary": true,
+   "hex": "0fb6442408",
+   "asm": "movzx eax, byte ptr [rsp + 8]"
+  },
+  {
+   "claim": "N4",
+   "va": "0x48277a6",
+   "fde": "bytes_tier_body_3",
+   "note": "body 3 only Ok tag store",
+   "boundary": true,
+   "hex": "c60309",
+   "asm": "mov byte ptr [rbx], 9"
+  },
+  {
+   "claim": "N4",
+   "va": "0x184feb0",
+   "fde": "bytes_tier_body_1",
+   "note": "Ok only for tag 9",
+   "boundary": true,
+   "hex": "3c09",
+   "asm": "cmp al, 9"
+  },
+  {
+   "claim": "N4",
+   "va": "0x184ff1b",
+   "fde": "bytes_tier_body_1",
+   "note": "body 1 element 1",
+   "boundary": true,
+   "hex": "e8e052d800",
+   "asm": "call 0x25d5200"
+  },
+  {
+   "claim": "N4",
+   "va": "0x184ff2a",
+   "fde": "bytes_tier_body_1",
+   "note": "Ok only for tag 9",
+   "boundary": true,
+   "hex": "80f909",
+   "asm": "cmp cl, 9"
+  },
+  {
+   "claim": "N4",
+   "va": "0x2fd6b06",
+   "fde": "bytes_tier_body_2",
+   "note": "body 2 element 0",
+   "boundary": true,
+   "hex": "e8053f6c01",
+   "asm": "call 0x469aa10"
+  },
+  {
+   "claim": "N4",
+   "va": "0x2fd6b10",
+   "fde": "bytes_tier_body_2",
+   "note": "Ok only for tag 9",
+   "boundary": true,
+   "hex": "3c09",
+   "asm": "cmp al, 9"
+  },
+  {
+   "claim": "N4",
+   "va": "0x2fd6b7b",
+   "fde": "bytes_tier_body_2",
+   "note": "body 2 element 1",
+   "boundary": true,
+   "hex": "e820446c01",
+   "asm": "call 0x469afa0"
+  },
+  {
+   "claim": "N4",
+   "va": "0x4827716",
+   "fde": "bytes_tier_body_3",
+   "note": "body 3 element 0",
+   "boundary": true,
+   "hex": "e8253c8900",
+   "asm": "call 0x50bb340"
+  },
+  {
+   "claim": "N4",
+   "va": "0x4827720",
+   "fde": "bytes_tier_body_3",
+   "note": "Ok only for tag 9",
+   "boundary": true,
+   "hex": "3c09",
+   "asm": "cmp al, 9"
+  },
+  {
+   "claim": "N4",
+   "va": "0x482778b",
+   "fde": "bytes_tier_body_3",
+   "note": "body 3 element 1",
+   "boundary": true,
+   "hex": "e8903d8900",
+   "asm": "call 0x50bb520"
+  },
+  {
+   "claim": "N4",
+   "va": "0x25d5861",
+   "fde": "bytes_reject_1a",
+   "note": "Unexpected::Unsigned(byte)",
+   "boundary": true,
+   "hex": "c644243801",
+   "asm": "mov byte ptr [rsp + 0x38], 1"
+  },
+  {
+   "claim": "N4",
+   "va": "0x25d5870",
+   "fde": "bytes_reject_1a",
+   "note": "expected 'tuple struct Unvalidated'",
+   "boundary": true,
+   "hex": "488d05b9cae503",
+   "asm": "lea rax, [rip + 0x3e5cab9]",
+   "rip_target": "0x6432330"
+  },
+  {
+   "claim": "N4",
+   "va": "0x25d58b4",
+   "fde": "bytes_reject_1a",
+   "note": "Error::custom",
+   "boundary": true,
+   "hex": "e867882eff",
+   "asm": "call 0x18be120"
+  },
+  {
+   "claim": "N4",
+   "va": "0x25d5220",
+   "fde": "bytes_reject_1b",
+   "note": "expected 'tuple struct Unvalidated'",
+   "boundary": true,
+   "hex": "488d05c9d2e503",
+   "asm": "lea rax, [rip + 0x3e5d2c9]",
+   "rip_target": "0x64324f0"
+  },
+  {
+   "claim": "N4",
+   "va": "0x25d5264",
+   "fde": "bytes_reject_1b",
+   "note": "Error::custom",
+   "boundary": true,
+   "hex": "e8b78e2eff",
+   "asm": "call 0x18be120"
+  },
+  {
+   "claim": "N4",
+   "va": "0x469aa74",
+   "fde": "bytes_reject_2a",
+   "note": "Error::custom",
+   "boundary": true,
+   "hex": "e8c7bc9afe",
+   "asm": "call 0x3046740"
+  },
+  {
+   "claim": "N4",
+   "va": "0x469b004",
+   "fde": "bytes_reject_2b",
+   "note": "Error::custom",
+   "boundary": true,
+   "hex": "e837b79afe",
+   "asm": "call 0x3046740"
+  },
+  {
+   "claim": "N4",
+   "va": "0x50bb3a4",
+   "fde": "bytes_reject_3a",
+   "note": "Error::custom",
+   "boundary": true,
+   "hex": "e8e76e7dff",
+   "asm": "call 0x4892290"
+  },
+  {
+   "claim": "N4",
+   "va": "0x50bb584",
+   "fde": "bytes_reject_3b",
+   "note": "Error::custom",
+   "boundary": true,
+   "hex": "e8076d7dff",
+   "asm": "call 0x4892290"
+  },
+  {
+   "claim": "N4",
+   "va": "0x18be12e",
+   "fde": "error_custom_1",
+   "note": "constructor output rbx = rdi",
+   "boundary": true,
+   "hex": "4889fb",
+   "asm": "mov rbx, rdi"
+  },
+  {
+   "claim": "N4",
+   "va": "0x18be19d",
+   "fde": "error_custom_1",
+   "note": "error tag 6",
+   "boundary": true,
+   "hex": "c60306",
+   "asm": "mov byte ptr [rbx], 6"
+  },
+  {
+   "claim": "N4",
+   "va": "0x30467bd",
+   "fde": "error_custom_2",
+   "note": "error tag 6",
+   "boundary": true,
+   "hex": "c60306",
+   "asm": "mov byte ptr [rbx], 6"
+  },
+  {
+   "claim": "N4",
+   "va": "0x489230d",
+   "fde": "error_custom_3",
+   "note": "error tag 6",
+   "boundary": true,
+   "hex": "c60306",
+   "asm": "mov byte ptr [rbx], 6"
+  },
+  {
+   "claim": "N4",
+   "va": "0x25eb47b",
+   "fde": "unvalidated_expecting",
+   "note": "'tuple struct Unvalidated'",
+   "boundary": true,
+   "hex": "488d35486200fe",
+   "asm": "lea rsi, [rip - 0x1ff9db8]",
+   "rip_target": "0x5f16ca"
+  },
+  {
+   "claim": "N4",
+   "va": "0x25eb482",
+   "fde": "unvalidated_expecting",
+   "note": "length 24",
+   "boundary": true,
+   "hex": "ba18000000",
+   "asm": "mov edx, 0x18"
+  }
+ ],
+ "slots": [
+  {
+   "slot": "0x64e6b18",
+   "expected": "0x469be20",
+   "observed": "0x469be20",
+   "note": "validator GOT slot"
+  },
+  {
+   "slot": "0x64e6b20",
+   "expected": "0x3c42880",
+   "observed": "0x3c42880",
+   "note": "custom-table insert GOT slot"
+  },
+  {
+   "slot": "0x64e6dc0",
+   "expected": "0x3c43150",
+   "observed": "0x3c43150",
+   "note": "resolver GOT slot (used by the update-leverage gate)"
+  },
+  {
+   "slot": "0x64e9658",
+   "expected": "0x3c41b70",
+   "observed": "0x3c41b70",
+   "note": "seed GOT slot"
+  },
+  {
+   "slot": "0x64e94f0",
+   "expected": "0x38b4cb0",
+   "observed": "0x38b4cb0",
+   "note": "table clone GOT slot"
+  },
+  {
+   "slot": "0x64fb8f0",
+   "expected": "0x38dfb50",
+   "observed": "0x38dfb50",
+   "note": "built-in array initial state = initializer"
+  },
+  {
+   "slot": "0x64e4ea8",
+   "expected": "0x4524e40",
+   "observed": "0x4524e40",
+   "note": "soft-overflow diagnostic"
+  },
+  {
+   "slot": "0x64df720",
+   "expected": "0x167fa70",
+   "observed": "0x167fa70",
+   "note": "&str padding formatter"
+  },
+  {
+   "slot": "0x648ba68",
+   "expected": "0x43df4b",
+   "observed": "0x43df4b",
+   "note": "Location l1/src/qtys/impl_ntl.rs:26:1 file pointer"
+  },
+  {
+   "slot": "0x6435188",
+   "expected": "0x26a1490",
+   "observed": "0x26a1490",
+   "note": "nonzero-u8 vtable 0x6435170 fmt"
+  },
+  {
+   "slot": "0x641ff98",
+   "expected": "0x26a1490",
+   "observed": "0x26a1490",
+   "note": "nonzero-u8 vtable 0x641ff80 fmt"
+  },
+  {
+   "slot": "0x642c170",
+   "expected": "0x26a1490",
+   "observed": "0x26a1490",
+   "note": "nonzero-u8 vtable 0x642c158 fmt"
+  },
+  {
+   "slot": "0x646c3a8",
+   "expected": "0x38db980",
+   "observed": "0x38db980",
+   "note": "nonzero-u8 vtable 0x646c390 fmt"
+  },
+  {
+   "slot": "0x6473bd8",
+   "expected": "0x38db980",
+   "observed": "0x38db980",
+   "note": "nonzero-u8 vtable 0x6473bc0 fmt"
+  },
+  {
+   "slot": "0x647b2c8",
+   "expected": "0x38db980",
+   "observed": "0x38db980",
+   "note": "nonzero-u8 vtable 0x647b2b0 fmt"
+  },
+  {
+   "slot": "0x64b0238",
+   "expected": "0x5942090",
+   "observed": "0x5942090",
+   "note": "nonzero-u8 vtable 0x64b0220 fmt"
+  },
+  {
+   "slot": "0x64b42a8",
+   "expected": "0x5942090",
+   "observed": "0x5942090",
+   "note": "nonzero-u8 vtable 0x64b4290 fmt"
+  },
+  {
+   "slot": "0x6432348",
+   "expected": "0x25eb470",
+   "observed": "0x25eb470",
+   "note": "Unvalidated vtable 0x6432330 fmt"
+  },
+  {
+   "slot": "0x6432508",
+   "expected": "0x25eb470",
+   "observed": "0x25eb470",
+   "note": "Unvalidated vtable 0x64324f0 fmt"
+  },
+  {
+   "slot": "0x641f1f0",
+   "expected": "0x5cb0fa",
+   "observed": "0x5cb0fa",
+   "note": "'struct RawMarginTier with 2 elements' #1"
+  },
+  {
+   "slot": "0x64222a8",
+   "expected": "0x5d4776",
+   "observed": "0x5d4776",
+   "note": "'struct RawMarginTier with 2 elements' #2"
+  },
+  {
+   "slot": "0x642b808",
+   "expected": "0x5e6c12",
+   "observed": "0x5e6c12",
+   "note": "'struct RawMarginTier with 2 elements' #3"
+  },
+  {
+   "slot": "0x64647d0",
+   "expected": "0x7959c6",
+   "observed": "0x7959c6",
+   "note": "'struct RawMarginTier with 2 elements' #4"
+  },
+  {
+   "slot": "0x6473288",
+   "expected": "0x7af8a9",
+   "observed": "0x7af8a9",
+   "note": "'struct RawMarginTier with 2 elements' #5"
+  },
+  {
+   "slot": "0x647d560",
+   "expected": "0x7c42cf",
+   "observed": "0x7c42cf",
+   "note": "'struct RawMarginTier with 2 elements' #6"
+  },
+  {
+   "slot": "0x6499bf8",
+   "expected": "0x910d23",
+   "observed": "0x910d23",
+   "note": "'struct RawMarginTier with 2 elements' #7"
+  },
+  {
+   "slot": "0x64af8c8",
+   "expected": "0x932c2d",
+   "observed": "0x932c2d",
+   "note": "'struct RawMarginTier with 2 elements' #8"
+  }
+ ],
+ "strings": [
+  {
+   "va": "0x7db2ca",
+   "text": "empty tiers",
+   "observed": "empty tiers"
+  },
+  {
+   "va": "0x7db2ad",
+   "text": "lower bound should start at 0",
+   "observed": "lower bound should start at 0"
+  },
+  {
+   "va": "0x7d23df",
+   "text": "max leverage should decrease for each tier",
+   "observed": "max leverage should decrease for each tier"
+  },
+  {
+   "va": "0x7db284",
+   "text": "lower bound should increase for each tier",
+   "observed": "lower bound should increase for each tier"
+  },
+  {
+   "va": "0x7db310",
+   "text": "ntl bound too large",
+   "observed": "ntl bound too large"
+  },
+  {
+   "va": "0x945194",
+   "text": "a nonzero u8",
+   "observed": "a nonzero u8"
+  },
+  {
+   "va": "0x5f16ca",
+   "text": "tuple struct Unvalidated",
+   "observed": "tuple struct Unvalidated"
+  },
+  {
+   "va": "0x5cb0fa",
+   "text": "struct RawMarginTier with 2 elements",
+   "observed": "struct RawMarginTier with 2 elements"
+  },
+  {
+   "va": "0x932c2d",
+   "text": "struct RawMarginTier with 2 elements",
+   "observed": "struct RawMarginTier with 2 elements"
+  },
+  {
+   "va": "0x5d476b",
+   "text": "maxLeverage",
+   "observed": "maxLeverage"
+  },
+  {
+   "va": "0x5d4761",
+   "text": "lowerBound",
+   "observed": "lowerBound"
+  },
+  {
+   "va": "0x43df4b",
+   "text": "l1/src/qtys/impl_ntl.rs",
+   "observed": "l1/src/qtys/impl_ntl.rs"
+  },
+  {
+   "va": "0x7dc133",
+   "text": "Max leverage too big.",
+   "observed": "Max leverage too big."
+  },
+  {
+   "va": "0x7ddd36",
+   "text": "Invalid input number",
+   "observed": "Invalid input number"
+  },
+  {
+   "va": "0x7ddd64",
+   "text": "Invalid input length",
+   "observed": "Invalid input length"
+  },
+  {
+   "va": "0x7ddf3d",
+   "text": "Margin table description too long",
+   "observed": "Margin table description too long"
+  },
+  {
+   "va": "0x7ddf5e",
+   "text": "Invalid margin table id",
+   "observed": "Invalid margin table id"
+  },
+  {
+   "va": "0x7de0a4",
+   "text": "Exceeded max number of margin tables.",
+   "observed": "Exceeded max number of margin tables."
+  },
+  {
+   "va": "0x432d53",
+   "text": "Invalid new margin table: ",
+   "observed": "Invalid new margin table: "
+  }
+ ],
+ "constants": [
+  {
+   "va": "0x458820",
+   "expected": [
+    0,
+    8,
+    0,
+    0
+   ],
+   "observed": [
+    0,
+    8,
+    0,
+    0
+   ],
+   "note": "empty VecDeque {cap 0, dangling ptr 8, head 0, len 0} copied into every built-in slot"
+  }
+ ],
+ "display": [
+  {
+   "tag": "0x42",
+   "expected_case": "0x46f00c8",
+   "expected_string": "0x7dc133",
+   "expected_length": 21,
+   "observed_case": "0x46f00c8",
+   "observed_string": "0x7dc133",
+   "observed_length": 21
+  },
+  {
+   "tag": "0x154",
+   "expected_case": "0x46f08fd",
+   "expected_string": "0x7ddd36",
+   "expected_length": 20,
+   "observed_case": "0x46f08fd",
+   "observed_string": "0x7ddd36",
+   "observed_length": 20
+  },
+  {
+   "tag": "0x158",
+   "expected_case": "0x46f1f2d",
+   "expected_string": "0x7ddd64",
+   "expected_length": 20,
+   "observed_case": "0x46f1f2d",
+   "observed_string": "0x7ddd64",
+   "observed_length": 20
+  },
+  {
+   "tag": "0x16b",
+   "expected_case": "0x46f1d97",
+   "expected_string": "0x432d52",
+   "expected_length": null,
+   "observed_case": "0x46f1d97",
+   "observed_string": "0x432d52",
+   "observed_length": null
+  },
+  {
+   "tag": "0x16c",
+   "expected_case": "0x46f0cf0",
+   "expected_string": "0x7ddf3d",
+   "expected_length": 33,
+   "observed_case": "0x46f0cf0",
+   "observed_string": "0x7ddf3d",
+   "observed_length": 33
+  },
+  {
+   "tag": "0x16d",
+   "expected_case": "0x46f1ef3",
+   "expected_string": "0x7ddf5e",
+   "expected_length": 23,
+   "observed_case": "0x46f1ef3",
+   "observed_string": "0x7ddf5e",
+   "observed_length": 23
+  },
+  {
+   "tag": "0x17b",
+   "expected_case": "0x46f1cb4",
+   "expected_string": "0x7de0a4",
+   "expected_length": 37,
+   "observed_case": "0x46f1cb4",
+   "observed_string": "0x7de0a4",
+   "observed_length": 37
+  }
+ ],
+ "vtables": [
+  {
+   "vtable": "0x641ff80",
+   "drop": "0x0",
+   "size": 0,
+   "align": 1,
+   "fmt": "0x26a1490"
+  },
+  {
+   "vtable": "0x642c158",
+   "drop": "0x0",
+   "size": 0,
+   "align": 1,
+   "fmt": "0x26a1490"
+  },
+  {
+   "vtable": "0x6435170",
+   "drop": "0x0",
+   "size": 0,
+   "align": 1,
+   "fmt": "0x26a1490"
+  },
+  {
+   "vtable": "0x646c390",
+   "drop": "0x0",
+   "size": 0,
+   "align": 1,
+   "fmt": "0x38db980"
+  },
+  {
+   "vtable": "0x6473bc0",
+   "drop": "0x0",
+   "size": 0,
+   "align": 1,
+   "fmt": "0x38db980"
+  },
+  {
+   "vtable": "0x647b2b0",
+   "drop": "0x0",
+   "size": 0,
+   "align": 1,
+   "fmt": "0x38db980"
+  },
+  {
+   "vtable": "0x64b0220",
+   "drop": "0x0",
+   "size": 0,
+   "align": 1,
+   "fmt": "0x5942090"
+  },
+  {
+   "vtable": "0x64b4290",
+   "drop": "0x0",
+   "size": 0,
+   "align": 1,
+   "fmt": "0x5942090"
+  }
+ ],
+ "copy_chains": [
+  {
+   "out": "0x20",
+   "payload": "0x28",
+   "table_arg": "0x130",
+   "verbatim": true,
+   "branches": [
+    "0x28cf6d4 jne 0x28d1367"
+   ],
+   "intermediate_calls": [
+    "0x28cf72b"
+   ],
+   "escapes": [],
+   "store": {
+    "metadata": "0",
+    "va": "0x28cf6c2",
+    "store": "rax",
+    "returned_by": "0x28cf72b",
+    "clobbers": []
+   },
+   "site": "caller_a1",
+   "shape": "A",
+   "validator_call": "0x28cf6c4",
+   "insert_call": "0x28cf789"
+  },
+  {
+   "out": "0xf0",
+   "payload": "0xf8",
+   "table_arg": "0x6d0",
+   "verbatim": true,
+   "branches": [
+    "0x2c49da1 jne 0x2c4aebe"
+   ],
+   "intermediate_calls": [],
+   "escapes": [],
+   "store": {
+    "metadata": "[r13 + 0x58]",
+    "va": "0x2c49d7a",
+    "base": "r13",
+    "store": "r13",
+    "same_register": true,
+    "clobbers": []
+   },
+   "site": "caller_b1",
+   "shape": "B",
+   "validator_call": "0x2c49d8e",
+   "insert_call": "0x2c49e08"
+  },
+  {
+   "out": "0x10",
+   "payload": "0x18",
+   "table_arg": "0xd0",
+   "verbatim": true,
+   "branches": [
+    "0x38b47a6 jne 0x38b4824"
+   ],
+   "intermediate_calls": [],
+   "escapes": [],
+   "store": {
+    "metadata": "[rbp + 0x58]",
+    "va": "0x38b478a",
+    "base": "rbp",
+    "store": "rbp",
+    "same_register": true,
+    "clobbers": []
+   },
+   "site": "caller_c",
+   "shape": "B",
+   "validator_call": "0x38b4796",
+   "insert_call": "0x38b47f4"
+  },
+  {
+   "out": "0x20",
+   "payload": "0x28",
+   "table_arg": "0x130",
+   "verbatim": true,
+   "branches": [
+    "0x538ecf8 jne 0x53908e3"
+   ],
+   "intermediate_calls": [
+    "0x538ed4f"
+   ],
+   "escapes": [],
+   "store": {
+    "metadata": "0",
+    "va": "0x538ece6",
+    "store": "rax",
+    "returned_by": "0x538ed4f",
+    "clobbers": []
+   },
+   "site": "caller_a2",
+   "shape": "A",
+   "validator_call": "0x538ece8",
+   "insert_call": "0x538edad"
+  },
+  {
+   "out": "0x20",
+   "payload": "0x28",
+   "table_arg": "0x130",
+   "verbatim": true,
+   "branches": [
+    "0x5399b18 jne 0x539b703"
+   ],
+   "intermediate_calls": [
+    "0x5399b6f"
+   ],
+   "escapes": [],
+   "store": {
+    "metadata": "0",
+    "va": "0x5399b06",
+    "store": "rax",
+    "returned_by": "0x5399b6f",
+    "clobbers": []
+   },
+   "site": "caller_a3",
+   "shape": "A",
+   "validator_call": "0x5399b08",
+   "insert_call": "0x5399bcd"
+  },
+  {
+   "out": "0xf0",
+   "payload": "0xf8",
+   "table_arg": "0x6d0",
+   "verbatim": true,
+   "branches": [
+    "0x55af161 jne 0x55b029c"
+   ],
+   "intermediate_calls": [],
+   "escapes": [],
+   "store": {
+    "metadata": "[r13 + 0x58]",
+    "va": "0x55af13a",
+    "base": "r13",
+    "store": "r13",
+    "same_register": true,
+    "clobbers": []
+   },
+   "site": "caller_b2",
+   "shape": "B",
+   "validator_call": "0x55af14e",
+   "insert_call": "0x55af1c8"
+  },
+  {
+   "out": "0xf0",
+   "payload": "0xf8",
+   "table_arg": "0x6d0",
+   "verbatim": true,
+   "branches": [
+    "0x55b4e61 jne 0x55b5f9c"
+   ],
+   "intermediate_calls": [],
+   "escapes": [],
+   "store": {
+    "metadata": "[r13 + 0x58]",
+    "va": "0x55b4e3a",
+    "base": "r13",
+    "store": "r13",
+    "same_register": true,
+    "clobbers": []
+   },
+   "site": "caller_b3",
+   "shape": "B",
+   "validator_call": "0x55b4e4e",
+   "insert_call": "0x55b4ec8"
+  }
+ ],
+ "element_helpers": [
+  {
+   "name": "bytes_reject_1a",
+   "jumps": [],
+   "calls": [
+    "0x18be120"
+   ],
+   "rdi_writes": [],
+   "ok": true
+  },
+  {
+   "name": "bytes_reject_1b",
+   "jumps": [],
+   "calls": [
+    "0x18be120"
+   ],
+   "rdi_writes": [],
+   "ok": true
+  },
+  {
+   "name": "bytes_reject_2a",
+   "jumps": [],
+   "calls": [
+    "0x3046740"
+   ],
+   "rdi_writes": [],
+   "ok": true
+  },
+  {
+   "name": "bytes_reject_2b",
+   "jumps": [],
+   "calls": [
+    "0x3046740"
+   ],
+   "rdi_writes": [],
+   "ok": true
+  },
+  {
+   "name": "bytes_reject_3a",
+   "jumps": [],
+   "calls": [
+    "0x4892290"
+   ],
+   "rdi_writes": [],
+   "ok": true
+  },
+  {
+   "name": "bytes_reject_3b",
+   "jumps": [],
+   "calls": [
+    "0x4892290"
+   ],
+   "rdi_writes": [],
+   "ok": true
+  }
+ ],
+ "constructors": [
+  {
+   "name": "error_custom_1",
+   "tag_store": "0x18be19d",
+   "returns_bypassing": []
+  },
+  {
+   "name": "error_custom_2",
+   "tag_store": "0x30467bd",
+   "returns_bypassing": []
+  },
+  {
+   "name": "error_custom_3",
+   "tag_store": "0x489230d",
+   "returns_bypassing": []
+  }
+ ],
+ "byte_bodies": [
+  {
+   "name": "bytes_tier_body_1",
+   "test": "0x184feb0",
+   "ok_store": "0x184ff36",
+   "ok_stores": [
+    "0x184ff36"
+   ],
+   "bypassing": []
+  },
+  {
+   "name": "bytes_tier_body_2",
+   "test": "0x2fd6b10",
+   "ok_store": "0x2fd6b96",
+   "ok_stores": [
+    "0x2fd6b96"
+   ],
+   "bypassing": []
+  },
+  {
+   "name": "bytes_tier_body_3",
+   "test": "0x4827720",
+   "ok_store": "0x48277a6",
+   "ok_stores": [
+    "0x48277a6"
+   ],
+   "bypassing": []
+  }
+ ],
+ "census": {
+  "validator_direct": {
+   "target": "0x469be20",
+   "refs": [],
+   "unattributed": []
+  },
+  "validator_slot_users": {
+   "target": "0x64e6b18",
+   "refs": [
+    "0x28cf6c4",
+    "0x2c49d8e",
+    "0x38b4796",
+    "0x538ece8",
+    "0x5399b08",
+    "0x55af14e",
+    "0x55b4e4e"
+   ],
+   "unattributed": []
+  },
+  "table_insert_direct": {
+   "target": "0x3c42880",
+   "refs": [],
+   "unattributed": []
+  },
+  "table_insert_slot_users": {
+   "target": "0x64e6b20",
+   "refs": [
+    "0x28cf789",
+    "0x2c49e08",
+    "0x38b47f4",
+    "0x538edad",
+    "0x5399bcd",
+    "0x55af1c8",
+    "0x55b4ec8"
+   ],
+   "unattributed": []
+  },
+  "flat_entry_insert_users": {
+   "target": "0x4549c40",
+   "refs": [
+    "0x3c42d4b"
+   ],
+   "unattributed": []
+  },
+  "tree_entry_insert_users": {
+   "target": "0x3709ea0",
+   "refs": [
+    "0x3c41d5a",
+    "0x3c42f37"
+   ],
+   "unattributed": []
+  },
+  "seed_slot_users": {
+   "target": "0x64e9658",
+   "refs": [
+    "0x447f01b"
+   ],
+   "unattributed": []
+  },
+  "clone_direct": {
+   "target": "0x38b4cb0",
+   "refs": [],
+   "unattributed": []
+  },
+  "clone_slot_users": {
+   "target": "0x64e94f0",
+   "refs": [
+    "0x3c41bd1"
+   ],
+   "unattributed": []
+  },
+  "custom_flat_to_tree_users": {
+   "target": "0x387e910",
+   "refs": [
+    "0x3c42ca0"
+   ],
+   "unattributed": []
+  },
+  "custom_search_users": {
+   "target": "0x4556c50",
+   "refs": [
+    "0x28d3e2a",
+    "0x297c5ac",
+    "0x2c4439f",
+    "0x3c42437",
+    "0x3c42c48",
+    "0x3c4322c",
+    "0x5392ef0",
+    "0x539dd10",
+    "0x55a61ef",
+    "0x55a6a2f"
+   ],
+   "unattributed": []
+  },
+  "nonzero_u8_text_users": {
+   "target": "0x945194",
+   "refs": [
+    "0x26a149b",
+    "0x38db98b",
+    "0x594209b"
+   ],
+   "unattributed": []
+  },
+  "tier_expect_slot_1": {
+   "target": "0x641f1f0",
+   "refs": [
+    "0x184fe6c",
+    "0x184feed",
+    "0x19db275",
+    "0x19db558"
+   ],
+   "unattributed": []
+  },
+  "tier_expect_slot_2": {
+   "target": "0x64222a8",
+   "refs": [
+    "0x1f3165f",
+    "0x1f316d7"
+   ],
+   "unattributed": []
+  },
+  "tier_expect_slot_3": {
+   "target": "0x642b808",
+   "refs": [
+    "0x20b82c7",
+    "0x20c3501",
+    "0x20c35d6"
+   ],
+   "unattributed": []
+  },
+  "tier_expect_slot_4": {
+   "target": "0x64647d0",
+   "refs": [
+    "0x2fd6acc",
+    "0x2fd6b4d",
+    "0x32f22a5",
+    "0x32f2588"
+   ],
+   "unattributed": []
+  },
+  "tier_expect_slot_5": {
+   "target": "0x6473288",
+   "refs": [
+    "0x39c7057",
+    "0x39e1731",
+    "0x39e1806"
+   ],
+   "unattributed": []
+  },
+  "tier_expect_slot_6": {
+   "target": "0x647d560",
+   "refs": [
+    "0x4013071",
+    "0x4013147"
+   ],
+   "unattributed": []
+  },
+  "tier_expect_slot_7": {
+   "target": "0x6499bf8",
+   "refs": [
+    "0x48276dc",
+    "0x482775d",
+    "0x493f1e5",
+    "0x493f4c8"
+   ],
+   "unattributed": []
+  },
+  "tier_expect_slot_8": {
+   "target": "0x64af8c8",
+   "refs": [
+    "0x56f7b47"
+   ],
+   "unattributed": []
+  }
+ },
+ "reloc_census": {
+  "validator": {
+   "target": "0x469be20",
+   "slots": [
+    "0x64e6b18"
+   ]
+  },
+  "table_insert": {
+   "target": "0x3c42880",
+   "slots": [
+    "0x64e6b20"
+   ]
+  },
+  "seed": {
+   "target": "0x3c41b70",
+   "slots": [
+    "0x64e9658"
+   ]
+  },
+  "nonzero_u8_expecting_a": {
+   "target": "0x26a1490",
+   "slots": [
+    "0x641ff98",
+    "0x642c170",
+    "0x6435188"
+   ]
+  },
+  "nonzero_u8_expecting_b": {
+   "target": "0x38db980",
+   "slots": [
+    "0x646c3a8",
+    "0x6473bd8",
+    "0x647b2c8"
+   ]
+  },
+  "nonzero_u8_expecting_c": {
+   "target": "0x5942090",
+   "slots": [
+    "0x64b0238",
+    "0x64b42a8"
+   ]
+  }
+ },
+ "reach": {
+  "tier_bodies": [
+   "0x184fe50",
+   "0x19da470",
+   "0x1f31100",
+   "0x20b7c60",
+   "0x20c2f70",
+   "0x2fd6ab0",
+   "0x32f14a0",
+   "0x39c69f0",
+   "0x39e11a0",
+   "0x4012ab0",
+   "0x48276c0",
+   "0x493e3e0",
+   "0x56f74e0"
+  ],
+  "nonzero_u8_decoders": [
+   "0x17f8fd0",
+   "0x1e23ec0",
+   "0x21d3d90",
+   "0x21d4240",
+   "0x2637f70",
+   "0x265c410",
+   "0x2f7d3e0",
+   "0x3413520",
+   "0x37d46c0",
+   "0x37e0440",
+   "0x37e5020",
+   "0x3817390",
+   "0x3822690",
+   "0x384ee80",
+   "0x3b533a0",
+   "0x3b53600",
+   "0x3fbc390",
+   "0x47d06a0",
+   "0x57a30b0",
+   "0x5878920",
+   "0x58ada00"
+  ],
+  "paths": {
+   "0x19da470": [
+    "0x19da470",
+    "0x25d5320",
+    "0x17db620",
+    "0x17f8fd0"
+   ],
+   "0x1f31100": [
+    "0x1f31100",
+    "0x1e23ec0"
+   ],
+   "0x20b7c60": [
+    "0x20b7c60",
+    "0x2120a10",
+    "0x21d3d90"
+   ],
+   "0x20c2f70": [
+    "0x20c2f70",
+    "0x212a160",
+    "0x21d4240"
+   ],
+   "0x32f14a0": [
+    "0x32f14a0",
+    "0x469af80",
+    "0x2f464c0",
+    "0x2f7d3e0"
+   ],
+   "0x39c69f0": [
+    "0x39c69f0",
+    "0x3aa07d0",
+    "0x3b53600"
+   ],
+   "0x39e11a0": [
+    "0x39e11a0",
+    "0x3a9bd30",
+    "0x3b533a0"
+   ],
+   "0x4012ab0": [
+    "0x4012ab0",
+    "0x3fbc390"
+   ],
+   "0x493e3e0": [
+    "0x493e3e0",
+    "0x50bb320",
+    "0x47cfb20",
+    "0x47d06a0"
+   ],
+   "0x56f74e0": [
+    "0x56f74e0",
+    "0x5743940",
+    "0x57a30b0"
+   ]
+  }
+ }
+}
