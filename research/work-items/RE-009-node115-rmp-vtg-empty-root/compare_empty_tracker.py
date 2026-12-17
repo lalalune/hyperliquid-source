@@ -37,6 +37,11 @@ def word(value, label):
     return value.to_bytes(8, "little")
 
 
+def name_leaf_bytes(name):
+    """Bytes 0x141a8c0 appends for a UTF-8 name: LE64 byte length, then the bytes."""
+    return len(name).to_bytes(8, "little") + name
+
+
 def read_checkpoint(rmp, path, pin, height):
     import msgpack
 
@@ -89,7 +94,7 @@ def compare(kit, helper, height, checkpoint, checkpoint_pin, reference, referenc
             raise ValueError("local helper returned an invalid digest")
         return bytes.fromhex(value[2:])
 
-    expected = ((0, leaf(name)), (1, ()), (2, ((2, leaf(bytes(8))),)))
+    expected = ((0, leaf(name_leaf_bytes(name))), (1, ()), (2, ((2, leaf(bytes(8))),)))
     actual = dict(ordered).get(SLOT)
     children = dict(actual) if type(actual) is tuple else {}
     return {"height": height, "reference_raw_digest": digest, "ordered_vtg_slot_matches": actual == expected,
