@@ -1,0 +1,141 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "locations": {
+    "0x4fbb6ff": [
+      "0x649f950",
+      "node/src/connections.rs",
+      169,
+      45
+    ],
+    "0x5a71e3d": [
+      "0x64b8cf0",
+      "node/src/consensus/heartbeat_tracker.rs",
+      208,
+      39
+    ]
+  },
+  "records": [
+    {
+      "start": 74847392,
+      "end": 74847593,
+      "fde": "0xefef08",
+      "module": "alert",
+      "component": "transport",
+      "calls": [
+        [
+          "0x477387a",
+          "0x4761d30"
+        ],
+        [
+          "0x47621e9",
+          "0x47614a0"
+        ],
+        [
+          "0x476239c",
+          "0x47614a0"
+        ]
+      ],
+      "literals": {
+        "0x4762504": [
+          "0x7e13ab",
+          "bucket_limit_mult_threshold"
+        ],
+        "0x4762d22": [
+          "0x7e13ab",
+          "bucket_limit_mult_threshold"
+        ]
+      },
+      "offset": 0,
+      "sha256": "743b33f93ed4badc983430a4dfea392eca7839ab8579bf97678bff94bdf99d99",
+      "raw_equal_bytes": 201,
+      "relocations": []
+    },
+    {
+      "start": 75570240,
+      "end": 75570463,
+      "fde": "0xf075bc",
+      "module": "priority",
+      "component": "node-runtime",
+      "calls": [
+        [
+          "0x4fbb706",
+          "0x57d2c90"
+        ],
+        [
+          "0x57d2d51",
+          "0x50db930"
+        ],
+        [
+          "0x50dbc0c",
+          "0x49eea80"
+        ],
+        [
+          "0x49ef174",
+          "0x4811c40"
+        ],
+        [
+          "0x49ef284",
+          "0x4811c40"
+        ]
+      ],
+      "literals": {
+        "0x49efc86": [
+          "0x90fd23",
+          "enabled"
+        ],
+        "0x49efcc7": [
+          "0x90fd2a",
+          "ip_to_override_index"
+        ]
+      },
+      "offset": 201,
+      "sha256": "3070b00918d9333f0582ed324d880c63c259e369ab4700b977faa630819fa6b8",
+      "raw_equal_bytes": 223,
+      "relocations": []
+    },
+    {
+      "start": 75744416,
+      "end": 75744695,
+      "fde": "0xf0847c",
+      "module": "heartbeat",
+      "component": "consensus",
+      "calls": [
+        [
+          "0x5a71e47",
+          "0x57d37c0"
+        ],
+        [
+          "0x57d3883",
+          "0x50dce20"
+        ],
+        [
+          "0x50dd0b8",
+          "0x4aeedc0"
+        ],
+        [
+          "0x4aef324",
+          "0x483c4a0"
+        ],
+        [
+          "0x4aef456",
+          "0x483c4a0"
+        ]
+      ],
+      "literals": {
+        "0x4aefe82": [
+          "0x911311",
+          "dry_run"
+        ],
+        "0x4aefe9c": [
+          "0x911318",
+          "latency_ema_jail_threshold"
+        ]
+      },
+      "offset": 424,
+      "sha256": "8c71a4c0cd72d0a39c063a1405de2676740880475de01b763179771c41a2a9e6",
+      "raw_equal_bytes": 279,
+      "relocations": []
+    }
+  ],
+  "lock_sha256": "8cdc4aa3bcbce1242a6f4bb5e586f5b4b19e8092f2144410708f078746796f90"
+}
