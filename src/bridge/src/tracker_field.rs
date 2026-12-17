@@ -46,3 +46,41 @@ pub trait TrackerWriter {
     fn write_key(&mut self, name: &'static str) -> (u64, u64);
     fn write_map(&mut self, result: &mut [u64; 3], map: &Self::Map);
 }
+
+/// Unsigned fields following the five map writers in the Bridge2 schema.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum UintField {
+    Balance,
+    LastPrunedDepositBlockNumber,
+}
+
+pub trait UintWriter {
+    type Marker;
+    type WriteError;
+    type FieldError: From<Self::WriteError>;
+    fn mode(&self) -> u8;
+    fn write_key(&mut self, name: &'static str) -> Result<(), Self::WriteError>;
+    fn write_uint(&mut self, value: u64) -> Result<Self::Marker, Self::WriteError>;
+}
+
+impl UintField {
+    /// A failed key suppresses the integer write. A successful integer write
+    /// contributes no marker to the field result.
+    #[inline]
+    pub fn write<W: UintWriter>(self, writer: &mut W, value: u64) -> Result<(), W::FieldError> {
+        if writer.mode() != 0 {
+            let index = match self {
+                Self::Balance => 11,
+                Self::LastPrunedDepositBlockNumber => 12,
+            };
+            writer.write_key(BRIDGE2_ALL_15_FIELD_NAMES[index])?;
+        }
+        write_unsigned(writer, value)
+    }
+}
+
+#[inline]
+fn write_unsigned<W: UintWriter>(writer: &mut W, value: u64) -> Result<(), W::FieldError> {
+    writer.write_uint(value)?;
+    Ok(())
+}
