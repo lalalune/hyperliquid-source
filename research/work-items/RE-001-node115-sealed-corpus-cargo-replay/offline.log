@@ -1,73 +1,301 @@
 target sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
-base: 016ecc764dbf4951b64fbe938efef13ec4246e26
+base: 93e8fb4afb3af02633ad343e15dbb3178ad84fc6
 cargo 1.95.0 (f2d3ce0bd 2026-03-21)
 rustc 1.95.0 (59807616e 2026-04-14)
 Python 3.12.3
 Linux 7.0.0-44-generic x86_64
 
-$ cargo +1.95.0 test  --offline --locked --manifest-path src/node115-fee-window-scan/Cargo.toml
-test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
-test inputs_outside_the_relation_are_refused ... ok
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-fee-window-scan/Cargo.toml
 test every_sealed_row_matches ... ok
+test inputs_outside_the_relation_are_refused ... ok
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
-test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
 
 $ cargo +1.95.0 test --release --offline --locked --manifest-path src/node115-fee-window-scan/Cargo.toml
-test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
-test inputs_outside_the_relation_are_refused ... ok
 test every_sealed_row_matches ... ok
+test inputs_outside_the_relation_are_refused ... ok
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
-test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
 
-$ cargo +1.95.0 test  --offline --locked --manifest-path src/node115-fee-active-scaling/Cargo.toml
-test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-fee-active-scaling/Cargo.toml
 test every_sealed_row_matches ... ok
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
-test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
 
 $ cargo +1.95.0 test --release --offline --locked --manifest-path src/node115-fee-active-scaling/Cargo.toml
-test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
 test every_sealed_row_matches ... ok
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
-test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
 
-$ cargo +1.95.0 test  --offline --locked --manifest-path src/node115-mixed-tuple-threshold/Cargo.toml
-test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-mixed-tuple-threshold/Cargo.toml
 test every_sealed_row_matches_for_all_three_leaves ... ok
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
-test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
 
 $ cargo +1.95.0 test --release --offline --locked --manifest-path src/node115-mixed-tuple-threshold/Cargo.toml
-test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
 test every_sealed_row_matches_for_all_three_leaves ... ok
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
-test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
 
-$ cargo +1.95.0 test  --offline --locked --manifest-path src/node115-adjacent-last/Cargo.toml
-test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-adjacent-last/Cargo.toml
 test every_sealed_row_matches_including_the_tail ... ok
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
-test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
 
 $ cargo +1.95.0 test --release --offline --locked --manifest-path src/node115-adjacent-last/Cargo.toml
-test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
 test every_sealed_row_matches_including_the_tail ... ok
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
-test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
 
-$ cargo +1.95.0 test  --offline --locked --manifest-path src/node115-wrapped-u64-search/Cargo.toml
-test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
-test unmeasured_geometry_is_refused ... ok
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-wrapped-u64-search/Cargo.toml
 test every_sealed_row_matches_for_both_leaves ... ok
+test unmeasured_geometry_is_refused ... ok
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
-test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
 
 $ cargo +1.95.0 test --release --offline --locked --manifest-path src/node115-wrapped-u64-search/Cargo.toml
-test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
-test unmeasured_geometry_is_refused ... ok
 test every_sealed_row_matches_for_both_leaves ... ok
+test unmeasured_geometry_is_refused ... ok
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
-test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-indirect-triplet-insert/Cargo.toml
+test every_sealed_row_matches ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ cargo +1.95.0 test --release --offline --locked --manifest-path src/node115-indirect-triplet-insert/Cargo.toml
+test every_sealed_row_matches ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-four-word-prefix/Cargo.toml
+test every_sealed_row_matches ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ cargo +1.95.0 test --release --offline --locked --manifest-path src/node115-four-word-prefix/Cargo.toml
+test every_sealed_row_matches ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-decimal96-normalize/Cargo.toml
+test tests::frozen_target_grounded_cases ... ok
+test tests::scale_limits_trimming_and_high_limb_is_not_truncated ... ok
+test tests::zero_and_initial_zero_scale_have_distinct_flag_rules ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ cargo +1.95.0 test --release --offline --locked --manifest-path src/node115-decimal96-normalize/Cargo.toml
+test tests::frozen_target_grounded_cases ... ok
+test tests::scale_limits_trimming_and_high_limb_is_not_truncated ... ok
+test tests::zero_and_initial_zero_scale_have_distinct_flag_rules ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-exchange-freeze-prelude/Cargo.toml
+test tests::frozen_native_rows ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ cargo +1.95.0 test --release --offline --locked --manifest-path src/node115-exchange-freeze-prelude/Cargo.toml
+test tests::frozen_native_rows ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-gossip-reload/Cargo.toml
+test tests::frozen_native_rows ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ cargo +1.95.0 test --release --offline --locked --manifest-path src/node115-gossip-reload/Cargo.toml
+test tests::frozen_native_rows ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-ipv6-groups/Cargo.toml
+test tests::native_group_and_memory_effect_rows ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ cargo +1.95.0 test --release --offline --locked --manifest-path src/node115-ipv6-groups/Cargo.toml
+test tests::native_group_and_memory_effect_rows ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-limb-add-family/Cargo.toml
+test tests::frozen_original_whole_leaves ... ok
+test tests::safe_domain_refusal_preserves_storage ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ cargo +1.95.0 test --release --offline --locked --manifest-path src/node115-limb-add-family/Cargo.toml
+test tests::frozen_original_whole_leaves ... ok
+test tests::safe_domain_refusal_preserves_storage ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-margin-row/Cargo.toml
+test tests::frozen_original_points ... ok
+test tests::independent_fresh_post_diagnostic_row ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ cargo +1.95.0 test --release --offline --locked --manifest-path src/node115-margin-row/Cargo.toml
+test tests::frozen_original_points ... ok
+test tests::independent_fresh_post_diagnostic_row ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-packed-millis/Cargo.toml
+test tests::frozen_native_rows_across_five_instances ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ cargo +1.95.0 test --release --offline --locked --manifest-path src/node115-packed-millis/Cargo.toml
+test tests::frozen_native_rows_across_five_instances ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-quantity-change/Cargo.toml
+test tests::no_assumed_diagnostic_return_or_atomic_store ... ok
+test tests::sealed_original_stores_and_frontiers ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ cargo +1.95.0 test --release --offline --locked --manifest-path src/node115-quantity-change/Cargo.toml
+test tests::no_assumed_diagnostic_return_or_atomic_store ... ok
+test tests::sealed_original_stores_and_frontiers ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-quantity-preparation/Cargo.toml
+test pdi_range::tests::checked_multiply_and_add_errors_are_distinct ... ok
+test pdi_range::tests::frozen_native_arithmetic_vectors ... ok
+test pdi_range::tests::iterator_yields_all_values_or_one_terminal_error ... ok
+test pdi_range::tests::range_boundaries_and_reverse_input ... ok
+test pdi_range::tests::size_hint_allows_early_termination_on_arithmetic_error ... ok
+test pdi_range::tests::size_hint_bounds_small_iterators ... ok
+test tests::frozen_target_grounded_values_and_prepared_words ... ok
+test tests::own_api_refuses_words_outside_the_qualified_native_cut ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ cargo +1.95.0 test --release --offline --locked --manifest-path src/node115-quantity-preparation/Cargo.toml
+test pdi_range::tests::checked_multiply_and_add_errors_are_distinct ... ok
+test pdi_range::tests::frozen_native_arithmetic_vectors ... ok
+test pdi_range::tests::iterator_yields_all_values_or_one_terminal_error ... ok
+test pdi_range::tests::range_boundaries_and_reverse_input ... ok
+test pdi_range::tests::size_hint_allows_early_termination_on_arithmetic_error ... ok
+test pdi_range::tests::size_hint_bounds_small_iterators ... ok
+test tests::frozen_target_grounded_values_and_prepared_words ... ok
+test tests::own_api_refuses_words_outside_the_qualified_native_cut ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-raw-threshold/Cargo.toml
+test tests::frozen_original_point_observations ... ok
+test tests::original_diagnostic_precedence_when_both_guards_reject ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ cargo +1.95.0 test --release --offline --locked --manifest-path src/node115-raw-threshold/Cargo.toml
+test tests::frozen_original_point_observations ... ok
+test tests::original_diagnostic_precedence_when_both_guards_reject ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-snapshot-selectors/Cargo.toml
+test tests::target_smoke_rows ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ cargo +1.95.0 test --release --offline --locked --manifest-path src/node115-snapshot-selectors/Cargo.toml
+test tests::target_smoke_rows ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-spot-decimal/Cargo.toml
+test tests::bounds_frontiers_preserve_output ... ok
+test tests::frozen_original_memory_observations ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ cargo +1.95.0 test --release --offline --locked --manifest-path src/node115-spot-decimal/Cargo.toml
+test tests::bounds_frontiers_preserve_output ... ok
+test tests::frozen_original_memory_observations ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-symbol-prefix/Cargo.toml
+test tests::provisional_spelling_is_not_resolution ... ok
+test tests::sealed_original_observations ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ cargo +1.95.0 test --release --offline --locked --manifest-path src/node115-symbol-prefix/Cargo.toml
+test tests::provisional_spelling_is_not_resolution ... ok
+test tests::sealed_original_observations ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-u64-key-hash/Cargo.toml
+test tests::frozen_original_return_words ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ cargo +1.95.0 test --release --offline --locked --manifest-path src/node115-u64-key-hash/Cargo.toml
+test tests::frozen_original_return_words ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-weighted-fastfold/Cargo.toml
+test selected_tests::frozen_a01 ... ok
+test selected_tests::frozen_a02 ... ok
+test selected_tests::frozen_a03 ... ok
+test selected_tests::frozen_a04 ... ok
+test selected_tests::frozen_a05 ... ok
+test selected_tests::frozen_a06 ... ok
+test selected_tests::frozen_a07 ... ok
+test selected_tests::frozen_a08 ... ok
+test selected_tests::frozen_a09 ... ok
+test selected_tests::frozen_f01 ... ok
+test selected_tests::frozen_f02 ... ok
+test selected_tests::frozen_f03 ... ok
+test selected_tests::frozen_f04 ... ok
+test selected_tests::frozen_f05 ... ok
+test selected_tests::frozen_f06 ... ok
+test selected_tests::frozen_f07 ... ok
+test selected_tests::frozen_k01 ... ok
+test selected_tests::frozen_k02 ... ok
+test selected_tests::frozen_k03 ... ok
+test selected_tests::frozen_k04_depth8 ... ok
+test selected_tests::frozen_k04_depth9 ... ok
+test selected_tests::frozen_k05 ... ok
+test selected_tests::frozen_t01 ... ok
+test selected_tests::frozen_t02 ... ok
+test selected_tests::frozen_t03 ... ok
+test selected_tests::frozen_t04 ... ok
+test selected_tests::frozen_t05 ... ok
+test selected_tests::frozen_u01 ... ok
+test selected_tests::frozen_u02 ... ok
+test selected_tests::host_r01 ... ok
+test selected_tests::host_r02 ... ok
+test selected_tests::host_r03 ... ok
+test selected_tests::host_r04 ... ok
+test selected_tests::host_r05 ... ok
+test selected_tests::host_r06 ... ok
+test selected_tests::host_r07 ... ok
+test selected_tests::host_r08 ... ok
+test selected_tests::host_r09 ... ok
+test selected_tests::host_r10 ... ok
+test selected_tests::host_r11 ... ok
+test selected_tests::host_r12 ... ok
+test tests::frozen_native_rows ... ok
+test result: ok. 42 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ cargo +1.95.0 test --release --offline --locked --manifest-path src/node115-weighted-fastfold/Cargo.toml
+test selected_tests::frozen_a01 ... ok
+test selected_tests::frozen_a02 ... ok
+test selected_tests::frozen_a03 ... ok
+test selected_tests::frozen_a04 ... ok
+test selected_tests::frozen_a05 ... ok
+test selected_tests::frozen_a06 ... ok
+test selected_tests::frozen_a07 ... ok
+test selected_tests::frozen_a08 ... ok
+test selected_tests::frozen_a09 ... ok
+test selected_tests::frozen_f01 ... ok
+test selected_tests::frozen_f02 ... ok
+test selected_tests::frozen_f03 ... ok
+test selected_tests::frozen_f04 ... ok
+test selected_tests::frozen_f05 ... ok
+test selected_tests::frozen_f06 ... ok
+test selected_tests::frozen_f07 ... ok
+test selected_tests::frozen_k01 ... ok
+test selected_tests::frozen_k02 ... ok
+test selected_tests::frozen_k03 ... ok
+test selected_tests::frozen_k04_depth8 ... ok
+test selected_tests::frozen_k04_depth9 ... ok
+test selected_tests::frozen_k05 ... ok
+test selected_tests::frozen_t01 ... ok
+test selected_tests::frozen_t02 ... ok
+test selected_tests::frozen_t03 ... ok
+test selected_tests::frozen_t04 ... ok
+test selected_tests::frozen_t05 ... ok
+test selected_tests::frozen_u01 ... ok
+test selected_tests::frozen_u02 ... ok
+test selected_tests::host_r01 ... ok
+test selected_tests::host_r02 ... ok
+test selected_tests::host_r03 ... ok
+test selected_tests::host_r04 ... ok
+test selected_tests::host_r05 ... ok
+test selected_tests::host_r06 ... ok
+test selected_tests::host_r07 ... ok
+test selected_tests::host_r08 ... ok
+test selected_tests::host_r09 ... ok
+test selected_tests::host_r10 ... ok
+test selected_tests::host_r11 ... ok
+test selected_tests::host_r12 ... ok
+test tests::frozen_native_rows ... ok
+test result: ok. 42 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
 
 $ python3 -m unittest -v tests/test_sealed_corpus_crates_115.py
 test_sources_match_every_sealed_row (tests.test_sealed_corpus_crates_115.SealedCorpusCrates.test_sources_match_every_sealed_row) ... ok
