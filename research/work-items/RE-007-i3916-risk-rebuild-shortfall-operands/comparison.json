@@ -1,0 +1,315 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "target_fde": [
+    62831984,
+    62832882
+  ],
+  "source_sha256": "19a92cd3b85e9b801dacdcd224c6e00f258981038c38f7dbd78f87cbb7fdd8ed",
+  "placed_sha256": "a654823ceb449d885560bb7e43b81eb8e7a31aef2adbde144acfb40bda16a24e",
+  "raw_equal_before": 830,
+  "raw_equal_after": 898,
+  "instructions": 225,
+  "branches": 34,
+  "relocations": [
+    {
+      "offset": 358,
+      "kind": 4,
+      "addend": -4,
+      "role": "iterator",
+      "destination": 58481568,
+      "witness_fde": [
+        62830976,
+        62831970
+      ],
+      "witness_pc": 62831365,
+      "witness_hex": "e896a0bdff"
+    },
+    {
+      "offset": 581,
+      "kind": 2,
+      "addend": -4,
+      "role": "add",
+      "destination": 105342392,
+      "witness_fde": [
+        62830976,
+        62831970
+      ],
+      "witness_pc": 62831713,
+      "witness_hex": "488d3550a98802",
+      "target_location": [
+        "l1/src/qtys/mod.rs",
+        834,
+        1
+      ],
+      "location_hex": "000000000000000012000000000000004203000001000000",
+      "path_va": 4413712
+    },
+    {
+      "offset": 590,
+      "kind": 9,
+      "addend": -4,
+      "role": "event",
+      "destination": 105795240,
+      "witness_fde": [
+        62830336,
+        62830962
+      ],
+      "witness_pc": 62830615,
+      "witness_hex": "ff158b968f02",
+      "pointee_fde": [
+        72502848,
+        72503217
+      ]
+    },
+    {
+      "offset": 653,
+      "kind": 2,
+      "addend": -4,
+      "role": "sub",
+      "destination": 105342368,
+      "witness_fde": [
+        62830336,
+        62830962
+      ],
+      "witness_pc": 62830602,
+      "witness_hex": "488d358fad8802",
+      "target_location": [
+        "l1/src/qtys/impl_ntl.rs",
+        70,
+        1
+      ],
+      "location_hex": "000000000000000017000000000000004600000001000000",
+      "path_va": 4448075
+    },
+    {
+      "offset": 659,
+      "kind": 9,
+      "addend": -4,
+      "role": "event",
+      "destination": 105795240,
+      "witness_fde": [
+        62830336,
+        62830962
+      ],
+      "witness_pc": 62830615,
+      "witness_hex": "ff158b968f02",
+      "pointee_fde": [
+        72502848,
+        72503217
+      ]
+    },
+    {
+      "offset": 700,
+      "kind": 2,
+      "addend": -4,
+      "role": "add",
+      "destination": 105342392,
+      "witness_fde": [
+        62830976,
+        62831970
+      ],
+      "witness_pc": 62831713,
+      "witness_hex": "488d3550a98802",
+      "target_location": [
+        "l1/src/qtys/mod.rs",
+        834,
+        1
+      ],
+      "location_hex": "000000000000000012000000000000004203000001000000",
+      "path_va": 4413712
+    },
+    {
+      "offset": 709,
+      "kind": 9,
+      "addend": -4,
+      "role": "event",
+      "destination": 105795240,
+      "witness_fde": [
+        62830336,
+        62830962
+      ],
+      "witness_pc": 62830615,
+      "witness_hex": "ff158b968f02",
+      "pointee_fde": [
+        72502848,
+        72503217
+      ]
+    },
+    {
+      "offset": 756,
+      "kind": 2,
+      "addend": -4,
+      "role": "isolated_add",
+      "destination": 105429584,
+      "witness_fde": [
+        71874560,
+        71874919
+      ],
+      "witness_pc": 71874889,
+      "witness_hex": "488d3500010002",
+      "target_location": [
+        "l1/src/qtys/impl_ntl.rs",
+        70,
+        1
+      ],
+      "location_hex": "000000000000000017000000000000004600000001000000",
+      "path_va": 4448075
+    },
+    {
+      "offset": 765,
+      "kind": 9,
+      "addend": -4,
+      "role": "event",
+      "destination": 105795240,
+      "witness_fde": [
+        62830336,
+        62830962
+      ],
+      "witness_pc": 62830615,
+      "witness_hex": "ff158b968f02",
+      "pointee_fde": [
+        72502848,
+        72503217
+      ]
+    },
+    {
+      "offset": 784,
+      "kind": 2,
+      "addend": -4,
+      "role": "message",
+      "destination": 8111181,
+      "witness_fde": [
+        62830336,
+        62830962
+      ],
+      "witness_pc": 62830884,
+      "witness_hex": "488d3d220bbdfc"
+    },
+    {
+      "offset": 791,
+      "kind": 2,
+      "addend": -4,
+      "role": "vtable",
+      "destination": 105349432,
+      "witness_fde": [
+        62830336,
+        62830962
+      ],
+      "witness_pc": 62830891,
+      "witness_hex": "488d0d06c88802",
+      "debug_method": 62400944
+    },
+    {
+      "offset": 798,
+      "kind": 2,
+      "addend": -4,
+      "role": "convert",
+      "destination": 105342344,
+      "witness_fde": [
+        62830336,
+        62830962
+      ],
+      "witness_pc": 62830898,
+      "witness_hex": "4c8d054fac8802",
+      "target_location": [
+        "l1/src/qtys/mod.rs",
+        847,
+        1
+      ],
+      "location_hex": "000000000000000012000000000000004f03000001000000",
+      "path_va": 4413712
+    },
+    {
+      "offset": 814,
+      "kind": 9,
+      "addend": -4,
+      "role": "result_unwrap",
+      "destination": 105772704,
+      "witness_fde": [
+        62830336,
+        62830962
+      ],
+      "witness_pc": 62830915,
+      "witness_hex": "ff15573d8f02",
+      "pointee_fde": [
+        23596080,
+        23596162
+      ]
+    },
+    {
+      "offset": 872,
+      "kind": 2,
+      "addend": -4,
+      "role": "product",
+      "destination": 105430528,
+      "witness_fde": [
+        71874560,
+        71874919
+      ],
+      "witness_pc": 71874856,
+      "witness_hex": "488d3dd1040002",
+      "target_location": [
+        "l1/src/clearinghouse/position.rs",
+        204,
+        57
+      ],
+      "location_hex": "00000000000000002000000000000000cc00000039000000",
+      "path_va": 4423218
+    },
+    {
+      "offset": 878,
+      "kind": 9,
+      "addend": -4,
+      "role": "option_unwrap",
+      "destination": 105773104,
+      "witness_fde": [
+        71874560,
+        71874919
+      ],
+      "witness_pc": 71874863,
+      "witness_hex": "ff15fb3e0502",
+      "pointee_fde": [
+        23596048,
+        23596073
+      ]
+    },
+    {
+      "offset": 885,
+      "kind": 2,
+      "addend": -4,
+      "role": "oracle",
+      "destination": 105342296,
+      "witness_fde": [
+        62830336,
+        62830962
+      ],
+      "witness_pc": 62830946,
+      "witness_hex": "488d15efab8802",
+      "target_location": [
+        "l1/src/clearinghouse/oracle/oracle.rs",
+        433,
+        18
+      ],
+      "location_hex": "00000000000000002500000000000000b101000012000000",
+      "path_va": 4493011
+    },
+    {
+      "offset": 894,
+      "kind": 9,
+      "addend": -4,
+      "role": "bounds",
+      "destination": 105772576,
+      "witness_fde": [
+        62830336,
+        62830962
+      ],
+      "witness_pc": 62830956,
+      "witness_hex": "ff15ae3c8f02",
+      "pointee_fde": [
+        23596223,
+        23596284
+      ]
+    }
+  ],
+  "rejected_controls": 951
+}
