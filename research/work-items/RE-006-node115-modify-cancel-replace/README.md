@@ -44,9 +44,9 @@ Coordinates are ELF virtual addresses. `records.json` holds:
 
 - 77 FDE identities (305,785 bytes);
 - 98 direct calls, 8 relocated-slot calls and 4 import (`memcpy`) calls;
-- 264 instruction facts, 15 location records and 1 literal;
+- 268 instruction facts, 15 location records and 1 literal;
 - 35 whole-`.text` caller censuses and 3 codegen twin pairs;
-- 38 CFG walks, 18 all-path reaching-definition rows and 6 reciprocal-division checks;
+- 38 CFG walks, 50 all-path reaching-definition rows and 6 reciprocal-division checks;
 - 4 mode-gated bodies with their whole-`.text` reference censuses, and 1 panic-template reference
   census;
 - 4 frame-slot write censuses and 6 interpreter runs.
@@ -231,7 +231,21 @@ Each wrapper has exactly one direct caller.
 
 The frame-slot census shows that `[rsp+0x1c]` has exactly one writer in each of the four bodies. No
 pointer below `rsp+0x20` is materialized, and only the prologue and epilogue adjust RSP. Three walks
-in `0x58e0280` protect R14 from each reload to the recursion and to the removal. CGU-A forwards
+in `0x58e0280` protect R14 from each reload to the recursion and to the removal.
+
+Eight reaching-definition rows per body cover every path in all four bodies:
+
+- R9 at `mov ebp, r9d` is the incoming argument (`entry`), and EBP at the store is that copy.
+- The reason slot at each reload has only the store as its definition.
+- R14 at both `mov r9d, r14d` has exactly the two reloads as its definitions.
+- R9 at the recursion and removal calls has only the preceding `mov r9d, r14d`.
+
+| Body | In / store | Reloads | Recursion move → call | Removal move → call |
+| --- | --- | --- | --- | --- |
+| x1 `0x58e0280` | `0x58e028e` / `0x58e02d2` | `0x58e05f3`, `0x58e0618` | `0x58e0653` → `0x58e0656` | `0x58e0691` → `0x58e0694` |
+| y1 `0x58e06e0` | `0x58e06ee` / `0x58e072f` | `0x58e0a3e`, `0x58e0a5e` | `0x58e0aa9` → `0x58e0aac` | `0x58e0ae9` → `0x58e0aec` |
+| x2 `0x58e0fa0` | `0x58e0fae` / `0x58e0ff2` | `0x58e1313`, `0x58e1338` | `0x58e1373` → `0x58e1376` | `0x58e13b1` → `0x58e13b4` |
+| y2 `0x58e0b40` | `0x58e0b4e` / `0x58e0b8f` | `0x58e0e9e`, `0x58e0ebe` | `0x58e0f09` → `0x58e0f0c` | `0x58e0f49` → `0x58e0f4c` | CGU-A forwards
 the same way through EBX / EBP (`0x23cdedf`/`0x23cdf13`, `0x23ce34a`/`0x23ce380`); only those call
 edges are recorded.
 
@@ -376,7 +390,7 @@ These are recorded for a later Rust unit, not changed here.
 
 ## Results and limitations
 
-`verification.json` records the result. All facts pass, and each of the 43 in-memory corruption
+`verification.json` records the result. All facts pass, and each of the 47 in-memory corruption
 controls is rejected by its expected fact family. A control may patch both codegen twins at
 once, so the twin comparison cannot be what rejects it. For example:
 
@@ -465,6 +479,17 @@ No gate change is requested.
   instruction fact. Seventeen instruction facts were added; two of them pin walk definitions
   `0x555dcfa` and `0x555dd14` that were checked only by the reciprocal rows. Both overlays, each
   applied to both twins, are now controls rejected by `reaching`.
+
+- **Reason forwarding in three tree cancels (evidence review, finding 2 of round 2).** Only
+  `0x58e0280` had walks for the stored reason. In `0x58e06e0`, `0x58e0fa0` and `0x58e0b40`, only
+  the FDE body hashes caught a break. Four overlays survived every semantic family:
+  - x2 and y2 reloading `[rsp+0x18]` (`0x58e1318`/`0x58e133d` and `0x58e0ea3`/`0x58e0ec3`,
+    `1c→18`);
+  - `xor r14d, r14d` in place of a nop before y1's and x2's calls (`0x58e0a7d`, `0x58e1352`).
+
+  The claim held in the decoded bytes. The x2 and y2 reloads are now instruction facts, and the 32
+  reason rows in the table above cover all four bodies. The four overlays are controls: the reload
+  edits are rejected by `insns`, and the R14 clobbers by `reaching`.
 
 Next question: on the arm X walk, between `0x5901dd0` entry and its ring-append call at
 `0x5903fab`, which journal pointer reaches the shared insert `0x58df360`'s Vec argument? And does
