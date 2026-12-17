@@ -1,0 +1,278 @@
+{
+  "work_item": "RE-012-i3921-info-api-question-status-115",
+  "component": "info-api",
+  "target": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "build": [
+    "cargo",
+    "+1.95.0",
+    "rustc",
+    "--release",
+    "--offline",
+    "--locked",
+    "--lib",
+    "--",
+    "--emit=obj"
+  ],
+  "object": {
+    "symbol": "encode_question_status",
+    "body": "415653504889fb833f0175454c8b36498b76104939360f8434010000498b4608c604307b48ffc6498976104939360f843d010000498b4608c604302248ffc649897610488d3500000000ba07000000eb434c8b36498b76104939360f8431010000498b4608c604307b48ffc6498976104939360f843a010000498b4608c604302248ffc649897610488d3500000000ba060000004c89f7e800000000498b76104939367451498b4608c604302248ffc649897610493936745b498b4608c604303a48ffc649897610488b73084c89f7e800000000498b76104939367455498b4608c604307d48ffc64989761031c04883c4085b415ec3ba01000000b90100000041b8010000004c89f7e800000000498b7610eb91ba01000000b90100000041b8010000004c89f7e800000000498b7610eb87ba01000000b90100000041b8010000004c89f7e800000000498b7610eb8dba01000000b90100000041b8010000004c89f7e800000000498b7610e9abfeffffba01000000b90100000041b8010000004c89f7e800000000498b7610e9a2feffffba01000000b90100000041b8010000004c89f7e800000000498b7610e9aefeffffba01000000b90100000041b8010000004c89f7e800000000498b7610e9a5feffff",
+    "entries": [
+      {
+        "offset": 70,
+        "kind": 2,
+        "addend": -4,
+        "width": 4,
+        "symbol": ".rodata..Lanon.ad448d1225fc98d52f8072520e43435e.1",
+        "size": 7,
+        "literal": "settled"
+      },
+      {
+        "offset": 139,
+        "kind": 2,
+        "addend": -4,
+        "width": 4,
+        "symbol": ".rodata..Lanon.ad448d1225fc98d52f8072520e43435e.0",
+        "size": 6,
+        "literal": "active"
+      },
+      {
+        "offset": 152,
+        "kind": 4,
+        "addend": -4,
+        "width": 4,
+        "symbol": ".text._ZN13info_question27format_escaped_str_contents17h91f8530ab2d6d5afE",
+        "size": 552
+      },
+      {
+        "offset": 208,
+        "kind": 4,
+        "addend": -4,
+        "width": 4,
+        "symbol": ".text._ZN13info_question9write_u6417h68fb645455a3d8b5E",
+        "size": 137
+      },
+      {
+        "offset": 266,
+        "kind": 4,
+        "addend": -4,
+        "width": 4,
+        "symbol": ".text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h279af553d9b0ac8fE",
+        "size": 127
+      },
+      {
+        "offset": 296,
+        "kind": 4,
+        "addend": -4,
+        "width": 4,
+        "symbol": ".text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h279af553d9b0ac8fE",
+        "size": 127
+      },
+      {
+        "offset": 326,
+        "kind": 4,
+        "addend": -4,
+        "width": 4,
+        "symbol": ".text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h279af553d9b0ac8fE",
+        "size": 127
+      },
+      {
+        "offset": 356,
+        "kind": 4,
+        "addend": -4,
+        "width": 4,
+        "symbol": ".text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h279af553d9b0ac8fE",
+        "size": 127
+      },
+      {
+        "offset": 389,
+        "kind": 4,
+        "addend": -4,
+        "width": 4,
+        "symbol": ".text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h279af553d9b0ac8fE",
+        "size": 127
+      },
+      {
+        "offset": 422,
+        "kind": 4,
+        "addend": -4,
+        "width": 4,
+        "symbol": ".text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h279af553d9b0ac8fE",
+        "size": 127
+      },
+      {
+        "offset": 455,
+        "kind": 4,
+        "addend": -4,
+        "width": 4,
+        "symbol": ".text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h279af553d9b0ac8fE",
+        "size": 127
+      }
+    ]
+  },
+  "path": [
+    [
+      49237408,
+      49237951,
+      232,
+      49375008
+    ],
+    [
+      49375008,
+      49375214,
+      232,
+      49061856
+    ],
+    [
+      49061856,
+      49062077,
+      232,
+      49377184
+    ],
+    [
+      49377184,
+      49377259,
+      232,
+      49047216
+    ],
+    [
+      49047216,
+      49047402,
+      233,
+      49373888
+    ]
+  ],
+  "records": [
+    {
+      "name": "QuestionStatus",
+      "start": 49373888,
+      "end": 49374356,
+      "fde": 14310200,
+      "target_sha256": "3c4d23e8845c989a9b26e8dd7d55d33ccffccc0b05460dcf0dc1cb86c45a0708",
+      "source_body_sha256": "dfefd331c16da5f78eb12fb8cb51c121d48880a9add6ddb0fffaeabb7af8f18d",
+      "source_offset": 0,
+      "bindings": {
+        ".rodata..Lanon.ad448d1225fc98d52f8072520e43435e.1": 6571130,
+        ".rodata..Lanon.ad448d1225fc98d52f8072520e43435e.0": 6571124,
+        ".text._ZN13info_question27format_escaped_str_contents17h91f8530ab2d6d5afE": 49064912,
+        ".text._ZN13info_question9write_u6417h68fb645455a3d8b5E": 49159904,
+        ".text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h279af553d9b0ac8fE": 49231728
+      },
+      "relocations": [
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 139,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 152,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 208,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 266,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 296,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 326,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 356,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 389,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 422,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 455,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "raw_diff_offsets": [
+        70,
+        71,
+        72,
+        73,
+        139,
+        140,
+        141,
+        142,
+        152,
+        153,
+        154,
+        155,
+        208,
+        209,
+        210,
+        211,
+        266,
+        267,
+        268,
+        269,
+        296,
+        297,
+        298,
+        299,
+        326,
+        327,
+        328,
+        329,
+        356,
+        357,
+        358,
+        359,
+        389,
+        390,
+        391,
+        392,
+        422,
+        423,
+        424,
+        425,
+        455,
+        456,
+        457,
+        458
+      ],
+      "non_reloc_diffs": 0
+    }
+  ]
+}
