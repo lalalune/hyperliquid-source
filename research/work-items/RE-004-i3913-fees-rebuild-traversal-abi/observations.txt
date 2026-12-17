@@ -1,0 +1,42 @@
+3ddba40 4157 push r15
+3ddba42 4156 push r14
+3ddba44 4155 push r13
+3ddba46 4154 push r12
+3ddba48 53 push rbx
+3ddba49 4989ce mov r14, rcx
+3ddba4c 4989d7 mov r15, rdx
+3ddba4f 4989f4 mov r12, rsi
+3ddba52 4889fb mov rbx, rdi
+3ddba55 4c8b2e mov r13, qword ptr [rsi]
+3ddba58 31ff xor edi, edi
+3ddba5a e8211dde01 call 0x5bbd780
+3ddba5f 488b00 mov rax, qword ptr [rax]
+3ddba62 4885c0 test rax, rax
+3ddba65 7408 je 0x3ddba6f
+3ddba67 480510010000 add rax, 0x110
+3ddba6d eb06 jmp 0x3ddba75
+3ddba6f ff15fb937002 call qword ptr [rip + 0x27093fb]
+3ddba75 488b00 mov rax, qword ptr [rax]
+3ddba78 488b8808020000 mov rcx, qword ptr [rax + 0x208]
+3ddba7f 4983c408 add r12, 8
+3ddba83 31c0 xor eax, eax
+3ddba85 4983fdff cmp r13, -1
+3ddba89 0f94c0 sete al
+3ddba8c 4839c8 cmp rax, rcx
+3ddba8f 480f47c8 cmova rcx, rax
+3ddba93 41b801000000 mov r8d, 1
+3ddba99 4889df mov rdi, rbx
+3ddba9c 4c89ee mov rsi, r13
+3ddba9f 31d2 xor edx, edx
+3ddbaa1 4d89f9 mov r9, r15
+3ddbaa4 4154 push r12
+3ddbaa6 4156 push r14
+3ddbaa8 e8c3310e00 call 0x3ebec70
+3ddbaad 4883c410 add rsp, 0x10
+3ddbab1 4889d8 mov rax, rbx
+3ddbab4 5b pop rbx
+3ddbab5 415c pop r12
+3ddbab7 415d pop r13
+3ddbab9 415e pop r14
+3ddbabb 415f pop r15
+3ddbabd c3 ret 
