@@ -54,6 +54,8 @@ LATER_PACKET_RELS = (
 # Packets that register NEW vaults windows after this placement; their windows are outside its population.
 NEW_WINDOW_PACKET_RELS = (
     "research/work-items/RE-008-i3925-vaults-field-visitors/",
+    "research/work-items/RE-008-i3925-alt-vaults-field-placement/",
+    "research/work-items/RE-007-node115-vaults-identity-batch-",
 )
 
 # Schema field/variant lists for the 13 `RE-001-node115-first-party-byte-census` vaults
