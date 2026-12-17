@@ -163,7 +163,21 @@ def check():
     return 0 if ok else 1
 
 
+def diff(target):
+    import difflib
+    data, text, ends = v.census.load_target()
+    bodies = (HERE / "bodies.bin").read_bytes()
+    r = {r["target"]: r for r in json.loads((HERE / "records.json").read_text())["rows"]}[target]
+    a = int(target, 16)
+    t = v.norm(v.insns(v.census.tbytes(data, text, a, ends[a]), 0), True)
+    b = v.norm(v.insns(bodies[r["offset"]:r["offset"] + r["size"]], 0), True)
+    print("\n".join(difflib.unified_diff(t, b, "target", "probe", n=1, lineterm="")))
+
+
 if __name__ == "__main__":
+    if "--diff" in sys.argv:
+        diff(sys.argv[sys.argv.index("--diff") + 1])
+        sys.exit(0)
     if "--key-u32" in sys.argv:
         key_u32()
         sys.exit(0)
