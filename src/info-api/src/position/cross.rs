@@ -10,31 +10,11 @@ pub(super) fn available<'a>(
 ) -> Result<i64, CallerStop> {
     let mut equity = word(account, 72)? as i64;
     let mut required = 0u64;
-    let capacity = word(account, 0)?;
-    if capacity == 1 << 63 {
-        if word(account, 8)? == 0 {
-            return Ok(equity);
-        }
-        return Err(CrossTree);
-    }
-    let count = word(account, 24)? as usize;
-    if count == 0 {
-        return Ok(equity);
-    }
-    let head = word(account, 16)? as usize;
-    if count > capacity as usize || head >= capacity as usize {
-        return Err(ContextSnapshot);
-    }
-    let slots = resolve(word(account, 8)?)
-        .and_then(|s| s.as_chunks::<72>().0.get(..capacity as usize))
-        .ok_or(ContextSnapshot)?;
-    let (before, after) = slots.split_at(head);
-    for slot in after.iter().chain(before).take(count) {
-        let saved = &slot[8..];
+    let mut apply = |asset: u64, saved: &[u8]| {
         if saved[..4] != [0; 4] {
-            continue;
+            return Ok(());
         }
-        let index = word(slot, 0)? % 10_000;
+        let index = asset % 10_000;
         if index >= word(context, 344)? {
             return Err(MarkIndex);
         }
@@ -50,8 +30,87 @@ pub(super) fn available<'a>(
         let margin = position_margin(&rows, product).map_err(Margin)?;
         equity = equity.saturating_add(product);
         required = required.saturating_add(margin.amount as u64);
+        Ok(())
+    };
+    let capacity = word(account, 0)?;
+    let mut count = word(account, 24)? as usize;
+    if capacity == 1 << 63 {
+        let root = word(account, 8)?;
+        if root != 0 && count != 0 {
+            let height = word(account, 16)?;
+            if height >= 64 {
+                return Err(CrossTree);
+            }
+            visit(root, height, None, &mut count, resolve, &mut apply)?;
+            if count != 0 {
+                return Err(CrossTree);
+            }
+        }
+    } else if count != 0 {
+        let head = word(account, 16)? as usize;
+        if count > capacity as usize || head >= capacity as usize {
+            return Err(ContextSnapshot);
+        }
+        let slots = resolve(word(account, 8)?)
+            .and_then(|s| s.as_chunks::<72>().0.get(..capacity as usize))
+            .ok_or(ContextSnapshot)?;
+        let (before, after) = slots.split_at(head);
+        for slot in after.iter().chain(before).take(count) {
+            apply(word(slot, 0)?, &slot[8..])?;
+        }
     }
     // The sign check at 0x3beb7df follows the entire fold.
     let deduction = i64::try_from(required).map_err(|_| RequirementOverflow)?;
     Ok(equity.saturating_sub(deduction))
+}
+
+// In-order equivalent of the leaf cursor and parent climb at 0x37c5ba0.
+// Validate the reverse links the cursor uses before accepting a child.
+fn visit<'a>(
+    address: u64,
+    height: u64,
+    parent: Option<(u64, usize)>,
+    remaining: &mut usize,
+    resolve: &impl Fn(u64) -> Option<&'a [u8]>,
+    apply: &mut impl FnMut(u64, &[u8]) -> Result<(), CallerStop>,
+) -> Result<(), CallerStop> {
+    let node = resolve(address)
+        .filter(|n| address != 0 && n.len() >= 804)
+        .ok_or(CrossTree)?;
+    let link = word(node, 704)?;
+    if let Some((expected, edge)) = parent {
+        if link != expected || u16::from_le_bytes([node[800], node[801]]) as usize != edge {
+            return Err(CrossTree);
+        }
+    } else if link != 0 {
+        return Err(CrossTree);
+    }
+    let len = u16::from_le_bytes([node[802], node[803]]) as usize;
+    if !(1..=11).contains(&len) {
+        return Err(CrossTree);
+    }
+    for i in 0..=len {
+        if height != 0 {
+            let child = word(node, 808 + i * 8).map_err(|_| CrossTree)?;
+            visit(
+                child,
+                height - 1,
+                Some((address, i)),
+                remaining,
+                resolve,
+                apply,
+            )?;
+            if *remaining == 0 {
+                break;
+            }
+        }
+        if i < len {
+            apply(word(node, 712 + i * 8)?, &node[i * 64..][..64])?;
+            *remaining -= 1;
+            if *remaining == 0 {
+                break;
+            }
+        }
+    }
+    Ok(())
 }
