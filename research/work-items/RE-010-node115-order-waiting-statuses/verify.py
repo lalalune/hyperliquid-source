@@ -290,12 +290,14 @@ CASES = [  # (arm, case, rests, plan, count, stop)
     ('normalTpsl', 'one child, parent rests', 1, [OK1], 1, False),
     ('normalTpsl', 'second child fails, parent rests', 1, [OK1, ERR], 2, False),
     ('normalTpsl', 'first child fails, parent filled', 0, [ERR, OK2], 2, False),
+    ('normalTpsl', 'first child fails, parent rests', 1, [ERR, OK2], 2, False),
     ('normalTpsl', 'rows end at a tag-2 row', 1, [OK1], 1, True),
     ('normalTpsl', 'rests byte 2', 2, [OK1, OK2], 2, False),
     ('positionTpsl', 'two orders', None, [OK1, OK2], 2, False),
     ('positionTpsl', 'three orders', None, [OK1, OK2, OK3], 3, False),
-    ('positionTpsl', 'second order fails', None, [OK1, ERR], 3, False),
-    ('positionTpsl', 'first order fails', None, [ERR], 2, False),
+    # One planned result per row: `placed` counts the placements the target makes.
+    ('positionTpsl', 'second order fails', None, [OK1, ERR, OK3], 3, False),
+    ('positionTpsl', 'first order fails', None, [ERR, OK2], 2, False),
     ('positionTpsl', 'rows end at a tag-2 row', None, [OK1], 1, True),
 ]
 
