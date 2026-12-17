@@ -8,7 +8,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-from byte_progress import compare
+from byte_progress import compare, load_registry
 from elf_index import sections
 from fde_extents import fde_extents
 
@@ -64,7 +64,7 @@ class MapReferences(unittest.TestCase):
 
     def test_compiler_bytes_masks_and_failed_trials(self):
         p = ROOT / HERE
-        db = json.loads((ROOT / "research/byte-windows.json").read_bytes())
+        db = load_registry(ROOT)
         live = {w["id"]: w for w in db["windows"]}
         data = (p / "placed.bin").read_bytes()
         before = json.loads((p / "previous.json").read_bytes())
