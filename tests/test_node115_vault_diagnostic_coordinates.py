@@ -1,4 +1,6 @@
 """Real pinned-input controls, not synthetic target behavior."""
+import os
+import unittest
 from pathlib import Path
 import importlib.util,unittest
 SPEC=importlib.util.spec_from_file_location('vault_coordinate',Path('research/work-items/RE-001-node115-vault-diagnostic/verify.py'))
@@ -20,3 +22,31 @@ class Coordinates(unittest.TestCase):
     def test_fde_range_corruption(self):self.corrupt('fde_file_offset',12)
     def test_cie_version_corruption(self):self.corrupt('cie_file_offset',8)
 if __name__=='__main__':unittest.main()
+
+
+
+class Node115VaultDiagnosticCoordinatesExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-001-node115-vault-diagnostic', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _B(bytes):
+            pass
+        class _S(str):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.require(_S('yes'), _S('msg'))
+        with self.assertRaises(ValueError):
+            tool.uleb(_B(b'\x01'), 0)
+        with self.assertRaises(ValueError):
+            tool.uleb(b'\x01', True)
+        with self.assertRaisesRegex(ValueError, 'must be an exact Path'):
+            tool.verify('x')
+        self.assertEqual(tool.uleb(b'\x01', 0), (1, 1))
+        self.assertIsNone(tool.require(True, 'msg'))
+
