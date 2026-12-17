@@ -1,4 +1,4 @@
-"""RE-004 issue 3913: replay the fee tier rmp-serde serializer packet (two 275 B windows)."""
+"""RE-004 issue 3913: replay the fee tier rmp-serde serializer packet (one 275 B window; twin withdrawn)."""
 import hashlib
 import subprocess
 import sys
@@ -19,8 +19,9 @@ class FeeMakerFractionTierRmpTests(unittest.TestCase):
     def test_replay(self):
         out = subprocess.run([sys.executable, str(PACKET / 'verify.py')], cwd=ROOT,
                              capture_output=True, text=True, check=True).stdout
-        self.assertIn('2 windows, 550 bytes relocation-qualified', out)
-        self.assertEqual(out.count('275 one-bit corruptions rejected'), 2)
+        self.assertIn('1 window(s), 275 bytes relocation-qualified', out)
+        self.assertEqual(out.count('275 one-bit corruptions rejected'), 1)
+        self.assertIn('twin not credited', out)
 
 
 if __name__ == '__main__':

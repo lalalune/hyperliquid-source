@@ -1,13 +1,16 @@
-RE-008 node 115 consensus: nested async fn future drop glues 0x5a48650, 0x5a44740, 0x5a486d0, 0x5a44a60 and boxed future drop 0x5b133d0 (relocation-qualified, 418 B)
-=====================================================================================================================================================
+RE-008 node 115 consensus: nested async fn future drop glues 0x5a48650, 0x5a44740, 0x5a486d0, 0x5a44a60, Box drops 0x5b133d0, 0x2aa29c0, 0x2c8e900 and struct drops 0x2aa2190, 0x2c8e090, 0x2aaa060, 0x2c928c0 (relocation-qualified, 990 B)
+=======================================================================================================================================================================================================================
 
-Lane: consensus approach B (issue 3926). Five complete .text FDEs, newly registered in
+Lane: consensus approach B (issue 3926). Eleven complete .text FDEs, newly registered in
 research/byte-windows.json: 0x5a48650..0x5a486c3 (node115-fp-re008-nested-future-drop-5a48650,
 first commit of this packet) and 0x5a44740..0x5a447a1 (node115-fp-re008-nested-future-drop-5a44740,
 added in a follow-up commit) and 0x5a486d0..0x5a48720 (node115-fp-re008-nested-future-drop-5a486d0,
 second follow-up) and 0x5a44a60..0x5a44aa0 (node115-fp-re008-nested-future-drop-5a44a60, third
-follow-up), and 0x5b133d0..0x5b1340e (node115-fp-re008-nested-future-drop-5b133d0, fourth follow-up).
-No registered window (inline or in any research/byte-windows/*.json
+follow-up), and 0x5b133d0..0x5b1340e (node115-fp-re008-nested-future-drop-5b133d0, fourth follow-up),
+and the twins 0x2aa29c0..0x2aa29fe and 0x2c8e900..0x2c8e93e (node115-fp-re008-nested-future-drop-2aa29c0
+and -2c8e900, fifth follow-up), and the twins 0x2aa2190..0x2aa21f4 and 0x2c8e090..0x2c8e0f4
+(node115-fp-re008-nested-future-drop-2aa2190 and -2c8e090, sixth follow-up), and the twins
+0x2aaa060..0x2aaa0dc and 0x2c928c0..0x2c9293c (-2aaa060 and -2c928c0, seventh follow-up). No registered window (inline or in any research/byte-windows/*.json
 shard) overlapped either extent before registration (overlaps.py output in offline.log is empty).
 
 Result
@@ -36,6 +39,14 @@ glue of the future of async fn y4<F>(F, five u64, bool): y2's body, but it await
 std::future::ready(()) and does not hold the bool across the await; dropped on its own. Fifth,
 drop_in_place<Box<Bg>> where Bg is a 0x2a00-byte stand-in whose drop stays out of line; in the
 target the boxed value is a future (its drop 0x5b0aa00 tests state bytes +0x29f8 and +0x29c8).
+Sixth and seventh, the same Box drop shape for two distinct 0x1158-byte stand-ins Bg2 and Bg3 (two
+types so that rustc's function merging does not fold the two rebuilt drops into one symbol).
+Eighth and ninth, drop glue of Sx / Sx2 = { p: (&u64, u64, u64), a: Arc<W>, u: U, z: UnsafeCell<Zt> }
+(Zt2 for Sx2), where U is a type in the upstream crate up/ with a Drop impl that may panic. The
+reference in p gives the struct its largest niche at offset 0, which keeps p first and the Arc
+second; W holds a Box<dyn Any> so Arc<W>::drop_slow may unwind, as in the target. Tenth and
+eleventh, Sy / Sy2 = { p, m: HashMap<u64, [u64; 4], BuildHasherDefault<Hz>> (40-byte Copy entries,
+zero-size hasher), u: U, z: UnsafeCell<Zt> (Zt2) }.
 Comparison of each whole symbol with its target FDE:
 
 | target | extent | bytes | non-relocation equal | relocation bytes |
@@ -45,6 +56,12 @@ Comparison of each whole symbol with its target FDE:
 | 0x5a486d0 | 0x5a486d0..0x5a48720 | 80 | 68/68 | 12 (3 PLT32) |
 | 0x5a44a60 | 0x5a44a60..0x5a44aa0 | 64 | 52/52 | 12 (3 PLT32) |
 | 0x5b133d0 | 0x5b133d0..0x5b1340e | 62 | 46/46 | 16 (2 PLT32, 2 GOTPCREL) |
+| 0x2aa29c0 | 0x2aa29c0..0x2aa29fe | 62 | 46/46 | 16 (2 PLT32, 2 GOTPCREL) |
+| 0x2c8e900 | 0x2c8e900..0x2c8e93e | 62 | 46/46 | 16 (2 PLT32, 2 GOTPCREL) |
+| 0x2aa2190 | 0x2aa2190..0x2aa21f4 | 100 | 72/72 | 28 (3 PLT32, 4 GOTPCREL) |
+| 0x2c8e090 | 0x2c8e090..0x2c8e0f4 | 100 | 72/72 | 28 (3 PLT32, 4 GOTPCREL) |
+| 0x2aaa060 | 0x2aaa060..0x2aaa0dc | 124 | 100/100 | 24 (3 PLT32, 3 GOTPCREL) |
+| 0x2c928c0 | 0x2c928c0..0x2c9293c | 124 | 100/100 | 24 (3 PLT32, 3 GOTPCREL) |
 
 Relocation fields: two tail jmps to the inner big() future drop (target 0x5a3a2c0), one call to
 the OuterG<T> drop (target 0x5a411d0; in the rebuild LLVM folds it into the identical Outer2<T>
@@ -55,13 +72,19 @@ Outer2 drop (0x5a411d0), a tail jmp to the inner future drop (0x5a3a2c0) and _Un
 For 0x5a44a60: a call to the Outer drop (0x5a41a80), a tail jmp to the F drop (0x5a5b3b0) and _Unwind_Resume. All four FDEs
 have an LSDA; the LSDA bytes are not compared.
 
-Controls: for 0x5a48650, codegen-units=4 and 16 each emit several copies of the x drop symbol
-with different sizes (listed in offline.log), so rebuild.py records them as not present. For
-0x5a44740, codegen-units=4 likewise has no single copy, and codegen-units=16 also reproduces the
-97 bytes relocation-qualified. The controls therefore do not discriminate; the evidence is the
-codegen-units=1 candidate. For 0x5a486d0 neither control has a single copy (present False). For 0x5a44a60 both
-codegen-units=4 and 16 also reproduce the 64 bytes relocation-qualified, and the same holds for
-0x5b133d0 (62 bytes).
+Controls (records.json, offline.log): codegen-units=4 and 16 builds of the same source. "no single
+copy" means the control emits several copies of the symbol with different sizes, which rebuild.py
+records as not present.
+
+| target | codegen-units=4 | codegen-units=16 |
+|---|---|---|
+| 0x5a48650 | reproduces (115 B) | no single copy |
+| 0x5a44740 | reproduces | reproduces |
+| 0x5a486d0 | reproduces (80 B) | no single copy |
+| 0x5a44a60, 0x5b133d0, 0x2aa29c0, 0x2c8e900, 0x2aa2190, 0x2c8e090, 0x2aaa060, 0x2c928c0 | reproduces | reproduces |
+
+Drop glue of this kind does not depend on the codegen-unit count, so the controls do not
+discriminate; the evidence is the codegen-units=1 candidate.
 
 Observations (static reads of artifacts/node/115/hl-node only)
 -------------------------------------------------------------
@@ -83,6 +106,17 @@ Observations (static reads of artifacts/node/115/hl-node only)
 * 0x5b133d0: call 0x5b0aa00 with the box pointer, then free it with size 0x2a00 and flags 0.
   Eight direct callers in six FDEs; FDE 0x5a79730 references consensus/rpc.rs (197, 218, 230) and
   consensus/server.rs (481); the other five FDEs have no consensus Location references.
+* 0x2aa29c0 / 0x2c8e900: call 0x2a973a0 / 0x2c85400, then free with size 0x1158. One direct caller
+  each, 0x2af3ce7 in FDE 0x2af0660 and 0x2cbf46f in FDE 0x2cbbbe0; both FDEs reference
+  consensus/server.rs (46, 50, 83, 90, 207, 217).
+* 0x2aa2190 / 0x2c8e090: Arc at +0x18 (lock dec, drop_slow), then the +0x20 field's Drop impl, then
+  tail-jump to the +0x48 field drop; the unwind paths drop the remaining fields. Two direct callers
+  each; 0x2af3f1f (FDE 0x2af0660) and 0x2cbf5bc (FDE 0x2cbbbe0) are in FDEs referencing
+  consensus/server.rs; the other caller of each is in an FDE without consensus Location references.
+* 0x2aaa060 / 0x2c928c0: if the bucket mask at +0x20 is nonzero, free the table allocation
+  (ctrl pointer at +0x18 minus the 40-byte-bucket area); then the +0x38 Drop impl and the +0x60
+  drop. One direct caller each, 0x2af408e (FDE 0x2af0660) and 0x2cbf703 (FDE 0x2cbbbe0), both in
+  FDEs referencing consensus/server.rs.
 
 Inferences
 ----------
@@ -101,6 +135,8 @@ Unknowns
 * Real names of x, y and their arguments, and what the await points are in the source.
 * For 0x5a44a60 the 1-byte awaitee at +0xa70 is inferred from the layout only; any 1-byte
   no-drop future fits.
+* What the +0x20 field type is: its Drop impl 0x15516f0 takes a global lock and hashes with
+  pi-digit hash constants (0x243f6a8885a308d3, 0x13198a2e03707344); the stand-in U only reproduces that it is an out-of-crate Drop.
 * The real type behind F (0x4d8 bytes, drop 0x5a5b3b0) and why it has no niche in the outer
   future; the UnsafeCell wrapping is only a way to reproduce that property.
 

@@ -1,0 +1,44 @@
+offline.log for RE-012-node115-rw-tracking-ctor (2026-12-17, transport worker)
+
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+
+$ RUSTFLAGS="-C link-arg=-Wl,--emit-relocs" CARGO_TARGET_DIR=work/tr/rtp1 cargo +1.95.0 build --manifest-path research/work-items/RE-012-node115-rw-tracking-ctor/Cargo.toml --offline --locked --release
+    Finished `release` profile [optimized] target(s) in 13.61s
+$ RUSTFLAGS="-C link-arg=-Wl,--emit-relocs" CARGO_TARGET_DIR=work/tr/rtp2 cargo +1.95.0 build --manifest-path research/work-items/RE-012-node115-rw-tracking-ctor/Cargo.toml --offline --locked --release
+    Finished `release` profile [optimized] target(s) in 17.10s
+$ python3 -B research/work-items/RE-012-node115-rw-tracking-ctor/check.py work/tr/rtp1 --write
+{"bytes": 421, "raw_equal_bytes": 359, "relocation_bytes": 68, "relocation_qualified": true, "relocations": 17, "referent_bijection": true, "format_template_equal": true, "empty_table_constant_equal": true, "call_sites_equal": true}
+$ python3 -B research/work-items/RE-012-node115-rw-tracking-ctor/check.py work/tr/rtp2
+{"bytes": 421, "raw_equal_bytes": 359, "relocation_bytes": 68, "relocation_qualified": true, "relocations": 17, "referent_bijection": true, "format_template_equal": true, "empty_table_constant_equal": true, "call_sites_equal": true}
+exit=0
+
+$ python3 -B -m unittest -v tests/test_transport_rw_tracking_ctor_115.py  (after MANIFEST.sha256 is written; rerun after this log was added)
+test_committed_bytes_are_relocation_qualified (tests.test_transport_rw_tracking_ctor_115.RwTrackingCtor.test_committed_bytes_are_relocation_qualified) ... ok
+test_manifest (tests.test_transport_rw_tracking_ctor_115.RwTrackingCtor.test_manifest) ... ok
+test_negative_control_bitflip (tests.test_transport_rw_tracking_ctor_115.RwTrackingCtor.test_negative_control_bitflip) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.274s
+
+OK
+
+Variant sweep (scratch copy of this workspace under work/tr/rt, same toolchain; fd.sh = objdump of the
+rebuilt Tracking::new vs node 0x4771dc0..0x4771f65 with rip displacements and branch/call targets masked;
+'diff' = differing normalized lines, size = rebuilt bytes; node is 421 B, frame sub rsp,0x1d8):
+  flat Samples{stream,by_reader,gate}, path temp dropped before build      size=411 diff=103 frame 0x280
+  same, formatted path kept as a local until the end                       size=397 diff=93  frame 0x1e8
+  stream stand-in with Option<u8> niche (stream placed first)              size=359 diff=84  frame 0xe0
+  nested Report{stream,by_reader} inside Samples                           size=374 diff=77  frame 0x1b8
+  stream stand-in led by a String (capacity niche)                         size=404 diff=59  frame 0x1d8
+  NaiveTime nested in the stamp                                            size=404 diff=59  (no change)
+  map and format! inline in the literal (map operand temporary)            size=410 diff=56  frame 0x1d8
+  gate literal Some(utc_now()) before Instant::now                         size=412 diff=86  frame 0x1e8
+  field-wise stamp copy / destructured stamp                               size=410 diff=56  (no change)
+  model codegen-units 1 / 4 / 16 / 48 / 256                                381/81, 410/56 x4
+  real node115-base FlushGate::with_interval + tick (tick stays a GOT call) size=476 diff=111 frame 0x2c8
+  model FlushGate with inlined tick on a fresh gate                        size=431 diff=83  frame 0x1f8
+  hashbrown 0.16.1 / vendored 0.15.4, overflow checks on (terminate pad)   size=431 diff=83
+  hashbrown 0.15.4 with overflow checks off for that package               size=425 diff=82  frame 0x1f8
+  gate built by an inline FlushGate::started(30.0)                         size=425 diff=82  frame 0x1e8
+  declaration order Tracking{origin,writer,samples}, Report{by_reader,stream}  size=421 diff=0

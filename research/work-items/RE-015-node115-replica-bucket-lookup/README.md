@@ -1,8 +1,9 @@
-# RE-015 node 115: name-gated replica-bucket lookup 0x154aa00 (matches)
+# RE-015 node 115: name-gated replica-bucket lookup 0x154aa00 (relocation-qualified)
 
 Linux x86-64 node 115, SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
-Component: constants (STATIC_CONFIG consumer census, issue 3909). Status: **byte-identical rebuild of one FDE**,
-newly registered as window node115-constants-replica-bucket-lookup-154aa00 in research/byte-windows/fp-constants.json.
+Component: constants (STATIC_CONFIG consumer census, issue 3909). Status: **relocation-qualified rebuild of one FDE**
+(439/483 B raw-equal; the other 44 B lie inside the 11 relocation fields the harness linker emitted), registered as window
+node115-constants-replica-bucket-lookup-154aa00 in research/byte-windows/fp-constants.json.
 
 ## Observed (verify.py, offline.log)
 
@@ -14,8 +15,18 @@ newly registered as window node115-constants-replica-bucket-lookup-154aa00 in re
 - It tests field 0 of the 448-byte payload (an Option tag dword == 1, then root and height). It searches a B-tree whose
   nodes have 24-byte values at +8, len at +0x112, one-byte keys at +0x114 and edges at +0x120, comparing keys with a
   three-way compare. On a hit it clones the String (jemalloc malloc via GOT, memcpy import, handle_error on failure).
-- All 18 rip-relative and branch operands are identified independently (records.json). linked.bin is ours.bin with the
-  node's displacements placed, and it equals the node bytes.
+- All 18 rip-relative and branch operands (11 relocated, 7 internal branches) are identified independently (records.json).
+- The harness is linked with `-C link-arg=-Wl,--emit-relocs`; `verify.py --build` stores the function's 11 `.rela.text`
+  records (GOTPCREL 9, PC32 2) in ours.json. `verify.py` checks that they are exactly the external operand fields and that
+  every byte where ours.bin differs from the node lies inside one of them (`tools/byte_progress.compare`).
+
+## Audit follow-up (2026-12-17)
+
+The first version registered linked.bin as the window source: ours.bin with each operand field overwritten by the node's
+own displacement. Those 44 bytes came from #115, not from a build, so the window was counted raw-equal at 483 B. linked.bin
+is removed; the window now uses ours.bin with the relocation records (records.json pointer relocations), 439 B raw-equal.
+Attribution stays constants: the STATIC_CONFIG force uses vtable 0x6411220, the constants-CGU copy
+(RE-015-node115-static-config-force-instances).
 
 ## Rebuild (harness/, rustc 1.95.0, ThinLTO, jemalloc)
 

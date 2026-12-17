@@ -1,8 +1,9 @@
 //! Replays the rows of `ledger-drain-freeze-flag/oracle.tsv`: the window
 //! `0x5488d7f..0x5488ed4` of `0x5486720` (and its panic path `0x5489204`),
 //! interpreted by `tools/x86_115.py` over freeze tags, freeze heights and
-//! block heights. The test compares [`freeze_block`] with the drain's EDX,
-//! the panic and the global byte `0x64ffe51` in every row.
+//! block heights, including pairs across 2^32. The test compares
+//! [`freeze_block`] with the drain's EDX, the panic and the global byte
+//! `0x64ffe51` in every row.
 
 use bridge::finalized_withdrawal::{freeze_block, FREEZE_HEIGHT_ASSERTION};
 
@@ -67,6 +68,13 @@ fn freeze_height(row: &Row<'_>) -> Option<u64> {
     (row.tag == 1).then_some(row.freeze)
 }
 
+/// A tagged row whose low dwords order differently from the full values.
+/// Only such rows separate the 64-bit load and compare (`0x5488e82` and
+/// `0x5488e86`, again at `0x5488eba` and `0x5488ebe`) from 32-bit ones.
+fn low_dwords_disagree(row: &Row<'_>) -> bool {
+    row.tag == 1 && (row.freeze as u32).cmp(&(row.height as u32)) != row.freeze.cmp(&row.height)
+}
+
 #[test]
 fn freeze_flag_matches_every_interpreted_row() {
     let rows = rows();
@@ -99,7 +107,11 @@ fn freeze_flag_matches_every_interpreted_row() {
             }
         }
     }
-    assert_eq!((rows.len(), panics, flagged), (45, 5, 4));
+    assert_eq!((rows.len(), panics, flagged), (60, 7, 5));
+    assert_eq!(
+        rows.iter().filter(|row| low_dwords_disagree(row)).count(),
+        4
+    );
     assert!(FREEZE_HEIGHT_ASSERTION.starts_with("assertion failed: "));
 }
 

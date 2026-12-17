@@ -61,3 +61,21 @@ python3 tools/register_census_delta.py research/work-items/RE-002-i3929-harness-
 ```
 
 Static analysis and local rebuilds only; the captured binary is never executed.
+
+## Same-extent peer comparisons on #115
+
+At `27204b495e`, verification stopped at `0x14f0200` because it treated other
+compiler comparisons as occupied intervals even for an already registered
+harness body. [The comparison log](peer-comparisons.tsv) records both input
+digests and the original non-relocation differences for all 31 peer records.
+There are 28 distinct FDEs covering 3,546 bytes. Eight peer inputs are identical.
+Of the 23 different inputs, three archive records repeat Alloy results. For
+19 distinct Alloy cases the peer corrects two non-relocation bytes each.
+The archive candidate at `0x2310540` corrects seven. Across the 28 FDEs,
+raw equality is 3,008 bytes for the harness and 3,053 for the peers.
+
+Run the same `--verify` command above to replay both candidates. Only the
+listed packet, index and complete record are recognized during replay.
+Generation still reserves peer intervals. All 20 original failed comparisons
+remain in the census and the registry. No second window or additional credit
+is claimed, and relocation destinations remain open.

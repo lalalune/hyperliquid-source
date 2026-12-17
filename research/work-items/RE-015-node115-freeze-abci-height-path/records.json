@@ -110,6 +110,57 @@
     "plus8_displacement_shift_fails": "7/7"
   },
   "flags": "--edition=2021 --crate-type=rlib -C opt-level=3 -C overflow-checks=yes --emit=obj",
+  "object_relocations": [
+    {
+      "addend": -4,
+      "kind": 9,
+      "offset": 13,
+      "symbol": "_ZN31node115_freeze_abci_height_path13STATIC_CONFIG17h29d42b5a770872cfE",
+      "width": 4
+    },
+    {
+      "addend": -4,
+      "kind": 2,
+      "offset": 36,
+      "symbol": ".text._RNvXsq_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt7Display3fmt",
+      "width": 4
+    },
+    {
+      "addend": -4,
+      "kind": 2,
+      "offset": 48,
+      "symbol": ".Lanon.10830ac53f2a7e00b1eb13a0b2ba3226.0",
+      "width": 4
+    },
+    {
+      "addend": -4,
+      "kind": 9,
+      "offset": 60,
+      "symbol": "_RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner",
+      "width": 4
+    },
+    {
+      "addend": -4,
+      "kind": 2,
+      "offset": 96,
+      "symbol": ".data.rel.ro..Lanon.10830ac53f2a7e00b1eb13a0b2ba3226.1",
+      "width": 4
+    },
+    {
+      "addend": -4,
+      "kind": 2,
+      "offset": 103,
+      "symbol": ".data.rel.ro..Lanon.10830ac53f2a7e00b1eb13a0b2ba3226.3",
+      "width": 4
+    },
+    {
+      "addend": -4,
+      "kind": 9,
+      "offset": 117,
+      "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+      "width": 4
+    }
+  ],
   "relocations": [
     {
       "kind": "got:STATIC_CONFIG",
@@ -166,10 +217,14 @@
   "window": {
     "bytes": 123,
     "end": "0x56203bb",
-    "linked_sha256": "986296a684a26179a4ef6d0eca3ab3b9309126c1dd7b2bd5ff970b10e30f3a02",
-    "raw_equal": true,
-    "raw_equal_bytes": 123,
+    "placed_destinations_equal_node": true,
+    "raw_equal": false,
+    "raw_equal_bytes": 100,
+    "relocation_bytes": 28,
     "relocation_fields_zeroed_sha256": "8455aebdac8b2ba48931ceb643dfa438f5ae4c9aa39eedbe043e330dfd8a338b",
+    "relocation_qualified": true,
+    "source": "object.bin",
+    "source_sha256": "8455aebdac8b2ba48931ceb643dfa438f5ae4c9aa39eedbe043e330dfd8a338b",
     "start": "0x5620340",
     "target_body_sha256": "986296a684a26179a4ef6d0eca3ab3b9309126c1dd7b2bd5ff970b10e30f3a02"
   }

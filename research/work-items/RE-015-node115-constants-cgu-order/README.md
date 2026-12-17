@@ -26,9 +26,13 @@ Inferred: each segment is one rustc codegen unit (rustc emits a CGU's items sort
 ## What the order constrains (and what changed in the harness)
 
 1. **`AwsName` `Display`/`FromStr` come from `strum` derives** (observed constraint, inferred crate). The node puts a 0x20-byte `Debug::fmt` that writes `VariantNotFound` (`0x1774e40`) between `drop_in_place<serde_json::Error>` and `<AwsName as Display>::fmt`. With a local `VariantNotFound` type its symbol (`_ZN80_...`) sorts after `_ZN74_...AwsName...Display`. With `strum::ParseError` it is `_ZN54_$LT$strum..ParseError...` and sorts before it, as in the node. The node also holds strum's `ParseError` Display text `Matching variant not found` (one occurrence). `derive(strum::Display, strum::EnumString)` replaces both hand-written impls and their `#[inline(never)]` markers, and all 40 bodies still pair.
-2. **strum_macros is 0.26.2 or older** (0.26.3 and 0.27.x are excluded by controls B and C; 0.26.0 to 0.26.2 generate the same unit-variant code and are not distinguished). 0.27.x marks `from_str` `#[inline]`, so the node's out-of-line `FromStr` (`0x1775500`, called through GOT `0x64e2400`) is inlined away. 0.26.3 renders unit variants with `format!`, so `Display::fmt` grows far beyond the node's 0x6a0 B. 0.26.2 renders `Display::fmt("Ec", f)` (that is, `f.pad`) and a non-inline `from_str`.
+2. **strum_macros is neither 0.26.3 nor 0.27.x** (excluded by controls C and B). 0.26.4 fits as well as 0.26.2 (control E), so "0.26.2 or older", stated here before, was too strict (0.26.0 to 0.26.2 generate the same unit-variant code and are not distinguished either). 0.27.x marks `from_str` `#[inline]`, so the node's out-of-line `FromStr` (`0x1775500`, called through GOT `0x64e2400`) is inlined away. 0.26.3 renders unit variants with `format!`, so `Display::fmt` grows far beyond the node's 0x6a0 B. 0.26.2 renders `Display::fmt("Ec", f)` (that is, `f.pad`) and a non-inline `from_str`.
 3. **The `STATIC_CONFIG` initializer is a closure** (observed constraint). The function at `0x17785f0` (target of the `STATIC_CONFIG` init-fn pointer) sorts between `_ZN46_...Expected...fmt` and `_ZN4core3ptr42...`. A named `fn new_static_config` cannot sort there. A non-capturing closure coerced to `fn() -> StaticConfig` is emitted as `core::ops::function::FnOnce::call_once` (`_ZN4core3ops8function6FnOnce9call_once`), which does. The harness now uses `LazyLock::new(|| { ... })` with source lines and columns kept, so all 22 Locations stay identical.
 4. **The config-file reader is not named `read_aws_name`** (observed constraint, name unknown). `0x17783e0` sorts after `..static_config8home_dir17h..` and before `_ZN44_...`, but `..static_config13read_aws_name` sorts before `8cham_dir`. Any 9-letter identifier in `static_config` (or an 8-letter one above `home_dir`) fits. The harness uses `read_conf` as a **placeholder**. The node binary is stripped, so the real name is not recoverable from this evidence.
+
+## Registry attribution
+
+The harness symbols also name the owner of each body. Ten registered windows in this CGU are upstream generic instances, so they carry a `dependency` tag and are not counted as first-party `constants` bytes: `0x1772f80`, `0x1777fb0` (`rust-alloc`, `String` Display); `0x1774bf0`, `0x1774c80` (`rust-std`, `Once::call_once_force` closure and its vtable shim); `0x1778590`, `0x1778840` (`rust-core`, `&T` Display and `str::trim_matches`); `0x1774c60`, `0x17785b0`, `0x17785d0` (`serde_core` `Expected::fmt`) and `0x1774e40` (`strum::ParseError` Debug), both `vendored-crates`. `0x17785f0` stays first-party: its symbol is `FnOnce::call_once`, but its body is the `STATIC_CONFIG` closure. `tests/test_constants_cgu_attribution_115.py` checks this against records.json.
 
 ## Not covered (identity gate stays open)
 
@@ -44,6 +48,7 @@ Inferred: each segment is one rustc codegen unit (rustc emits a CGU's items sort
 | control B: strum + strum_macros 0.27.2 (`from_str` inlined) | 38/40 | 200 | 12/40 | 3/9 | 3/3 | 45 / 0 |
 | control C: strum_macros 0.26.3 (`format!` Display) | 39/40 | 79 | 37/40 | 85/85 | 3/3 | 49 / 0 |
 | control D: `-Zshare-generics=y`, legacy mangling forced | 19/40 | 2,507 | 1/40 (160 FDEs in region) | 0/0 | 2/3 | 28 / 25 |
+| control E: strum 0.26.3 + strum_macros 0.26.4 (**also matches**) | 40/40 | 0 | 40/40 | 85/85 | 3/3 | 50 / 0 |
 
 B and C keep the symbol-order rule but lose body identity. D changes code generation broadly, so the node was not built with shared generics.
 

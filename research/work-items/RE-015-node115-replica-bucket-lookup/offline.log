@@ -43,3 +43,26 @@ fn 0x154aa00..0x154abe3 483 B masked_equal=True operands=18 linked_equals_node=T
   +477 call got: GOT 0x64df498 -> 0x141e264, registered window label contains 'raw_vec12handle_error'
 $ overlaps.py   (prints overlapping node115 windows; empty = none)
 (end overlaps.py)
+
+audit follow-up 2026-12-17 (run 11): relocation-qualified source from an --emit-relocs harness link; node-placed linked.bin removed
+$ python3 research/work-items/RE-015-node115-replica-bucket-lookup/verify.py --build
+build: fn _ZN7secrets14replica_bucket17h3b345e591ef154c3E 483 B sha256 f264cdb5bd32a82fb0c17f770dfc7eef2327ca36e85a1e36d8139080378ccc62
+fn 0x154aa00..0x154abe3 483 B masked_equal=True operands=18 relocation_fields=11 raw_equal_bytes=439 relocation_qualified=True
+[exit 0]
+$ python3 research/work-items/RE-015-node115-replica-bucket-lookup/verify.py --check
+check: records.json reproduces
+fn 0x154aa00..0x154abe3 483 B masked_equal=True operands=18 relocation_fields=11 raw_equal_bytes=439 relocation_qualified=True
+$ python3 -c relocations
+14 9 -4 _ZN16global_constants13static_config13STATIC_CONFIG17ha3f714
+72 2 6444 
+79 2 6484 
+101 9 -4 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4
+125 9 -4 _ZN7secrets11API_SECRETS17hb3d2fef48e75b763E
+315 9 -4 _rjem_malloc
+342 9 -4 memcpy
+395 2 6508 
+402 2 6484 
+424 9 -4 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4
+479 9 -4 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+$ python3 tools/byte_window_overlaps.py
+[exit 0, output above if any]

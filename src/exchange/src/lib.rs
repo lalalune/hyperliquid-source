@@ -22,6 +22,7 @@ pub mod global_actions;
 pub mod global_vote;
 pub mod halt;
 pub mod liquidation_scan;
+pub mod liquidation_transfer;
 pub mod margin_acceptance;
 pub mod orchestrator;
 pub mod outcome;

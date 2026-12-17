@@ -53,6 +53,13 @@ Python standard library only. When `research/progress.json` has changed since th
 - **Furthest:** foundation (2,806 bracketed extents, 2.07 MB), abci (635), action-wire (605) and consensus (224).
 - **Proposed next step per component:** turn the bracketed extents into an owned list (caller and string/data evidence), add the unowned members found by call-graph closure from the component entry points, and record the resulting count as `total_function_windows`. Then compare.
 
+## Snapshot 3 note (2026-12-17)
+
+The table above is snapshot 2 (registry `669b7cdf0`). At `83a32ff517`, [RE-001-node115-fde-residual-ledger-s3](../RE-001-node115-fde-residual-ledger-s3/README.md)
+measures 12,966 first-party exact FDE windows and 38,588 uncompared extents. The bracketed-residual order changed:
+exchange went from 1 to 47 extents and action-wire from 605 to 1,339. The closest-to-decision line above therefore
+applies to snapshot 2 only. The gate review stands: no identity gate is decidable without a declared function inventory.
+
 ## Limits
 
 An FDE is an unwind range, not a proven function boundary. Code without unwind information and data/vtable/relocation identity are outside this table. Exact-window counts include relocation-qualified windows as well as raw-equal ones. Nothing here sets a gate or a denominator.

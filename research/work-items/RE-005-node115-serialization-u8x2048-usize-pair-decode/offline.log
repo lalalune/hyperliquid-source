@@ -1,0 +1,12 @@
+$ rebuild.py --rebuild
+record: 320 B, same-shape FDEs: ['0x5968840']
+REBUILT 0x5968840 +51 -> 0x5821340, +75 -> 0x5821340, +99 -> 0x58214b0, +224 -> 0x64df508
+REBUILD OK: 1 windows, 320/320 B raw-equal
+$ rebuild.py --check
+OK 0x5968840..0x5968980 320 B raw-equal, calls -> 0x5821340, 0x5821340, 0x58214b0, 0x64df508
+CHECK OK: 1 windows, 320/320 B raw-equal
+$ rebuild.py --negatives
+NEGATIVE neg_no_newtype vs 0x5968840: 272 B (target 320 B), 238 bytes differ outside relocations in the common prefix, matching FDEs []
+NEGATIVE neg_two_newtypes vs 0x5968840: 377 B (target 320 B), 251 bytes differ outside relocations in the common prefix, matching FDEs []
+NEGATIVE neg_swapped_fields vs 0x5968840: 320 B (target 320 B), 2 bytes differ outside relocations in the common prefix, matching FDEs []
+NEGATIVE corrupted body rejected: FAIL: 0x5968840 raw-equal

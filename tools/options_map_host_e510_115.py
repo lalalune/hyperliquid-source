@@ -15,6 +15,8 @@ Dependencies pinned elsewhere and reused here by contract:
   (pinned in this packet's evidence).
 """
 
+from options_string_parser_115 import parse
+
 OK = 0
 NOT_FOUND = 1
 NOT_SUPPORTED = 3
@@ -35,37 +37,13 @@ PROCEED = "proceed"
 
 
 def parse_kv_text(text):
-    """Minimal model of the 0x60c1190 map parser contract (#4320).
+    """The map parser 0x60c1190. Returns (status_code, entries, message).
 
-    Sequential scan: trim, strip matching outer braces while length
-    > 2, then per pair find_first_of('={};') for the key, parse the
-    value up to the next ';'. Returns (status_code, entries, message).
-    entries is a dict of key -> value; duplicate keys are overwritten
-    (operator[] semantics: the parser assigns through 0x60c0e90, so
-    the last value wins).
+    The host destroys the parsed map after a failed parse, so no entries
+    are reported then.
     """
-    body = text.strip()
-    while len(body) > 2 and body.startswith("{") and body.endswith("}"):
-        body = body[1:-1].strip()
-    entries = {}
-    pos, n = 0, len(body)
-    while pos < n:
-        j = pos
-        while j < n and body[j] not in "={};":
-            j += 1
-        if j >= n:
-            return INVALID_ARGUMENT, {}, "Mismatched key value pair, '=' expected"
-        if body[j] != "=":
-            return INVALID_ARGUMENT, {}, "Unexpected char in key"
-        if j == pos:
-            return INVALID_ARGUMENT, {}, "Empty key found"
-        key = body[pos:j].strip()
-        k = j + 1
-        while k < n and body[k] != ";":
-            k += 1
-        entries[key] = body[j + 1:k].strip()
-        pos = k + 1
-    return OK, entries, ""
+    code, message, entries = parse(text)
+    return code, {} if code else entries, message
 
 
 def id_configure_helper(name, object_id, caller_map, default_name=""):

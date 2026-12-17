@@ -1,0 +1,42 @@
+metric	bytes	383
+metric	raw_equal	325
+metric	fields	18
+metric	masked_bytes	72
+metric	non_relocation_bytes	311
+metric	non_relocation_equal	311
+metric	differing	58
+metric	differing_outside_fields	-
+metric	masked_equal_by_value	14
+metric	source_fields_zero	18
+field	28	0x58619cb	call rel32	-4	4	_RNvMNtNtNtNtCs_3std3sys3pal4unix4timeNtB2_8Timespec3now	0x5c842e0	0x5c842e0
+field	49	0x58619e0	call rel32	-4	4	_ZN9net_utils3tcp5write15encode_in_place	0x4e49fc0	0x4e49fc0
+field	62	0x58619ed	call rel32	-4	4	_RNvMNtNtNtNtCs_3std3sys3pal4unix4timeNtB2_8Timespec3now	0x5c842e0	0x5c842e0
+field	104	0x5861a17	call rel32	-4	4	_RNvMNtNtNtNtCs_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec	0x5c84210	0x5c84210
+field	115	0x5861a21	mov [rip+disp]	+20	2	_ZN12node115_base10build_mode9ARGUMENTS	0x64f01d8	0x64f01c0
+field	192	0x5861a6d	lea [rip+disp]	-4	2	.rodata._ZN9net_utils3tcp5write6encode	0x935dc0	0x935dc0
+field	227	0x5861a91	call [rip+slot]	-4	9	_rjem_sdallocx	0x64df4a0	0x635de30
+field	237	0x5861a9c	call rel32	-4	4	_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$	0x57e1970	0x57e1970
+field	260	0x5861ab1	lea [rip+disp]	-4	2	_ZN12node115_base10build_mode9ARGUMENTS	0x64f01c0	0x64f01c0
+field	277	0x5861ac2	lea [rip+disp]	+20	2	_ZN12node115_base10build_mode9ARGUMENTS	0x64f01d8	0x64f01c0
+field	284	0x5861ac9	lea [rip+disp]	-4	2	anon	0x63fe250	0x63fe250
+field	291	0x5861ad0	lea [rip+disp]	-4	2	anon	0x63fe278	0x63fe278
+field	307	0x5861ae1	call [rip+slot]	-4	9	_RNvMs0_NtNtNtNtCs_3std3sys4sync4once5futexNtB5_4Once4call	0x64df9f0	0x5c87d50
+field	344	0x5861b06	call [rip+slot]	-4	9	_rjem_sdallocx	0x64df4a0	0x635de30
+field	352	0x5861b0f	call rel32	-4	4	_Unwind_Resume	0x63f0a50	0x63f0a50
+field	365	0x5861b1c	call rel32	-4	4	_ZN4core3ptr53drop_in_place$LT$bincode_fork..error..EncodeError$GT$	0x57e1e70	0x57e1e70
+field	373	0x5861b24	call rel32	-4	4	_Unwind_Resume	0x63f0a50	0x63f0a50
+field	379	0x5861b29	call [rip+slot]	-4	9	_RNvNtCs_4core9panicking16panic_in_cleanup	0x64df4c0	0x1680cab
+target	0x935dc0	.rodata._ZN9net_utils3tcp5write6encode	.rodata table, 8 entries -> 0x58619b0+241,241,241,205,241,233,241,215
+target	0x1680cab	_RNvNtCs_4core9panicking16panic_in_cleanup	FDE 0x1680cab..0x1680cbf; lea => 0x46e9bd "panic in a destructor during cleanup" (36 B)
+target	0x4e49fc0	_ZN9net_utils3tcp5write15encode_in_place	FDE 0x4e49fc0..0x4e4a1d6; one rel32 caller (census); mov r15, qword ptr [rsi]; test edx, edx
+target	0x57e1970	_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$	FDE 0x57e1970..0x57e1a3e; mov eax, edi; and eax, 3; custom box at [rdi - 1], vtable at [rdi + 7]
+target	0x57e1e70	_ZN4core3ptr53drop_in_place$LT$bincode_fork..error..EncodeError$GT$	FDE 0x57e1e70..0x57e1eb3 (67 B), table 0x93578c: tag 3 mov rsi, qword ptr [rdi + 8]; tag 5 mov rdi, qword ptr [rdi + 0x10]; tag 7 mov rdi, qword ptr [rdi + 8]; others ret
+target	0x5c84210	_RNvMNtNtNtNtCs_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec	FDE 0x5c84210..0x5c842d6; borrow lea eax, [r8 + 0x3b9aca00] and carry add eax, 0xc4653600
+target	0x5c842e0	_RNvMNtNtNtNtCs_3std3sys3pal4unix4timeNtB2_8Timespec3now	FDE 0x5c842e0..0x5c843a9; first call through GLOB_DAT clock_gettime [0x64e1248]; cmp rdx, 0x3b9aca00
+target	0x5c87d50	_RNvMs0_NtNtNtNtCs_3std3sys4sync4once5futexNtB5_4Once4call	FDE 0x5c87d50..0x5c87f6c; lock cmpxchg dword ptr [rbx], edx on the u32 state; 4 x mov edi, 0xca (SYS_futex) with GLOB_DAT syscall slot 0x64e06b8; call qword ptr [rax + 0x20] (call_mut of the closure vtable)
+target	0x635de30	_rjem_sdallocx	FDE 0x635de30..0x635ded5; endbr64; cmp rsi, 0x1000; test edx, edx (size and flags fast path); the 67-byte EncodeError destructor frees its String and 16-byte box through the same slot
+target	0x63f0a50	_Unwind_Resume	.plt stub jmp [0x64ee178], R_X86_64_JUMP_SLOT _Unwind_Resume
+target	0x63fe250	anon@284	.data.rel.ro vtable {drop none, size 8, align 8, 0x1568980, 0x155fd80}
+target	0x63fe278	anon@291	.data.rel.ro Location library/std/src/sync/once.rs:219:20
+target	0x64f01c0	_ZN12node115_base10build_mode9ARGUMENTS	.data cell; u32 at +24 (0x64f01d8) is 3 in the file image; passed as Once::call rdi
+table	0x935dc0	241,241,241,205,241,233,241,215

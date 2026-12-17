@@ -1,0 +1,25 @@
+RE-008 #115 0x5828000 bincode-fork VecDeque<Entry> SizeWriter encode, raw log
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ cargo +1.95.0 fetch --locked --manifest-path research/work-items/RE-008-node115-vecdeque-entry-size-encode/harness/fetch/Cargo.toml
+$ python3 -B research/work-items/RE-008-node115-vecdeque-entry-size-encode/verify.py   (two builds, each in a fresh temporary CARGO_TARGET_DIR under work/; rustc warnings from the bincode copy filtered)
++40 _ZN7bincode6varint15encode_unsigned17var type 4: call 5822b90 varint_encode_u64 (already registered as node115-fp-w6-serialization-5822b90)
++241 _ZN54_$LT$vdq..wire..Dt$u20$as$u20$binco type 4: call 4eca960 (complete FDE; out-of-line 12-byte date/time field encode, identity inferred)
++330 anon.86ffdcd6259b13c9a75cc647105122da.1. type 2: Location 64b0ef0 = z_forks/bincode-fork/src/enc/write.rs:78:9 (equal in build and #115)
++336 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11p type 9: GOT 64df520 RELATIVE -> 1681da0, registered node115-std-1681da0 (label ends _4core3num14overflow_panic3add); the build calls panic_const_add_overflow; which name the #115 helper carries is not established
+5828000 340 B raw 327/340, non-reloc 324/324, 340 mutation controls, caller 0x4e09f0c
+PASS 1 window, 340 B, two builds, 4 relocation destinations bound, mutation controls
+$ python3 -B research/work-items/RE-008-node115-vecdeque-entry-size-encode/verify.py --controls
+control all patches, codegen-units=2       VecDeque encode instances: 334 B differs; 340 B relocation-qualified
+control without EncoderImpl prefix field   VecDeque encode instances: 335 B differs; 334 B differs
+control all patches, codegen-units=1       VecDeque encode instances: none out of line
+control all patches, codegen-units=16      VecDeque encode instances: 359 B differs; 357 B differs
+$ overlaps.py   (registry overlap check after registration; no output = none)
