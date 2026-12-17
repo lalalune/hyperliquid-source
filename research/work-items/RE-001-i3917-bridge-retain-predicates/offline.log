@@ -1,0 +1,25 @@
+$ python3 verify.py --build
+two clean builds agree, 11545 compiled bytes
+0x24c08f0 1516 bytes, 1448 equal outside 17 operands: VecDeque<([u8; 20], 88-byte row)>::retain_mut, !set.contains(k)
+0x24c10a0 1516 bytes, 1448 equal outside 17 operands: VecDeque<([u8; 20], 88-byte row)>::retain_mut, !set.contains(k)
+0x57f0a90 1516 bytes, 1448 equal outside 17 operands: VecDeque<([u8; 20], 88-byte row)>::retain_mut, !set.contains(k)
+0x57f2020 1516 bytes, 1448 equal outside 17 operands: VecDeque<([u8; 20], 88-byte row)>::retain_mut, !set.contains(k)
+0x239c260 796 bytes, 788 equal outside 2 operands: BTreeMap<[u8; 20], 88-byte row> ExtractIf::next, !set.contains(k)
+0x239c580 796 bytes, 788 equal outside 2 operands: BTreeMap<[u8; 20], 88-byte row> ExtractIf::next, !set.contains(k)
+0x51506d0 796 bytes, 788 equal outside 2 operands: BTreeMap<[u8; 20], 88-byte row> ExtractIf::next, !set.contains(k)
+0x51509f0 796 bytes, 788 equal outside 2 operands: BTreeMap<[u8; 20], 88-byte row> ExtractIf::next, !set.contains(k)
+0x24c26d0 1049 bytes, 1029 equal outside 5 operands: VecDeque<([u8; 20], 32 bytes)>::retain_mut, set.contains(k)
+0x57f1080 1049 bytes, 1029 equal outside 5 operands: VecDeque<([u8; 20], 32 bytes)>::retain_mut, set.contains(k)
+0x24c0ee0 444 bytes, 432 equal outside 3 operands: VecDeque<48-byte row>::retain_mut, zero +0x18 and keep if +0x20 is nonzero
+0x57f0120 444 bytes, 432 equal outside 3 operands: VecDeque<48-byte row>::retain_mut, zero +0x18 and keep if +0x20 is nonzero
+0x454f450 672 bytes, 652 equal outside 5 operands: VecDeque<(u64, 64 bytes)>::retain_mut, drop default user entries
+0x454f190 692 bytes, 680 equal outside 3 operands: VecDeque<(u64, 16 bytes)>::retain_mut, !set.contains(k)
+0x3877d60 561 bytes, 557 equal outside 1 operands: BTreeMap<u64, 16 bytes> ExtractIf::next, !set.contains(k)
+0x3ce8df0 937 bytes, 909 equal outside 7 operands: L1Map<u64, 16 bytes>::retain with the shrink below 32
+0x57f0840 581 bytes, 561 equal outside 5 operands: VecDeque<([u8; 20], time)>::retain_mut, expired keys go to a set
+0x5151060 568 bytes, 560 equal outside 2 operands: BTreeMap<[u8; 20], time> ExtractIf::next, expired keys go to a set
+0x454eeb0 732 bytes, 668 equal outside 16 operands: VecDeque<([u8; 20], time)>::retain_mut, drop at cutoff >= time
+0x38781c0 587 bytes, 559 equal outside 7 operands: BTreeMap<[u8; 20], time> ExtractIf::next, drop at cutoff >= time
+0x454f870 1493 bytes, 1353 equal outside 35 operands: VecDeque<([u8; 20], time)>::retain_mut, drop at now >= time + 300 s
+0x3878630 917 bytes, 861 equal outside 14 operands: BTreeMap<[u8; 20], time> ExtractIf::next, drop at now >= time + 300 s
+22 functions, 19974 bytes; {'byte_flips_rejected': 19974, 'omitted_operands_rejected': 187}
