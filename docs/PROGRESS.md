@@ -11,7 +11,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,823,548 | 4,570 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 49,952 | 162 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 51,726 | 119 |
-| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 74,027 | 166 |
+| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 77,037 | 176 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 228,203 | 636 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 132,148 | 466 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 639,158 | 1,756 |
@@ -76,9 +76,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 52,353,593/83,719,936 bytes (62.53420%). Raw-equal positions: 50,521,585/83,719,936 (60.34594%). Whole ELF reproduced: no.
+Compared .text: 52,356,603/83,719,936 bytes (62.53780%). Raw-equal positions: 50,524,595/83,719,936 (60.34954%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 108,128 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 108,138 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -17119,9 +17119,9 @@ Of 135,313 node #115 unwind-index entries, 108,128 start at the address of a com
 | [net_utils channel sender drop, one-pointer item, second copy (0x2775670)](../research/work-items/RE-012-node115-channel-sender-drop-twins/records.json) | `0x2775670..0x277577e` | first-party clean-room rebuild (second copy of a monomorphic drop) | 239/270 (88.52%) |
 | [net_utils channel sender drop, one-pointer item, second copy (0x2a94a40)](../research/work-items/RE-012-node115-channel-sender-drop-twins/records.json) | `0x2a94a40..0x2a94b4e` | first-party clean-room rebuild (second copy of a monomorphic drop) | 239/270 (88.52%) |
 | [IP limiter alert config reader: node115-base read_from_file::<AlertConfig> (expand, is_file, .rmp/JSON dispatch) (0x47735e0)](../research/work-items/RE-012-node115-ip-config-reader/records.json) | `0x47735e0..0x477390a` | first-party clean-room rebuild | 731/810 (90.25%) |
-| [net_utils::tcp::typed limited_decode (160 B 6-variant Drop enum)](../research/work-items/RE-012-i3911-transport-limited-decode-wave2/comparison.json) | `0x26fe940..0x26ff205` | first-party clean-room rebuild | 2,216/2,245 (98.71%) |
-| [net_utils::tcp::typed limited_decode (48 B 5-variant Drop enum)](../research/work-items/RE-012-i3911-transport-limited-decode-wave2/comparison.json) | `0x26ff210..0x26ff830` | first-party clean-room rebuild | 1,539/1,568 (98.15%) |
-| [net_utils::tcp::typed limited_decode (400 B 8-variant Drop enum)](../research/work-items/RE-012-i3911-transport-limited-decode-wave2/comparison.json) | `0x27005e0..0x2700cb6` | first-party clean-room rebuild | 1,722/1,750 (98.40%) |
+| [net_utils::tcp::typed limited_decode (160 B 6-variant Drop enum)](../research/work-items/RE-012-node115-transport-abci-decode/records.json) | `0x26fe940..0x26ff205` | first-party clean-room rebuild | 2,245/2,245 (100.00%) |
+| [net_utils::tcp::typed limited_decode (48 B 5-variant Drop enum)](../research/work-items/RE-012-node115-transport-response-decode/records.json) | `0x26ff210..0x26ff830` | first-party clean-room rebuild | 1,568/1,568 (100.00%) |
+| [net_utils::tcp::typed limited_decode (400 B 8-variant Drop enum)](../research/work-items/RE-012-node115-transport-consensus-decode/records.json) | `0x27005e0..0x2700cb6` | first-party clean-room rebuild | 1,750/1,750 (100.00%) |
 | [IP limiter alert config reader, reload-unit instance read_from_file::<AlertConfig> called from refresh 0x57d335e (0x50dd140)](../research/work-items/RE-012-node115-ip-config-reader/records.json) | `0x50dd140..0x50dd46a` | first-party clean-room rebuild | 724/810 (89.38%) |
 | [IP config reader read failure closure, reload-unit instance: anyhow!("read: {path}: {err}") (0x50dd470)](../research/work-items/RE-012-node115-ip-config-reader/records.json) | `0x50dd470..0x50dd4e3` | first-party clean-room rebuild | 85/115 (73.91%) |
 | [IP config reader rmp failure closure, reload-unit instance: anyhow!("rmp_from_slice: {path}: {err}") (0x50dd570)](../research/work-items/RE-012-node115-ip-config-reader/records.json) | `0x50dd570..0x50dd610` | first-party clean-room rebuild | 122/160 (76.25%) |
@@ -17147,6 +17147,16 @@ Of 135,313 node #115 unwind-index entries, 108,128 start at the address of a com
 | [transport ip-config-reader helper twin (0x4773ef0)](../research/work-items/RE-012-node115-transport-encode-and-diag-twins/windows.json) | `0x4773ef0..0x4773fb6` | first-party clean-room rebuild | 155/198 (78.28%) |
 | [transport rateconfig file helper twin (0x50df4c0)](../research/work-items/RE-012-node115-transport-encode-and-diag-twins/windows.json) | `0x50df4c0..0x50df586` | first-party clean-room rebuild | 154/198 (77.78%) |
 | [transport async-greeting/channel helper twin (0x2ced620)](../research/work-items/RE-012-node115-transport-encode-and-diag-twins/windows.json) | `0x2ced620..0x2ced6b0` | first-party clean-room rebuild | 112/144 (77.78%) |
+| [Gossip response result destructor (0x26a9c30)](../research/work-items/RE-012-node115-transport-response-decode/records.json) | `0x26a9c30..0x26a9c68` | first-party rebuild | 48/56 (85.71%) |
+| [Gossip response result destructor (0x57d7990)](../research/work-items/RE-012-node115-transport-response-decode/records.json) | `0x57d7990..0x57d79c8` | first-party rebuild | 49/56 (87.50%) |
+| [TCP greeting result destructor (0x26a8c60)](../research/work-items/RE-012-node115-transport-response-decode/records.json) | `0x26a8c60..0x26a8c93` | first-party rebuild | 45/51 (88.24%) |
+| [TCP greeting result destructor (0x57d7770)](../research/work-items/RE-012-node115-transport-response-decode/records.json) | `0x57d7770..0x57d77a3` | first-party rebuild | 46/51 (90.20%) |
+| [EVM snapshot page limited decode wrapper (0x26ff830)](../research/work-items/RE-012-node115-transport-evm-decode/records.json) | `0x26ff830..0x270000c` | first-party rebuild | 2,012/2,012 (100.00%) |
+| [EVM snapshot page destructor (0x26ae7c0)](../research/work-items/RE-012-node115-transport-evm-decode/records.json) | `0x26ae7c0..0x26ae84c` | first-party rebuild | 132/140 (94.29%) |
+| [ABCI greeting hash destructor (0x4f33bb0)](../research/work-items/RE-012-node115-transport-abci-decode/records.json) | `0x4f33bb0..0x4f33d9c` | first-party rebuild | 462/492 (93.90%) |
+| [ABCI greeting destructor (0x4f2d8c0)](../research/work-items/RE-012-node115-transport-abci-decode/records.json) | `0x4f2d8c0..0x4f2d8eb` | first-party rebuild | 37/43 (86.05%) |
+| [ABCI greeting destructor (0x4f34450)](../research/work-items/RE-012-node115-transport-abci-decode/records.json) | `0x4f34450..0x4f3447b` | first-party rebuild | 35/43 (81.40%) |
+| [Consensus message result destructor (0x26a97a0)](../research/work-items/RE-012-node115-transport-consensus-decode/records.json) | `0x26a97a0..0x26a97e2` | first-party rebuild | 58/66 (87.88%) |
 | [l1/vault VaultRelationship (3-variant) RMP visit_str (0x28675e0)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x28675e0..0x286765e` | first-party clean-room rebuild | 126/126 (100.00%) |
 | [l1/vault VaultRelationship (3-variant) RMP visit_str (0x4447b20)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x4447b20..0x4447b9e` | first-party clean-room rebuild | 126/126 (100.00%) |
 | [l1/vault VaultRelationship (3-variant) RMP visit_str (0x4d63590)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x4d63590..0x4d6360e` | first-party clean-room rebuild | 126/126 (100.00%) |
