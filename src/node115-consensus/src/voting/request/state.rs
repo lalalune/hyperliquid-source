@@ -48,3 +48,13 @@ pub fn decide(
     entry.pending = true;
     Some(word)
 }
+
+/// Apply the common writes at 0x2e0a925 and 0x2e0b157 using state +0xb9c.
+/// A hit refreshes the previous timestamp even if already clear. The second
+/// handler also consumes the reasons, exposed here before its copy helper.
+pub fn complete(book: &mut RequestBook, hash: [u8; 32], now: RequestTime) -> Option<&BTreeSet<u8>> {
+    let entry = book.get_mut(&hash)?;
+    entry.pending = false;
+    entry.previous = (now.0 != 0).then_some(now);
+    Some(&entry.reasons)
+}
