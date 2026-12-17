@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 set -eu
 out=work/risk-indexmap-cfi
 cargo +1.95.0 rustc --manifest-path src/node115-risk-indexmap-lookups/Cargo.toml --offline --locked --release --bin risk_lookup --target-dir "$out" -q -- --emit=obj

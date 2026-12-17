@@ -16,6 +16,10 @@
     same value per
     [`RE-007-node115-hip3-disabled-state-writer`](../RE-007-node115-hip3-disabled-state-writer/README.md)
     (Action+8 at `0x2bd3405` and through `0x2c1c680`).
+  - Inference: the copy names "timed" and "recording" follow
+    `RE-010-node115-class-gated-wrappers` and `RE-010-node115-dispatch-switches`; that
+    `0x5201f30` is the `Hip3DeployAction` clone (its arm 11 writes the same image as the
+    adapter's inline arm 11).
   - Open: what the record byte values mean, and the lookup's hash path (more than one element).
   - `registry::deploy_account_gate_allows` is independently written and only compared with
     [`gate.tsv`](gate.tsv) and `records.tsv`.
@@ -25,10 +29,18 @@
   call hooked (10 records, and a 72-run grid of the account gate in `gate.tsv`), and the
   dispatcher run from its bytes on the 29 vectors of
   [`RE-010-node115-set-sub-deployers-action`](../RE-010-node115-set-sub-deployers-action/README.md).
-  The call site in `0x2c1c680` and the `Hip3DeployAction` serializer `0x28c25c0` are decoded only.
+  A third mode runs the timed and recording copies of the stack (the wrappers `0x52563e0` and
+  `0x52562e0`, the lookup `0x4ef4480` and the clone `0x5201f30`) with their dispatcher copies
+  hooked, on the same 10 vectors and 72-run grid ([`twins.tsv`](twins.tsv)).
+  The call sites in `0x2c1c680`, the three routers and the other two callers of the wrappers, and
+  the `Hip3DeployAction` serializer `0x28c25c0` are decoded only. A byte scan of `.text` and the
+  relocations lists every static reference to the three dispatcher copies, the three gated
+  entries and the clone.
 - Scope excluded: the other 17 arms (arm 14 serves only as a control); the checks `0x2c1c680` makes
-  before its call; the lookup's hash path (`0x2b6e540`, `0x26fe6d0`) and its lazy fallback record;
-  the action decoder and signature checks; any progress gate.
+  before its call; the lookup's hash path (`0x2b6e540`, `0x26fe6d0`, and `0x4ef4560`, `0x4eff000`
+  in the generic lookup) and its lazy fallback record; the dispatcher copies `0x55b2720` and
+  `0x55aca20` as code (they are decoded, not run, and are **not** validated against the action
+  packet's `oracle.tsv`); the action decoder and signature checks; any progress gate.
 
 ## Answer
 
@@ -103,6 +115,54 @@ exactly when +0x7b8 is nonzero (6 of 9). Bytes 3, 5, 0x80 and 0xff pass exactly 
 nonzero (6 of 9 each). Every other run returns 0xf with 0x185 (15). Any nonzero state byte counts,
 0x80 included.
 
+## Who reaches the dispatcher
+
+`verify.py` scans `.text` bytes for every rel32 `call`, `jmp` and `jcc` and every RIP-relative
+`lea` that resolves to a target, and the `R_X86_64_RELATIVE` slots that hold it. The byte scan
+ignores instruction boundaries, so it finds a superset of the real references.
+
+**Correction.** Commit `a20847b348` stated that every deploy action reaches the dispatcher
+through this adapter. That is wrong: #115 has three copies of the deploy stack, and the claim
+holds only for the dispatcher `0x2c47660`. Review of that commit found the other two copies.
+
+| copy | gated entry | account map | clone | dispatcher (FDE) | callers of the gated entry |
+| --- | --- | --- | --- | --- | --- |
+| central and direct | adapter `0x29467e0` (6,160 B) | state +0x968, through `0x2a8a770` | inline (arm table `0x5fe548`) | `0x2c47660` (23,689 B) | `0x2c1c9e1` in `0x2c1c680`; direct router `0x2bdbaa0` arm 68 (`0x60a360[68]` = `0x2bdca61`), call `0x2bdca84` |
+| timed | wrapper `0x52563e0` (248 B) | state +0x968, through `0x4ef4480` | `0x5201f30` (6,304 B), call `0x52564ad` | `0x55b2720` (23,803 B), call `0x52564be` | timed router `0x55f99b0` arm 68 (`0x927b08[68]` = `0x55fa975`), call `0x55fa998`; `0x551e333` in `0x551dcf0` |
+| recording | wrapper `0x52562e0` (248 B) | state +0x14d8, through `0x4ef4480` | `0x5201f30`, call `0x52563ad` | `0x55aca20` (23,803 B), call `0x52563be` | recording router `0x55faa80` arm 68 (`0x927c78[68]` = `0x55fba45`), call `0x55fba68`; `0x550ba73` in `0x550b430` |
+
+- Each dispatcher copy has exactly one static reference, the call in its own gated entry. The
+  three gated entries have two callers each, listed above. The clone `0x5201f30` has three: the
+  two wrappers and `0x51f6beb` in `0x51f5970`, an `Action` clone that stores the result under the
+  variant word 0xca (`0x51f6c02`) and calls no dispatcher.
+- [`RE-010-node115-class-gated-wrappers`](../RE-010-node115-class-gated-wrappers/README.md)
+  already lists both wrappers (deploy, timed and recording rows), and
+  `RE-010-node115-dispatch-switches/arms.tsv` has the timed row 68 (`0x55fa975`, call
+  `0x55fa998`, callee `0x52563e0`). That file has no recording switch.
+- The three dispatchers share the prologue and the 0x748-byte frame and select the arm from the
+  image's byte 0 through tables `0x60a7a8`, `0x92729c` and `0x926c08`. Arm 11 is +0x334 in all
+  three, with the name test `cmp rcx, 0x64` and status 0x158 (`0x2c4799d`/`0x2c479a3`,
+  `0x55b2a5d`/`0x55b2a63`, `0x55acd5d`/`0x55acd63`). Arm 11 passes state +0x7c0 in the direct and
+  timed copies and +0x1330 in the recording copy (`0x55acd8b`). Arms 6 and 12 are +0x572/+0x4da in
+  `0x2c47660` and +0x571/+0x4d9 in the copies, so the copies are not byte-identical.
+- Both wrappers inline the same gate (anchors in `validation.txt`) and refuse with out +0 = 0xf,
+  +0x10 = 0x185 (`0x5256497`/`0x525649d`, `0x5256397`/`0x525639d`) without calling the clone or
+  the dispatcher. Run from their bytes with the lookup and the clone, both give records equal to
+  this adapter's: 10/10 capture records (same dispatcher arguments, image, allocations and value
+  bytes read) and 72/72 gate records (`twins.tsv`).
+- So no static path reaches any of the three dispatcher copies without one of the three gates,
+  and the three gates behave the same on the tested grid. Only `0x2c47660` is run against the
+  action packet's `oracle.tsv`; `0x55b2720` and `0x55aca20` are not validated there.
+- The callers `0x551dcf0` and `0x550b430` test a status word for 0x1a2 (`cmp word ptr [rsp +
+  0x70], 0x1a2` at `0x551e2fd` and `0x550ba3d`) before their call, like `0x2c1c680` at
+  `0x2c1c9b1`. Their checks are not emulated here.
+- The direct router passes the adapter the same arguments without `0x2c1c680`'s earlier checks:
+  `rsi` = Action+8 (`add r12, 8` at `0x2bdca61`), `rdx` = a 20-byte identity copy at `rsp`,
+  `rdi` = `rsp+0x70` and `rcx` = R15. The timed and recording routers' arm 68 has the same shape
+  (`0x55fa975..0x55fa998`, `0x55fba45..0x55fba68`).
+
+## The registration gate
+
 The registration gate in `0x2c46270` reads the same byte with another bound
 (`cmp al, 2` at `0x2c4693c`). `AssetRegistration::check_creation_class` in `src/dex-registry`
 models that one (bytes 0 and 1 pass), not this one, where byte 2 passes too.
@@ -114,7 +174,15 @@ models that one (bytes 0 and 1 pass), not this one, where byte 2 passes too.
 - the FDE extents and SHA-256 of the adapter (`0x29467e0..0x2947ff0`, 6,160 B), the lookup
   (`0x2a8a770..0x2a8a8df`, 367 B), the caller `0x2c1c680` (1,353 B; the same digest as
   `RE-010-node115-dispatch-admission/calls.tsv` row 68) and the serializer (3,843 B);
-- 74 decoded anchors with their RIP-relative targets, 5 strings, and 5 table entries;
+- the extent and digest of the router `0x2bdbaa0` (`0x2bdbaa0..0x2bdcb65`, 4,293 B);
+- the extents and digests of the other two stacks and their callers: the wrappers `0x52563e0`
+  and `0x52562e0` (248 B each), the lookup `0x4ef4480` (213 B), the clone `0x5201f30` (6,304 B),
+  the three dispatchers (`0x2c47660` 23,689 B, `0x55b2720` and `0x55aca20` 23,803 B each), the
+  timed and recording routers `0x55f99b0` and `0x55faa80` (4,297 B each), `0x551dcf0` and
+  `0x550b430` (2,153 B each) and the `Action` clone `0x51f5970` (17 FDEs in all);
+- 148 decoded anchors with their RIP-relative targets, 5 strings, and 12 table entries (the
+  three routers' entry 68, the three dispatchers' and the clone's entry 11);
+- the static references above;
 - the relocation of GOT `0x64e71a8` to the lazy fallback record `0x64fd9b0`, whose dword at
   +0x40 is 3 in the file.
 
@@ -135,6 +203,12 @@ value bytes read and the returned `rax`:
 | `abc-one-item`, `three-items`, `name-100-items-100`, `name-101-items-101`, `gate-4-7b8`, `gate-3-7b9`, `gate-2` | `rdi=out rsi=state rdx=identity`, image +0 = 0xb, both buffers fresh `malloc`s of the lengths with the same bytes, capacities = lengths, no `free`, out untouched, `rax` = out |
 | `empty-name-no-items` | the same, with both buffers the dangling 1 and no allocator call |
 | `gate-4-7b9-only`, `gate-3-7b8-only` | no call; out +0 = 0xf, +0x10 = 0x185; no allocation; no value byte read; `rax` = out |
+
+Twin mode, [`twins.tsv`](twins.tsv). For each of the timed and recording wrappers, the 10 capture
+vectors and the 72-run gate grid, with the account map at the wrapper's offset (+0x968 or
++0x14d8) and the state 0x1600 bytes. Only the wrapper (55 instructions), the lookup `0x4ef4480`
+(34) and the clone `0x5201f30` (81) run; 14,840 capture steps per wrapper. Every record equals
+the adapter's record in `records.tsv` or `gate.tsv`, column for column.
 
 Chain mode. Each of the 29 vectors of the action packet gives its action image to the adapter as
 the value. The state is a 0xa00-byte copy of that packet's context plus the lookup model above,
@@ -157,6 +231,13 @@ adapter and the lookup); no other code runs. 235,121 steps.
 - **Capacity words:** the 3 substitute words above, 3/3 in each record that reaches the call.
 - **Gate grid, code:** 3 of 3 change records: the bound 3 → 2 (`0x294683d`) 3/72, byte 4 → 5
   (`0x294681e`) 8/72, and the second test's displacement 0x7b9 → 0x7b8 (`0x2946844`) 16/72.
+- **Twin gates, code and layout:** for each wrapper, 4 of 4 change records: the bound 3 → 2
+  (`0x5256494`, `0x5256394`) 3/72, byte 4 → 5 (`0x5256436`, `0x5256336`) 8/72, the displacement
+  0x7b9 → 0x7b8 (`0x525648c`, `0x525638c`) 16/72, and the account map at the other copy's offset
+  15/72 (the lookup misses and the gate reads the lazy fallback record, whose byte +0x3c is 0 in
+  the file; byte 0 always passes, so the 15 refusals become calls).
+- **Clone, code:** in each wrapper's capture, the clone's tag immediate 0xb → 0xc (`0x5203220`)
+  8/10 and its item source stride 0x16 → 0x15 (`0x52029d3`) 3/10.
 - **Rust:** the 3 mutations of `deploy_account_gate_allows` listed below fail the replay.
 - **Chain, code:** the tag immediate and the `jmp` byte each change 29/29 records. With tag 12
   the dispatcher leaves raw 11's path (`ok-grant` halts at an unmodelled call to `0x2c672c0` from
@@ -173,7 +254,7 @@ sh research/work-items/RE-010-node115-set-sub-deployers-adapter/replay.sh
 
 `verify.py` imports the action packet's `verify.py`, which imports
 `RE-010-node115-sub-deployer-table-insert/verify.py`, so both re-check their FDE extents and
-digests. Python 3.12.3 with capstone 5.0.7. `verify.py` takes under 2 s; `replay.sh` also builds
+digests. Python 3.12.3 with capstone 5.0.7. `verify.py` takes under 5 s; `replay.sh` also builds
 `dex-registry` from a scratch copy, once and for each of three mutations.
 
 ## Implementation and comparison
@@ -205,13 +286,23 @@ gate in that copy. Each one fails the replay:
   3/3 gate controls (bound 3 → 2 at `0x294683d`: 3/72; byte 4 → 5 at `0x294681e`: 8/72;
   +0x7b9 → +0x7b8 at `0x2946844`: 16/72), 2/2 chain controls, the digest control and 3/3 Rust
   mutations are detected. 2/2 Rust tests pass on the unmutated crate.
+- Twin mode: for each of `0x52563e0` and `0x52562e0`, 10/10 capture records and 72/72 gate records
+  equal the adapter's; 4/4 gate controls and 2/2 clone controls are detected. The Rust replay of
+  `gate.tsv` therefore covers the three gates; it does not read `twins.tsv` itself.
 - Modelled: the allocator and libc (the insert packet's models), the lookup's state (one element)
   and the fallback record's Once word as 0. The file holds 3 there; in a running node the
   initializer would have run first. The hash path and the fallback record itself are not run.
 - What the record byte values mean is open. Only the 0x185 text, `Action disabled when unified
   account is active`, suggests an account mode.
 - Only arm 11 is emulated. The other arms are only decoded through the sweep.
-- **Next question:** which `Hip3DeployAction` variants reach `0x29467e0`, and does any other path
-  to the deploy dispatcher `0x2c47660` skip the account gate? Its callers other than `0x2c1c9e1`
-  would answer that. Once the caller's record (state +0x970/+0x978) is modelled, the Rust deploy
-  entry can call `deploy_account_gate_allows` before `DexRegistry::set_sub_deployers`.
+- No static path reaches any of the three dispatcher copies without its copy's gate. Code that
+  computes an address at run time without a relocation or a `lea` would not show in the scan.
+- The dispatcher copies `0x55b2720` and `0x55aca20` are only decoded (prologue, tables, arm 11
+  anchors). They are not run, so the action packet's 29 records are not established for them.
+- **Next question:** what does `0x2c1c680` check before its call at `0x2c1c9e1` (its calls
+  `0x2a8ab70`, `0x4717440`, `0x3ed25b0`, the two `memcmp`s at `0x2c1c811` and `0x2c1c8a1`,
+  `0x2947ff0`, `0x2c202b0` and `0x2c206b0`, and the 0x1a2 test at `0x2c1c9b1`)? The router
+  `0x2bdbaa0` calls the adapter without them at `0x2bdca84`. Emulate `0x2c1c680` from its entry
+  on a raw 11 action up to the adapter. Once the caller's record (state +0x970/+0x978) is
+  modelled, the Rust deploy entry can call `deploy_account_gate_allows` before
+  `DexRegistry::set_sub_deployers`.

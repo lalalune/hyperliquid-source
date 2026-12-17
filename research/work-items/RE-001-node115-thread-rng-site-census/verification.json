@@ -1631,13 +1631,15 @@
   "controls": [
    [
     "0x15013db 58->50 (store +0x158 -> +0x150)",
-    "base writes in 0x1501360",
-    1
+    "base writers in 0x1501360",
+    [
+     "0x15013d8"
+    ]
    ],
    [
     "0x5bb952f 50->48 (constructor base store -> +0x148)",
-    "base writes in 0x5bb9340",
-    0
+    "base writers in 0x5bb9340",
+    []
    ],
    [
     "0x4e36fed 4889e2->4889da (mov rdx, rsp -> mov rdx, rbx)",
@@ -1653,6 +1655,20 @@
     "none (0x5bb950b movups xmmword ptr [rax + 0x118], xmm0)",
     "Capstone write flag / packet rule",
     "0/1"
+   ],
+   [
+    "0x5bb998f 20->21 (reseed 16-byte store [r14 + 0x20] -> [r14 + 0x21], box +0x140 -> +0x141)",
+    "base writers in 0x5bb9850",
+    [
+     "0x5bb998b"
+    ]
+   ],
+   [
+    "0x15013db 58->57 (store +0x158 -> +0x157)",
+    "base writers in 0x1501360",
+    [
+     "0x15013d8"
+    ]
    ]
   ],
   "dataflow": {

@@ -1,0 +1,101 @@
+$ python3 -B research/work-items/RE-011-node115-evm-block-wire-176b890/verify.py --rebuild
+blockwire rebuilt body equals committed: True
+{
+ "blockwire": {
+  "target": {
+   "start": "0x176b890",
+   "size": 463,
+   "sha256": "233889592c485a386635d63c8118746298a074cdb1c3a8f1087c1079597099e4"
+  },
+  "built_size": 463,
+  "byte_match": false,
+  "instructions": {
+   "target": 91,
+   "built": 91
+  },
+  "direct_calls": {
+   "target": 5,
+   "built": 5
+  },
+  "target_call_destinations": [
+   "0x1768fe0",
+   "0x176eca0",
+   "0x176bf90",
+   "0x176c350",
+   "0x63f0a50"
+  ],
+  "callers": [],
+  "shape_diff_lines": 0,
+  "target_only": [],
+  "built_only": []
+ }
+}
+exit=0
+$ python3 -B research/work-items/RE-011-node115-evm-block-wire-176b890/qualify.py --rebuild
+{
+ "blockwire": {
+  "target": {
+   "start": "0x176b890",
+   "size": 463,
+   "sha256": "233889592c485a386635d63c8118746298a074cdb1c3a8f1087c1079597099e4"
+  },
+  "built_sha256": "d83654c7582dc8d44f08f508d243c4c3278b0c2aa390d03383c9b97a007e2290",
+  "raw_equal_bytes": 433,
+  "masked_bytes": 36,
+  "unmasked_unequal_offsets": [],
+  "relocations": 9,
+  "data_literals_checked": 0,
+  "data_literals_unequal": 0,
+  "data_literals": [],
+  "symbol_to_target": {
+   "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup": [
+    "0x64df4c0"
+   ],
+   "_Unwind_Resume": [
+    "0x63f0a50"
+   ],
+   "_ZN4core3ptr36drop_in_place$LT$hlevm..EvmBlock$GT$17h24a1ec545bc1b4f7E.llvm.8632801870469062005": [
+    "0x176bf90"
+   ],
+   "_ZN4core3ptr57drop_in_place$LT$alloc..vec..Vec$LT$rethp..Header$GT$$GT$17he23c1ba04ad84c7cE.llvm.8632801870469062005": [
+    "0x176c350"
+   ],
+   "_ZN5alloc3vec16in_place_collect18from_iter_in_place17h92966c64cc569b0dE": [
+    "0x1768fe0"
+   ],
+   "_ZN9once_cell3imp17OnceCell$LT$T$GT$10initialize17h510c2be03206ef5fE": [
+    "0x176eca0"
+   ],
+   "_rjem_sdallocx": [
+    "0x64df4a0"
+   ],
+   "memcpy": [
+    "0x64df508"
+   ]
+  },
+  "each_symbol_one_destination": true,
+  "distinct_symbols_distinct_destinations": true
+ }
+}
+exit=0
+$ python3 -B research/work-items/RE-011-node115-evm-block-wire-176b890/verify.py --control no-let-move
+control=no-let-move blockwire built_size=519 shape_diff_lines=49
+exit=0
+$ python3 -B research/work-items/RE-011-node115-evm-block-wire-176b890/verify.py --control edition-2021
+control=edition-2021 blockwire built_size=463 shape_diff_lines=0
+exit=0
+$ python3 -B research/work-items/RE-011-node115-evm-block-wire-176b890/verify.py --control no-repr-c-block
+control=no-repr-c-block blockwire built_size=442 shape_diff_lines=29
+exit=0
+$ python3 -B research/work-items/RE-011-node115-evm-block-wire-176b890/verify.py --control no-repr-c-wire
+control=no-repr-c-wire blockwire built_size=445 shape_diff_lines=14
+exit=0
+$ python3 -B research/work-items/RE-011-node115-evm-block-wire-176b890/verify.py --control system-alloc
+control=system-alloc blockwire built_size=448 shape_diff_lines=7
+exit=0
+$ python3 -B research/work-items/RE-011-node115-evm-block-wire-176b890/verify.py --cgu 1
+cgu=1 blockwire built_size=1000 shape_diff_lines=261
+exit=0
+$ python3 -B research/work-items/RE-011-node115-evm-block-wire-176b890/verify.py --cgu 2
+cgu=2 blockwire built_size=463 shape_diff_lines=0
+exit=0

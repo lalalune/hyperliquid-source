@@ -87,3 +87,33 @@ $ objdump -d -M intel --no-show-raw-insn --start-address=0x518f78b --stop-addres
  518f81c:	lea    rdi,[rip+0x13132ed]        # 64a2b10 <__register_atfork@plt+0xb0f80>
  518f823:	call   QWORD PTR [rip+0x1350007]        # 64df830 <__register_atfork@plt+0xedca0>
  518f829:	ud2
+
+## Run 15 (2026-12-17): extended variant sweep and cold-block order
+$ python3 research/work-items/RE-006-node115-level-check-518f240/check.py --variants
+variant let_else_fields: built 1499 B, {'exact_normalized_diff_lines': 324, 'structural_diff_lines': 90}
+variant is_some_fields: built 1499 B, {'exact_normalized_diff_lines': 324, 'structural_diff_lines': 90}
+variant deref_key_eq: built 1499 B, {'exact_normalized_diff_lines': 324, 'structural_diff_lines': 90}
+variant copy_key_in_arm: built 1499 B, {'exact_normalized_diff_lines': 16, 'structural_diff_lines': 14}
+variant filter_next: built 1499 B, {'exact_normalized_diff_lines': 11, 'structural_diff_lines': 9}
+variant for_each: built 1499 B, {'exact_normalized_diff_lines': 11, 'structural_diff_lines': 9}
+variant rev_loop_in_helper: built 1515 B, {'exact_normalized_diff_lines': 489, 'structural_diff_lines': 23}
+variant tail_first: built 1501 B, {'exact_normalized_diff_lines': 571, 'structural_diff_lines': 225}
+variant tail_match: built 1499 B, {'exact_normalized_diff_lines': 11, 'structural_diff_lines': 9}
+variant cgu1: built 1779 B, {'exact_normalized_diff_lines': 634, 'structural_diff_lines': 432}
+variant cgu4: built 1598 B, {'exact_normalized_diff_lines': 609, 'structural_diff_lines': 553}
+variant cgu64: built 1499 B, {'exact_normalized_diff_lines': 11, 'structural_diff_lines': 9}
+variant debug1: built 1499 B, {'exact_normalized_diff_lines': 11, 'structural_diff_lines': 9}
+variant panic_abort: built 1495 B, {'exact_normalized_diff_lines': 11, 'structural_diff_lines': 9}
+variant tail_in_inline_helper: built 1499 B, {'exact_normalized_diff_lines': 11, 'structural_diff_lines': 9}
+variant tail_in_closure: built 1486 B, {'exact_normalized_diff_lines': 319, 'structural_diff_lines': 37}
+variant filter_for: built 1691 B, {'exact_normalized_diff_lines': 550, 'structural_diff_lines': 208}
+variant if_let_some: built 1499 B, {'exact_normalized_diff_lines': 11, 'structural_diff_lines': 9}
+variant ring_find: built 1483 B, {'exact_normalized_diff_lines': 453, 'structural_diff_lines': 171}
+variant ring_position: built 1405 B, {'exact_normalized_diff_lines': 606, 'structural_diff_lines': 232}
+variant try_into: built 1499 B, {'exact_normalized_diff_lines': 11, 'structural_diff_lines': 9}
+variant no_premove_root: built 1779 B, {'exact_normalized_diff_lines': 634, 'structural_diff_lines': 432}
+$ python3 research/work-items/RE-006-node115-level-check-518f240/check.py --panics
+target cold blocks in layout order (start, branch sources, source rank by address): [('0x5a8', ['0x588'], [3]), ('0x5cd', ['0x29a'], [2]), ('0x5dc', ['0x156'], [1])]
+probe cold blocks in layout order (start, branch sources, source rank by address): [('0x598', ['0x28a'], [2]), ('0x5a7', ['0x578'], [3]), ('0x5cc', ['0x146'], [1])]
+$ python3 research/work-items/RE-006-node115-level-check-518f240/check.py
+0x518f240 1515 B target; probe 1499 B {'exact_normalized_diff_lines': 11, 'structural_diff_lines': 9} ok

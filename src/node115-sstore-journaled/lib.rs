@@ -58,7 +58,8 @@ pub const KECCAK_EMPTY: [u8; 32] = [
 /// outside those callees' own domains. The adapters' predicates differ only
 /// on raw tags no read writes: `0x43c89a0` and `0x433bcf0` take a nonzero
 /// account tag and an odd storage tag as found, `0x43c8f80` compares the full
-/// word with 2 and then the low dword with 1.
+/// word with 2 and then the low dword with 1. The code read `0x3d48830`
+/// ([`CodeReader`]) projects onto the same arms from its own tags 3, 4 and 5.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum Read<T> {
     Absent,
@@ -136,6 +137,57 @@ impl<R: StateReader> StorageDatabase for StateDb<R> {
     fn storage(&mut self, address: &Address, key: &Word) -> Word {
         state_storage(&mut self.0, address, key)
     }
+}
+
+/// Raw HyperEVM code read `0x3d48830`, with the code reader at state database
+/// `+0x928` (between the account reader `+0x20` and the storage reader
+/// `+0x1230`), keyed by code hash.
+///
+/// Its native result is not laid out like the account and storage reads'. The
+/// database error is stored inline: tag 3 (backend message, `0x3d488fa`) and
+/// tag 4 (decode message, decoder `0x3d4862d`) are the error sub-tags of the
+/// other two reads, and success is tag 5 with the code in word `+8`
+/// (`0x3d488ec`), null for an absent value (`0x3d48913`). No other tag is
+/// stored, so [`Read::Found`] is a non-null tag 5, [`Read::Absent`] a null
+/// tag 5 (also a decoded null object) and [`Read::Failed`] tags 3 and 4.
+pub trait CodeReader {
+    fn read_code(&mut self, code_hash: &[u8; 32]) -> Read<Arc<Vec<u8>>>;
+}
+
+/// `0x43c8ec0` (relocation `0x64e6458`): found code is returned as read, without
+/// a count change; absent code or an error yields a new reference to the
+/// default code, the static at `0x64fdfc0` (GOT `0x64e6c78`, whose initializer
+/// `0x435059c` runs here only when its state dword is nonzero). Errors are
+/// destroyed, never returned.
+pub fn code_by_hash<R: CodeReader + ?Sized>(
+    reader: &mut R,
+    code_hash: &[u8; 32],
+    default: impl FnOnce() -> Arc<Vec<u8>>,
+) -> Arc<Vec<u8>> {
+    match reader.read_code(code_hash) {
+        Read::Found(code) => code,
+        Read::Absent | Read::Failed => default(),
+    }
+}
+
+/// Twin code-object preparations `0x433c5d0` / `0x433c700` (database
+/// `[rsi] + 0x928`): an account with code keeps it. Otherwise the code field
+/// becomes the default code for the hash [`KECCAK_EMPTY`] (compared at
+/// `0x433c617` / `0x433c747`, without a read) and [`code_by_hash`] (inlined)
+/// for any other hash.
+pub fn prepare_code<R: CodeReader + ?Sized>(
+    account: &mut Account,
+    reader: &mut R,
+    default: impl FnOnce() -> Arc<Vec<u8>>,
+) {
+    if account.code.is_some() {
+        return;
+    }
+    account.code = Some(if account.code_hash == KECCAK_EMPTY {
+        default()
+    } else {
+        code_by_hash(reader, &account.code_hash, default)
+    });
 }
 
 /// Cache-account state byte at cache account `+0x80`. `0x5be5c20` writes 0 and

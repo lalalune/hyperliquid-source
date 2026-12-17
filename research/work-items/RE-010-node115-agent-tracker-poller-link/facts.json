@@ -124,6 +124,13 @@
      5
     ]
    ],
+   "logged": {
+    "0x10": 2,
+    "0x8000000000000000": 0,
+    "0x8000000000000001": 1,
+    "0x8000000000000002": 2,
+    "0x8000000000000003": 3
+   },
    "names": [
     "network upgrade",
     "fresh",
@@ -134,32 +141,42 @@
     "0x10": [
      2,
      {
-      "0x2cc1483": false,
-      "0x2cc151d": true
-     }
+      "0x2cc1483": "fall"
+     },
+     "0x2cc1489"
     ],
     "0x8000000000000000": [
      0,
      {
-      "0x2cc1483": true,
-      "0x2cc151d": false
-     }
+      "0x2cc1483": "taken",
+      "0x2cc151d": "fall"
+     },
+     "0x2cc1523"
     ],
     "0x8000000000000001": [
      1,
      {
-      "0x2cc1483": true,
-      "0x2cc151d": true
-     }
+      "0x2cc1483": "taken",
+      "0x2cc151d": "taken"
+     },
+     "0x2cc1649"
+    ],
+    "0x8000000000000002": [
+     2,
+     {
+      "0x2cc1483": "fall"
+     },
+     "0x2cc1489"
     ],
     "0x8000000000000003": [
      3,
      {
-      "0x2cc1483": false,
-      "0x2cc151d": true
-     }
+      "0x2cc1483": "fall"
+     },
+     "0x2cc1489"
     ]
-   }
+   },
+   "stored": "0x8000000000000001"
   },
   "drops": {
    "box_drop_rets": [],
@@ -216,6 +233,224 @@
     ]
    ]
   },
+  "escapes": {
+   "0x2cb7970 -> 0x5a6dd30": {
+    "pass": [
+     [
+      "0x5a6dd5b",
+      "*0x64e0990",
+      "rdx",
+      [
+       1
+      ]
+     ],
+     [
+      "0x5a6deb8",
+      "0x4e4a740",
+      "rdi",
+      [
+       2
+      ]
+     ],
+     [
+      "0x5a6deb8",
+      "0x4e4a740",
+      "rsi",
+      [
+       2
+      ]
+     ],
+     [
+      "0x5a6dece",
+      "*0x64df4a0",
+      "rsi",
+      [
+       2
+      ]
+     ]
+    ],
+    "return": [],
+    "store": [],
+    "unmodelled": [],
+    "write": []
+   },
+   "0x2cc18f5 -> 0x2cbfd10": {
+    "pass": [
+     [
+      "0x2cbfd92",
+      "*0x64e5be8",
+      "rsi",
+      [
+       1
+      ]
+     ],
+     [
+      "0x2cbfe14",
+      "0x451d490",
+      "rdi",
+      [
+       1
+      ]
+     ],
+     [
+      "0x2cbfe14",
+      "0x451d490",
+      "rsi",
+      [
+       1
+      ]
+     ],
+     [
+      "0x2cbfe14",
+      "0x451d490",
+      "rcx",
+      [
+       0
+      ]
+     ],
+     [
+      "0x2cbfe99",
+      "0x22bd170",
+      "rsi",
+      [
+       1
+      ]
+     ],
+     [
+      "0x2cbff63",
+      "0x2af6580",
+      "rdi",
+      [
+       1
+      ]
+     ],
+     [
+      "0x2cbff63",
+      "0x2af6580",
+      "rsi",
+      [
+       1
+      ]
+     ],
+     [
+      "0x2cbff63",
+      "0x2af6580",
+      "rcx",
+      [
+       1
+      ]
+     ],
+     [
+      "0x2cbff8b",
+      "0x5acfd40",
+      "rdi",
+      [
+       1
+      ]
+     ],
+     [
+      "0x2cbffa5",
+      "0x5ad0110",
+      "rdi",
+      [
+       1
+      ]
+     ],
+     [
+      "0x2cbffdf",
+      "0x2ca03a0",
+      "rdi",
+      [
+       1
+      ]
+     ]
+    ],
+    "return": [],
+    "store": [],
+    "unmodelled": [],
+    "write": []
+   },
+   "0x2cc2b8e -> 0x5c9b830": {
+    "pass": [
+     [
+      "0x5c9b854",
+      "0x5c9b5d0",
+      "rsi",
+      [
+       2
+      ]
+     ],
+     [
+      "0x5c9b854",
+      "0x5c9b5d0",
+      "rcx",
+      [
+       1
+      ]
+     ],
+     [
+      "0x5c9b884",
+      "*0x64e7368",
+      "rdx",
+      [
+       2
+      ]
+     ]
+    ],
+    "return": [],
+    "store": [],
+    "unmodelled": [],
+    "write": []
+   },
+   "log argument 3 formatter 0x2600490": {
+    "pass": [
+     [
+      "0x26004cb",
+      "*0x64df6f0",
+      "rdi",
+      [
+       2
+      ]
+     ],
+     [
+      "0x26004cb",
+      "*0x64df6f0",
+      "rcx",
+      [
+       2
+      ]
+     ]
+    ],
+    "return": [],
+    "store": [],
+    "unmodelled": [],
+    "write": []
+   },
+   "log arguments 4, 5 formatter 0x25fff90": {
+    "pass": [
+     [
+      "0x25fffcb",
+      "*0x64df6f0",
+      "rdi",
+      [
+       2
+      ]
+     ],
+     [
+      "0x25fffcb",
+      "*0x64df6f0",
+      "rcx",
+      [
+       2
+      ]
+     ]
+    ],
+    "return": [],
+    "store": [],
+    "unmodelled": [],
+    "write": []
+   }
+  },
   "hops": {
    "child drop": {
     "branches": 3,
@@ -240,6 +475,53 @@
    },
    "loader fresh arm": {
     "branches": 23,
+    "by_reference": [
+     [
+      "0x2cc2b8e",
+      "*0x64e0ae8",
+      "rsi",
+      "rsp+0x140+0x30",
+      "rsp+0x690+0xa0",
+      "ret:*0x64e73a0@0x2cc19ea:rax"
+     ],
+     [
+      "0x2cc2b8e",
+      "*0x64e0ae8",
+      "rsi",
+      "rsp+0x140+0x40",
+      "rsp+0xa0+0x0",
+      "*at:rsp+0x0+0x50"
+     ],
+     [
+      "0x2cc2b8e",
+      "*0x64e0ae8",
+      "rsi",
+      "rsp+0x140+0x50",
+      "rsp+0x730+0x0",
+      "ret:*0x64e73a0@0x2cc19ea:rax"
+     ],
+     [
+      "0x2cc2b8e",
+      "*0x64e0ae8",
+      "rcx",
+      "rsp+0x730+0x0",
+      "ret:*0x64e73a0@0x2cc19ea:rax"
+     ],
+     [
+      "0x2cc12ab",
+      "0x2c826a0",
+      "rdi",
+      "*at:rsp+0x0+0x50+0x90",
+      "ret:*0x64e73a0@0x2cc19ea:rax"
+     ],
+     [
+      "0x2cc18f5",
+      "0x2cbfd10",
+      "rsi",
+      "rsp+0xe70+0x0",
+      "ret:*0x64e73a0@0x2cc19ea:rax"
+     ]
+    ],
     "byte_reads": {},
     "contradicted": [],
     "derived": {},
@@ -269,6 +551,37 @@
       "0x50"
      ]
     ],
+    "log call": {
+     "arguments": [
+      [
+       "rsp+0x7d0",
+       "abs+0x2e41fb0"
+      ],
+      [
+       "rsp+0x16b0",
+       "abs+0x24a7c50"
+      ],
+      [
+       "rsp+0xec0",
+       "abs+0x2600610"
+      ],
+      [
+       "rsp+0x690",
+       "abs+0x2600490"
+      ],
+      [
+       "rsp+0xa0",
+       "abs+0x25fff90"
+      ],
+      [
+       "rsp+0x730",
+       "abs+0x25fff90"
+      ]
+     ],
+     "rcx": "rsp+0x730",
+     "rdi": "abs+0x43dfbc",
+     "rsi": "rsp+0x140"
+    },
     "materialize": [
      [
       "*0x64e73a0",
@@ -307,6 +620,7 @@
    },
    "parent ready": {
     "branches": 2,
+    "by_reference": [],
     "byte_reads": {},
     "checked_box": "at:rsp+0xa20",
     "child": [
@@ -372,6 +686,15 @@
    },
    "poller": {
     "branches": 5,
+    "by_reference": [
+     [
+      "0x2cb7970",
+      "*0x64e7438",
+      "rdx",
+      "rsp+0x118+0x0",
+      "at:rsp+0xab0"
+     ]
+    ],
     "byte_reads": {
      "0x2cb77de": [
       "*in:rbx+0x1749",
@@ -931,6 +1254,7 @@
   {
    "broken": [
     "loader fresh arm",
+    "receives by reference",
     "loader census"
    ],
    "bytes": "e0->e8",
@@ -939,7 +1263,8 @@
   },
   {
    "broken": [
-    "loader fresh arm"
+    "loader fresh arm",
+    "receives by reference"
    ],
    "bytes": "e0->e8",
    "va": "0x2cc2bc0",
@@ -947,7 +1272,8 @@
   },
   {
    "broken": [
-    "loader fresh arm"
+    "loader fresh arm",
+    "dispatch"
    ],
    "bytes": "01->02",
    "va": "0x2cc2bd1",
@@ -956,6 +1282,7 @@
   {
    "broken": [
     "loader fresh arm",
+    "receives by reference",
     "loader census"
    ],
    "bytes": "20->28",
@@ -965,6 +1292,7 @@
   {
    "broken": [
     "loader fresh arm",
+    "receives by reference",
     "loader census"
    ],
    "bytes": "20->28",
@@ -1023,6 +1351,7 @@
   {
    "broken": [
     "poller",
+    "receives by reference",
     "pollers"
    ],
    "bytes": "b0->b8",
@@ -1057,7 +1386,7 @@
   },
   {
    "broken": [
-    "loader fresh arm"
+    "halt: verify failed: name length 7809558913194160243"
    ],
    "bytes": "36->3e",
    "va": "0x2cc1366",
@@ -1116,10 +1445,14 @@
   },
   {
    "broken": [
-    "loader fresh arm",
-    "drops"
+    "drops",
+    "receives directly",
+    "receives by reference"
    ],
    "bytes": "e7->ff",
+   "must_break": [
+    "receives directly"
+   ],
    "va": "0x2cc12aa",
    "what": "the join passes self (r15) instead of r12 to 0x2c826a0"
   },
@@ -1154,6 +1487,167 @@
    "bytes": "28->30",
    "va": "0x2cbbc7c",
    "what": "parent r14 definition self+0x28 -> self+0x30"
+  },
+  {
+   "broken": [
+    "dispatch"
+   ],
+   "bytes": "02->01",
+   "va": "0x2cc1482",
+   "what": "dispatch cmp rcx, 2 -> 1"
+  },
+  {
+   "broken": [
+    "dispatch"
+   ],
+   "bytes": "02->03",
+   "va": "0x2cc1473",
+   "what": "dispatch default index mov eax, 2 -> 3"
+  },
+  {
+   "broken": [
+    "dispatch"
+   ],
+   "bytes": "80->40",
+   "va": "0x2cc146b",
+   "what": "dispatch movabs 2^63 -> 2^62"
+  },
+  {
+   "broken": [
+    "dispatch"
+   ],
+   "bytes": "fe->fd",
+   "va": "0x2cc147e",
+   "what": "dispatch lea rcx, [rax-2] -> [rax-3]"
+  },
+  {
+   "broken": [
+    "halt: verify failed: name length 21474836480"
+   ],
+   "bytes": "c1->81",
+   "va": "0x2cc136d",
+   "what": "name-length table scale 8 -> 4"
+  },
+  {
+   "broken": [
+    "dispatch"
+   ],
+   "bytes": "82->c2",
+   "va": "0x2cc1378",
+   "what": "name-offset table scale 4 -> 8"
+  },
+  {
+   "broken": [
+    "dispatch"
+   ],
+   "bytes": "02->03",
+   "va": "0x2cc135b",
+   "what": "logged default index mov eax, 2 -> 3"
+  },
+  {
+   "broken": [
+    "receives directly",
+    "receives by reference"
+   ],
+   "bytes": "8d->8b",
+   "must_break": [
+    "receives directly"
+   ],
+   "va": "0x2cc18ee",
+   "what": "0x2cbfd10 rsi lea [rsp+0xe70] -> mov (receives the box)"
+  },
+  {
+   "broken": [
+    "receives directly",
+    "receives by reference"
+   ],
+   "bytes": "8d->8b",
+   "must_break": [
+    "receives directly"
+   ],
+   "va": "0x2cb7969",
+   "what": "slot 0x64e7438 rdx lea [rsp+0x118] -> mov (receives the box)"
+  },
+  {
+   "broken": [
+    "loader fresh arm",
+    "receives directly"
+   ],
+   "bytes": "c8->d0",
+   "must_break": [
+    "receives directly"
+   ],
+   "va": "0x2cc293c",
+   "what": "result copy through slot 0x64df510, not memcpy (receives the result)"
+  },
+  {
+   "broken": [
+    "receives by reference"
+   ],
+   "bytes": "02->00",
+   "must_break": [
+    "receives by reference"
+   ],
+   "va": "0x2cb7965",
+   "what": "slot 0x64e7438 rdi rsp+0x278 -> rsp+0x78 (reaches the box slot)"
+  },
+  {
+   "broken": [
+    "escape writes"
+   ],
+   "bytes": "8b->89",
+   "must_break": [
+    "escape writes"
+   ],
+   "va": "0x2cbfd2b",
+   "what": "0x2cbfd10 load [r13+0x20] -> store (writes into the box)"
+  },
+  {
+   "broken": [
+    "escape stores",
+    "escape uses"
+   ],
+   "bytes": "f3->33",
+   "must_break": [
+    "escape stores"
+   ],
+   "va": "0x5c9b83d",
+   "what": "0x5c9b830 mov rbx, rsi -> mov [rbx], rsi (stores the arguments)"
+  },
+  {
+   "broken": [
+    "escape stores",
+    "escape uses"
+   ],
+   "bytes": "24->20",
+   "must_break": [
+    "escape stores"
+   ],
+   "va": "0x26004a5",
+   "what": "0x2600490 stores rdi at [rax+0x18], not its frame"
+  },
+  {
+   "broken": [
+    "escape stores",
+    "escape uses"
+   ],
+   "bytes": "24->20",
+   "must_break": [
+    "escape stores"
+   ],
+   "va": "0x25fffa5",
+   "what": "0x25fff90 stores rdi at [rax+0x18], not its frame"
+  },
+  {
+   "broken": [
+    "escape writes"
+   ],
+   "bytes": "8b->89",
+   "must_break": [
+    "escape writes"
+   ],
+   "va": "0x5a6e035",
+   "what": "0x5a6dd30 load [r12] -> store (writes the box slot)"
   }
  ],
  "slots": {
@@ -1162,5 +1656,22 @@
   "0x64e73a0": "0x3c13610",
   "0x64e7440": "0x5a6bfb0"
  },
- "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "wide_window": {
+  "loader fresh arm": [
+   "0x2cc12ab",
+   "0x2cc1827",
+   "0x2cc1890",
+   "0x2cc18f5",
+   "0x2cc2324",
+   "0x2cc23c9",
+   "0x2cc243e",
+   "0x2cc281f",
+   "0x2cc2b8e"
+  ],
+  "parent ready": [],
+  "poller": [
+   "0x2cb7970"
+  ]
+ }
 }

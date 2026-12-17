@@ -1,0 +1,133 @@
+{
+ "work_item": "RE-015-node115-info-api-request-enum-drop",
+ "component": "info-api",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": [
+  "cargo",
+  "+1.95.0",
+  "rustc",
+  "-p",
+  "mybin",
+  "--bin",
+  "mybin",
+  "--release",
+  "--offline",
+  "--locked",
+  "--",
+  "-C",
+  "save-temps"
+ ],
+ "bodies_sha256": "043de31aa7d99171f3abea5e29d9278c4745403f51804e92ed8a71144e0bc3c4",
+ "sources": {
+  "research/work-items/RE-015-node115-info-api-identity-batch-9/harness/Cargo.lock": "779beb61e0ba0616a80848274460339a9771009ecd4b92ed08ca0582abce4afb",
+  "research/work-items/RE-015-node115-info-api-identity-batch-9/harness/Cargo.toml": "7f60284e241b31c8148ffedf887b0922d7c203715b56b155d13f0cd003946a8e",
+  "research/work-items/RE-015-node115-info-api-identity-batch-9/harness/mybin/Cargo.toml": "d8841e1a4ef70163d2339748f7763e2d31073f78046d4cbf0a974ebf5f2d8ee5",
+  "research/work-items/RE-015-node115-info-api-identity-batch-9/harness/mybin/src/main.rs": "7a45ce870be9a10dc8a42c756219ef6eb49579b866e8b0f0d913c279268e42b2",
+  "research/work-items/RE-015-node115-info-api-identity-batch-9/harness/myinner/Cargo.toml": "322b734f061c1b7add6c89fb89d29130ab4ae7c3a779a6354e7cf1d6a36e3bf8",
+  "research/work-items/RE-015-node115-info-api-identity-batch-9/harness/myinner/src/axum.rs": "a103868de1c78ef61c10cce94df06a7872d773079cd40b68b8c90e5278c3546a",
+  "research/work-items/RE-015-node115-info-api-identity-batch-9/harness/myinner/src/lib.rs": "b5b883aa1b062d40fd5052a22f36ca73e43decc01dbb13fbec7f5ed41aa23507",
+  "research/work-items/RE-015-node115-info-api-identity-batch-9/harness/myinner/src/request.rs": "957b9fe06ff3c4e30a4d5a54a3713dfae30c6838af219ebd205e59bf1f155bdd",
+  "research/work-items/RE-015-node115-info-api-identity-batch-9/harness/myinner/src/timer.rs": "0846c3a6cf9d4b597c237e446e6eef39347be481c6f8e82ecc5e38a6b0620768",
+  "research/work-items/RE-015-node115-info-api-identity-batch-9/harness/mylib/Cargo.toml": "cbe1f01336c4a1968874e28a33554da5c38c66ca4f2cb2d4e3816d6d2972cfc3",
+  "research/work-items/RE-015-node115-info-api-identity-batch-9/harness/mylib/src/lib.rs": "5f05127a3941c685a2f23019a6ab87d7b56db90cfd605847cc922c5fb2841499"
+ },
+ "records": [
+  {
+   "id": "node115-info-api-i3921-drop-29eed70",
+   "start": 43969904,
+   "end": 43970018,
+   "harness": "batch9",
+   "symbol": "_ZN4core3ptr50drop_in_place$LT$myinner..request..InfoRequest$GT$17h00b3c823d3878c08E",
+   "jump_table_offsets": [
+    74,
+    72,
+    72,
+    47,
+    72,
+    72,
+    47,
+    47,
+    72,
+    47,
+    72,
+    47,
+    47,
+    72,
+    72,
+    72,
+    72,
+    72,
+    47,
+    72,
+    72,
+    72,
+    72,
+    72,
+    72,
+    72,
+    72,
+    72,
+    72,
+    72,
+    72,
+    47,
+    47,
+    72,
+    47,
+    72,
+    72,
+    72,
+    47,
+    72,
+    72,
+    72,
+    72,
+    47
+   ],
+   "source_offset": 0,
+   "target_sha256": "6480aaeb935f2448efaa8377130aecefef0cdac3998beaa4031eb82dd97c47f6",
+   "source_body_sha256": "043de31aa7d99171f3abea5e29d9278c4745403f51804e92ed8a71144e0bc3c4",
+   "relocations": [
+    {
+     "offset": 34,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 68,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 105,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "relocation_symbols": [
+    ".rodata._ZN4core3ptr50drop_in_place$LT$myinner..request..InfoRequest$GT$17h00b3c823d3878c08E",
+    "_rjem_sdallocx",
+    "_rjem_sdallocx"
+   ],
+   "destinations": [
+    6295136,
+    105772192,
+    105772192
+   ],
+   "comparison": {
+    "bytes": 114,
+    "raw_equal_bytes": 102,
+    "relocation_bytes": 12,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  }
+ ]
+}

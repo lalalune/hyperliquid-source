@@ -1,0 +1,21 @@
+work item: RE-015-node115-info-api-vault-summaries-future-drop
+rustc: rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 research/work-items/RE-015-node115-info-api-vault-summaries-future-drop/verify.py --rebuild --self-test
+rebuild: identical bodies and records
+rejected: target digest
+rejected: flipped body
+rejected: dropped relocation
+rejected: moved relocation
+rejected: shortened extent
+rejected: changed source
+rejected: missing record
+rejected: unwinder renamed to allocator
+8 negative controls rejected
+0x29e9e00..0x29e9eb1 batch6: _ZN4core3ptr78drop_in_place$LT$mylib..small_vault_summaries..$u7b$$u7b$closure$u7d$$u7d$$GT$17h61e46fd1ced85f57E
+PASS: 1 FDEs, 177 B compared, 165 raw-equal, 12 relocation bytes, 0 other differences
+
+$ overlaps.py   (after registering 0x29e9e00; empty output = no overlaps)
+$ python3 -B -m unittest tests.test_info_api_vault_summaries_future_drop_115
+Ran 2 tests in 7.749s
+
+OK

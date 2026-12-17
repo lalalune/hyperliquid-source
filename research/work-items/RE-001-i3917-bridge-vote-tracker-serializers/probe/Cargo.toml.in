@@ -12,6 +12,7 @@ crate-type = ["rlib"]
 [dependencies]
 serde = { version = "=1.0.229", features = ["derive"] }
 rmp-serde = "=1.3.0"
+primitive-types = { version = "=0.12.2", default-features = false, features = ["serde"] }
 base = { path = "base" }
 
 [profile.release]
@@ -28,7 +29,7 @@ path = "main.rs"
 serde = { path = "@VENDOR@/serde-1.0.229" }
 serde_core = { path = "@VENDOR@/serde_core-1.0.229" }
 serde_derive = { path = "@VENDOR@/serde_derive-1.0.229" }
-rmp-serde = { path = "@VENDOR@/rmp-serde-1.3.0" }
+rmp-serde = { path = "@RMPS@" }
 rmp = { path = "@RMP@" }
 byteorder = { path = "@VENDOR@/byteorder-1.5.0" }
 num-traits = { path = "@VENDOR@/num-traits-0.2.19" }

@@ -2,7 +2,8 @@ use std::collections::BTreeSet;
 
 use bridge::{
     has_bridge_quorum, has_bridge_quorum_for_voters, Bridge2State, BridgeMachineError,
-    BridgeRequestKey, BridgeTime, BridgeVoteOutcome, DepositVotePayload, EthEventId,
+    BridgeRequestKey, BridgeTime, BridgeVoteOutcome, DepositElectorate, DepositOutcome,
+    DepositVotePayload, DepositVoter, EthEventId, EthEventKey,
     Node115BridgeEvent, ValidatorSetSnapshot, ValidatorStake, BRIDGE2_AMOUNT_EXCLUSIVE_MAX,
     BRIDGE2_ERR_AMOUNT_OUT_OF_RANGE, BRIDGE2_ERR_MISSING_OR_FINALIZED_WITHDRAWAL,
     BRIDGE2_ERR_RECOVERY_FAILED, BRIDGE2_ERR_SIGNER_MISMATCH, BRIDGE2_ERR_VALIDATOR_SET_MISMATCH,
@@ -42,6 +43,18 @@ fn deposit_event(block_number: u64, log_index: u64) -> EthEventId {
         log_index,
         tx_hash: [block_number as u8; 32],
     }
+}
+
+fn vote_deposit(
+    state: &mut Bridge2State,
+    hot: u8,
+    event: &EthEventId,
+    payload: &DepositVotePayload,
+    now: BridgeTime,
+) -> Result<DepositOutcome, BridgeMachineError> {
+    let (validators, members) = (sample_valset(1), BTreeSet::new());
+    let electorate = DepositElectorate { validators: &validators, members: &members };
+    state.vote_eth_deposit(DepositVoter::Validator([hot; 20]), event, payload, now, electorate)
 }
 
 #[test]
@@ -109,91 +122,21 @@ fn bridge2_field_offsets_match_node115_serializer_layout() {
     assert_eq!(BRIDGE2_FIELD_OFFSETS[14], ("oaw", 0x1e4));
 }
 
+/// deposit_votes_emulated.rs compares every rule with the target code.
 #[test]
-fn deposit_voting_quorum_dedup_overflow_and_replay_protection() {
-    let valset = sample_valset(1);
+fn a_finished_deposit_is_credited_once() {
     let mut state = Bridge2State::new(ChainName::Mainnet, BRIDGE2_MAINNET_ADDRESS);
-    let ev = deposit_event(100, 0);
-    let payload = DepositVotePayload {
-        user: [0x42; 20],
-        usd: 5_000_000,
-    };
-    let t1 = BridgeTime::new(1000, 10, 0);
-
-    // Unknown validator rejected without modifying state
-    assert_eq!(
-        state.vote_eth_deposit([0x99; 20], ev.clone(), payload.clone(), t1, &valset),
-        Err(BridgeMachineError::UnknownValidator([0x99; 20]))
-    );
-    assert_eq!(state.bal, 0);
-
-    // Vote 1 (100/300) -> pending
-    assert_eq!(
-        state.vote_eth_deposit([0x11; 20], ev.clone(), payload.clone(), t1, &valset),
-        Ok(BridgeVoteOutcome::Pending {
-            votes: 1,
-            ok_discriminant: BRIDGE2_OK_DISCRIMINANT,
-        })
-    );
-    // Duplicate vote from same validator does not advance quorum
-    assert_eq!(
-        state.vote_eth_deposit([0x11; 20], ev.clone(), payload.clone(), t1, &valset),
-        Ok(BridgeVoteOutcome::Pending {
-            votes: 1,
-            ok_discriminant: BRIDGE2_OK_DISCRIMINANT,
-        })
-    );
-    // Vote 2 (200/300 = exact 2/3 tie) -> STILL pending!
-    assert_eq!(
-        state.vote_eth_deposit([0x22; 20], ev.clone(), payload.clone(), t1, &valset),
-        Ok(BridgeVoteOutcome::Pending {
-            votes: 2,
-            ok_discriminant: BRIDGE2_OK_DISCRIMINANT,
-        })
-    );
-    assert_eq!(state.bal, 0);
-
-    // Vote 3 (300/300 > 2/3) -> QuorumReached, credits bal, moves to finished_deposits_data
-    assert_eq!(
-        state.vote_eth_deposit([0x33; 20], ev.clone(), payload.clone(), t1, &valset),
-        Ok(BridgeVoteOutcome::QuorumReached {
-            votes: 3,
-            ok_discriminant: BRIDGE2_OK_DISCRIMINANT,
-        })
-    );
+    let event = deposit_event(100, 0);
+    let payload = DepositVotePayload { user: [0x42; 20], usd: 5_000_000 };
+    let mut vote = |hot| vote_deposit(&mut state, hot, &event, &payload, BridgeTime::new(1000, 10, 0));
+    assert_eq!(vote(0x99), Err(BridgeMachineError::UnknownValidator([0x99; 20])));
+    // 0x22 brings the stake to exactly two thirds, which is not enough.
+    for hot in [0x11, 0x11, 0x22] {
+        assert_eq!(vote(hot), Ok(DepositOutcome::Recorded));
+    }
+    assert_eq!(vote(0x33), Ok(DepositOutcome::Finished { credited: true }));
+    assert_eq!(vote(0x11), Ok(DepositOutcome::Recorded));
     assert_eq!(state.bal, 5_000_000);
-    assert_eq!(state.finished_deposits_data.len(), 1);
-    assert!(state.eth_id_to_deposit_votes.is_empty());
-
-    // Replay of already-finalized deposit rejected
-    assert_eq!(
-        state.vote_eth_deposit([0x11; 20], ev, payload, t1, &valset),
-        Err(BridgeMachineError::AlreadyFinalizedDeposit(deposit_event(
-            100, 0
-        )))
-    );
-
-    // Balance overflow is atomic (does not credit bal or finalize deposit)
-    state.bal = u64::MAX - 10;
-    let ev2 = deposit_event(101, 1);
-    let huge = DepositVotePayload {
-        user: [0x42; 20],
-        usd: 11,
-    };
-    assert!(state
-        .vote_eth_deposit([0x11; 20], ev2.clone(), huge.clone(), t1, &valset)
-        .is_ok());
-    assert!(state
-        .vote_eth_deposit([0x22; 20], ev2.clone(), huge.clone(), t1, &valset)
-        .is_ok());
-    assert_eq!(
-        state.vote_eth_deposit([0x33; 20], ev2.clone(), huge, t1, &valset),
-        Err(BridgeMachineError::BalanceOverflow {
-            balance: u64::MAX - 10,
-            amount: 11,
-        })
-    );
-    assert_eq!(state.bal, u64::MAX - 10);
     assert_eq!(state.finished_deposits_data.len(), 1);
 }
 
@@ -207,27 +150,22 @@ fn withdrawal_request_signing_adversarial_errors_and_finalization() {
     let dest = [0x66; 20];
     let nonce = 77u64;
 
-    // Boundary check at 0x0ccc_cccc_cccc_cccc -> 0x154
-    let err_cap = state
-        .request_withdrawal(user, dest, BRIDGE2_AMOUNT_EXCLUSIVE_MAX, nonce)
-        .unwrap_err();
-    assert_eq!(err_cap.discriminant(), Some(BRIDGE2_ERR_AMOUNT_OUT_OF_RANGE));
-    assert_eq!(state.bal, 10_000);
-
-    // Underflow -> "bridge2 withdrawal balance bug", balance unchanged
-    let err_under = state.request_withdrawal(user, dest, 10_001, nonce).unwrap_err();
-    assert_eq!(err_under.panic_message(), Some(BRIDGE2_WITHDRAWAL_BALANCE_BUG_MSG));
-    assert_eq!(state.bal, 10_000);
+    // Underflow -> "bridge2 withdrawal balance bug", balance unchanged. 0x44d83f0 has no
+    // other limit on the amount.
+    for usd in [10_001, BRIDGE2_AMOUNT_EXCLUSIVE_MAX] {
+        let err_under = state.request_withdrawal(user, dest, usd, nonce).unwrap_err();
+        assert_eq!(err_under.panic_message(), Some(BRIDGE2_WITHDRAWAL_BALANCE_BUG_MSG));
+        assert_eq!(state.bal, 10_000);
+    }
 
     // Valid withdrawal request debits bal
     let payload = state.request_withdrawal(user, dest, 2_500, nonce).unwrap();
     assert_eq!(state.bal, 7_500);
 
     // Duplicate (user, nonce) rejected without double-debiting
-    assert!(matches!(
-        state.request_withdrawal(user, dest, 100, nonce),
-        Err(BridgeMachineError::DuplicateWithdrawal(_))
-    ));
+    let duplicate = state.request_withdrawal(user, dest, 100, nonce).unwrap_err();
+    assert!(matches!(duplicate, BridgeMachineError::DuplicateWithdrawal(_)));
+    assert_eq!(duplicate.discriminant(), Some(0x9e));
     assert_eq!(state.bal, 7_500);
 
     // sign_withdrawal adversarial errors:
@@ -431,10 +369,8 @@ fn validator_set_signing_finalization_and_pruning_match_node115() {
     };
     for (blk, tm) in [(50, t_old), (120, t_eq), (150, t_new)] {
         let ev = deposit_event(blk, 0);
-        for hot in [[0x11; 20], [0x22; 20], [0x33; 20]] {
-            state
-                .vote_eth_deposit(hot, ev.clone(), p.clone(), tm, &valset_e1)
-                .unwrap();
+        for hot in [0x11, 0x22, 0x33] {
+            vote_deposit(&mut state, hot, &ev, &p, tm).unwrap();
         }
     }
     let w_old = BridgeRequestKey {
@@ -453,13 +389,13 @@ fn validator_set_signing_finalization_and_pruning_match_node115() {
     assert_eq!(pruned_wd, 1); // w_old (== cutoff) pruned, w_new (> cutoff) retained
     assert_eq!(state.last_pruned_deposit_block_number, 120);
     assert_eq!(state.finished_deposits_data.len(), 1);
-    assert_eq!(state.finished_deposits_data[0].eth_block_number, 150);
+    assert_eq!(state.finished_deposits_data.keys().next().map(|e: &EthEventKey| e.block_number), Some(150));
     assert!(!state.finished_withdrawal_to_time.contains_key(&w_old));
     assert!(state.finished_withdrawal_to_time.contains_key(&w_new));
 
     // Subsequent deposit vote at or below last_pruned_deposit_block_number (120) is rejected
     assert_eq!(
-        state.vote_eth_deposit([0x11; 20], deposit_event(120, 9), p, t_new, &valset_e1),
+        vote_deposit(&mut state, 0x11, &deposit_event(120, 9), &p, t_new),
         Err(BridgeMachineError::PrunedDepositBlock {
             block_number: 120,
             last_pruned: 120,

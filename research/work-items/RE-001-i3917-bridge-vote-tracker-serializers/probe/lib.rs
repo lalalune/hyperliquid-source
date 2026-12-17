@@ -1,9 +1,12 @@
 //! Probe: Bridge2 vote-tracker MessagePack serializers (VoteTrackerInner, rmp-serde 1.3.0).
 //!
-//! Field names name/hsc/i and the L1Map container come from the target; hsc is a unit struct
-//! (rmp writes an empty array). K and V are stand-ins chosen only for their size: the tracker
-//! row (K, UniqueKeyState<V>) is 104 bytes for the withdrawal trackers and 48 bytes for the
-//! validator-set trackers. Their real types are not identified here.
+//! Field names name/hsc/i, qst/vts, the QuorumStatus Q/N variants and the L1Map container come
+//! from the target; hsc is a unit struct (rmp writes an empty array). The validator-set trackers
+//! vote on V = () (the Q payload is written as nil); one withdrawal tracker votes on an impl-serde
+//! H256 (written as a 0x-hex string by to_hex_raw), the other on WithdrawalVote. K, A, B and S are stand-ins
+//! chosen only for their size: tracker rows are 104 bytes (withdrawal) and 48 bytes (validator
+//! set); ValueState rows are 104 bytes (signature) and 32 bytes (unit). Their real types are not
+//! identified here.
 #![forbid(unsafe_code)]
 
 pub use base::l1_map::*;
@@ -15,22 +18,32 @@ use crate::l1_map::L1Map;
 pub enum QuorumStatus<V> { Q(V), N }
 
 #[derive(Serialize)]
-pub struct UniqueKeyState<V> { pub qst: QuorumStatus<V>, pub vts: L1Map<V, ()> }
+pub struct ValueState<A, B, S> { pub vks: L1Map<A, S>, pub hvs: L1Map<B, S> }
+
+#[derive(Serialize)]
+pub struct Sig { pub r: [u64; 4], pub s: [u64; 4], pub v: u8 }
+
+#[derive(Serialize)]
+pub struct UniqueKeyState<V, A, B, S> { pub qst: QuorumStatus<V>, pub vts: L1Map<V, ValueState<A, B, S>> }
 
 #[derive(Serialize)]
 pub struct NoopHardQuorumPolicy;
 
 #[derive(Serialize)]
-pub struct VoteTrackerInner<P, K, V> { pub name: String, pub hsc: P, pub i: L1Map<K, UniqueKeyState<V>> }
+pub struct VoteTrackerInner<P, K, V, A, B, S> { pub name: String, pub hsc: P, pub i: L1Map<K, UniqueKeyState<V, A, B, S>> }
 
 }
 pub use bridge::*;
 use serde::Serialize;
 /// Two 104-byte-row and two 48-byte-row instances: four distinct collect_seq callees.
-pub type Ws = VoteTrackerInner<NoopHardQuorumPolicy, [u8; 32], ([u8; 20], u64)>;
-pub type Wf = VoteTrackerInner<NoopHardQuorumPolicy, [u8; 32], (u64, [u8; 20])>;
-pub type Vs = VoteTrackerInner<NoopHardQuorumPolicy, u64, u32>;
-pub type Vf = VoteTrackerInner<NoopHardQuorumPolicy, u64, i32>;
+/// Vote value of the other withdrawal tracker: field names destination and usd come from the target.
+#[derive(Serialize)]
+pub struct WithdrawalVote { pub destination: primitive_types::H160, pub usd: u64 }
+
+pub type Ws = VoteTrackerInner<NoopHardQuorumPolicy, [u8; 32], WithdrawalVote, [u8; 32], [u8; 20], ()>;
+pub type Wf = VoteTrackerInner<NoopHardQuorumPolicy, [u8; 32], primitive_types::H256, [u8; 32], [u8; 20], ()>;
+pub type Vs = VoteTrackerInner<NoopHardQuorumPolicy, u64, (), [u8; 32], [u8; 20], Sig>;
+pub type Vf = VoteTrackerInner<NoopHardQuorumPolicy, u64, (), [u8; 32], [u8; 20], ()>;
 
 pub fn enc<T: Serialize>(t: &T) -> Vec<u8> {
     let mut buf = Vec::new();

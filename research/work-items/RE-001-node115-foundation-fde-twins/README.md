@@ -6,6 +6,40 @@
 - Registry: windows are written to the shard `research/byte-windows/fde-twins-foundation.json`, listed in `research/byte-windows.json`.
 - Scope: complete `.eh_frame` FDEs in `.text` that overlap no registered node #115 window and whose whole body repeats an already registered offset-aligned foundation window. Excluded: TLS/relaxed relocations, partial FDEs, windows shorter than 24 bytes, and any gate change.
 
+## Follow-up to upper-twin retirement
+
+Commit `fe03a5a501` retired eight upper canonicals still referenced by
+19 foundation windows. Verification first failed on `node115-upper-twin-475b9e0`.
+[The audit](retired-canonicals.json) retains the 19 original comparisons and
+registry rows, along with all 135 resolved fields in the lower, upper and
+original compiler-sibling FDEs on #115.
+
+At `0x27760e0`, `0x2c87cd0` and `0x2dda650`, each 226-byte body agrees with the
+[compiler input](../RE-009-node115-abci-hash-batch-identity/compiled.json) for
+`0x22fc7f0` outside six recorded relocation fields. All six destinations also
+agree, corroborated at `0x29e2460` and `0x2c9fb70`. These three IDs now refer
+directly to the archived compiler input. This does not establish identical
+source types. The remaining 16 windows (4,392 bytes) differ from their original
+siblings at 53 fields in total and have no equal-destination live counterpart
+among same-size windows. In particular, `0x36cf2f0` agreed with the retired
+`0x3d839f0` but differs from `0x22fc7f0` at offsets 79 and 214.
+
+The foundation packet now contains 1,307 rows and 298,879 bytes. The original
+compiler comparisons have 273,188 raw-equal bytes. Of 506 Wave 3 placements,
+498 survive with their active source and evidence unchanged, including two
+of the three direct matches. The eight retired partial placements leave all
+their differing fields unresolved. Their earlier inputs and predictions stay
+available to replay Wave 3 without registering them. The original comparisons
+below remain historical. The foundation FDE twin test replays the audit and
+18 mutations of relocation operands.
+
+The original Wave 3 double build failed at `0x2823500` after retirement
+because its active source was gone. Historical replay now uses the eight
+original compiler slices, verifies their masked hashes and reproduces all
+1,117 previous comparisons. Of those, 1,109 retain their active spans. The
+eight retirements remove 140 bytes of Wave 3 gains. The current foundation
+shard has 279,308 raw-equal bytes, including 6,120 Wave 3 placement gains.
+
 ## Question
 
 Which unwind-indexed functions that are not yet in the measured denominator have bodies that the pinned compiler output of an existing foundation window already reproduces, and which relocation targets remain unproven?
@@ -55,7 +89,7 @@ Normalization mask: only the 4-byte relocation fields listed per record in `wind
 - Component and dependency attribution is inherited from the canonical window. Caller-based ownership of each twin is not established, and a shared generic helper counted here is not foundation completion.
 - No gate is requested. The foundation `identity` gate remains false.
 
-## Rule (h) audit (open, 2026-12-17)
+## Historical rule (h) audit before upper-canonical retirement (2026-12-17)
 
 Rule (h), applied to the upper-twin packets in fe03a5a501 (issue 3929), allows a twin to reuse a sibling's source only when every relocation-masked site resolves to the same destination in both. This packet's acceptance rule 3 only requires the same ELF section. `rule_h_audit.py` recomputes both destinations of every PC-relative field from node 115 bytes. It changes nothing in the registry, and writes `rule-h-audit.json` (the open windows, their current registry source and the files that cite them) and `rule-h-audit.log`:
 

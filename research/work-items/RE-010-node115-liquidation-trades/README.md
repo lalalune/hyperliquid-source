@@ -63,10 +63,8 @@ the Rust source fail the replay test.
 
 ## Limits
 
-- What becomes of the list is not covered. `0x22f09c0` gets it with the word `0x80008` if everything
-  was taken and `0x90009` if not, and `0x241a3c0` takes the result.
-- The first half of the step, at `0x2be880a..0x2be90c0`, which chooses the accounts and counts them,
-  and the second look at the account after the trades are not covered.
+- What becomes of the list is not covered. Which accounts are planned, the order of the calls and the
+  look after the trades are in `RE-010-node115-liquidation-step`.
 - `0x449bd50` can refuse a trade whose value does not fit. The limit on the size rules that out here.
 - The Rust code does not report saturated sums.
 - `verification.json` lists the instructions that no row reached. Apart from that refusal they are

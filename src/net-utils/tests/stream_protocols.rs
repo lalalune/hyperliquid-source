@@ -310,3 +310,70 @@ fn abci_map_row_charges_each_four_limb_group_before_reading_it() {
         payload.extend([1; 4]);
     }
 }
+
+#[test]
+fn abci_fixed_words_report_usize_at_the_slice_boundary() {
+    use bincode_fork::{Decode, DecoderImpl, IntegerType, SliceReader};
+
+    // Kind0, empty blob, height, Fixed. The prefix costs 4 + 8 + 8 + 4.
+    for (prefix, charge) in [(&[0, 0, 7, 2][..], 32), (&[0, 0, 7, 2, 1][..], 40)] {
+        for (marker, found) in [(254, IntegerType::U128), (255, IntegerType::Reserved)] {
+            for (available, left) in [(8, 7), (9, 9)] {
+                let mut payload = prefix.to_vec();
+                payload.resize(prefix.len() + available, marker);
+                let mut decoder = DecoderImpl::new(
+                    SliceReader::new(&payload),
+                    standard().with_limit_bytes(charge),
+                );
+                assert_eq!(
+                    AbciStreamGreeting::decode(&mut decoder),
+                    Err(DecodeError::InvalidIntegerType {
+                        expected: IntegerType::Usize,
+                        found,
+                    })
+                );
+                assert_eq!(decoder.bytes_read(), charge);
+                assert_eq!(decoder.reader().remaining().len(), left);
+            }
+        }
+    }
+}
+
+#[test]
+fn abci_fixed_last_word_checks_budget_before_marker_inside_one_frame() {
+    use bincode_fork::IntegerType;
+    use net_utils::TcpError;
+
+    let mut payload = vec![0, 0, 7, 2];
+    payload.extend([0; 2 * (2 + 2048)]); // two complete records
+    payload.extend([1, 255]); // third record ends with a reserved marker
+    let len = payload.len() as u64;
+    let mut wire = (len as u32).to_be_bytes().to_vec();
+    wire.push(0);
+    wire.extend(payload);
+    wire.extend([0, 0, 0, 1, 0, 5]);
+
+    let charge = 24 + 2 * 2064 + 16;
+    for (limit, expected) in [
+        (charge - 1, DecodeError::LimitExceeded),
+        (
+            charge,
+            DecodeError::InvalidIntegerType {
+                expected: IntegerType::Usize,
+                found: IntegerType::Reserved,
+            },
+        ),
+    ] {
+        let mut input = Cursor::new(&wire);
+        let result = read_bincode_frame::<_, AbciStreamGreeting>(&mut input, len, len, Some(limit));
+        let Err(TcpError::BincodeDecode(error)) = result else {
+            panic!("expected decoder failure at limit {limit}")
+        };
+        assert_eq!(error, expected);
+        assert_eq!(input.position(), 5 + len);
+        assert_eq!(
+            read_bincode_frame::<_, AbciStreamGreeting>(&mut input, 1, 1, Some(4)).unwrap(),
+            AbciStreamGreeting::Kind5
+        );
+    }
+}

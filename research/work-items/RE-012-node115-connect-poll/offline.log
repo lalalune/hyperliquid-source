@@ -98,3 +98,32 @@ test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 exit 0
+
+--- 2026-12-17 refresh after bc956880c6 changed src/net-utils (link layout)
+$ python3 -B check.py work/tp/cp1 (pre-refresh): records.json differs; only rebuilt.sha256 changed, 108 bytes inside relocation fields, comparison counts identical
+$ python3 -B research/work-items/RE-012-node115-connect-poll/check.py cp1
+{
+ "native": {
+  "start": 95102592,
+  "end": 95104601,
+  "sha256": "5f642b875e6f983d6bd55615e454cf73bf3fd14a10014d56b8bcb3002106f742",
+  "instructions": 399,
+  "frame": "sub rsp,0x8f8",
+  "calls": 53
+ },
+ "rebuilt": {
+  "bytes": 2066,
+  "sha256": "232768be2cec20fa11a7129aac2e69752e66e61b5ea5702333655bbfdb563905",
+$ python3 -B research/work-items/RE-012-node115-connect-poll/check.py cp2
+{
+ "native": {
+  "start": 95102592,
+  "end": 95104601,
+  "sha256": "5f642b875e6f983d6bd55615e454cf73bf3fd14a10014d56b8bcb3002106f742",
+  "instructions": 399,
+  "frame": "sub rsp,0x8f8",
+  "calls": 53
+ },
+ "rebuilt": {
+  "bytes": 2066,
+  "sha256": "232768be2cec20fa11a7129aac2e69752e66e61b5ea5702333655bbfdb563905",

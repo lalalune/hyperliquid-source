@@ -1,0 +1,18 @@
+[package]
+name = "node115-exchange-outcome-deploy-limit"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[[bin]]
+name = "exchange_outcome_deploy_limit"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 3
+codegen-units = 16
+lto = "thin"
+overflow-checks = true
+
+[workspace]

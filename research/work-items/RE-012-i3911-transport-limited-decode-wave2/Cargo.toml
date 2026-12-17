@@ -1,0 +1,28 @@
+[workspace]
+
+[package]
+name = "transport-limited-decode-wave2"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[dependencies]
+tokio = { version = "=1.53.1", default-features = false, features = ["rt-multi-thread", "parking_lot"] }
+parking_lot = "=0.12.3"
+bincode-fork = { path = "../../../src/bincode-fork" }
+node115-base = { path = "../../../src/node115-base" }
+
+[features]
+s1568 = []
+s1750 = []
+s2245 = []
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true
+codegen-units = 5
+
+[profile.release.package."*"]
+codegen-units = 64

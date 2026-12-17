@@ -1,0 +1,6434 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-011-i3917-bridge-relocations-wave1",
+  "component": "bridge",
+  "issue": 3917,
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "summary": {
+    "windows": 64,
+    "total_bytes": 41187,
+    "raw_equal_bytes_before": 38546,
+    "raw_equal_bytes_after": 39742,
+    "raw_equal_gain_bytes": 1196,
+    "raw_equal_windows_after": 1,
+    "non_relocation_diffs_total": 0,
+    "total_relocations": 707,
+    "relocations_placed": 314,
+    "relocations_remaining": 393,
+    "shift8_controls_failed": 314,
+    "bitflip_controls_failed": 64,
+    "va_shift1_controls_failed": 64,
+    "reversibility_verified": 64,
+    "placed_bin_sha256": "e4104ae258b253bc21ef9d9b35f76983f1a73c3d3c0482833b0479310da1172a"
+  },
+  "records": [
+    {
+      "id": "node115-i3917-bridge-cid-registry-chain-collect-1533700",
+      "label": "Contract registry per-chain collect, BTreeMap<EvmChain, BTreeMap<Cid, H160>> FromIterator with stable sort via GOT, 0x1533700",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 22230784,
+      "end": 22231544,
+      "size": 760,
+      "target_body_sha256": "4fe02eadf01b71f8411349e546151693542cba66c57bf912fc77db107fa37363",
+      "placed_offset": 0,
+      "placed_body_sha256": "63159d7d3e8f21cbc9d44d314ced4747029e488ca4a5c91ee32dcdd12d251a8d",
+      "source_offset": 0,
+      "source_body_sha256": "63159d7d3e8f21cbc9d44d314ced4747029e488ca4a5c91ee32dcdd12d251a8d",
+      "relocations": [
+        {
+          "offset": 279,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 468,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 609,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 643,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 661,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 682,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 703,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 718,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 742,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 117,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772184,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-141e264"
+        },
+        {
+          "offset": 142,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772160,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0315"
+        },
+        {
+          "offset": 359,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772160,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0315"
+        },
+        {
+          "offset": 532,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 573,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 21802064,
+          "oracle": "disjoint_foundation_direct:node115-coll-w12-14cac50"
+        },
+        {
+          "offset": 630,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772176,
+          "oracle": "rela_dyn_got_to_foundation:node115-reserve-failure-141e251"
+        },
+        {
+          "offset": 669,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772224,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680cab"
+        },
+        {
+          "offset": 690,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772224,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680cab"
+        },
+        {
+          "offset": 726,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772224,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680cab"
+        },
+        {
+          "offset": 750,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 104794704,
+          "oracle": "elf_plt:_Unwind_Resume"
+        },
+        {
+          "offset": 756,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772224,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680cab"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 691,
+      "raw_equal_bytes_after": 735,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-cid-registry-row-collect-1533a00",
+      "label": "Contract registry row collect, BTreeMap<Cid, H160> FromIterator with stable sort via GOT, 0x1533a00",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 22231552,
+      "end": 22232369,
+      "size": 817,
+      "target_body_sha256": "fc443f28d062a8653486249752f206949aba9e4251cd3f440bab2623145ae7cc",
+      "placed_offset": 760,
+      "placed_body_sha256": "8d93b99fba5f94b781e44050b7d0a83eb01e932bfa43cc92a37abd0aae076b92",
+      "source_offset": 760,
+      "source_body_sha256": "8d93b99fba5f94b781e44050b7d0a83eb01e932bfa43cc92a37abd0aae076b92",
+      "relocations": [
+        {
+          "offset": 268,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 465,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 609,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 106,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772184,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-141e264"
+        },
+        {
+          "offset": 131,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772160,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0315"
+        },
+        {
+          "offset": 323,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772160,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0315"
+        },
+        {
+          "offset": 526,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 567,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 21802064,
+          "oracle": "disjoint_foundation_direct:node115-coll-w12-14cac50"
+        },
+        {
+          "offset": 630,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772176,
+          "oracle": "rela_dyn_got_to_foundation:node115-reserve-failure-141e251"
+        },
+        {
+          "offset": 649,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105778808,
+          "oracle": "rela_dyn_got_to_foundation:node115-rust-vendor-w7-rust-core-152d9b0"
+        },
+        {
+          "offset": 680,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 22263504,
+          "oracle": "disjoint_foundation_direct:node115-w3-thinlto-rust-alloc-153b6d0"
+        },
+        {
+          "offset": 696,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772224,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680cab"
+        },
+        {
+          "offset": 743,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 751,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 104794704,
+          "oracle": "elf_plt:_Unwind_Resume"
+        },
+        {
+          "offset": 791,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 22263504,
+          "oracle": "disjoint_foundation_direct:node115-w3-thinlto-rust-alloc-153b6d0"
+        },
+        {
+          "offset": 807,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 104794704,
+          "oracle": "elf_plt:_Unwind_Resume"
+        },
+        {
+          "offset": 813,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772224,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680cab"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 755,
+      "raw_equal_bytes_after": 807,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-arbitrum-contract-registry-154d390",
+      "label": "Arbitrum Bridge2 and Usdc2 contract-address registry with the per-chain contract_addresses json overlay, 0x154d390",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 22336400,
+      "end": 22341994,
+      "size": 5594,
+      "target_body_sha256": "9c085884276c17db02ceaf7873fced4c81c938552df7570d6be1718c9889d512",
+      "placed_offset": 1577,
+      "placed_body_sha256": "39f270f0111155ba7d4bccff27636527d9867be54f251e3c0d0d4c94ee4a45eb",
+      "source_offset": 1577,
+      "source_body_sha256": "39f270f0111155ba7d4bccff27636527d9867be54f251e3c0d0d4c94ee4a45eb",
+      "relocations": [
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 109,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 166,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 355,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 394,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 444,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 815,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 907,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 946,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1078,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1193,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1232,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1282,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1647,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1825,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1844,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1907,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1938,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1960,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1975,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2030,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 2036,
+          "width": 4,
+          "kind": 2,
+          "addend": 20
+        },
+        {
+          "offset": 2066,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2071,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2148,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2171,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2191,
+          "width": 4,
+          "kind": 2,
+          "addend": 20
+        },
+        {
+          "offset": 2208,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2215,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2810,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 3146,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 3823,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 4495,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 5002,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 5036,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 5043,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 5061,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 5081,
+          "width": 4,
+          "kind": 2,
+          "addend": 20
+        },
+        {
+          "offset": 5098,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 5105,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 5176,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 5194,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 5212,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 5240,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 5247,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 5254,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 5282,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 5297,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 5312,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 5327,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 5390,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 5447,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 5514,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 5564,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 132,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 22471104,
+          "oracle": "disjoint_foundation_direct:node115-rsc-156e1c0"
+        },
+        {
+          "offset": 248,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105773904,
+          "oracle": "elf_rela_dyn_dynsym:memcmp"
+        },
+        {
+          "offset": 467,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 22471104,
+          "oracle": "disjoint_foundation_direct:node115-rsc-156e1c0"
+        },
+        {
+          "offset": 871,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 22263504,
+          "oracle": "disjoint_foundation_direct:node115-w3-thinlto-rust-alloc-153b6d0"
+        },
+        {
+          "offset": 972,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 22471104,
+          "oracle": "disjoint_foundation_direct:node115-rsc-156e1c0"
+        },
+        {
+          "offset": 1084,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105773904,
+          "oracle": "elf_rela_dyn_dynsym:memcmp"
+        },
+        {
+          "offset": 1305,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 22471104,
+          "oracle": "disjoint_foundation_direct:node115-rsc-156e1c0"
+        },
+        {
+          "offset": 1703,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 22263504,
+          "oracle": "disjoint_foundation_direct:node115-w3-thinlto-rust-alloc-153b6d0"
+        },
+        {
+          "offset": 1863,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 1986,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772776,
+          "oracle": "rela_dyn_got_to_foundation:node115-thinlto-141e3a0"
+        },
+        {
+          "offset": 2221,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105773552,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-5c87d50"
+        },
+        {
+          "offset": 3343,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 3379,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 3402,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 3514,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 3940,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 4160,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 4628,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 4885,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 5049,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105773552,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-5c87d50"
+        },
+        {
+          "offset": 5111,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105773552,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-5c87d50"
+        },
+        {
+          "offset": 5182,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105773104,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680c10"
+        },
+        {
+          "offset": 5200,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105773104,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680c10"
+        },
+        {
+          "offset": 5218,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105773104,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680c10"
+        },
+        {
+          "offset": 5273,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772704,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680c30"
+        },
+        {
+          "offset": 5288,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105773104,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680c10"
+        },
+        {
+          "offset": 5303,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105773104,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680c10"
+        },
+        {
+          "offset": 5318,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105773104,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680c10"
+        },
+        {
+          "offset": 5333,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105773104,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680c10"
+        },
+        {
+          "offset": 5350,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 22291248,
+          "oracle": "disjoint_foundation_direct:node115-coll-w12-1542330"
+        },
+        {
+          "offset": 5365,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 22291248,
+          "oracle": "disjoint_foundation_direct:node115-coll-w12-1542330"
+        },
+        {
+          "offset": 5479,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772224,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680cab"
+        },
+        {
+          "offset": 5551,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 5572,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 104794704,
+          "oracle": "elf_plt:_Unwind_Resume"
+        },
+        {
+          "offset": 5578,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772224,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680cab"
+        },
+        {
+          "offset": 5584,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772224,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680cab"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 5242,
+      "raw_equal_bytes_after": 5382,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-cid-registry-chain-fold-155c8d0",
+      "label": "Contract registry per-chain conversion fold over the EvmChain map IntoIter, 0x155c8d0",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 22399184,
+      "end": 22399570,
+      "size": 386,
+      "target_body_sha256": "8e64dc57c6533557d245f830004047b8ee0076a9966fa72125dd096a85bf0e47",
+      "placed_offset": 7171,
+      "placed_body_sha256": "ddb776cba830723776548a7c56a0b3d13bf0e04b37183da90f273c25bc560c7e",
+      "source_offset": 7171,
+      "source_body_sha256": "ddb776cba830723776548a7c56a0b3d13bf0e04b37183da90f273c25bc560c7e",
+      "relocations": [
+        {
+          "offset": 119,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 246,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 330,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 368,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 376,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 104794704,
+          "oracle": "elf_plt:_Unwind_Resume"
+        },
+        {
+          "offset": 382,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772224,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680cab"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 362,
+      "raw_equal_bytes_after": 370,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-cid-registry-row-fold-155cd10",
+      "label": "Contract registry row fold, short-string key and 20-byte address parse per entry, 0x155cd10",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 22400272,
+      "end": 22400711,
+      "size": 439,
+      "target_body_sha256": "f48e8df2b75f6b6475d44c3b01b985d168505f99cb847ad37f6c041d93142558",
+      "placed_offset": 7557,
+      "placed_body_sha256": "d7a072bdc49037407f9326a5dc8749e82da3cd4810c02c4f59d2a2f6eb4901bd",
+      "source_offset": 7557,
+      "source_body_sha256": "d7a072bdc49037407f9326a5dc8749e82da3cd4810c02c4f59d2a2f6eb4901bd",
+      "relocations": [
+        {
+          "offset": 157,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 180,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 322,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 329,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 336,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 107,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 22263504,
+          "oracle": "disjoint_foundation_direct:node115-w3-thinlto-rust-alloc-153b6d0"
+        },
+        {
+          "offset": 279,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 22263504,
+          "oracle": "disjoint_foundation_direct:node115-w3-thinlto-rust-alloc-153b6d0"
+        },
+        {
+          "offset": 352,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772704,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680c30"
+        },
+        {
+          "offset": 407,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 22263504,
+          "oracle": "disjoint_foundation_direct:node115-w3-thinlto-rust-alloc-153b6d0"
+        },
+        {
+          "offset": 423,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 104794704,
+          "oracle": "elf_plt:_Unwind_Resume"
+        },
+        {
+          "offset": 429,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772224,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680cab"
+        },
+        {
+          "offset": 435,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772224,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680cab"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 391,
+      "raw_equal_bytes_after": 419,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-evm-chain-display-1603620",
+      "label": "EvmChain Display (strum derive): jump table over 11 chain names, Formatter::pad per arm, 0x1603620",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 23082528,
+      "end": 23082781,
+      "size": 253,
+      "target_body_sha256": "65e8488cd17f6b7d51551b85b6c0046eb9b3fa0463032c69a6f24dea8604afcb",
+      "placed_offset": 7996,
+      "placed_body_sha256": "1314062894794995c2efc688003b697888299073305e4d53aab944f4a0232b70",
+      "source_offset": 7996,
+      "source_body_sha256": "1314062894794995c2efc688003b697888299073305e4d53aab944f4a0232b70",
+      "relocations": [
+        {
+          "offset": 9,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 46,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 67,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 88,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 109,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 130,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 151,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 172,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 193,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 214,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 235,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 39,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772832,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-167fa70"
+        },
+        {
+          "offset": 60,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772832,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-167fa70"
+        },
+        {
+          "offset": 81,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772832,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-167fa70"
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772832,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-167fa70"
+        },
+        {
+          "offset": 123,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772832,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-167fa70"
+        },
+        {
+          "offset": 144,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772832,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-167fa70"
+        },
+        {
+          "offset": 165,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772832,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-167fa70"
+        },
+        {
+          "offset": 186,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772832,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-167fa70"
+        },
+        {
+          "offset": 207,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772832,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-167fa70"
+        },
+        {
+          "offset": 228,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772832,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-167fa70"
+        },
+        {
+          "offset": 249,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772832,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-167fa70"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 161,
+      "raw_equal_bytes_after": 205,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fde-comptwin-301b5a0",
+      "label": "Release signature entry (0x36d5a80) [FDE twin of 0x36d5a80; every relocation destination equals the canonical one]",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 50443680,
+      "end": 50443884,
+      "size": 204,
+      "target_body_sha256": "24086b987a4927c7581758c641d1382ea86c49b3f7a1420515b57c41ec4b101d",
+      "placed_offset": 8249,
+      "placed_body_sha256": "1b451f1b624295e8e975dcb25afe10ae208349ff5618a9519183809f7c9d5725",
+      "source_offset": 8249,
+      "source_body_sha256": "1b451f1b624295e8e975dcb25afe10ae208349ff5618a9519183809f7c9d5725",
+      "relocations": [
+        {
+          "offset": 91,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 154,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 125,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 192,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 200,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 104794704,
+          "oracle": "elf_plt:_Unwind_Resume"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 185,
+      "raw_equal_bytes_after": 197,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fde-comptwin-301cac0",
+      "label": "Release a vote row (0x36d6610) [FDE twin of 0x36d6610; every relocation destination equals the canonical one]",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 50449088,
+      "end": 50449292,
+      "size": 204,
+      "target_body_sha256": "75365f7d427ba352539d107bde4da7fcc4b936276b11367fdd89f83a330f96a5",
+      "placed_offset": 8453,
+      "placed_body_sha256": "3be93b68988aae0e6b0e310971db6e87429fed7dada45c208a7e58929ee61cf5",
+      "source_offset": 8453,
+      "source_body_sha256": "3be93b68988aae0e6b0e310971db6e87429fed7dada45c208a7e58929ee61cf5",
+      "relocations": [
+        {
+          "offset": 91,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 154,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 200,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 125,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 192,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 185,
+      "raw_equal_bytes_after": 193,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fde-comptwin-301f8b0",
+      "label": "Release a signature row (0x36d85a0) [FDE twin of 0x36d85a0; every relocation destination equals the canonical one]",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 50460848,
+      "end": 50461052,
+      "size": 204,
+      "target_body_sha256": "59dce34d0d5d6d1460cab1bf7908c3aaaabda3949464566ee1a22e1c3954cc8c",
+      "placed_offset": 8657,
+      "placed_body_sha256": "333f6a5b981169bfcd289e03ce8eb7b7bb0a7233ddf3db3b9da5ca80a2d28074",
+      "source_offset": 8657,
+      "source_body_sha256": "333f6a5b981169bfcd289e03ce8eb7b7bb0a7233ddf3db3b9da5ca80a2d28074",
+      "relocations": [
+        {
+          "offset": 91,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 154,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 200,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 125,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 192,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 185,
+      "raw_equal_bytes_after": 193,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fde-comptwin-34a6790",
+      "label": "Release signature entry (0x36d5a80) [FDE twin of 0x36d5a80; every relocation destination equals the canonical one]",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 55207824,
+      "end": 55208028,
+      "size": 204,
+      "target_body_sha256": "e3d5eb4800216db7283a2def22f1f0313733b3f587eb03be554cea77ed9c6266",
+      "placed_offset": 8861,
+      "placed_body_sha256": "ddadba1c63777d0cbd660401b8dd26aada7f54b8b4853a19b8df07358db3f353",
+      "source_offset": 8861,
+      "source_body_sha256": "ddadba1c63777d0cbd660401b8dd26aada7f54b8b4853a19b8df07358db3f353",
+      "relocations": [
+        {
+          "offset": 91,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 154,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 125,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 192,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 200,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 104794704,
+          "oracle": "elf_plt:_Unwind_Resume"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 185,
+      "raw_equal_bytes_after": 197,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-map-removal-34a6ad0",
+      "label": "Release a vote row, second copy (0x34a6ad0)",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 55208656,
+      "end": 55208860,
+      "size": 204,
+      "target_body_sha256": "d9cc28ccedef5efff659f67c4e6848c40291a164450779c477f9c803d33b3d0a",
+      "placed_offset": 9065,
+      "placed_body_sha256": "53efb870ad3263aa7e7d0df88073a9c36a40012c25c0d81d842b3fabe0832ba0",
+      "source_offset": 9065,
+      "source_body_sha256": "53efb870ad3263aa7e7d0df88073a9c36a40012c25c0d81d842b3fabe0832ba0",
+      "relocations": [
+        {
+          "offset": 91,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 154,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 200,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 125,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 192,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 185,
+      "raw_equal_bytes_after": 193,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-map-removal-34a76d0",
+      "label": "Release a signature row, second copy (0x34a76d0)",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 55211728,
+      "end": 55211932,
+      "size": 204,
+      "target_body_sha256": "43ee4956220510e10d56bc5bd512e7de476e279d51a1e316870afce8f3360f91",
+      "placed_offset": 9269,
+      "placed_body_sha256": "70cdf069d0a00387c0e9a7fbeef0f2e2bc27ac375ebf3e9262ed5205b110544f",
+      "source_offset": 9269,
+      "source_body_sha256": "70cdf069d0a00387c0e9a7fbeef0f2e2bc27ac375ebf3e9262ed5205b110544f",
+      "relocations": [
+        {
+          "offset": 91,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 154,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 200,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 125,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 192,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 185,
+      "raw_equal_bytes_after": 193,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-quorum-check-34affe0",
+      "label": "Panic for a hard voter row (0x34affe0)",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 55246816,
+      "end": 55246835,
+      "size": 19,
+      "target_body_sha256": "e752a50e935b1576bfbbd0afe5e21b63556da40e5cc2b79c1bda0ba8a06a4103",
+      "placed_offset": 9473,
+      "placed_body_sha256": "e49c72bbf8d88759c7051b94ab939c769c10fea279053011ba4ff3c3f44183d9",
+      "source_offset": 9473,
+      "source_body_sha256": "e49c72bbf8d88759c7051b94ab939c769c10fea279053011ba4ff3c3f44183d9",
+      "relocations": [
+        {
+          "offset": 4,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 15,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105783064,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680c90"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 11,
+      "raw_equal_bytes_after": 15,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-map-removal-35ad220",
+      "label": "Remove a signature row from a leaf (0x35ad220)",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 56283680,
+      "end": 56287033,
+      "size": 3353,
+      "target_body_sha256": "ac92295ed2dcef8b9e43dc81419dea3c8ff54c2b7e52443bc3cc305a85b75d12",
+      "placed_offset": 9492,
+      "placed_body_sha256": "16310b54b82409295e6c3351fa39753c9d181b31164a16bde8dff1103537348d",
+      "source_offset": 9492,
+      "source_body_sha256": "16310b54b82409295e6c3351fa39753c9d181b31164a16bde8dff1103537348d",
+      "relocations": [
+        {
+          "offset": 1597,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1609,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1632,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1657,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 3190,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 3233,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 3245,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 3252,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 3272,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 3279,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 3299,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 3311,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 3335,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 3343,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 117,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772392,
+          "oracle": "elf_rela_dyn_dynsym:memmove"
+        },
+        {
+          "offset": 569,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772392,
+          "oracle": "elf_rela_dyn_dynsym:memmove"
+        },
+        {
+          "offset": 621,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772296,
+          "oracle": "elf_rela_dyn_dynsym:memcpy"
+        },
+        {
+          "offset": 744,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772392,
+          "oracle": "elf_rela_dyn_dynsym:memmove"
+        },
+        {
+          "offset": 915,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772392,
+          "oracle": "elf_rela_dyn_dynsym:memmove"
+        },
+        {
+          "offset": 1226,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772296,
+          "oracle": "elf_rela_dyn_dynsym:memcpy"
+        },
+        {
+          "offset": 1428,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 1831,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 2267,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772392,
+          "oracle": "elf_rela_dyn_dynsym:memmove"
+        },
+        {
+          "offset": 2325,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772296,
+          "oracle": "elf_rela_dyn_dynsym:memcpy"
+        },
+        {
+          "offset": 2446,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772392,
+          "oracle": "elf_rela_dyn_dynsym:memmove"
+        },
+        {
+          "offset": 2609,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772392,
+          "oracle": "elf_rela_dyn_dynsym:memmove"
+        },
+        {
+          "offset": 2913,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772296,
+          "oracle": "elf_rela_dyn_dynsym:memcpy"
+        },
+        {
+          "offset": 3263,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772848,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680e60"
+        },
+        {
+          "offset": 3290,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772728,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680e80"
+        },
+        {
+          "offset": 3317,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772848,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680e60"
+        },
+        {
+          "offset": 3349,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772224,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680cab"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 3229,
+      "raw_equal_bytes_after": 3297,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-map-removal-35adf40",
+      "label": "Remove a vote row from a leaf (0x35adf40)",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 56287040,
+      "end": 56290393,
+      "size": 3353,
+      "target_body_sha256": "72ccc8e32a5e64e13cbb96f7f4b40ee722a3335f8080061c24447c39f0ad6750",
+      "placed_offset": 12845,
+      "placed_body_sha256": "30ce370879bc9897dc6bbaae9d1a340335a4c0a408037c0116132c75702571d1",
+      "source_offset": 12845,
+      "source_body_sha256": "30ce370879bc9897dc6bbaae9d1a340335a4c0a408037c0116132c75702571d1",
+      "relocations": [
+        {
+          "offset": 1597,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1609,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1632,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1657,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 3190,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 3233,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 3245,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 3252,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 3272,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 3279,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 3299,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 3311,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 3335,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 3343,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 117,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772392,
+          "oracle": "elf_rela_dyn_dynsym:memmove"
+        },
+        {
+          "offset": 569,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772392,
+          "oracle": "elf_rela_dyn_dynsym:memmove"
+        },
+        {
+          "offset": 621,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772296,
+          "oracle": "elf_rela_dyn_dynsym:memcpy"
+        },
+        {
+          "offset": 744,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772392,
+          "oracle": "elf_rela_dyn_dynsym:memmove"
+        },
+        {
+          "offset": 915,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772392,
+          "oracle": "elf_rela_dyn_dynsym:memmove"
+        },
+        {
+          "offset": 1226,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772296,
+          "oracle": "elf_rela_dyn_dynsym:memcpy"
+        },
+        {
+          "offset": 1428,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 1831,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 2267,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772392,
+          "oracle": "elf_rela_dyn_dynsym:memmove"
+        },
+        {
+          "offset": 2325,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772296,
+          "oracle": "elf_rela_dyn_dynsym:memcpy"
+        },
+        {
+          "offset": 2446,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772392,
+          "oracle": "elf_rela_dyn_dynsym:memmove"
+        },
+        {
+          "offset": 2609,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772392,
+          "oracle": "elf_rela_dyn_dynsym:memmove"
+        },
+        {
+          "offset": 2913,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772296,
+          "oracle": "elf_rela_dyn_dynsym:memcpy"
+        },
+        {
+          "offset": 3263,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772848,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680e60"
+        },
+        {
+          "offset": 3290,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772728,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680e80"
+        },
+        {
+          "offset": 3317,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772848,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680e60"
+        },
+        {
+          "offset": 3349,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772224,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680cab"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 3229,
+      "raw_equal_bytes_after": 3297,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-vote-key-state-ser-367e750",
+      "label": "Bridge2 UniqueKeyState MessagePack serialize (qst: QuorumStatus Q(H256 hex)/N, vts: L1Map), withdrawal tracker, 0x367e750",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 57141072,
+      "end": 57141736,
+      "size": 664,
+      "target_body_sha256": "2821ed148f14075367cd51379663a1a25e75b3ecd5f36906fbb41aaf334aacc9",
+      "placed_offset": 16198,
+      "placed_body_sha256": "6840387503bbdc417986c85ef7eda0c800b540c9af0bab13c11fd9e73ad399cc",
+      "source_offset": 16198,
+      "source_body_sha256": "6840387503bbdc417986c85ef7eda0c800b540c9af0bab13c11fd9e73ad399cc",
+      "relocations": [
+        {
+          "offset": 119,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 156,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 193,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 300,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 610,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 48,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 64288464,
+          "oracle": "disjoint_foundation_direct:node115-w20-rmp-serde-a-3d4f6d0"
+        },
+        {
+          "offset": 95,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 64291440,
+          "oracle": "disjoint_foundation_direct:node115-w20-rmp-serde-a-3d50270"
+        },
+        {
+          "offset": 132,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 68968720,
+          "oracle": "disjoint_foundation_direct:node115-rmp-encode-41c6110"
+        },
+        {
+          "offset": 169,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 68968720,
+          "oracle": "disjoint_foundation_direct:node115-rmp-encode-41c6110"
+        },
+        {
+          "offset": 206,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 68968720,
+          "oracle": "disjoint_foundation_direct:node115-rmp-encode-41c6110"
+        },
+        {
+          "offset": 283,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 64288464,
+          "oracle": "disjoint_foundation_direct:node115-w20-rmp-serde-a-3d4f6d0"
+        },
+        {
+          "offset": 313,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 68968720,
+          "oracle": "disjoint_foundation_direct:node115-rmp-encode-41c6110"
+        },
+        {
+          "offset": 374,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105794824,
+          "oracle": "rela_dyn_got_to_foundation:node115-vendor-2eabb50"
+        },
+        {
+          "offset": 385,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 68968720,
+          "oracle": "disjoint_foundation_direct:node115-rmp-encode-41c6110"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 617,
+      "raw_equal_bytes_after": 645,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-vote-key-state-ser-367ee80",
+      "label": "Bridge2 UniqueKeyState MessagePack serialize (qst: QuorumStatus Q(())/N, vts: L1Map), unit ValueState rows, 0x367ee80",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 57142912,
+      "end": 57143542,
+      "size": 630,
+      "target_body_sha256": "b971bd6cca96f0c74724507633686df1faf3def6189ce3895dffa53f1ee37a0b",
+      "placed_offset": 16862,
+      "placed_body_sha256": "f9767e642da3ca6677e2b2a7753d265b4b965e80e3e0f8e959ff07cbd68b05b6",
+      "source_offset": 16862,
+      "source_body_sha256": "f9767e642da3ca6677e2b2a7753d265b4b965e80e3e0f8e959ff07cbd68b05b6",
+      "relocations": [
+        {
+          "offset": 121,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 154,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 208,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 215,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 237,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 314,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 571,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 50,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 64288464,
+          "oracle": "disjoint_foundation_direct:node115-w20-rmp-serde-a-3d4f6d0"
+        },
+        {
+          "offset": 97,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 64291440,
+          "oracle": "disjoint_foundation_direct:node115-w20-rmp-serde-a-3d50270"
+        },
+        {
+          "offset": 134,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 68968720,
+          "oracle": "disjoint_foundation_direct:node115-rmp-encode-41c6110"
+        },
+        {
+          "offset": 167,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 68968720,
+          "oracle": "disjoint_foundation_direct:node115-rmp-encode-41c6110"
+        },
+        {
+          "offset": 327,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 68968720,
+          "oracle": "disjoint_foundation_direct:node115-rmp-encode-41c6110"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 589,
+      "raw_equal_bytes_after": 604,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-vote-key-state-ser-36811f0",
+      "label": "Bridge2 UniqueKeyState MessagePack serialize (qst: QuorumStatus Q(())/N, vts: L1Map), signature ValueState rows, 0x36811f0",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 57151984,
+      "end": 57152614,
+      "size": 630,
+      "target_body_sha256": "81568cbc7717b8dc79150825060052d3946f27fbc80d4049e99fb668f734479c",
+      "placed_offset": 17492,
+      "placed_body_sha256": "59cdada180fc33bf058cae3b45de3f04985e1a061fb3e8c7815d2adb8a876054",
+      "source_offset": 17492,
+      "source_body_sha256": "59cdada180fc33bf058cae3b45de3f04985e1a061fb3e8c7815d2adb8a876054",
+      "relocations": [
+        {
+          "offset": 121,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 154,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 208,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 215,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 237,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 314,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 571,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 50,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 64288464,
+          "oracle": "disjoint_foundation_direct:node115-w20-rmp-serde-a-3d4f6d0"
+        },
+        {
+          "offset": 97,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 64291440,
+          "oracle": "disjoint_foundation_direct:node115-w20-rmp-serde-a-3d50270"
+        },
+        {
+          "offset": 134,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 68968720,
+          "oracle": "disjoint_foundation_direct:node115-rmp-encode-41c6110"
+        },
+        {
+          "offset": 167,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 68968720,
+          "oracle": "disjoint_foundation_direct:node115-rmp-encode-41c6110"
+        },
+        {
+          "offset": 327,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 68968720,
+          "oracle": "disjoint_foundation_direct:node115-rmp-encode-41c6110"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 589,
+      "raw_equal_bytes_after": 604,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-vote-tracker-ser-3683980",
+      "label": "Bridge2 VoteTrackerInner MessagePack serialize (name, hsc, i), 104-byte L1Map rows, 0x3683980",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 57162112,
+      "end": 57162697,
+      "size": 585,
+      "target_body_sha256": "7395c6c9f48bbae631c9633dfaf4600709e045d54e99b4b84b1964e136edf013",
+      "placed_offset": 18122,
+      "placed_body_sha256": "d9780cc0a3d1969251bafbe1c4ae7853450891b35662726eb06f0c4962891ed5",
+      "source_offset": 18122,
+      "source_body_sha256": "d9780cc0a3d1969251bafbe1c4ae7853450891b35662726eb06f0c4962891ed5",
+      "relocations": [
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 197,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 256,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 531,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 53,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 64288464,
+          "oracle": "disjoint_foundation_direct:node115-w20-rmp-serde-a-3d4f6d0"
+        },
+        {
+          "offset": 103,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 64291440,
+          "oracle": "disjoint_foundation_direct:node115-w20-rmp-serde-a-3d50270"
+        },
+        {
+          "offset": 149,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 68968720,
+          "oracle": "disjoint_foundation_direct:node115-rmp-encode-41c6110"
+        },
+        {
+          "offset": 173,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 68968720,
+          "oracle": "disjoint_foundation_direct:node115-rmp-encode-41c6110"
+        },
+        {
+          "offset": 210,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 68968720,
+          "oracle": "disjoint_foundation_direct:node115-rmp-encode-41c6110"
+        },
+        {
+          "offset": 231,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 64291440,
+          "oracle": "disjoint_foundation_direct:node115-w20-rmp-serde-a-3d50270"
+        },
+        {
+          "offset": 269,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 68968720,
+          "oracle": "disjoint_foundation_direct:node115-rmp-encode-41c6110"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 549,
+      "raw_equal_bytes_after": 570,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-vote-tracker-ser-3683bd0",
+      "label": "Bridge2 VoteTrackerInner MessagePack serialize (name, hsc, i), 104-byte L1Map rows, 0x3683bd0",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 57162704,
+      "end": 57163289,
+      "size": 585,
+      "target_body_sha256": "a75dd90bd1e76b4a0470bccdf0de55a82bdbf069d3835c49ced3b039358d4e09",
+      "placed_offset": 18707,
+      "placed_body_sha256": "81c2d1d3c0134db5a5e5004e132ac76d427620860d8179eaf3b3e16975901b3f",
+      "source_offset": 18707,
+      "source_body_sha256": "81c2d1d3c0134db5a5e5004e132ac76d427620860d8179eaf3b3e16975901b3f",
+      "relocations": [
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 197,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 256,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 531,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 53,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 64288464,
+          "oracle": "disjoint_foundation_direct:node115-w20-rmp-serde-a-3d4f6d0"
+        },
+        {
+          "offset": 103,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 64291440,
+          "oracle": "disjoint_foundation_direct:node115-w20-rmp-serde-a-3d50270"
+        },
+        {
+          "offset": 149,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 68968720,
+          "oracle": "disjoint_foundation_direct:node115-rmp-encode-41c6110"
+        },
+        {
+          "offset": 173,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 68968720,
+          "oracle": "disjoint_foundation_direct:node115-rmp-encode-41c6110"
+        },
+        {
+          "offset": 210,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 68968720,
+          "oracle": "disjoint_foundation_direct:node115-rmp-encode-41c6110"
+        },
+        {
+          "offset": 231,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 64291440,
+          "oracle": "disjoint_foundation_direct:node115-w20-rmp-serde-a-3d50270"
+        },
+        {
+          "offset": 269,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 68968720,
+          "oracle": "disjoint_foundation_direct:node115-rmp-encode-41c6110"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 549,
+      "raw_equal_bytes_after": 570,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-vote-tracker-ser-36842c0",
+      "label": "Bridge2 VoteTrackerInner MessagePack serialize (name, hsc, i), 48-byte L1Map rows, 0x36842c0",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 57164480,
+      "end": 57165080,
+      "size": 600,
+      "target_body_sha256": "ff0f709c85d29ecbc9c7f825097f3bda1f6e3061208c213b9716e47b7182575b",
+      "placed_offset": 19292,
+      "placed_body_sha256": "c9b087b083e4cb65f3215453097739e2480454eb1fdbaf9c25df36fe94407946",
+      "source_offset": 19292,
+      "source_body_sha256": "c9b087b083e4cb65f3215453097739e2480454eb1fdbaf9c25df36fe94407946",
+      "relocations": [
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 197,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 256,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 546,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 53,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 64288464,
+          "oracle": "disjoint_foundation_direct:node115-w20-rmp-serde-a-3d4f6d0"
+        },
+        {
+          "offset": 103,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 64291440,
+          "oracle": "disjoint_foundation_direct:node115-w20-rmp-serde-a-3d50270"
+        },
+        {
+          "offset": 149,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 68968720,
+          "oracle": "disjoint_foundation_direct:node115-rmp-encode-41c6110"
+        },
+        {
+          "offset": 173,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 68968720,
+          "oracle": "disjoint_foundation_direct:node115-rmp-encode-41c6110"
+        },
+        {
+          "offset": 210,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 68968720,
+          "oracle": "disjoint_foundation_direct:node115-rmp-encode-41c6110"
+        },
+        {
+          "offset": 231,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 64291440,
+          "oracle": "disjoint_foundation_direct:node115-w20-rmp-serde-a-3d50270"
+        },
+        {
+          "offset": 269,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 68968720,
+          "oracle": "disjoint_foundation_direct:node115-rmp-encode-41c6110"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 564,
+      "raw_equal_bytes_after": 585,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-vote-tracker-ser-3685e30",
+      "label": "Bridge2 VoteTrackerInner MessagePack serialize (name, hsc, i), 48-byte L1Map rows, 0x3685e30",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 57171504,
+      "end": 57172104,
+      "size": 600,
+      "target_body_sha256": "83e3e368085420770eeeb0649f9d7b05ce9713c4eae55645fa698bc0468d501c",
+      "placed_offset": 19892,
+      "placed_body_sha256": "1c0307b06cd1b7b5ceb0f0180b21ff91e2b812e24833b0b8340b2132c116ad0d",
+      "source_offset": 19892,
+      "source_body_sha256": "1c0307b06cd1b7b5ceb0f0180b21ff91e2b812e24833b0b8340b2132c116ad0d",
+      "relocations": [
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 197,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 256,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 546,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 53,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 64288464,
+          "oracle": "disjoint_foundation_direct:node115-w20-rmp-serde-a-3d4f6d0"
+        },
+        {
+          "offset": 103,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 64291440,
+          "oracle": "disjoint_foundation_direct:node115-w20-rmp-serde-a-3d50270"
+        },
+        {
+          "offset": 149,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 68968720,
+          "oracle": "disjoint_foundation_direct:node115-rmp-encode-41c6110"
+        },
+        {
+          "offset": 173,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 68968720,
+          "oracle": "disjoint_foundation_direct:node115-rmp-encode-41c6110"
+        },
+        {
+          "offset": 210,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 68968720,
+          "oracle": "disjoint_foundation_direct:node115-rmp-encode-41c6110"
+        },
+        {
+          "offset": 231,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 64291440,
+          "oracle": "disjoint_foundation_direct:node115-w20-rmp-serde-a-3d50270"
+        },
+        {
+          "offset": 269,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 68968720,
+          "oracle": "disjoint_foundation_direct:node115-rmp-encode-41c6110"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 564,
+      "raw_equal_bytes_after": 585,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-quorum-check-3686d90",
+      "label": "Quorum check over signatures (0x3686d90)",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 57175440,
+      "end": 57175994,
+      "size": 554,
+      "target_body_sha256": "0162fa8683501c1426a3a08482a9294225726da03845c46a2e686af3c9198949",
+      "placed_offset": 20492,
+      "placed_body_sha256": "b08f4bc16392c49b935f3e95fcaf40ec9ca8e92144e7d4338e3bd8ba09fb2a0f",
+      "source_offset": 20492,
+      "source_body_sha256": "b08f4bc16392c49b935f3e95fcaf40ec9ca8e92144e7d4338e3bd8ba09fb2a0f",
+      "relocations": [
+        {
+          "offset": 212,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 227,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 239,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 475,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 508,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 536,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 544,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 550,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772224,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680cab"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 528,
+      "raw_equal_bytes_after": 532,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-quorum-check-36872c0",
+      "label": "Quorum check over votes (0x36872c0)",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 57176768,
+      "end": 57177297,
+      "size": 529,
+      "target_body_sha256": "e7eff20748ecfba6dd2dcbd63b38aaad358db0ba368aeacb684eb0eabcec7b18",
+      "placed_offset": 21046,
+      "placed_body_sha256": "20824b17470f5191c9c3b1af1a31522bbf51fc95ad74890c6be141ede212d931",
+      "source_offset": 21046,
+      "source_body_sha256": "20824b17470f5191c9c3b1af1a31522bbf51fc95ad74890c6be141ede212d931",
+      "relocations": [
+        {
+          "offset": 210,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 225,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 237,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 450,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 483,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 511,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 519,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 525,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772224,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680cab"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 503,
+      "raw_equal_bytes_after": 507,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-remove-votes-36898b0",
+      "label": "Remove votes (0x36898b0)",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 57186480,
+      "end": 57188293,
+      "size": 1813,
+      "target_body_sha256": "6b4d3b71586b0e7e0482f450931dcdf1b20c3a285655a753e148684380ab4f89",
+      "placed_offset": 21575,
+      "placed_body_sha256": "8f6c6158b7325fd9bcd62fae608569827103e878fd6adafc9bfdab44c9e1cfa6",
+      "source_offset": 21575,
+      "source_body_sha256": "8f6c6158b7325fd9bcd62fae608569827103e878fd6adafc9bfdab44c9e1cfa6",
+      "relocations": [
+        {
+          "offset": 40,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 375,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 665,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 841,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1139,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1438,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1475,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1575,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1587,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1749,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1769,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1789,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 203,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105773904,
+          "oracle": "elf_rela_dyn_dynsym:memcmp"
+        },
+        {
+          "offset": 920,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105773904,
+          "oracle": "elf_rela_dyn_dynsym:memcmp"
+        },
+        {
+          "offset": 1623,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 1734,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 1797,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 104794704,
+          "oracle": "elf_plt:_Unwind_Resume"
+        },
+        {
+          "offset": 1803,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772224,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680cab"
+        },
+        {
+          "offset": 1809,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772224,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680cab"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 1749,
+      "raw_equal_bytes_after": 1777,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-remove-signatures-3689fd0",
+      "label": "Remove signatures (0x3689fd0)",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 57188304,
+      "end": 57189744,
+      "size": 1440,
+      "target_body_sha256": "679dfbe92c249043ae59992d10135c731b97cb802618bea52026c227ba0b6407",
+      "placed_offset": 23388,
+      "placed_body_sha256": "86a55aae384156d8a2f8ae78f2066c30581763e055eff0cc18c10ecac66b7852",
+      "source_offset": 23388,
+      "source_body_sha256": "86a55aae384156d8a2f8ae78f2066c30581763e055eff0cc18c10ecac66b7852",
+      "relocations": [
+        {
+          "offset": 28,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 194,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 305,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 544,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 694,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 750,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 856,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1093,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1130,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1243,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1253,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1383,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1398,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1416,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 1282,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 1360,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 1424,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 104794704,
+          "oracle": "elf_plt:_Unwind_Resume"
+        },
+        {
+          "offset": 1430,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772224,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680cab"
+        },
+        {
+          "offset": 1436,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772224,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680cab"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 1376,
+      "raw_equal_bytes_after": 1396,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-release-vote-entry-36d42f0",
+      "label": "Release vote entry (0x36d42f0)",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 57492208,
+      "end": 57492410,
+      "size": 202,
+      "target_body_sha256": "10693f5f7573666afde9e9bc459d057477f839e28eae9706997116def8277a93",
+      "placed_offset": 24828,
+      "placed_body_sha256": "48ffcde04a90c690916390587ab408bcafee589c586a0bc139e6f8c1f6c5878f",
+      "source_offset": 24828,
+      "source_body_sha256": "48ffcde04a90c690916390587ab408bcafee589c586a0bc139e6f8c1f6c5878f",
+      "relocations": [
+        {
+          "offset": 89,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 152,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 123,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 190,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 198,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 104794704,
+          "oracle": "elf_plt:_Unwind_Resume"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 184,
+      "raw_equal_bytes_after": 196,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-release-signature-entry-36d5a80",
+      "label": "Release signature entry (0x36d5a80)",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 57498240,
+      "end": 57498444,
+      "size": 204,
+      "target_body_sha256": "03646b2d4721a0f0ffaa50f3d1e19c2da82d28dc5fd0edf8f79433e0a83ecb35",
+      "placed_offset": 25030,
+      "placed_body_sha256": "4f258a9769753877f71ae3bf2a0acb8e32dbb094a996ce676f2255984941de75",
+      "source_offset": 25030,
+      "source_body_sha256": "4f258a9769753877f71ae3bf2a0acb8e32dbb094a996ce676f2255984941de75",
+      "relocations": [
+        {
+          "offset": 91,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 154,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 125,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 192,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 200,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 104794704,
+          "oracle": "elf_plt:_Unwind_Resume"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 186,
+      "raw_equal_bytes_after": 198,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-map-removal-36d6610",
+      "label": "Release a vote row (0x36d6610)",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 57501200,
+      "end": 57501404,
+      "size": 204,
+      "target_body_sha256": "3edbd6b1f4cc13051281f5b167130160a41a667e27009655ff871d6570a1dc87",
+      "placed_offset": 25234,
+      "placed_body_sha256": "505c9bb008a0f54dc25b9f04663acb6ca1358a8de9333d1e8d3ac34d7235e937",
+      "source_offset": 25234,
+      "source_body_sha256": "505c9bb008a0f54dc25b9f04663acb6ca1358a8de9333d1e8d3ac34d7235e937",
+      "relocations": [
+        {
+          "offset": 91,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 154,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 200,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 125,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 192,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 186,
+      "raw_equal_bytes_after": 194,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-map-removal-36d85a0",
+      "label": "Release a signature row (0x36d85a0)",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 57509280,
+      "end": 57509484,
+      "size": 204,
+      "target_body_sha256": "1d714be43f284eb1f652af15df874f126350ad7d71aa818aae844185893b661f",
+      "placed_offset": 25438,
+      "placed_body_sha256": "d0dd983d6c53075f13d64ee66a7cc1260e8243894f4719bfc2560a57a73f6567",
+      "source_offset": 25438,
+      "source_body_sha256": "d0dd983d6c53075f13d64ee66a7cc1260e8243894f4719bfc2560a57a73f6567",
+      "relocations": [
+        {
+          "offset": 91,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 154,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 200,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 125,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 192,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 186,
+      "raw_equal_bytes_after": 194,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-map-removal-3712690",
+      "label": "Remove a vote row from the tree (0x3712690)",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 57747088,
+      "end": 57747438,
+      "size": 350,
+      "target_body_sha256": "edcdb12797b52e00d5c7465b5fe335f3778191c6b6829d9c969a794e68914b45",
+      "placed_offset": 25642,
+      "placed_body_sha256": "d0e447083ebd935bf1fdf5ee05e05c59f7c26539ca1fab79ac410225396ee3b6",
+      "source_offset": 25642,
+      "source_body_sha256": "d0e447083ebd935bf1fdf5ee05e05c59f7c26539ca1fab79ac410225396ee3b6",
+      "relocations": [
+        {
+          "offset": 32,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 284,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 299,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 306,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 332,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 340,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 201,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 290,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105773104,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680c10"
+        },
+        {
+          "offset": 317,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772848,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680e60"
+        },
+        {
+          "offset": 346,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772224,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680cab"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 310,
+      "raw_equal_bytes_after": 326,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-map-removal-37127f0",
+      "label": "Remove a signature row from the tree (0x37127f0)",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 57747440,
+      "end": 57747790,
+      "size": 350,
+      "target_body_sha256": "791c83a822b1b62e51349a3966079d23a7d5858a8bf91d65d8f38f71a7ad4503",
+      "placed_offset": 25992,
+      "placed_body_sha256": "7d3331288b972bf21e90132cd649b10ab4f80ed32d12db1d1e4a93babd982030",
+      "source_offset": 25992,
+      "source_body_sha256": "7d3331288b972bf21e90132cd649b10ab4f80ed32d12db1d1e4a93babd982030",
+      "relocations": [
+        {
+          "offset": 32,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 284,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 299,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 306,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 332,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 340,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 201,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 290,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105773104,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680c10"
+        },
+        {
+          "offset": 317,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772848,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680e60"
+        },
+        {
+          "offset": 346,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772224,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680cab"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 310,
+      "raw_equal_bytes_after": 326,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-quorum-check-37c6450",
+      "label": "Next hard voter with a signature (0x37c6450)",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 58483792,
+      "end": 58484108,
+      "size": 316,
+      "target_body_sha256": "e022ed380f7c2cb82a74c5298d8fa72f9681a597edd7ea1e7b2a96609457f3a2",
+      "placed_offset": 26342,
+      "placed_body_sha256": "32280f35dc34f267abbcfce1ae197a29db5c90523fe74216dd87c79bc2875b25",
+      "source_offset": 26342,
+      "source_body_sha256": "32280f35dc34f267abbcfce1ae197a29db5c90523fe74216dd87c79bc2875b25",
+      "relocations": [
+        {
+          "offset": 81,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 287,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 295,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 302,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 87,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105773104,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680c10"
+        },
+        {
+          "offset": 308,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105773104,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680c10"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 292,
+      "raw_equal_bytes_after": 300,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-quorum-check-37c9b00",
+      "label": "Next hard voter without a value (0x37c9b00)",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 58497792,
+      "end": 58498068,
+      "size": 276,
+      "target_body_sha256": "6bf7bcc51af1f6e9e82cacdc2c4506399b83adb386e97aaa7b0717903672ecab",
+      "placed_offset": 26658,
+      "placed_body_sha256": "5ab2ca26e5bdb721ddc58948ad9a47c729102d965214eeb399183e8e3e4583e2",
+      "source_offset": 26658,
+      "source_body_sha256": "5ab2ca26e5bdb721ddc58948ad9a47c729102d965214eeb399183e8e3e4583e2",
+      "relocations": [
+        {
+          "offset": 77,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 247,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 255,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 262,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 83,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105773104,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680c10"
+        },
+        {
+          "offset": 268,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105773104,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680c10"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 252,
+      "raw_equal_bytes_after": 260,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-map-entry-387ee10",
+      "label": "Build a tree from signature rows (0x387ee10)",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 59239952,
+      "end": 59240421,
+      "size": 469,
+      "target_body_sha256": "f9d4dae71f4be69bf9f021cfb279bd38cda0731e5acc6fe46758542271c7d43e",
+      "placed_offset": 26934,
+      "placed_body_sha256": "9f009db396a05c42dfbbc5fcbf74c3cbadfc3d2bd72d733e140b14f6e7c5fbc8",
+      "source_offset": 26934,
+      "source_body_sha256": "9f009db396a05c42dfbbc5fcbf74c3cbadfc3d2bd72d733e140b14f6e7c5fbc8",
+      "relocations": [
+        {
+          "offset": 45,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 230,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 274,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 340,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 374,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 392,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 438,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 451,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 459,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 110,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772160,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0315"
+        },
+        {
+          "offset": 301,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 361,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772176,
+          "oracle": "rela_dyn_got_to_foundation:node115-reserve-failure-141e251"
+        },
+        {
+          "offset": 400,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772224,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680cab"
+        },
+        {
+          "offset": 430,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 465,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772224,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680cab"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 414,
+      "raw_equal_bytes_after": 438,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-map-entry-388d4b0",
+      "label": "Build a tree from vote rows (0x388d4b0)",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 59298992,
+      "end": 59299467,
+      "size": 475,
+      "target_body_sha256": "f92b31e6a194c53930ed5ef8cc48c22fde45eb5df6dad21d35e980fa65aed678",
+      "placed_offset": 27403,
+      "placed_body_sha256": "5b800e15d64f08a753d86bd95c55567f3f5a851c71e7e1d63e1c890f4ac704e5",
+      "source_offset": 27403,
+      "source_body_sha256": "5b800e15d64f08a753d86bd95c55567f3f5a851c71e7e1d63e1c890f4ac704e5",
+      "relocations": [
+        {
+          "offset": 45,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 236,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 280,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 346,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 380,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 398,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 444,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 457,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 465,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 110,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772160,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0315"
+        },
+        {
+          "offset": 307,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 367,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772176,
+          "oracle": "rela_dyn_got_to_foundation:node115-reserve-failure-141e251"
+        },
+        {
+          "offset": 406,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772224,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680cab"
+        },
+        {
+          "offset": 436,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 471,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772224,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680cab"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 420,
+      "raw_equal_bytes_after": 444,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-map-removal-38f5cc0",
+      "label": "Unwind guard of 0x393ed40 (0x38f5cc0)",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 59727040,
+      "end": 59727363,
+      "size": 323,
+      "target_body_sha256": "632b8c4b6f184dd09c99e3a28a6918114fd682c5387246373efd13f0ff15ecaf",
+      "placed_offset": 27878,
+      "placed_body_sha256": "573f6e2f39b98734e5ead7a61a4e2d6ca2ea1e016ed6b41018fa4e465a838e77",
+      "source_offset": 27878,
+      "source_body_sha256": "573f6e2f39b98734e5ead7a61a4e2d6ca2ea1e016ed6b41018fa4e465a838e77",
+      "relocations": [
+        {
+          "offset": 26,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 166,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 177,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 229,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 319,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 60,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 311,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 299,
+      "raw_equal_bytes_after": 307,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-map-removal-38f61e0",
+      "label": "Unwind guard of 0x393b810 (0x38f61e0)",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 59728352,
+      "end": 59728672,
+      "size": 320,
+      "target_body_sha256": "c17da8f77b96ee15d6aacf98ec7032094037f532c8ccc572eea1b0fa51facff9",
+      "placed_offset": 28201,
+      "placed_body_sha256": "d49e64ce133497a97ed34018fc9d42403608afeaf53af71257b0924f0ba7e6b8",
+      "source_offset": 28201,
+      "source_body_sha256": "d49e64ce133497a97ed34018fc9d42403608afeaf53af71257b0924f0ba7e6b8",
+      "relocations": [
+        {
+          "offset": 26,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 147,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 158,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 221,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 316,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 250,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 308,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 296,
+      "raw_equal_bytes_after": 304,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-member-equality-392b930",
+      "label": "Validator set member equality (0x392b930)",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 59947312,
+      "end": 59948576,
+      "size": 1264,
+      "target_body_sha256": "3b0e3177424750b3fa0e8cbf9b8caf08566558b68f1eee06fca3e1511bf38a25",
+      "placed_offset": 28521,
+      "placed_body_sha256": "a3a5a9c1b43d22f5e9f765684192135a7133c42cf1ac81aa9c410146c7ab18c9",
+      "source_offset": 28521,
+      "source_body_sha256": "a3a5a9c1b43d22f5e9f765684192135a7133c42cf1ac81aa9c410146c7ab18c9",
+      "relocations": [
+        {
+          "offset": 1220,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1235,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1250,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 1226,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105773104,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680c10"
+        },
+        {
+          "offset": 1241,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105773104,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680c10"
+        },
+        {
+          "offset": 1256,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105773104,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680c10"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 1240,
+      "raw_equal_bytes_after": 1252,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-map-removal-393b810",
+      "label": "Release remaining signature rows (0x393b810)",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 60012560,
+      "end": 60012899,
+      "size": 339,
+      "target_body_sha256": "1b4d5df0ce8933763e335ecc2158774828db68254a31161add7e0beb8e41faab",
+      "placed_offset": 29785,
+      "placed_body_sha256": "e855efcf54bf4663df6a9eb63e5a08082595c599fa39a46ab20c5dea05822bd1",
+      "source_offset": 29785,
+      "source_body_sha256": "e855efcf54bf4663df6a9eb63e5a08082595c599fa39a46ab20c5dea05822bd1",
+      "relocations": [
+        {
+          "offset": 26,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 147,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 158,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 221,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 321,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 329,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 250,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 308,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 335,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772224,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680cab"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 306,
+      "raw_equal_bytes_after": 318,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-map-removal-393ed40",
+      "label": "Release remaining vote rows (0x393ed40)",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 60026176,
+      "end": 60026518,
+      "size": 342,
+      "target_body_sha256": "964c3ffdf065eef92a300ca7d9f0608d86805964d2178f22323136495d176143",
+      "placed_offset": 30124,
+      "placed_body_sha256": "046949c009b9a7dcc55ae57d659f64acbda25cc01df9542eebd482e56d38cfd2",
+      "source_offset": 30124,
+      "source_body_sha256": "046949c009b9a7dcc55ae57d659f64acbda25cc01df9542eebd482e56d38cfd2",
+      "relocations": [
+        {
+          "offset": 26,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 166,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 177,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 229,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 324,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 332,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 60,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 311,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 338,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772224,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680cab"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 307,
+      "raw_equal_bytes_after": 319,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-map-entry-3ccc690",
+      "label": "Find or place a signature entry (0x3ccc690)",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 63751824,
+      "end": 63753053,
+      "size": 1229,
+      "target_body_sha256": "0f872d1dcfe6f9f7f8f83afc7cd81d9f6ed2611f2e2ebeeb5c83639ef2907589",
+      "placed_offset": 30466,
+      "placed_body_sha256": "089f3e1a6061e4cca96abcc183af9982b21ad4983c6e8c705a203b553c7e135f",
+      "source_offset": 30466,
+      "source_body_sha256": "089f3e1a6061e4cca96abcc183af9982b21ad4983c6e8c705a203b553c7e135f",
+      "relocations": [
+        {
+          "offset": 194,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 300,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 354,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 438,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 661,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 688,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 699,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1129,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1198,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1225,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 722,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 803,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105773904,
+          "oracle": "elf_rela_dyn_dynsym:memcmp"
+        },
+        {
+          "offset": 1152,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 1160,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772224,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680cab"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 1178,
+      "raw_equal_bytes_after": 1194,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-map-entry-3cd0480",
+      "label": "Find or place a vote entry (0x3cd0480)",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 63767680,
+      "end": 63768909,
+      "size": 1229,
+      "target_body_sha256": "fcf5f2e9606d85dbab7295a6107cf79927d6b3ff46755da91edb378165919c60",
+      "placed_offset": 31695,
+      "placed_body_sha256": "65d67e328005ab7b9cf053860ca11582af34b306665da67609e1bd6301d39ac6",
+      "source_offset": 31695,
+      "source_body_sha256": "65d67e328005ab7b9cf053860ca11582af34b306665da67609e1bd6301d39ac6",
+      "relocations": [
+        {
+          "offset": 194,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 300,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 354,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 438,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 661,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 688,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 699,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1129,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1198,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1225,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 722,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 803,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105773904,
+          "oracle": "elf_rela_dyn_dynsym:memcmp"
+        },
+        {
+          "offset": 1152,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 1160,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772224,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680cab"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 1178,
+      "raw_equal_bytes_after": 1194,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-upper-twin-3cfb7c0",
+      "label": "masked twin of FDE 0x36d42f0 (0x3cfb7c0)",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 63944640,
+      "end": 63944842,
+      "size": 202,
+      "target_body_sha256": "4a8ac22c2de1fe51fbc1ab2a5b1f7e8b04db92951bc4a1ddaac79fe94156e94f",
+      "placed_offset": 32924,
+      "placed_body_sha256": "68e44501f38c44da45b685d2304ad778e37bef28747e062fb0184b230c9232a3",
+      "source_offset": 32924,
+      "source_body_sha256": "68e44501f38c44da45b685d2304ad778e37bef28747e062fb0184b230c9232a3",
+      "relocations": [
+        {
+          "offset": 89,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 152,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 123,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 190,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 198,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 104794704,
+          "oracle": "elf_plt:_Unwind_Resume"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 183,
+      "raw_equal_bytes_after": 195,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-upper-twin-3cfff90",
+      "label": "masked twin of FDE 0x36d5a80 (0x3cfff90)",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 63963024,
+      "end": 63963228,
+      "size": 204,
+      "target_body_sha256": "99adcf73d9220fec9bea7687d14eb80e51b7794e9a6aa383b48e88e1d0817009",
+      "placed_offset": 33126,
+      "placed_body_sha256": "80d6966c73c5fb89ec4d9ad41a66a9a7f031f9c6a17d7bfee796b729b59fc824",
+      "source_offset": 33126,
+      "source_body_sha256": "80d6966c73c5fb89ec4d9ad41a66a9a7f031f9c6a17d7bfee796b729b59fc824",
+      "relocations": [
+        {
+          "offset": 91,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 154,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 125,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 192,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 200,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 104794704,
+          "oracle": "elf_plt:_Unwind_Resume"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 185,
+      "raw_equal_bytes_after": 197,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-upper-twin-3d56900",
+      "label": "masked twin of FDE 0x34a6ad0 (0x3d56900)",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 64317696,
+      "end": 64317900,
+      "size": 204,
+      "target_body_sha256": "f9a4aecef9b30082891b66e74f15d33ac4f9da69bf2c2d9987db59ba71015b90",
+      "placed_offset": 33330,
+      "placed_body_sha256": "40c164b4c7777b50612f030e258c4b1f7aee2c01576d504ee00c6b74df8b6717",
+      "source_offset": 33330,
+      "source_body_sha256": "40c164b4c7777b50612f030e258c4b1f7aee2c01576d504ee00c6b74df8b6717",
+      "relocations": [
+        {
+          "offset": 91,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 154,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 200,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 125,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 192,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 185,
+      "raw_equal_bytes_after": 193,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-upper-twin-3d57190",
+      "label": "masked twin of FDE 0x34a76d0 (0x3d57190)",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 64319888,
+      "end": 64320092,
+      "size": 204,
+      "target_body_sha256": "aed2cf406938e2793cdaebb97e9401b7c587502ffb86a1bd0d498c346caf3906",
+      "placed_offset": 33534,
+      "placed_body_sha256": "cb8d928acab96efa12339b6c62e113ba46cc0124a02fca82cc6efa608ce61f69",
+      "source_offset": 33534,
+      "source_body_sha256": "cb8d928acab96efa12339b6c62e113ba46cc0124a02fca82cc6efa608ce61f69",
+      "relocations": [
+        {
+          "offset": 91,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 154,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 200,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 125,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 192,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 185,
+      "raw_equal_bytes_after": 193,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-map-entry-3d8a730",
+      "label": "Release a vote row, vector copy (0x3d8a730)",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 64530224,
+      "end": 64530428,
+      "size": 204,
+      "target_body_sha256": "d283e045f48b150e1fba06dd47a7bbf4c192893f539b69968d1f1064c445c60b",
+      "placed_offset": 33738,
+      "placed_body_sha256": "568e5d873db84ebdbc6e486adb9ceaffbe829cf7c278dd263a5e246dafbde7bb",
+      "source_offset": 33738,
+      "source_body_sha256": "568e5d873db84ebdbc6e486adb9ceaffbe829cf7c278dd263a5e246dafbde7bb",
+      "relocations": [
+        {
+          "offset": 91,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 154,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 200,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 125,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 192,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 185,
+      "raw_equal_bytes_after": 193,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-map-entry-3d8bc80",
+      "label": "Release a signature row, vector copy (0x3d8bc80)",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 64535680,
+      "end": 64535884,
+      "size": 204,
+      "target_body_sha256": "35d5f1b41ffa97705a0b39813323b3c81936116c4e22407fa03c75f8eceb2323",
+      "placed_offset": 33942,
+      "placed_body_sha256": "8e6993fb61ee2938bee5af0354c1bcb1a2d469b286ea19df85217a8708213f71",
+      "source_offset": 33942,
+      "source_body_sha256": "8e6993fb61ee2938bee5af0354c1bcb1a2d469b286ea19df85217a8708213f71",
+      "relocations": [
+        {
+          "offset": 91,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 154,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 200,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 125,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 192,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 185,
+      "raw_equal_bytes_after": 193,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-map-entry-3da3970",
+      "label": "Release a vector of vote rows (0x3da3970)",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 64633200,
+      "end": 64633508,
+      "size": 308,
+      "target_body_sha256": "3ba923bd5d8779dcdde0b155d9347edf8e12bb5990474f5cc57c4d10ecc5c3e0",
+      "placed_offset": 34146,
+      "placed_body_sha256": "f39347532ee171a4f43c8dac00e48984d8c33af0a5ae93a4aefe3edb5f555260",
+      "source_offset": 34146,
+      "source_body_sha256": "f39347532ee171a4f43c8dac00e48984d8c33af0a5ae93a4aefe3edb5f555260",
+      "relocations": [
+        {
+          "offset": 142,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 169,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 285,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 298,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 44,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 248,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 304,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772224,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680cab"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 282,
+      "raw_equal_bytes_after": 293,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-map-entry-3da77d0",
+      "label": "Release a vector of signature rows (0x3da77d0)",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 64649168,
+      "end": 64649460,
+      "size": 292,
+      "target_body_sha256": "c7ee7dc169cf44e0a07f508389d1cf657712879d45a2a597424bd42a10965676",
+      "placed_offset": 34454,
+      "placed_body_sha256": "13f45ec61f530b8448f91f360349f520b53798aacb7dafc24788fa2214ed2b9b",
+      "source_offset": 34454,
+      "source_body_sha256": "13f45ec61f530b8448f91f360349f520b53798aacb7dafc24788fa2214ed2b9b",
+      "relocations": [
+        {
+          "offset": 143,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 165,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 269,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 282,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 45,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 243,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 288,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772224,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680cab"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 265,
+      "raw_equal_bytes_after": 277,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-map-removal-3db4bb0",
+      "label": "Collect vote rows (0x3db4bb0)",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 64703408,
+      "end": 64704061,
+      "size": 653,
+      "target_body_sha256": "17b6e4441cb0488917314c19954894d63630a52693d22ebe4aea61ddb3a06cfa",
+      "placed_offset": 34746,
+      "placed_body_sha256": "8754c299f680c7c9e553078b124747c9c116b271b447b1667742f9614d8c936d",
+      "source_offset": 34746,
+      "source_body_sha256": "8754c299f680c7c9e553078b124747c9c116b271b447b1667742f9614d8c936d",
+      "relocations": [
+        {
+          "offset": 295,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 480,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 541,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 572,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 606,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 616,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 635,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 643,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 47,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772184,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-141e264"
+        },
+        {
+          "offset": 69,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772160,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0315"
+        },
+        {
+          "offset": 580,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772224,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680cab"
+        },
+        {
+          "offset": 624,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772224,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680cab"
+        },
+        {
+          "offset": 649,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772224,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680cab"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 602,
+      "raw_equal_bytes_after": 622,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-map-removal-3dbbcd0",
+      "label": "Collect signature rows (0x3dbbcd0)",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 64732368,
+      "end": 64733021,
+      "size": 653,
+      "target_body_sha256": "a4dab97e77151bb40c1c2e56a3a9c9ca345036439218476aceda472bcc9a8853",
+      "placed_offset": 35399,
+      "placed_body_sha256": "a26302e23cbab0a1cb8df2561b6737d251b8c9689222620a5151786063c477fd",
+      "source_offset": 35399,
+      "source_body_sha256": "a26302e23cbab0a1cb8df2561b6737d251b8c9689222620a5151786063c477fd",
+      "relocations": [
+        {
+          "offset": 295,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 481,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 541,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 572,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 606,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 616,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 635,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 643,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 46,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772184,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-141e264"
+        },
+        {
+          "offset": 68,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772160,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0315"
+        },
+        {
+          "offset": 580,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772224,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680cab"
+        },
+        {
+          "offset": 624,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772224,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680cab"
+        },
+        {
+          "offset": 649,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772224,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680cab"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 603,
+      "raw_equal_bytes_after": 623,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-epoch-vote-decision-3f0e920",
+      "label": "Validator set vote decision (0x3f0e920)",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 66119968,
+      "end": 66120456,
+      "size": 488,
+      "target_body_sha256": "3420534d61872b609ed04187c614e30076dc0a99fffdb33bba35153a3feab06f",
+      "placed_offset": 36052,
+      "placed_body_sha256": "543efa60fc27d07e95fb95c00ae5c1b43ef169fdbc9c027256cd4c5d920b032c",
+      "source_offset": 36052,
+      "source_body_sha256": "543efa60fc27d07e95fb95c00ae5c1b43ef169fdbc9c027256cd4c5d920b032c",
+      "relocations": [
+        {
+          "offset": 51,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 279,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 423,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 470,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 225,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 478,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 104794704,
+          "oracle": "elf_plt:_Unwind_Resume"
+        },
+        {
+          "offset": 484,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772224,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680cab"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 461,
+      "raw_equal_bytes_after": 473,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-withdrawal-vote-decision-3f0eb10",
+      "label": "Withdrawal vote decision (0x3f0eb10)",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 66120464,
+      "end": 66121082,
+      "size": 618,
+      "target_body_sha256": "8313f45b25f701fb6bb0621c62abf84ab4760cef9e0361d66a35b6edaeb2eb7a",
+      "placed_offset": 36540,
+      "placed_body_sha256": "0d7a6b50552ec3ae04b62097de8b3835b7243495a7b3eeb4f97b1d02bb5cae69",
+      "source_offset": 36540,
+      "source_body_sha256": "0d7a6b50552ec3ae04b62097de8b3835b7243495a7b3eeb4f97b1d02bb5cae69",
+      "relocations": [
+        {
+          "offset": 51,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 359,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 503,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 600,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 303,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 608,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 104794704,
+          "oracle": "elf_plt:_Unwind_Resume"
+        },
+        {
+          "offset": 614,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772224,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680cab"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 591,
+      "raw_equal_bytes_after": 603,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-upper-twin-3f312a0",
+      "label": "masked twin of FDE 0x36d42f0 (0x3f312a0)",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 66261664,
+      "end": 66261866,
+      "size": 202,
+      "target_body_sha256": "60b0d5a384167d010d1575e40533288ffb65928867e5c6b107d67ed373fbd3a3",
+      "placed_offset": 37158,
+      "placed_body_sha256": "d3ae1a7061164fce7b8dfe3ba96e5cccaf3edf40f3b4494afb4d2dee69afc112",
+      "source_offset": 37158,
+      "source_body_sha256": "d3ae1a7061164fce7b8dfe3ba96e5cccaf3edf40f3b4494afb4d2dee69afc112",
+      "relocations": [
+        {
+          "offset": 89,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 152,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 123,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 190,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 198,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 104794704,
+          "oracle": "elf_plt:_Unwind_Resume"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 183,
+      "raw_equal_bytes_after": 195,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-finalized-validator-set-vote-step-44d7f10",
+      "label": "Validator set finalization vote state step (0x44d7f10)",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 72187664,
+      "end": 72188898,
+      "size": 1234,
+      "target_body_sha256": "b3596b34c67f25d9b15516c94636121f81114c24310a86ad20abd5e1e7f64396",
+      "placed_offset": 37360,
+      "placed_body_sha256": "c2cb4734d6e767a1e4fdbb78e6f00ff20d38b7e706e990d4272662cbb05900fa",
+      "source_offset": 37360,
+      "source_body_sha256": "c2cb4734d6e767a1e4fdbb78e6f00ff20d38b7e706e990d4272662cbb05900fa",
+      "relocations": [
+        {
+          "offset": 49,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 173,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 247,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 310,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 333,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 434,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 446,
+          "width": 4,
+          "kind": 2,
+          "addend": 20
+        },
+        {
+          "offset": 477,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 502,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 716,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1048,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1076,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1104,
+          "width": 4,
+          "kind": 2,
+          "addend": 20
+        },
+        {
+          "offset": 1111,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1118,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1155,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1179,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1197,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1216,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 529,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 1134,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105773552,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-5c87d50"
+        },
+        {
+          "offset": 1163,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772224,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680cab"
+        },
+        {
+          "offset": 1205,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772224,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680cab"
+        },
+        {
+          "offset": 1224,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 104794704,
+          "oracle": "elf_plt:_Unwind_Resume"
+        },
+        {
+          "offset": 1230,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772224,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680cab"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 1140,
+      "raw_equal_bytes_after": 1159,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-map-entry-451d640",
+      "label": "Collect ordinary voters (0x451d640)",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 72472128,
+      "end": 72472551,
+      "size": 423,
+      "target_body_sha256": "e27859e925c170d6ab07b696106091f928b0ada86979309a03f9ca228c7785f0",
+      "placed_offset": 38594,
+      "placed_body_sha256": "bd721af8e737ce583584f99cc434cd959f369f0d42a19adfcdc68826bc1afac3",
+      "source_offset": 38594,
+      "source_body_sha256": "bd721af8e737ce583584f99cc434cd959f369f0d42a19adfcdc68826bc1afac3",
+      "relocations": [
+        {
+          "offset": 75,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 224,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 330,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 370,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 419,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 120,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772160,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0315"
+        },
+        {
+          "offset": 285,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 351,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772176,
+          "oracle": "rela_dyn_got_to_foundation:node115-reserve-failure-141e251"
+        },
+        {
+          "offset": 411,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 387,
+      "raw_equal_bytes_after": 403,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-map-entry-451e6e0",
+      "label": "Collect ordinary voters with signatures (0x451e6e0)",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 72476384,
+      "end": 72476807,
+      "size": 423,
+      "target_body_sha256": "99edbabddbe3db68700d89687321076ade8700fc4132da1c34f08a174eade36b",
+      "placed_offset": 39017,
+      "placed_body_sha256": "d0add3aebdc9f771d5c87788b24ee27aa40cd4f281bc4c7a8fc755c6108387ec",
+      "source_offset": 39017,
+      "source_body_sha256": "d0add3aebdc9f771d5c87788b24ee27aa40cd4f281bc4c7a8fc755c6108387ec",
+      "relocations": [
+        {
+          "offset": 75,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 224,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 330,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 370,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 419,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 120,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772160,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0315"
+        },
+        {
+          "offset": 285,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 351,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772176,
+          "oracle": "rela_dyn_got_to_foundation:node115-reserve-failure-141e251"
+        },
+        {
+          "offset": 411,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 387,
+      "raw_equal_bytes_after": 403,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-map-entry-4530f10",
+      "label": "Release a vote row, slice copy (0x4530f10)",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 72552208,
+      "end": 72552412,
+      "size": 204,
+      "target_body_sha256": "be9f5f21b7915755397933b90006053c38df1e2c68e56bdffb18bb074c5aca9b",
+      "placed_offset": 39440,
+      "placed_body_sha256": "7c682d115f47bdde0217d08cd6007c89f3f6e589745de8f29d5f5ae75ad070c6",
+      "source_offset": 39440,
+      "source_body_sha256": "7c682d115f47bdde0217d08cd6007c89f3f6e589745de8f29d5f5ae75ad070c6",
+      "relocations": [
+        {
+          "offset": 91,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 154,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 200,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 125,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 192,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 185,
+      "raw_equal_bytes_after": 193,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-map-entry-4531b70",
+      "label": "Release a slice of vote rows (0x4531b70)",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 72555376,
+      "end": 72555668,
+      "size": 292,
+      "target_body_sha256": "126ff7c16f14c9032d824347ac3249ea2e5df2916ed9550bb185825dffd32283",
+      "placed_offset": 39644,
+      "placed_body_sha256": "528d203d4254549028b05e33f0b883f6f9f5a55a7dfbb620b3ad2b923f09f812",
+      "source_offset": 39644,
+      "source_body_sha256": "528d203d4254549028b05e33f0b883f6f9f5a55a7dfbb620b3ad2b923f09f812",
+      "relocations": [
+        {
+          "offset": 131,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 161,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 269,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 282,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 40,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 247,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 288,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772224,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680cab"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 265,
+      "raw_equal_bytes_after": 277,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-map-entry-4532890",
+      "label": "Release a signature row, slice copy (0x4532890)",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 72558736,
+      "end": 72558940,
+      "size": 204,
+      "target_body_sha256": "bba9005256e4c6c59e8006cb15bcc27499809a49a8e359385225dc69aae72cec",
+      "placed_offset": 39936,
+      "placed_body_sha256": "2e528ae4db99e9a6c9c1f5fd5694428a157d63606bc58911a380e6fdbf94976d",
+      "source_offset": 39936,
+      "source_body_sha256": "2e528ae4db99e9a6c9c1f5fd5694428a157d63606bc58911a380e6fdbf94976d",
+      "relocations": [
+        {
+          "offset": 91,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 154,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 200,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 125,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 192,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 185,
+      "raw_equal_bytes_after": 193,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-map-entry-4532de0",
+      "label": "Release a slice of signature rows (0x4532de0)",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 72560096,
+      "end": 72560404,
+      "size": 308,
+      "target_body_sha256": "bd365e8d6e46eb58913e8b3a269b12fa9363ce2735204cb6c3acd68341ff8176",
+      "placed_offset": 40140,
+      "placed_body_sha256": "18dfccd010798016fbaf1cb4f5d455afa284bf2379d47c0215236e1cdc2fd80e",
+      "source_offset": 40140,
+      "source_body_sha256": "18dfccd010798016fbaf1cb4f5d455afa284bf2379d47c0215236e1cdc2fd80e",
+      "relocations": [
+        {
+          "offset": 131,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 159,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 285,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 298,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 40,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 245,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 304,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772224,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-1680cab"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes_before": 281,
+      "raw_equal_bytes_after": 293,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3917-bridge-map-removal-4557cc0",
+      "label": "Find a vote row by key (0x4557cc0)",
+      "component": "bridge",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 72711360,
+      "end": 72712099,
+      "size": 739,
+      "target_body_sha256": "1035e19768fe5d09f4e30d7c4230f0f2bc4ba00b5ab8c81b8f3e70de6425e58d",
+      "placed_offset": 40448,
+      "placed_body_sha256": "1035e19768fe5d09f4e30d7c4230f0f2bc4ba00b5ab8c81b8f3e70de6425e58d",
+      "source_offset": 40448,
+      "source_body_sha256": "1035e19768fe5d09f4e30d7c4230f0f2bc4ba00b5ab8c81b8f3e70de6425e58d",
+      "relocations": [],
+      "fields": [
+        {
+          "offset": 80,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105773904,
+          "oracle": "elf_rela_dyn_dynsym:memcmp"
+        },
+        {
+          "offset": 211,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105773904,
+          "oracle": "elf_rela_dyn_dynsym:memcmp"
+        },
+        {
+          "offset": 363,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105773904,
+          "oracle": "elf_rela_dyn_dynsym:memcmp"
+        },
+        {
+          "offset": 499,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105773904,
+          "oracle": "elf_rela_dyn_dynsym:memcmp"
+        },
+        {
+          "offset": 672,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105773904,
+          "oracle": "elf_rela_dyn_dynsym:memcmp"
+        }
+      ],
+      "raw_equal": true,
+      "raw_equal_bytes_before": 719,
+      "raw_equal_bytes_after": 739,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    }
+  ]
+}
