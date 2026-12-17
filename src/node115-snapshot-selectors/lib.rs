@@ -400,3 +400,74 @@ pub fn join_selector(
         worker: route.outer.path,
     })
 }
+
+/// The accumulator lives in the effect implementation. These arguments
+/// distinguish its two output envelopes and preserve wrapper RDX and RCX.
+#[derive(Debug, PartialEq, Eq)]
+pub struct SnapshotOutput {
+    pub callee_va: u64,
+    pub descriptor_va: u64,
+    pub arguments: [u64; 2],
+    pub context: Option<u64>,
+}
+
+pub trait OutputEffects: JoinEffects {
+    fn discard_insert_result(&mut self, va: u64);
+    fn discard_field(&mut self, va: u64, address: u64);
+    fn release_pair(&mut self, bytes: u64, extra: u64);
+    fn output(&mut self, call: SnapshotOutput) -> u64;
+    /// Model the first indirect slot on a non-null output, without dereferencing it.
+    fn invoke_first_slot(&mut self, handle: u64);
+}
+
+/// Run one explicit selection up to accumulator cleanup. As in the worker,
+/// the retained record must describe a valid, bounded collection. Addresses
+/// are opaque tokens. Arithmetic follows the worker's 64-bit instructions.
+pub fn output_selector(
+    which: WrapperKind,
+    input: &[u8; 27],
+    raw_mode: u64,
+    context_word: u64,
+    arguments: [u64; 2],
+    effects: &mut impl OutputEffects,
+) -> Result<(), SelectorOutcome> {
+    let joined = join_selector(which, input, raw_mode, context_word, effects)?;
+    let (discard, plain, contextual) = match joined.worker {
+        OuterPath::Worker0 | OuterPath::Worker3 => (0x22f9a90, 0x26a5100, 0x26a5f70),
+        OuterPath::Worker1 | OuterPath::Worker2 => (0x22fa360, 0x26a6650, 0x26a5890),
+        OuterPath::Special => unreachable!(),
+    };
+    if joined.result_word != SPECIAL {
+        effects.discard_insert_result(discard);
+    }
+    if let Some([capacity, base, len]) = joined.retained {
+        let mut field = base.wrapping_add(24);
+        for _ in 0..len {
+            effects.discard_field(0x230af10, field);
+            field = field.wrapping_add(200);
+        }
+        if capacity != 0 {
+            effects.release([base, capacity.wrapping_mul(200), 0]);
+        }
+    }
+    effects.release_pair(16, 0);
+    let context = dispatch(which, input, raw_mode, context_word)
+        .worker
+        .unwrap()
+        .mode_context;
+    let (callee_va, descriptor_va) = if context.is_some() {
+        (contextual, 0x642cd30)
+    } else {
+        (plain, 0x642cd18)
+    };
+    let handle = effects.output(SnapshotOutput {
+        callee_va,
+        descriptor_va,
+        arguments,
+        context,
+    });
+    if handle != 0 {
+        effects.invoke_first_slot(handle);
+    }
+    Ok(())
+}
