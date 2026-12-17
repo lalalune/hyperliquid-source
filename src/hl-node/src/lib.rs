@@ -22,6 +22,7 @@ pub mod offline;
 pub mod open_orders;
 pub mod peer_loopback;
 pub mod perp_ledger;
+mod signers;
 mod spot_send;
 pub mod spot_state;
 mod usd;
