@@ -21,9 +21,10 @@ has written.
 
 `0x58fc770` is called from `0x5598040` and `0x559c760`. It uses the same
 exchange offsets as `0x23ea310`/`0x23ebea0`, from which `Exchange::execute_perp_limit`
-was reconstructed. The packet drives this copy only. The other copies
-(`0x5909b30` with fields shifted by 0xb70, `0x23ebea0`, spot `0x5905cf0`)
-are not run.
+was reconstructed. The packet drives this copy. The second copy
+(`0x5900070`/`0x5909b30`, fields from `0x7c0` up shifted by 0xb70) prints
+the same 8,982 lines ([engine copy](../RE-006-node115-engine-copy/)). The
+copy at `0x23ebea0` and spot `0x5905cf0`/`0x590da50` are not run.
 
 `replay.py` lays out an empty exchange (`+0x38` next ID 100, clock at
 `+0x60`, one-asset DEX at `+0x7c0`, fee tracker at `+0x7d8` with rates
@@ -133,9 +134,9 @@ directed sequences for finding 2 were added afterwards. The findings:
    the newer order. Removing the displaced order leaves the newer entry.
    `Book::append_resting` returned `DuplicateCloid`, which the exchange
    turned into `InvalidLayout`. It now overwrites, and removal deletes the
-   entry only if it names the removed order. `Book::insert_order` (the
-   simplified engine used by `hl-node`) still rejects; whether a caller
-   above `0x58fc770` filters duplicates was not examined.
+   entry only if it names the removed order. No caller above `0x58fc770`
+   filters repeated IDs either, so `Book::insert_order` no longer rejects
+   them ([engine copy](../RE-006-node115-engine-copy/#client-ids)).
 
 Differences resolved in the test glue, not in the engine:
 

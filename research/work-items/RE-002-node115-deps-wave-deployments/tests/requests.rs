@@ -50,3 +50,30 @@ fn trailing_options_may_be_absent_and_templates_nest_three_newtypes() {
     let row: Named = serde_json::from_str(r#"{"id":"t","keywordToValue":{"k":"v"}}"#).unwrap();
     assert_eq!(row.id.0 .0, "t");
 }
+
+#[test]
+fn defaults_read_from_the_target_and_token_pairs() {
+    use deps_requests::json;
+    let action = |kind: &str, body: &str| json(&format!(r#"{{"type":"{kind}",{body}}}"#));
+    assert!(action("spotDeploy", r#""registerSpot":{"tokens":[1,2]}"#));
+    assert!(!action("spotDeploy", r#""registerSpot":{"tokens":[1,2,3]}"#));
+    assert!(action("spotDeploy", r#""userGenesis":{"token":1,"userAndWei":[],"existingTokenAndWei":[[2,"3"]]}"#));
+    assert!(!action("spotDeploy", r#""userGenesis":{"token":1,"userAndWei":[]}"#));
+    assert!(action("perpDeploy", r#""setPerpAnnotation":{"coin":"x:A","category":"c","description":"d"}"#));
+    assert!(!action("perpDeploy", r#""setPerpAnnotation":{"coin":"x:A","category":"c"}"#));
+    let signer = "0x0000000000000000000000000000000000000001";
+    let profile = format!(r#"{{"node_ip":{{"Ip":"1.2.3.4"}},"name":"n","description":"d","delegations_disabled":false,"commission_bps":1,"signer":"{signer}"}}"#);
+    assert!(action("CValidatorAction", &format!(r#""register":{{"profile":{profile},"initial_wei":5}}"#)));
+    let change = r#""changeProfile":{"node_ip":null,"name":null,"description":null,"disable_delegations":null,"commission_bps":null,"signer":null}"#;
+    assert!(action("CValidatorAction", change));
+}
+
+#[test]
+fn oracle_config_spot_map_defaults() {
+    use deps_requests::json;
+    let vote = |body: &str| json(&format!(r#"{{"type":"VoteGlobalAction",{body}}}"#));
+    assert!(vote(r#""TT":{"d":{},"o":{}}"#));
+    assert!(vote(r#""TT":[{},{}]"#));
+    assert!(vote(r#""TT":{"d":{"n":1},"o":{},"s":{}}"#));
+    assert!(!vote(r#""TT":{"d":{}}"#));
+}

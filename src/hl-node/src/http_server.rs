@@ -38,7 +38,7 @@ use info_api::router::{
 use info_api::service::SNAPSHOT_SKIPPED_PREFIX;
 use node115_base::address_text::parse_address20;
 
-use crate::engine::{NodeEngine, format_hex_20, format_hex_32};
+use crate::engine::{NodeEngine, UserRole, format_hex_20, format_hex_32};
 use crate::info_request::{self, InfoRequest, Rejection, User};
 use rpc_params::RpcError;
 
@@ -472,14 +472,21 @@ fn handle_info_request(
     }
 
     let eng = engine.read().expect("engine read lock");
-    // This engine has no role cache. The fresh lookup at 0x2b7cdb0
-    // checks the reverse agent map first. A miss still needs the other
-    // role checks, so it stays on the unsupported path.
-    if let InfoRequest::UserRole { user: User(user) } = request
-        && let Some(owner) = eng.agent_owner(user)
+    // This engine always reads fresh roles. See RE-012-i11361-agent-role
+    // and RE-012-i11361-user-role. Leave unresolved lookups unsupported.
+    if let InfoRequest::UserRole { user: User(address) } = request
+        && let Some(role) = eng.user_role(address)
     {
-        let owner = format_hex_20(&owner);
-        return (200, "OK", format!(r#"{{"role":"agent","data":{{"user":"{owner}"}}}}"#));
+        let json = match role {
+            UserRole::Agent { user } => {
+                format!(r#"{{"role":"agent","data":{{"user":"{}"}}}}"#, format_hex_20(&user))
+            }
+            UserRole::Vault => r#"{"role":"vault"}"#.to_owned(),
+            UserRole::SubAccount { master } => {
+                format!(r#"{{"role":"subAccount","data":{{"master":"{}"}}}}"#, format_hex_20(&master))
+            }
+        };
+        return (200, "OK", json);
     }
 
     let wire_name = kind.as_wire_name();

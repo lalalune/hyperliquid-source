@@ -2,6 +2,62 @@
   "schema_version": 1,
   "windows": [
     {
+      "id": "node115-ring-row-units-393bc90",
+      "label": "alloc (rustc-1.95.0-sysroot) <btree_map::IntoIter<K,V> as Drop>::drop for a probe row layout [stand-in types; owner unknown] (0x393bc90)",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 60013712,
+      "end": 60013834,
+      "target_body_sha256": "cf7cc5eeac622b310bdf7e99e7387b00dfb3db46559f43b51802cf0ec20b222f",
+      "source": {
+        "path": "research/work-items/RE-002-node115-alloc-ring-row-units/bodies.bin",
+        "encoding": "binary",
+        "offset": 27707,
+        "length": 122,
+        "body_sha256": "7735d5abbb14f1fde60adfec8e30bdd9e14dbc2c22a932e6eec7357edfbbd50c"
+      },
+      "source_kind": "sysroot-crate rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables are equal and every operand resolves consistently",
+      "evidence": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-ring-row-units-3d61f60",
+      "label": "alloc (rustc-1.95.0-sysroot) <vec::IntoIter<(K,V)> as Drop>::drop for a probe row layout [stand-in types; owner unknown] (0x3d61f60)",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 64364384,
+      "end": 64364516,
+      "target_body_sha256": "d61d422659e62449e36cc7798d94b1d257e6dcf66ba5020d2322c80f8dd96ecf",
+      "source": {
+        "path": "research/work-items/RE-002-node115-alloc-ring-row-units/bodies.bin",
+        "encoding": "binary",
+        "offset": 27829,
+        "length": 132,
+        "body_sha256": "6f368a3e056d629f85ec0a1038990d512f8c48a7b38bfc3fe18e34f3ab36ab2e"
+      },
+      "source_kind": "sysroot-crate rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables are equal and every operand resolves consistently",
+      "evidence": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
       "id": "node115-ring-row-units-3daa640",
       "label": "alloc (rustc-1.95.0-sysroot) Vec<row>::from_iter(vec_deque::IntoIter<row>) for a probe row layout [stand-in types; owner unknown] (0x3daa640)",
       "component": "foundation",
@@ -24,7 +80,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          0,
+          2,
           "relocations"
         ]
       }
@@ -52,7 +108,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          1,
+          3,
           "relocations"
         ]
       }
@@ -80,7 +136,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          2,
+          4,
           "relocations"
         ]
       }
@@ -108,7 +164,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          3,
+          5,
           "relocations"
         ]
       }
@@ -136,7 +192,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          4,
+          6,
           "relocations"
         ]
       }
@@ -164,7 +220,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          5,
+          7,
           "relocations"
         ]
       }
@@ -192,7 +248,35 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          6,
+          8,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-ring-row-units-3daeee0",
+      "label": "alloc (rustc-1.95.0-sysroot) Vec<(K,V)>::from_iter(btree_map::IntoIter<K,V>) for a probe row layout [stand-in types; owner unknown] (0x3daeee0)",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 64679648,
+      "end": 64680401,
+      "target_body_sha256": "c6f3a1cefffafa3f16dbd39f1588816ddd96cca69568551560a378d122f4a80b",
+      "source": {
+        "path": "research/work-items/RE-002-node115-alloc-ring-row-units/bodies.bin",
+        "encoding": "binary",
+        "offset": 30371,
+        "length": 753,
+        "body_sha256": "36c5c563333d070b8fe2186ff956e1a0683e2f3a9f23ca877cde32b2348f8a6a"
+      },
+      "source_kind": "sysroot-crate rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables are equal and every operand resolves consistently",
+      "evidence": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
+        "pointer": [
+          "records",
+          9,
           "relocations"
         ]
       }
@@ -220,7 +304,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          7,
+          10,
           "relocations"
         ]
       }
@@ -248,7 +332,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          8,
+          11,
           "relocations"
         ]
       }
@@ -276,7 +360,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          9,
+          12,
           "relocations"
         ]
       }
@@ -304,7 +388,35 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          10,
+          13,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-ring-row-units-3db2500",
+      "label": "alloc (rustc-1.95.0-sysroot) Vec<row>::from_iter(vec_deque::IntoIter<row>) for a probe row layout [stand-in types; owner unknown] (0x3db2500)",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 64693504,
+      "end": 64694352,
+      "target_body_sha256": "6580c1532aae047fe101cc2c7d0b46da612f966cb7d3bb554b161af2bfbd23aa",
+      "source": {
+        "path": "research/work-items/RE-002-node115-alloc-ring-row-units/bodies.bin",
+        "encoding": "binary",
+        "offset": 28664,
+        "length": 848,
+        "body_sha256": "28d829eacbffbcca7cd66de2e0f060ec894cb844e2256d9a51219406e8a460cb"
+      },
+      "source_kind": "sysroot-crate rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables are equal and every operand resolves consistently",
+      "evidence": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
+        "pointer": [
+          "records",
+          14,
           "relocations"
         ]
       }
@@ -332,7 +444,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          11,
+          15,
           "relocations"
         ]
       }
@@ -360,7 +472,35 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          12,
+          16,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-ring-row-units-3db4610",
+      "label": "alloc (rustc-1.95.0-sysroot) Vec<(K,V)>::from_iter(btree_map::IntoIter<K,V>) for a probe row layout [stand-in types; owner unknown] (0x3db4610)",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 64701968,
+      "end": 64702721,
+      "target_body_sha256": "5a1b8da155b581326de6a5b9fe5c1fedfe3a87d42861896009d79f2487ec166e",
+      "source": {
+        "path": "research/work-items/RE-002-node115-alloc-ring-row-units/bodies.bin",
+        "encoding": "binary",
+        "offset": 30371,
+        "length": 753,
+        "body_sha256": "36c5c563333d070b8fe2186ff956e1a0683e2f3a9f23ca877cde32b2348f8a6a"
+      },
+      "source_kind": "sysroot-crate rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables are equal and every operand resolves consistently",
+      "evidence": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
+        "pointer": [
+          "records",
+          17,
           "relocations"
         ]
       }
@@ -388,7 +528,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          13,
+          18,
           "relocations"
         ]
       }
@@ -416,7 +556,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          14,
+          19,
           "relocations"
         ]
       }
@@ -444,7 +584,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          15,
+          20,
           "relocations"
         ]
       }
@@ -472,7 +612,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          16,
+          21,
           "relocations"
         ]
       }
@@ -500,7 +640,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          17,
+          22,
           "relocations"
         ]
       }
@@ -528,7 +668,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          18,
+          23,
           "relocations"
         ]
       }
@@ -556,7 +696,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          19,
+          24,
           "relocations"
         ]
       }
@@ -584,7 +724,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          20,
+          25,
           "relocations"
         ]
       }
@@ -612,7 +752,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          21,
+          26,
           "relocations"
         ]
       }
@@ -640,7 +780,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          22,
+          27,
           "relocations"
         ]
       }
@@ -668,7 +808,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          23,
+          28,
           "relocations"
         ]
       }
@@ -696,7 +836,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          24,
+          29,
           "relocations"
         ]
       }
@@ -724,7 +864,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          25,
+          30,
           "relocations"
         ]
       }
@@ -752,7 +892,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          26,
+          31,
           "relocations"
         ]
       }
@@ -780,7 +920,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          27,
+          32,
           "relocations"
         ]
       }
@@ -808,7 +948,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          28,
+          33,
           "relocations"
         ]
       }
@@ -836,7 +976,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          29,
+          34,
           "relocations"
         ]
       }
@@ -864,7 +1004,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          30,
+          35,
           "relocations"
         ]
       }
@@ -892,7 +1032,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          31,
+          36,
           "relocations"
         ]
       }
@@ -920,7 +1060,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          32,
+          37,
           "relocations"
         ]
       }
@@ -948,7 +1088,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          33,
+          38,
           "relocations"
         ]
       }
@@ -976,7 +1116,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          34,
+          39,
           "relocations"
         ]
       }
@@ -1004,7 +1144,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          35,
+          40,
           "relocations"
         ]
       }
@@ -1032,7 +1172,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          36,
+          41,
           "relocations"
         ]
       }
@@ -1060,7 +1200,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          37,
+          42,
           "relocations"
         ]
       }
@@ -1088,7 +1228,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          38,
+          43,
           "relocations"
         ]
       }
@@ -1116,7 +1256,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          39,
+          44,
           "relocations"
         ]
       }
@@ -1144,7 +1284,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          40,
+          45,
           "relocations"
         ]
       }
@@ -1172,7 +1312,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          41,
+          46,
           "relocations"
         ]
       }
@@ -1200,7 +1340,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          42,
+          47,
           "relocations"
         ]
       }
@@ -1228,7 +1368,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          43,
+          48,
           "relocations"
         ]
       }
@@ -1256,7 +1396,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          44,
+          49,
           "relocations"
         ]
       }
@@ -1284,7 +1424,35 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          45,
+          50,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-ring-row-units-3dcb1d0",
+      "label": "alloc (rustc-1.95.0-sysroot) Vec<(K,V)>::from_iter(btree_map::IntoIter<K,V>) for a probe row layout [stand-in types; owner unknown] (0x3dcb1d0)",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 64795088,
+      "end": 64795791,
+      "target_body_sha256": "c01a03526afba496838bbc5c600def479c3640d21dee204fae7ca7dc0bcd6c0a",
+      "source": {
+        "path": "research/work-items/RE-002-node115-alloc-ring-row-units/bodies.bin",
+        "encoding": "binary",
+        "offset": 27961,
+        "length": 703,
+        "body_sha256": "c9bf26f9ebeb7bfc8a5b9371b665517267d311d0655552f4a31930061f55890a"
+      },
+      "source_kind": "sysroot-crate rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables are equal and every operand resolves consistently",
+      "evidence": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
+        "pointer": [
+          "records",
+          51,
           "relocations"
         ]
       }
@@ -1312,7 +1480,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          46,
+          52,
           "relocations"
         ]
       }
@@ -1340,7 +1508,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          47,
+          53,
           "relocations"
         ]
       }
@@ -1368,7 +1536,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          48,
+          54,
           "relocations"
         ]
       }
@@ -1396,7 +1564,35 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          49,
+          55,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-ring-row-units-3dcce10",
+      "label": "alloc (rustc-1.95.0-sysroot) Vec<row>::from_iter(vec_deque::IntoIter<row>) for a probe row layout [stand-in types; owner unknown] (0x3dcce10)",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 64802320,
+      "end": 64803179,
+      "target_body_sha256": "cbd15c9f0be202cc764fe5f8bdee97d62e3a0c6f54205cf4c7f9d7b909e1e6cc",
+      "source": {
+        "path": "research/work-items/RE-002-node115-alloc-ring-row-units/bodies.bin",
+        "encoding": "binary",
+        "offset": 29512,
+        "length": 859,
+        "body_sha256": "60f22059a7a2c7d15f5bdaebd0beef3cef5237c10766d032e039483cdb5746a4"
+      },
+      "source_kind": "sysroot-crate rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables are equal and every operand resolves consistently",
+      "evidence": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
+        "pointer": [
+          "records",
+          56,
           "relocations"
         ]
       }
@@ -1424,7 +1620,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          50,
+          57,
           "relocations"
         ]
       }
@@ -1452,7 +1648,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          51,
+          58,
           "relocations"
         ]
       }
@@ -1480,7 +1676,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          52,
+          59,
           "relocations"
         ]
       }
@@ -1508,7 +1704,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          53,
+          60,
           "relocations"
         ]
       }
@@ -1536,7 +1732,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          54,
+          61,
           "relocations"
         ]
       }
@@ -1564,7 +1760,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          55,
+          62,
           "relocations"
         ]
       }
@@ -1592,7 +1788,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          56,
+          63,
           "relocations"
         ]
       }
@@ -1620,7 +1816,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          57,
+          64,
           "relocations"
         ]
       }
@@ -1648,7 +1844,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          58,
+          65,
           "relocations"
         ]
       }
@@ -1676,7 +1872,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          59,
+          66,
           "relocations"
         ]
       }
@@ -1704,7 +1900,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          60,
+          67,
           "relocations"
         ]
       }
@@ -1732,7 +1928,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          61,
+          68,
           "relocations"
         ]
       }
@@ -1760,7 +1956,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          62,
+          69,
           "relocations"
         ]
       }
@@ -1788,7 +1984,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          63,
+          70,
           "relocations"
         ]
       }
@@ -1816,7 +2012,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          64,
+          71,
           "relocations"
         ]
       }
@@ -1844,7 +2040,7 @@
         "path": "research/work-items/RE-002-node115-alloc-ring-row-units/records.json",
         "pointer": [
           "records",
-          65,
+          72,
           "relocations"
         ]
       }

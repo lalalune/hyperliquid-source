@@ -26,6 +26,7 @@ RECORDS = {
     "MainOrHip3::Main": ["asset_to_recent_oi", "override_max_oi_per_second", "reset_recent_oi_bucket_guard",
                          "assets_at_open_interest_cap"],
     "MainOrHip3::Hip3": ["schema", "state", "hip3_backstop_liquidator_state", "ss"],
+    "Hip3Schema": ["name", "deployer", "oracle_updater", "fee_recipient", "asset_to_oi_cap", "sub_deployers"],
 }
 KIND = "first-party clean-room rebuild"
 EVERY = [n for names in RECORDS.values() for n in names]
@@ -36,7 +37,17 @@ OWNED = {
     0x44643f0: "MainOrHip3::Main",
     0x2b94110: "Hip3Limits", 0x443f590: "Hip3Limits", 0x5469400: "Hip3Limits",
     0x1b71080: "Hip3Limits", 0x30dc610: "Hip3Limits", 0x49fb510: "Hip3Limits",
+    0x1f17dc0: "Hip3Limits", 0x4060ee0: "Hip3Limits",
+    0x2b949e0: "Hip3Schema", 0x2b94b40: "Hip3Schema", 0x443fe60: "Hip3Schema", 0x443ffc0: "Hip3Schema",
+    0x5469cd0: "Hip3Schema",
 }
+ANY_INNER = {
+    0x19dd630: "Hip3State", 0x30d6480: "Hip3State", 0x4ac9920: "Hip3State",
+    0x1a568d0: "MainOrHip3::Main", 0x30fef80: "MainOrHip3::Main", 0x4956f90: "MainOrHip3::Main",
+    0x33900c0: "MainOrHip3::Hip3",
+    0x1af49d0: "Hip3Schema", 0x339a0a0: "Hip3Schema", 0x49bca60: "Hip3Schema",
+}
+JSON = (0x1f17dc0, 0x4060ee0)
 NAMELESS = [0x1aeb300, 0x3370780, 0x4afa940, 0x17fcec0, 0x2f81210, 0x47d40a0, 0x1808950]
 PHOFF, = struct.unpack_from("<Q", NODE, 32)
 PHNUM, = struct.unpack_from("<H", NODE, 56)
@@ -111,6 +122,13 @@ def derive():
         rest = [n for n in EVERY if n not in RECORDS[record]] + CONTROLS
         assert not names_in(code, start, rest), hex(start)
         owned.append(dict(start=start, end=end, record=record, names=held, target_body_sha256=digest(code)))
+    kept = []
+    for start, record in sorted(ANY_INNER.items()):
+        w = reg[start]
+        assert (w["component"], w.get("dependency")) == ("dex-registry", None) and "any_inner" in w["label"], hex(start)
+        held = names_in(body(start, w["end"]), start, RECORDS[record])
+        assert len(held) >= len(RECORDS[record]), hex(start)
+        kept.append(dict(start=start, end=w["end"], record=record))
     for start in NAMELESS:
         assert not names_in(body(start, reg[start]["end"]), start, EVERY), hex(start)
     main = {w["start"]: w["body_sha256"] for w in BATCH9}
@@ -128,13 +146,14 @@ def derive():
         rows.append(dict(start=w["start"], end=w["end"], element_decoder=dest[0], map_builder=dest[1],
                          element_symbol=symbol))
     assert len(rows) in (17,)
-    return dict(target_sha256=SHA, owned=owned, nameless=NAMELESS, row_visitors=rows)
+    return dict(target_sha256=SHA, owned=owned, any_inner_kept=kept, nameless=NAMELESS, row_visitors=rows)
 
 
 def expected(doc):
     out = {}
     for r in doc["owned"]:
-        out[r["start"]] = ("dex-registry", "%s MessagePack reader, field names in the body (%#x)" % (r["record"], r["start"]))
+        kind = "JSON" if r["start"] in JSON else "MessagePack"
+        out[r["start"]] = ("dex-registry", "%s %s reader, field names in the body (%#x)" % (r["record"], kind, r["start"]))
     for r in doc["row_visitors"]:
         what = (r["element_symbol"] or "not compared").split("any_inner::<")[-1]
         out[r["start"]] = ("foundation", "L1Map row-list visitor (%#x); element decoder %#x: %s; compiled body is the "
@@ -188,6 +207,7 @@ if __name__ in ("__main__",):
     for record in RECORDS:
         sizes = [r["end"] - r["start"] for r in doc["owned"] if r["record"] in (record,)]
         print(record, len(sizes), "windows", sum(sizes), "bytes; all", len(RECORDS[record]), "names in every body")
+    print(len(doc["any_inner_kept"]), "rmp_serde any_inner readers already under dex-registry hold every name of their record")
     print("owned total", len(doc["owned"]), "windows", sum(r["end"] - r["start"] for r in doc["owned"]), "bytes")
     print(len(CONTROLS), "misspelled names found nowhere;", altered_names(doc), "altered names rejected;",
           len(NAMELESS), "readers without names left with their present owner")

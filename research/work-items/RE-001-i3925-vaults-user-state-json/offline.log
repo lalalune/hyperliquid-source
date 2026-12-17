@@ -1,0 +1,25 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ bash rebuild.sh TARGET (empty CARGO_HOME, offline, locked)
+rustc 1.95.0 (59807616e 2026-04-14)
+0
+    Finished `release` profile [optimized] target(s) in 51.36s
+verified 1 windows 702 bytes 615 raw-equal; 614 one-bit changes rejected
+rebuild gives the same 1 bodies
+$ packet.py --write OBJDIR (census.json, bodies.bin)
+0x28ba7f0 702 raw 615 split 0 {'data equal': 4, 'function differs': 10, 'function equal': 2, 'got function equal': 3, 'plt': 2, 'location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:N:N': 1}
+    0x64 _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key 0x26077c0 function differs (515 bytes here, 520 in target)
+    0xd0 _ZN10serde_core3ser12SerializeMap15serialize_entry 0x258f830 function differs (314 bytes here, 252 in target)
+    0xfa _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key 0x26077c0 function differs (515 bytes here, 520 in target)
+    0x153 _ZN100_$LT$$RF$mut$u20$serde_json..ser..Serializer$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11co 0x2506190 function differs (306 bytes here, 316 in target)
+    0x177 _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key 0x26077c0 function differs (515 bytes here, 520 in target)
+    0x1cb _ZN100_$LT$$RF$mut$u20$serde_json..ser..Serializer$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11co 0x2506190 function differs (306 bytes here, 316 in target)
+    0x23e _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 0x231e050 function differs (127 bytes here, 142 in target)
+    0x262 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 0x231e050 function differs (127 bytes here, 142 in target)
+    0x283 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 0x231e050 function differs (127 bytes here, 142 in target)
+    0x2a4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 0x231e050 function differs (127 bytes here, 142 in target)
+windows 1 bytes 702 raw-equal 615
+$ packet.py --sizes OBJDIR VaultUserState.*9serialize
+3 _ZN28hl_node115_vaults_user_state3vus1_106_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_vaults_user_state..vus..VaultUserState$GT$9serialize
+469 _ZN28hl_node115_vaults_user_state3vus1_106_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_vaults_user_state..vus..VaultUserState$GT$9serialize
+702 _ZN28hl_node115_vaults_user_state3vus1_106_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_vaults_user_state..vus..VaultUserState$GT$9serialize
+789 _ZN28hl_node115_vaults_user_state3vus1_106_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_vaults_user_state..vus..VaultUserState$GT$9serialize

@@ -1,4 +1,4 @@
-# RE-007 #3920 · Owner of 13 HIP-3 readers, element decoders of 17 row visitors
+# RE-007 #3920 · Owner of 20 HIP-3 readers, element decoders of 17 row visitors
 
 Component `dex-registry`, Linux x86-64 node #115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
@@ -9,16 +9,17 @@ window and no matched byte.
 
 | Rows | Before | Now |
 |---|---|---|
-| 13 reader windows, 31,140 bytes | `foundation`, 7 of them tagged `vendored-crates` | `dex-registry`, first-party |
+| 20 reader windows, 40,432 bytes | `foundation`, 7 of them tagged `vendored-crates` | `dex-registry`, first-party |
 | 17 row-list visitors, 490 bytes each | label `L1Map ... Rows<usize, i64>` at every address | label names the element decoder each copy calls |
 
-Observation: each of the 13 bodies holds every listed field name of one record,
+Observation: each of the 20 bodies holds every listed field name of one record,
 either as compared immediates at the offsets of the name or as referenced
 read-only bytes. None holds a listed name of another record.
 
 | Record | Windows | Bytes | Names found |
 |---|---:|---:|---:|
-| `Hip3Limits` | 6 | 26,517 | 6 |
+| `Hip3Limits` | 8 | 34,089 | 6 |
+| `Hip3Schema` | 5 | 1,720 | 6 |
 | `Hip3State` | 3 | 2,115 | 4 |
 | `MainOrHip3::Hip3` | 3 | 1,539 | 4 |
 | `MainOrHip3::Main` | 1 | 969 | 4 |
@@ -32,10 +33,26 @@ listed in [attribution.json](attribution.json). 16 are matched in other
 packets. `0x19b9640`, called by `0x27f4580`, is not compared. The visitors stay
 counted under the project decision on copies with different callees.
 
+## Rule for generic readers (audit item dex9-3)
+
+A serde generic such as `rmp_serde::Deserializer::any_inner` becomes
+first-party code here when the derived visitor of a registry record is inlined
+into it. Such a body counts as `dex-registry`, with no dependency tag, when it
+holds every listed field name of that record. `verify.py` checks this for the
+10 `any_inner` rows of `Hip3State`, `MainOrHip3` and `Hip3Schema` that are
+already registered that way. The records with two-letter field names
+(`Hip3StarState`, `Hip3DeployerFee`, `Hip3DeployerFeeState`) cannot be
+decided by names: two letters also occur in other bodies. Their rows keep
+their owner, and the decision for them stays open.
+
 ## Limits
 
 - The type names come from the harness packets. Equal code does not prove a
   type argument, so `element_symbol` is the name used there.
+- Two `Hip3Limits` readers (`0x1f17dc0`, `0x4060ee0`) read JSON; the others
+  read MessagePack. The five `Hip3Schema` bodies are field visitors.
+- A name whose last byte is compared alone after a register load is not
+  counted, so `Hip3Schema` is checked with `name` instead of `full_name`.
 - Several names are compared byte by byte. The search sees which letters occur
   at which offset, not which length branch they belong to.
 - Seven readers of the same records hold no field name (`nameless` in the JSON)

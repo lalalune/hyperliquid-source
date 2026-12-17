@@ -417,6 +417,8 @@ pub mod records;
 mod spot_evm;
 #[allow(non_snake_case)] pub mod oracle_hip3;
 pub mod misc;
+#[cfg(feature = "content")]
+pub mod content;
 #[derive(De, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)] pub struct Token(pub u64);
 #[derive(De, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] pub struct TwapId(pub u64);
 #[derive(De, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)] pub struct Oid(pub u64);
@@ -578,6 +580,8 @@ pub fn exercise_all(b: &[u8]) {
     oracle_hip3::run(b);
     spot_evm::run(b);
     misc::run(b);
+    #[cfg(feature = "content")]
+    content::run(b);
     std::hint::black_box(missing::jail_votes());
     contexts::<CStaking>(b);
     use_it::<staking::Staking>(b);

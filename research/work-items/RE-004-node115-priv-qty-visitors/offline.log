@@ -1,0 +1,50 @@
+toolchain: rustc 1.95.0 (59807616e 2026-04-14)
+$ cargo +1.95.0 build --release --offline --locked
+    Finished `release` profile [optimized] target(s) in 0.13s
+$ census.py --packet PACKET --verify --rebuild OBJDIR
+verified 46 windows 12842 bytes 11861 raw-equal
+$ callees.py OBJDIR
+<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_i64::<<i64 as serde_core::de::Deserialize>
+    0x1e241d0 385 B x4  core (rustc-1.95.0-sysroot) _ZN86_$LT$core..marker..PhantomData$LT$T$GT$$u20$as$u20$serde_core..de..DeserializeSeed$GT$11des
+    0x3fbc6a0 385 B x3  core (rustc-1.95.0-sysroot) _ZN86_$LT$core..marker..PhantomData$LT$T$GT$$u20$as$u20$serde_core..de..DeserializeSeed$GT$11des
+<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_u64::<<core::num::nonzero::NonZero<u64> as
+    0x1e3e440 410 B x3  Decoder generic reached from an Action payload (_ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core.
+    0x3fd23d0 410 B x3  serde/rmp-serde/serde_json generic instance, caller not established (_ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u
+<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<serde_core::de::ignored_any::IgnoredAny>
+    0x19ccaf0 1553 B x7  rmp-serde (1.3.0) _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h9459f5d81a7ed465E
+    0x31d5e50 1553 B x7  rmp-serde (1.3.0) _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h9459f5d81a7ed465E
+    0x4a47c50 1553 B x7  rmp-serde (1.3.0) _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h9459f5d81a7ed465E
+<rmp_serde::decode::Error as serde_core::de::Error>::invalid_length
+    0x17fbb40 93 B x7  serde_core (1.0.229) _ZN10serde_core2de5Error14invalid_length17ha8567e1385db0611E
+    0x2f7fe90 93 B x7  serde_core (1.0.229) _ZN10serde_core2de5Error14invalid_length17ha8567e1385db0611E
+    0x47d2d20 93 B x7  serde_core (1.0.229) _ZN10serde_core2de5Error14invalid_length17ha8567e1385db0611E
+<serde_json::de::Deserializer<serde_json::read::StrRead>>::ignore_value
+    0x1d75560 1516 B x13  serde_json (1.0.140) _ZN10serde_json2de21Deserializer$LT$R$GT$12ignore_value17h0ea134f00b4187d4E.llvm.506976532894490
+    0x3ef1b00 1516 B x11  serde_json (1.0.140) _ZN10serde_json2de21Deserializer$LT$R$GT$12ignore_value17h0ea134f00b4187d4E.llvm.506976532894490
+    0x52590c0 1516 B x1  serde_json (1.0.140) _ZN10serde_json2de21Deserializer$LT$R$GT$12ignore_value17h0ea134f00b4187d4E.llvm.506976532894490
+<serde_json::de::SeqAccess<_> as serde_core::de::SeqAccess>::next_element_seed::has_next_element::<serde_json::read::StrRead>
+    0x1dbe700 303 B x26  serde_json 1.0.154: <serde_json::de::SeqAccess<R> as serde_core::de::SeqAccess>::next_element_seed::has_next_element [serde_json 1
+    0x3f4cb30 303 B x22  serde_json (1.0.154) _ZN80_$LT$serde_json..de..SeqAccess$LT$R$GT$$u20$as$u20$serde_core..de..SeqAccess$GT$17next_element_seed16has
+    0x525ca70 303 B x2  serde_json (1.0.154) _ZN80_$LT$serde_json..de..SeqAccess$LT$R$GT$$u20$as$u20$serde_core..de..SeqAccess$GT$17next_element_seed16has
+<serde_json::error::Error as serde_core::de::Error>::invalid_length
+    0x2cf1300 82 B x13  serde_core (1.0.229) _ZN10serde_core2de5Error14invalid_length17hdcf7413dea69d3eeE
+    0x45a8f80 82 B x11  serde_core (1.0.229) _ZN10serde_core2de5Error14invalid_length17hdcf7413dea69d3eeE
+    0x4eff9e0 82 B x1  serde_core (1.0.229) _ZN10serde_core2de5Error14invalid_length17hdcf7413dea69d3eeE
+<u64 as serde_core::de::Deserialize>::deserialize::<&mut serde_json::de::Deserializer<serde_json::read::StrRead>>
+    0x1d772e0 389 B x6  serde_json (1.0.154) _ZN10serde_json2de21Deserializer$LT$R$GT$18deserialize_number17h355f68318a36248cE
+    0x3ef2dc0 389 B x5  serde_json (1.0.154) _ZN10serde_json2de21Deserializer$LT$R$GT$18deserialize_number17h355f68318a36248cE
+    0x525a380 389 B x1  serde_json (1.0.154) _ZN10serde_json2de21Deserializer$LT$R$GT$18deserialize_number17h355f68318a36248cE
+rmp_serde::decode::any_num::<rmp_serde::decode::ReadRefReader<[u8]>, <core::num::nonzero::NonZero<u64> as serde_core::de::Deserialize>::deserialize::N
+    0x33cb6f0 862 B x9  rmp_serde::decode::any_num::<rmp_serde::decode::ReadRefReader<[u8]>, <core::num::nonzero::NonZero<u64> as serde_core::de::Deserial
+rmp_serde::decode::any_num::<rmp_serde::decode::ReadRefReader<[u8]>, <i64 as serde_core::de::Deserialize>::deserialize::PrimitiveVisitor>
+    0x3433aa0 740 B x12  rmp-serde (1.3.0) _ZN9rmp_serde6decode7any_num17hbd02dc9c8acd2835E
+$ python3 -B -m unittest -v tests/test_assets_priv_qty_visitors_115.py
+test_each_extent_is_credited_once (tests.test_assets_priv_qty_visitors_115.PrivQtyVisitors.test_each_extent_is_credited_once) ... ok
+test_each_target_vtable_spells_the_type (tests.test_assets_priv_qty_visitors_115.PrivQtyVisitors.test_each_target_vtable_spells_the_type) ... ok
+test_manifest (tests.test_assets_priv_qty_visitors_115.PrivQtyVisitors.test_manifest) ... ok
+test_totals (tests.test_assets_priv_qty_visitors_115.PrivQtyVisitors.test_totals) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in (time)
+
+OK

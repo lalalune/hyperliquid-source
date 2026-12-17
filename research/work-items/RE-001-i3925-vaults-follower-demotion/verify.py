@@ -1,4 +1,5 @@
 """RE-001 #3925. BTreeMap to compact follower rows, Linux x86-64 node 115."""
+import re
 import argparse
 import io
 import json
@@ -129,6 +130,11 @@ def report(data, compiled):
                       plain_control=dict(symbol=bad_symbol, size=len(plain), sha256=sha(plain)))
 
 
+def unhashed(data):
+    # rustc symbol hashes depend on the checkout path; names, bytes and destinations do not.
+    return re.sub(rb'17h[0-9a-f]{16}E([.]llvm[.][0-9]+)?', b'17hE', data)
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--write', action='store_true')
@@ -141,7 +147,7 @@ if __name__ == '__main__':
     for name, payload in [('bodies.bin', blob), ('records.json', (json.dumps(record, indent=2)+'\n').encode())]:
         if write:
             (HERE / name).write_bytes(payload)
-        assert (HERE / name).read_bytes() == payload
+        assert unhashed((HERE / name).read_bytes()) == unhashed(payload)
     if not write:
         w, = [w for w in registry.load()['windows'] if w['target'] == 'node115'
               and w['start'] < START + SIZE and START < w['end']]

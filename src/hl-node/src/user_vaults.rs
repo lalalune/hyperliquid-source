@@ -6,8 +6,9 @@
 //! accounts, takes the result back and stores the vaults. Evidence:
 //! `research/work-items/RE-010-i11358-vaults`.
 //!
-//! An action that a leader makes for a vault is refused before it gets here. So a
-//! vault holds only money, and is never the parent of another one.
+//! The leader trades for a vault through `vaultAddress` (`vault_address.rs`), but a
+//! vault action on a vault with positions or orders refuses the block. So the
+//! book of a vault is empty here, and no vault is the parent of another one.
 
 use std::collections::{BTreeMap, BTreeSet};
 

@@ -1,0 +1,29 @@
+$ bash research/work-items/RE-002-node115-deps-wave-join-owners/build.sh ../ja; bash research/work-items/RE-002-node115-deps-wave-join-owners/build.sh ../jb
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+LLVM version: 22.1.2
+    Finished `release` profile [optimized] target(s) in 45.78s
+    Finished `release` profile [optimized] target(s) in 1m 01s
+    Finished `release` profile [optimized] target(s) in 43.15s
+    Finished `release` profile [optimized] target(s) in 39.13s
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+LLVM version: 22.1.2
+    Finished `release` profile [optimized] target(s) in 42.51s
+    Finished `release` profile [optimized] target(s) in 1m 05s
+    Finished `release` profile [optimized] target(s) in 54.49s
+    Finished `release` profile [optimized] target(s) in 1m 02s
+$ python3 research/work-items/RE-002-node115-deps-wave-join-owners/census.py --write ../ja ../jb
+2 identical builds; excluded {'probe or sysroot symbol': 6}
+verified {"fdes": 82, "bytes": 43624, "raw_equal_bytes": 39073, "shapes": 50}
+by crate {'crossbeam_epoch': (2, 142), 'rayon_core': (53, 30084), 'std': (27, 13398)}
+$ python3 -m unittest tests/test_deps_wave_join_owners_115.py -v
+test_changed_body_mask_extent_symbol_or_destination (tests.test_deps_wave_join_owners_115.JoinOwnerTests.test_changed_body_mask_extent_symbol_or_destination) ... ok
+test_probe_code_earns_nothing (tests.test_deps_wave_join_owners_115.JoinOwnerTests.test_probe_code_earns_nothing) ... ok
+test_records (tests.test_deps_wave_join_owners_115.JoinOwnerTests.test_records) ... ok
+test_registry_rows (tests.test_deps_wave_join_owners_115.JoinOwnerTests.test_registry_rows) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests
+
+OK

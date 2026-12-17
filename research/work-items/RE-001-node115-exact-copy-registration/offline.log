@@ -24,3 +24,12 @@ differing records 1169 bytes 392839 raw-equal bytes 359965 controls rejected 210
 
 $ python3 tools/byte_window_overlaps.py
 (no output: no overlapping windows)
+
+Owner review of nine copies (keys and caller chains, rule reviewed):
+$ python3 research/work-items/RE-001-node115-exact-copy-registration/search.py --check differing
+differing records 1169 bytes 392839 raw-equal bytes 359965 controls rejected 2100
+
+Name of node115-dcopy-41d5000 from its own differing referent (rust-core-lead, #11390):
+$ python3 -c "d=open(artifacts/node/115/hl-node,rb).read(); print(d[0x457780:0x4577a0]); print(d[0x457fe0:0x458000])"
+b'could not convert slice to array'
+b'RefCell already mutably borrowed'

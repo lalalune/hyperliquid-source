@@ -1,0 +1,56 @@
+$ python3 research/work-items/RE-006-node115-orderbook-twap-writers/verify.py --self-test --rebuild
+PASS windows=23 bytes=21816 raw_equal=20053 differences_outside_relocations=0 literals_equal=69 callees_equal=152
+0x2d2a1d0 bytes=970 raw=891 relocations=20 literals=2 callees_equal=7 callees_other=11
+0x2d2a5a0 bytes=970 raw=891 relocations=20 literals=2 callees_equal=7 callees_other=11
+0x5a0e240 bytes=970 raw=892 relocations=20 literals=2 callees_equal=7 callees_other=11
+0x5a0e610 bytes=970 raw=892 relocations=20 literals=2 callees_equal=7 callees_other=11
+0x2d2ac00 bytes=800 raw=713 relocations=22 literals=5 callees_equal=12 callees_other=5
+0x2d2af20 bytes=800 raw=713 relocations=22 literals=5 callees_equal=12 callees_other=5
+0x5a0df20 bytes=800 raw=715 relocations=22 literals=5 callees_equal=2 callees_other=15
+0x5a0e9e0 bytes=800 raw=715 relocations=22 literals=5 callees_equal=2 callees_other=15
+0x2d286d0 bytes=833 raw=768 relocations=17 literals=2 callees_equal=7 callees_other=8
+0x2d28480 bytes=590 raw=521 relocations=18 literals=4 callees_equal=11 callees_other=3
+0x2e485e0 bytes=1345 raw=1253 relocations=23 literals=1 callees_equal=7 callees_other=15
+0x2e48dc0 bytes=1345 raw=1253 relocations=23 literals=1 callees_equal=7 callees_other=15
+0x3918d40 bytes=1345 raw=1275 relocations=23 literals=1 callees_equal=6 callees_other=16
+0x391af50 bytes=1345 raw=1273 relocations=23 literals=1 callees_equal=6 callees_other=16
+0x5aadc20 bytes=1345 raw=1255 relocations=23 literals=1 callees_equal=7 callees_other=15
+0x2e47ca0 bytes=1101 raw=991 relocations=28 literals=6 callees_equal=14 callees_other=8
+0x2e480f0 bytes=1101 raw=991 relocations=28 literals=6 callees_equal=14 callees_other=8
+0x39195a0 bytes=1101 raw=1011 relocations=28 literals=6 callees_equal=6 callees_other=16
+0x391a840 bytes=1101 raw=1009 relocations=28 literals=6 callees_equal=6 callees_other=16
+0x5aaea80 bytes=1101 raw=991 relocations=28 literals=6 callees_equal=5 callees_other=17
+0x2e472e0 bytes=361 raw=345 relocations=4 literals=0 callees_equal=0 callees_other=4
+0x391a3e0 bytes=361 raw=349 relocations=4 literals=0 callees_equal=0 callees_other=4
+0x5aad830 bytes=361 raw=346 relocations=4 literals=0 callees_equal=0 callees_other=4
+callee not shown equal (symbol, target, compiled sizes, target size): _ZN22orderbook_twap_writers4side1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$orderbook_twap_writers..side..Side$GT$9serialize17hf7dacce748cf466cE 0x26a6d60 [321] 322
+callee not shown equal (symbol, target, compiled sizes, target size): _ZN22orderbook_twap_writers4side1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$orderbook_twap_writers..side..Side$GT$9serialize17hf7dacce748cf466cE 0x3d52a40 [321] 322
+callee not shown equal (symbol, target, compiled sizes, target size): _ZN22orderbook_twap_writers4side1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$orderbook_twap_writers..side..Side$GT$9serialize17hf7dacce748cf466cE 0x57d3ce0 [321] 322
+callee not shown equal (symbol, target, compiled sizes, target size): _ZN36node115_alt_trading_action_serialize3hex10to_hex_raw17h58c14f43ca1782cfE GOT [] None
+callee not shown equal (symbol, target, compiled sizes, target size): _ZN3rmp6encode13write_map_len17h6eb8383ad18ae100E 0x57ce100 [713] 735
+callee not shown equal (symbol, target, compiled sizes, target size): _ZN3rmp6encode15write_array_len17h2b8ac22911d1fa3fE 0x57ceba0 [713] 735
+callee not shown equal (symbol, target, compiled sizes, target size): _ZN3rmp6encode3str9write_str17h6dcb31a5f16d1ea1E 0x41c6110 [1184] 1270
+callee not shown equal (symbol, target, compiled sizes, target size): _ZN3rmp6encode3str9write_str17h6dcb31a5f16d1ea1E 0x57cf860 [1184] 1201
+callee not shown equal (symbol, target, compiled sizes, target size): _ZN3rmp6encode3str9write_str17he0a0562d43d8a624E 0x41c6610 [650] 532
+callee not shown equal (symbol, target, compiled sizes, target size): _ZN3rmp6encode4uint10write_uint17h1ba161872410fed6E 0x25e9f10 [926] 901
+callee not shown equal (symbol, target, compiled sizes, target size): _ZN3rmp6encode4uint10write_uint17h1ba161872410fed6E 0x3d51450 [926] 901
+callee not shown equal (symbol, target, compiled sizes, target size): _ZN3rmp6encode4uint10write_uint17h1ba161872410fed6E 0x57cfd20 [926] 901
+callee not shown equal (symbol, target, compiled sizes, target size): _ZN3rmp6encode4uint10write_uint17h9fbb628adba68b6aE 0x25e9c70 [788] 658
+callee not shown equal (symbol, target, compiled sizes, target size): _ZN3rmp6encode4uint10write_uint17h9fbb628adba68b6aE 0x3d517e0 [788] 626
+callee not shown equal (symbol, target, compiled sizes, target size): _ZN3rmp6encode4uint10write_uint17h9fbb628adba68b6aE 0x57d00b0 [788] 405
+callee not shown equal (symbol, target, compiled sizes, target size): _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h544bb095a934b8e9E 0x231dc90 [] 233
+callee not shown equal (symbol, target, compiled sizes, target size): _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h544bb095a934b8e9E 0x43bd550 [] 233
+callee not shown equal (symbol, target, compiled sizes, target size): _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h544bb095a934b8e9E 0x5963650 [] 233
+callee not shown equal (symbol, target, compiled sizes, target size): _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h746ddc61ea7dfc05E 0x231e050 [] 142
+callee not shown equal (symbol, target, compiled sizes, target size): _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h746ddc61ea7dfc05E 0x43bd910 [] 142
+callee not shown equal (symbol, target, compiled sizes, target size): _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h746ddc61ea7dfc05E 0x5963a10 [] 142
+callee not shown equal (symbol, target, compiled sizes, target size): _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17ha08e537cec20e10dE 0x391ac90 [126] 99
+callee not shown equal (symbol, target, compiled sizes, target size): anon.97fe663311ff5d3addb659bb892be0e7.1 0x5f3ed3 [] None
+callee not shown equal (symbol, target, compiled sizes, target size): anon.97fe663311ff5d3addb659bb892be0e7.1 0x7bd2a5 [] None
+callee not shown equal (symbol, target, compiled sizes, target size): anon.97fe663311ff5d3addb659bb892be0e7.1 0x935ec5 [] None
+callee not shown equal (symbol, target, compiled sizes, target size): anon.97fe663311ff5d3addb659bb892be0e7.2 0x5f3ed7 [] None
+callee not shown equal (symbol, target, compiled sizes, target size): anon.97fe663311ff5d3addb659bb892be0e7.2 0x7bd2a9 [] None
+callee not shown equal (symbol, target, compiled sizes, target size): anon.97fe663311ff5d3addb659bb892be0e7.2 0x935ec9 [] None
+controls rejected=6/6
+rebuild reproduced 23/23 bodies
+exit status 0

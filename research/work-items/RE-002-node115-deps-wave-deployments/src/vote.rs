@@ -200,7 +200,7 @@ pub enum DeployerChange {
     O(OutcomeDeployOperation),
     #[serde(rename_all = "camelCase")]
     E {
-        token: Token,
+        token: Unvalidated<Token>,
         technical_staker: User,
         treasury_staker: User,
         treasury_evm_address: Address,
@@ -525,7 +525,8 @@ pub enum VoteGlobalAction {
     TT {
         d: UnvalidatedReferenceOracleConfigChange,
         o: UnvalidatedMap<Unvalidated<PerpCoin>, UnvalidatedReferenceOracleConfigChange>,
-        s: UnvalidatedMap<Token, UnvalidatedReferenceOracleConfigChange>,
+        #[serde(default)]
+        s: UnvalidatedMap<Index, UnvalidatedReferenceOracleConfigChange>,
     },
     UU {
         mti: Count,

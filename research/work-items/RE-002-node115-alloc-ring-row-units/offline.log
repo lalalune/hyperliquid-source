@@ -8,7 +8,7 @@ release: 1.95.0
 LLVM version: 22.1.2
 rc=0
 + python3 -B research/work-items/RE-002-node115-alloc-ring-row-units/rebuild.py --build work/fbuild
-{"functions": 33, "windows": 66, "bytes": 53365, "relocation_fields": 430}
+{"functions": 39, "windows": 73, "bytes": 57535, "relocation_fields": 502}
 rc=0
 + python3 -B research/work-items/RE-002-node115-alloc-ring-row-units/rebuild.py --controls work/fcontrols
 {"layout": "a16_ou_c2", "window": "0x3daf1e0", "units": 1, "functions": []}
@@ -26,12 +26,12 @@ rc=0
 {"layout": "a20_o9_c6", "window": "0x3db2f90", "units": 16, "functions": [[649, "different"]]}
 rc=0
 + python3 -B research/work-items/RE-002-node115-alloc-ring-row-units/rebuild.py
-{"functions": 33, "windows": 66, "bytes": 53365, "relocation_fields": 430}
+{"functions": 39, "windows": 73, "bytes": 57535, "relocation_fields": 502}
 rc=0
 + python3 -B -m unittest tests/test_node115_alloc_ring_row_units.py
 ...
 ----------------------------------------------------------------------
-Ran 3 tests in 4.396s
+Ran 3 tests in 7.903s
 
 OK
 rc=0

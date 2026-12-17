@@ -144,7 +144,7 @@ impl<'de, K: Deserialize<'de> + Ord, V: Deserialize<'de>> Deserialize<'de> for L
             fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
                 #[cfg(feature = "walk")]
                 std::hint::black_box(walk::<K, V> as fn(BTreeMap<K, V>));
-                f.write_str("a map")
+                f.write_str("a map or a sequence of tuples")
             }
             fn visit_seq<A: SeqAccess<'de>>(self, mut a: A) -> Result<L1Map<K, V>, A::Error> {
                 let mut rows = Vec::with_capacity(cautious::<(K, V)>(a.size_hint()));
@@ -409,6 +409,7 @@ pub mod missing {
 }
 
 pub mod small;
+pub mod seqel;
 pub mod access;
 #[allow(non_snake_case)] pub mod spot_evm;
 pub mod bridge;
@@ -572,6 +573,7 @@ fn each(b: &[u8]) {
     use_it::<Delegations>(b);
     use_it::<CStaking>(b);
     small::run(b);
+    seqel::run(b);
     spot_evm::run(b);
     bridge::run(b);
     agents::run(b);

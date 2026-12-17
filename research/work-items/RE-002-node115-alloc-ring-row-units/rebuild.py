@@ -34,7 +34,10 @@ rows = load('l1map_rows_rebuild', HERE.parent/'RE-001-node115-alt-l1map-rows/reb
 insert = rows.insert
 FLAGS = ['--edition=2024', '-Copt-level=3', '-Coverflow-checks=yes', '-Awarnings', '-Csymbol-mangling-version=v0',
          '-Clto=thin', '--crate-name=p', '--emit=obj', '--target=x86_64-unknown-linux-gnu']
-FUNCTION = re.compile(r'spec_from_iter.*SpecFromIter.*vec_deque9into_iter8IntoIter.*9from_iter')
+PATTERNS = {'ring': r'spec_from_iter.*SpecFromIter.*vec_deque9into_iter8IntoIter.*9from_iter',
+            'tree': r'SpecFromIterNested.*btree3map8IntoIter.*9from_iter',
+            'tree_drop': r'5btree3map.*8IntoIter.*4drop4Drop4drop',
+            'vec_drop': r'3vec9into_iter.*8IntoIter.*4drop4Drop4drop'}
 DESTINATIONS = {'7raw_vec12handle_error': 0x141e264, 'malloc': 0x6355830, 'sdallocx': 0x635de30,
                 '16panic_in_cleanup': 0x1680cab}
 
@@ -43,7 +46,7 @@ def build(directory, layouts):
     def one(layout):
         out = directory/layout['name']
         out.mkdir(parents=True, exist_ok=True)
-        source = (HERE/'probe.rs').read_text().replace('= KEY;', f"= {layout['key']};")
+        source = (HERE/layout.get('probe', 'probe.rs')).read_text().replace('= KEY;', f"= {layout['key']};")
         source = source.replace('= VAL;', f"= {layout['value']};")
         source = source.replace('L1_MAP', str(ROOT/'src/node115-base/src/l1_map.rs'))
         (out/'p.rs').write_text(source)
@@ -57,13 +60,13 @@ def portable(symbol):
     return re.sub(r'\.llvm\.\d+', '', re.sub(r'Cs[0-9A-Za-z]+_(?=1p)', '', symbol))
 
 
-def converted(directory):
+def converted(directory, pattern="ring"):
     """The ring-to-vector functions of one crate as (symbol, code, relocations, exception table)."""
     found = []
     for path in sorted(directory.glob('*.o')):
         obj = insert.Object(path)
         for name, kind, section, value, size in obj.symbols:
-            if kind != 2 or not section or size < 150 or not FUNCTION.search(name):
+            if kind != 2 or not section or size < 100 or not re.search(PATTERNS[pattern], name):
                 continue
             code = bytearray(obj.content(section)[value:value+size])
             links = []
@@ -91,7 +94,7 @@ def run(directory=None):
     layouts = json.loads((HERE/'layouts.json').read_text())
     if directory:
         build(directory, layouts)
-        sources = {x['name']: converted(directory/x['name']) for x in layouts}
+        sources = {x['name']: converted(directory/x['name'], x.get('pattern', 'ring')) for x in layouts}
     else:
         stored, old = (HERE/'bodies.bin').read_bytes(), json.loads((HERE/'records.json').read_text())
         sources = {}

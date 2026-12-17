@@ -74,39 +74,21 @@
 "relocation_qualified": true
 },
 {
+"id": "node115-constants-aws-name-visit-u64-14c1cb0",
+"start": 21765296,
+"end": 21765933,
+"dependency": null,
+"target_body_sha256": "37c61e667ab7339f5724d5672eb2870e1ec34ae397dce174a6bf05f736908116",
+"raw_equal": false,
+"relocation_qualified": true
+},
+{
 "id": "node115-re008-chainname-debug-ref-14c2880",
 "start": 21768320,
 "end": 21768367,
 "dependency": null,
 "target_body_sha256": "6f204e51ac11d9ffb377953b222c97c54ebefb925448454af8979f918aec3a90",
 "raw_equal": false,
-"relocation_qualified": true
-},
-{
-"id": "node115-constants-scheduled-factor-15474d0",
-"start": 22312144,
-"end": 22312233,
-"dependency": null,
-"target_body_sha256": "7120b01c5567ba4ffd0d74880d5c54374b5e72d35753e82fb0bdf31af127514a",
-"raw_equal": true,
-"relocation_qualified": true
-},
-{
-"id": "node115-constants-replica-bucket-lookup-154aa00",
-"start": 22325760,
-"end": 22326243,
-"dependency": null,
-"target_body_sha256": "9e799ad31776b216243ac235e4706126a63213f774bc347429e67309378faa8f",
-"raw_equal": false,
-"relocation_qualified": true
-},
-{
-"id": "node115-constants-scratch-name-pair-1568d80",
-"start": 22449536,
-"end": 22449622,
-"dependency": null,
-"target_body_sha256": "eede37f66a7a8978a19fa8e70980ce0fadf45657e3ab0f256727a65d88b267a0",
-"raw_equal": true,
 "relocation_qualified": true
 },
 {
@@ -461,15 +443,6 @@
 "relocation_qualified": true
 },
 {
-"id": "node115-fp-spot-mark-rmp-22e20d0",
-"start": 36577488,
-"end": 36577598,
-"dependency": null,
-"target_body_sha256": "3674444543565088e58552918062e7c78f1e7fd06ac6ff746ac568a319976729",
-"raw_equal": true,
-"relocation_qualified": true
-},
-{
 "id": "node115-fp-ser-constants-2674860",
 "start": 40323168,
 "end": 40323554,
@@ -533,15 +506,6 @@
 "relocation_qualified": true
 },
 {
-"id": "node115-fp-spot-mark-rmp-3d47cb0",
-"start": 64257200,
-"end": 64257310,
-"dependency": null,
-"target_body_sha256": "6370e54bc02844e714a0fd856a81ca6b446da4165e1fd1069647c942067a9fd9",
-"raw_equal": true,
-"relocation_qualified": true
-},
-{
 "id": "node115-fp-ser-constants-467f2d0",
 "start": 73921232,
 "end": 73921921,
@@ -596,12 +560,12 @@
 "relocation_qualified": true
 },
 {
-"id": "node115-fp-spot-mark-rmp-535bee0",
-"start": 87408352,
-"end": 87408462,
+"id": "node115-constants-chain-debug-564d360",
+"start": 90493792,
+"end": 90493836,
 "dependency": null,
-"target_body_sha256": "dc30408bb8a334de6050a42b20eb5335fda0878a632d5df186f19cd3e17ed0ae",
-"raw_equal": true,
+"target_body_sha256": "e96f6be2d5f016f416136188187c30ea0c887c849b94d4c7255ffdbc563e4af3",
+"raw_equal": false,
 "relocation_qualified": true
 },
 {
@@ -656,6 +620,15 @@
 "dependency": null,
 "target_body_sha256": "0216e4cffa2b71ca53a5f248b0b3df5ec00710e001f4d7688bad3fc60b75807f",
 "raw_equal": true,
+"relocation_qualified": true
+},
+{
+"id": "node115-xcopy-57d15b0",
+"start": 92083632,
+"end": 92083679,
+"dependency": null,
+"target_body_sha256": "84b3288176225e040961602d12b26ce0e153ed946e814bd503d1fd32279aed8a",
+"raw_equal": false,
 "relocation_qualified": true
 },
 {
@@ -726,6 +699,12 @@
 "0x1543dd0": [
 "foundation"
 ],
+"0x15474d0": [
+"foundation"
+],
+"0x154aa00": [
+"foundation"
+],
 "0x154d040": [
 "foundation"
 ],
@@ -733,6 +712,9 @@
 "foundation"
 ],
 "0x1568710": [
+"foundation"
+],
+"0x1568d80": [
 "foundation"
 ],
 "0x1569f30": [
@@ -765,12 +747,19 @@
 "0x159ce10": [
 "foundation"
 ],
-"0x159d5e0": [],
-"0x15a0230": [],
+"0x159d5e0": [
+"foundation"
+],
+"0x15a0230": [
+"serialization"
+],
 "0x15a0290": [
 "storage"
 ],
 "0x15ab660": [
+"foundation"
+],
+"0x15b0c60": [
 "foundation"
 ],
 "0x15b8b30": [
@@ -779,11 +768,19 @@
 "0x15be1a0": [
 "foundation"
 ],
-"0x15ea2a0": [],
+"0x15e9450": [
+"foundation"
+],
+"0x15ea2a0": [
+"serialization"
+],
 "0x1609930": [
 "serialization"
 ],
 "0x1609960": [
+"serialization"
+],
+"0x1609a40": [
 "serialization"
 ],
 "0x161a550": [
@@ -807,16 +804,31 @@
 "0x1692c30": [
 "foundation"
 ],
-"0x16c67c0": [],
-"0x16c6e70": [],
+"0x16c16d0": [
+"foundation"
+],
+"0x16c67c0": [
+"serialization"
+],
+"0x16c6e70": [
+"serialization"
+],
+"0x16ca740": [
+"foundation"
+],
 "0x16ce230": [
 "foundation"
 ],
 "0x16dd390": [
 "foundation"
 ],
-"0x16f0f60": [],
+"0x16f0f60": [
+"serialization"
+],
 "0x16f33c0": [
+"foundation"
+],
+"0x16f6f60": [
 "foundation"
 ],
 "0x1700040": [
@@ -870,14 +882,18 @@
 "0x1776c20": [
 "foundation"
 ],
-"0x177dc70": [],
+"0x177dc70": [
+"serialization"
+],
 "0x1789830": [
 "foundation"
 ],
 "0x17a2250": [
 "foundation"
 ],
-"0x17aab70": [],
+"0x17aab70": [
+"serialization"
+],
 "0x189e140": [
 "foundation"
 ],
@@ -965,7 +981,9 @@
 "0x24201a0": [
 "foundation"
 ],
-"0x24202c0": [],
+"0x24202c0": [
+"foundation"
+],
 "0x2420320": [
 "node-runtime"
 ],
@@ -993,12 +1011,24 @@
 "0x2437040": [
 "foundation"
 ],
-"0x24a63b0": [],
-"0x24a7840": [],
+"0x24852c0": [
+"foundation"
+],
+"0x24a63b0": [
+"serialization"
+],
+"0x24a7840": [
+"serialization"
+],
 "0x24a7d70": [
 "consensus"
 ],
-"0x25eacf0": [],
+"0x24e6cb0": [
+"foundation"
+],
+"0x25eacf0": [
+"serialization"
+],
 "0x25eb550": [
 "action-wire"
 ],
@@ -1200,7 +1230,9 @@
 "0x2932170": [
 "foundation"
 ],
-"0x29af600": [],
+"0x29af600": [
+"consensus"
+],
 "0x29b02f0": [
 "evm-rpc"
 ],
@@ -1225,8 +1257,12 @@
 "0x2a8d3e0": [
 "foundation"
 ],
-"0x2a8d920": [],
-"0x2a8dff0": [],
+"0x2a8d920": [
+"consensus"
+],
+"0x2a8dff0": [
+"foundation"
+],
 "0x2a8e050": [
 "foundation"
 ],
@@ -1236,13 +1272,18 @@
 "0x2ab0780": [
 "foundation"
 ],
+"0x2b406d0": [
+"foundation"
+],
 "0x2c7bbe0": [
 "foundation"
 ],
 "0x2c7bc50": [
 "transport"
 ],
-"0x2c7c710": [],
+"0x2c7c710": [
+"consensus"
+],
 "0x2c7ccc0": [
 "foundation"
 ],
@@ -1315,7 +1356,7 @@
 "exchange"
 ],
 "0x2d4a040": [
-"consensus"
+"l1-shared"
 ],
 "0x2d4a060": [
 "foundation"
@@ -1372,7 +1413,9 @@
 "foundation"
 ],
 "0x2e11b00": [],
-"0x2e4eed0": [],
+"0x2e4eed0": [
+"consensus"
+],
 "0x2e50b80": [
 "foundation"
 ],
@@ -1522,6 +1565,9 @@
 ],
 "0x3b5f040": [
 "foundation"
+],
+"0x3bc9b20": [
+"action-wire"
 ],
 "0x3bd13a0": [
 "action-wire"
@@ -1721,10 +1767,117 @@
 "0x4351420": [
 "evm"
 ],
+"0x43ce420": [
+"action-wire"
+],
+"0x43ceec0": [
+"action-wire"
+],
+"0x43cfec0": [
+"action-wire"
+],
+"0x43d1670": [
+"action-wire"
+],
+"0x43d1fd0": [
+"action-wire"
+],
+"0x43d2b20": [
+"action-wire"
+],
+"0x43d3610": [
+"action-wire"
+],
+"0x43d4360": [
+"action-wire"
+],
+"0x43d5340": [
+"action-wire"
+],
+"0x43d5b60": [
+"action-wire"
+],
+"0x43d6b60": [
+"action-wire"
+],
+"0x43d7c40": [
+"action-wire"
+],
+"0x43d83c0": [
+"action-wire"
+],
+"0x43d9000": [
+"action-wire"
+],
+"0x43da2a0": [
+"action-wire"
+],
+"0x43dad60": [
+"action-wire"
+],
+"0x43db810": [
+"action-wire"
+],
+"0x4426e90": [
+"action-wire"
+],
+"0x44278e0": [
+"action-wire"
+],
+"0x4428520": [
+"action-wire"
+],
+"0x44297f0": [
+"action-wire"
+],
+"0x442a240": [
+"action-wire"
+],
+"0x442b240": [
+"action-wire"
+],
+"0x442baa0": [
+"action-wire"
+],
+"0x442c450": [
+"action-wire"
+],
+"0x4436d70": [
+"action-wire"
+],
+"0x44377a0": [
+"action-wire"
+],
+"0x4438050": [
+"action-wire"
+],
+"0x44389c0": [
+"action-wire"
+],
+"0x44396b0": [
+"action-wire"
+],
+"0x443a790": [
+"action-wire"
+],
+"0x443b000": [
+"action-wire"
+],
+"0x443b950": [
+"action-wire"
+],
+"0x443c780": [
+"action-wire"
+],
+"0x443d650": [
+"action-wire"
+],
 "0x4440200": [
 "foundation"
 ],
-"0x44db560": [],
+"0x44db560": [
+"consensus"
+],
 "0x44dbfb0": [
 "foundation"
 ],
@@ -1776,8 +1929,23 @@
 "0x44e5300": [
 "evm"
 ],
+"0x44ffa30": [
+"action-wire"
+],
+"0x4500670": [
+"action-wire"
+],
+"0x4501a30": [
+"action-wire"
+],
+"0x4502910": [
+"action-wire"
+],
+"0x4503770": [
+"action-wire"
+],
 "0x452a0a0": [
-"consensus"
+"l1-shared"
 ],
 "0x45a8ef0": [
 "foundation"
@@ -1791,7 +1959,9 @@
 "0x4682a90": [
 "foundation"
 ],
-"0x46dd930": [],
+"0x46dd930": [
+"foundation"
+],
 "0x46dd9f0": [
 "foundation"
 ],
@@ -1927,7 +2097,9 @@
 "0x4df4820": [
 "foundation"
 ],
-"0x4e395c0": [],
+"0x4e395c0": [
+"foundation"
+],
 "0x4e39840": [
 "vaults"
 ],
@@ -1970,7 +2142,9 @@
 "0x50f0580": [
 "foundation"
 ],
-"0x51ad190": [],
+"0x51ad190": [
+"serialization"
+],
 "0x51ad310": [
 "orderbook"
 ],
@@ -2056,7 +2230,7 @@
 "risk"
 ],
 "0x53d61b0": [
-"consensus"
+"l1-shared"
 ],
 "0x53d6430": [
 "foundation"
@@ -2130,14 +2304,15 @@
 "0x5631740": [
 "foundation"
 ],
-"0x564a6f0": [],
+"0x564a6f0": [
+"foundation"
+],
 "0x57a7080": [
 "foundation"
 ],
 "0x57d1010": [
 "transport"
 ],
-"0x57d15b0": [],
 "0x57d1890": [
 "assets"
 ],
@@ -2216,7 +2391,9 @@
 "0x5a2c040": [
 "foundation"
 ],
-"0x5a2e0b0": [],
+"0x5a2e0b0": [
+"consensus"
+],
 "0x5a2ee70": [
 "foundation"
 ],
@@ -2353,8 +2530,12 @@
 "0x5bc1dc0": [
 "foundation"
 ],
-"0x5bdb080": [],
-"0x5c4d33b": [],
+"0x5bdb080": [
+"consensus"
+],
+"0x5c4d33b": [
+"foundation"
+],
 "0x5c4f8b0": [
 "foundation"
 ],
@@ -2374,6 +2555,9 @@
 "foundation"
 ],
 "0x5c57640": [
+"foundation"
+],
+"0x5caab70": [
 "foundation"
 ],
 "0x5caf880": [

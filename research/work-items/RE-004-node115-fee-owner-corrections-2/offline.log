@@ -1,0 +1,8 @@
+$ python3 -B research/work-items/RE-004-node115-fee-owner-corrections-2/check.py
+0x2766800 150 exchange -> fees type direct ['expecting tuple struct FeeRateMapSerde'] callers [('0x1805200', ['struct VipFees with 3 elements']), ('0x1809d70', ['struct FeeSchedule with 8 elements']), ('0x180cbf0', ['struct FeeTrial with 3 elements']), ('0x1810b60', [])] root None key None
+0x36a54a0 150 exchange -> fees type direct ['expecting tuple struct FeeRateMapSerde'] callers [('0x2f89a90', ['struct VipFees with 3 elements']), ('0x2f8e920', ['struct FeeSchedule with 8 elements']), ('0x2f919a0', ['struct FeeTrial with 3 elements']), ('0x2f95c80', [])] root None key None
+0x54979e0 150 exchange -> fees type direct ['expecting tuple struct FeeRateMapSerde'] callers [('0x47dc6b0', ['struct VipFees with 3 elements']), ('0x47e1480', ['struct FeeSchedule with 8 elements']), ('0x47e43a0', ['struct FeeTrial with 3 elements']), ('0x47e8480', [])] root None key None
+0x2830170 280 abci -> fees key direct [] callers [('0x2765730', [])] root None key extra_destination_fractions
+owners supported: 4
+$ git rev-parse --short HEAD
+6b41c36291

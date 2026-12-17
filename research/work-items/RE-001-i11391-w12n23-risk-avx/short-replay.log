@@ -1,0 +1,12 @@
+
+running 3 tests
+test calibration_conversion ... ok
+test boundaries_and_payloads ... ok
+test all_short_runs ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+{"one_bit_corruptions_rejected": 2096, "wrong_semantics_rejected": true}
+-avx {'length': 221, 'sha256': '6e140d20afa5da68cbfa0adcad1f3e81a0645cd93a84010419d522bc5d6a6b7a', 'raw_equal': False, 'extent_equal': False, 'calibration_prefix_equal': True, 'vex_instructions': 0, 'repeated_build_equal': True, 'masks': []}
++avx {'length': 186, 'sha256': '915ead79f783cea3868660d8dc12664bcf1ef8e5caa4021cf5de4fc4c7dbe59b', 'raw_equal': False, 'extent_equal': False, 'calibration_prefix_equal': False, 'vex_instructions': 11, 'repeated_build_equal': True, 'masks': []}
+PASS: static paired comparison, retained extent mismatches, tests and controls

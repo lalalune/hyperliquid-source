@@ -12,23 +12,23 @@ Counts are from the registry at the time of `offline.log`. Later registrations l
 
 | Class | Evidence | Functions | Bytes |
 | --- | --- | ---: | ---: |
-| registered | first-party fees windows | 253 | 180,178 |
-| fees-direct | loads a fees panic Location or a fees serde type name | 31 | 199,849 |
+| registered | first-party fees windows | 301 | 228,709 |
+| fees-direct | loads a fees panic Location or a fees serde type name | 26 | 186,528 |
 | fees-core | FeeTracker method listed in `RE-004-node115-fees-closure` | 4 | 11,144 |
 | fees-struct-writer | loads nine FeeTracker field keys (`0x56795d0`) | 1 | 1,466 |
-| fees-field-root | called right after a FeeTracker key is loaded | 6 | 11,060 |
-| fees-exclusive | every caller found is already in the fees set | 285 | 331,677 |
-| other | loads a type name or source path of another module | 9 | 15,182 |
+| fees-field-root | called right after a FeeTracker key is loaded | 5 | 10,827 |
+| fees-exclusive | every caller found is already in the fees set | 203 | 254,511 |
+| other | loads a type name or source path of another module | 6 | 12,758 |
 | open | no decisive evidence either way | 41 | 28,347 |
 
-- The proximity list (`leads.txt`) has 89 functions. 39 of them land in a fees class,
-  9 point to another module and 41 stay open.
-- 288 functions in the fees classes were not on that list. Most are decoder and
+- The proximity list (`leads.txt`) has 89 functions. 80 of them are still unregistered:
+  33 land in a fees class, 6 point to another module and 41 stay open.
+- 206 functions in the fees classes were not on that list. Most are decoder and
   serializer code under FeeTracker and FeeSchedule.
 - `0x56795d0` (1,466 bytes) is a third copy of the FeeTracker serializer. It has the
   FeeSchedule serializer inlined.
-- The registry holds 182 windows (191,745 bytes) under other components that only
-  fees code calls. 163 are foundation L1Map and codec bodies. `records.json` lists
+- The registry holds 218 windows (207,803 bytes) under other components that only
+  fees code calls. 186 are foundation L1Map and codec bodies. `records.json` lists
   them under `review`. Being called only from fees does not by itself make the
   label wrong.
 

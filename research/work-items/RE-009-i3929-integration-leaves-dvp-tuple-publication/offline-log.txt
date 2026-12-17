@@ -1,0 +1,11 @@
+PASS 80 byte origins; 3 copy-operand corruption controls; 2 decoder calls; 4 FDE-contained ranges
+PASS existing event-kind/root consumer extraction (supporting evidence only)
+rustc 1.95.0 (59807616e 2026-04-14)
+REJECT Rust mutant payload-shift
+REJECT Rust mutant time-order
+REJECT Rust mutant head-ignored
+REJECT Rust mutant wrap-fence
+REJECT Rust mutant lost-padding
+REJECT Rust mutant event-shift
+PASS 4990 comparisons at each of opt-level 0 and 2; six compiled mutants rejected
+Static target inspection only; synthetic fixtures; no native-code identity or whole-reader claim.

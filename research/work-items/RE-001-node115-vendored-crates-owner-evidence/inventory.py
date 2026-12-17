@@ -19,13 +19,15 @@ functions by address proximity, which proves nothing about ownership. Each gets 
 A side is dependency or first-party. Bodies with the same exact shape never vote for each other in the hold-out.
 The default run rechecks what comes from the target alone. Verdicts are a snapshot of the growing registry.
 """
-import argparse, collections, json, sys
+import argparse, collections, importlib.util, json, sys
 from pathlib import Path
 
 PACKET = Path(__file__).resolve().parent
 ROOT = PACKET.parents[2]
-sys.path.insert(0, str(ROOT / "research/work-items/RE-001-node115-foundation-owner-evidence"))
-import inventory as base  # noqa: E402
+_SPEC = importlib.util.spec_from_file_location(
+    "foundation_owner_evidence", ROOT / "research/work-items/RE-001-node115-foundation-owner-evidence/inventory.py")
+base = sys.modules[_SPEC.name] = importlib.util.module_from_spec(_SPEC)  # the worker pool looks it up by name
+_SPEC.loader.exec_module(base)
 ownership = base.ownership
 COLUMNS = ("start_va", "end_va", "rule", "side", "kind", "crates", "shape")
 RULES = ("fp-location", "map-reader", "shape", "location-set", "crate", "neighbour")

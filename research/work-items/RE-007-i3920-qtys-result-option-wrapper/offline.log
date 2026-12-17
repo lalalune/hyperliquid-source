@@ -1,0 +1,10 @@
+$ verify.py --rebuild
+RE-007-i3920-qtys-result-option-wrapper a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14) -C save-temps
+two clean builds agree b4be0560e8fbd4c572dbe5f715b2935a413a43d9082b827ebec32ab1c859c0c1
+1 windows, 209 bytes, 1 distinct bodies, raw equal 202 bytes, relocation fields 8 bytes, whole windows raw equal 0
+  0x2a882a0   209 raw   202 fields   2 node115-fp-i3920-qtys-result-option-2a882a0
+      +0x3d -> 0x2a83ef0 callee differs: node 2718 bytes, probe 382: _ZN2qw4qtys5inner17hb257c4caaf26b394E
+      1 fields: callee not in probe objects
+rejected 201 one-bit changes outside relocation fields
+PASS 1 registered windows agree with records.json

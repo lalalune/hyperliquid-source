@@ -51,7 +51,11 @@ MASK = (1 << 64) - 1
 
 
 def _word(name, value):
-    if not isinstance(value, int) or isinstance(value, bool):
+    # Descriptor words, record keys and the search key are exact
+    # qwords: bool and int-subclass spellings refuse, since a
+    # subclass __and__ could spell the word as a different value
+    # (e.g. an f3 of 8 reading as the empty descriptor 0).
+    if type(value) is not int:
         raise ValueError("%s is not a u64 word: %r" % (name, value))
     return value & MASK
 

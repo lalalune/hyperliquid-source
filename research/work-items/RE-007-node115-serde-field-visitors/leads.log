@@ -1,0 +1,36 @@
+FDE 0x184c520, first 11 instructions (Capstone)
+184c520 dec edx 
+184c522 cmp edx, 0xc 
+184c525 ja 0x184c6c4 
+184c52b lea rax, [rip - 0x13a0206] 
+184c532 movsxd rcx, dword ptr [rax + rdx*4] 
+184c536 add rcx, rax 
+184c539 jmp rcx 
+184c53b mov al, 2 
+184c53d cmp byte ptr [rsi], 0x72 
+184c540 jne 0x184c6c4 
+184c546 mov byte ptr [rdi + 1], al 
+FDE 0x2fd2d50, first 11 instructions (Capstone)
+2fd2d50 dec edx 
+2fd2d52 cmp edx, 0xc 
+2fd2d55 ja 0x2fd2ef4 
+2fd2d5b lea rax, [rip - 0x297d98e] 
+2fd2d62 movsxd rcx, dword ptr [rax + rdx*4] 
+2fd2d66 add rcx, rax 
+2fd2d69 jmp rcx 
+2fd2d6b mov al, 2 
+2fd2d6d cmp byte ptr [rsi], 0x72 
+2fd2d70 jne 0x2fd2ef4 
+2fd2d76 mov byte ptr [rdi + 1], al 
+FDE 0x4823ab0, first 11 instructions (Capstone)
+4823ab0 dec edx 
+4823ab2 cmp edx, 0xc 
+4823ab5 ja 0x4823c54 
+4823abb lea rax, [rip - 0x403193e] 
+4823ac2 movsxd rcx, dword ptr [rax + rdx*4] 
+4823ac6 add rcx, rax 
+4823ac9 jmp rcx 
+4823acb mov al, 2 
+4823acd cmp byte ptr [rsi], 0x72 
+4823ad0 jne 0x4823c54 
+4823ad6 mov byte ptr [rdi + 1], al 

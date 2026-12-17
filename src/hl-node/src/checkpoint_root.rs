@@ -5,6 +5,7 @@
 //! A missing input must never become an empty or omitted capture in the fold.
 
 mod address_sets;
+mod agent_tracker;
 mod auctions;
 mod bucket_guards;
 mod clocks;
@@ -14,11 +15,14 @@ mod hyperliquidity;
 mod initial_balance;
 mod oh;
 mod pmi;
+mod pt;
 mod reserve_accumulators;
 mod ring_maps;
 mod risk_settings;
 mod signature_trackers;
 mod spot_twap;
+mod staking;
+mod sub_accounts;
 mod vtg;
 
 use std::{collections::BTreeMap, fmt};
@@ -189,6 +193,10 @@ impl Node115RootReport {
             .chain(oh::rows(image, allocations))
             .chain(reserve_accumulators::rows(image, allocations))
             .chain(spot_twap::rows(image, allocations))
+            .chain(sub_accounts::rows(image, allocations))
+            .chain(staking::rows(image, allocations))
+            .chain(agent_tracker::rows(image, allocations))
+            .chain(pt::rows(image, allocations))
         {
             // Indices are constants of the recovered visitors, never supplied
             // by the checkpoint. Do not compact the gaps between those indices.

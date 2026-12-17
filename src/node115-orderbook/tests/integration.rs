@@ -360,21 +360,24 @@ fn cloid_spot_oi_cap_trigger_oco_twap_and_schedule_cancel() {
     )
     .unwrap();
     assert_eq!(perp.get_order_by_cloid(&user(1), cloid_a).unwrap().oid, 201);
-    // Duplicate CLOID for same user rejected
-    assert_eq!(
-        perp.insert_order(
-            InsertOrderRequest {
-                cloid: Some(cloid_a),
-                ..order_req(202, user(1), Side::Bid, 101, 5, Tif::Gtc, true)
-            },
-            &mut risk,
-            &mut sink,
-        ),
-        Err(InsertError::DuplicateCloid(cloid_a))
-    );
-    // Cancel by CLOID clears cloid_tracker
-    assert_eq!(perp.cancel_by_cloid(&user(1), cloid_a, &mut sink).unwrap().oid, 201);
+    // A repeated client ID rests and takes over the tracker entry, as the
+    // #115 placement call 0x58fc770 does (RE-006-node115-whole-match-call).
+    perp.insert_order(
+        InsertOrderRequest {
+            cloid: Some(cloid_a),
+            ..order_req(202, user(1), Side::Bid, 101, 5, Tif::Gtc, true)
+        },
+        &mut risk,
+        &mut sink,
+    )
+    .unwrap();
+    assert_eq!(perp.get_order_by_cloid(&user(1), cloid_a).unwrap().oid, 202);
+    // Cancel by CLOID reaches the newest order and clears the tracker entry;
+    // the older order keeps resting and can no longer be reached by CLOID.
+    assert_eq!(perp.cancel_by_cloid(&user(1), cloid_a, &mut sink).unwrap().oid, 202);
     assert!(perp.get_order_by_cloid(&user(1), cloid_a).is_none());
+    assert_eq!(perp.get_order(201).unwrap().cloid, Some(cloid_a));
+    assert_eq!(perp.cancel_order(&user(1), 201, &mut sink).unwrap().oid, 201);
 
     // 2. Spot book ignores Perp OI cap and tracks last_trade_px
     let mut spot = Book::new_with_kind(BookKind::Spot);

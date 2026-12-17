@@ -1,0 +1,35 @@
+RE-005 #3912 / node #115 / encoding only
+Target SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+
+make doctor verify > work/worker16/doctor-verify.log 2>&1
+PASS: 39 imports, 10599 baseline manifests, 76997 entries.
+
+python3 research/work-items/RE-005-i3912-action-wire-rebuild-string-failure-stages/replay.py
+PASS twice: 79424 result/capacity/length/event traces per build at rustc opt 0/3;
+7 Rust mutants rejected; 224 anchor byte corruptions rejected.
+Actual compact output retained in offline.log. First attempted replay failed an
+incorrect two-xref premise; corrected to the four observed direct calls.
+
+CARGO_BUILD_JOBS=2 cargo test --offline --locked -j2 --manifest-path src/node115-twap-action-wire/Cargo.toml
+CARGO_BUILD_JOBS=2 cargo test --offline --locked -j2 --release --manifest-path src/node115-twap-action-wire/Cargo.toml
+PASS both after final direct-import fix: 4 pre-existing tests plus 3 new tests.
+Logs: work/worker16/string-cargo-final-{debug,release}.log
+
+make reproduce > work/worker16/string-reproduce.log 2>&1
+PASS: authenticated inputs; reproduced hl-node-115 and hl-visor inventories.
+No target execution.
+
+make verify > work/worker16/string-final-verify.log 2>&1
+FAIL: prior packet pins src/node115-twap-action-wire/lib.rs.
+Removed only our module export, restoring the file exactly; test imports the
+new source directly. No prior evidence modified.
+make verify > work/worker16/string-final-verify-fixed.log 2>&1
+PASS: 39 imports, 10600 manifests, 77006 entries, 1 grandfathered row.
+This final record was then added and the new packet manifest regenerated and
+checked with sha256sum -c. Shared files stayed unchanged.
+
+git diff --check
+PASS.
+
+Full repository tests/catalogue checks remain coordinator-owned. No full-scope
+gate, complete native ABI, dynamic allocator, unwind or raw-code identity claim.

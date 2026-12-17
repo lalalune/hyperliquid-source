@@ -16,9 +16,10 @@ SPEC.loader.exec_module(compare)
 
 THROWING = 0x60bedc0  # rocksdb OptionTypeInfo::Parse: C++ personality, catches std::exception
 PLAIN = 0x4e04fc0     # serialization body without an exception table
+COLD = 0x60bea8c      # its .cold part, with action records that no call site uses
 
 
-def relocatable(body, fde_tail, size, cie, lsda, personality, types):
+def relocatable(body, fde_tail, size, cie, lsda, personality, types, code_rela=()):
     """A one-function object file built from the given record parts."""
     strings, symbols = bytearray(b'\0'), [(0, 0, 0, 0)]
 
@@ -42,13 +43,14 @@ def relocatable(body, fde_tail, size, cie, lsda, personality, types):
     names = b'\0.eh_frame\0'
     parts = [(0, 0, b'', 0, 0), (0, 1, body, 0, 0), (0, 1, lsda, 0, 0), (1, 1, frame, 0, 0),
              (0, 4, rela(frame_rela), 6, 3), (0, 4, rela(table_rela), 6, 2), (0, 2, symtab, 7, 3),
-             (0, 3, bytes(strings), 0, 0), (0, 3, names, 0, 0)]
+             (0, 3, bytes(strings), 0, 0), (0, 3, names, 0, 0),
+             (0, 4, b''.join(struct.pack('<QQq', at, text << 32 | kind, add) for at, kind, add in code_rela), 6, 1)]
     blob, heads = bytearray(64), b''
     for name, kind, data, link, info in parts:
         heads += struct.pack('<IIQQQQIIQQ', name, kind, 0, 0, len(blob), len(data), link, info, 1, 24)
         blob += data
     blob[:64] = struct.pack('<16sHHIQQQIHHHHHH', b'\x7fELF\x02\x01\x01', 1, 62, 1, 0, 0, len(blob), 0,
-                            64, 0, 0, 64, len(parts), len(parts) - 1)
+                            64, 0, 0, 64, len(parts), 8)
     return bytes(blob) + heads
 
 
@@ -80,6 +82,9 @@ class UnwindComparison(unittest.TestCase):
         self.assertEqual((len(frames), len(tables)), (135313, 52682))
         self.assertEqual(sum(len(f['sites']) for f in tables), 400843)
         self.assertEqual({f['personality'] for f in tables}, {'rust_eh_personality', '__gxx_personality_v0'})
+        # The cold part of OptionTypeInfo::Parse: no call site there uses the catch record, but its type entry is a
+        # link-time field all the same.
+        self.assertEqual(self.target.frame(COLD)['types'], ('_ZTISt9exception',))
 
     def test_object_reader_round_trip_and_controls(self):
         for start in (PLAIN, THROWING):
@@ -109,6 +114,23 @@ class UnwindComparison(unittest.TestCase):
         changed = bytearray(blob)
         changed[first] += 1  # start of the first call site
         self.assertEqual(unwind.cause(self.compiled(THROWING, lsda=bytes(changed)), want), 'call-site-ranges')
+
+    def test_linker_relaxations_are_checked(self):
+        plain = self.target.frame(PLAIN)
+
+        def check(body, kind, target):
+            obj = unwind.Object(relocatable(body, plain['cfa'], len(body), plain['cie'], b'', None, [], [(3, kind, -4)]))
+            code, fields = obj.body(1, 0, len(body))
+            return unwind.same_code(code, fields, target) and obj.relaxed(1, 0, code, target)
+        load = b'\x48\x8b\x05\0\0\0\0\xc3'  # mov rax, [rip + GOT slot]; ret
+        self.assertTrue(check(load, 42, load[:3] + b'\x10\x20\x30\x40\xc3'))
+        self.assertTrue(check(load, 42, b'\x48\x8d\x05\x10\x20\x30\x40\xc3'))   # relaxed to lea
+        self.assertFalse(check(load, 42, b'\x48\x89\x05\x10\x20\x30\x40\xc3'))  # a store is no relaxation
+        self.assertFalse(check(load, 42, b'\x49\x8d\x05\x10\x20\x30\x40\xc3'))  # other register
+        self.assertFalse(check(load, 2, b'\x48\x8d\x05\x10\x20\x30\x40\xc3'))   # PC32 is never relaxed
+        call = b'\x90\xff\x15\0\0\0\0\xc3'  # call [rip + GOT slot]
+        self.assertTrue(check(call, 41, b'\x90\x67\xe8\x10\x20\x30\x40\xc3'))
+        self.assertFalse(check(call, 41, b'\x90\x90\xe8\x10\x20\x30\x40\xc3'))
 
     def test_header_is_derived_from_the_records(self):
         result = compare.header(self.target)

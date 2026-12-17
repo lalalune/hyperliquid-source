@@ -27,7 +27,7 @@ The `PriorityTracker` readers use the thread-local hash keys of std. The object
 loads the offset from the GOT, the linked node has it as an immediate. The
 field is recorded with the named psABI relaxation `gottpoff-ie-le`.
 
-75 windows, 341,184 bytes, of which 319,491 are equal before the target fills
+85 windows, 401,705 bytes, of which 376,121 are equal before the target fills
 any field. All come from the 3 builds listed in [builds.txt](builds.txt).
 
 ## Definitions recovered
@@ -50,16 +50,55 @@ come from the branch taken for a missing field.
 * `OutcomeTracker` and `SpotMeta`: field lists in `oracle_hip3.rs` and
   `spot_evm.rs`. `TokenInfo.frozen_users` is an `Option<BTreeSet<User>>`.
 
+## Buffered contents
+
+`CreateVaultAction`, `SetGlobalAction`, `GasAuctionChangeParams` and
+`NewPriorityRateDelayParams` are also read from serde's buffered `Content`.
+The readers of the internally tagged action enum (0x2bd6140, 0x2bd8480) call
+them, so the node reads the action's fields before it knows the variant. The
+`content` feature adds a stand-in enum with only these payloads.
+All ten readers of `GasAuctionChangeParams` and `NewPriorityRateDelayParams` from
+contents match: a `ContentDeserializer` with the MessagePack error (3,782 and
+9,919 bytes, once in each of the three code regions) and one with the
+serde_json error (2,997 and 6,712 bytes, in two regions).
+
+The JSON copies match only when their field readers have more than one caller,
+as they have in the node: with one caller they are inlined and the readers grow
+to 4,382 and 7,053 bytes. `content.rs` gives them other callers with invented
+records of the same field types (`twins`) and an untagged enum of the same
+payloads. These are devices of the build, not claims about the node.
+
+`CreateVaultAction` and `SetGlobalAction` are in `content.rs` from the field
+names and called readers alone; no window proves them.
+
 ## Not matched
 
-Counts per type are in [offline.log](offline.log): every address of
-`functions.tsv` without a window is listed there with its length. The
-definitions of these types are in the harness but are not proved by a window:
-`DelayedAction`, `ReferenceOracle`, `ExchangeMisc`, `Oracle`,
-`SpotClearinghouse`, `Clearinghouse`, `NewFeeSchedule`. `CreateVaultAction` and
-`SetGlobalAction` are not in the harness. Some readers of matched types differ
-in other code regions of the node, where the compiler inlined helpers
-differently; those addresses have no window.
+Every address of `functions.tsv` without a window is listed with its length in
+[offline.log](offline.log). What was tried:
+
+* `DelayedAction`: an out-of-line stand-in for the 226-variant action reader is
+  called directly, as in the target, but the visitor's frame is still 48 bytes
+  smaller (0x2a8 against 0x2d8): the locals differ, not only the inlining.
+* `NewFeeSchedule` (JSON only): every field is an `Option`; the target calls
+  `Option<T>` readers of 336 to 410 bytes and raises no missing-field error.
+  This brought the reader from 9,342 to 8,584 bytes against 8,213. Left: four
+  drops of a `Result` and two `SeqAccess` helpers are calls in the target and
+  inline here.
+* `Reserve` any_inner: same length, two stack slots swapped (the presence flags
+  of `yearly_rate_curve` and `oracle_px`). `FeeTrial` any_inner: same length,
+  two `pand` in the other order. `CreateVaultAction` from contents: 6,832 against
+  6,834 bytes (MessagePack error) and 5,295 against 5,293 (serde_json error);
+  the stack slots differ from the first spill on, so the visitor's locals are
+  not those of the node.
+* `ExchangeMisc`, `ReferenceOracle`, `Oracle`, `Clearinghouse`,
+  `SpotClearinghouse`, `MedianStreamTracker` and the other open readers call
+  the same child readers as the target. They differ in which `BTreeMap` drops,
+  `next_element_seed` helpers and field readers are inlined; the target's own
+  copies of one reader differ the same way (`Oracle` JSON: 12,082 and 20,553
+  bytes). 64 codegen units gave the same lengths as 16 for every type.
+* `SetGlobalAction` from contents: the target drops each element of `pxs` with
+  a 381-byte function that frees a `VecDeque` at offset 0x18 and a `BTreeMap`
+  at 0x20, so the element type is not the `L1Map<Text, Str>` used here.
 
 ## Replay
 

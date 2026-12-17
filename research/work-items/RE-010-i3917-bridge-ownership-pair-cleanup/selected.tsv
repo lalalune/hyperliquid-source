@@ -1,0 +1,58 @@
+address	bytes	instruction
+0x301db20	4157	push r15
+0x301db22	4156	push r14
+0x301db24	53	push rbx
+0x301db25	4883ec50	sub rsp, 0x50
+0x301db29	4889fb	mov rbx, rdi
+0x301db2c	4c8b7f68	mov r15, qword ptr [rdi + 0x68]
+0x301db30	4c89f8	mov rax, r15
+0x301db33	48f7d8	neg rax
+0x301db36	7141	jno 0x301db79
+0x301db38	488b4b70	mov rcx, qword ptr [rbx + 0x70]
+0x301db3c	4885c9	test rcx, rcx
+0x301db3f	7463	je 0x301dba4
+0x301db41	488b5378	mov rdx, qword ptr [rbx + 0x78]
+0x301db45	488b8380000000	mov rax, qword ptr [rbx + 0x80]
+0x301db4c	48c744241000000000	mov qword ptr [rsp + 0x10], 0
+0x301db55	48894c2418	mov qword ptr [rsp + 0x18], rcx
+0x301db5a	4889542420	mov qword ptr [rsp + 0x20], rdx
+0x301db5f	48c744243000000000	mov qword ptr [rsp + 0x30], 0
+0x301db68	48894c2438	mov qword ptr [rsp + 0x38], rcx
+0x301db6d	4889542440	mov qword ptr [rsp + 0x40], rdx
+0x301db72	b901000000	mov ecx, 1
+0x301db77	eb2f	jmp 0x301dba8
+0x301db79	488d7b68	lea rdi, [rbx + 0x68]
+0x301db7d	e85eeb5601	call 0x458c6e0
+0x301db82	4d85ff	test r15, r15
+0x301db85	743a	je 0x301dbc1
+0x301db87	488b7b70	mov rdi, qword ptr [rbx + 0x70]
+0x301db8b	49c1e705	shl r15, 5
+0x301db8f	4b8d347f	lea rsi, [r15 + r15*2]
+0x301db93	31d2	xor edx, edx
+0x301db95	4883c450	add rsp, 0x50
+0x301db99	5b	pop rbx
+0x301db9a	415e	pop r14
+0x301db9c	415f	pop r15
+0x301db9e	ff25fc184c03	jmp qword ptr [rip + 0x34c18fc]
+0x301dba4	31c9	xor ecx, ecx
+0x301dba6	31c0	xor eax, eax
+0x301dba8	48894c2408	mov qword ptr [rsp + 8], rcx
+0x301dbad	48894c2428	mov qword ptr [rsp + 0x28], rcx
+0x301dbb2	4889442448	mov qword ptr [rsp + 0x48], rax
+0x301dbb7	488d7c2408	lea rdi, [rsp + 8]
+0x301dbbc	e83fc69100	call 0x393a200
+0x301dbc1	4883c450	add rsp, 0x50
+0x301dbc5	5b	pop rbx
+0x301dbc6	415e	pop r14
+0x301dbc8	415f	pop r15
+0x301dbca	c3	ret
+0x301dbcb	4989c6	mov r14, rax
+0x301dbce	4d85ff	test r15, r15
+0x301dbd1	7414	je 0x301dbe7
+0x301dbd3	488b7b70	mov rdi, qword ptr [rbx + 0x70]
+0x301dbd7	49c1e705	shl r15, 5
+0x301dbdb	4b8d347f	lea rsi, [r15 + r15*2]
+0x301dbdf	31d2	xor edx, edx
+0x301dbe1	ff15b9184c03	call qword ptr [rip + 0x34c18b9]
+0x301dbe7	4c89f7	mov rdi, r14
+0x301dbea	e8612e3d03	call 0x63f0a50

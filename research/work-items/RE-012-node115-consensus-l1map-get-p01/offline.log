@@ -1,0 +1,35 @@
+$ python3 verify.py --double-build
+double build: identical bodies
+callee: 2caccd0 -> 24c89a0 284 bytes, 0 differing
+callee: 2cacbe0 -> 24c5f50 284 bytes, 0 differing
+2caccd0  222 consensus    -          1/1 destinations are registered windows  consensus lookup in a u64-keyed L1Map field at +0x20, 12-byte values (L1Map::get inlined) (0x2caccd0)
+2cacbe0  240 consensus    -          1/1 destinations are registered windows  consensus lookup in a u64-keyed L1Map field at +0x20, 32-byte values (L1Map::get inlined) (0x2cacbe0)
+{"window_count": 2, "total_bytes": 462, "bytes_by_owner": {"consensus": 462}, "relocation_bytes": 8, "non_relocation_diffs": 0} {"accepts_true_window": true, "rejects_bitflip": true, "rejects_moved_relocation": true, "rejects_shifted_start": true, "rejects_bad_kind": true, "rejects_truncation": true}
+exit 0
+$ python3 verify.py --self-test
+{
+ "work_item": "RE-012-node115-consensus-l1map-get-p01",
+ "issue": 3927,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "54c40a7ad3810f39f31ca0402a169754c415e7ec8e9502815a13e462874bf427",
+ "placed_sha256": "64a1713824169335d7e272928c907a72179db546d14cc045e663931654ecfc78",
+ "destination_source": "read from node #115 operands",
+ "summary": {
+  "window_count": 2,
+  "total_bytes": 462,
+  "bytes_by_owner": {
+   "consensus": 462
+  },
+  "relocation_bytes": 8,
+  "non_relocation_diffs": 0
+ },
+ "negative_controls": {
+  "accepts_true_window": true,
+  "rejects_bitflip": true,
+  "rejects_moved_relocation": true,
+  "rejects_shifted_start": true,
+  "rejects_bad_kind": true,
+  "rejects_truncation": true
+ }
+}
+exit 0

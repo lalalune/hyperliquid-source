@@ -62,7 +62,8 @@ balance first. What the tests expect is unchanged.
 - An action of class 2 by a key that is no account is still admitted. #115 refuses it with
   `0x36` unless one of three tables has the key (`0x5484b5c`). They are not stored.
 - Also not stored are accounts with several signers (`0x124`) and the list behind
-  `0x55ffa50` (`0x81`).
+  `0x55ffa50` (`0x81`). [`RE-010-i11358-signer-guards`](../RE-010-i11358-signer-guards/README.md)
+  names both: `multi_sig_tracker`, and the field `ta2` of `SpotMeta`.
 - The sweep in #115 also removes the agents of owners that `0x4e37630` does not return, and
   nonces older than two days. Neither is done here. The window check refuses such nonces.
 - `approveAgent` refuses the block if the state has no begin-block period, because an agent
