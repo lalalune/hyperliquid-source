@@ -3,6 +3,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import pathlib
+import os
 import sys
 import unittest
 
@@ -39,6 +40,33 @@ class TestPrivateForksPatchAnalysis115(unittest.TestCase):
         live = self.verifier.build_records(self.verifier.TARGET_PATH)
         self.assertEqual(committed, live)
         self.assertTrue(committed["deterministic_build_plan"]["profile_release"]["overflow-checks"])
+
+
+
+class PrivateForksPatchAnalysis115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-002-node115-private-forks-patch-analysis', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _B(bytes):
+            pass
+        class _L(list):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.parse_sections(_B(bytes(64)))
+        with self.assertRaises(ValueError):
+            tool.va_to_offset(_L([('.text', 4096, 0, 16)]), 4096)
+        with self.assertRaises(ValueError):
+            tool.va_to_offset([('.text', 4096, 0, 16)], True)
+        with self.assertRaisesRegex(ValueError, 'must be an exact Path'):
+            tool.build_records('x')
+        self.assertEqual(tool.va_to_offset([('.text', 4096, 0, 16)], 4096), (0, '.text'))
+
 
 
 if __name__ == "__main__":
