@@ -8,13 +8,15 @@
 base (added, edited or deleted) and the merge result holds the base version again. Generated
 catalogue outputs and the registry files themselves are skipped (the registry is checked by id).
 
-Reads research/byte-windows.json and every listed shard at each revision with git show,
-so it works on any revision present locally. Exit status 1 when ids are missing or window
+Reads research/byte-windows.json, every listed shard and the optional independent
+research/data-windows.json at each revision with git show, so it works on any revision
+present locally. Exit status 1 when ids are missing or window
 records were changed back, 0 otherwise. Read-only.
 """
 import argparse, json, subprocess, sys
 
 REG = "research/byte-windows.json"
+DATA_REG = "research/data-windows.json"
 
 
 def load(rev, path):
@@ -26,13 +28,25 @@ def windows(rev):
     top = load(rev, REG)
     if top is None:
         sys.exit("no " + REG + " at " + rev)
-    out = {w["id"]: w for w in top.get("windows", [])}
+
+    def add(out, records, data=False):
+        for w in records:
+            if data:
+                w = {**w, "start": w["address"], "end": w["address"] + w["size"]}
+            out[w["id"]] = w
+
+    out = {}
+    add(out, top.get("windows", []))
+    add(out, top.get("data_windows", []), data=True)
+    companion = load(rev, DATA_REG)
+    if companion is not None:
+        add(out, companion.get("data_windows", []), data=True)
     for shard in top.get("shards", []):
         data = load(rev, shard)
         if data is None:
             sys.exit("listed shard missing at " + rev + ": " + shard)
-        for w in data["windows"]:
-            out[w["id"]] = w
+        add(out, data["windows"])
+        add(out, data.get("data_windows", []), data=True)
     return out
 
 
@@ -58,7 +72,7 @@ def merge_loss(base, parents, merged):
 
 
 GENERATED = ("README.md", "docs/PROGRESS.md", "docs/COMPONENTS.md", "docs/assets/research-progress.svg",
-             "research/byte-windows.json")
+             REG, DATA_REG)
 # The registry skip covers the index file above and its shard
 # directory only: a bare "research/byte-windows" prefix also hid
 # sibling paths such as research/byte-windows-notes.md and

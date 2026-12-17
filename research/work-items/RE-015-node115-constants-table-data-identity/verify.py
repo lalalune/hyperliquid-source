@@ -95,7 +95,9 @@ def main():
                               ours_functions=sorted(set(s[0] for s in vis)),
                               node_texts_sha256=hashlib.sha256("\n".join(r["text"] for r in nrows).encode()).hexdigest(),
                               node_relative_fields=sum(r["relative"] is not None for r in nrows),
-                              node_ptr_words_zero=sum(r["ptr_word"] == 0 for r in nrows), ours=[])
+                              node_ptr_words_zero=sum(r["ptr_word"] == 0 for r in nrows),
+                              node_relative_relocations=[dict(offset=16 * i, width=8, kind=R_RELATIVE,
+                                                              addend=r["relative"]) for i, r in enumerate(nrows)], ours=[])
     raws = []
     for t in tables:
         oraw, orows = name_table(ours, t, NAMES_N)

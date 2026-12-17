@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**376 active Rust implementation areas · 374 top-level Cargo manifests · 10264 #115 research work items.**
+**376 active Rust implementation areas · 374 top-level Cargo manifests · 10265 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -51,13 +51,15 @@ These inventory counts describe available work, not completed components.
 | Target .text bytes compared | 64,136,131/83,719,936 | 76.60796% |
 | Target .text bytes raw-equal | 61,571,439/83,719,936 | 73.54454% |
 | Target .text bytes relocation-qualified | 63,989,777/83,719,936 | 76.43314% |
-| Whole-ELF bytes compared | 64,136,131/105,896,032 | 60.56519% |
-| Whole-ELF bytes raw-equal | 61,571,439/105,896,032 | 58.14329% |
+| Non-.text file-backed bytes compared | 1,896/22,176,096 | 0.00855% |
+| Non-.text file-backed bytes raw-equal | 1,896/22,176,096 | 0.00855% |
+| Whole-ELF bytes compared | 64,138,027/105,896,032 | 60.56698% |
+| Whole-ELF bytes raw-equal | 61,573,335/105,896,032 | 58.14508% |
 | First-party .text bytes compared | 17,230,372/83,719,936 | 20.58097% |
 | Indexed unwind starts with a comparison window at the same address | 122,150/135,313 | 90.27218% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 376/376 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,137/10,264 | 98.76% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,138/10,265 | 98.76% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -110,13 +112,15 @@ Both complete source and target extents are authenticated. These candidates have
 
 Compared .text: 64,136,131/83,719,936 bytes (76.60796%). Raw-equal positions: 61,571,439/83,719,936 (73.54454%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 122,150 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Compared non-.text file-backed data: 1,896/22,176,096 bytes (0.00855%). Raw-equal positions: 1,896/22,176,096 (0.00855%).
+
+Of 135,313 node #115 unwind-index entries, 122,150 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
 | 105,896,032 | 83,719,936 | 4,504 | 22,167,981 | 2,266,916 |
 
-## Registered windows
+## Registered code windows
 
 | Window | ELF VA interval | Source | Raw matching bytes |
 | --- | --- | --- | ---: |
@@ -122290,4 +122294,11 @@ Of 135,313 node #115 unwind-index entries, 122,150 start at the address of a com
 | [revm-interpreter 41.0.0 generic control::unknown candidate](../research/work-items/RE-002-node115-tokio-revm-control-raw/records.json) | `0x4f06560..0x4f06563` | rustc 1.95.0 independent compiler object | 3/3 (100.00%) |
 | [revm-interpreter 41.0.0 generic control::jumpdest candidate](../research/work-items/RE-002-node115-tokio-revm-control-raw/records.json) | `0x4f06570..0x4f06573` | rustc 1.95.0 independent compiler object | 3/3 (100.00%) |
 
-The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
+## Registered data windows
+
+| Window | Section | ELF VA interval | Source | Raw matching bytes | Relocated bytes |
+| --- | --- | --- | --- | ---: | ---: |
+| [scheduled-factor f64 table (79 entries)](../research/work-items/RE-015-node115-constants-table-data-identity/records.json) | `.rodata` | `0x4671d0..0x467448` | Rust 1.95.0 offline release harness | 632/632 (100.00%) | 0 |
+| [AwsName serde VARIANTS table (79 string slices)](../research/work-items/RE-015-node115-constants-table-data-identity/records.json) | `.data.rel.ro` | `0x63f8788..0x63f8c78` | Rust 1.95.0 offline release harness | 1,264/1,264 (100.00%) | 632 |
+
+The code window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements. Data windows cover only their declared file-backed objects, not final placement or the pointed-to objects unless separately registered.

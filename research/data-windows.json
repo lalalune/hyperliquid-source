@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "reviewed_on": "2026-12-17",
+  "scope": "Selected node #115 file-backed data comparison windows; no whole-module or whole-node equivalence.",
+  "targets": {
+    "node115": {
+      "path": "artifacts/node/115/hl-node",
+      "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+    }
+  },
+  "evidence_sha256": {
+    "research/work-items/RE-015-node115-constants-table-data-identity/ours-f64.bin": "73a921fed45cef8c27ea62ec96079125f067a2640fc6b8fd91396aeaebee18d2",
+    "research/work-items/RE-015-node115-constants-table-data-identity/records.json": "3abde416ab7b65c063b4bb97e6d8be1730032d50c38dee04ac1e47fb016aaeda",
+    "research/work-items/RE-015-node115-constants-table-data-identity/ours-names-raw.bin": "4f11b374528397c8e83bc7992b63b9c745b7673e93aeda69b5f30b3af4206ea2"
+  },
+  "data_windows": [
+    {
+      "id": "node115-constants-scheduled-factor-f64-data",
+      "label": "scheduled-factor f64 table (79 entries)",
+      "component": "constants",
+      "target": "node115",
+      "section": ".rodata",
+      "address": 4616656,
+      "size": 632,
+      "target_body_sha256": "73a921fed45cef8c27ea62ec96079125f067a2640fc6b8fd91396aeaebee18d2",
+      "source": {
+        "path": "research/work-items/RE-015-node115-constants-table-data-identity/ours-f64.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "73a921fed45cef8c27ea62ec96079125f067a2640fc6b8fd91396aeaebee18d2"
+      },
+      "source_kind": "Rust 1.95.0 offline release harness",
+      "boundary_basis": "Complete reviewed object from the constants table data-identity packet",
+      "evidence": "research/work-items/RE-015-node115-constants-table-data-identity/records.json",
+      "relocations": null
+    },
+    {
+      "id": "node115-constants-awsname-variants-data",
+      "label": "AwsName serde VARIANTS table (79 string slices)",
+      "component": "constants",
+      "target": "node115",
+      "section": ".data.rel.ro",
+      "address": 104826760,
+      "size": 1264,
+      "target_body_sha256": "4f11b374528397c8e83bc7992b63b9c745b7673e93aeda69b5f30b3af4206ea2",
+      "source": {
+        "path": "research/work-items/RE-015-node115-constants-table-data-identity/ours-names-raw.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "4f11b374528397c8e83bc7992b63b9c745b7673e93aeda69b5f30b3af4206ea2"
+      },
+      "source_kind": "Rust 1.95.0 offline release harness",
+      "boundary_basis": "Complete reviewed object from the constants table data-identity packet",
+      "evidence": "research/work-items/RE-015-node115-constants-table-data-identity/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-015-node115-constants-table-data-identity/records.json",
+        "pointer": [
+          "names_table",
+          "node_relative_relocations"
+        ]
+      }
+    }
+  ]
+}

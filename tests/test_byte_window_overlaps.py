@@ -93,6 +93,25 @@ class ByteWindowOverlapsTests(unittest.TestCase):
         self.assertEqual(proc.returncode, 1)
         self.assertIn('overlaps', proc.stdout)
 
+    def test_data_window_overlap_is_counted(self):
+        (self.root / 'research/byte-windows.json').write_text(json.dumps({
+            'windows': [{'id': 'code', 'target': 'node115',
+                         'start': 0x1000, 'end': 0x1100}]}))
+        (self.root / 'research/data-windows.json').write_text(json.dumps({
+            'data_windows': [{'id': 'data', 'target': 'node115',
+                              'address': 0x1080, 'size': 0x80}]}))
+        proc = self.run_tool()
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn('overlaps', proc.stdout)
+
+    def test_malformed_data_window_is_not_a_clean_report(self):
+        (self.root / 'research/data-windows.json').write_text(json.dumps({
+            'data_windows': [{'id': 'empty', 'target': 'node115',
+                              'address': 0x1000, 'size': 0}]}))
+        proc = self.run_tool()
+        self.assertEqual(proc.returncode, 2)
+        self.assertIn('malformed range', proc.stderr)
+
 
 if __name__ == '__main__':
     unittest.main()

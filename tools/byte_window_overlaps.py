@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Print overlapping node115 byte windows across research/byte-windows.json and its shards.
+"""Print overlapping node115 windows across code shards and research/data-windows.json.
 
 Usage: python3 tools/byte_window_overlaps.py [GIT_REV]
 Run from the repository root. With no argument it reads the worktree; with a
@@ -44,13 +44,25 @@ if index_text is None:
           file=sys.stderr)
     sys.exit(2)
 ws = []
-for p in files(json.loads(index_text)):
+paths = files(json.loads(index_text))
+data_registry = 'research/data-windows.json'
+if read(data_registry) is not None:
+    paths.append(data_registry)
+for p in paths:
     t = read(p)
     if not t:
         print(f'byte_window_overlaps: {p} listed but not readable', file=sys.stderr)
         sys.exit(2)
     d = json.loads(t)
-    for x in (d.get('windows', []) if isinstance(d, dict) else []):
+    records = list(d.get('windows', [])) if isinstance(d, dict) else []
+    if isinstance(d, dict):
+        for x in d.get('data_windows', []):
+            if isinstance(x, dict):
+                x = {**x, 'start': x.get('address'),
+                     'end': x.get('address', 0) + x.get('size', 0)
+                     if type(x.get('address')) is int and type(x.get('size')) is int else None}
+            records.append(x)
+    for x in records:
         if not isinstance(x, dict) or x.get('target') != 'node115': continue
         start, end = x.get('start'), x.get('end')
         # An inverted or empty window (end <= start) can never
