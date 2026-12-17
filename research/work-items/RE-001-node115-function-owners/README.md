@@ -223,6 +223,15 @@ reviewed one by one. `move-review.tsv` gives the verdict and the reason for each
   (perp_meta.rs) and `0x446bf60` (oracle.rs). For three of them the windows next to them in address order are registered to the new owner, which supports the
   move without proving it. `0x3915d30` has mixed neighbours.
 
+- evm-lead review (issue #3918, 2026-12-17) moved 14 more windows, appended to `moved-windows.tsv`. Five JSON readers of evm wire types
+  (`SealedHeaderWire`, `Mempool`, `TransactionSignedWire`, `SealedBlockWire`, `BuildBlockContext`) go from foundation to evm, per the
+  Mempool and BuildBlockContext ruling above and the same move made earlier for the `EvmTxLookup` and `ReceiptWire` readers. Seven exact copies
+  with differing callees that the bulk copy job had filed under abci are helpers whose only caller is the `HyperEvm` writer `0x434af20`
+  (keys `l1_to_evm_native_token_queue`, `l1_to_evm_erc20_queue`, `disabled_core_writer_actions`, `mempool`, ...) or the `Mempool`
+  writer `address_to_txs` under it; they go to evm. Two more copies whose only caller is the alloy `Header` writer `0x432adb0`
+  (camelCase keys such as `logsBloom`) go to foundation with the `vendored-crates` tag. Ids, extents, sources and evidence are unchanged;
+  the labels gain the field or caller in front of the old text.
+
 `moved-windows.tsv` lists every window this packet moved with its old component, dependency tag and label. Packets built before a move select their
 inputs by component. `moved.py` `restore()` gives them the registry as they saw it, so their replays still reproduce. These scripts and tests call it:
 `RE-001-i3925-vaults-relocations`, `RE-004-node115-assets-mapped-inventory`, `RE-006-i3915-orderbook-relocations-wave1`, `RE-007-i3916-risk-relocations`,

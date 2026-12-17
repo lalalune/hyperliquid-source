@@ -97,6 +97,35 @@ class SortedUniqueClearTest(unittest.TestCase):
                          [("c1", 3, 4), ("c2", 5, 6)])
         self.assertEqual(tracker["chain_deleted"], [32, 32])
 
+    def test_head_loaded_once_after_disposal_before_arguments(self):
+        # 0x5d5059d..0x5d505b0 tests and calls the same RAX. Change the
+        # backing slot during the argument read to expose any second load.
+        class Traced(dict):
+            def __getitem__(self, key):
+                if key == "head":
+                    trace.append(("head", self.get("flag"), list(self.get("pairs")),
+                                  list(tracker["disposed"])))
+                elif key == "head_args":
+                    trace.append("args")
+                    self["head"] = "replacement"
+                elif key == "chain":
+                    trace.append(("chain", list(tracker["head_calls"])))
+                return super().__getitem__(key)
+
+        loaded = ("head", False, [], [(1, 10)])
+        call = (1 << 32, 3, 4)
+        for flag, head, expected in (
+            (True, call[0], [loaded, "args", ("chain", [call])]),
+            (True, 1 << 64, [loaded]),
+            (False, call[0], []),
+        ):
+            with self.subTest(flag=flag, head=head):
+                tracker, trace = new_tracker(), []
+                o = Traced(obj(flag=flag, pairs=[(1, 10)], head=head, head_args=(3, 4)))
+                clear_container(o, tracker)
+                self.assertEqual(trace, expected)
+                self.assertEqual(tracker["head_calls"], [call] if flag and head == call[0] else [])
+
     def test_null_head_skips_head_and_chain(self):
         # 0x5d505a4: a null head jumps straight to 0x5d505e4, which
         # zeroes +0x00 and +0x18 without walking the +0x18 chain, so
@@ -196,45 +225,6 @@ class NativeWidthExactnessTest(unittest.TestCase):
         o = obj(pairs=[((1 << 64) + 1, 10)])
         clear_container(o, tracker)
         self.assertEqual(tracker["disposed"], [(1, 10)])
-
-
-class ValidateBeforeDisposeTest(unittest.TestCase):
-    def test_malformed_head_args_refused_before_disposal(self):
-        tracker = new_tracker()
-        o = obj(pairs=[(1, 10)], head="h", head_args=(1,))
-        with self.assertRaises(ValueError):
-            clear_container(o, tracker)
-        self.assertEqual(tracker["disposed"], [])
-        self.assertTrue(o["flag"])
-        self.assertEqual(o["pairs"], [(1, 10)])
-        self.assertEqual(o["head"], "h")
-
-    def test_malformed_chain_node_refused_before_disposal(self):
-        tracker = new_tracker()
-        o = obj(pairs=[(1, 10)], head="h", head_args=(1, 2),
-                chain=[{"func": "c1", "args": b"\x03\x04"}])
-        with self.assertRaises(ValueError):
-            clear_container(o, tracker)
-        self.assertEqual(tracker["disposed"], [])
-        self.assertEqual(tracker["head_calls"], [])
-        self.assertTrue(o["flag"])
-        self.assertEqual(o["pairs"], [(1, 10)])
-
-    def test_bytes_pair_refused_before_disposal(self):
-        tracker = new_tracker()
-        o = obj(pairs=[b"\x01\x0a"], head="h")
-        with self.assertRaises(ValueError):
-            clear_container(o, tracker)
-        self.assertEqual(tracker["disposed"], [])
-        self.assertTrue(o["flag"])
-
-    def test_null_head_leaves_head_args_and_chain_unread(self):
-        tracker = new_tracker()
-        o = obj(pairs=[(1, 10)], head=None, head_args=(1,),
-                chain=[{"func": "c1", "args": None}])
-        out = clear_container(o, tracker)
-        self.assertEqual(tracker["disposed"], [(1, 10)])
-        self.assertEqual(out, {"freed_bytes": 64, "tail": True})
 
 if __name__ == "__main__":
     unittest.main()

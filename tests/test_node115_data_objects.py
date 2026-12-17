@@ -7,12 +7,13 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-002-node115-data-objects'
-MODULES = ('scan', 'objects', 'partition', 'compare', 'verify')
+MODULES = ('scan', 'objects', 'partition', 'compare', 'verify', 'relabel')
 saved_path, saved_modules = list(sys.path), {name: sys.modules.pop(name, None) for name in MODULES}
 sys.path.insert(0, str(PACKET))
 try:
     import compare
     import partition
+    import relabel
     import scan
     import verify
 finally:
@@ -79,6 +80,17 @@ class DataObjects(unittest.TestCase):
         self.assertEqual(part.rust_vtable(0x6411298, 0x6411298 + 32), 32)     # dyn Debug of io::Error
         self.assertEqual(part.rust_vtable(location, end), 0)
         self.assertEqual(part.slices(0x6410ce8, 0x64111d8), 79 * 16)          # AwsName spellings
+
+    def test_relabel_evidence(self):
+        functions, rows = dict(self.node.functions()), list(relabel.rows())
+        self.assertEqual(len(rows), 165)
+        for row in rows:
+            self.assertTrue(relabel.check(self.node, row, functions, self.node.data), row['window'])
+        debug = next(r for r in rows if r['kind'] == 'debug' and r['right'] == 'TryFromIntError')
+        self.assertFalse(relabel.check(self.node, dict(debug, right='TryFromIntErrors'), functions, self.node.data))
+        self.assertFalse(relabel.check(self.node, dict(debug, wrong='TryFromIntError'), functions, self.node.data))
+        serde = next(r for r in rows if r['kind'] == 'serde')
+        self.assertFalse(relabel.check(self.node, dict(serde, wrong=serde['right']), functions, self.node.data))
 
     def test_masks(self):
         body = bytes(range(1, 17))

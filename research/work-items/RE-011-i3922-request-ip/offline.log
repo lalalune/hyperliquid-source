@@ -1,0 +1,54 @@
+research/work-items/RE-011-i3922-request-ip | #3922 Slice B
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3 pyelftools 0.33
++ cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-011-i3922-request-ip/harness/Cargo.toml -- --nocapture
+   Compiling ip v0.1.0 (research/work-items/RE-011-i3922-request-ip/harness)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.15s
+     Running unittests src/main.rs (work/b/testbuild/debug/deps/ip-d0056f93e0916d5f)
+
+running 2 tests
+IpAddr TypeId(0xa65ad9692065030d37ae65ed6e200eef), Ipv4Addr TypeId(0x1e9d5ed25e35cbe12b0463a4283cdc10)
+test tests::lookup_and_cleanup ... ok
+test tests::types_and_layout ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ python3 -B research/work-items/RE-011-i3922-request-ip/verify.py
+0x2a06530..0x2a06707 471 B, 443 raw equal, 7 relocation fields, 6 bindings, 0 non-relocation diffs
+Verified 13 callers, SIMD constant, two GOT references and 40 LSDA bytes
+PASS committed evidence a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
++ python3 -B research/work-items/RE-011-i3922-request-ip/verify.py --rebuild
+0x2a06530..0x2a06707 471 B, 443 raw equal, 7 relocation fields, 6 bindings, 0 non-relocation diffs
+Verified 13 callers, SIMD constant, two GOT references and 40 LSDA bytes
+PASS offline rebuild a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
++ python3 -B research/work-items/RE-011-i3922-request-ip/variants.py
+0x2a06530..0x2a06707 471 B, 443 raw equal, 7 relocation fields, 6 bindings, 0 non-relocation diffs
+Verified 13 callers, SIMD constant, two GOT references and 40 LSDA bytes
+Rejected bijection
+Rejected constant
+Rejected LSDA
+Option<Ipv6Addr> 471 B, raw differences [63, 64, 65, 66, 67, 68, 69, 86, 87, 88, 89, 90, 91, 92, 93]
+Compiler control vectors {'.LCPI1_0': '53535353535353535353535353535353'} {'.LCPI1_0': '19191919191919191919191919191919'}
+Rejected difference outside relocations
++ python3 -B research/work-items/RE-011-i3922-request-ip/store_ip.py
+RE-011-i3922-store-block-at a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2a0bf50..0x2a0c2ce: 894 B, 821 raw equal, 19 fields, 0 non-relocation diffs, 11 symbol bindings
+['evm_rpc/src/evm_store.rs', 488, 42], PC32 offsets [46, 813, 800, 303, 103, 103, 103, 101, 789, 182], verified callers ['0x2a0b3fa', '0x2a0ba32', '0x2a0c37e', '0x2a0c9d6', '0x2a23d76']
+PASS IpAddr unlinked text unchanged 894
+RE-011-i3922-store-projections a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+block_view 0x2a0b330..0x2a0b969: 1593 B, 1447 raw equal, 37 fields, 0 non-relocation diffs, 19 distinct destinations
+  ['evm_rpc/src/evm_store.rs', 258, 38] PC32 offsets [61, 1290, 1277, 190], verified callers ['0x2a2372a', '0x2a24ac8']
+transaction_at 0x2a0c920..0x2a0ced9: 1465 B, 1321 raw equal, 36 fields, 0 non-relocation diffs, 19 distinct destinations
+  ['evm_rpc/src/evm_store.rs', 322, 44] PC32 offsets [46, 1172, 1159, 170], verified callers ['0x2a26b6e', '0x2a29b57', '0x2a29fa9']
+22 symbols <-> 22 destinations across both FDEs
+PASS IpAddr unlinked text unchanged 3058
+RE-011-i3922-store-range a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+   Compiling anyhow v1.0.86
+   Compiling pin-project-lite v0.2.19
+   Compiling tokio v1.53.1
+   Compiling mybin v0.1.0 (TEMP/RE-011-i3922-store-range/harness/evm_rpc)
+    Finished `release` profile [optimized] target(s) in 3.75s
+0x2a0acc0..0x2a0b327 1639 B, 1466 raw equal, 44 fields, 24 bindings, 0 non-relocation diffs
+Four Locations, two literals, 124 LSDA bytes and three tables verified [48, 1252, 1239, 212, 242, 1280, 1265, 268, 302, 1331, 1311, 806]
+PASS IpAddr unlinked text unchanged 1639

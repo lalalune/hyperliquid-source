@@ -1,0 +1,63 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
+verify_savep.py repeat
+RE-012-i3911-a-savep a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x4773fc0 185 bytes, 9 fields, 155 raw equal, 149 outside fields
+0x4775180 70 bytes, 2 fields, 62 raw equal, 62 outside fields
+0x4773ef0 198 bytes, 12 fields, 156 raw equal, 150 outside fields
+0x47751d0 103 bytes, 5 fields, 83 raw equal, 83 outside fields
+0x47735c0 19 bytes, 1 fields, 15 raw equal, 15 outside fields
+0x4775060 209 bytes, 5 fields, 189 raw equal, 189 outside fields
+0x4775f40 58 bytes, 3 fields, 46 raw equal, 46 outside fields
+Both changed templates rejected. Writer extent unmatched.
+verify_savep.py second
+RE-012-i3911-a-savep a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x4773fc0 185 bytes, 9 fields, 155 raw equal, 149 outside fields
+0x4775180 70 bytes, 2 fields, 62 raw equal, 62 outside fields
+0x4773ef0 198 bytes, 12 fields, 156 raw equal, 150 outside fields
+0x47751d0 103 bytes, 5 fields, 83 raw equal, 83 outside fields
+0x47735c0 19 bytes, 1 fields, 15 raw equal, 15 outside fields
+0x4775060 209 bytes, 5 fields, 189 raw equal, 189 outside fields
+0x4775f40 58 bytes, 3 fields, 46 raw equal, 46 outside fields
+Both changed templates rejected. Writer extent unmatched.
+test_writer_and_complete_functions (test_transport_a_savep_115.ConfigWriter.test_writer_and_complete_functions) ... ok
+test_wrong_template_and_json_formatter (test_transport_a_savep_115.ConfigWriter.test_wrong_template_and_json_formatter) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.279s
+
+OK
+cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --features rate-files (selected output)
+test rate_config::file::tests::savep_skips_null_and_reports_both_codec_failures_before_preparation ... ok
+test rate_config::file::tests::savep_selects_a_named_map_only_for_the_final_extension ... ok
+test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+byte_window_overlaps.py exited 0 with no output

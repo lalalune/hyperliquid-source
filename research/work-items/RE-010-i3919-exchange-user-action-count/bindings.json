@@ -1,0 +1,140 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "rustc": "1.95.0",
+  "records": [
+    {
+      "name": "user_action_count_1520",
+      "start": 81097664,
+      "end": 81097753,
+      "source_offset": 0,
+      "source_body_sha256": "2c3a06cc802ed1292dc1388047aacf710102085fa7b04144ff2d801d0a68d9b4",
+      "target_body_sha256": "5e5f987c7e844c3ce6ca72e0d94d03a27daea9d2047463eac651980328b25f01",
+      "target_hex": "4156534883ec384889fa488b861816000048ffc049c7c6ffffffff490f44c6488986181600004881c620150000488d5c24084889dfe8d6d219004889dfe89e4cad00488b483048ffc1490f44ce488948304883c4385b415ec3",
+      "relocations": [
+        {
+          "offset": 54,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 62,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 54,
+          "kind": 4,
+          "symbol": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$5entry",
+          "address": "0x4ef46d0"
+        },
+        {
+          "offset": 62,
+          "kind": 4,
+          "symbol": "_ZN8indexmap3map4core5entry18Entry$LT$K$C$V$GT$10or_default",
+          "address": "0x582c0a0",
+          "callee_window": "node115-w21-ihb-582c0a0"
+        }
+      ],
+      "comparison": {
+        "bytes": 89,
+        "raw_equal_bytes": 83,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 81,
+        "equal_non_relocation_bytes": 81,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          54,
+          55,
+          56,
+          62,
+          63,
+          64
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "corruptions_rejected": {
+        "instruction mismatch": 81,
+        "linked operand": 8,
+        "source symbol": 2
+      },
+      "direct_callers": [
+        "0x557a4b8"
+      ],
+      "caller_windows": [
+        "unregistered FDE 0x55788e0"
+      ]
+    },
+    {
+      "name": "user_action_count_9b0",
+      "start": 81097760,
+      "end": 81097849,
+      "source_offset": 89,
+      "source_body_sha256": "8cc68e1557734cd487694eea7a8b78bc84449467b4721381fd7b2c777252549e",
+      "target_body_sha256": "296d99c473671dd30790958e795fdd85773328984c2dbe1fb1e8231a5a6f7f64",
+      "target_hex": "4156534883ec384889fa488b86a80a000048ffc049c7c6ffffffff490f44c6488986a80a00004881c6b0090000488d5c24084889dfe876d219004889dfe83e4cad00488b483048ffc1490f44ce488948304883c4385b415ec3",
+      "relocations": [
+        {
+          "offset": 54,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 62,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 54,
+          "kind": 4,
+          "symbol": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$5entry",
+          "address": "0x4ef46d0"
+        },
+        {
+          "offset": 62,
+          "kind": 4,
+          "symbol": "_ZN8indexmap3map4core5entry18Entry$LT$K$C$V$GT$10or_default",
+          "address": "0x582c0a0",
+          "callee_window": "node115-w21-ihb-582c0a0"
+        }
+      ],
+      "comparison": {
+        "bytes": 89,
+        "raw_equal_bytes": 83,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 81,
+        "equal_non_relocation_bytes": 81,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          54,
+          55,
+          56,
+          62,
+          63,
+          64
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "corruptions_rejected": {
+        "instruction mismatch": 81,
+        "linked operand": 8,
+        "source symbol": 2
+      },
+      "direct_callers": [
+        "0x557c818"
+      ],
+      "caller_windows": [
+        "unregistered FDE 0x557ac40"
+      ]
+    }
+  ]
+}

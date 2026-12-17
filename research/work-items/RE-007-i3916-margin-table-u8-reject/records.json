@@ -1,0 +1,97 @@
+{
+  "component": "risk",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "start": 81207424,
+  "end": 81207577,
+  "symbol": "<node115_risk_margin_table_serde::MarginTable as serde_core::de::Deserialize>::deserialize::<serde_core::de::value::U8Deserializer<rmp_serde::decode::Error>>",
+  "source_sha256": "b6ee1bc8026a6d5f56eed25677765103ce8ce40562ca9724bce26c2e6ba24b96",
+  "target_body_sha256": "679b954c52fe06ee6581a7cdf73bec747597d6a524705d6af11bbc24ac371f84",
+  "raw_equal": 134,
+  "non_relocation_equal": 133,
+  "differing_offsets": [
+    43,
+    44,
+    45,
+    46,
+    65,
+    66,
+    67,
+    68,
+    87,
+    88,
+    89,
+    99,
+    100,
+    101,
+    102,
+    109,
+    110,
+    111,
+    112
+  ],
+  "caller": 75456344,
+  "caller_fde": [
+    75456096,
+    75456480
+  ],
+  "relocations": [
+    {
+      "offset": 43,
+      "width": 4,
+      "kind": 2,
+      "addend": -4
+    },
+    {
+      "offset": 65,
+      "width": 4,
+      "kind": 9,
+      "addend": -4
+    },
+    {
+      "offset": 87,
+      "width": 4,
+      "kind": 2,
+      "addend": -4
+    },
+    {
+      "offset": 99,
+      "width": 4,
+      "kind": 2,
+      "addend": -4
+    },
+    {
+      "offset": 109,
+      "width": 4,
+      "kind": 4,
+      "addend": -4
+    }
+  ],
+  "bindings": [
+    {
+      "offset": 43,
+      "source": "compiler data, 32 bytes",
+      "target": "vtable 0x649ae18 (0, 0, 1, RELATIVE 0x4d9c390 writing struct MarginTableSerde)"
+    },
+    {
+      "offset": 65,
+      "source": "<serde_core::de::Unexpected as core::fmt::Display>::fmt",
+      "target": "GOT 0x64dfed0 -> RELATIVE 0x5c4f380 (FDE start)"
+    },
+    {
+      "offset": 87,
+      "source": "<&dyn serde_core::de::Expected as core::fmt::Display>::fmt",
+      "target": "FDE 0x57a6f70..0x57a6f80"
+    },
+    {
+      "offset": 99,
+      "source": "compiler data, 30 bytes",
+      "target": "data 0x44f07a"
+    },
+    {
+      "offset": 109,
+      "source": "<rmp_serde::decode::Error as serde_core::de::Error>::custom::<core::fmt::Arguments>",
+      "target": "FDE 0x4892290..0x489232a"
+    }
+  ],
+  "format_pieces_hex": "0e696e76616c696420747970653a20c00b2c20657870656374656420c000"
+}

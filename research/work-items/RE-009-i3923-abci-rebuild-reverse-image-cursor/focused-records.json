@@ -1,0 +1,55 @@
+{
+  "reference_commit": "28db14324bba70fec04fd2692ad2adbec7958044",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "overlapping_records": [
+    {
+      "registry": "research/byte-windows/dep-rust-alloc-02.json",
+      "record": {
+        "id": "node115-w20-sysroot-mono-514dc20",
+        "label": "rustc 1.95.0 <alloc::collections::btree::map::Iter<K,V> as core::iter::traits::double_ended::DoubleEndedIterator>::next_back",
+        "component": "foundation",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 85253152,
+        "end": 85253845,
+        "target_body_sha256": "a5688e182de221951ce5aa9bc9d7cce7b204cef713ab8e431c6b4f3197bb07e1",
+        "source": {
+          "path": "research/work-items/RE-002-node115-location-order-link/linked-code.bin",
+          "encoding": "binary",
+          "offset": 26803,
+          "length": 693,
+          "body_sha256": "a5688e182de221951ce5aa9bc9d7cce7b204cef713ab8e431c6b4f3197bb07e1"
+        },
+        "source_kind": "Rust unwrap location placement",
+        "boundary_basis": "Complete source function and authenticated ELF FDE. Ordered source location references in disjoint callers predict the data addresses.",
+        "evidence": "research/work-items/RE-002-node115-location-order-link/linked-comparison.json",
+        "relocations": null,
+        "prior_candidate": {
+          "source": {
+            "path": "research/work-items/RE-002-node115-wave20-sysroot-mono-census/bodies.bin",
+            "encoding": "binary",
+            "offset": 34666,
+            "body_sha256": "095303a6b65dde418cd3564115e224eace0f9ef8aea834a883ee4c32a530122f"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-wave20-sysroot-mono-census/windows.json",
+            "pointer": [
+              "records",
+              934,
+              "relocations"
+            ]
+          },
+          "evidence": "research/work-items/RE-002-node115-wave20-sysroot-mono-census/windows.json",
+          "source_kind": "sysroot-crate rebuild",
+          "boundary_basis": "Complete .eh_frame .text FDE matched to an unmodified rustc 1.95.0 sysroot generic instantiated by the Wave-20 layout-derived harness (workspace ThinLTO, jemalloc) with PIE .data.rel.ro Location gate"
+        }
+      }
+    }
+  ],
+  "seed_record": {
+    "binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "status": "No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.",
+    "items": []
+  },
+  "new_address_credit": 0
+}

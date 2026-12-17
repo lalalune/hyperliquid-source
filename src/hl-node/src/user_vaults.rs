@@ -49,6 +49,13 @@ pub struct Vaults {
     last_transfer: Option<Moment>,
 }
 
+/// A leadingVaults row at 0x2ed8b10, in wire order.
+#[derive(serde::Serialize)]
+pub(crate) struct LeadingVault<'a> {
+    address: String,
+    name: &'a str,
+}
+
 /// What the actions change. An error of one is a #115 tag.
 #[derive(Debug, PartialEq)]
 pub(crate) enum Request {
@@ -85,6 +92,19 @@ impl WithdrawalBook for NoOrders {
 impl Vaults {
     pub fn get(&self, address: &Address) -> Option<&Vault> {
         self.rows.get(address)
+    }
+
+    /// 0x23703e0 collects the table key and name in key order. A closed
+    /// vault still has the vault role but is omitted here.
+    pub(crate) fn leading(&self, leader: &Address) -> Vec<LeadingVault<'_>> {
+        self.rows
+            .iter()
+            .filter(|(_, vault)| vault.leader == *leader && !vault.closed)
+            .map(|(key, vault)| LeadingVault {
+                address: crate::engine::format_hex_20(key),
+                name: &vault.name,
+            })
+            .collect()
     }
 
     /// Run an action of `user`. The outer error refuses the block. The answer is

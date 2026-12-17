@@ -1,0 +1,30 @@
+{
+  "source_snapshot": "2e068446739e6ef1ffb577b2d4774b5cbfa41ed2",
+  "python": "3.12.3",
+  "capstone": "5.0.7",
+  "pyelftools": "0.33",
+  "checks": [
+    {
+      "command": "make doctor verify > work/w34-doctor-verify.log 2>&1",
+      "result": "pass; authenticated artifacts, imported source and 10800 pre-existing packet manifests"
+    },
+    {
+      "command": "make reproduce > work/w34-json-reproduce.log 2>&1",
+      "result": "pass; node115 and visor inventories reproduced"
+    },
+    {
+      "command": "python3 -B research/work-items/RE-011-i3918-evm-rebuild-json-outcome/replay.py",
+      "result": "2246 debug/optimized comparisons; four Rust mutants rejected; two panic controls; 2114 target mutation mismatches; complete 229-instruction reach"
+    },
+    {
+      "command": "python3 -m unittest tests.test_evm_call_outcome_codec_115",
+      "result": "27 tests pass; serializer 2112/2112, visitor 3584/3584"
+    },
+    {
+      "command": "isolated copies of replay.py at work/w34-json-isolated-a and work/w34-json-isolated-b/deeper",
+      "result": "identical full JSON reports; only new packet, three pinned Python inputs and target copied"
+    }
+  ],
+  "limits": "No target execution; helper-stubbed semantic comparison; native complete-symbol extent mismatch 776 vs 982; no normalized or identity credit.",
+  "corrected_check_failure": "Initial staged git diff --check found trailing whitespace on ret disassembly; formatter and retained observation corrected, replay unchanged."
+}

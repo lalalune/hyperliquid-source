@@ -1,0 +1,18 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+split_off 0x2dd1b80 1333 1253/1253 20 bound shared
+split_off 0x4de5ad0 1390 1310/1310 20 bound shared
+ring_partition_point 0x24c4720 226 226/226 0 bound shared
+round_drop 0x2dfa610 511 423/423 22 bound apply_block only
+round_drop 0x2ab57f0 511 423/423 22 bound shared
+second_round_drop 0x5a4df00 541 449/449 23 bound apply_block only
+second_round_drop 0x4f33990 541 449/449 23 bound shared
+second_round_drop 0x56366a0 541 449/449 23 bound apply_block only
+8 bodies 5594 bytes
+rejected {'control': 'demotion below 31 rows', 'start': '0x2dd1b80', 'native_bytes': 1333, 'body_bytes': [1333, 1390]}
+rejected {'control': 'key kept in the lower half', 'start': '0x24c4720', 'native_bytes': 226, 'body_bytes': [228, 228]}
+rejected {'control': 'upper half not demoted', 'start': '0x4de5ad0', 'native_bytes': 1390, 'body_bytes': [1053, 1056]}
+rejected {'control': 'halves demoted in the other order', 'start': '0x4de5ad0', 'native_bytes': 1390, 'body_bytes': [1272, 1272]}
+rejected {'control': 'rows dropped from offset 0', 'start': '0x5a4df00', 'native_bytes': 541, 'body_bytes': [541]}
+rejected {'control': 'outcome drop that may unwind', 'start': '0x2dfa610', 'native_bytes': 511, 'body_bytes': [541]}
+bodies.bin 1c3430070e729caa9627f1427cee9d648ccffd38e22b0f8150614e16aa47dbf3
+compiled.json bd18359cc28f8e4fe96fead57a25cc689c9f1c52a28d123fd018c75a73efa2f1

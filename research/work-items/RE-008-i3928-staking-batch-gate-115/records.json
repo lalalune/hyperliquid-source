@@ -1,0 +1,80 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "source_sha256": "693b32746bd74271a7fde5215aadddacdb54e69c4d9990e0dc6c6f7ca68f95f6",
+  "flags": [
+    "--edition=2024",
+    "--crate-type=staticlib",
+    "-Copt-level=2",
+    "-Coverflow-checks=yes",
+    "-Ccodegen-units=16",
+    "--emit=obj"
+  ],
+  "record": {
+    "name": "batch_gate",
+    "start": 63164352,
+    "end": 63164981,
+    "source_body_sha256": "98c96f39994dbd3fcdeebbb0e9c9a7e0f9a0a42f34a1c4dff1028d1787e5b714",
+    "target_body_sha256": "0fd14c61b7951d1b8c6b26527daf57de6d4de0c8e0905930ec72a9f1c54c02c9",
+    "bindings": [
+      {
+        "offset": 73,
+        "symbol": "memcmp",
+        "destination": "0x64dfb50"
+      },
+      {
+        "offset": 257,
+        "symbol": "is_signer",
+        "destination": "0x64e7738"
+      },
+      {
+        "offset": 388,
+        "symbol": "memcmp",
+        "destination": "0x64dfb50"
+      }
+    ],
+    "relocations": [
+      {
+        "offset": 73,
+        "kind": 9,
+        "width": 4,
+        "addend": -4
+      },
+      {
+        "offset": 257,
+        "kind": 9,
+        "width": 4,
+        "addend": -4
+      },
+      {
+        "offset": 388,
+        "kind": 9,
+        "width": 4,
+        "addend": -4
+      }
+    ],
+    "comparison": {
+      "bytes": 629,
+      "raw_equal_bytes": 617,
+      "relocation_bytes": 12,
+      "non_relocation_bytes": 617,
+      "equal_non_relocation_bytes": 617,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        73,
+        74,
+        75,
+        76,
+        257,
+        258,
+        259,
+        260,
+        388,
+        389,
+        390,
+        391
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  }
+}

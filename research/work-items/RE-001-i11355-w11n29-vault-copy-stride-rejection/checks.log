@@ -1,0 +1,13 @@
+Initial make doctor verify: exit 0 on base 28db14324bba70fec04fd2692ad2adbec7958044 (captured in session).
+Optional combined make doctor / verify / test / catalogue-check controller invocation interrupted with exit 130. No completed broad-suite result is claimed.
+
+$ make catalogue-check
+python3 tools/catalogue.py --check
+Stale catalogue: research/catalogue/byte-coverage.json; run make catalogue
+make: *** [Makefile:32: catalogue-check] Error 1
+
+exit=2
+
+$ git diff --check
+
+exit=0

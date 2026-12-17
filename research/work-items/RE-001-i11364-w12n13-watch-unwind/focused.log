@@ -1,0 +1,15 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+watch_thread 0x2c7d950 505 441/441 16 bound callers ['0x2c7bb80']
+watch_entry 0x2c7bb80 6 2/2 1 bound callers ['0x2d47e30']
+watch_call 0x2d47e30 83 63/63 5 bound callers ['0x2cf8ef0']
+path_drop 0x5a8bd70 57 49/49 2 bound callers []
+check_lines 0x1563bc0 336 264/264 18 bound callers []
+read_file_to_string 0x1502320 252 216/216 9 bound callers []
+6 bodies 1239 bytes
+rejected {'control': 'another interval', 'start': '0x2c7d950', 'native_bytes': 505, 'body_bytes': [505]}
+rejected {'control': 'path locked during the check', 'start': '0x2c7d950', 'native_bytes': 505, 'body_bytes': [337]}
+rejected {'control': 'tolerance read after a failed count', 'start': '0x1563bc0', 'native_bytes': 336, 'body_bytes': [330]}
+rejected {'control': 'tolerance not trimmed', 'start': '0x1563bc0', 'native_bytes': 336, 'body_bytes': [321]}
+rejected {'control': 'text trimmed at the end only', 'start': '0x1502320', 'native_bytes': 252, 'body_bytes': [523]}
+bodies.bin 5b06f43ca1916b214c12c1151061ef442b65194c6332450e36387ad29a089f4f
+compiled.json 83e1b1cea31379ae37468c8a4bdbb4e1c43e6738908bdbedca7a608746e445db

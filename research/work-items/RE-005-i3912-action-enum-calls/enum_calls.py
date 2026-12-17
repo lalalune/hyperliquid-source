@@ -18,12 +18,26 @@ SRC = data.ROOT/'src/node115-alt-trading-action-serialize/src'
 MODULES = {20: 'vote_global', 21: 'vote_global', 27: 'deploy', 68: 'deploy', 79: 'user'}
 
 
+def schema_source(module):
+    """Replay the source revision of the enum and MessagePack field reports."""
+    source = (SRC/(module+'.rs')).read_text()
+    if module == 'deploy':
+        # 0f0dcad246 wrapped the RegisterToken2 payload. Recover the original
+        # module for the old file digest without modifying the live crate.
+        need(sha(source.encode()) == '28e268fbdc270b88fa49e00a055c978a1d910548e8266d65c488666b0de2f68c',
+             'current deploy module')
+        source = source.replace('spec: Unvalidated<TokenSpec>,', 'spec: TokenSpec,', 1)
+        need(sha(source.encode()) == 'dba0b3ca78eef0aff819c275aeb36cea54dfd76b8b06e35f2d09846a5784f367',
+             'historical deploy module')
+    return source
+
+
 def schema(symbols):
     """Read the five Rust enum definitions, keeping variant order and serde names."""
     result = {}
     for index, module in MODULES.items():
         name = symbols[index].split('..')[-1].split('$')[0]
-        source = (SRC/(module+'.rs')).read_text()
+        source = schema_source(module)
         head, = re.finditer(r'^( *)pub enum '+re.escape(name)+r' \{\n', source, re.M)
         pad = head[1]
         body = source[head.end():].split('\n'+pad+'}', 1)[0]

@@ -1,0 +1,15 @@
+python3 research/work-items/RE-015-i3921-info-api-inner-drop-115/verify.py --rebuild --self-test
+RE-015-i3921-info-api-inner-drop-115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+rejected neighboring destructor
+rejected poll section
+rejected alignment
+rejected frame size
+rejected opcode
+rejected extent
+rejected invented mask
+0x29ec2e0 {'bytes': 1, 'raw_equal_bytes': 1, 'relocation_bytes': 0, 'non_relocation_bytes': 1, 'equal_non_relocation_bytes': 1, 'raw_equal': True, 'relocation_qualified': True, 'raw_difference_offsets': [], 'non_relocation_difference_offsets': []}
+owned String control: 32/8 frame, 30-byte destructor rejected
+PASS 1 raw-equal FDE, 1 B, no masks, 42 vtables, 27 distinct compiled poll witnesses
+python3 -m pytest -q tests/test_info_api_inner_drop_115.py
+...                                                                      [100%]
+3 passed in 1.09s

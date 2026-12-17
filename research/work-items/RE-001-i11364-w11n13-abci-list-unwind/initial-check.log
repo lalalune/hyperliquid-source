@@ -1,0 +1,15 @@
+
+running 2 tests
+test tests::items_then_length ... ok
+test tests::keys_then_values_then_table_length ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Traceback (most recent call last):
+  File "/home/user/jobs/3/research/work-items/RE-001-i11364-w11n13-abci-list-unwind/replay.py", line 135, in <module>
+    main()
+  File "/home/user/jobs/3/research/work-items/RE-001-i11364-w11n13-abci-list-unwind/replay.py", line 77, in main
+    check(fields == [(f['offset'], 4) for f in model['fields']], 'exact relocation fields')
+  File "/home/user/jobs/3/research/work-items/RE-001-i11364-w11n13-abci-list-unwind/replay.py", line 21, in check
+    raise ValueError(message)
+ValueError: exact relocation fields

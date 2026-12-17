@@ -1,0 +1,48 @@
+{
+  "base": "28db14324bba70fec04fd2692ad2adbec7958044",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "component_record_subset": {
+    "id": "action-dispatch",
+    "patterns": [
+      "l1/exchange/handlers/*",
+      "l1/exchange/impl_execute_action.rs"
+    ],
+    "artifact": "node115"
+  },
+  "relevant_implementation_path": "src/node115-display-name-state",
+  "seed_record": {
+    "binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "status": "No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.",
+    "items": []
+  },
+  "selected_fdes": [
+    {
+      "fde": 17823860,
+      "cie": 17028612,
+      "start": 37231584,
+      "end": 37232365,
+      "lsda": 2181196
+    },
+    {
+      "fde": 18501268,
+      "cie": 17028612,
+      "start": 47972144,
+      "end": 47974098,
+      "lsda": 2629296
+    }
+  ],
+  "existing_registration_at_selected_start": [],
+  "overlap_exclusions": [
+    "0x24bda40: node115-rsc-24bda40 dependency comparison already registered",
+    "0x24c9000: prior worker deque-search packet, excluded even if missing from snapshot",
+    "0x24432e0: prior dying-cursor packet; authenticated callee only, not new recovery"
+  ],
+  "consulted_packets": [
+    "RE-010-display-name-path-115",
+    "RE-010-node115-display-name-state",
+    "RE-010-i3924-action-dispatch-rebuild-name-upsert",
+    "RE-010-i3924-action-dispatch-rebuild-dying-cursor",
+    "RE-010-node115-referral-code-source",
+    "RE-010-node115-set-referrer-source"
+  ]
+}

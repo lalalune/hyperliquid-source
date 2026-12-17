@@ -1,0 +1,36 @@
+python3 research/work-items/RE-015-i3921-info-api-outer-drops-115/verify.py --rebuild --self-test
+   Compiling myinner v0.1.0 (research/work-items/RE-015-node115-info-api-identity-batch-11/harness/myinner)
+   Compiling mylib v0.1.0 (research/work-items/RE-015-node115-info-api-identity-batch-11/harness/mylib)
+   Compiling mybin v0.1.0 (research/work-items/RE-015-node115-info-api-identity-batch-11/harness/mybin)
+    Finished `release` profile [optimized] target(s) in 4.58s
+RE-015-i3921-info-api-outer-drops-115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rebuild identical rustc 1.95.0 (59807616e 2026-04-14)
+rejected wrong extent
+rejected wrong method
+rejected callee alias
+rejected wrong slot
+rejected lost landing pad
+rejected shifted mask
+rejected missing vtable
+rejected wrong layout
+rejected missing caller
+0x29ecf10 _ZN4core3ptr85drop_in_place$LT$mylib..AbciStateInfoHandler..w0_u64..$u7b$$u7b$closure$u7d$$u7d$$GT$17he7b7ee5c392764f1E {'bytes': 137, 'raw_equal_bytes': 125, 'relocation_bytes': 12, 'non_relocation_bytes': 125, 'equal_non_relocation_bytes': 125, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [74, 75, 76, 77, 125, 126, 127, 128, 133, 134, 135, 136], 'non_relocation_difference_offsets': []}
+variant 0x29ef5f0 non-relocation differences [7]
+variant 0x29f0250 non-relocation differences [7]
+variant 0x29f1580 non-relocation differences [7]
+0x29ef5f0 _ZN4core3ptr89drop_in_place$LT$mylib..AbciStateInfoHandler..wa_a20_p32..$u7b$$u7b$closure$u7d$$u7d$$GT$17he5d009bbf12ff6d6E {'bytes': 137, 'raw_equal_bytes': 125, 'relocation_bytes': 12, 'non_relocation_bytes': 125, 'equal_non_relocation_bytes': 125, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [74, 75, 76, 77, 125, 126, 127, 128, 133, 134, 135, 136], 'non_relocation_difference_offsets': []}
+variant 0x29ecf10 non-relocation differences [7]
+variant 0x29f0250 non-relocation differences [7]
+variant 0x29f1580 non-relocation differences [7]
+0x29f0250 _ZN4core3ptr89drop_in_place$LT$mylib..AbciStateInfoHandler..wa_a40_u64..$u7b$$u7b$closure$u7d$$u7d$$GT$17h50f78b766ac1061eE {'bytes': 137, 'raw_equal_bytes': 125, 'relocation_bytes': 12, 'non_relocation_bytes': 125, 'equal_non_relocation_bytes': 125, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [74, 75, 76, 77, 125, 126, 127, 128, 133, 134, 135, 136], 'non_relocation_difference_offsets': []}
+variant 0x29ecf10 non-relocation differences [7]
+variant 0x29ef5f0 non-relocation differences [7]
+variant 0x29f1580 non-relocation differences [7]
+0x29f1580 _ZN4core3ptr91drop_in_place$LT$mylib..AbciStateInfoHandler..wa_u64_r32v2..$u7b$$u7b$closure$u7d$$u7d$$GT$17h7c1f8096f1998f3eE {'bytes': 137, 'raw_equal_bytes': 125, 'relocation_bytes': 12, 'non_relocation_bytes': 125, 'equal_non_relocation_bytes': 125, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [74, 75, 76, 77, 125, 126, 127, 128, 133, 134, 135, 136], 'non_relocation_difference_offsets': []}
+variant 0x29ecf10 non-relocation differences [7]
+variant 0x29ef5f0 non-relocation differences [7]
+variant 0x29f0250 non-relocation differences [7]
+PASS 4 FDEs, 548 B, 500 raw-equal, 48 relocation bytes, 0 other differences
+python3 -m pytest -q tests/test_info_api_outer_drops_115.py tests/test_audit_i3929_harness_same_extent_census_115.py
+........                                                                 [100%]
+8 passed in 22.20s

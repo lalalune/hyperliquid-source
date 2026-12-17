@@ -28,7 +28,7 @@ use global_constants::ChainName;
 use info_api::node115_json_string_scanner::{Output as ScanOutput, scan as scan_json_string};
 use info_api::request::InfoRequestKind;
 use info_api::response::extended::{
-    MarginTableSnapshot, MarginTierEntry, delegations_json, perp_dex_limits_json,
+    MarginTableSnapshot, MarginTierEntry, PerpDexStatusSnapshot, delegations_json, perp_dex_limits_json,
 };
 use info_api::response::spot_meta::SpotMetadata;
 use info_api::router::{
@@ -489,6 +489,19 @@ fn handle_info_request(
         return (200, "OK", json);
     }
 
+    // Only Main has a local clearinghouse. The trading section owns its
+    // signed net deposit even when no user balances are present.
+    if let InfoRequest::PerpDexStatus { dex } = request
+        && dex.is_empty()
+        && !eng.perps().markets.is_empty()
+        && let Some(trading) = &eng.perps().trading
+    {
+        let status = PerpDexStatusSnapshot {
+            total_net_deposit: crate::spot_state::decimal(trading.total_net_deposit()),
+        };
+        return (200, "OK", status.to_json());
+    }
+
     let wire_name = kind.as_wire_name();
     let payload = match request {
         // `0x2b7c760`. A status needs a post-only deadline, which this engine does not have.
@@ -546,6 +559,9 @@ fn handle_info_request(
         }
         InfoRequest::ExtraAgents { user: User(user) } => {
             serde_json::to_string(&eng.named_agents(user)).expect("agents serialize to memory")
+        }
+        InfoRequest::LeadingVaults { user: User(user) } => {
+            serde_json::to_string(&eng.leading_vaults(user)).expect("vault rows serialize to memory")
         }
         InfoRequest::DelegatorSummary { user: User(user) } => {
             let mut out = Vec::new();

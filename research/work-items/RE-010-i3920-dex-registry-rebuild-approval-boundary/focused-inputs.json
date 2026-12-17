@@ -1,0 +1,44 @@
+{
+  "artifact_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "component": {
+    "id": "dex-registry",
+    "name": "DEX registry",
+    "patterns": [
+      "l1/dex_registry/*"
+    ],
+    "depends_on": [
+      "risk",
+      "assets"
+    ],
+    "scope": "DEX metadata and clearinghouse registry",
+    "first_task": "Recover identifiers, lookup rules and deployment ownership checks.",
+    "artifact": "node115",
+    "implementation_paths": [
+      "src/node115-hip3-disabled-state-codec",
+      "src/node115-hip3-disabled-record",
+      "src/dex-registry"
+    ]
+  },
+  "inventory_record": {
+    "start": "0x4527670",
+    "end": "0x4527821",
+    "size": "433",
+    "class": "unattributed",
+    "dex_locations": "0x648b990",
+    "registered_components": "-",
+    "other_components": "-",
+    "batch3_role": "unresolved",
+    "label": "-"
+  },
+  "seed_record": {
+    "binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "status": "No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.",
+    "items": []
+  },
+  "prior_candidate": {
+    "packet": "RE-007-i3920-dex-registry-approval",
+    "length": 610,
+    "target_length": 433
+  },
+  "dependency_policy": "No existing source modified; candidate uses sysroot only; helpers unresolved at object boundary."
+}

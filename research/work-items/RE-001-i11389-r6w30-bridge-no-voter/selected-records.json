@@ -1,0 +1,104 @@
+[
+  {
+    "id": "node115-std-1680c90",
+    "label": "rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking14panic_nounwind",
+    "component": "foundation",
+    "target": "node115",
+    "start": 23596176,
+    "end": 23596203,
+    "target_body_sha256": "a8415476f175ecc76cc4068cc7115b48a91f7abc73a9f3452a9170f94805df01",
+    "source": {
+      "path": "research/work-items/RE-002-node115-sysroot-call-link/linked-code.bin",
+      "encoding": "binary",
+      "offset": 3154,
+      "length": 27,
+      "body_sha256": "a8415476f175ecc76cc4068cc7115b48a91f7abc73a9f3452a9170f94805df01"
+    },
+    "source_kind": "Rust sysroot source link",
+    "boundary_basis": "Complete source function and authenticated ELF FDE. Unique ELF or source location data resolves operands.",
+    "evidence": "research/work-items/RE-002-node115-sysroot-call-link/linked-comparison.json",
+    "relocations": null,
+    "dependency": "rust-core",
+    "prior_candidate": {
+      "id": "node115-std-1680c90",
+      "label": "rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking14panic_nounwind",
+      "component": "foundation",
+      "target": "node115",
+      "start": 23596176,
+      "end": 23596203,
+      "target_body_sha256": "a8415476f175ecc76cc4068cc7115b48a91f7abc73a9f3452a9170f94805df01",
+      "source": {
+        "path": "research/work-items/RE-002-node115-std-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 30453,
+        "body_sha256": "1eb9feb220fe96e6f406032f5cc98de1616c8154d69bd1be9a9e8783ae8d70f2"
+      },
+      "source_kind": "published-artifact",
+      "boundary_basis": "Unique complete node115 FDE; complete published rustc 1.95.0 rlib function section; only masked hit",
+      "evidence": "research/work-items/RE-002-node115-std-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-std-census/census.json",
+        "pointer": [
+          "records",
+          84,
+          "relocations"
+        ]
+      },
+      "dependency": "rust-core"
+    }
+  },
+  {
+    "id": "node115-dcopy-238d3e0",
+    "label": "same compiled body as node115-i3917-bridge-quorum-check-37c9b00 (0x37c9b00), but 1 of 6 callee/data referents differ: +0xff 0x34affe0->0x1c62800. Concrete type not established",
+    "component": "bridge",
+    "target": "node115",
+    "start": 37278688,
+    "end": 37278964,
+    "target_body_sha256": "92b72949817f72086727695b7ab2b00bfc8f558ae0e40f5bc83e4ed12c0f2283",
+    "source": {
+      "path": "research/work-items/RE-011-i3917-bridge-relocations-wave1/placed.bin",
+      "encoding": "binary",
+      "offset": 26658,
+      "length": 276,
+      "body_sha256": "5ab2ca26e5bdb721ddc58948ad9a47c729102d965214eeb399183e8e3e4583e2"
+    },
+    "source_kind": "compiled body of the source window, reused for a copy whose callees or data differ",
+    "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+    "evidence": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+    "relocations": {
+      "path": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+      "pointer": [
+        "records",
+        455,
+        "relocations"
+      ]
+    }
+  },
+  {
+    "id": "node115-dcopy-5135b30",
+    "label": "same compiled body as node115-i3917-bridge-quorum-check-37c9b00 (0x37c9b00), but 1 of 6 callee/data referents differ: +0xff 0x34affe0->0x4c373f0. Concrete type not established",
+    "component": "bridge",
+    "target": "node115",
+    "start": 85154608,
+    "end": 85154884,
+    "target_body_sha256": "21b1596df0a96048b3be8f637cfa5ed6c12b7554c2583dadbc9cd6930ad488b3",
+    "source": {
+      "path": "research/work-items/RE-011-i3917-bridge-relocations-wave1/placed.bin",
+      "encoding": "binary",
+      "offset": 26658,
+      "length": 276,
+      "body_sha256": "5ab2ca26e5bdb721ddc58948ad9a47c729102d965214eeb399183e8e3e4583e2"
+    },
+    "source_kind": "compiled body of the source window, reused for a copy whose callees or data differ",
+    "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+    "evidence": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+    "relocations": {
+      "path": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+      "pointer": [
+        "records",
+        459,
+        "relocations"
+      ]
+    }
+  }
+]

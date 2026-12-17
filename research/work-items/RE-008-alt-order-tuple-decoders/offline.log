@@ -1,0 +1,90 @@
+$ cargo +1.95.0 build --release --offline --target x86_64-unknown-linux-gnu   (16 codegen units, see README)
+   Compiling proc-macro2 v1.0.107 (src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling unicode-ident v1.0.27 (src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling quote v1.0.47 (src/node-runtime/vendor/quote-1.0.47)
+   Compiling serde_core v1.0.229 (src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling serde v1.0.229 (src/node-runtime/vendor/serde-1.0.229)
+   Compiling autocfg v1.5.1 (src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling num-traits v0.2.19 (src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling syn v3.0.10 (src/node-runtime/vendor/syn-3.0.10)
+   Compiling paste v1.0.15 (src/node115-l1-block-number-precompile/vendor/paste-1.0.15)
+   Compiling byteorder v1.5.0 (src/node-runtime/vendor/byteorder-1.5.0)
+   Compiling hashbrown v0.15.2 (src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2)
+   Compiling rmp v0.8.14 (src/node115-db/vendor/rmp-0.8.14)
+warning: struct `MarkerWriteError` is never constructed
+   --> src/node115-db/vendor/rmp-0.8.14/src/decode/mod.rs:173:8
+173 | struct MarkerWriteError<E: RmpReadErr>(E);
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+   Compiling serde_derive v1.0.229 (src/node-runtime/vendor/serde_derive-1.0.229)
+warning: `rmp` (lib) generated 1 warning
+   Compiling equivalent v1.0.3 (src/node115-risk-spot-hold-reserve/vendor/equivalent-1.0.3)
+   Compiling alt_u256 v0.0.0 (research/work-items/RE-008-alt-order-tuple-decoders/harness/u)
+   Compiling rustc-hash v2.1.1 (src/node115-base/vendor/rustc-hash-2.1.1)
+   Compiling indexmap v2.7.1 (src/node115-risk-spot-hold-reserve/vendor/indexmap-2.7.1)
+   Compiling rmp-serde v1.3.0 (src/node-runtime/vendor/rmp-serde-1.3.0)
+   Compiling bytes v1.11.1 (src/node115-l1-block-number-precompile/vendor/bytes-1.11.1)
+   Compiling alt_state_decode v0.0.0 (research/work-items/RE-008-alt-order-tuple-decoders/harness/l)
+warning: unused imports: `AbstractionCounters` and `CumFunding`
+ --> l/src/book.rs:3:12
+3 | use exch::{AbstractionCounters, CloidTracker, CumFunding, Date, Position, RawVlm, ScaledVlm, SeqMap, FastSeqMap, UserBalance, UserFee...
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+warning: unused import: `std::num::NonZeroU64`
+ --> l/src/book.rs:5:5
+5 | use std::num::NonZeroU64;
+warning: `alt_state_decode` (lib) generated 2 warnings (run `cargo fix --lib -p alt_state_decode` to apply 2 suggestions)
+   Compiling alt_state_decode_bin v0.0.0 (research/work-items/RE-008-alt-order-tuple-decoders/harness/b)
+error: linking with `cc` failed: exit status: 1
+  = note:  "cc" "-m64" "<105 object files omitted>" "-Wl,--as-needed" "-Wl,-Bstatic" "<sysroot>/lib/rustlib/x86_64-unknown-linux-gnu/lib/libcompiler_builtins-*.rlib" "-Wl,-Bdynamic" "-lgcc_s" "-lutil" "-lrt" "-lpthread" "-lm" "-ldl" "-lc" "-L" "OUT/q16/x86_64-unknown-linux-gnu/release/deps/rustcBKRz
+  = note: some arguments are omitted. use `--verbose` to show all linker arguments
+  = note: rust-lld: error: undefined symbol: _rjem_malloc
+          >>> referenced by addr2line.39b02397e671b2d1-cgu.0
+          >>>               OUT/q16/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-447783568a0d00c9.addr2line-a79a8816d9fd6004.addr2line.39b02397e671b2d1-cgu.0.rcgu.o.rcgu.o:(addr2line::line::path_push)
+          >>> referenced by alt_state_decode.218343a182e140fe-cgu.01
+          >>>               OUT/q16/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-447783568a0d00c9.alt_state_decode-1704eca068e60bb2.alt_state_decode.218343a182e140fe-cgu.01.rcgu.o.rcgu.o:(<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Owned, alt_stat
+          >>> referenced by alt_state_decode.218343a182e140fe-cgu.01
+          >>>               OUT/q16/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-447783568a0d00c9.alt_state_decode-1704eca068e60bb2.alt_state_decode.218343a182e140fe-cgu.01.rcgu.o.rcgu.o:(<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Owned, alt_stat
+          >>> referenced 1464 more times
+          rust-lld: error: undefined symbol: _rjem_sdallocx
+          >>> referenced by alt_state_decode.218343a182e140fe-cgu.08
+          >>>               OUT/q16/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-447783568a0d00c9.alt_state_decode-1704eca068e60bb2.alt_state_decode.218343a182e140fe-cgu.08.rcgu.o.rcgu.o:(core::ptr::drop_in_place::<alt_state_decode::ValueState<alt_state_decode::CValidator, alt_state_de
+          >>> referenced by alt_state_decode.218343a182e140fe-cgu.08
+          >>>               OUT/q16/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-447783568a0d00c9.alt_state_decode-1704eca068e60bb2.alt_state_decode.218343a182e140fe-cgu.08.rcgu.o.rcgu.o:(core::ptr::drop_in_place::<alt_state_decode::ValueState<alt_state_decode::CValidator, alt_state_de
+          >>> referenced by alt_state_decode.218343a182e140fe-cgu.08
+          >>>               OUT/q16/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-447783568a0d00c9.alt_state_decode-1704eca068e60bb2.alt_state_decode.218343a182e140fe-cgu.08.rcgu.o.rcgu.o:(core::ptr::drop_in_place::<alt_state_decode::ValueState<alt_state_decode::Validator, alt_state_dec
+          >>> referenced 10660 more times
+          rust-lld: error: undefined symbol: _rjem_realloc
+          >>> referenced by alt_state_decode.218343a182e140fe-cgu.08
+          >>>               OUT/q16/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-447783568a0d00c9.alt_state_decode-1704eca068e60bb2.alt_state_decode.218343a182e140fe-cgu.08.rcgu.o.rcgu.o:(<alloc::collections::vec_deque::VecDeque<(alt_state_decode::AbciDigest, alt_state_decode::ValueSta
+          >>> referenced by alt_state_decode.218343a182e140fe-cgu.08
+          >>>               OUT/q16/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-447783568a0d00c9.alt_state_decode-1704eca068e60bb2.alt_state_decode.218343a182e140fe-cgu.08.rcgu.o.rcgu.o:(<alloc::collections::vec_deque::VecDeque<(alt_state_decode::CValidator, alt_state_decode::small::L
+          >>> referenced by alt_state_decode.218343a182e140fe-cgu.08
+          >>>               OUT/q16/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-447783568a0d00c9.alt_state_decode-1704eca068e60bb2.alt_state_decode.218343a182e140fe-cgu.08.rcgu.o.rcgu.o:(<alloc::collections::vec_deque::VecDeque<(alt_state_decode::CValidator, alt_state_decode::small::L
+$ compare.py --check OBJDIR   (after registration)
+0x19a7270 2645 (Oid, TriggerOrder) open equal outside 46 fields, 0 fields disagree, {'function': 15, 'got-external': 7, 'got-function': 10, 'jump-table': 2, 'plt-or-data': 1, 'relocated-data': 11}, callees equal/different/elsewhere [15, 0, 1]
+0x19f7790 2675 (Oid, UntriggeredOrder) open equal outside 46 fields, 0 fields disagree, {'function': 15, 'got-external': 7, 'got-function': 10, 'jump-table': 2, 'plt-or-data': 1, 'relocated-data': 11}, callees equal/different/elsewhere [14, 1, 1]
+    callee 0x17ba230 has 656 bytes in #115 and 638 here: <&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_enum::<<alt_state_decode::book::UntriggeredOrder<_> as serde_core::de::Deser
+0x1abf940 2645 (Oid, TriggerOrder) open equal outside 46 fields, 0 fields disagree, {'function': 15, 'got-external': 7, 'got-function': 10, 'jump-table': 2, 'plt-or-data': 1, 'relocated-data': 11}, callees equal/different/elsewhere [15, 0, 1]
+0x1afddf0 2675 (Oid, UntriggeredOrder) open equal outside 46 fields, 0 fields disagree, {'function': 15, 'got-external': 7, 'got-function': 10, 'jump-table': 2, 'plt-or-data': 1, 'relocated-data': 11}, callees equal/different/elsewhere [14, 1, 1]
+    callee 0x17b7a90 has 656 bytes in #115 and 638 here: <&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_enum::<<alt_state_decode::book::UntriggeredOrder<_> as serde_core::de::Deser
+0x3049590 2675 (Oid, UntriggeredOrder) open equal outside 46 fields, 0 fields disagree, {'function': 15, 'got-external': 7, 'got-function': 10, 'jump-table': 2, 'plt-or-data': 1, 'relocated-data': 11}, callees equal/different/elsewhere [10, 5, 1]
+    callee 0x2f3aaa0 has 710 bytes in #115 and 638 here: <&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_enum::<<alt_state_decode::book::UntriggeredOrder<_> as serde_core::de::Deser
+    callee 0x3016640 has 169 bytes in #115 and 169 here: core::ptr::drop_in_place::<core::result::Result<(alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::PerpMarket>), rmp_serde::decode::Error>>
+    callee 0x30273d0 has 56 bytes in #115 and 56 here: core::ptr::drop_in_place::<rmp_serde::decode::Error>
+0x32585f0 2675 (Oid, UntriggeredOrder) open equal outside 46 fields, 0 fields disagree, {'function': 15, 'got-external': 7, 'got-function': 10, 'jump-table': 2, 'plt-or-data': 1, 'relocated-data': 11}, callees equal/different/elsewhere [10, 5, 1]
+    callee 0x2f3b480 has 710 bytes in #115 and 638 here: <&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_enum::<<alt_state_decode::book::UntriggeredOrder<_> as serde_core::de::Deser
+    callee 0x3016640 has 169 bytes in #115 and 169 here: core::ptr::drop_in_place::<core::result::Result<(alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::PerpMarket>), rmp_serde::decode::Error>>
+    callee 0x30273d0 has 56 bytes in #115 and 56 here: core::ptr::drop_in_place::<rmp_serde::decode::Error>
+0x328c360 2645 (Oid, TriggerOrder) open equal outside 46 fields, 0 fields disagree, {'function': 15, 'got-external': 7, 'got-function': 10, 'jump-table': 2, 'plt-or-data': 1, 'relocated-data': 11}, callees equal/different/elsewhere [11, 4, 1]
+    callee 0x30160a0 has 132 bytes in #115 and 132 here: core::ptr::drop_in_place::<core::result::Result<(alt_state_decode::Oid, alt_state_decode::book::TriggerOrder<alt_state_decode::book::PerpMarket>), rmp_serde::decode::Error>>
+    callee 0x30273d0 has 56 bytes in #115 and 56 here: core::ptr::drop_in_place::<rmp_serde::decode::Error>
+0x3318180 2645 (Oid, TriggerOrder) open equal outside 46 fields, 0 fields disagree, {'function': 15, 'got-external': 7, 'got-function': 10, 'jump-table': 2, 'plt-or-data': 1, 'relocated-data': 11}, callees equal/different/elsewhere [11, 4, 1]
+    callee 0x30160a0 has 132 bytes in #115 and 132 here: core::ptr::drop_in_place::<core::result::Result<(alt_state_decode::Oid, alt_state_decode::book::TriggerOrder<alt_state_decode::book::PerpMarket>), rmp_serde::decode::Error>>
+    callee 0x30273d0 has 56 bytes in #115 and 56 here: core::ptr::drop_in_place::<rmp_serde::decode::Error>
+0x48f8330 2675 (Oid, UntriggeredOrder) open equal outside 46 fields, 0 fields disagree, {'function': 15, 'got-external': 7, 'got-function': 10, 'jump-table': 2, 'plt-or-data': 1, 'relocated-data': 11}, callees equal/different/elsewhere [14, 1, 1]
+    callee 0x4789100 has 656 bytes in #115 and 638 here: <&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_enum::<<alt_state_decode::book::UntriggeredOrder<_> as serde_core::de::Deser
+0x48fbb90 2645 (Oid, TriggerOrder) open equal outside 46 fields, 0 fields disagree, {'function': 15, 'got-external': 7, 'got-function': 10, 'jump-table': 2, 'plt-or-data': 1, 'relocated-data': 11}, callees equal/different/elsewhere [15, 0, 1]
+0x496ce00 2645 (Oid, TriggerOrder) open equal outside 46 fields, 0 fields disagree, {'function': 15, 'got-external': 7, 'got-function': 10, 'jump-table': 2, 'plt-or-data': 1, 'relocated-data': 11}, callees equal/different/elsewhere [15, 0, 1]
+0x4be0ef0 2675 (Oid, UntriggeredOrder) open equal outside 46 fields, 0 fields disagree, {'function': 15, 'got-external': 7, 'got-function': 10, 'jump-table': 2, 'plt-or-data': 1, 'relocated-data': 11}, callees equal/different/elsewhere [14, 1, 1]
+    callee 0x4788840 has 656 bytes in #115 and 638 here: <&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_enum::<<alt_state_decode::book::UntriggeredOrder<_> as serde_core::de::Deser
+$ census.py --packet . --verify --rebuild OBJDIR
+verified 12 windows 31920 bytes 29780 raw-equal

@@ -1,0 +1,80 @@
+python3 -B research/work-items/RE-011-i3922-quantity-replies/verify.py --rebuild
+    Finished `release` profile [optimized] target(s) in 0.01s
+    Finished `release` profile [optimized] target(s) in 0.01s
+eth_blockNumber 0x2d00810 read 0x2a21c70 raw 436 LSDA 44 FnOnce witness 0x2dd50d0
+variant 493 e11f06b48b369b8cc083282c9bf3778f6444480400cd5d96279a58cd1530e898
+source variant rejected extent mismatch
+short rejected extent mismatch
+opcode rejected differences [0]
+missing rejected missing callee
+crossed rejected wrong callee
+eth_gasPrice 0x2d011b0 read 0x2a2f0d0 raw 434 LSDA 44 FnOnce witness 0x2dd5210
+variant 493 e11f06b48b369b8cc083282c9bf3778f6444480400cd5d96279a58cd1530e898
+source variant rejected extent mismatch
+short rejected extent mismatch
+opcode rejected differences [0]
+missing rejected missing callee
+crossed rejected wrong callee
+eth_bigBlockGasPrice 0x2d016d0 read 0x2a25e50 raw 434 LSDA 44 FnOnce witness 0x2dd6540
+variant 493 e11f06b48b369b8cc083282c9bf3778f6444480400cd5d96279a58cd1530e898
+source variant rejected extent mismatch
+short rejected extent mismatch
+opcode rejected differences [0]
+missing rejected missing callee
+crossed rejected wrong callee
+RE-011-i3922-quantity-replies a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) {'bytes': 1437, 'raw_equal_bytes': 1304, 'relocation_bytes': 144, 'non_relocation_bytes': 1293, 'equal_non_relocation_bytes': 1293, 'windows': 3, 'raw_equal_windows': 0, 'relocation_qualified_windows': 3}
+python3 -B research/work-items/RE-011-i3922-net-version/dispatch.py
+RE-011-i3922-net-version a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+swapped drop rejected closure release slot
+swapped once rejected crossed callback
+added 37 FDEs 7880 bytes
+union 126 FDEs 96127 bytes
+dependency 60 FDEs 12547 bytes
+first-party 28 FDEs 21475 bytes
+absent 38 FDEs 62105 bytes
+absent 0x232dff0 0x29ea680 0x29eadd0 0x2b215d0 0x2b29f80 0x2cff780 0x2cffd50 0x2d00290 0x2d009f0 0x2d01520 0x2d018b0 0x2d04540 0x2d058b0 0x2d062f0 0x2d06f90 0x2d07e10 0x2d087e0 0x2d0ab90 0x2d0bee0 0x2d0e8b0 0x2d0e980 0x2dd50d0 0x2dd5170 0x2dd5210 0x2dd5760 0x2dd5800 0x2dd5c60 0x2dd5df0 0x2dd60f0 0x2dd6190 0x2dd64a0 0x2dd6540 0x2dd6d00 0x2df6590 0x2df65a0 0x2e375a0 0x2e38640 0x2e3cb60
+cargo +1.95.0 test --offline --locked --manifest-path src/evm-rpc/Cargo.toml
+running 8 tests
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 5 tests
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 19 tests
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 5 tests
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+running 8 tests
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 10 tests
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 5 tests
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 5 tests
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

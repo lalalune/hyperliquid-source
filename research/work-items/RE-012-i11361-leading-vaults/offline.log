@@ -1,0 +1,21 @@
+Before implementing the route on f6276041aa0b48f04e1a33e00b52faf78be6bd87
+cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib restored_leading_vaults
+assertion `left == right` failed: 0x9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c: {"error":"leadingVaults requires state that is not loaded"}
+  left: 500
+ right: 200
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 133 filtered out; finished in 0.11s
+After implementing the route
+cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --test agents --test info_request --test info_state --test delegations --test margin_table --lib
+     Running unittests src/lib.rs (src/hl-node/target/debug/deps/hl_node-55da3eec48476913)
+test engine::leading_vaults_tests::restored_leading_vaults_filter_by_leader_and_closed_flag_in_key_order ... ok
+test result: ok. 134 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.51s
+     Running tests/agents.rs (src/hl-node/target/debug/deps/agents-f78a964edfb9619b)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+     Running tests/delegations.rs (src/hl-node/target/debug/deps/delegations-89409558d627ac5c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+     Running tests/info_request.rs (src/hl-node/target/debug/deps/info_request-c3bee38468552ed2)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running tests/info_state.rs (src/hl-node/target/debug/deps/info_state-447137b65e003a7d)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+     Running tests/margin_table.rs (src/hl-node/target/debug/deps/margin_table-ba95ce3aa5b597af)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s

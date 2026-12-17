@@ -1,0 +1,14 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ git rev-parse HEAD  (tree the search ran against)
+2872ef61e21541d2219ac986f65d88d01c261616
+$ python3 -B research/work-items/RE-001-node115-p08-l1map-ring-folds/rebuild.py --build $TMPDIR/rf1 --write --discover
+    Finished `release` profile [optimized] target(s) in 0.01s
+{"functions": 2, "windows": 2, "bytes": 887, "relocation_fields": 4, "fold": {"windows": 2, "bytes": 887}}
+$ python3 -B research/work-items/RE-001-node115-p08-l1map-ring-folds/rebuild.py   (stored bodies compared with the node again)
+{"functions": 2, "windows": 2, "bytes": 887, "relocation_fields": 4, "fold": {"windows": 2, "bytes": 887}}
+$ python3 -B research/work-items/RE-001-node115-p08-l1map-ring-folds/register.py --write
+windows 2 shard ok
+$ CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16: the same probe, searched the same way (negative control, nothing written)
+    Finished `release` profile [optimized] target(s) in 30.91s
+{"functions": 0, "windows": 0, "bytes": 0, "relocation_fields": 0}

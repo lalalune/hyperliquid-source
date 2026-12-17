@@ -1,0 +1,31 @@
+Commands and observed results (Linux x86-64, /home/user/jobs/2):
+make doctor > work/w8-doctor.log: PASS
+make verify > work/w8-verify.log: PASS (10684 manifests, 77782 entries)
+make reproduce > work/w8-reproduce.log: PASS
+
+Focused replay:
+{"target_length": 152, "source_length": 153, "raw_equal_complete_functions": 0, "static_cases": 162, "corruption_controls": 315, "rust_cases": 108}
+running 1 test
+test tests::allocation_and_failure_boundaries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+w8-isolated-a (isolated root):
+{"target_length": 152, "source_length": 153, "raw_equal_complete_functions": 0, "static_cases": 162, "corruption_controls": 315, "rust_cases": 108}
+running 1 test
+test tests::allocation_and_failure_boundaries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+w8-isolated-longer-path-b (isolated root):
+{"target_length": 152, "source_length": 153, "raw_equal_complete_functions": 0, "static_cases": 162, "corruption_controls": 315, "rust_cases": 108}
+running 1 test
+test tests::allocation_and_failure_boundaries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Final make doctor verify > work/w8-final-doctor-verify.log: PASS
+Verified 10685 evidence-packet manifests and 77788 entries (1 grandfathered rows reference no committed file).
+Python 3.12.3; pyelftools 0.33
+sha256sum -c MANIFEST.sha256: PASS
+git diff --check and git diff --cached --check: PASS

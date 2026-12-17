@@ -394,6 +394,7 @@ impl Replay {
                 }
                 assert_eq!(removals.len(), statuses.len());
                 out.push(status("order", &e));
+                out.push("event end".into());
                 return out;
             }
             PerpInsertion::Ready(done) => done,
@@ -449,7 +450,25 @@ impl Replay {
         if original.tif != Tif::FrontendMarket {
             opened.description = OrderDescription::Limit;
         }
+        // 0x5b02270 pushes, per fill, the fill (tag 6) and one record per side
+        // (tag 8) carrying the asset's oracle mark, then the order record, the
+        // end marker and the accepted order (tag 10), flagged after a
+        // self-trade cancellation.
+        let mark = self
+            .ex
+            .dex_registry
+            .get(registry::Pdi(0))
+            .unwrap()
+            .clearinghouse
+            .oracle_prices[0];
+        for j in 0..done.sweep.fills.len() {
+            out.push(format!("event fill {j}"));
+            out.extend((0..2).map(|k| format!("event side {j} {k} {mark}")));
+        }
         out.push(status("order", &opened));
+        out.push("event end".into());
+        let self_trade = done.statuses.iter().any(|s| s.status == 9);
+        out.push(format!("event open {}", u8::from(self_trade)));
         out
     }
 
@@ -666,7 +685,7 @@ fn rust_engine_matches_target_call_for_call() {
 /// Each edit of a committed target line must make its operation differ.
 #[test]
 fn edited_vectors_are_detected() {
-    let edits: [(&str, &str, &str); 8] = [
+    let edits: [(&str, &str, &str); 10] = [
         // Fill quantity, maker fee and FIFO order on one level.
         (
             "fill C 103 700 6750 B 101",
@@ -694,6 +713,9 @@ fn edited_vectors_are_detected() {
             " 100",
         ),
         ("reply cancel 0", "cancel 0", "cancel 1"),
+        // The side record's mark and the self-trade flag of the accepted order.
+        ("event side 0 1 50000", "50000", "50001"),
+        ("event open 1", "open 1", "open 0"),
     ];
     for (line, from, to) in edits {
         let row = VECTORS

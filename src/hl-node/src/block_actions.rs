@@ -20,7 +20,9 @@ use action_wire::replay::{
 };
 use action_wire::user::orders::{OrderAction, OrderId};
 use action_wire::user::nested::NestedAction;
-use action_wire::user::{ContainerMode, L1Action, NamedAction, SignedAction, SignedActionError, UserAction};
+use action_wire::user::{
+    ContainerMode, L1Action, MultiSigAccount, MultiSigState, NamedAction, SignedAction, SignedActionError, UserAction,
+};
 use action_wire::{ActionContext, Address};
 use exchange::action_dispatch::order_batch::Batch;
 use exchange::trading::OrderError;
@@ -190,6 +192,35 @@ fn selector(chain: ChainName) -> ChainSelector {
     }
 }
 
+/// `0x5921e20` gives a `multiSig` to `0x4d90ee0` in place of `0x4d907c0`. After
+/// three checks, that looks the account up in `multi_sig_tracker`, and gives
+/// `0x123` if it is not there. `hl-node` does not store the tracker, and
+/// `convertToMultiSigUser` refuses the block, so no account is in it, and this
+/// always gives the tag that rejects the action.
+fn multi_sig(
+    body: &NamedAction<'_>,
+    context: &ActionContext,
+    curve: &RecoveryContext,
+    outer: Address,
+) -> Result<u16, &'static str> {
+    struct NoUsers;
+    impl MultiSigState for NoUsers {
+        fn account(&self, _: Address) -> Option<MultiSigAccount<'_>> {
+            None
+        }
+        fn is_l1_user(&self, _: Address) -> bool {
+            unreachable!("asked only for an account")
+        }
+        fn resolve_known_user(&self, _: Address) -> Option<Address> {
+            unreachable!("asked only for an account")
+        }
+    }
+    match body.check_multi_sig_payload(context, curve, outer, &NoUsers) {
+        Err(error) => error.tag().ok_or("malformed"),
+        Ok(_) => Err("a multi-sig user is not implemented"),
+    }
+}
+
 /// The low four bits of the date are calendar flags in #115. Nothing here reads
 /// them, and they are zero.
 fn clock(time_ms: u64) -> Option<BlockClock> {
@@ -223,6 +254,8 @@ pub(crate) fn plan(
         let name = body.variant().wire_name;
         let step = match (name, OrderAction::decode(record.action)) {
             ("noop", _) => Step::Noop,
+            // Never runs: see `multi_sig`.
+            ("multiSig", _) => Step::Noop,
             ("approveBuilderFee", _) => approval(&body).ok_or_else(|| refuse("malformed"))?,
             // Its payout needs the begin-block work.
             ("cWithdraw", _) if ledgers.begin_block.bucket_millis != 0 => {
@@ -446,6 +479,12 @@ pub(crate) fn plan(
             Ok(signer) => Ok(signer),
             Err(SignedActionError::Signing(error)) => Err(error.tag()),
             Err(SignedActionError::UnsupportedBody) => return Err(refuse("malformed")),
+        };
+        let signer = match signer {
+            Ok(outer) if name == "multiSig" => {
+                Err(multi_sig(&body, &record.context(selector(chain)), &CURVE, outer).map_err(refuse)?)
+            }
+            signer => signer,
         };
         actions.push(Planned {
             context: record.context(selector(chain)),
@@ -1149,6 +1188,39 @@ mod tests {
     use node115_orderbook::trigger::{Tpsl, TriggerCondition, TriggerOrder};
 
     const USER: Address = [7; 20];
+
+    #[test]
+    fn a_multi_sig_action_is_rejected_before_its_account() {
+        use action_wire::user::{MultiSigEnvelope, MultiSigPayload};
+        let named = include_str!("../../../research/work-items/RE-005-node115-action-named-wire/named.tsv");
+        let inner = |index: &str| -> Vec<u8> {
+            let row = named.lines().find(|row| row.starts_with(&format!("{index}\t"))).unwrap();
+            let hex = row.split('\t').nth(4).unwrap();
+            (0..hex.len()).step_by(2).map(|i| u8::from_str_radix(&hex[i..i + 2], 16).unwrap()).collect()
+        };
+        let curve = &verification_primitives().curve;
+        let context = ActionContext { chain: ChainSelector::Testnet, nonce: 1, vault_address: None, expires_after: None };
+        let check = |action: &[u8], outer_signer, signer| {
+            let payload = MultiSigPayload { payload_multi_sig_user: [2; 20], outer_signer };
+            let envelope = MultiSigEnvelope {
+                signature_chain_id_le: [0; 32],
+                signatures: &[],
+                payload,
+                msgpack_action: action,
+            };
+            let wire = envelope.encode().unwrap();
+            multi_sig(&NamedAction::parse(&wire).unwrap(), &context, curve, signer)
+        };
+        let (noop, vote, nested) = (inner("0"), inner("20"), inner("52"));
+        // No account is in the tracker.
+        assert_eq!(check(&noop, USER, USER), Ok(0x123));
+        // The signer has to be the one that the action names.
+        assert_eq!(check(&noop, [8; 20], USER), Ok(0x12b));
+        // Only classes 2 and 3 (`0x4d90fa2`), and no multiSig in a multiSig.
+        assert_eq!(check(&vote, USER, USER), Ok(0x121));
+        assert_eq!(check(&nested, [8; 20], USER), Ok(0x121));
+        assert_eq!(check(&vote, [8; 20], USER), Ok(0x12b));
+    }
 
     /// Run these steps in one block, each for the given signer.
     fn steps(ledgers: &mut Ledgers, rows: Vec<(Address, Step)>) -> Vec<ActionResult> {

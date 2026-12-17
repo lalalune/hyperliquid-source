@@ -2,10 +2,10 @@ census.py --write CARGO_TARGET_DIR/release/deps
 ('foundation', '') 73 76431
 ('foundation', 'rust-alloc') 46 39494
 ('foundation', 'rust-core') 74 14175
-('foundation', 'vendored-crates') 112 146131
-windows 305 bytes 276231 {}
+('foundation', 'vendored-crates') 97 103069
+windows 290 bytes 233169 {}
 census.py --verify --rebuild CARGO_TARGET_DIR/release/deps
-verified 305 windows 276231 bytes 257637 raw-equal
+verified 290 windows 233169 bytes 217118 raw-equal
 0x17b0ce0 549 raw-equal 510 foundation vendored-crates
 0x17b3490 656 raw-equal 614 foundation vendored-crates
 0x17b4900 656 raw-equal 614 foundation vendored-crates
@@ -47,16 +47,11 @@ verified 305 windows 276231 bytes 257637 raw-equal
 0x19448b0 2672 raw-equal 2482 foundation vendored-crates
 0x194fc40 2443 raw-equal 2278 foundation vendored-crates
 0x196bf00 3081 raw-equal 2899 foundation vendored-crates
-0x19a7270 2645 raw-equal 2466 foundation vendored-crates
 0x19b9640 2464 raw-equal 2313 foundation vendored-crates
 0x19f3850 2429 raw-equal 2278 foundation vendored-crates
-0x19f7790 2675 raw-equal 2496 foundation vendored-crates
 0x1a24370 4647 raw-equal 4301 foundation - struct UniqueKeyState with 2 elements
 0x1a302f0 3853 raw-equal 3691 foundation vendored-crates
-0x1abf940 2645 raw-equal 2466 foundation vendored-crates
 0x1afa960 3256 raw-equal 3085 foundation vendored-crates
-0x1afddf0 2675 raw-equal 2499 foundation vendored-crates
-0x1b14a30 3714 raw-equal 3579 foundation vendored-crates
 0x1b75380 3276 raw-equal 3113 foundation vendored-crates
 0x1c35ed0 2778 raw-equal 2627 foundation vendored-crates
 0x1c564d0 136 raw-equal 128 foundation rust-core
@@ -138,17 +133,12 @@ verified 305 windows 276231 bytes 257637 raw-equal
 0x3043b20 407 raw-equal 400 foundation vendored-crates
 0x3045a80 174 raw-equal 167 foundation vendored-crates
 0x3045c80 144 raw-equal 141 foundation vendored-crates
-0x3049590 2675 raw-equal 2496 foundation vendored-crates
 0x30a5b80 2443 raw-equal 2278 foundation vendored-crates
 0x314aed0 3276 raw-equal 3115 foundation vendored-crates
 0x31bd510 3414 raw-equal 3275 foundation vendored-crates
 0x31ddc10 3853 raw-equal 3691 foundation vendored-crates
-0x32585f0 2675 raw-equal 2496 foundation vendored-crates
 0x3280e00 2672 raw-equal 2482 foundation vendored-crates
-0x328c360 2645 raw-equal 2468 foundation vendored-crates
-0x3295670 3714 raw-equal 3581 foundation vendored-crates
 0x32d1b20 3081 raw-equal 2898 foundation vendored-crates
-0x3318180 2645 raw-equal 2466 foundation vendored-crates
 0x335d760 4647 raw-equal 4296 foundation - struct UniqueKeyState with 2 elements
 0x33ad3f0 3256 raw-equal 3085 foundation vendored-crates
 0x34a5cf0 136 raw-equal 128 foundation rust-core
@@ -244,20 +234,15 @@ verified 305 windows 276231 bytes 257637 raw-equal
 0x48905f0 144 raw-equal 141 foundation vendored-crates
 0x4890680 407 raw-equal 400 foundation vendored-crates
 0x4899630 3256 raw-equal 3086 foundation vendored-crates
-0x48f8330 2675 raw-equal 2496 foundation vendored-crates
-0x48fbb90 2645 raw-equal 2467 foundation vendored-crates
 0x494df40 2429 raw-equal 2277 foundation vendored-crates
-0x496ce00 2645 raw-equal 2467 foundation vendored-crates
 0x49d9510 3853 raw-equal 3695 foundation vendored-crates
 0x49edd20 3414 raw-equal 3276 foundation vendored-crates
 0x4a01350 2443 raw-equal 2279 foundation vendored-crates
 0x4a038d0 4647 raw-equal 4304 foundation - struct UniqueKeyState with 2 elements
-0x4ad7790 3714 raw-equal 3579 foundation vendored-crates
 0x4ae4600 3081 raw-equal 2898 foundation vendored-crates
 0x4b31630 2672 raw-equal 2481 foundation vendored-crates
 0x4b98ac0 3276 raw-equal 3113 foundation vendored-crates
 0x4bc07c0 2464 raw-equal 2313 foundation vendored-crates
-0x4be0ef0 2675 raw-equal 2497 foundation vendored-crates
 0x4c23c30 715 raw-equal 665 foundation vendored-crates
 0x4c2bda0 136 raw-equal 128 foundation rust-core
 0x4c2fe30 161 raw-equal 142 foundation rust-core

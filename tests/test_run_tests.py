@@ -275,8 +275,11 @@ class ProcessIsolationTests(unittest.TestCase):
                     Path(__file__).with_suffix('.pid').write_text(str(os.getpid()))
                     while True: time.sleep(1)
         ''')
+        # A suite started with nohup or as a background job inherits an ignored
+        # SIGINT, and Python then never raises KeyboardInterrupt. Restore it.
         process = subprocess.Popen([sys.executable, '-B', str(RUNNER), str(self.tests)],
-                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                                   preexec_fn=lambda: signal.signal(signal.SIGINT, signal.SIG_DFL))
         child = None
         child_reaped = False
         try:

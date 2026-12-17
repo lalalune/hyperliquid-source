@@ -106,6 +106,10 @@ version = "1.5.0"
 
 [[package]]
 name = "bytes"
+version = "1.11.1"
+
+[[package]]
+name = "bytes"
 version = "1.12.2"
 
 [[package]]
@@ -565,6 +569,7 @@ name = "node115-alt-trading-action-deserialize"
 version = "0.1.0"
 dependencies = [
  "alt_u256",
+ "bytes 1.11.1",
  "chrono",
  "const-hex",
  "serde",
@@ -2328,7 +2333,7 @@ dependencies = [
 name = "tokio"
 version = "1.53.1"
 dependencies = [
- "bytes",
+ "bytes 1.12.2",
  "libc",
  "mio",
  "parking_lot",

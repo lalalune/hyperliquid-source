@@ -84,3 +84,6 @@ pub use wire::{WirePriceError, WirePriceState};
 
 mod registry;
 pub use registry::{DexPrices, RowPriceError, admit_row_prices};
+
+mod activation;
+pub use activation::{CompactActivation, ExtendedActivation};
