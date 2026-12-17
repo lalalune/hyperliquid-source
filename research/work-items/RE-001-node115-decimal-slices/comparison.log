@@ -1,0 +1,29 @@
+0x5eeb9c0 0x5eebab6 246 b192709d58ae702d11ea49b152543b8cce44cdb6e3f77197baa73effed73f23a HandleNumFilesAtLevel
+0x5eed240 0x5eed329 233 38e38a0744dc15660a1eb590d5359667579a9aa67a8d6495d5ad52706eddaa92 HandleCompressionRatioAtLevelPrefix
+0x5eee310 0x5eee421 273 f7351b0472e830b737e4d2b441a6d5fa20cd1870409e9cd05331ceb98bd43489 HandleLiveSstFilesSizeAtTemperature
+0x5eef1c0 0x5eef34b 395 3576f440d36c2dbbafbe29ef896e5022ffbdebd8641aab62826f1a95ee28d0cf HandleAggregatedTablePropertiesAtLevel
+0x5ef4880 0x5ef4a5d 477 a5f8fd95de3f4509fe344b2dc3889623d4582afcf6b4ee8c7a8d658f0a81c728 HandleAggregatedTablePropertiesAtLevelMap
+0x603f190 0x603f972 2018 5cd81128da25fd1731e1177a0f261fd12133b6321af6df6093128773511830d0 13ParseFileName
+0x6042ac0 0x6042c02 322 92e919f257d14898b42dd9bcbde5de9c49f4d54865ba5ae3e2adfbfa706e7a0c _GLOBAL__sub_I_filename.cc
+0x603ca60 0x603cb30 208 3d39b90f6c6a6a5f76de5edf931fd900d345b92a3f484f2957426b8ad651c69a basic_string
+0x61d0df0 0x61d0e87 151 1361c480a3939ad2c6d2c04bf97d46fae7d79adbe2fa24552ad4fd4bc8bed42d ConsumeDecimalNumber
+0x5eeba04 HandleNumFilesAtLevel mov ebx, eax | test al, al | je 0x5eeba26 | cmp qword ptr [rsp + 8], 0 | jne 0x5eeba24 | mov rax, qword ptr [rsp + 0x18] | cmp eax, dword ptr [rbp + 0x778] | jl 0x5eeba50 | xor ebx, ebx | mov rax, qword ptr [rsp + 0x88]
+0x5eed27e HandleCompressionRatioAtLevelPrefix mov ebx, eax | test al, al | je 0x5eed300 | cmp qword ptr [rsp + 8], 0 | jne 0x5eed320 | mov rsi, qword ptr [rsp + 0x18] | movsxd rax, dword ptr [rbp + 0x778] | cmp rsi, rax
+0x5eee343 HandleLiveSstFilesSizeAtTemperature mov ebp, eax | test al, al | je 0x5eee3fd | mov r8, qword ptr [rsp + 8] | test r8, r8 | jne 0x5eee418 | mov rax, qword ptr [r12 + 0x788]
+0x5eef1ff HandleAggregatedTablePropertiesAtLevel mov ebx, eax | test al, al | je 0x5eef270 | cmp qword ptr [rsp + 8], 0 | jne 0x5eef2a0 | mov rax, qword ptr [rsp + 0x18] | mov ecx, eax | cmp eax, dword ptr [rbp + 0x778]
+0x5ef48b9 HandleAggregatedTablePropertiesAtLevelMap mov ebx, eax | test al, al | je 0x5ef4930 | cmp qword ptr [rsp + 8], 0 | jne 0x5ef4958 | mov rax, qword ptr [rsp + 0x18] | mov ecx, eax | cmp eax, dword ptr [rbp + 0x778]
+0x603f24f METADB- test al, al | je 0x603f668 | cmp qword ptr [rsp + 0x28], 0 | jne 0x603f668 | mov rax, qword ptr [rsp + 0x18] | mov dword ptr [r13], 7
+0x603f300 MANIFEST- test al, al | je 0x603f668 | cmp qword ptr [rsp + 0x28], 0 | jne 0x603f668 | mov rax, qword ptr [rsp + 0x18] | mov dword ptr [r13], 3
+0x603f466 OPTIONS- mov rdi, qword ptr [rsp + 0x30] | test al, al | je 0x603f650 | mov rax, qword ptr [rsp + 0x18] | cmp r14b, 1 | mov qword ptr [r12], rax | sbb eax, eax | and eax, 4
+0x603f4d8 number.extension test al, al | je 0x603f668 | mov rax, qword ptr [rsp + 0x28] | cmp rax, 1 | jbe 0x603f668 | mov rdx, qword ptr [rsp + 0x20] | cmp byte ptr [rdx], 0x2e
+0x603f757 .old. test al, al | je 0x603f668 | mov rax, qword ptr [rsp + 0x18] | mov qword ptr [r12], rax | mov dword ptr [r13], 6 | jmp 0x603f5b0 | nop word ptr [rax + rax]
+initializer 0x63f3930 -> 0x6042ac0
+0x6042afb CURRENT 0x43d6d4 -> 0x6505ac0
+0x6042b26 OPTIONS- 0x43732b -> 0x6505aa0 0x603f369
+0x6042b4a dbtmp 0x44df9e -> 0x6505a80 0x603f3ac 0x603f562
+0x6042b6e sst 0x431042 -> 0x6505a60 0x603f52d
+0x6042b92 ldb 0x43a62a -> 0x6505a40 0x603f541
+0x6042bb6 blob 0x44fd5b -> 0x6505a20 0x603f555
+0x6042bda archive 0x4394ab -> 0x6505a00 0x603f4b7
+prior mismatches 2560 parser, 110 getter
+65536 byte pairs match the public parser and the caller rule
