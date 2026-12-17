@@ -36,6 +36,7 @@ pub mod rfc2822;
 pub mod posix_recurrence;
 
 pub mod runtime_utils;
+pub mod scheduled;
 pub mod short_string;
 pub mod time;
 pub mod wallet_result;
