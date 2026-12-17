@@ -53,17 +53,40 @@ their records. `action-dispatch` has no `Location` of its own; its scope rests o
 This is a lower bound, not a denominator. Functions without a panic site are missing, and inlining can place
 one file's `Location` in another module's function.
 
-## Result 2: callers do not identify the owner
+## Result 2: callers are weak evidence of the owner
 
-| Rule | Agrees with the registered component | Disagrees |
-| --- | ---: | ---: |
-| Function references Locations of one component | 576 | 25 |
-| Every caller belongs to one component | 89 | 159 |
+Two other packets, [component denominators](../RE-001-node115-component-denominators/README.md) and
+[vtable residual attribution](../RE-001-node115-vtable-residual-attribution/README.md), extend ownership
+through the call graph. [compare_census.py](compare_census.py) tests the rules they share. It hides a tenth of
+the 78,925 whole-function windows in `research/byte-windows.json`, labels everything else, compares the hidden
+windows with their reviewed identity, and repeats for each tenth.
 
-The comparison uses the first-party windows in `research/byte-windows.json` that cover a whole unwind range.
-Some of those labels were themselves chosen from Locations, so 576/601 is consistency, not independent
-accuracy. The second row rules out growing component denominators through the call graph. The same objection
-applies to assigning crates by which crate depends on them.
+| Rule and its answer | Correct | Actually dependency | Actually first-party, other component |
+| --- | ---: | ---: | ---: |
+| References Locations of one component: that component | 592 | 16 | 27 |
+| Every caller in one component: that component | 168 | 1,434 | 75 |
+| References only library Locations: dependency | 11,387 | - | 488 |
+| Every caller is dependency code: dependency | 51,270 | - | 1,732 |
+
+In the last two rows the final column is first-party code of any component. Another 26 functions reference
+several components' Locations, the registered one among them. No rule reaches 11,710.
+
+- A single calling component is right in 168 of 1,677 cases. Most misses are library functions that only one
+  component happens to use. 2,660 of the 9,830 functions in the first census, and 2,658 of the 9,943 in the
+  second, were added by this rule. Those per-component totals are therefore not lower bounds.
+- The dependency rules are usually right, but they mislabel 2,220 reviewed first-party functions, so
+  "dependency" totals built on them contain first-party code.
+- If a function is already known to be first-party, its single calling component is usually the owner (168 of
+  243). An earlier version of this packet reported 89 of 248 from Location seeds alone and concluded that
+  callers do not identify owners. That was too strong for this case.
+
+Reviewed windows are not a random sample: library code was matched in bulk. Error rates among unreviewed
+functions may differ. The reference graph here is this packet's, not theirs, and vtable co-membership was not tested.
+
+The first census also maps five source files differently from `research/components.json`: `raw_vlm.rs` and
+`scaled_vlm.rs` (registry: fees), `slab/slab.rs` (orderbook), `exchange/impl_vault.rs` (exchange) and
+`bole/user_state.rs` (l1-shared). It counts 17 reth and revm-precompile fork files as evm, where the registry
+names no component. This explains the different Location counts in the two packets for those components.
 
 ## Result 3: the ten reassignments suggested on December 11
 
@@ -77,7 +100,7 @@ applies to assigning crates by which crate depends on them.
 | `node115-json-string-scanner` | `0x5c56b60` | Registered as `serde_json`; 1,378 calling functions | Unchanged |
 | `node115-json-error-position` | `0x1def7c0` | Only `serde_json` Locations; calls `Error::fix_position` | Unchanged |
 | `node115-signed-scalar` | `0x2935ae0` | No Location; no single-component caller | Unchanged |
-| `node115-price-list-retain` | `0x366ce20` | No Location; its one caller is in assets, which Result 2 shows is weak | Unchanged |
+| `node115-price-list-retain` | `0x366ce20` | No Location; its one caller is in assets, which Result 2 shows is weak evidence | Unchanged |
 | `node115-replica-response-json` | `0x506e230` | No first-party Location; reached only from node-runtime | Unchanged |
 
 ## Result 4: library functions inside component closure evidence
@@ -100,6 +123,7 @@ python3 research/work-items/RE-001-node115-fde-component-ownership/ownership.py
 python3 -m unittest tests.test_fde_component_ownership_115
 ```
 
+`compare_census.py --write` regenerates [census-comparison.json](census-comparison.json).
 `--dump FILE` writes the whole reference graph for other queries. Counts derived from the target must match
 exactly. The registry changes often, so its comparison is a snapshot: library identities may be added but not
 withdrawn. Five negative controls cover changed counts, a changed table row and an invented library entry.

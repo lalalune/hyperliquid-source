@@ -25,7 +25,7 @@ relocated data. Each FDE then gets one class:
 `exclusive` states who uses a function, not which source file defined it: a
 standard-library generic instantiated for one component is exclusive too.
 """
-import argparse, bisect, collections, hashlib, json, multiprocessing, re, struct, sys
+import argparse, bisect, collections, functools, hashlib, json, multiprocessing, re, struct, sys
 from pathlib import Path
 
 PACKET = Path(__file__).resolve().parent
@@ -143,6 +143,7 @@ def decode(chunk):
     return out
 
 
+@functools.lru_cache(maxsize=1)
 def graph(workers):
     global _image
     _image = Image(TARGET.read_bytes())

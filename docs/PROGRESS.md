@@ -11,7 +11,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 587,179 | 837 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 16,409 | 71 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 31,645 | 81 |
-| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 22,918 | 82 |
+| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 23,477 | 86 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 111,955 | 302 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 25,783 | 122 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 38,845 | 151 |
@@ -80,9 +80,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 30,715,340/83,719,936 bytes (36.68820%). Raw-equal positions: 30,240,317/83,719,936 (36.12081%). Whole ELF reproduced: no.
+Compared .text: 30,715,899/83,719,936 bytes (36.68887%). Raw-equal positions: 30,240,783/83,719,936 (36.12136%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 79,671 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 79,675 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -79776,5 +79776,9 @@ Of 135,313 node #115 unwind-index entries, 79,671 start at the address of a comp
 | [L4 order producer (second list, 168-byte rows)](../research/work-items/RE-015-node115-info-api-identity-batch-2/records.json) | `0x22b6cd0..0x22b7503` | first-party clean-room rebuild | 1,954/2,099 (93.09%) |
 | [L4 order producer (first list, 168-byte rows)](../research/work-items/RE-015-node115-info-api-identity-batch-2/records.json) | `0x22b7510..0x22b7d43` | first-party clean-room rebuild | 1,954/2,099 (93.09%) |
 | [L4 order producer (second list, 176-byte rows)](../research/work-items/RE-015-node115-info-api-identity-batch-2/records.json) | `0x22b7d50..0x22b8583` | first-party clean-room rebuild | 1,954/2,099 (93.09%) |
+| [IpSemaphore compute-observer closure body (0x4771660)](../research/work-items/RE-012-node115-ip-semaphore-constructor/records.json) | `0x4771660..0x477174f` | first-party rebuild | 199/239 (83.26%) |
+| [IpSemaphore compute-observer closure call_once shim (0x476fee0)](../research/work-items/RE-012-node115-ip-semaphore-constructor/records.json) | `0x476fee0..0x476ff43` | first-party rebuild | 85/99 (85.86%) |
+| [IP admission Registry drop (0x4770730)](../research/work-items/RE-012-node115-ip-semaphore-constructor/records.json) | `0x4770730..0x477079d` | first-party rebuild | 89/109 (81.65%) |
+| [IP admission Mutex<Registry> drop (0x47702e0)](../research/work-items/RE-012-node115-ip-semaphore-constructor/records.json) | `0x47702e0..0x4770350` | first-party rebuild | 93/112 (83.04%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
