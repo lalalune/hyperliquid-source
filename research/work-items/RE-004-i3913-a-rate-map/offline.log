@@ -1,0 +1,57 @@
+python3 -B research/work-items/RE-004-i3913-a-rate-map/verify.py
+RE-004-i3913-a-rate-map a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x36a5440..0x36a54a0 88 / 96 raw equal, 88/88 outside operands
+PC32 FeeRateMapSerde 0x79d4bf, PLT32 deserialize_newtype_struct 0x2f58790
+0x27667a0 excluded, fee validator constants verified: 5
+Two independent Cargo target directories, rebuild.build and rebuild.extract
+    Finished `release` profile [optimized] target(s) in 1m 59s
+    Finished `release` profile [optimized] target(s) in 2m 55s
+live name b'FeeRateMapSerde' callee bytes 3806
+python3 -B -m unittest -v tests/test_fees_a_rate_map_115.py
+test_every_single_bit_change (tests.test_fees_a_rate_map_115.RateMapTests.test_every_single_bit_change) ... ok
+test_packet (tests.test_fees_a_rate_map_115.RateMapTests.test_packet) ... ok
+test_wrong_binding_or_extent (tests.test_fees_a_rate_map_115.RateMapTests.test_wrong_binding_or_extent) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.739s
+
+OK
+RE-004-i3913-a-rate-map a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x36a5440..0x36a54a0 88 / 96 raw equal, 88/88 outside operands
+PC32 FeeRateMapSerde 0x79d4bf, PLT32 deserialize_newtype_struct 0x2f58790
+0x27667a0 excluded, fee validator constants verified: 5
+cargo +1.95.0 test --offline --locked --manifest-path src/node115-fees/Cargo.toml
+ at src/referral_volume.rs:145:test daily_lanes::tests::empty_storage_still_subtracts_dates ... 21ok
+test daily_lanes::tests::wrapped_ring_and_tree_use_the_same_dates_and_lane_order ... ok
+test result: ok. 38 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test no_arithmetic_or_reordering_on_success ... ok
+test truncated_fourth_lane_keeps_the_reader_error ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

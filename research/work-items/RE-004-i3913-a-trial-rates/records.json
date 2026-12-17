@@ -1,0 +1,225 @@
+{
+  "task": "RE-004-i3913-a-trial-rates",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "caller": "0x3c184d6",
+  "lower_candidates": [
+    57300288
+  ],
+  "slots": {
+    "0x64e4e60": "0x43099f0",
+    "0x64e4e68": "0x5c44b40",
+    "0x64e6af0": "0x421e4e0"
+  },
+  "solvency": {
+    "0x79d4d0": [
+      1.0,
+      0.2,
+      6.0,
+      0.1,
+      2.0,
+      40.0
+    ],
+    "0x459388": 5e-06
+  },
+  "dependencies": {
+    "0x43099f0": {
+      "size": 502,
+      "sha256": "2aa28d66ae5e990017a332daab2f4a28f17306dc97503f73df4912a148a864ff"
+    },
+    "0x5c44b40": {
+      "size": 669,
+      "sha256": "77d250b978dba5e9a6b4b00533c652138383a878d13037766d8008f769e2d6c0"
+    },
+    "0x42320d0": {
+      "size": 842,
+      "sha256": "68a3acb4441abd0cf99ca2492184d8d971fbce83e0acf8a6cacb3d54d5a5fd0a"
+    }
+  },
+  "helper": {
+    "start": 69330144,
+    "end": 69330480,
+    "body_sha256": "8313cc1fe5bb692da284dc3655dea527c0be9626dd08bb2b1df6a6f8c91a15f5",
+    "target_body_sha256": "1de6ea519b722c2784dd23e9ba241fcb3a4de4d33e69d733e94f65c00dde93ad",
+    "relocations": [
+      {
+        "offset": 29,
+        "width": 4,
+        "type": 9,
+        "addend": -4,
+        "symbol": "fee_decimal13parse_decimal",
+        "target_va": "0x64e4e60",
+        "callee": "0x43099f0"
+      },
+      {
+        "offset": 73,
+        "width": 4,
+        "type": 9,
+        "addend": -4,
+        "symbol": "ToPrimitive$GT$6to_f64",
+        "target_va": "0x64e4e68",
+        "callee": "0x5c44b40"
+      },
+      {
+        "offset": 110,
+        "width": 4,
+        "type": 4,
+        "addend": -4,
+        "symbol": "drop_in_place$LT$fee_decimal..Error$GT$",
+        "target_va": "0x42320d0",
+        "callee": "0x42320d0"
+      }
+    ],
+    "raw_differences": [
+      29,
+      30,
+      31,
+      32,
+      73,
+      74,
+      75,
+      76,
+      110,
+      111,
+      112
+    ],
+    "raw_equal_bytes": 325,
+    "non_relocation_diffs": 0
+  },
+  "start": 57300288,
+  "end": 57301192,
+  "body_sha256": "f82083d29e0c34bc94af9f6ffcc705e90f9955857b26ea3cd025876cadfb4b75",
+  "target_body_sha256": "2b0249647611f537137b84a831800168fb45c77b04cdbaf54c074d68e285a671",
+  "relocations": [
+    {
+      "offset": 41,
+      "width": 4,
+      "type": 9,
+      "addend": -4,
+      "symbol": "fee_decimal13parse_decimal",
+      "target_va": "0x64e4e60",
+      "callee": "0x43099f0"
+    },
+    {
+      "offset": 93,
+      "width": 4,
+      "type": 9,
+      "addend": -4,
+      "symbol": "ToPrimitive$GT$6to_f64",
+      "target_va": "0x64e4e68",
+      "callee": "0x5c44b40"
+    },
+    {
+      "offset": 127,
+      "width": 4,
+      "type": 4,
+      "addend": -4,
+      "symbol": "drop_in_place$LT$fee_decimal..Error$GT$",
+      "target_va": "0x42320d0",
+      "callee": "0x42320d0"
+    },
+    {
+      "offset": 159,
+      "width": 4,
+      "type": 9,
+      "addend": -4,
+      "symbol": "fee_decimal13parse_decimal",
+      "target_va": "0x64e4e60",
+      "callee": "0x43099f0"
+    },
+    {
+      "offset": 211,
+      "width": 4,
+      "type": 9,
+      "addend": -4,
+      "symbol": "ToPrimitive$GT$6to_f64",
+      "target_va": "0x64e4e68",
+      "callee": "0x5c44b40"
+    },
+    {
+      "offset": 245,
+      "width": 4,
+      "type": 4,
+      "addend": -4,
+      "symbol": "drop_in_place$LT$fee_decimal..Error$GT$",
+      "target_va": "0x42320d0",
+      "callee": "0x42320d0"
+    },
+    {
+      "offset": 277,
+      "width": 4,
+      "type": 9,
+      "addend": -4,
+      "symbol": "fee_decimal13parse_decimal",
+      "target_va": "0x64e4e60",
+      "callee": "0x43099f0"
+    },
+    {
+      "offset": 329,
+      "width": 4,
+      "type": 9,
+      "addend": -4,
+      "symbol": "ToPrimitive$GT$6to_f64",
+      "target_va": "0x64e4e68",
+      "callee": "0x5c44b40"
+    },
+    {
+      "offset": 363,
+      "width": 4,
+      "type": 4,
+      "addend": -4,
+      "symbol": "drop_in_place$LT$fee_decimal..Error$GT$",
+      "target_va": "0x42320d0",
+      "callee": "0x42320d0"
+    },
+    {
+      "offset": 385,
+      "width": 4,
+      "type": 9,
+      "addend": -4,
+      "symbol": "fee_decimal4rate",
+      "target_va": "0x64e6af0",
+      "callee": "0x421e4e0"
+    }
+  ],
+  "raw_differences": [
+    41,
+    42,
+    43,
+    44,
+    93,
+    94,
+    95,
+    96,
+    127,
+    128,
+    129,
+    159,
+    160,
+    161,
+    162,
+    211,
+    212,
+    213,
+    214,
+    245,
+    246,
+    247,
+    277,
+    278,
+    279,
+    280,
+    329,
+    330,
+    331,
+    332,
+    363,
+    364,
+    365,
+    385,
+    386,
+    387,
+    388
+  ],
+  "raw_equal_bytes": 867,
+  "non_relocation_diffs": 0
+}

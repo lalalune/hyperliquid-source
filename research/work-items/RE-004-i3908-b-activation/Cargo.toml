@@ -1,0 +1,20 @@
+[package]
+name = "assets-activation-probe"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+
+[[bin]]
+name = "assets-activation-probe"
+path = "probe.rs"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[workspace]

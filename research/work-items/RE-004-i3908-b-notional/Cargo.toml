@@ -1,0 +1,21 @@
+[package]
+name = "assets-nt"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[dependencies]
+hl_pn_l1 = { path = "../RE-004-node115-perp-notional-cap/harness/l1" }
+tikv-jemallocator = "=0.6.0"
+
+[[bin]]
+name = "assets-nt"
+path = "probe.rs"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[workspace]
