@@ -278,21 +278,36 @@ pub fn fold_volume_segments<'a>(
     mut resolve: impl FnMut(UserAddress) -> (&'a [UserVolumeTotals], UserVolumeTotals),
     sink: &mut impl OverflowSink,
 ) -> ScaledVlm {
-    let mut total = initial;
-    if segments.leading_tag == 1 {
-        total = fold_users_scaled_volume(total, [resolve(segments.leading)], sink);
+    fold_users_scaled_volume(initial, segments.keys().map(&mut resolve), sink)
+}
+
+impl VolumeSegments<'_> {
+    fn keys(&self) -> impl Iterator<Item = UserAddress> {
+        let leading = (self.leading_tag == 1).then_some(self.leading);
+        let ranges = self.range_tag != 2;
+        let first = if ranges { self.first } else { &[] };
+        let middle = if self.range_tag as u32 == 1 { self.middle } else { &[] };
+        let last = if ranges { self.last } else { &[] };
+        leading.into_iter().chain(
+            first.iter().chain(middle).chain(last)
+                .map(|row| row[24..44].try_into().unwrap()),
+        )
     }
-    if segments.range_tag == 2 {
-        return total;
+
+    /// #115 0x5ab7f60 threads the scaled result through every lookup.
+    /// The middle loop inlines the perp probe but shares the same maps.
+    /// Raw totals reset per key, including repeated keys across ranges.
+    pub fn fold_maps(
+        &self,
+        initial: ScaledVlm,
+        perps: &[VolumeMap<'_, 152>],
+        spot: &VolumeMap<'_, 112>,
+        sink: &mut impl OverflowSink,
+    ) -> ScaledVlm {
+        self.keys().fold(initial, |sum, key| {
+            fold_user_maps(sum, &key, perps, spot, sink)
+        })
     }
-    let middle = if segments.range_tag as u32 == 1 {
-        segments.middle
-    } else {
-        &[]
-    };
-    let users = segments.first.iter().chain(middle).chain(segments.last)
-        .map(|row| resolve(row[0x18..0x2c].try_into().unwrap()));
-    fold_users_scaled_volume(total, users, sink)
 }
 
 /// Selects the index provider for multi-row volume tables.
