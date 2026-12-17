@@ -8,7 +8,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PACKET_DIR = REPO_ROOT / "research" / "work-items" / "RE-011-i3922-forwarder-response-drops"
-STARTS = [0x174D300, 0x174F040, 0x174F360, 0x174D520, 0x174E620, 0x174E5D0]
+STARTS = [0x174D300, 0x174F040, 0x174F360, 0x174D520, 0x174E620, 0x174E5D0, 0x174E670, 0x174DEF0]
 
 sys.path.insert(0, str(REPO_ROOT / "tools"))
 from verify_packets import parse_manifest  # noqa: E402
@@ -25,7 +25,7 @@ class TestEvmRpcI3922ForwarderResponseDrops115(unittest.TestCase):
         res = subprocess.run([sys.executable, str(PACKET_DIR / "verify.py"), "--self-test"],
                              capture_output=True, text=True, check=False)
         self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
-        self.assertIn("6/6 windows relocation-qualified, 756 B, raw_equal 628, relocation bytes 132", res.stdout)
+        self.assertIn("8/8 windows relocation-qualified, 1182 B, raw_equal 987, relocation bytes 204", res.stdout)
         self.assertIn("caller chain: 4/4", res.stdout)
 
     def test_registry_entries(self):
@@ -37,13 +37,14 @@ class TestEvmRpcI3922ForwarderResponseDrops115(unittest.TestCase):
             self.assertEqual(hits[0]["end"], rec["records"][i]["end"])
             self.assertEqual(hits[0]["component"], "evm-rpc")
             self.assertEqual(hits[0]["relocations"]["pointer"], ["records", i, "relocations"])
-        self.assertEqual(rec["summary"]["total_bytes"], 756)
+        self.assertEqual(rec["summary"]["total_bytes"], 1182)
 
     def test_offline_log_records_rebuild_and_variants(self):
         log = (PACKET_DIR / "offline.log").read_text(encoding="utf-8")
-        self.assertIn("PASS (REBUILD): 6 window bodies", log)
-        self.assertIn("variant no_headermap_users  0x174d300:201B=ok 0x174f040:401B!=128B", log)
+        self.assertIn("PASS (REBUILD): 8 window bodies", log)
+        self.assertIn("variant no_headermap_users  0x174d300:201B=ok 0x174f040:396B!=128B", log)
         self.assertIn("variant default_cgus        0x174d300:165B!=201B", log)
+        self.assertIn("0x174e670:315B!=318B", log)
 
 
 if __name__ == "__main__":

@@ -29,7 +29,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 195,510 | 377 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 29,866 | 119 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 80,897 | 321 |
-| [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 38,764 | 53 |
+| [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 39,190 | 55 |
 | [Global configuration](COMPONENTS.md#constants) | 3/4 | 75% | 34,313 | 59 |
 
 Accepted full-scope gates: **69/92**.
@@ -73,9 +73,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 36,388,499/83,719,936 bytes (43.46456%). Raw-equal positions: 35,641,311/83,719,936 (42.57207%). Whole ELF reproduced: no.
+Compared .text: 36,388,925/83,719,936 bytes (43.46507%). Raw-equal positions: 35,641,670/83,719,936 (42.57250%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 90,262 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 90,264 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -5654,6 +5654,8 @@ Of 135,313 node #115 unwind-index entries, 90,262 start at the address of a comp
 | [evm-rpc forwarder drop_in_place::<futures_channel::mpsc::Receiver<Result<Bytes, hyper::Error>>> (0x174d520)](../research/work-items/RE-011-i3922-forwarder-response-drops/records.json) | `0x174d520..0x174d57a` | first-party clean-room rebuild | 70/90 (77.78%) |
 | [evm-rpc forwarder drop_in_place::<http::Extensions> (0x174e620)](../research/work-items/RE-011-i3922-forwarder-response-drops/records.json) | `0x174e620..0x174e66b` | first-party clean-room rebuild | 59/75 (78.67%) |
 | [evm-rpc forwarder drop_in_place::<http::Extensions> (second identical copy) (0x174e5d0)](../research/work-items/RE-011-i3922-forwarder-response-drops/records.json) | `0x174e5d0..0x174e61b` | first-party clean-room rebuild | 59/75 (78.67%) |
+| [evm-rpc forwarder drop_in_place::<http::HeaderMap> (0x174e670)](../research/work-items/RE-011-i3922-forwarder-response-drops/records.json) | `0x174e670..0x174e7ae` | first-party clean-room rebuild | 279/318 (87.74%) |
+| [evm-rpc forwarder drop_in_place::<h2::share::RecvStream> (0x174def0)](../research/work-items/RE-011-i3922-forwarder-response-drops/records.json) | `0x174def0..0x174df5c` | first-party clean-room rebuild | 80/108 (74.07%) |
 | [l1/exchange AbstractionKind RMP visit_str (0x23c65f0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x23c65f0..0x23c6716` | first-party clean-room rebuild | 266/294 (90.48%) |
 | [l1/exchange AbstractionKind RMP visit_str (0x3bdd720)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x3bdd720..0x3bdd846` | first-party clean-room rebuild | 266/294 (90.48%) |
 | [l1/exchange AbstractionKind RMP visit_str (0x4d6b5d0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x4d6b5d0..0x4d6b6f6` | first-party clean-room rebuild | 266/294 (90.48%) |
