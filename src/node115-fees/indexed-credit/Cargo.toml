@@ -16,3 +16,10 @@ node115-assets = { path = "../../node115-assets" }
 overflow-checks = true
 
 [workspace]
+
+[patch.crates-io]
+autocfg = { path = "vendor/autocfg-1.5.0" }
+equivalent = { path = "../../node115-risk-spot-hold-release/vendor/equivalent-1.0.2" }
+hashbrown = { path = "../../node115-risk-spot-hold-release/vendor/hashbrown-0.15.4" }
+indexmap = { path = "../../node115-risk-spot-hold-release/vendor/indexmap-2.10.0" }
+num-traits = { path = "../../node-runtime/vendor/num-traits-0.2.19" }
