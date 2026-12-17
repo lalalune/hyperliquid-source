@@ -6,7 +6,7 @@ use raw::{visitor::data::Data, Cursor, ParseError};
 
 /// 0x1705620 leaves the closing bracket for the caller.
 #[inline(never)]
-fn next(cursor: &mut Cursor<'_>, first: &mut bool) -> Result<bool, ParseError> {
+pub(crate) fn next(cursor: &mut Cursor<'_>, first: &mut bool) -> Result<bool, ParseError> {
     match cursor.peek() {
         None => return Err(cursor.at_next(2)),
         Some(b']') => return Ok(false),
