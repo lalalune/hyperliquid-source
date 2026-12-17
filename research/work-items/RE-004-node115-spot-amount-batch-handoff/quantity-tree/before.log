@@ -1,0 +1,7 @@
+error[E0433]: cannot find type `SideTwoStore` in this scope
+  --> research/work-items/RE-004-node115-spot-amount-batch-handoff/quantity-tree/check.rs:20:24
+   |
+20 |         let mut tree = SideTwoStore::Tree(ring.iter().copied().collect());
+   |                        ^^^^^^^^^^^^ use of undeclared type `SideTwoStore`
+
+error[E0433]: cannot find type `SideTwoStore` in this scope

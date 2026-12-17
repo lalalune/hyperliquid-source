@@ -304,3 +304,32 @@ pub fn accumulate_side_two_ring(ring: &mut SideTwoRing, key: u64, rows: &[[u8; 6
     accumulate_side_two(&mut ring[index].1, rows);
     true
 }
+
+/// Logical alternatives selected by the descriptor at 0x2d301fe.
+/// Rust container layouts are not an ABI for captured memory.
+pub enum SideTwoStore {
+    Ring(SideTwoRing),
+    Tree(std::collections::BTreeMap<u64, [u8; 104]>),
+}
+
+impl SideTwoStore {
+    /// Both internal and leaf keys carry values. A miss never inserts.
+    pub fn selected(&mut self, key: u64) -> Option<&mut [u8; 104]> {
+        match self {
+            Self::Ring(ring) => {
+                let index = side_two_position(ring, &key).ok()?;
+                Some(&mut ring[index].1)
+            }
+            Self::Tree(tree) => tree.get_mut(&key),
+        }
+    }
+
+    /// Tag 418 through the stores preceding the call at 0x2d3042c.
+    pub fn accumulate(&mut self, key: u64, rows: &[[u8; 648]]) -> bool {
+        let Some(value) = self.selected(key) else {
+            return false;
+        };
+        accumulate_side_two(value, rows);
+        true
+    }
+}
