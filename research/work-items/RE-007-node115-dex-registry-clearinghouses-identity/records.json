@@ -1,0 +1,233 @@
+{
+ "work_item": "RE-007-node115-dex-registry-clearinghouses-identity",
+ "component": "dex-registry",
+ "relocation_targets": {
+  "got:_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call": "got:0x5c87d50",
+  "got:_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error": "got:0x141e264",
+  "got:_ZN9dexreg_l114clearinghouses11get_by_name17hddb79c3c02a6aa31E": "got:0x446af70",
+  "got:_rjem_malloc": "got:0x6355830",
+  "got:memcpy": "got:dynamic:memcpy"
+ },
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "size": 105896032
+ },
+ "toolchain": {
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "profile": "release: opt-level=3, lto=thin, overflow-checks=true",
+  "allocator": "tikv-jemallocator 0.6.0 (global allocator)",
+  "harness": "src/dex-registry/identity/clearinghouses_names",
+  "post_link_objects": "RUSTFLAGS=-C save-temps; post-ThinLTO per-module objects"
+ },
+ "comparison": "tools/byte_progress.py::compare; masks are exactly the recorded four-byte relocation fields; no relaxations",
+ "records": [
+  {
+   "start": 71739488,
+   "end": 71739602,
+   "start_hex": "0x446a860",
+   "end_hex": "0x446a8d2",
+   "bytes": 114,
+   "label": "dex-registry perp DEX name validation error message constructor (0x446a860)",
+   "harness_symbol": "_ZN9dexreg_l114clearinghouses14dex_name_error17h8d9e3c3a13f0db58E",
+   "target_body_sha256": "1e057522a6910299661a97def51a63b472889b78e3f10786c5aa90c0719cde4f",
+   "id": "node115-fp-dex-registry-identity-446a860",
+   "source_offset": 0,
+   "source_body_sha256": "612681cf83c6e9c684e1ca07bf07cf76bcd3e4e9f6d34926373ebcaa1705a49c",
+   "raw_equal_bytes": 94,
+   "relocation_bytes": 20,
+   "raw_equal": false,
+   "relocations": [
+    {
+     "offset": 15,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "section:.rodata..Lswitch.table._ZN9dexreg_l114clearinghouses14dex_name_error17h8d9e3c3a13f0db58E",
+     "target": "0x7d35d0"
+    },
+    {
+     "offset": 30,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "section:.rodata..Lswitch.table._ZN9dexreg_l114clearinghouses14dex_name_error17h8d9e3c3a13f0db58E.31.rel",
+     "target": "0x7d35e8"
+    },
+    {
+     "offset": 43,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "target": "got:0x6355830"
+    },
+    {
+     "offset": 69,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "target": "got:dynamic:memcpy"
+    },
+    {
+     "offset": 110,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "target": "got:0x141e264"
+    }
+   ]
+  },
+  {
+   "start": 71741168,
+   "end": 71741288,
+   "start_hex": "0x446aef0",
+   "end_hex": "0x446af68",
+   "bytes": 120,
+   "label": "dex-registry Clearinghouses lookup by dex:COIN name prefix (0x446aef0)",
+   "harness_symbol": "_ZN9dexreg_l114clearinghouses11get_by_coin17h722fcf7e1c6fa10dE",
+   "target_body_sha256": "68ebb5302f9ce7266e5b522088c7ddb46ab3f3638dd40b932a12bf3f07cb9385",
+   "id": "node115-fp-dex-registry-identity-446aef0",
+   "source_offset": 114,
+   "source_body_sha256": "4a3dcdd7fa6c8a63b741a1b1a2a5401f394900ccb5d8759c22794a482600f508",
+   "raw_equal_bytes": 113,
+   "relocation_bytes": 8,
+   "raw_equal": false,
+   "relocations": [
+    {
+     "offset": 73,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "section:.text._RNvXs_NtNtCsgEmfK2I1SDS_4core3str7patternNtB4_12CharSearcherNtB4_8Searcher10next_match",
+     "target": "0x43cd290"
+    },
+    {
+     "offset": 116,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_ZN9dexreg_l114clearinghouses11get_by_name17hddb79c3c02a6aa31E",
+     "target": "got:0x446af70"
+    }
+   ]
+  },
+  {
+   "start": 71741808,
+   "end": 71742181,
+   "start_hex": "0x446b170",
+   "end_hex": "0x446b2e5",
+   "bytes": 373,
+   "label": "dex-registry one-DEX-per-deployer check over live HIP-3 clearinghouses (0x446b170)",
+   "harness_symbol": "_ZN9dexreg_l114clearinghouses26check_one_dex_per_deployer17h86ad282dfbbccc4dE",
+   "target_body_sha256": "7f1eef3ab2f3d18824898c23e567c2f04df9276fa75c9629b4aaa773e3f62154",
+   "id": "node115-fp-dex-registry-identity-446b170",
+   "source_offset": 234,
+   "source_body_sha256": "0ec908da075db69f6f764005b6f4ae1074d0a10110bfe1c7a7919e2d159e78d4",
+   "raw_equal_bytes": 329,
+   "relocation_bytes": 44,
+   "raw_equal": false,
+   "relocations": [
+    {
+     "offset": 181,
+     "width": 4,
+     "type": 2,
+     "addend": 20,
+     "symbol": "section:.data._ZN9dexreg_l114clearinghouses6FORCED17h8f781c2bd3c3a729E",
+     "target": "0x64f01c0"
+    },
+    {
+     "offset": 196,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "target": "got:0x6355830"
+    },
+    {
+     "offset": 212,
+     "width": 4,
+     "type": 2,
+     "addend": 6,
+     "symbol": "section:.rodata..Lanon.8d0d5e4409998a9cda57872cceb3ecc3.29",
+     "target": "0x7d23a5"
+    },
+    {
+     "offset": 223,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "section:.rodata..Lanon.8d0d5e4409998a9cda57872cceb3ecc3.29",
+     "target": "0x7d23a5"
+    },
+    {
+     "offset": 284,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "section:.data._ZN9dexreg_l114clearinghouses6FORCED17h8f781c2bd3c3a729E",
+     "target": "0x64f01c0"
+    },
+    {
+     "offset": 303,
+     "width": 4,
+     "type": 2,
+     "addend": 20,
+     "symbol": "section:.data._ZN9dexreg_l114clearinghouses6FORCED17h8f781c2bd3c3a729E",
+     "target": "0x64f01c0"
+    },
+    {
+     "offset": 310,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "section:.data.rel.ro..Lanon.8d0d5e4409998a9cda57872cceb3ecc3.2",
+     "target": "0x63fe250"
+    },
+    {
+     "offset": 317,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "section:.data.rel.ro..Lanon.8d0d5e4409998a9cda57872cceb3ecc3.4",
+     "target": "0x63fe278"
+    },
+    {
+     "offset": 333,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+     "target": "got:0x5c87d50"
+    },
+    {
+     "offset": 344,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "target": "got:0x6355830"
+    },
+    {
+     "offset": 369,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "target": "got:0x141e264"
+    }
+   ]
+  }
+ ],
+ "unmatched": [],
+ "summary": {
+  "windows": 3,
+  "bytes": 607,
+  "raw_equal_bytes": 536,
+  "relocation_bytes": 72,
+  "raw_equal_windows": 0,
+  "unmatched_windows": 0
+ }
+}

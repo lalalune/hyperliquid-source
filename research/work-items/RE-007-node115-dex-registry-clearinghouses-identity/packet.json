@@ -1,0 +1,15 @@
+{
+ "work_item": "RE-007-node115-dex-registry-clearinghouses-identity",
+ "component": "dex-registry",
+ "harness": "src/dex-registry/identity/clearinghouses_names",
+ "app_crate": "dexreg_app",
+ "boundary_basis": "Complete node #115 .text FDE (extent re-derived from .eh_frame) compared with the whole post-ThinLTO function of the independently authored src/dex-registry/identity harness (rustc 1.95.0, opt-level 3, overflow checks, jemalloc global allocator)",
+ "windows": [
+  {"start": "0x446a860", "symbol": "clearinghouses14dex_name_error17h", "id": "node115-fp-dex-registry-identity-446a860",
+   "label": "dex-registry perp DEX name validation error message constructor (0x446a860)"},
+  {"start": "0x446aef0", "symbol": "clearinghouses11get_by_coin17h", "id": "node115-fp-dex-registry-identity-446aef0",
+   "label": "dex-registry Clearinghouses lookup by dex:COIN name prefix (0x446aef0)"},
+  {"start": "0x446b170", "symbol": "clearinghouses26check_one_dex_per_deployer17h", "id": "node115-fp-dex-registry-identity-446b170",
+   "label": "dex-registry one-DEX-per-deployer check over live HIP-3 clearinghouses (0x446b170)"}
+ ]
+}

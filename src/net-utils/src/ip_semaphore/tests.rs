@@ -45,7 +45,7 @@ fn global_precedence_lazy_local_validation_and_unwind_refund() {
     assert!(
         disabled
             .0
-            .per_ip_semaphores
+            .per_ip_semaphore_map
             .lock_registry()
             .cadence
             .tick(&NaiveDateTime::MIN)
@@ -69,7 +69,7 @@ fn global_precedence_lazy_local_validation_and_unwind_refund() {
     assert_eq!(sem.global_available(), 1);
     assert!(
         sem.0
-            .per_ip_semaphores
+            .per_ip_semaphore_map
             .lock_registry()
             .map
             .get(&ip(2))
@@ -272,26 +272,16 @@ fn native_permits_have_independent_lifetimes_and_two_error_tags() {
 #[test]
 fn profile_observers_match_the_constructor_and_compute_closure() {
     let sem = IpSemaphore::new("gossip_rpc", 16, 2);
-    let per_ip = &sem.0.per_ip_semaphores;
-    #[cfg(feature = "tokio-permits")]
-    let acquire = per_ip.profile.acquire.lock().clone();
-    #[cfg(not(feature = "tokio-permits"))]
-    let acquire = per_ip.profile.acquire.lock().unwrap().clone();
-    let expected = |name: &str, secondary| Observer {
-        name: name.to_owned(),
-        threshold: 1.0,
-        secondary: Some(secondary),
-        alert: true,
-    };
-    assert_eq!(
-        acquire,
-        expected("profiled_mutex/gossip_rpc_ip_semaphore/acquire_all", 0.8)
+    let profile = &sem.0.per_ip_semaphore_map.profile;
+    profile.acquire.lock().check_initial(
+        "profiled_mutex/gossip_rpc_ip_semaphore/acquire_all",
+        0.8,
     );
-    assert_eq!(
-        per_ip.compute_observer("prune"),
-        expected("profiled_mutex/gossip_rpc_ip_semaphore/compute/prune", 0.5)
+    (profile.compute)("prune".to_owned()).check_initial(
+        "profiled_mutex/gossip_rpc_ip_semaphore/compute/prune",
+        0.5,
     );
-    assert!(per_ip.profile.enabled);
+    assert!(profile.sample_timing);
 }
 
 #[test]

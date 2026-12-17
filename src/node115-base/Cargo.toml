@@ -8,7 +8,15 @@ edition = "2024"
 license = "MIT"
 description = "Integrated node #115 foundation (`base`) library crate"
 
+[features]
+tokio-supervision = ["dep:tokio", "dep:futures-util", "dep:parking_lot", "dep:rustc-hash", "dep:tracing"]
+
 [dependencies]
+futures-util = { version = "=0.3.31", default-features = false, features = ["alloc"], optional = true }
+parking_lot = { version = "=0.12.5", optional = true }
+rustc-hash = { version = "=2.1.1", optional = true }
+tracing = { version = "=0.1.41", default-features = false, features = ["std"], optional = true }
+tokio = { version = "=1.53.1", default-features = false, features = ["rt", "sync", "time"], optional = true }
 anyhow = { path = "vendor/anyhow-1.0.86" }
 chrono = { path = "vendor/chrono-0.4.38", default-features = false, features = ["now"] }
 node115-billion-remainder = { path = "../node115-billion-remainder" }

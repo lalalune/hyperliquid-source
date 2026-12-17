@@ -1,55 +1,42 @@
 //! Node #115 two-level admission at 0x4770f40 and 0x47849c0.
-//!
-//! The node records its per-address attempt as `ip_semaphore.rs:37:51`. Keep
-//! that call on line 37 below, because the lock profile and the deadlock
-//! witness both report it. Registry pruning is gated by FlushGate (0x154ce40).
 
 use node115_base::{
-    cadence::FlushGate,
-    l1_map::{Entry, L1Map},
+    cadence::FlushGate, l1_map::L1Map,
     lock_id::{CodeLocation, LockId},
     time::{NaiveDateTime, Sample},
 };
-use std::{net::IpAddr, panic::Location, sync::Arc, time::Instant};
-
-type Pair = (OwnedSemaphorePermit, OwnedSemaphorePermit);
+use std::{
+    net::IpAddr,
+    panic::Location,
+    sync::Arc,
+    time::Instant,
+};
 
 #[derive(Debug)]
 #[repr(C)]
 pub(crate) struct Pool {
     global: Arc<Semaphore>,
-    per_ip_semaphores: PerIp,
+    per_ip_semaphore_map: PerIp,
 }
 
 impl Pool {
-    // The public compatibility API also identifies which gate was empty.
-    #[inline(always)]
-    fn acquire<E>(
-        &self,
-        ip: &IpAddr,
-        error: impl Fn(TryAcquireError, bool) -> E,
-    ) -> Result<Pair, E> {
-        let global = self
-            .global
-            .clone()
-            .try_acquire_owned()
-            .map_err(|e| error(e, false))?;
-        let local_permit = self.per_ip_semaphores.try_acquire(ip);
-        let local = local_permit.map_err(|e| error(e, true))?;
-        Ok((global, local))
-    }
-
-    /// 0x47710e0 returns the 0x320-byte pool by value. Capacity is checked
-    /// first, then the global Arc and registry precede the name formatting.
+    // LockId::new records this caller in the lock identity (0x6496560).
     #[inline(never)]
-    pub(crate) fn new(global_permits: usize, per_ip_limit: usize, name: &str) -> Self {
+    pub(crate) fn new(global_permits: usize, local: usize, name: &str) -> Self {
         Self {
             global: Arc::new(Semaphore::new(global_permits)),
-            per_ip_semaphores: PerIp::new(
-                Registry::new(per_ip_limit),
-                format!("{name}_ip_semaphore"),
-            ),
+            per_ip_semaphore_map: PerIp::new(Registry::new(local), format!("{name}_ip_semaphore")),
         }
+    }
+
+    // The public compatibility API also identifies which gate was empty.
+    #[inline(always)]
+    fn acquire<E>(&self, ip: &IpAddr, err: impl Fn(TryAcquireError, bool) -> E) -> Result<Pair, E> {
+        let shared = self.global.clone();
+        let global = shared.try_acquire_owned().map_err(|e| err(e, false))?;
+        let ip_permit = self.per_ip_semaphore_map.try_acquire(ip);
+        let local = ip_permit.map_err(|e| err(e, true))?;
+        Ok((global, local))
     }
 
     #[cfg(feature = "tokio-permits")]
@@ -70,46 +57,9 @@ use std::sync::Mutex;
 #[cfg(feature = "tokio-permits")]
 use tokio::sync::{OwnedSemaphorePermit, Semaphore, TryAcquireError};
 
-// The comparison crate supplies the 608-byte layout behind 0x1548bb0.
-#[cfg(node115_observer_layout)]
-use super::observer::Observer;
-#[cfg(not(node115_observer_layout))]
-use observer::Observer;
-
-/// Parameters for the shared observer constructor at 0x1548bb0 (mode zero)
-/// and the two fields each caller sets afterwards: the optional secondary
-/// threshold at +0 and the flag at +0x25c.
-#[cfg(not(node115_observer_layout))]
-mod observer {
-    #[derive(Clone, Debug, PartialEq)]
-    pub(crate) struct Observer {
-        pub(crate) name: String,
-        pub(crate) threshold: f64,
-        pub(crate) secondary: Option<f64>,
-        pub(crate) alert: bool,
-    }
-
-    impl Observer {
-        pub(crate) fn create(threshold: f64, name: &str) -> Self {
-            Self {
-                name: name.to_owned(),
-                threshold,
-                secondary: None,
-                alert: false,
-            }
-        }
-    }
-
-    impl Observer {
-        pub(crate) fn with_alert(mut self, alert: f64) -> Self {
-            self.secondary = Some(alert);
-            self.alert = true;
-            self
-        }
-    }
-}
-
 pub const IP_SEMAPHORE_STATS_INTERVAL_SECS: f64 = 60.0;
+/// Legacy name for the acquisition observer's secondary setting. No
+/// comparison with a permit utilization ratio occurs at 0x47849c0.
 pub const IP_SEMAPHORE_WARN_UTILIZATION: f64 = 0.8;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -121,7 +71,7 @@ pub enum SemaphoreError {
 
 /// Cloneable handle to one global pool and one registry.
 #[derive(Clone, Debug)]
-pub struct IpSemaphore(Arc<Pool>);
+pub struct IpSemaphore(Arc<Pool>, Arc<str>);
 
 /// Both fields release on drop, in global then local order.
 #[derive(Debug)]
@@ -130,9 +80,33 @@ pub struct IpSemaphorePermit {
     _local: OwnedSemaphorePermit,
 }
 
+#[cfg(any(
+    feature = "tokio-permits",
+    feature = "tcp-reports",
+    feature = "profiled-lock"
+))]
+#[path = "ip_semaphore/observer.rs"]
+mod observer;
+#[cfg(any(feature = "tcp-reports", feature = "profiled-lock"))]
+pub(crate) use observer::Observer;
+#[cfg(any(feature = "tokio-permits", feature = "profiled-lock"))]
+#[path = "ip_semaphore/profile.rs"]
+mod profile;
+#[cfg(feature = "profiled-lock")]
+pub(crate) use profile::Profile;
+
+type Pair = (OwnedSemaphorePermit, OwnedSemaphorePermit);
+
 impl IpSemaphore {
-    pub fn new(name: &str, global_permits: usize, per_ip_limit: usize) -> Self {
-        Self(Arc::new(Pool::new(global_permits, per_ip_limit, name)))
+    pub fn new(name: impl Into<String>, global_permits: usize, per_ip_limit: usize) -> Self {
+        let name = name.into();
+        let pool = Pool::new(global_permits, per_ip_limit, &name);
+        // Keep a borrowable label for this API outside the native pool.
+        Self(Arc::new(pool), format!("{name}_ip_semaphore").into())
+    }
+
+    pub fn metric_name(&self) -> &str {
+        &self.1
     }
 
     pub fn try_acquire(&self, ip: IpAddr) -> Result<IpSemaphorePermit, SemaphoreError> {
@@ -162,7 +136,7 @@ impl IpSemaphore {
     }
 
     pub fn ip_in_use(&self, ip: IpAddr) -> usize {
-        let state = self.0.per_ip_semaphores.lock_registry();
+        let state = self.0.per_ip_semaphore_map.lock_registry();
         state
             .map
             .get(&ip)
@@ -170,148 +144,48 @@ impl IpSemaphore {
     }
 }
 
-/// The profiled registry mutex at pool +8. Its name survives only in the
-/// lock identity and the compute-observer closure; 0x47710e0 stores no copy.
 #[derive(Debug)]
 #[repr(C)]
 struct PerIp {
     state: Mutex<Registry>,
-    lock: LockSite,
-    profile: Profile,
-}
-
-type Compute = Box<dyn Fn(String) -> Observer + Send + Sync>;
-type Computes = std::collections::HashMap<
-    String,
-    Observer,
-    std::hash::BuildHasherDefault<std::hash::DefaultHasher>,
->;
-
-/// Pool +0x78. The timed attempt reaches `enabled` as +0x2a0 of this field.
-#[repr(C)]
-struct Profile {
-    // Vtable 0x6496578: 24-byte capture, call_once shim 0x476fee0 and a
-    // shared call/call_mut body 0x4771660.
-    compute: Compute,
-    acquire: Mutex<Observer>,
-    // 0x64965a8 is an empty table with a zero-sized hasher; the hasher type
-    // itself is not established by the constructor.
-    computes: Mutex<Computes>,
-    enabled: bool,
-}
-
-impl Profile {
-    #[track_caller]
-    fn new(acquire: Observer, compute: Compute) -> Self {
-        Self {
-            compute,
-            acquire: Mutex::new(acquire),
-            computes: Mutex::new(Computes::default()),
-            enabled: true,
-        }
-    }
-}
-
-impl Profile {
-    // The receiver is the profile block (pool +0x78, registry +0x70); the
-    // registry is a separate argument (RSI/RDX at 0x4774de3 and 0x4774e29).
-    // #115 records wait and hold times (0x4784a38 and 0x4784ba4..0x4784bf8:
-    // checked_duration_since with backwards clock and +inf clamped to 0.0),
-    // then samples after unlocking. The admission caller consumes only the result.
-    #[inline(never)]
-    fn timed_acquire(
-        &self,
-        registry: &PerIp,
-        ip: &IpAddr,
-        // Both paths pass this location in R8. No use survives in this body.
-        _site: CodeLocation,
-        _allow_sample: bool,
-    ) -> (Result<OwnedSemaphorePermit, TryAcquireError>, f64, f64) {
-        let start = Instant::now();
-        let state = registry.lock_registry();
-        let acquired = Instant::now();
-        let wait = elapsed_secs(acquired, start);
-        let result = Registry::acquire_locked(state, ip);
-        let held = elapsed_secs(Instant::now(), acquired);
-        #[cfg(feature = "tokio-permits")]
-        return self.finish_sample(_allow_sample, sample_one_in, (result, wait, held));
-        #[cfg(not(feature = "tokio-permits"))]
-        (result, wait, held)
-    }
-
+    lock: LockId,
     #[cfg(feature = "tokio-permits")]
-    fn finish_sample<T>(
-        &self,
-        allow: bool,
-        draw: impl FnOnce(std::num::NonZeroUsize) -> bool,
-        timed: T,
-    ) -> T {
-        if allow && self.enabled {
-            // At 0x4784c35 the RNG advances even though the return is ignored.
-            let _ = draw(std::num::NonZeroUsize::new(50).unwrap());
-        }
-        timed
-    }
+    profile: profile::Profile,
 }
-
-impl std::fmt::Debug for Profile {
-    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-        f.debug_struct("Profile")
-            .field("enabled", &self.enabled)
-            .finish_non_exhaustive()
-    }
-}
-
-/// Observer threshold passed in xmm0 at 0x47712df and 0x47716af.
-const PROFILE_THRESHOLD: f64 = 1.0;
-const ACQUIRE_ALERT: f64 = 0.8;
-const COMPUTE_ALERT: f64 = 0.5;
 
 impl PerIp {
+    #[inline]
     #[track_caller]
     fn new(registry: Registry, name: impl Into<String>) -> Self {
         let name = name.into();
-        // The acquire observer is an argument temporary held across the
-        // closure allocation; its formatted name is freed after both moves.
         Self {
             state: Mutex::new(registry),
-            lock: LockSite::new(name.clone()),
-            profile: Profile::new(
-                Observer::create(
-                    PROFILE_THRESHOLD,
-                    &format!("profiled_mutex/{name}/acquire_all"),
-                )
-                .with_alert(ACQUIRE_ALERT),
-                Box::new(move |action: String| {
-                    let name = format!("profiled_mutex/{name}/compute/{action}");
-                    Observer::create(PROFILE_THRESHOLD, &name).with_alert(COMPUTE_ALERT)
-                }),
-            ),
+            #[cfg(not(feature = "tokio-permits"))]
+            lock: LockId::new(name),
+            #[cfg(feature = "tokio-permits")]
+            lock: LockId::new(name.clone()),
+            // The label survives the capture allocation at 0x4771349.
+            // The observer owns a separate unwind slot until the mutex takes it.
+            #[cfg(feature = "tokio-permits")]
+            profile: match &format!("profiled_mutex/{name}/acquire_all") {
+                label => {
+                    let acquire = {
+                        let raw = observer::Observer::new(false, label, 1.0);
+                        raw.sampled(IP_SEMAPHORE_WARN_UTILIZATION)
+                    };
+                    profile::Profile {
+                        compute: profile::Profile::compute(name),
+                        acquire: Mutex::new(acquire),
+                        sites: Mutex::default(),
+                        sample_timing: true,
+                    }
+                }
+            },
         }
     }
 
-    fn timed_lock(&self) -> (RegistryGuard<'_>, Instant, f64) {
-        let start = Instant::now();
-        let state = self.lock_registry();
-        let acquired = Instant::now();
-        (state, acquired, elapsed_secs(acquired, start))
-    }
-
-    #[cfg(test)]
-    fn compute_observer(&self, action: &str) -> Observer {
-        (self.profile.compute)(action.to_owned())
-    }
-
-    #[cfg(feature = "tokio-permits")]
-    fn lock_registry(&self) -> parking_lot::MutexGuard<'_, Registry> {
-        self.state.lock()
-    }
-
-    #[cfg(not(feature = "tokio-permits"))]
-    fn lock_registry(&self) -> std::sync::MutexGuard<'_, Registry> {
-        self.state
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner)
+    fn lock_registry(&self) -> RegistryGuard<'_> {
+        registry_guard(&self.state)
     }
 
     #[inline]
@@ -319,7 +193,7 @@ impl PerIp {
     fn try_acquire(&self, ip: &IpAddr) -> Result<OwnedSemaphorePermit, TryAcquireError> {
         let location = Location::caller();
         let site = code_location(location);
-        self.lock.run(
+        LockSite(&self.lock).run(
             Request {
                 registry: self,
                 ip,
@@ -328,27 +202,85 @@ impl PerIp {
             false,
         )
     }
-}
 
-// In #115 the sampler 0x1562120 lives in another crate and is called
-// through a GOT slot; the comparison crate supplies it from its own crate.
-#[cfg(all(node115_observer_layout, feature = "tokio-permits"))]
-pub(crate) use super::observer::sample_one_in;
+    // The guard is consumed by the operation. Unwinding before the handoff
+    // reaches 0x4784caf. Unwinding inside the operation reaches 0x4784cd0.
+    #[inline(always)]
+    fn measure<R>(
+        mutex: &Mutex<Registry>,
+        mut clock: impl FnMut() -> Instant,
+        acquire: impl FnOnce(RegistryGuard<'_>) -> R,
+    ) -> (R, f64, f64) {
+        let start = clock();
+        let state = registry_guard(mutex);
+        let acquired = clock();
+        let wait = elapsed(start, acquired);
+        let result = acquire(state);
+        let held = elapsed(acquired, clock());
+        (result, wait, held)
+    }
 
-// 0x1562120 uses the remainder of a full-width thread-local draw.
-#[cfg(all(
-    not(node115_observer_layout),
-    any(feature = "tokio-permits", feature = "tcp-reports")
-))]
-#[inline(never)]
-pub(crate) fn sample_one_in(divisor: std::num::NonZeroUsize) -> bool {
-    rand::random::<usize>() % divisor.get() == 0
+    // #115 records wait and hold times, then samples after unlocking.
+    // The admission caller consumes only the result.
+    #[inline(never)]
+    fn timed_acquire<R>(
+        #[cfg(feature = "tokio-permits")] profile: &profile::Profile,
+        mutex: &Mutex<Registry>,
+        acquire: impl FnOnce(RegistryGuard<'_>) -> R,
+        // Both paths pass this location in R8. No use survives in this body.
+        _site: CodeLocation,
+        _allow_sample: bool,
+        #[cfg(feature = "tokio-permits")] draw: impl FnOnce(std::num::NonZeroUsize) -> bool,
+    ) -> (R, f64, f64) {
+        // Only the result exists on a clock failure. The complete tuple
+        // owns the permit during sampling (0x4784ca8 and 0x4784c93).
+        let measured = Self::measure(mutex, Instant::now, acquire);
+        #[cfg(feature = "tokio-permits")]
+        return profile.finish_sample(_allow_sample, draw, measured);
+        #[cfg(not(feature = "tokio-permits"))]
+        measured
+    }
 }
 
 #[cfg(feature = "tokio-permits")]
 type RegistryGuard<'a> = parking_lot::MutexGuard<'a, Registry>;
 #[cfg(not(feature = "tokio-permits"))]
 type RegistryGuard<'a> = std::sync::MutexGuard<'a, Registry>;
+
+fn registry_guard(mutex: &Mutex<Registry>) -> RegistryGuard<'_> {
+    #[cfg(feature = "tokio-permits")]
+    {
+        mutex.lock()
+    }
+    #[cfg(not(feature = "tokio-permits"))]
+    {
+        mutex
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+}
+
+#[cfg(any(feature = "tokio-permits", feature = "profiled-lock"))]
+impl profile::Profile {
+    pub(crate) fn finish_sample<T>(
+        &self,
+        allow: bool,
+        draw: impl FnOnce(std::num::NonZeroUsize) -> bool,
+        timed: T,
+    ) -> T {
+        if allow && self.sample_timing {
+            // At 0x4784c35 the RNG advances even though the return is ignored.
+            let _ = draw(std::num::NonZeroUsize::new(50).unwrap());
+        }
+        timed
+    }
+}
+
+#[inline(always)]
+fn elapsed(start: Instant, end: Instant) -> f64 {
+    let seconds = end.duration_since(start).as_secs_f64();
+    if seconds.is_finite() { seconds } else { 0.0 }
+}
 
 #[derive(Debug)]
 #[repr(C)]
@@ -367,47 +299,38 @@ impl Registry {
         }
     }
 
-    fn acquire_locked(
-        mut state: RegistryGuard<'_>,
-        ip: &IpAddr,
-    ) -> Result<OwnedSemaphorePermit, TryAcquireError> {
-        state.acquire(ip)
+    #[cfg(test)]
+    fn acquire(&mut self, ip: &IpAddr) -> Result<OwnedSemaphorePermit, TryAcquireError> {
+        self.acquire_with_clock(ip, utc_now)
     }
 
-    fn acquire(
+    fn acquire_with_clock(
         &mut self,
         ip: &IpAddr,
+        now: impl FnOnce() -> NaiveDateTime,
     ) -> Result<OwnedSemaphorePermit, TryAcquireError> {
-        if self.cadence.tick(&utc_now()) {
+        if self.cadence.tick(&now()) {
             prune(&mut self.map, |_, s| s.available_permits() != self.limit);
         }
-        // Matches node #115 0x4784ae0 (0x476bf70) and 0x4784aee (0x476fb90)
-        // out-of-line entry lookup and permit acquisition boundaries.
-        let limit = &self.limit;
-        slot::semaphore_slot(self.map.entry(*ip), || Arc::new(Semaphore::new(*limit)))
+        local_semaphore(self.map.entry(*ip), &self.limit)
             .clone()
             .try_acquire_owned()
     }
 }
 
-#[inline(always)]
-fn elapsed_secs(later: Instant, earlier: Instant) -> f64 {
-    let secs = later
-        .checked_duration_since(earlier)
-        .map_or(0.0, |d| d.as_secs_f64());
-    if secs.is_finite() { secs } else { 0.0 }
-}
-
-mod slot {
-    use super::{Arc, Entry, IpAddr, Semaphore};
-
-    // 0x476fb90 receives the entry and the limit capture by address.
-    #[inline(never)]
-    pub(super) fn semaphore_slot<'a>(
-        entry: Entry<'a, IpAddr, Arc<Semaphore>>,
-        make: impl FnOnce() -> Arc<Semaphore>,
-    ) -> &'a mut Arc<Semaphore> {
-        entry.or_insert_with(make)
+// 0x476fb90 reads the borrowed limit only on a vacant entry.
+#[inline(never)]
+pub(crate) fn local_semaphore<'a>(
+    entry: node115_base::l1_map::Entry<'a, IpAddr, Arc<Semaphore>>,
+    limit: &usize,
+) -> &'a mut Arc<Semaphore> {
+    use node115_base::l1_map::Entry;
+    match entry {
+        Entry::Occupied(e) => e.into_mut(),
+        Entry::Vacant(e) => {
+            let slot = Arc::new(Semaphore::new(*limit));
+            e.insert(slot)
+        }
     }
 }
 
@@ -434,6 +357,27 @@ fn demote(map: &mut L1Map<IpAddr, Arc<Semaphore>>, minimum: usize) {
         *map = L1Map::Small(std::mem::take(m).into_iter().collect());
     }
 }
+
+// The UTC gate and the RNG draw are shared calls through two separate
+// slots (0x64e0008 and 0x64e1028). Keep their callers independent.
+pub(crate) mod timing {
+    // 0x1562120 uses the remainder of a full-width thread-local draw.
+    #[cfg(any(
+        feature = "tokio-permits",
+        feature = "tcp-reports",
+        feature = "profiled-lock"
+    ))]
+    #[inline(never)]
+    pub fn sample_one_in(divisor: std::num::NonZeroUsize) -> bool {
+        rand::random::<usize>() % divisor.get() == 0
+    }
+}
+#[cfg(any(
+    feature = "tokio-permits",
+    feature = "tcp-reports",
+    feature = "profiled-lock"
+))]
+pub(crate) use timing::sample_one_in;
 
 // 0x154ce40 compares a UTC timestamp strictly against the previous deadline.
 // Overflow selects the ordinary final second at 0x4679d0 for comparison.
@@ -479,9 +423,7 @@ fn code_location(location: &Location<'static>) -> CodeLocation {
 }
 
 // The #115 registry starts with detection disabled at 0x154c700.
-#[derive(Debug)]
-#[repr(transparent)]
-pub(crate) struct LockSite(LockId);
+pub(crate) struct LockSite<'a>(&'a LockId);
 
 pub(crate) struct Request<'a> {
     registry: &'a PerIp,
@@ -489,36 +431,40 @@ pub(crate) struct Request<'a> {
     site: &'a CodeLocation,
 }
 
-impl LockSite {
-    #[track_caller]
-    fn new(name: String) -> Self {
-        Self(LockId::new(name))
+impl Request<'_> {
+    #[inline(always)]
+    fn acquire(&self) -> Result<OwnedSemaphorePermit, TryAcquireError> {
+        PerIp::timed_acquire(
+            #[cfg(feature = "tokio-permits")]
+            &self.registry.profile,
+            &self.registry.state,
+            |mut guard| guard.acquire_with_clock(self.ip, utc_now),
+            *self.site,
+            true,
+            #[cfg(feature = "tokio-permits")]
+            sample_one_in,
+        )
+        .0
     }
+}
 
-    #[inline]
+impl LockSite<'_> {
     #[track_caller]
     pub(crate) fn run(
-        &self,
+        self,
         request: Request<'_>,
         skip_worker_check: bool,
     ) -> Result<OwnedSemaphorePermit, TryAcquireError> {
-        self.0.worker_scope(
-            || {
-                request
-                    .registry
-                    .profile
-                    .timed_acquire(request.registry, request.ip, *request.site, true)
-                    .0
-            },
-            skip_worker_check,
-            on_rayon_worker,
-        )
+        // At 0x4774caf the stack entry returns only a pop guard.
+        // Release any order diagnostics before testing the worker slot.
+        self.0
+            .worker_scope(|| request.acquire(), skip_worker_check, on_rayon_worker)
     }
 }
 
 // The packed permit model has no Rayon runtime. Only the native permit
 // feature includes the worker-index branch at 0x4774cc2.
-#[inline]
+#[inline(always)]
 fn on_rayon_worker() -> bool {
     #[cfg(feature = "tokio-permits")]
     {
@@ -543,3 +489,13 @@ mod cadence_tests;
 
 #[cfg(test)]
 mod lock_tests;
+
+#[cfg(all(test, feature = "tokio-permits"))]
+#[test]
+fn pool_has_native_profile_and_sampling_flag() {
+    use std::mem::offset_of;
+    assert_eq!(offset_of!(Pool, per_ip_semaphore_map), 8);
+    assert_eq!(offset_of!(PerIp, lock) + 8, 0x50);
+    assert_eq!(offset_of!(PerIp, profile.sample_timing) + 8, 0x318);
+    assert_eq!(size_of::<Pool>(), 0x320);
+}

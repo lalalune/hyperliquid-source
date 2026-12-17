@@ -68,6 +68,7 @@ pub enum OrderError {
     Status(u16),
     AssetOutOfRange(PerpAsset),
     SpotAssetOutOfRange(node115_assets::SpotAsset),
+    SpotCancel { external: u32, reason: u8 },
     MissingMidpoint {
         external: u32,
     },
@@ -94,6 +95,20 @@ pub enum OrderError {
     TradingMode(u8),
     InvalidLayout,
     AccountState(action_dispatch::selection::DispatchError),
+    /// Internal 0x1a3 reply before the adjusted placement wrapper.
+    SpotSettlement(u8),
+    /// Active fields after deferred single-book processing at 0x22e9fc7.
+    SpotBook {
+        external: u32,
+        flag: bool,
+        reason: crate::spot_book_replies::SpotBookReason,
+    },
+    /// Live error payload from a single spot book at 0x22e9fc7.
+    SpotMarket {
+        external: u32,
+        flag: bool,
+        words: [u64; 4],
+    },
     SpotBatch,
     PerpBatch,
     OutcomePaused(u8),
@@ -113,8 +128,13 @@ impl OrderError {
     pub fn status(self) -> Option<u16> {
         Some(match self {
             Self::Status(word) => word,
+            Self::AccountState(action_dispatch::selection::DispatchError::BorrowLend(_)) => 0xf1,
             Self::AssetOutOfRange(_) => 0x64,
             Self::SpotAssetOutOfRange(_) => 0x66,
+            Self::SpotCancel { .. } => 0xc9,
+            Self::SpotSettlement(_) => 0x1a3,
+            Self::SpotMarket { flag: true, .. } | Self::SpotBook { flag: true, .. } => 0x188,
+            Self::SpotMarket { flag: false, .. } | Self::SpotBook { flag: false, .. } => 0xc8,
             Self::MissingMidpoint { .. } => 0x196,
             Self::Market { .. }
             | Self::PostOnlyCross { .. }

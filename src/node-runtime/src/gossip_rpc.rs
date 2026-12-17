@@ -347,6 +347,8 @@ fn decode_block_reply(
 
 mod query;
 pub use query::{query_bootstrap_blocks, query_client_blocks};
+mod verify;
+pub use verify::verify_peer;
 
 #[cfg(test)]
 mod tests {
