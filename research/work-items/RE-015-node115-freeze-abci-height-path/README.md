@@ -1,7 +1,7 @@
 RE-015 · node #115 STATIC_CONFIG consumer 0x5620340 (freeze_abci_height path)
 ==============================================================================
 
-- Component / issue: constants (#3909). Partial identity packet: one consumer FDE.
+- Component / issue: found in the constants consumer census (#3909); window attributed to **abci** (see Audit follow-up). Partial identity packet: one consumer FDE.
 - Target: artifacts/node/115/hl-node, SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
 - Toolchain: rustc +1.95.0, --edition=2021 --crate-type=rlib -C opt-level=3 -C overflow-checks=yes --emit=obj.
 - Static analysis only; the captured binary is never executed.
@@ -9,9 +9,23 @@ RE-015 · node #115 STATIC_CONFIG consumer 0x5620340 (freeze_abci_height path)
 Result
 ------
 
-| Window | Bytes | Raw-equal | Relocations placed | Registry |
+| Window | Bytes | Raw-equal (object.bin) | ET_REL relocation fields | Registry |
 | --- | ---: | ---: | ---: | --- |
-| 0x5620340..0x56203bb | 123 | 123/123 | 7/7 | newly registered: node115-constants-freeze-abci-height-path-5620340 |
+| 0x5620340..0x56203bb | 123 | 100/123, relocation-qualified | 7 (all destinations identified) | node115-abci-freeze-abci-height-path-5620340 (fp-abci.json) |
+
+Audit follow-up (2026-12-17)
+----------------------------
+
+The first version registered linked.bin, the object bytes with each relocation field filled with the node's own
+displacement, as a 123/123 raw-equal source. Those 23 differing bytes came from #115, not from a build. linked.bin is
+removed. The window source is now object.bin (the function bytes as rustc emitted them in lib.o) with the object's own
+7 relocation records (records.json `object_relocations`: GOTPCREL 9 x3, PC32 2 x4) as the mask: 100/123 raw-equal,
+relocation-qualified. Placing every relocation at its identified destination still reproduces the node bytes
+(`placed_destinations_equal_node`); that is a destination check, not byte credit.
+The window moved from constants to abci: its force vtable 0x64aa700 / Location 0x64aa6c0 are a crate-local copy
+outside the global_constants CGU (constants-CGU vtable is 0x6411220, RE-015-node115-static-config-force-instances),
+and the function builds the hyperliquid_data/freeze_abci_height path. The abci attribution is inferred from behavior;
+the owning crate is still unknown.
 
 lib.rs rebuilds this FDE as
 
