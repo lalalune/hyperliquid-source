@@ -194,3 +194,21 @@ fn sub_account_cap_case_insensitive_dedup_and_modify() {
     assert_eq!(modify_sub_account(&mut existing, addr(1), "Renamed"), Ok(TAG_SUCCESS));
     assert_eq!(existing[0].label, "Renamed");
 }
+
+#[test]
+fn modify_sub_account_keeping_own_label_is_not_a_duplicate() {
+    let mut existing = vec![
+        ExistingSubAccount { address: addr(1), label: "Alpha".to_string() },
+        ExistingSubAccount { address: addr(2), label: "beta".to_string() },
+    ];
+    // Keeping the same label, or only changing its case, succeeds.
+    assert_eq!(modify_sub_account(&mut existing, addr(1), "Alpha"), Ok(TAG_SUCCESS));
+    assert_eq!(modify_sub_account(&mut existing, addr(1), "ALPHA"), Ok(TAG_SUCCESS));
+    assert_eq!(existing[0].label, "ALPHA");
+    // Taking another sub-account's label is still a duplicate.
+    assert_eq!(
+        modify_sub_account(&mut existing, addr(1), "Beta"),
+        Err(SubAccountReject::DuplicateLabel)
+    );
+    assert_eq!(existing[0].label, "ALPHA");
+}
