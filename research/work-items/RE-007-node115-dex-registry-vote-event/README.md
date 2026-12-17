@@ -61,3 +61,49 @@ Reproduce
     python3 -m pytest -q tests/test_dex_registry_vote_event_115.py
 
 Licence: MIT (new code). No node binary was executed.
+
+## Lower caller binding audit for #3920
+
+At base `486bfa4129`, the stored comparison had 19 mask offsets but
+did not bind source RELA symbols to the target. The original unwrap was
+in main.rs. The independent probe now uses the observed first-clearinghouse
+site in [clearinghouses.rs](probe/src/clearinghouses.rs). Remapping
+`src` to `l1/src/dex_registry` gives the exact 37-byte path, line 11,
+column 29. An indexed slice accessor in exploration produced 690 bytes
+and moved the first constant reference from +0xbe to +0xc5. Retaining
+the first-element operation restored the original object body hash
+`b79d884501800947dc1ac6c088a399c5cf8d25b3ce98f6e2ee00af80b351dede`.
+No body, saved comparison, registry interval or gate changed.
+
+The [verifier](verify.py) uses the [limits packet](../RE-007-node115-dex-registry-limits/)
+ELF readers. It checks the calls at 0x2bdbd73 and 0x2c08451, two
+independent release builds in empty directories, exact function extent,
+zeroes at every unlinked field and identical source relocation records.
+It checks each node operand against the source symbol role and the
+pinned destination, including both references to the decimal divisor,
+the two conversion constants, the unwrap text, Location, Debug vtable
+size/alignment and its drop and format FDEs. The memcpy import uses
+GLOB_DAT at 0x64df508. Both unwind calls use the named PLT jump slot.
+All other indirect targets resolve through the GOT to exact FDE starts.
+The error and event destructors bind separately at 0x44e0810 and
+0x2c97170. Callee bodies and the loaded libc implementation remain open.
+
+The earlier second-copy exclusion above describes this packet only.
+RE-010 independently registered the other caller under action-dispatch.
+The registry test checks the exclusive lower allocation and rejects
+duplicate DEX credit. The verifier never compares the other caller.
+
+## Evidence
+
+- Change types: non-ui
+- Test results: Linux x86-64, Rust 1.95.0. The appended replay below uses the unchanged release profile, save-temps and the source path remap. Three probe tests cover the amount threshold, absent vote result and missing clearinghouse. The bridge response is synthetic.
+- Proof of change: All 19 redirects still pass mask-only comparison and now fail destination validation. The six original controls are retained. Exactly one previously registered 691-byte FDE is covered, with 616 bytes raw equal, all 615 non-RELA bytes equal and no operand placement.
+- Runtime logs: [offline.log](offline.log) preserves the earlier exploration and adds the clean replay with source symbols and resolved addresses. No captured program ran. Run from the repository root with the following commands.
+
+```sh
+v=research/work-items/RE-007-node115-dex-registry-vote-event
+python3 "$v/verify.py"
+cargo +1.95.0 test --offline --locked --manifest-path "$v/probe/Cargo.toml"
+cargo +1.95.0 test --offline --locked --manifest-path src/dex-registry/Cargo.toml
+python3 tools/run_tests.py --only tests/test_dex_registry_vote_event_115.py
+```
