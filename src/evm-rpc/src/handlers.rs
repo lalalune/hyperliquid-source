@@ -377,7 +377,7 @@ impl EvmRpcServer {
         let Ok(text) = std::str::from_utf8(body) else {
             return (200, error_envelope("null", JSONRPC_PARSE_ERROR, MSG_PARSE_ERROR));
         };
-        let Ok((val, raw_params)) = parse_requests(text) else {
+        let Ok((val, params_source)) = parse_requests(text) else {
             return (200, error_envelope("null", JSONRPC_PARSE_ERROR, MSG_PARSE_ERROR));
         };
 
@@ -394,12 +394,12 @@ impl EvmRpcServer {
                     if idx != 0 {
                         out.push(',');
                     }
-                    out.push_str(&self.handle_single_value(&item, raw_params[idx]));
+                    out.push_str(&self.handle_single_value(&item, params_source[idx]));
                 }
                 out.push(']');
                 (200, out)
             }
-            JsonVal::Object(_) => (200, self.handle_single_value(&val, raw_params[0])),
+            JsonVal::Object(_) => (200, self.handle_single_value(&val, params_source[0])),
             _ => (
                 200,
                 error_envelope("null", JSONRPC_INVALID_REQUEST, MSG_INVALID_REQUEST),
@@ -407,7 +407,7 @@ impl EvmRpcServer {
         }
     }
 
-    fn handle_single_value(&mut self, req: &JsonVal, raw_params: &[u8]) -> String {
+    fn handle_single_value(&mut self, req: &JsonVal, params_source: ParamsSource<'_>) -> String {
         let JsonVal::Object(_) = req else {
             return error_envelope("null", JSONRPC_INVALID_REQUEST, MSG_INVALID_REQUEST);
         };
@@ -431,7 +431,7 @@ impl EvmRpcServer {
         if matches!(method, Ok(EVM_RPC_WRITE_FORWARD_METHOD)) {
             // 0x16b3fb8 collapses only the two bytes "[]". A missing slice
             // takes the same 0x173f7f8 constructor with quoted error data.
-            if supplied.is_none() || raw_params == b"[]" {
+            if supplied.is_none() || params_source.raw == b"[]" {
                 return Self::forward_response(
                     &id_json,
                     Response::Error {
@@ -443,18 +443,8 @@ impl EvmRpcServer {
                     },
                 );
             }
-            if let Some(JsonVal::Object(fields)) = supplied {
-                if !fields.iter().any(|(key, _)| key == "bytes") {
-                    // 0x1700a96 consumes the brace before 0x1707fbc fixes the position.
-                    let error = node115_raw_response_translation::invalid_params_at(
-                        "missing field `bytes`",
-                        raw_params,
-                    );
-                    return Self::forward_response(&id_json, error);
-                }
-            }
             return self
-                .handle_forward(&id_json, supplied)
+                .handle_forward(&id_json, supplied, params_source)
                 .unwrap_or_else(|err| error_envelope(&id_json, err.code, &err.message));
         }
 
@@ -476,9 +466,37 @@ impl EvmRpcServer {
         }
     }
 
-    fn handle_forward(&mut self, id: &str, params: Option<&JsonVal>) -> Result<String, RpcError> {
-        let raw =
-            forward_bytes(params).ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
+    fn handle_forward(
+        &mut self,
+        id: &str,
+        params: Option<&JsonVal>,
+        source: ParamsSource<'_>,
+    ) -> Result<String, RpcError> {
+        let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
+        let value = match params {
+            Some(JsonVal::Array(args)) => args.first().ok_or_else(invalid)?,
+            Some(JsonVal::Object(fields)) => {
+                let Some((_, first)) = fields.iter().find(|(key, _)| key == "bytes") else {
+                    // 0x1700a96 consumes the brace before 0x1707fbc fixes the position.
+                    let error = node115_raw_response_translation::invalid_params_at(
+                        "missing field `bytes`",
+                        source.raw,
+                    );
+                    return Ok(Self::forward_response(id, error));
+                };
+                first
+            }
+            _ => return Err(invalid()),
+        };
+        // 0x1707b30 exits on a bad first value before scanning another key.
+        let raw = forward_bytes(value).ok_or_else(invalid)?;
+        if let Some(prefix) = source.duplicate {
+            let error = node115_raw_response_translation::invalid_params_at(
+                "duplicate field `bytes`",
+                prefix,
+            );
+            return Ok(Self::forward_response(id, error));
+        }
         let local = |err: ForwardError| RpcError::new(err.jsonrpc_code, err.message());
         forward_url_for_selector(self.backend.chain as u8).map_err(local)?;
         self.backend.forwarded_raw_txs.push(raw);
@@ -997,19 +1015,7 @@ impl EvmRpcServer {
 
 // The named visitor (0x1707920) skips unrelated keys and rejects a second
 // "bytes". Both forms enter 0x1702c60 and pass even empty buffers to the poll.
-fn forward_bytes(params: Option<&JsonVal>) -> Option<Vec<u8>> {
-    let value = match params? {
-        JsonVal::Array(args) => args.first()?,
-        JsonVal::Object(fields) => {
-            let mut matches = fields.iter().filter(|(name, _)| name == "bytes");
-            let (_, value) = matches.next()?;
-            if matches.next().is_some() {
-                return None;
-            }
-            value
-        }
-        _ => return None,
-    };
+fn forward_bytes(value: &JsonVal) -> Option<Vec<u8>> {
     match value {
         JsonVal::Str(text) => decode_raw_tx_hex(text.as_bytes()).ok(),
         // 0x1705877..0x17058a5 accepts integer tags only, unsigned payload < 256.
@@ -1185,28 +1191,34 @@ pub fn parse_json(input: &str) -> Result<JsonVal, ()> {
     parse_requests(input).map(|(value, _)| value)
 }
 
+#[derive(Clone, Copy, Default)]
+struct ParamsSource<'a> {
+    raw: &'a [u8],
+    duplicate: Option<&'a [u8]>,
+}
+
 // Keep lexical information for the last params key of each request.
 // JsonVal alone cannot distinguish [] from [ ] after whitespace removal.
-fn parse_requests(input: &str) -> Result<(JsonVal, Vec<&[u8]>), ()> {
+fn parse_requests(input: &str) -> Result<(JsonVal, Vec<ParamsSource<'_>>), ()> {
     let mut p = JsonParser {
         bytes: input.as_bytes(),
         pos: 0,
         depth: 0,
         request_depth: 1,
-        raw_params: Vec::new(),
+        params_source: Vec::new(),
     };
     p.skip_ws();
     if p.peek() == Some(b'[') {
         p.request_depth = 2;
     } else {
-        p.raw_params.push(b"");
+        p.params_source.push(ParamsSource::default());
     }
-    let v = p.parse_val()?;
+    let v = p.parse_val(false)?;
     p.skip_ws();
     if p.pos != p.bytes.len() {
         return Err(());
     }
-    Ok((v, p.raw_params))
+    Ok((v, p.params_source))
 }
 
 struct JsonParser<'a> {
@@ -1214,7 +1226,7 @@ struct JsonParser<'a> {
     pos: usize,
     depth: usize,
     request_depth: usize,
-    raw_params: Vec<&'a [u8]>,
+    params_source: Vec<ParamsSource<'a>>,
 }
 
 impl<'a> JsonParser<'a> {
@@ -1232,7 +1244,7 @@ impl<'a> JsonParser<'a> {
         }
     }
 
-    fn parse_val(&mut self) -> Result<JsonVal, ()> {
+    fn parse_val(&mut self, is_params: bool) -> Result<JsonVal, ()> {
         if self.depth >= 64 {
             return Err(());
         }
@@ -1243,7 +1255,7 @@ impl<'a> JsonParser<'a> {
             b'f' => self.expect_lit(b"false", JsonVal::Bool(false)),
             b'"' => self.parse_str().map(JsonVal::Str),
             b'[' => self.parse_array(),
-            b'{' => self.parse_object(),
+            b'{' => self.parse_object(is_params),
             b'-' | b'0'..=b'9' => self.parse_number(),
             _ => Err(()),
         }
@@ -1358,9 +1370,9 @@ impl<'a> JsonParser<'a> {
         }
         loop {
             if self.depth == 1 {
-                self.raw_params.push(b"");
+                self.params_source.push(ParamsSource::default());
             }
-            items.push(self.parse_val()?);
+            items.push(self.parse_val(false)?);
             self.skip_ws();
             match self.peek().ok_or(())? {
                 b',' => self.pos += 1,
@@ -1374,7 +1386,9 @@ impl<'a> JsonParser<'a> {
         }
     }
 
-    fn parse_object(&mut self) -> Result<JsonVal, ()> {
+    fn parse_object(&mut self, is_params: bool) -> Result<JsonVal, ()> {
+        let object_start = self.pos;
+        let mut seen_bytes = false;
         self.pos += 1;
         self.depth += 1;
         self.skip_ws();
@@ -1391,12 +1405,27 @@ impl<'a> JsonParser<'a> {
             if self.peek() != Some(b':') {
                 return Err(());
             }
+            if is_params && k == "bytes" {
+                if seen_bytes {
+                    // 0x1700a47 skips whitespace after the key but leaves the
+                    // colon unread. Preserve the first duplicate across later keys.
+                    let source = self.params_source.last_mut().ok_or(())?;
+                    source
+                        .duplicate
+                        .get_or_insert(&self.bytes[object_start..self.pos]);
+                }
+                seen_bytes = true;
+            }
             self.pos += 1;
             self.skip_ws();
             let start = self.pos;
-            let v = self.parse_val()?;
-            if self.depth == self.request_depth && k == "params" {
-                *self.raw_params.last_mut().ok_or(())? = &self.bytes[start..self.pos];
+            let capture = self.depth == self.request_depth && k == "params";
+            if capture {
+                *self.params_source.last_mut().ok_or(())? = ParamsSource::default();
+            }
+            let v = self.parse_val(capture)?;
+            if capture {
+                self.params_source.last_mut().ok_or(())?.raw = &self.bytes[start..self.pos];
             }
             entries.push((k, v));
             self.skip_ws();
