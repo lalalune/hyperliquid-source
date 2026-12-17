@@ -49,3 +49,45 @@ impl NestedScratch {
         Some(tag)
     }
 }
+
+use node115_nested_certificate_decision::{
+    Certificate, Context, StakeSetProvider, decide_nested, sigmap::SigMap,
+    signer::SignaturePrimitives,
+};
+
+impl NestedScratch {
+    /// Build the nested callback for RetainedRow::replay_admission.
+    /// Resolve the descriptor's opaque state and the QC collection header
+    /// against the same snapshot as the provider. No raw pointer is followed.
+    /// The diagnostic receives (current, observed) and must not return.
+    pub fn admission(
+        self,
+        resolve: impl FnOnce(u64, &[u8; 32]) -> ([u8; 0x90], SigMap),
+        provider: &impl StakeSetProvider,
+        primitives: &impl SignaturePrimitives,
+        diagnostic: fn([u64; 2], [u64; 2]) -> !,
+    ) -> impl FnOnce(&mut [u8; 72], &[u8; 0x68], u64) {
+        move |out, qc, state| {
+            let (context, sigs) = resolve(state, qc[..32].try_into().unwrap());
+            let word =
+                |bytes: &[u8], at: usize| u64::from_le_bytes(bytes[at..at + 8].try_into().unwrap());
+            let cert = Certificate {
+                sigs,
+                pair: [word(qc, 0x20), word(qc, 0x28)],
+                f30: word(qc, 0x30),
+                f38: word(qc, 0x38),
+                f40: word(qc, 0x40),
+                hash: qc[0x48..].try_into().unwrap(),
+            };
+            let ctx = Context {
+                pair: [word(&context, 0x50), word(&context, 0x58)],
+                quorum_fraction_bits: word(&context, 0x88),
+            };
+            let result = decide_nested(&cert, &ctx, provider, primitives);
+            if let Output::Diverges { current, observed } = result {
+                diagnostic(current, observed);
+            }
+            self.write(out, &result);
+        }
+    }
+}
