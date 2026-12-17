@@ -118,6 +118,10 @@ class TestCollectionsMonomorphCensus115(unittest.TestCase):
         live = byte_progress.load_registry(ROOT)['windows']
         for packet, start, end in (
             ('RE-002-node115-elf-json-small-map', 0x23a5040, 0x23a51b7),
+            ('RE-001-node115-foundation-small-map-json-wave2', 0x23a5040, 0x23a51b7),
+            ('RE-001-node115-foundation-small-map-json-wave3', 0x23a5040, 0x23a51b7),
+            ('RE-002-node115-elf-rmp-action-readers', 0x5ca92d0, 0x5ca933c),
+            ('RE-002-node115-elf-rmp-message-readers', 0x5ca92d0, 0x5ca933c),
             ('RE-002-node115-elf-rmp-struct-readers', 0x5ca92d0, 0x5ca933c),
         ):
             data = json.loads((PACKET.parent / packet / 'records.json').read_bytes())

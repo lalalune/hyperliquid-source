@@ -225,10 +225,10 @@ def build_scorecard(repo_root: Path) -> dict:
             'name': 'Data and executable integration',
             'status': 'open',
             'summary': (
-                'Complete target #115 ELF ground truth captured: 135,313 FDEs across 3 CIEs '
-                '(C++ __gxx_personality_v0 4,677/4,677 = 100% matched; Rust rust_eh_personality 42.48 MB remaining), '
-                '100% .got (7,584/7,584) and .got.plt (281/281) slot closure, 28,236/28,236 .data.rel.ro->.text FDE starts; '
-                'rebuilt hl-node .text is 4.28% of target in size.'
+                'Unified RR-04 audit (RE-002-i3929-rr04-data-and-executable-integration): 100% .init_array (168/168) & .fini_array (1/1), '
+                '99.87% .data.rel.ro relocs (52,198/52,267 incl. 571/571 .data dyn-trait ptrs & 28,236/28,236 FDE starts), '
+                'live coverage 11,176/13,973 (79.98%) .data.rel.ro FDEs & Rust LSDA CIE 52.79% B (C++ CIE 100%), toolchain aligned; '
+                'whole-binary integration remains open.'
             ),
         },
         {
