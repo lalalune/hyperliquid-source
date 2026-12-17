@@ -763,8 +763,10 @@ pub mod sweep {
 /// callee 0x23da5f0, then calls 0x23171a0 with eight references and drops the 0xa8-byte result
 /// (0x2437740). The order copy is a branchy per-variant copy: rustc 1.95 folds a derived clone of
 /// a concrete enum into a plain copy at MIR level, so this rebuild converts into a second type
-/// (`O2`/`K2`) with per-arm pattern bindings. Field names, types and the conversion are
-/// devices, not recovered source. Remaining differences: `census.py --diff 0x2415580`.
+/// (`O2`/`K2`) with a full identity match on the kind (tag byte forwarded unchanged in the
+/// non-payload arm). Field `b` is pointer-typed: with two adjacent u64 fields LLVM pairs the a/b
+/// loads into one 16-byte move, the target loads them as two scalars. Field names, types and the
+/// conversion are devices, not recovered source. Remaining differences: `census.py --diff 0x2415580`.
 
 pub mod ordnew {
     use core::hint::black_box;
@@ -776,16 +778,16 @@ pub mod ordnew {
 
     #[derive(Clone)]
     #[repr(C)]
-    pub struct Order { pub a: u64, pub b: u64, pub c: u64, pub d: u8, pub k: Kind, pub f: u64, pub asset: usize, pub g: u8, pub h: u8, pub cl: Option<[u8; 16]> }
+    pub struct Order { pub a: u64, pub b: *const u8, pub c: u64, pub d: u8, pub k: Kind, pub f: u64, pub asset: usize, pub g: u8, pub h: u8, pub cl: Option<[u8; 16]> }
 
     #[repr(u8)]
     pub enum K2 { A, B, C([u8; 6]) }
     #[repr(C)]
-    pub struct O2 { pub a: u64, pub b: u64, pub c: u64, pub d: u8, pub k: K2, pub f: u64, pub asset: usize, pub g: u8, pub h: u8, pub cl: Option<[u8; 16]> }
+    pub struct O2 { pub a: u64, pub b: *const u8, pub c: u64, pub d: u8, pub k: K2, pub f: u64, pub asset: usize, pub g: u8, pub h: u8, pub cl: Option<[u8; 16]> }
     impl From<&Order> for O2 {
         #[inline]
         fn from(o: &Order) -> O2 {
-            { let (c, d, k) = match *o { Order { c, d, k: Kind::C(x), .. } => (c, d, K2::C(x)), Order { d, c, ref k, .. } => (c, d, if let Kind::A = k { K2::A } else { K2::B }) }; O2 { a: o.a, b: o.b, c, d, k, f: o.f, asset: o.asset, g: o.g, h: o.h, cl: match o.cl { Some(x) => Some(x), None => None } } }
+            { let (c, d, k) = (o.c, o.d, match o.k { Kind::A => K2::A, Kind::B => K2::B, Kind::C(x) => K2::C(x) }); O2 { a: o.a, b: o.b, c, d, k, f: o.f, asset: o.asset, g: o.g, h: o.h, cl: match o.cl { Some(x) => Some(x), None => None } } }
         }
     }
     #[repr(C)]

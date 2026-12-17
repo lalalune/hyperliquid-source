@@ -273,13 +273,15 @@ by its `_t<address>` suffix.
   through (no sret), by-value argument record {Option<u64>, &order, &exchange, 16 B, u64, f64,
   [u8; 20]}, px = opt.unwrap_or(c), bounds-checked `spot_books[order.asset]`, a 0xc8-byte entry
   record for callee `0x23da5f0`, an eight-reference record for `0x23171a0` and an
-  unwinding drop of the 0xa8-byte result (`0x2437740`). The `ordnew` module builds 627 B
-  with 152 changed normalized lines (`census.py --diff 0x2415580`). Observed: the order record
+  unwinding drop of the 0xa8-byte result (`0x2437740`). The `ordnew` module builds 623 B
+  with 65 changed normalized lines (previous revision 627 B / 152) (`census.py --diff 0x2415580`). Observed: the order record
   is copied per variant (payload copied only for tag 2, the Option<[u8; 16]> payload only for
   flag 1). Measured on this toolchain: a derived `clone` of a concrete enum is folded to a
-  plain copy in MIR (`--emit=mir`), so the rebuild uses a conversion into a second type;
-  still different: a/b scalar loads, entry store order, the tag copy in the non-payload arm and
-  the frame size. No window is claimed; tried spellings are in `offline.log`.
+  plain copy in MIR (`--emit=mir`), so the rebuild uses a conversion into a second type
+  (full identity match on the kind, which forwards the tag byte as the target does). The target
+  loads the first two order words as two scalars; two adjacent u64 fields are paired into one
+  16-byte load, so field `b` is pointer-typed in the rebuild (a device). Still different: c/d
+  loads inside both arms in the target, entry store order, out-pointer spill and register choice. No window is claimed; tried spellings are in `offline.log`.
 - Unmatched, localized only: `0x469f430` (991 B, two direct callers `0x3c0933b`/`0x3c09355`
   and `0x3c4ab2c`/`0x3c4ab46` pass a four-reference record, flag 0/1 and the two halves of
   one element) reads the best bid and ask of a book: `assets.get(x.asset).unwrap()`, a

@@ -386,3 +386,22 @@ NEGATIVE RESULTS, scratch, built size / non-relocation differing bytes vs target
   sret return: mov rax, sret at exit, target has none; private fn called directly: no rax (ArgumentPromotion), but x promoted to a value: 977 B / 831
   x.asset as AtomicUsize load(Relaxed): pointer kept, 981 B / 786
   failure merge spellings: match (Ok,Ok)/(Err,_)|(_,Err): 975 B / 771 (kept); Err-first arms, and_then, Ok((na?, nb?)), sequential ?: 967-981 B; transposes in the match: 1062 B; Option<Result> match: 1030 B
+$ ordnew: kind conversion as a full identity match (o.c, o.d, match o.k { A => A, B => B, C(x) => C(x) }); Order/O2 field b: *const u8
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --generate
+GENERATED 20 windows / 11903 B (10886 raw-equal), 17 unique bodies, 3 unmatched attempts (after rebase onto the bbo near miss)
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
+PASS: 20/20 complete-FDE windows relocation-qualified, 11903 B (10886/11903 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --diff 0x2415580 | head -1
+0x2415580 target 635 B, built _ZN6ob_jem6ordnew18ob_ordnew_t241558017h1d91e24162986a3aE 623 B, 65 changed lines
+STEPS, scratch, built size / changed normalized lines vs target 0x2415580 (previous revision 627 B / 152):
+  full identity match on kind into K2, b still u64: 606 B / 120 (tag byte forwarded in the non-payload arm as in the target; a/b one 16-byte load)
+  + b: *const u8 (kept): 623 B / 65; b: &u8: 623 B / 65; a or b f64: 626 B / 69; b: Option<NonZeroU64>: 606 B / 120
+NEGATIVE RESULTS on the 623 B / 65 base:
+  c, d bound per arm (A, B, C arms; C arm first with d, c order; or-pattern A|B): 623-637 B / 65-74, three-way switch or c/d hoisted
+  two-arm C / rest with if-let, unreachable!, unreachable_unchecked, matches!, nested identity match: 644-645 B / 107, tag rebuilt
+  nested conversion helper fn conv(&Kind) -> K2: 632 B / 74
+  let book before let g (asset load first): 623 B / 73
+  entry literal orders (user..o reversed, k first): 608-616 B / 137-159 (on the 120 base)
+  niche kind Kind { S(Two), C([u8; 6]) }, Two { A, B }: 590-661 B / 106-163
+REMAINING (65 lines): c/d loaded after the arm join (target loads them inside both arms: c,d then d,c), out pointer spill
+  placement, entry stores user before the Vec/None fields in the target, callee-saved register choice.
