@@ -1,0 +1,175 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "name": "HttpClient::new",
+   "section": ".text._ZN11hl_hf_probe10HttpClient3new",
+   "start": 22676176,
+   "end": 22676950,
+   "bytes": 774,
+   "source_offset": 0,
+   "source_body_sha256": "84739ba987d5d8e9cd33aee7373c31428931b9e065586d5c342a6b48454b730e",
+   "target_body_sha256": "88410acf2a5518bb790d8415ee00def4f485207f939dd018baef8a2cedc8a771",
+   "raw_equal_bytes": 711,
+   "masked_bytes": 68,
+   "unmasked_equal": true,
+   "relocations_bound": 12,
+   "relocations": [
+    {
+     "offset": 25,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "destination": "0x64df480",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-native-w3-tls-0315"
+    },
+    {
+     "offset": 142,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$8make_mut17h5dea80bacbd7b8c9E.llvm.2136113549552276376",
+     "destination": "0x15ae6e0",
+     "bound": false,
+     "resolution": "unbound: no registered window expected for this symbol"
+    },
+    {
+     "offset": 224,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN10native_tls3imp12TlsConnector3new17h7761bb114c58b295E",
+     "destination": "0x475c2e0",
+     "bound": false,
+     "resolution": "unbound: no registered window expected for this symbol"
+    },
+    {
+     "offset": 272,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr52drop_in_place$LT$native_tls..TlsConnectorBuilder$GT$17hbec08cda41e5de96E.llvm.3144484691358828490",
+     "destination": "0x475be00",
+     "bound": true,
+     "resolution": "registered window node115-thinlto-475be00"
+    },
+    {
+     "offset": 539,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN5hyper6client6client7Builder5build17hd1ad0f5d4970f363E",
+     "destination": "0x15c86f0",
+     "bound": true,
+     "resolution": "registered window node115-w20-unattributed-a-15c86f0"
+    },
+    {
+     "offset": 596,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+     "destination": "0x64df490",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-reserve-failure-141e251"
+    },
+    {
+     "offset": 629,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr52drop_in_place$LT$native_tls..TlsConnectorBuilder$GT$17hbec08cda41e5de96E.llvm.3144484691358828490",
+     "destination": "0x475be00",
+     "bound": true,
+     "resolution": "registered window node115-thinlto-475be00"
+    },
+    {
+     "offset": 657,
+     "type": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.1b12e4ba6844baba4c1e3535c5a82dcd.3",
+     "rodata_hex": "63616c6c65642060526573756c743a3a756e77726170282960206f6e20616e2060457272602076616c7565",
+     "destination": "0x468b3f",
+     "bound": true,
+     "resolution": "constant equal to the rebuilt object (43 B)"
+    },
+    {
+     "offset": 664,
+     "type": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.1b12e4ba6844baba4c1e3535c5a82dcd.2",
+     "destination": "0x63ffe20",
+     "bound": false,
+     "resolution": "unbound: no registered window expected for this symbol"
+    },
+    {
+     "offset": 671,
+     "type": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.1b12e4ba6844baba4c1e3535c5a82dcd.1",
+     "destination": "0x63ff9c0",
+     "bound": false,
+     "resolution": "unbound: no registered window expected for this symbol"
+    },
+    {
+     "offset": 690,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed",
+     "destination": "0x64df6a0",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-std-1680c30"
+    },
+    {
+     "offset": 708,
+     "type": 4,
+     "addend": -4,
+     "symbol": ".text._ZN4core3ptr38drop_in_place$LT$native_tls..Error$GT$17h5cab2ff06a2174ffE",
+     "destination": "0x15ab270",
+     "bound": true,
+     "resolution": "registered window node115-w20-unattributed-a-15ab270"
+    },
+    {
+     "offset": 716,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": "0x64df4c0",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-std-1680cab"
+    },
+    {
+     "offset": 729,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr52drop_in_place$LT$native_tls..TlsConnectorBuilder$GT$17hbec08cda41e5de96E.llvm.3144484691358828490",
+     "destination": "0x475be00",
+     "bound": true,
+     "resolution": "registered window node115-thinlto-475be00"
+    },
+    {
+     "offset": 756,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h898ca06b63fe3b69E",
+     "destination": "0x64dfd80",
+     "bound": false,
+     "resolution": "unbound: no registered window expected for this symbol"
+    },
+    {
+     "offset": 764,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "destination": "0x63f0a50",
+     "bound": true,
+     "resolution": ".plt stub of JUMP_SLOT _Unwind_Resume"
+    },
+    {
+     "offset": 770,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": "0x64df4c0",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-std-1680cab"
+    }
+   ]
+  }
+ ]
+}
