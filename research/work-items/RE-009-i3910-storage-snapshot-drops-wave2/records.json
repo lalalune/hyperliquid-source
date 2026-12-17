@@ -1,0 +1,492 @@
+{
+  "schema_version": 1,
+  "packet": "RE-009-i3910-storage-snapshot-drops-wave2",
+  "target": {
+    "node": 115,
+    "path": "artifacts/node/115/hl-node",
+    "size": 105896032,
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "compiler": {
+    "rustc_version": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "flags": "--edition=2024 --crate-type=bin -C opt-level=3 -C overflow-checks=yes -C lto=thin -C codegen-units=16 (+ zero-dep jem_shim rlib)"
+  },
+  "summary": {
+    "window_count": 4,
+    "total_bytes": 2305,
+    "raw_equal_bytes": 2054,
+    "masked_relocations": 66,
+    "non_relocation_differences": 0
+  },
+  "bodies_sha256": "99da6eb4d9f148811e64bff19e0c4ce58f4ad895bc55dd700bdae831fbb5d8cb",
+  "records": [
+    {
+      "id": "node115-fp-i3910-storage-snapshot-trio-drop-208-24a9b70",
+      "label": "storage drop_in_place<Swap208> snapshot selector trio/pair (stride 208, 0x24a9b70)",
+      "component": "storage",
+      "symbol": "_ZN4core3ptr44drop_in_place$LT$snapshot_drops..Swap208$GT$17hb3979b41e29c72e0E",
+      "start": 38443888,
+      "end": 38444840,
+      "length": 952,
+      "source_offset": 0,
+      "source_body_sha256": "b7e46128d4617d39bc661c94ea10450bda643b0ea7d741e4e5a17fc46a31d024",
+      "target_body_sha256": "b4ba5b50413b3d08087d99e79cf3c2b9212c9238e628fe3ddc181d11badfe935",
+      "relocations": [
+        {
+          "offset": 80,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 144,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 195,
+          "size": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 255,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 296,
+          "size": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 351,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 421,
+          "size": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 452,
+          "size": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 496,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 573,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 623,
+          "size": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 633,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 639,
+          "size": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 716,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 765,
+          "size": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 779,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 791,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 802,
+          "size": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 808,
+          "size": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 814,
+          "size": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 860,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 909,
+          "size": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 926,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 936,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 942,
+          "size": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 948,
+          "size": 4,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "raw_equal_bytes": 854,
+      "non_relocation_bytes": 848,
+      "non_relocation_equal_bytes": 848,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3910-storage-snapshot-trio-drop-200-24aa210",
+      "label": "storage drop_in_place<Swap200> snapshot selector trio/pair (stride 200, 0x24aa210)",
+      "component": "storage",
+      "symbol": "_ZN4core3ptr44drop_in_place$LT$snapshot_drops..Swap200$GT$17hec9412ada1ee3533E",
+      "start": 38445584,
+      "end": 38446536,
+      "length": 952,
+      "source_offset": 952,
+      "source_body_sha256": "45ea53c06eac8d0925c48694f670ac2159ee5c16724b9bfbde51436d7069979c",
+      "target_body_sha256": "87a28591b62655e2896ab906806de69331ac447b4e41756c581e71083c88344e",
+      "relocations": [
+        {
+          "offset": 80,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 144,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 195,
+          "size": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 255,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 296,
+          "size": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 351,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 421,
+          "size": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 452,
+          "size": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 496,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 573,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 623,
+          "size": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 633,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 639,
+          "size": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 716,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 765,
+          "size": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 779,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 791,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 802,
+          "size": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 808,
+          "size": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 814,
+          "size": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 860,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 909,
+          "size": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 926,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 936,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 942,
+          "size": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 948,
+          "size": 4,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "raw_equal_bytes": 854,
+      "non_relocation_bytes": 848,
+      "non_relocation_equal_bytes": 848,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3910-storage-snapshot-node168-drop-230af10",
+      "label": "storage drop_in_place<Node168> recursive snapshot node (stride 168, 0x230af10)",
+      "component": "storage",
+      "symbol": "_ZN4core3ptr44drop_in_place$LT$snapshot_drops..Node168$GT$17h3042507d17c817c0E.llvm.7879437310300795240",
+      "start": 36744976,
+      "end": 36745273,
+      "length": 297,
+      "source_offset": 1904,
+      "source_body_sha256": "3a79f224da91b991105295aa59483220601c50b0ddbd15b9c4db4205403c6fde",
+      "target_body_sha256": "efeb6c6afcc31dfa23ec1b19e4b7a1fb70010e3630017d17fb0d5be79ff5634a",
+      "relocations": [
+        {
+          "offset": 30,
+          "size": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 51,
+          "size": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 97,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 129,
+          "size": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 164,
+          "size": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 209,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 240,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 258,
+          "size": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 279,
+          "size": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 287,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 293,
+          "size": 4,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "raw_equal_bytes": 253,
+      "non_relocation_bytes": 253,
+      "non_relocation_equal_bytes": 253,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3910-storage-missing-field-err-4e342b0",
+      "label": "storage missing_field error formatter wrapper (0x4e342b0)",
+      "component": "storage",
+      "symbol": "_ZN14snapshot_drops17missing_field_err17hf1625366d7e434ffE",
+      "start": 82002608,
+      "end": 82002712,
+      "length": 104,
+      "source_offset": 2201,
+      "source_body_sha256": "1b1011f2d4e88fede83f453c2e3abccd167119fcbbd86670c4c202956ede383b",
+      "target_body_sha256": "87c445d3ab0eaf910c5ecaa1fe3a86f2d7ee6ecfd0d9299a21fb4614b88017c6",
+      "relocations": [
+        {
+          "offset": 28,
+          "size": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 40,
+          "size": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "raw_equal_bytes": 93,
+      "non_relocation_bytes": 92,
+      "non_relocation_equal_bytes": 92,
+      "relocation_qualified": true
+    }
+  ]
+}
