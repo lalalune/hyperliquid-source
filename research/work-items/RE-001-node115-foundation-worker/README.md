@@ -108,9 +108,22 @@ The handoff, sampler poll, two inner polls, cumulative snapshot and
 owned wake helper still differ. Their raw comparisons are excluded.
 The interval iterator is semantically reconstructed without byte credit.
 The driver uses a small observer sink to retain code and is never executed.
-The 138 passing tests use only local reconstruction code. No runtime
+The recorded 138 tests came from a crate build with optional Tokio
+dependencies, which main does not have. They use only local code. No runtime
 identity or full component completion is claimed. New code is MIT.
 Published crates retain their own licenses.
+
+## Migration
+
+From [PR #11214](https://github.com/lalalune/hyperliquid-source/pull/11214).
+A rebuild on 2026-12-17 used main's supervision and scheduled sources,
+Tokio 1.53.1 with parking_lot 0.12.3 and only its rt, sync and time
+features. It reproduced rebuilt.hex exactly, including both monitor bodies. The
+records differed only in compiler-generated symbol names, so the strict
+record comparison at the end of verify.py stopped. The bodies, bindings
+and controls had already passed. The module
+stays outside the crate build because its dependencies are not vendored
+there. Its tests are in [checks.rs](checks.rs): 15 passed on this source.
 
 ## Replay
 
@@ -126,8 +139,13 @@ for i in a b; do
         --manifest-path "$p/Cargo.toml" --offline --locked --release -j2
     bash "$p/build.sh" "$w/out" "$w/alloc/release/deps" "$w/tokio/release/deps" "$w/wake/release/deps"
     python3 -B "$p/verify.py" "$w/out"
+    r="$w/wake/release/deps" t="$w/tokio/release/deps"
+    rustc +1.95.0 --crate-name checks --edition=2024 -C overflow-checks=yes --test -o "$w/checks" \
+        -L "dependency=$t" -L "dependency=$r" --extern "tokio=$(echo "$t"/libtokio-*.rlib)" \
+        --extern "parking_lot=$(echo "$t"/libparking_lot-*.rlib)" --extern "tracing=$(echo "$r"/libtracing-*.rlib)" \
+        --extern "futures_util=$(echo "$r"/libfutures_util-*.rlib)" --extern "rustc_hash=$(echo "$r"/librustc_hash-*.rlib)" "$p/checks.rs"
+    "$w/checks"
 done
-cargo +1.95.0 test --offline --locked --manifest-path src/node115-base/Cargo.toml --features tokio-supervision -j2
 ```
 
 ## Handoff follow-up

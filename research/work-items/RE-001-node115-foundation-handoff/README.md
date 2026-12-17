@@ -49,6 +49,17 @@ spans. The original feature graph is unknown. The ordinary library
 configuration remains unchanged. Its [separate comparison](../RE-001-node115-foundation-worker/records.json)
 still differs. Independent code is MIT. Crates retain upstream licenses.
 
+## Migration
+
+From [PR #11214](https://github.com/lalalune/hyperliquid-source/pull/11214).
+A rebuild on 2026-12-17 used main's supervision and scheduled sources,
+Tokio 1.53.1 with parking_lot 0.12.3 and only its rt, sync and time
+features. It reproduced rebuilt.hex exactly with log 0.4.28. The
+records differed only in compiler-generated symbol names, so the strict
+record comparison at the end of verify.py stopped. The bodies, bindings
+and controls had already passed. Tests follow the
+[worker packet](../RE-001-node115-foundation-worker/README.md#migration).
+
 ## Replay
 
 First build the two sets of worker dependencies following the
@@ -65,5 +76,4 @@ for i in a b; do
         "$w/wake/release/deps" "$w/log/release/deps"
     python3 -B "$p/verify.py" "$w/handoff"
 done
-cargo +1.95.0 test --offline --locked --manifest-path src/node115-base/Cargo.toml --features tokio-supervision -j2
 ```
