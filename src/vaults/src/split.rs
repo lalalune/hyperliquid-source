@@ -4,9 +4,7 @@
 
 use std::collections::BTreeMap;
 
-use crate::{
-    checked_ratio, sat_add_i64, sat_sub_i64, sat_trunc_i64, Address, TINY_EPS, USD_SCALE,
-};
+use crate::{checked_ratio, sat_add_i64, sat_sub_i64, sat_trunc_i64, Address, TINY_EPS, USD_SCALE};
 
 /// Depositor record subset read and updated by `0x44af2f0`.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -22,6 +20,7 @@ pub struct SplitEntry {
 /// Request inputs to [`execute_vault_split`] (`0x44af2f0`).
 #[derive(Clone, Debug)]
 pub struct SplitRequest {
+    /// Only the low dword selects child traversal (0x44af376 and 0x44ada58).
     pub vault_tag: u64,
     pub vault: Address,
     pub leader: Address,
@@ -93,15 +92,67 @@ fn split_cast(x: f64) -> i64 {
 pub fn execute_vault_split<E, A>(
     req: &SplitRequest,
     state: &mut SplitState,
-    mut equity_of: E,
+    equity_of: E,
     mut apply_reweight: A,
 ) -> SplitOutcome
 where
     E: FnMut(Address) -> i64,
     A: FnMut(&mut SplitState, Address, i64, i64),
 {
+    split_with_equity(req, state, equity_of, |state, key, delta, total, _| {
+        apply_reweight(state, key, delta, total)
+    })
+}
+
+/// Run the split with the normal weight update at 0x44afcdd. Amount calls
+/// must return normally. A positive delta repeats the owner and qualifying
+/// child lookups using the same source as the initial equity calculation.
+/// The reporter receives diagnostics from the nested weight update only.
+pub fn execute_reweighted_split(
+    req: &SplitRequest,
+    state: &mut SplitState,
+    equity_of: impl FnMut(Address) -> i64,
+    report: impl FnMut(crate::weight_update::OverflowSite),
+) -> SplitOutcome {
+    use crate::weight_update::{AmountOwner, Value, WeightChange};
+
+    split_with_equity(req, state, equity_of, |state, key, delta, total, equity| {
+        let owner = AmountOwner {
+            key: req.vault,
+            mode: req.vault_tag as u32,
+            children: Some(&req.child_vaults),
+        };
+        let change = WeightChange::prepare_with_lookups(total, delta, owner, equity, report);
+        // The first lookup already established occupancy. Only ratios are
+        // rewritten, so neither the vacancy seed nor row tails are consumed.
+        let mut weights = state
+            .entries
+            .iter()
+            .map(|(&address, entry)| {
+                (
+                    address,
+                    Value {
+                        ratio: entry.share_fraction,
+                        tail: [0; 40],
+                    },
+                )
+            })
+            .collect();
+        change.write_back(&mut weights, key, [0; 12]);
+        for (address, entry) in &mut state.entries {
+            entry.share_fraction = weights[address].ratio;
+        }
+    })
+}
+
+fn split_with_equity<E: FnMut(Address) -> i64>(
+    req: &SplitRequest,
+    state: &mut SplitState,
+    mut equity_of: E,
+    apply_reweight: impl FnOnce(&mut SplitState, Address, i64, i64, &mut E),
+) -> SplitOutcome {
     let mut total = equity_of(req.vault);
-    if req.vault_tag == 2 && !req.child_vaults.is_empty() {
+    if req.vault_tag as u32 == 2 && !req.child_vaults.is_empty() {
         for &child in &req.child_vaults {
             let (sum, _) = sat_add_i64(total, equity_of(child));
             total = sum;
@@ -169,7 +220,7 @@ where
         -raw_apply
     };
 
-    apply_reweight(state, req.depositor, negative_delta, total);
+    apply_reweight(state, req.depositor, negative_delta, total, &mut equity_of);
 
     let Some(entry_now) = state.entries.get_mut(&req.depositor) else {
         return SplitOutcome::MissingAfterApplyPanic;
@@ -219,4 +270,61 @@ where
         debit_spend: spend,
         apply_negative_delta: negative_delta,
     })
+}
+
+#[test]
+fn split_reweights_both_rows_before_settling_the_depositor() {
+    // RE-001-node115-vault-weight-update/split-writeback, case 50.
+    let req = SplitRequest {
+        vault_tag: 0x4542_3f3c_0000_0002,
+        vault: [0; 20],
+        leader: [7; 20],
+        depositor: [3; 20],
+        child_vaults: vec![[1; 20], [5; 20]],
+        ratio: 0.125,
+        commission_rate: 0.1,
+        limit: 100_000_000,
+        first_balance: 1_000_000,
+        second_balance: 1_000_000,
+    };
+    let mut state = SplitState {
+        counter: 1_000_000_000,
+        entries: BTreeMap::from([
+            (
+                req.depositor,
+                SplitEntry {
+                    share_fraction: 0.25,
+                    basis_units: 5000,
+                    net_slot: 4000,
+                },
+            ),
+            (
+                [5; 20],
+                SplitEntry {
+                    share_fraction: 0.125,
+                    basis_units: 7000,
+                    net_slot: -90,
+                },
+            ),
+        ]),
+    };
+    let result = execute_reweighted_split(
+        &req,
+        &mut state,
+        |key| match key[0] {
+            0 => 4_000_000,
+            1 => 3_000_000,
+            5 => 1_000_000,
+            _ => unreachable!(),
+        },
+        |_| unreachable!(),
+    );
+    assert!(matches!(result, SplitOutcome::Settled(_)));
+    for row in state.entries.values() {
+        assert_eq!(row.share_fraction.to_bits(), 4594314991293244562);
+    }
+    let payer = state.entries[&req.depositor];
+    assert_eq!((payer.basis_units, payer.net_slot), (2500, -896250));
+    let other = state.entries[&[5; 20]];
+    assert_eq!((other.basis_units, other.net_slot), (7000, -90));
 }
