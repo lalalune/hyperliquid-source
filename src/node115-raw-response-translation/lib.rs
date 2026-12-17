@@ -16,7 +16,6 @@ pub enum Data {
 #[derive(Debug, PartialEq, Eq)]
 pub enum Boundary {
     String,
-    FiniteFloat,
     Object,
 }
 #[derive(Debug, PartialEq, Eq)]
@@ -54,7 +53,8 @@ fn append(value: &Data, out: &mut Vec<u8>) -> Result<(), Boundary> {
             decimal(n.unsigned_abs(), out);
         }
         Data::Float(n) if !n.is_finite() => out.extend_from_slice(b"null"),
-        Data::Float(_) => return Err(Boundary::FiniteFloat),
+        // 0x173f1fb uses the same finite formatter as fee-history ratios.
+        Data::Float(n) => out.extend_from_slice(zmij::Buffer::new().format_finite(*n).as_bytes()),
         Data::Array(values) => {
             out.push(b'[');
             for (i, value) in values.iter().enumerate() {
@@ -305,21 +305,35 @@ mod tests {
         );
     }
     #[test]
-    fn stop_keeps_already_written_prefix() {
-        let d = Data::Array(vec![Data::Unsigned(1), Data::Float(1.5)]);
+    fn finite_error_data_continues_through_nested_values() {
+        let data = Data::ObjectEntries(vec![
+            ("fee".into(), Data::Array(vec![
+                Data::Float(-0.0), Data::Float(1.5), Data::Float(1e-6),
+                Data::Float(1e-5), Data::Float(1e16), Data::Float(f64::INFINITY),
+            ])),
+            ("retry".into(), Data::Bool(false)),
+        ]);
         assert_eq!(
-            encode_selected(&d),
-            Err(BeforeHelper {
-                boundary: Boundary::FiniteFloat,
-                prefix: b"[1,".to_vec()
+            finish_decoded(b" ", 0, error(Some(data), -32603)),
+            Finished::Response(Response::Error {
+                tag: 1,
+                category: 6,
+                code: -32603,
+                message: b"server message".to_vec(),
+                data: Some(br#"{"fee":[-0.0,1.5,1e-6,0.00001,1e+16,null],"retry":false}"#.to_vec()),
             })
         );
-        let structured = Data::ObjectEntries(vec![
-            ("z".into(), Data::String("line\n".into())),
-            ("a".into(), Data::Float(1.5)),
-        ]);
-        assert_eq!(encode_selected(&structured),
-                   Err(BeforeHelper { boundary: Boundary::FiniteFloat, prefix: br#"{"z":"line\n","a":"#.to_vec() }));
+    }
+    #[test]
+    fn stop_keeps_already_written_prefix() {
+        let value = Data::Array(vec![Data::Float(1.5), Data::Object]);
+        assert_eq!(
+            encode_selected(&value),
+            Err(BeforeHelper {
+                boundary: Boundary::Object,
+                prefix: b"[1.5,".to_vec()
+            })
+        );
     }
     #[test]
     fn response_keeps_object_entry_order_and_recursively_quotes_text() {
