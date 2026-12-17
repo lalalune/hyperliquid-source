@@ -3,8 +3,8 @@ use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::rc::Rc;
 
 use node115_abci::state::restore::{
-    ABCI_STATE_TAG, POST_RESTORE_MARKER, RestoreFields, RestoreRequest, RestoreRuntime,
-    restore_verified_state,
+    ABCI_STATE_TAG, CheckpointFormat, POST_RESTORE_MARKER, RestoreFields, RestoreRequest,
+    RestoreRuntime, restore_verified_state,
 };
 
 #[derive(Clone, Debug, Default)]
@@ -64,6 +64,7 @@ struct TestConfig {
     trace: Trace,
     found: Option<String>,
     fail_resolve: bool,
+    invalid_path: bool,
     fail_load: bool,
     panic_in_decode: bool,
     state_height: u64,
@@ -108,9 +109,29 @@ impl RestoreRuntime for MockRuntime {
         })
     }
 
-    fn decode_checkpoint(tag: &str) -> Result<Box<Self::Decoded>, Self::Error> {
+    fn validate_path(_: &str) -> Result<(), Self::Error> {
+        TEST_CFG.with(|c| {
+            if c.borrow().invalid_path {
+                Err("invalid")
+            } else {
+                Ok(())
+            }
+        })
+    }
+
+    fn resolve_name(path: &str, leading_slash: bool) -> (u8, Vec<u8>) {
+        assert_eq!(path, "resolved/abci_state");
+        assert!(!leading_slash);
+        (9, b"checkpoint.RmP".to_vec())
+    }
+
+    fn decode_checkpoint(
+        tag: &str,
+        format: CheckpointFormat,
+    ) -> Result<Box<Self::Decoded>, Self::Error> {
         TEST_CFG.with(|c| {
             let c = c.borrow();
+            assert_eq!(format, CheckpointFormat::Rmp);
             c.trace.push(format!("decode:{tag}"));
             assert!(!c.panic_in_decode, "decode_panic");
             if c.fail_load {
@@ -428,4 +449,57 @@ fn decode_failure_releases_context_before_checkpoint_without_materializing() {
             ]
         );
     }
+}
+
+#[test]
+fn extension_uses_resolver_bytes_and_low_tag() {
+    use CheckpointFormat::{Other, Rmp};
+    for (tag, name, expected) in [
+        (9, b".rmp".as_slice(), Other),
+        (9, b"..", Other),
+        (9, b"..Rmp", Rmp),
+        (8, b"a.rmp", Other),
+        (9, b"d/.RmP", Rmp),
+        (9, b"a.rmp.", Other),
+        (9, b"a.rmp\0", Other),
+        (9, b"\xff.rMp", Rmp),
+        (9, b"", Other),
+    ] {
+        assert_eq!(CheckpointFormat::from_resolution(tag, name), expected);
+    }
+}
+
+#[test]
+fn invalid_path_drops_both_inputs_before_decode() {
+    let trace = Trace::default();
+    TEST_CFG.with(|c| {
+        *c.borrow_mut() = TestConfig {
+            trace: trace.clone(),
+            found: Some("bad".into()),
+            invalid_path: true,
+            ..Default::default()
+        }
+    });
+    assert!(
+        catch_unwind(AssertUnwindSafe(|| restore_verified_state::<MockRuntime>(
+            RestoreRequest {
+                dir: "/data".into(),
+                height: 7
+            },
+            TrackedCtx {
+                trace: trace.clone()
+            }
+        )))
+        .is_err()
+    );
+    assert_eq!(
+        trace.snapshot(),
+        [
+            "config:init",
+            "find:/data:7",
+            "resolve:abci_state",
+            "drop:ctx",
+            "drop:found:bad"
+        ]
+    );
 }

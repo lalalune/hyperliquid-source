@@ -40,6 +40,28 @@ pub struct RestoreFields {
     pub advt_seal_3ee0: u16,
 }
 
+/// Loader choice at 0x422e4f7. The fallback format remains opaque.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum CheckpointFormat {
+    Other,
+    Rmp,
+}
+
+impl CheckpointFormat {
+    /// The resolver supplies a byte span only for tag 9. Scan that entire
+    /// span, including any separators, without interpreting it as UTF-8.
+    pub fn from_resolution(tag: u8, name: &[u8]) -> Self {
+        if tag == 9 && name != b".." {
+            if let Some(dot) = name.iter().rposition(|&b| b == b'.') {
+                if dot != 0 && name[dot + 1..].eq_ignore_ascii_case(b"rmp") {
+                    return Self::Rmp;
+                }
+            }
+        }
+        Self::Other
+    }
+}
+
 /// Boundary hooks executed by [`restore_verified_state`].
 pub trait RestoreRuntime {
     type Found;
@@ -51,8 +73,14 @@ pub trait RestoreRuntime {
     fn ensure_config_initialized();
     fn find_checkpoint(dir: &String, height: u64) -> Option<Self::Found>;
     fn resolve_state_tag(tag: &&str) -> String;
-    /// Path loader at 0x422e410. Only its success payload reaches the builder.
-    fn decode_checkpoint(tag: &str) -> Result<Box<Self::Decoded>, Self::Error>;
+    /// Includes the invalid-path error conversion at 0x422e4c1.
+    fn validate_path(path: &str) -> Result<(), Self::Error>;
+    /// Resolver at 0x5cab560 with fixed request tag 6 and flags 0x0201.
+    fn resolve_name(path: &str, leading_slash: bool) -> (u8, Vec<u8>);
+    fn decode_checkpoint(
+        path: &str,
+        format: CheckpointFormat,
+    ) -> Result<Box<Self::Decoded>, Self::Error>;
     /// Materializer at 0x3c2e860. Its result has no second error discriminant.
     fn materialize(
         decoded: Self::Decoded,
@@ -74,7 +102,11 @@ fn load_state<R: RestoreRuntime>(
     found: R::Found,
     ctx: R::LoadContext,
 ) -> Result<Box<R::State>, R::Error> {
-    let decoded = R::decode_checkpoint(tag)?;
+    R::validate_path(tag)?;
+    let (kind, name) = R::resolve_name(tag, tag.starts_with('/'));
+    let format = CheckpointFormat::from_resolution(kind, &name);
+    // Resolution selects the loader. Both loaders still receive the original path.
+    let decoded = R::decode_checkpoint(tag, format)?;
     let state = R::materialize(*decoded, found, ctx);
     Ok(Box::new(state))
 }
