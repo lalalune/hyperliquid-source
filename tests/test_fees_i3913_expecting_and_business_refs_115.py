@@ -40,9 +40,8 @@ class TestFeesExpectingAndBusinessRefs115(unittest.TestCase):
         self.assertEqual(len(prev_entries), 73)
         tmp_reg = REPO_ROOT / "work" / "i3913" / "test-check-base.json"
         tmp_reg.parent.mkdir(parents=True, exist_ok=True)
-        cur_reg = json.loads(
-            (REPO_ROOT / "research" / "byte-windows.json").read_text(encoding="utf-8")
-        )
+        # Materialize the sharded registry: rebuild.py reads --registry with json.loads.
+        cur_reg = byte_progress.load_registry(REPO_ROOT)
         by_id = {w["id"]: i for i, w in enumerate(cur_reg["windows"])}
         for old_w in prev_entries:
             cur_reg["windows"][by_id[old_w["id"]]] = old_w
