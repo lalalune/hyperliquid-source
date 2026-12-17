@@ -174,6 +174,21 @@ class PredicateTests(unittest.TestCase):
                 {}, e, lambda o, x: (0, big)), 1)
         self.assertEqual((e["f80"], e["fa0"]), (11, 55))
 
+    def test_malformed_status_still_marks_element_attempted(self):
+        # The flag store precedes the status read: a status that
+        # is not an exact integer byte (or a return that is not a
+        # pair) refuses, but the attempt is recorded either way.
+        for raw in ((0.0, result()), ("0", result()), (True, result()),
+                    (None, result()), None, (0,)):
+            e = elt(f80=101, f88=102, f90=103, f98=104, fa0=105)
+            with self.assertRaises((ValueError, TypeError)):
+                subject.lazy_materialize_predicate(
+                    {}, e, lambda o, x, raw=raw: raw)
+            self.assertEqual(e["flag"], 1)
+            self.assertEqual(
+                (e["f80"], e["f88"], e["f90"], e["f98"], e["fa0"]),
+                (101, 102, 103, 104, 105))
+
     def test_packet_records(self):
         records = json.loads((PACKET / "records.json").read_text())
         self.assertEqual(records["task"], "RE-001")
