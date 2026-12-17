@@ -1,6 +1,6 @@
 #![forbid(unsafe_code)]
 #![allow(dead_code)]
-//! Clean-room MIT candidate for node #115 FDE 0x2a0bf50 (evm_store.rs:488).
+//! Clean-room MIT candidate for node #115 FDE 0x2a0c920 (evm_store.rs:322, block_x). PARTIAL: not byte-equal.
 use std::future::Future;
 use std::pin::Pin;
 use std::sync::Arc;
@@ -28,13 +28,17 @@ pub enum Tx {
     Eip7702 { input: bytes::Bytes, a: bytes::Bytes, b: bytes::Bytes, access: Vec<([u8; 20], Vec<[u8; 32]>)>, auth: Vec<[u8; 100]>, pad: [u64; 9] },
 }
 pub struct T120 { pub tx: Tx, pub logs: Option<Vec<Log>>, pub pad: [u64; 5] }
-pub struct T38 { pub key: String, pub val: Val }
-pub enum Val { Map(std::collections::BTreeMap<u64, String>), List(Vec<String>) }
-pub enum Tail { Map(std::collections::BTreeMap<String, Vec<u8>>), Deque(std::collections::VecDeque<T38>) }
-pub struct Block { pub header: Header, pub txs: Vec<T28>, pub rc: Vec<T120>, pub tail: Tail, pub extra: [u64; 3] }
-impl Block { pub fn into_header(self) -> Header { self.header } }
+pub struct T38 { pub head: [u64; 3], pub node: Node }
+pub struct E58 { pub a: bytes::Bytes, pub b: Vec<u8>, pub c: Vec<u8>, pub pad: u64 }
+#[derive(PartialEq, Eq, PartialOrd, Ord)]
+pub struct K40 { pub b: bytes::Bytes, pub x: u64 }
+pub enum A48 { WithBytes(u64, bytes::Bytes), Other([u64; 5]) }
+pub enum Node { Map(std::collections::BTreeMap<K40, A48>), Deque(std::collections::VecDeque<E58>) }
+pub enum Tail { Map(std::collections::BTreeMap<u64, Node>), Deque(std::collections::VecDeque<T38>) }
+pub struct Block { pub header: ABlock, pub txs: Vec<T28>, pub rc: Vec<T120>, pub tail: Tail, pub extra: [u64; 3] }
+impl Block { pub fn into_header(self) -> ABlock { self.header } }
 #[inline(never)]
-fn mk_block(v: u64) -> Result<Block, E32> { std::hint::black_box(Ok(Block { header: Header::A(HA { v: vec![1], pad: [v; 107] }), txs: Vec::new(), rc: Vec::new(), tail: Tail::Map(Default::default()), extra: [v; 3] })) }
+fn mk_block(v: u64) -> Result<Block, E32> { std::hint::black_box(Ok(Block { header: ABlock { header: AHeader { opt: Some(v), pad1: [v; 6], extra_data: bytes::Bytes::new(), rest: [v; 84] }, seal: [v; 6], body: ABody { transactions: Vec::new(), ommers: Vec::new(), withdrawals: None } }, txs: Vec::new(), rc: Vec::new(), tail: Tail::Map(Default::default()), extra: [v; 3] })) }
 pub struct Leaf { pub buf: [u64; 10] }
 impl Drop for Leaf {
     #[inline(never)]
@@ -72,20 +76,17 @@ pub async fn caller_a(store: &Store, tag: BlockTag) -> usize {
     match get_block_at(store, tag, 1, Extra17::default()).await { Ok(Some(_)) => 1, Ok(None) => 2, Err(_) => 3 }
 }
 pub async fn caller_b(store: &Store, tag: BlockTag) -> usize {
-    match get_block_at(store, tag, 2, Extra17(true, [3; 16])).await { Ok(Some(Block { header: Header::B(_), .. })) => 1, Ok(_) => 2, Err(_) => 4 }
+    match get_block_at(store, tag, 2, Extra17(true, [3; 16])).await { Ok(Some(Block { header: ABlock { header: AHeader { opt: None, .. }, .. }, .. })) => 1, Ok(_) => 2, Err(_) => 4 }
 }
 pub async fn caller_c(store: &Store, tag: BlockTag) -> usize {
-    match get_block_at(store, tag, 3, Extra17::default()).await { Ok(Some(Block { header: Header::A(_), .. })) => 9, Ok(_) => 2, Err(_) => 5 }
+    match get_block_at(store, tag, 3, Extra17::default()).await { Ok(Some(Block { header: ABlock { header: AHeader { opt: Some(_), .. }, .. }, .. })) => 9, Ok(_) => 2, Err(_) => 5 }
 }
 pub async fn other_fetch(store: &Store) -> usize {
     match fetch_block(store.bytes.clone(), store.handle.clone(), 4, Extra17::default()).await { Ok(_) => 1, Err(_) => 7 }
 }
 pub async fn block_x(store: &Store, arg: u64, tag: BlockTag, latest: u64, extra: Extra17) -> Result<Option<X>, RpcErr> {
-    match get_block_at(store, tag, latest, extra).await {
-        Err(e) => Err(conv_err(e)),
-        Ok(None) => Ok(None),
-        Ok(Some(b)) => conv(b.into_header(), arg),
-    }
+    let Some(Block { header, .. }) = get_block_at(store, tag, latest, extra).await? else { return Ok(None) };
+    conv(header, arg)
 }
 pub async fn caller_x1(store: &Store, tag: BlockTag) -> usize {
     match block_x(store, 9, tag, 7, Extra17::default()).await { Ok(Some(_)) => 1, Ok(None) => 2, Err(_) => 3 }
@@ -106,9 +107,9 @@ pub fn sink_tx_b(t: Option<Tx>, u: Vec<Tx>) { std::hint::black_box((&t, &u)); }
 #[inline(never)]
 pub fn sink_tx_c(t: Box<Tx>) { std::hint::black_box(&t); }
 #[inline(never)]
-pub fn sink_iter_a(m: std::collections::BTreeMap<String, Vec<u8>>) { let it = m.into_iter(); std::hint::black_box(&it); }
+pub fn sink_iter_a(m: std::collections::BTreeMap<u64, Node>) { let it = m.into_iter(); std::hint::black_box(&it); }
 #[inline(never)]
-pub fn sink_iter_b(m: std::collections::btree_map::IntoIter<String, Vec<u8>>) { std::hint::black_box(&m); }
+pub fn sink_iter_b(m: std::collections::btree_map::IntoIter<u64, Node>) { std::hint::black_box(&m); }
 #[inline(never)]
 pub fn sink_t38_a(v: Vec<T38>) { std::hint::black_box(&v); }
 #[inline(never)]
