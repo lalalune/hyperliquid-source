@@ -18,7 +18,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 2,338,363 | 3,120 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 539,320 | 548 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 383,549 | 431 |
-| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 276,838 | 613 |
+| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 277,870 | 617 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 217,144 | 652 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 433,887 | 471 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 172,681 | 243 |
@@ -74,9 +74,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 55,219,765/83,719,936 bytes (65.95772%). Raw-equal positions: 53,193,173/83,719,936 (63.53704%). Whole ELF reproduced: no.
+Compared .text: 55,220,797/83,719,936 bytes (65.95896%). Raw-equal positions: 53,194,082/83,719,936 (63.53813%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 111,761 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 111,765 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -105179,6 +105179,10 @@ Of 135,313 node #115 unwind-index entries, 111,761 start at the address of a com
 | [TwapSpec::sp Compound::serialize_field (borrowed &mut Vec<u8>, 0x5aae170)](../research/work-items/RE-006-node115-orderbook-fde-wave4/README.md) | `0x5aae170..0x5aae2b2` | first-party rebuild | 302/322 (93.79%) |
 | [TwapSpec::d Compound::serialize_field (borrowed &mut Vec<u8>, 0x2e48d40)](../research/work-items/RE-006-node115-orderbook-fde-wave4/README.md) | `0x2e48d40..0x2e48dbe` | first-party rebuild | 114/126 (90.48%) |
 | [TwapSpec::d Compound::serialize_field (borrowed &mut Vec<u8>, 0x5aafa10)](../research/work-items/RE-006-node115-orderbook-fde-wave4/README.md) | `0x5aafa10..0x5aafa8e` | first-party rebuild | 114/126 (90.48%) |
+| [Book crossed-market diagnostic formatter (0x241e4b0)](../research/work-items/RE-006-i3915-crossed-book-format/README.md) | `0x241e4b0..0x241e670` | first-party rebuild | 397/448 (88.62%) |
+| [Book crossed-market diagnostic formatter (0x241f050)](../research/work-items/RE-006-i3915-crossed-book-format/README.md) | `0x241f050..0x241f210` | first-party rebuild | 398/448 (88.84%) |
+| [SideMap crossed-market diagnostic formatter (0x22f4120)](../research/work-items/RE-006-i3915-crossed-book-format/README.md) | `0x22f4120..0x22f4164` | first-party rebuild | 57/68 (83.82%) |
+| [SideMap crossed-market diagnostic formatter (0x22f4ee0)](../research/work-items/RE-006-i3915-crossed-book-format/README.md) | `0x22f4ee0..0x22f4f24` | first-party rebuild | 57/68 (83.82%) |
 | [l1/clearinghouse OutcomeKind RMP visit_str (0x25d3ca0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x25d3ca0..0x25d3d42` | first-party clean-room rebuild | 162/162 (100.00%) |
 | [l1/clearinghouse OutcomeKind RMP visit_str (0x44649e0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x44649e0..0x4464a82` | first-party clean-room rebuild | 162/162 (100.00%) |
 | [l1/clearinghouse OutcomeKind RMP visit_str (0x5479a10)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x5479a10..0x5479ab2` | first-party clean-room rebuild | 162/162 (100.00%) |
