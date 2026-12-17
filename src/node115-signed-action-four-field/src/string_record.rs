@@ -25,6 +25,47 @@ pub fn encode_string_record(
     };
 
     let action = word(0)?;
+    if action == 0xa8 {
+        // 0x2408af0 serializes the validator before both native integers.
+        let chain = HyperliquidChain::from_byte(*record.get(76)?)?;
+        let undelegate = *record.get(77)?;
+        if undelegate > 1 {
+            return None;
+        }
+        let mut out = prefix.to_vec();
+        if mode == ContainerMode::Map {
+            out.push(0x87);
+            write_str(&mut out, b"type");
+        } else {
+            out.push(0x97);
+        }
+        write_str(&mut out, b"tokenDelegate");
+        field_str(
+            &mut out,
+            mode,
+            "signatureChainId",
+            &u256_hex(record[8..40].try_into().ok()?),
+        );
+        field_str(
+            &mut out,
+            mode,
+            "hyperliquidChain",
+            chain.as_str().as_bytes(),
+        );
+        field_str(
+            &mut out,
+            mode,
+            "validator",
+            &address_hex(record[56..76].try_into().ok()?),
+        );
+        field_u64(&mut out, mode, "wei", word(40)?);
+        if mode == ContainerMode::Map {
+            write_str(&mut out, b"isUndelegate");
+        }
+        out.push(0xc2 | undelegate);
+        field_u64(&mut out, mode, "nonce", word(48)?);
+        return Some(out);
+    }
     if action == 0xd4 {
         // 0x240e9f8 reads only the first byte after the action word.
         let selector = *b"eizup".get(*record.get(8)? as usize)?;
@@ -210,6 +251,31 @@ fn address_hex(bytes: &[u8; 20]) -> [u8; 42] {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn delegation_keeps_wei_and_nonce_on_opposite_sides_of_flag() {
+        let mut r = [0; 78];
+        r[0] = 0xa8;
+        r[40] = 128;
+        r[48..56].copy_from_slice(&65536u64.to_le_bytes());
+        r[75] = 0xab;
+        let encode = |r: &[u8]| encode_string_record(&[], ContainerMode::Array, r, 0, &[]);
+        for end in 0..78 {
+            assert!(encode(&r[..end]).is_none());
+        }
+        for flag in 0..=255 {
+            r[77] = flag;
+            if flag < 2 {
+                let bytes = encode(&r).unwrap();
+                assert!(bytes.starts_with(b"\x97\xadtokenDelegate"));
+                assert!(bytes.ends_with(
+                    &[&b"00ab\xcc\x80"[..], &[0xc2 | flag], b"\xce\0\x01\0\0"].concat()
+                ));
+            } else {
+                assert!(encode(&r).is_none());
+            }
+        }
+    }
 
     #[test]
     fn agent_has_only_an_abstraction_byte() {
