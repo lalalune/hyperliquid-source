@@ -27,6 +27,7 @@ PACKET_DIR = Path(__file__).resolve().parent
 REPO_ROOT = PACKET_DIR.parents[2]
 sys.path.insert(0, str(REPO_ROOT / "tools"))
 import byte_progress  # noqa: E402
+from verify_packets import parse_manifest  # noqa: E402
 from elf_index import sections  # noqa: E402
 
 BINARY_PATH = REPO_ROOT / "artifacts" / "node" / "115" / "hl-node"
@@ -621,6 +622,16 @@ def run_build(registry_path: Path, write: bool, delta_path: Path | None) -> dict
         total_placed_fields += len(placements)
 
     placed_blob = b"".join(placed_chunks)
+    # Python identifies the packet producer. Authenticate that provenance before
+    # replaying it on a different interpreter. All placements were recomputed above.
+    python_version = sys.version.split()[0]
+    if not write:
+        archived = COMPARISON_JSON.read_bytes()
+        rows = parse_manifest(PACKET_DIR / "MANIFEST.sha256")
+        if (sha256_bytes(archived), COMPARISON_JSON.name) not in rows:
+            raise ValueError("comparison.json does not match packet manifest")
+        python_version = json.loads(archived)["tool_versions"]["python"]
+
     comparison = {
         "schema_version": 1,
         "work_item": PACKET_DIR.name,
@@ -632,7 +643,7 @@ def run_build(registry_path: Path, write: bool, delta_path: Path | None) -> dict
             "sha256": EXPECTED_BINARY_SHA256,
         },
         "tool_versions": {
-            "python": sys.version.split()[0],
+            "python": python_version,
             "rustc": rustc_ver,
         },
         "independent_anchors": {
