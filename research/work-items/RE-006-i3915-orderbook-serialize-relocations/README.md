@@ -1,12 +1,12 @@
 # RE-006-i3915-orderbook-serialize-relocations
 
-Independent zero-peeking relocation placement for Linux x86-64 **Hyperliquid `hl-node` #115**
+Relocation operands predicted from other parts of Linux x86-64 **Hyperliquid `hl-node` #115**
 (`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`) uncovered first-party
 `orderbook` `Serialize::serialize` windows (Issue `#3915`).
 
 Strictly disjoint from `research/work-items/RE-006-i3915-orderbook-relocations-raw-equal` (zero overlapping window IDs).
 
-## Method (Zero Target-`.text` Peeking on `orderbook`)
+## Method
 
 1. Pure ELF `.dynsym` (`memcpy`) and `.rela.dyn` `.got` inversions from matched dependency windows.
 2. Blind 4-byte-aligned `.rodata` relative jump-table scanning (`rodata_jtable`) and unique
@@ -34,3 +34,6 @@ Strictly disjoint from `research/work-items/RE-006-i3915-orderbook-relocations-r
 python3 research/work-items/RE-006-i3915-orderbook-serialize-relocations/rebuild.py --check
 python3 -O -B -m unittest -v tests/test_orderbook_i3915_serialize_relocations_115.py
 ```
+
+**Where the operand values come from.** They are read out of #115 itself: its relocation tables and `.rodata`, and the code of matched windows of other components.
+The prediction is fixed before the window being checked is compared, but it is not independent of the target.
