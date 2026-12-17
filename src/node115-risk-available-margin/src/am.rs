@@ -1,0 +1,148 @@
+//! Node 115 0x3beb700, UserState::available_margin (risk, issue 3916). MIT.
+//! Rebuilt by research/work-items/RE-007-node115-risk-available-margin/verify.py.
+use crate::margin_resolver::Store;
+use crate::margin_user_state::MarginRequirement;
+use crate::position_summary::{report_saturation, summary, Position, Summary};
+use std::collections::{BTreeMap, VecDeque};
+use std::num::NonZeroU8;
+
+pub enum L1Map<K, V> {
+    Small(VecDeque<(K, V)>),
+    Large(BTreeMap<K, V>),
+}
+impl<K: Ord, V> L1Map<K, V> {
+    #[inline]
+    pub fn get(&self, key: &K) -> Option<&V> {
+        match self {
+            Self::Small(deque) => deque
+                .binary_search_by(|(k, _)| k.cmp(key))
+                .ok()
+                .and_then(|idx| deque.get(idx).map(|(_, v)| v)),
+            Self::Large(map) => map.get(key),
+        }
+    }
+}
+
+pub struct Row {
+    pub w: [u64; 4],
+    pub px: i64,
+    pub z: [u64; 7],
+}
+pub struct Oracle {
+    pub rows: Vec<Row>,
+}
+impl Oracle {
+    #[inline]
+    pub fn px(&self, asset: u64) -> i64 {
+        self.rows[(asset % 10000) as usize].px
+    }
+}
+
+pub struct UserState {
+    pub positions: L1Map<u64, Position>,
+}
+
+pub struct Cross {
+    pub account_value: i64,
+    pub margin_used: u64,
+    pub ntl: u64,
+    pub other: i64,
+}
+
+#[inline(never)]
+/// Stand-in for the cross-margin account fold at 0x3beb980 (994 B, not compared).
+/// Only its signature matters here: the caller passes the same seven arguments
+/// and reads the first two of four returned words.
+pub fn cross_summary(s: &UserState, filter: bool, req: MarginRequirement, cap: NonZeroU8, o: &Oracle, st: &Store) -> Cross {
+    std::hint::black_box((s, filter, req as u8, cap, o, st));
+    Cross { account_value: std::hint::black_box(0), margin_used: 0, ntl: 0, other: 0 }
+}
+
+impl UserState {
+    #[inline]
+    /// Borrowed lookup; the caller copies the 64-byte position (0x3beb88e).
+    pub fn position(&self, asset: u64) -> Option<Position> {
+        self.positions.get(&asset).copied()
+    }
+
+    /// Clean-room model of node 115 0x3beb700 (user_state.rs:89:60).
+    /// None folds the whole account through 0x3beb980; Some(asset) summarises
+    /// one isolated position through 0x448b800 and requires the isolated variant.
+    pub fn available_margin(&self, asset: Option<u64>, req: MarginRequirement, cap: NonZeroU8, o: &Oracle, st: &Store) -> i64 {
+        let (value, used) = match asset {
+            Some(asset) => {
+                let Some(pos) = self.position(asset) else { return 0 };
+                match summary(&pos, o.px(asset), req, cap, st) {
+                    Summary::Isolated(d, f) => (f.0, d.requirement),
+                    Summary::Cross(_) => unreachable!(),
+                }
+            }
+            None => {
+                let c = cross_summary(self, false, req, cap, o, st);
+                (c.account_value, c.margin_used)
+            }
+        };
+        let used = i64::try_from(used).unwrap();
+        let (r, overflow) = value.overflowing_sub(used);
+        if overflow {
+            report_saturation(0);
+            value.saturating_sub(used)
+        } else {
+            r
+        }
+    }
+}
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::margin_resolver::CustomTables;
+    use std::num::NonZeroU32;
+
+    fn store() -> Store {
+        Store { prefix: [0; 6], custom: CustomTables::Tree(Default::default()), unknown: 0, default_metadata: 0 }
+    }
+
+    fn pos(mode: u32, balance: i64, size: i64) -> Position {
+        Position { mode, leverage: NonZeroU32::new(4).unwrap(), balance, size, unknown: [0; 4], table_id: 0 }
+    }
+
+    fn oracle() -> Oracle {
+        Oracle { rows: (0..3).map(|i| Row { w: [0; 4], px: 10 * (i + 1), z: [0; 7] }).collect() }
+    }
+
+    fn cap() -> NonZeroU8 {
+        NonZeroU8::new(10).unwrap()
+    }
+
+    #[test]
+    fn missing_position_is_zero() {
+        let s = UserState { positions: L1Map::Small(VecDeque::new()) };
+        assert_eq!(s.available_margin(Some(1), MarginRequirement::Initial, cap(), &oracle(), &store()), 0);
+    }
+
+    #[test]
+    fn isolated_value_minus_requirement_in_both_layouts() {
+        let o = oracle();
+        let small = UserState { positions: L1Map::Small(VecDeque::from([(10_001, pos(1, 100, 8))])) };
+        let large = UserState { positions: L1Map::Large(BTreeMap::from([(10_001, pos(1, 100, 8))])) };
+        for s in [small, large] {
+            // px = rows[10_001 % 10_000] = 20, notional 160, value 260, initial 160 / 4 = 40.
+            assert_eq!(s.available_margin(Some(10_001), MarginRequirement::Initial, cap(), &o, &store()), 220);
+        }
+    }
+
+    #[test]
+    #[should_panic(expected = "unreachable")]
+    fn cross_position_in_isolated_query_panics() {
+        let s = UserState { positions: L1Map::Small(VecDeque::from([(0, pos(0, 1, 1))])) };
+        s.available_margin(Some(0), MarginRequirement::Zero, cap(), &oracle(), &store());
+    }
+
+    #[test]
+    fn cross_query_uses_fold() {
+        let s = UserState { positions: L1Map::Small(VecDeque::new()) };
+        assert_eq!(s.available_margin(None, MarginRequirement::Zero, cap(), &oracle(), &store()), 0);
+    }
+}

@@ -1,0 +1,39 @@
+2026-12-17 risk-b, issue 3916. Commands run from the repository root on Linux x86-64; the target is read as data only.
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+$ python3 research/work-items/RE-007-node115-risk-available-margin/verify.py --rebuild
+RE-007-node115-risk-available-margin a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x3beb700..0x3beb972: 626 B, 569 raw equal, 568/570 non-relocation bytes equal (differing offsets [45, 294]), relocation_qualified=False, 14 relocation fields resolved, rebuilt twice identical, rejected ['short source', 'missing relocation', 'flipped opcode']
+
+$ python3 research/work-items/RE-007-node115-risk-available-margin/verify.py
+RE-007-node115-risk-available-margin a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x3beb700..0x3beb972: 626 B, 569 raw equal, 568/570 non-relocation bytes equal (differing offsets [45, 294]), relocation_qualified=False, 14 relocation fields resolved
+
+$ python3 -m unittest tests.test_risk_available_margin_115 -v
+test_committed_body_is_checked (tests.test_risk_available_margin_115.AvailableMargin115Test.test_committed_body_is_checked) ... ok
+test_corrupted_body_is_rejected (tests.test_risk_available_margin_115.AvailableMargin115Test.test_corrupted_body_is_rejected) ... ok
+test_manifest_matches_files (tests.test_risk_available_margin_115.AvailableMargin115Test.test_manifest_matches_files) ... ok
+test_rebuild_is_identical (tests.test_risk_available_margin_115.AvailableMargin115Test.test_rebuild_is_identical) ... ok
+test_record_is_partial_not_credited (tests.test_risk_available_margin_115.AvailableMargin115Test.test_record_is_partial_not_credited) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.366s
+
+OK
+
+$ overlaps.py (repo-wide node115 window overlap scan; prints nothing when clean)
+
+$ cd src/node115-risk-available-margin && cargo +1.95.0 test --offline -q
+running 17 tests
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
