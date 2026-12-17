@@ -67,11 +67,22 @@ class TestActionWireI3912TaggedArmNewtypeFields115(unittest.TestCase):
         self.assertEqual(trial["caller_sites"], [{"site_va": "0x36b3af1", "target_va": "0x36ab460"}])
 
         # Cross-check against research/byte-windows.json once synced on main
-        bw = json.loads((ROOT / "research/byte-windows.json").read_bytes())
+        sys.path.insert(0, str(ROOT / "tools"))
+        import byte_progress
+
+        bw = byte_progress.load_registry(ROOT, ROOT / "research/byte-windows.json")
         by_id = {w["id"]: w for w in bw["windows"]}
+        by_start = {w["start"]: w for w in bw["windows"] if w.get("target") == "node115"}
         present = [r for r in doc["records"] if r["id"] in by_id]
         if present:
-            self.assertEqual(len(present), 3)
+            for r in doc["records"]:
+                w = by_start[r["start"]]
+                self.assertEqual((w["start"], w["end"]), (r["start"], r["end"]))
+                self.assertEqual(w["target_body_sha256"], r["target_body_sha256"])
+                if r["id"] not in by_id:
+                    self.assertEqual(r["start"], 0x44B91B0)
+                    self.assertTrue(w["evidence"].startswith("research/work-items/RE-010-alt-action-serializers/"))
+            self.assertEqual(len(present), 2)
             rec_rel = str((PACKET / "records.json").relative_to(ROOT))
             bin_rel = str((PACKET / "rebuilt.bin").relative_to(ROOT))
             self.assertEqual(
@@ -82,7 +93,7 @@ class TestActionWireI3912TaggedArmNewtypeFields115(unittest.TestCase):
                 bw["evidence_sha256"][bin_rel],
                 hashlib.sha256((PACKET / "rebuilt.bin").read_bytes()).hexdigest(),
             )
-            for r in doc["records"]:
+            for r in present:
                 w = by_id[r["id"]]
                 self.assertEqual(w["component"], "action-wire")
                 self.assertNotIn("dependency", w)

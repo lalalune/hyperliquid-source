@@ -545,6 +545,25 @@ pub mod pxctx {
     }
 }
 
+/// `l1/src/books.rs:14:16` (0x2360700): a list of book indices collected into
+/// `(index, &books[index])` pairs. The iterator (slice begin, end, `&Vec<Book>`) is passed by
+/// reference; each element is a checked `books[i]` (one panic site).
+pub mod bookrefs {
+    use crate::Book;
+
+    #[inline(never)]
+    pub fn ob_book_refs_t2360700<'a, F>(it: core::iter::Map<core::slice::Iter<'a, usize>, F>) -> Vec<(usize, &'a Book)>
+    where
+        F: FnMut(&'a usize) -> (usize, &'a Book),
+    {
+        it.collect()
+    }
+
+    pub fn book_refs<'a>(idx: &'a [usize], books: &'a Vec<Book>) -> Vec<(usize, &'a Book)> {
+        ob_book_refs_t2360700(idx.iter().map(|&i| (i, &books[i])))
+    }
+}
+
 /// Keeps the entry points reachable from the throwaway bin.
 pub static KEEP: (
     fn(&ExL, usize, &[u8; 20], bool) -> Result<(), L1Err>,
@@ -555,6 +574,7 @@ pub static KEEP: (
     fn(&mut ExM, u64) -> Result<(), L1Err>,
     fn(&pxctx::Cx, usize, &Vec<pxctx::Bk>) -> pxctx::Out,
     fn(&pxctx::Cx, usize, &Vec<pxctx::Bk>) -> u64,
+    for<'a> fn(&'a [usize], &'a Vec<Book>) -> Vec<(usize, &'a Book)>,
 ) = (
     ExL::ob_cancel_user_books_t55c7b00,
     ExM::ob_cancel_user_books_t55c7e10,
@@ -564,4 +584,5 @@ pub static KEEP: (
     ExM::ob_quote_off_t2c53550,
     pxctx::ob_ctx_px_t3c11b90,
     pxctx::ob_ctx_lv_t3c11570,
+    bookrefs::book_refs,
 );

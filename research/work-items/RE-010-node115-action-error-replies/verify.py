@@ -282,6 +282,9 @@ def check_code_and_lazy(elf, facts):
     need(elf.location(ONCE_LOCATION) == ONCE_RS, 'Once location')
     registry = json.loads((ROOT / 'research' / 'byte-windows.json').read_text())
     windows = registry['windows'] if isinstance(registry, dict) else registry
+    # The index also lists shard files (research/byte-windows/*.json) holding the other windows.
+    for shard in registry.get('shards', []) if isinstance(registry, dict) else []:
+        windows = windows + json.loads((ROOT / shard).read_text())['windows']
     labels = {w.get('start'): w.get('label', '') for w in windows if isinstance(w, dict)}
     for start, word in REGISTERED.items():
         need(word in labels.get(start, ''), 'byte-windows label of %#x lacks %r' % (start, word))

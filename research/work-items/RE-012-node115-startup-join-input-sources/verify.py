@@ -195,6 +195,46 @@ def text(insn):
     return f'{h(insn.address)} {insn.mnemonic} {insn.op_str}'.strip()
 
 
+MOVES = {'mov', 'movups', 'movaps', 'movdqu', 'movdqa', 'movupd', 'movapd', 'movq', 'movd', 'movss', 'movsd'}
+
+
+def plain_store(insn):
+    """A move whose destination (operand 0) is memory: the value written is operand 1 itself."""
+    ops = insn.operands
+    return insn.mnemonic in MOVES and len(ops) == 2 and ops[0].type == x86.X86_OP_MEM
+
+
+def store_source(insn):
+    """What a store writes, as decoded: the register or immediate of a plain move, else the instruction."""
+    if plain_store(insn):
+        src, size = insn.operands[1], insn.operands[0].size
+        if src.type == x86.X86_OP_REG:
+            return insn.reg_name(src.reg)
+        if src.type == x86.X86_OP_IMM:
+            return h(src.imm & ((1 << (8 * size)) - 1))
+    return f'{insn.mnemonic} {insn.op_str}'
+
+
+def use_role(insn, reg):
+    """How the instruction at a hop's use site consumes canonical register reg, or None.
+
+    A plain store must write reg itself ('stored value'); a call must receive it in an argument
+    register; any other instruction must read it (Capstone read set), as an address part or operand."""
+    if plain_store(insn):
+        src = insn.operands[1]
+        return 'stored value' if src.type == x86.X86_OP_REG and canon(insn, src.reg) == reg else None
+    if insn.mnemonic == 'call':
+        return 'call argument' if reg in ARG_REGS else None
+    if reg not in {canon(insn, r) for r in insn.regs_access()[0]}:
+        return None
+    for op in insn.operands:
+        if op.type == x86.X86_OP_MEM and op.mem.base and canon(insn, op.mem.base) == reg:
+            return 'address base'
+        if op.type == x86.X86_OP_MEM and op.mem.index and canon(insn, op.mem.index) == reg:
+            return 'address index'
+    return 'register operand'
+
+
 def exact(elf, va, hexbytes, what):
     raw = bytes.fromhex(hexbytes)
     need(elf.read(va, len(raw)) == raw, f'bytes at {va:#x}: {what}')
@@ -487,8 +527,9 @@ class Flow:
                 continue
             for sp, off in sorted(av):
                 if sp == space and off < lo + n and lo < off + op.size:
-                    # several possible addresses: a may-write that neither covers nor fixes a value
-                    return ('store' if len(av) == 1 else 'maystore', a, off, op.size)
+                    # several possible addresses: a may-write that neither covers nor fixes a value;
+                    # the decoded source operand travels with the writer so every record pins it
+                    return ('store' if len(av) == 1 else 'maystore', a, off, op.size, store_source(i))
         return None
 
     def writes_reg(self, a, reg):
@@ -734,7 +775,7 @@ class Flow:
 
 def fmt(e):
     if e[0] in ('store', 'maystore'):
-        return f'{e[0]} {h(e[1])} [{h(e[2])}/{e[3]}]'
+        return f'{e[0]} {h(e[1])} [{h(e[2])}/{e[3]}] <- {e[4]}'
     if e[0] == 'memcpy':
         src = ','.join(f'{s}+{h(o)}' for s, o in sorted(e[4] or ())) or 'unknown'
         return f'memcpy {h(e[1])} dst+{h(e[2])} n {h(e[3]) if e[3] is not None else "var"} src {src}'
@@ -748,11 +789,20 @@ def vals(v):
 
 
 # ---------------------------------------------------------------- hop checks
+def bind(f, use, reg, what, kind):
+    """The register a hop traces must be the one the decoded instruction at use stores, reads or passes."""
+    i = f.insns[use]
+    role = use_role(i, reg)
+    need(role is not None, f'{kind} {reg} at {h(use)} ({what}): {text(i)} does not consume {reg}')
+    return text(i), role
+
+
 def reg_hop(f, use, reg, expect, what, fact=None):
+    use_insn, role = bind(f, use, reg, what, 'reaching')
     d, roots = f.reg_defs(use, reg, fact)
     got = sorted(text(f.insns[a]) for a in d)
     need(not roots and got == sorted(expect), f'reaching {reg} at {h(use)} ({what}): {got} roots {[h(r) for r in roots]}')
-    rec = {'use': h(use), 'reg': reg, 'defs': got, 'meaning': what}
+    rec = {'use': h(use), 'use_insn': use_insn, 'role': role, 'reg': reg, 'defs': got, 'meaning': what}
     if fact:
         rec['path_fact'] = f'{fact[0]}d {"!=" if fact[2] == "ne" else "=="} {fact[1]}'
     return rec
@@ -776,9 +826,10 @@ def obj_hop(f, use, space, lo, n, expect, what):
 
 
 def value(f, a, reg, expect, what):
+    use_insn, role = bind(f, a, reg, what, 'value of')
     got = vals(f.at(a, reg))
     need(got == sorted(expect), f'value of {reg} at {h(a)} ({what}): {got}')
-    return {'at': h(a), 'reg': reg, 'values': got, 'meaning': what}
+    return {'at': h(a), 'use_insn': use_insn, 'role': role, 'reg': reg, 'values': got, 'meaning': what}
 
 
 def x_hop(f, resume, use, lo, n, expect, initial, what):
@@ -814,7 +865,7 @@ def poll_function(elf, ext):
     need(base == 0x603ef0 and len(arms) == 6, 'state dispatch table')
     # The only write of the state byte on normal flow, and the state values that reach it.
     writers = [e for e in f.census('F', 0x58, 1)]
-    need([fmt(e) for e in writers] == [f'store {h(SUSPEND_STORE)} [0x58/1]'], f'state byte writers {[fmt(e) for e in writers]}')
+    need([fmt(e) for e in writers] == [f'store {h(SUSPEND_STORE)} [0x58/1] <- al'], f'state byte writers {[fmt(e) for e in writers]}')
     d, roots = f.reg_defs(SUSPEND_STORE, 'rax')
     states = {}
     for a in sorted(d):
@@ -865,7 +916,7 @@ def chain_byte(f, resume):
     hops = [
         reg_hop(f, 0x2ad8679, 'rcx', ['0x2ad7396 movzx ecx, byte ptr [rbx + 0x3aa]', '0x2ad8648 movzx ecx, byte ptr [rsp + 0x30]'],
                 'byte stored to +0x959: fresh [rsp+0x30] or the saved +0x3aa'),
-        slot_hop(f, 0x2ad8648, 0x30, 1, ['store 0x2ad72de [0x30/1]', 'store 0x2ad8479 [0x30/1]'], '[rsp+0x30] chain byte'),
+        slot_hop(f, 0x2ad8648, 0x30, 1, ['store 0x2ad72de [0x30/1] <- al', 'store 0x2ad8479 [0x30/1] <- bpl'], '[rsp+0x30] chain byte'),
         reg_hop(f, 0x2ad8479, 'rbp', ['0x2ad83e1 movzx ebp, byte ptr [rbx + 0x7a]'], 'fresh path: byte +0x7a'),
         reg_hop(f, 0x2ad72de, 'rax', ['0x2ad72d7 movzx eax, byte ptr [rbx + 0x962]'], 'resume path: saved byte +0x962'),
         reg_hop(f, 0x2ad847e, 'rbp', ['0x2ad83e1 movzx ebp, byte ptr [rbx + 0x7a]'], '+0x962 saves byte +0x7a'),
@@ -877,19 +928,19 @@ def chain_byte(f, resume):
         reg_hop(f, 0x2ad71af, 'rax', ['0x2ad718c mov rax, qword ptr [rbx + 0x38]'], 'rax = [F+0x38] in the unresumed arm'),
     ]
     fields = [
-        x_hop(f, resume, 0x2ad9ec1, 0x959, 1, ['store 0x2ad8679 [0x959/1]'], False, 'join-window read of +0x959'),
-        x_hop(f, resume, 0x2ad83e1, 0x7a, 1, ['store 0x2ad7ce1 [0x7a/1]'], False, 'read of +0x7a'),
-        x_hop(f, resume, 0x2ad7c98, 0x57, 1, ['store 0x2ad71b3 [0x57/1]'], False, 'read of +0x57'),
+        x_hop(f, resume, 0x2ad9ec1, 0x959, 1, ['store 0x2ad8679 [0x959/1] <- cl'], False, 'join-window read of +0x959'),
+        x_hop(f, resume, 0x2ad83e1, 0x7a, 1, ['store 0x2ad7ce1 [0x7a/1] <- sil'], False, 'read of +0x7a'),
+        x_hop(f, resume, 0x2ad7c98, 0x57, 1, ['store 0x2ad71b3 [0x57/1] <- cl'], False, 'read of +0x57'),
         x_hop(f, resume, 0x2ad718c, 0x38, 8, [], True, '+0x38 is never written by the poll function'),
     ]
     # The chain byte is also reloaded on the nested resume arms (F+0x963==0 -> +0x962, F+0x958==0 -> +0x3aa).
     # The save instructions are shown by the register hops above; pinning each reload to its save across the
     # layered F+0x7d/F+0x963/F+0x958 sub-state machine needs full sub-state pairing and is left as a limitation.
     saves = [census_hop(f, 'F', lo, 1, expect, what) for lo, expect, what in (
-        (0x962, ['memcpy 0x2ad7d9e dst+0x580 n 0x4e0 src F+0x98', 'store 0x2ad847e [0x962/1]'], 'writers of saved +0x962'),
-        (0x3aa, ['store 0x2ad864d [0x3aa/1]'], 'writers of saved +0x3aa'),
-        (0x7e, ['store 0x2ad7cc2 [0x7e/1]'], 'writers of saved +0x7e'))]
-    census = [census_hop(f, 'F', 0x959, 1, ['memcpy 0x2ad7d9e dst+0x580 n 0x4e0 src F+0x98', 'store 0x2ad8679 [0x959/1]'],
+        (0x962, ['memcpy 0x2ad7d9e dst+0x580 n 0x4e0 src F+0x98', 'store 0x2ad847e [0x962/1] <- bpl'], 'writers of saved +0x962'),
+        (0x3aa, ['store 0x2ad864d [0x3aa/1] <- cl'], 'writers of saved +0x3aa'),
+        (0x7e, ['store 0x2ad7cc2 [0x7e/1] <- sil'], 'writers of saved +0x7e'))]
+    census = [census_hop(f, 'F', 0x959, 1, ['memcpy 0x2ad7d9e dst+0x580 n 0x4e0 src F+0x98', 'store 0x2ad8679 [0x959/1] <- cl'],
                          'every store/memcpy writer of +0x959 in the function')]
     return {'register_and_slot_hops': hops, 'cross_poll_fields': fields, 'saved_field_writers': saves, 'census': census}
 
@@ -952,7 +1003,7 @@ def peer_response(f, resume, elf, leaf):
         slot_hop(f, 0x2ad8456, 0xd78, 0x138, ['memcpy 0x2ad8446 dst+0xd78 n 0x138 src SP+0x350'], 'F+0x88 image'),
         slot_hop(f, 0x2ad8446, 0x3e8, 0xa0, ['memcpy 0x2ad840b dst+0x3e8 n 0xa0 src SP+0x910'], 'result+0..+0xa0 part'),
         slot_hop(f, 0x2ad840b, 0x918, 0x98, ['memcpy 0x2ad83b6 dst+0x918 n 0x98 src SP+0x1258'], 'result+8..+0xa0', fact),
-        slot_hop(f, 0x2ad840b, 0x910, 8, ['store 0x2ad83d1 [0x910/8]'], 'result+0 (rbp), payload path overwrites +0x910', fact),
+        slot_hop(f, 0x2ad840b, 0x910, 8, ['store 0x2ad83d1 [0x910/8] <- rbp'], 'result+0 (rbp), payload path overwrites +0x910', fact),
         reg_hop(f, 0x2ad83d1, 'rbp', ['0x2ad8013 mov rbp, qword ptr [rsp + 0xd78]'], 'rbp = result+0 (timeout def pruned by the fact)', fact),
         slot_hop(f, 0x2ad8013, 0xd78, 8, [resp], 'result+0 written by the poll'),
         slot_hop(f, 0x2ad83b6, 0x1258, 0x98, ['memcpy 0x2ad81cc dst+0x1258 n 0x98 src SP+0x100'], 'payload copy'),
@@ -967,21 +1018,23 @@ def peer_response(f, resume, elf, leaf):
         x_hop(f, resume, 0x2ad8528, 0x130, 8, ['memcpy 0x2ad8456 dst+0x88 n 0x138 src SP+0xd78'], False, 'vector len read via r14=F+0x120'),
         x_hop(f, resume, 0x2ad8540, 0x260, 8, ['memcpy 0x2ad84cb dst+0x1c8 n 0xa0 src F+0x120'], False, 'height read'),
         x_hop(f, resume, 0x2ad854c, 0x138, 0x80, ['memcpy 0x2ad8456 dst+0x88 n 0x138 src SP+0xd78'], False, 'hash record read'),
-        slot_hop(f, 0x2ad85fc, 0x20, 8, ['store 0x2ad8547 [0x20/8]'], 'height spill'),
+        slot_hop(f, 0x2ad85fc, 0x20, 8, ['store 0x2ad8547 [0x20/8] <- rax'], 'height spill'),
         reg_hop(f, 0x2ad8547, 'rax', ['0x2ad8540 mov rax, qword ptr [rbx + 0x260]'], 'height = F+0x260'),
         reg_hop(f, 0x2ad86b2, 'r14', ['0x2ad7387 mov r14, qword ptr [rbx + 0x3a0]', '0x2ad85fc mov r14, qword ptr [rsp + 0x20]'],
                 'value stored to +0x460'),
         reg_hop(f, 0x2ad862f, 'r14', ['0x2ad85fc mov r14, qword ptr [rsp + 0x20]'], '+0x3a0 saves the height'),
-        x_hop(f, resume, 0x2ad9eba, 0x460, 8, ['store 0x2ad86b2 [0x460/8]'], False, 'join-window read of +0x460'),
-        slot_hop(f, 0x2ad8601, 0x3e8, 0x10, ['store 0x2ad8538 [0x3e8/16]'], 'vector image cap/ptr'),
-        slot_hop(f, 0x2ad8601, 0x3f8, 8, ['store 0x2ad852c [0x3f8/8]'], 'vector image len'),
+        x_hop(f, resume, 0x2ad9eba, 0x460, 8, ['store 0x2ad86b2 [0x460/8] <- r14'], False, 'join-window read of +0x460'),
+        slot_hop(f, 0x2ad8601, 0x3e8, 0x10, ['store 0x2ad8538 [0x3e8/16] <- xmm0'], 'vector image cap/ptr'),
+        slot_hop(f, 0x2ad8601, 0x3f8, 8, ['store 0x2ad852c [0x3f8/8] <- rax'], 'vector image len'),
         reg_hop(f, 0x2ad8538, 'xmm0', ['0x2ad8534 movups xmm0, xmmword ptr [r14]'], 'vector cap/ptr from F+0x120'),
         reg_hop(f, 0x2ad852c, 'rax', ['0x2ad8528 mov rax, qword ptr [r14 + 0x10]'], 'vector len from F+0x130'),
-    ] + [slot_hop(f, 0x2ad8601, 0x400 + 0x10 * k, 0x10, [f'store {h(a)} [{h(0x400 + 0x10 * k)}/16]'], f'record image +{h(0x10 * k)}')
-         for k, a in enumerate((0x2ad85c2, 0x2ad856a, 0x2ad8572, 0x2ad857b, 0x2ad858b, 0x2ad859a, 0x2ad85a9, 0x2ad85b9))] + [
+    ] + [slot_hop(f, 0x2ad8601, 0x400 + 0x10 * k, 0x10, [f'store {h(a)} [{h(0x400 + 0x10 * k)}/16] <- {src}'],
+                  f'record image +{h(0x10 * k)}')
+         for k, (a, src) in enumerate(((0x2ad85c2, 'xmm0'), (0x2ad856a, 'xmm1'), (0x2ad8572, 'xmm2'), (0x2ad857b, 'xmm3'),
+                                       (0x2ad858b, 'xmm1'), (0x2ad859a, 'xmm1'), (0x2ad85a9, 'xmm1'), (0x2ad85b9, 'xmm1')))] + [
         slot_hop(f, 0x2ad861d, 0x12f0, 0x130, ['memcpy 0x2ad8601 dst+0x12f0 n 0x130 src SP+0x350'], 'record image copy'),
         x_hop(f, resume, 0x2ad8696, 0x300, 0x98, ['memcpy 0x2ad861d dst+0x268 n 0x130 src SP+0x12f0'], False, 'vector and record read'),
-    ] + x_pieces(f, resume, 0x2ad9eed, [(0x468 + 0x10 * k, 0x10, f'store {h(a)} [{h(0x468 + 0x10 * k)}/16]') for k, a in enumerate(
+    ] + x_pieces(f, resume, 0x2ad9eed, [(0x468 + 0x10 * k, 0x10, f'store {h(a)} [{h(0x468 + 0x10 * k)}/16] <- xmm0') for k, a in enumerate(
         (0x2ad86c0, 0x2ad86ce, 0x2ad86dc, 0x2ad86ea, 0x2ad86f8, 0x2ad8706, 0x2ad8714, 0x2ad8723))], 'join-window read of the hash record')
     # record +0x18..+0x98 (8x16 bytes) is copied from F+0x318..+0x398 into F+0x468..+0x4e8; the last pair is movdqu
     rec['record_copy'] = [reg_hop(f, a, 'xmm0', [f'{h(s)} {m} xmm0, xmmword ptr [rbx + {h(0x318 + 0x10 * k)}]'], f'+{h(0x468 + 0x10 * k)}')
@@ -992,8 +1045,8 @@ def peer_response(f, resume, elf, leaf):
     rec['vector_copy'] = [
         reg_hop(f, 0x2ad869d, 'xmm0', ['0x2ad8696 movups xmm0, xmmword ptr [rbx + 0x300]'], '+0x448 = vector cap/ptr'),
         reg_hop(f, 0x2ad86ab, 'rax', ['0x2ad86a4 mov rax, qword ptr [rbx + 0x310]'], '+0x458 = vector len'),
-        census_hop(f, 'F', 0x448, 0x18, ['store 0x2ad869d [0x448/16]', 'store 0x2ad86ab [0x458/8]'], 'vector field writers'),
-    ] + x_pieces(f, resume, 0x2ad8ee1, [(0x448, 0x10, 'store 0x2ad869d [0x448/16]'), (0x458, 8, 'store 0x2ad86ab [0x458/8]')],
+        census_hop(f, 'F', 0x448, 0x18, ['store 0x2ad869d [0x448/16] <- xmm0', 'store 0x2ad86ab [0x458/8] <- rax'], 'vector field writers'),
+    ] + x_pieces(f, resume, 0x2ad8ee1, [(0x448, 0x10, 'store 0x2ad869d [0x448/16] <- xmm0'), (0x458, 8, 'store 0x2ad86ab [0x458/8] <- rax')],
                  'vector read at the spawn')
     rec['timeout_text'] = timeout_text(f, elf)
     return rec
@@ -1013,30 +1066,30 @@ def timeout_text(f, elf):
 def digest(f, resume, elf):
     """+0x508 <- the 32 bytes at F+0x88+0x438 / +0x440 (hash record +0x58 / +0x60); +0x4e8 <- record +0x38 / +0x40."""
     rec = [
-    ] + x_pieces(f, resume, 0x2ad9ec8, [(0x508, 0x10, 'store 0x2ad8d3a [0x508/16]'), (0x518, 0x10, 'store 0x2ad8d41 [0x518/16]')],
+    ] + x_pieces(f, resume, 0x2ad9ec8, [(0x508, 0x10, 'store 0x2ad8d3a [0x508/16] <- xmm0'), (0x518, 0x10, 'store 0x2ad8d41 [0x518/16] <- xmm1')],
                  'join-window read of the digest') + [
         reg_hop(f, 0x2ad8d3a, 'xmm0', ['0x2ad8d2a movaps xmm0, xmmword ptr [rsp + 0x240]'], 'low half'),
         reg_hop(f, 0x2ad8d41, 'xmm1', ['0x2ad8d32 movaps xmm1, xmmword ptr [rsp + 0x250]'], 'high half'),
-        slot_hop(f, 0x2ad8d2a, 0x240, 0x10, ['store 0x2ad8d0b [0x240/16]'], 'low half spill'),
-        slot_hop(f, 0x2ad8d32, 0x250, 0x10, ['store 0x2ad8d03 [0x250/16]'], 'high half spill'),
+        slot_hop(f, 0x2ad8d2a, 0x240, 0x10, ['store 0x2ad8d0b [0x240/16] <- xmm0'], 'low half spill'),
+        slot_hop(f, 0x2ad8d32, 0x250, 0x10, ['store 0x2ad8d03 [0x250/16] <- xmm1'], 'high half spill'),
         reg_hop(f, 0x2ad8d0b, 'xmm0', ['0x2ad8cf9 movups xmm0, xmmword ptr [rbp + rax]'], 'low half from [rbp+rax]'),
         reg_hop(f, 0x2ad8d03, 'xmm1', ['0x2ad8cfe movups xmm1, xmmword ptr [rbp + rax + 0x10]'], 'high half from [rbp+rax+0x10]'),
         value(f, 0x2ad8cf9, 'rbp', ['F+0x88'], 'rbp = [rsp+8] = F+0x88'),
-        slot_hop(f, 0x2ad8cdb, 8, 8, ['store 0x2ad8666 [0x8/8]'], 'rbp spill'),
+        slot_hop(f, 0x2ad8cdb, 8, 8, ['store 0x2ad8666 [0x8/8] <- rbp'], 'rbp spill'),
         value(f, 0x2ad8666, 'rbp', ['F+0x88'], 'spilled pointer'),
         value(f, 0x2ad8cf9, 'rax', ['imm 0x438', 'imm 0x440'], 'digest offset: F+0x4c0 or F+0x4c8'),
         reg_hop(f, 0x2ad8cf9, 'rax', ['0x2ad8883 mov eax, 0x438', '0x2ad8cd6 mov eax, 0x440'], 'one offset per greeting arm'),
         value(f, 0x2ad8ce0, 'r14', ['F+0x4a0', 'F+0x4a8'], 'first digest source'),
         reg_hop(f, 0x2ad8ce0, 'r14', ['0x2ad886e lea r14, [rbx + 0x4a0]', '0x2ad8bde lea r14, [rbx + 0x4a8]'], 'one per arm'),
-    ] + x_pieces(f, resume, 0x2ad8cf9, [(0x4c0, 8, 'store 0x2ad8706 [0x4b8/16]'), (0x4c8, 0x10, 'store 0x2ad8714 [0x4c8/16]'),
-                                         (0x4d8, 0x10, 'store 0x2ad8723 [0x4d8/16]')], 'digest candidates F+0x4c0/F+0x4c8') + \
-        x_pieces(f, resume, 0x2ad8d13, [(0x4a0, 8, 'store 0x2ad86ea [0x498/16]'), (0x4a8, 0x10, 'store 0x2ad86f8 [0x4a8/16]'),
-                                         (0x4b8, 0x10, 'store 0x2ad8706 [0x4b8/16]')], 'first-digest candidates F+0x4a0/F+0x4a8') + [
+    ] + x_pieces(f, resume, 0x2ad8cf9, [(0x4c0, 8, 'store 0x2ad8706 [0x4b8/16] <- xmm0'), (0x4c8, 0x10, 'store 0x2ad8714 [0x4c8/16] <- xmm0'),
+                                         (0x4d8, 0x10, 'store 0x2ad8723 [0x4d8/16] <- xmm0')], 'digest candidates F+0x4c0/F+0x4c8') + \
+        x_pieces(f, resume, 0x2ad8d13, [(0x4a0, 8, 'store 0x2ad86ea [0x498/16] <- xmm0'), (0x4a8, 0x10, 'store 0x2ad86f8 [0x4a8/16] <- xmm0'),
+                                         (0x4b8, 0x10, 'store 0x2ad8706 [0x4b8/16] <- xmm0')], 'first-digest candidates F+0x4a0/F+0x4a8') + [
         reg_hop(f, 0x2ad8840, 'rbp', ['0x2ad8833 movzx ebp, byte ptr [rsp + 0x30]'], 'quorum checks take the chain byte'),
-        slot_hop(f, 0x2ad8833, 0x30, 1, ['store 0x2ad8675 [0x30/1]'], 'chain byte on the greeting path (re-stored just before +0x959)'),
+        slot_hop(f, 0x2ad8833, 0x30, 1, ['store 0x2ad8675 [0x30/1] <- cl'], 'chain byte on the greeting path (re-stored just before +0x959)'),
         reg_hop(f, 0x2ad8675, 'rcx', ['0x2ad7396 movzx ecx, byte ptr [rbx + 0x3aa]', '0x2ad8648 movzx ecx, byte ptr [rsp + 0x30]'], 're-stored [rsp+0x30] is the same rcx that feeds +0x959 (fresh [rsp+0x30] or saved +0x3aa)'),
         reg_hop(f, 0x2ad8bca, 'rsi', ['0x2ad8baa movzx esi, byte ptr [rsp + 0x30]'], 'map check takes the chain byte'),
-        slot_hop(f, 0x2ad8baa, 0x30, 1, ['store 0x2ad8675 [0x30/1]'], 'chain byte on the map path'),
+        slot_hop(f, 0x2ad8baa, 0x30, 1, ['store 0x2ad8675 [0x30/1] <- cl'], 'chain byte on the map path'),
         exact(elf, 0x2ad8842, 'ff158882a003' '84c0' '7465', 'call [0x64e0ad0] (0x1506e40); al == 0 -> 0x2ad88b1'),
         exact(elf, 0x2ad8864, 'ff158682a003' '84c0' '7443' '4c8db3a0040000', 'call [0x64e0af0] (0x1507680); pass -> r14 = F+0x4a0'),
         exact(elf, 0x2ad8bca, 'ff15a0e7a003' '0fb6ac2400010000' '4080fd44' '7534' '4c8db3a8040000',
@@ -1051,8 +1104,8 @@ def handle(f, resume, elf, ext):
     """+0x578..+0x590 <- JoinHandle from 0x2d46f90 (std thread spawn) whose closure decodes the peer vector."""
     seventh = vals(f.slot_at(0x2ad8f28, 0))
     need(seventh == ['SP+0x220'], f'value of [rsp] at the spawn: {seventh}')
-    rec = {'future': x_pieces(f, resume, 0x2ad9eae, [(0x578, 8, 'store 0x2ad8f4e [0x578/8]'), (0x580, 8, 'store 0x2ad8f55 [0x580/8]'),
-                                                    (0x588, 8, 'store 0x2ad8f5c [0x588/8]')], 'join-window read of the handle') + [
+    rec = {'future': x_pieces(f, resume, 0x2ad9eae, [(0x578, 8, 'store 0x2ad8f4e [0x578/8] <- rcx'), (0x580, 8, 'store 0x2ad8f55 [0x580/8] <- rax'),
+                                                    (0x588, 8, 'store 0x2ad8f5c [0x588/8] <- rdx')], 'join-window read of the handle') + [
         reg_hop(f, 0x2ad8f4e, 'rcx', ['0x2ad8f2d mov rcx, qword ptr [rsp + 0x350]'], 'handle word 0'),
         reg_hop(f, 0x2ad8f55, 'rax', ['0x2ad8f35 mov rax, qword ptr [rsp + 0x358]'], 'handle word 1'),
         reg_hop(f, 0x2ad8f5c, 'rdx', ['0x2ad8f46 mov rdx, qword ptr [rsp + 0x360]'], 'handle word 2'),
@@ -1060,10 +1113,10 @@ def handle(f, resume, elf, ext):
         value(f, 0x2ad8f28, 'rdi', ['SP+0x350'], 'output'),
         value(f, 0x2ad8f28, 'rsi', ['SP+0x100'], 'builder argument'),
         value(f, 0x2ad8f28, 'rdx', ['imm 0x0'], 'stack size absent'),
-        slot_hop(f, 0x2ad8f28, 0, 8, ['store 0x2ad8f0c [0x0/8]'], 'seventh argument'),
+        slot_hop(f, 0x2ad8f28, 0, 8, ['store 0x2ad8f0c [0x0/8] <- r15'], 'seventh argument'),
         {'at': '0x2ad8f28', 'slot': 'rsp+0x0', 'values': seventh, 'meaning': 'seventh argument = rsp+0x220'},
-        slot_hop(f, 0x2ad8f28, 0x220, 0x10, ['store 0x2ad8ef1 [0x220/16]'], 'closure vector low'),
-        slot_hop(f, 0x2ad8f28, 0x230, 8, ['store 0x2ad8ee5 [0x230/8]'], 'closure vector high'),
+        slot_hop(f, 0x2ad8f28, 0x220, 0x10, ['store 0x2ad8ef1 [0x220/16] <- xmm0'], 'closure vector low'),
+        slot_hop(f, 0x2ad8f28, 0x230, 8, ['store 0x2ad8ee5 [0x230/8] <- rax'], 'closure vector high'),
         reg_hop(f, 0x2ad8ef1, 'xmm0', ['0x2ad8eed movupd xmm0, xmmword ptr [rcx]'], 'from [rcx]'),
         reg_hop(f, 0x2ad8ee5, 'rax', ['0x2ad8ee1 mov rax, qword ptr [rcx + 0x10]'], 'from [rcx+0x10]'),
         value(f, 0x2ad8eed, 'rcx', ['F+0x448'], 'rcx = F+0x448 (the peer vector)'),
@@ -1076,9 +1129,9 @@ def handle(f, resume, elf, ext):
         reg_hop(g, 0x2d47235, 'rdx', ['0x2d47221 mov rdx, qword ptr [rsp + 0x260]'], 'rdx = seventh argument'),
         reg_hop(g, 0x2d47238, 'xmm0', ['0x2d47235 movups xmm0, xmmword ptr [rdx]'], 'vector cap/ptr'),
         reg_hop(g, 0x2d4722d, 'rcx', ['0x2d47229 mov rcx, qword ptr [rdx + 0x10]'], 'vector len'),
-        slot_hop(g, 0x2d472dc, 0x78, 8, ['store 0x2d47238 [0x78/16]'], 'closure +0x28 (cap)'),
-        slot_hop(g, 0x2d472e1, 0x80, 8, ['store 0x2d47238 [0x78/16]'], 'closure +0x30 (ptr)'),
-        slot_hop(g, 0x2d472e1, 0x88, 8, ['store 0x2d4722d [0x88/8]'], 'closure +0x38 (len)'),
+        slot_hop(g, 0x2d472dc, 0x78, 8, ['store 0x2d47238 [0x78/16] <- xmm0'], 'closure +0x28 (cap)'),
+        slot_hop(g, 0x2d472e1, 0x80, 8, ['store 0x2d47238 [0x78/16] <- xmm0'], 'closure +0x30 (ptr)'),
+        slot_hop(g, 0x2d472e1, 0x88, 8, ['store 0x2d4722d [0x88/8] <- rcx'], 'closure +0x38 (len)'),
     ]
     rec['spawn'] = [
         exact(elf, 0x2d46fae, '4989fe', 'r14 = rdi (output)'),
@@ -1126,17 +1179,17 @@ def constructor(elf, ext):
         'call': [exact(elf, 0x2af4d07, 'e83424feff', 'call 0x2ad7140'),
                  value(f, 0x2af4d07, 'rsi', ['O+0xf8'], 'polled future F = outer +0xf8')],
         'f_plus_0x38': [
-            census_hop(f, 'O', 0x130, 8, ['store 0x2af4cd1 [0x130/16]'], 'F+0x38 (outer +0x130) writers'),
+            census_hop(f, 'O', 0x130, 8, ['store 0x2af4cd1 [0x130/16] <- xmm0'], 'F+0x38 (outer +0x130) writers'),
             exact(elf, 0x2af4cca, '488983f0000000' 'f30f7f8330010000', 'outer +0x130 = xmm0 low quadword, then the poll path'),
             reg_hop(f, 0x2af4cd1, 'xmm0', ['0x2af4a4c movdqu xmm0, xmmword ptr [rbx + 0xd8]', '0x2af4cc2 punpcklqdq xmm0, xmm1'],
                     'first poll builds it; the resume arm reloads the saved copy +0xd8'),
             reg_hop(f, 0x2af4cc2, 'xmm0', ['0x2af4cb8 movq xmm0, rdx'], 'low quadword = rdx'),
             value(f, 0x2af4cb8, 'rdx', ['O+0x90'], 'rdx = outer +0x90'),
-            census_hop(f, 'O', 0xd8, 8, ['store 0x2af4c95 [0xd8/8]'], 'saved copy +0xd8'),
+            census_hop(f, 'O', 0xd8, 8, ['store 0x2af4c95 [0xd8/8] <- rdx'], 'saved copy +0xd8'),
             value(f, 0x2af4c95, 'rdx', ['O+0x90'], 'saved copy is outer +0x90'),
         ],
         'clone_of_config': [
-            census_hop(f, 'O', 0xd2, 1, ['store 0x2af4c3d [0xd2/1]'], 'outer +0xd2 = clone +0x42'),
+            census_hop(f, 'O', 0xd2, 1, ['store 0x2af4c3d [0xd2/1] <- r14b'], 'outer +0xd2 = clone +0x42'),
             reg_hop(f, 0x2af4c3d, 'r14', ['0x2af4b94 movzx r14d, byte ptr [r13 + 0x42]', '0x2af4bcb movzx r14d, byte ptr [r13 + 0x42]'],
                     'byte +0x42 of the record at r13'),
             reg_hop(f, 0x2af4b94, 'r13', ['0x2af49da mov r13, r14', '0x2af4a8e lea r13, [r15 + 0x20]'], 'record pointer'),
@@ -1144,11 +1197,18 @@ def constructor(elf, ext):
             reg_hop(f, 0x2af49da, 'r14', ['0x2af49d6 lea r14, [r15 + 0x18]'], 'fixed snapshot at +0x18'),
             reg_hop(f, 0x2af4a8e, 'r15', ['0x2af49ce mov r15, qword ptr [rax]'], 'same Arc'),
             reg_hop(f, 0x2af49ce, 'rax', ['0x2af49c9 mov rax, qword ptr [rsp + 0x18]'], 'Arc slot pointer'),
-            slot_hop(f, 0x2af49c9, 0x18, 8, ['store 0x2af4707 [0x18/8]', 'store 0x2af4720 [0x18/8]'], 'Arc slot pointer spill'),
+            slot_hop(f, 0x2af49c9, 0x18, 8, ['store 0x2af4707 [0x18/8] <- rdx', 'store 0x2af4720 [0x18/8] <- rcx'], 'Arc slot pointer spill'),
             value(f, 0x2af4707, 'rdx', ['O+0x40'], 'outer +0x40'),
             value(f, 0x2af4720, 'rcx', ['O+0x40'], 'outer +0x40'),
-            census_hop(f, 'O', 0x90, 0x10, ['store 0x2af4c4a [0x90/16]'], 'clone +0x00..+0x10 = record +0x00..+0x10'),
-            census_hop(f, 'O', 0xd0, 2, ['store 0x2af4c36 [0xd0/1]', 'store 0x2af4c52 [0xd1/1]'], 'clone +0x40/+0x41'),
+            census_hop(f, 'O', 0x90, 0x10, ['store 0x2af4c4a [0x90/16] <- xmm0'], 'clone +0x00..+0x10 = record +0x00..+0x10'),
+            reg_hop(f, 0x2af4c4a, 'xmm0', ['0x2af4c44 movdqu xmm0, xmmword ptr [r13]'], 'clone +0x00..+0x10 = record +0x00..+0x10'),
+            reg_hop(f, 0x2af4c44, 'r13', ['0x2af49da mov r13, r14', '0x2af4a8e lea r13, [r15 + 0x20]'], 'record pointer'),
+            census_hop(f, 'O', 0xd0, 2, ['store 0x2af4c36 [0xd0/1] <- bpl', 'store 0x2af4c52 [0xd1/1] <- al'], 'clone +0x40/+0x41'),
+            reg_hop(f, 0x2af4c36, 'rbp', ['0x2af4b8f movzx ebp, byte ptr [r13 + 0x40]', '0x2af4bc6 movzx ebp, byte ptr [r13 + 0x40]'],
+                    'clone +0x40 = record +0x40'),
+            reg_hop(f, 0x2af4c52, 'rax', ['0x2af4c1c movzx eax, byte ptr [r13 + 0x41]'], 'clone +0x41 = record +0x41'),
+            *[reg_hop(f, a, 'r13', ['0x2af49da mov r13, r14', '0x2af4a8e lea r13, [r15 + 0x20]'], 'record pointer')
+              for a in (0x2af4b8f, 0x2af4bc6, 0x2af4c1c)],
             exact(elf, 0x2af49d1, '410fb64710' '4d8d7718' '4d89f5' '88442420' '84c0' '4c89742408' '0f8553010000',
                   'tag byte Arc+0x10 nonzero: record at Arc+0x18 without locking'),
             exact(elf, 0x2af49ee, '498b06' '89c1' '83e108' 'c1e903' '4883f8f0' '0f93c2' '08ca' '747b',
@@ -1159,7 +1219,7 @@ def constructor(elf, ext):
                   'release: fetch_sub 0x10, slow path when readers|parked == 0x12'),
         ],
         'initial_state': [
-            census_hop(f, 'O', 0x150, 3, ['store 0x2af4ce0 [0x150/2]', 'store 0x2af4ce9 [0x152/1]'], 'F+0x58..+0x5a'),
+            census_hop(f, 'O', 0x150, 3, ['store 0x2af4ce0 [0x150/2] <- 0x100', 'store 0x2af4ce9 [0x152/1] <- 0x0'], 'F+0x58..+0x5a'),
             exact(elf, 0x2af4ce0, '66c783500100000001' 'c6835201000000', 'F+0x58 = 0 (unresumed), F+0x59 = 1, F+0x5a = 0'),
         ],
     }
@@ -1255,6 +1315,15 @@ CONTROLS = [  # (VA, replacement bytes, substring of the expected rejection, wha
     (0x2adbdf2, '06', 'suspend state values', 'suspend state 6 instead of 3'),
     (0x2ad7ff8, '55', 'bytes at 0x2ad7ff7', 'response poll call target altered (caught by the pinned call)'),
     (0x4369e4, '62', 'timeout message', 'abci_stream text altered'),
+    # Store-source controls (review of 2651988aa): only the stored register changes; each must be rejected.
+    (0x2ad86b4, 'ab', 'reaching r14 at 0x2ad86b2', '+0x460 stores r13 instead of r14'),
+    (0x2ad867a, '93', 'reaching rcx at 0x2ad8679', '+0x959 stores dl instead of cl'),
+    (0x2ad8d3c, '93', 'cross-poll writers of F+0x508', '+0x508 stores xmm2 instead of xmm0'),
+    (0x2ad869f, '8b', 'reaching xmm0 at 0x2ad869d', '+0x448 stores xmm1 instead of xmm0'),
+    (0x2ad86c2, '8b', 'cross-poll writers of F+0x468', '+0x468 stores xmm1 instead of xmm0'),
+    (0x2ad8f50, '93', 'cross-poll writers of F+0x578', '+0x578 stores rdx instead of rcx'),
+    (0x2ad71b4, '53', 'reaching rcx at 0x2ad71b3', '+0x57 stores dl instead of cl'),
+    (0x2af4c3f, 'bb', 'census of O+0xd2', 'clone +0x42 stores r15b instead of r14b'),
 ]
 
 

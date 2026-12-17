@@ -129,6 +129,60 @@ impl PriorityLevelQueue {
         Self::default()
     }
 
+    /// Age priority before selecting an insertion point (#115 0x23fea20).
+    /// Supply the caller's time and the stored timestamps in epoch milliseconds.
+    /// Only insertion eligibility changes, never slab links or resting quantities.
+    pub fn expire_priority(&mut self, slab: &OrderSlab, now_ms: u64, window_seconds: f64) {
+        let millis = (window_seconds * 1000.0).round();
+        let delay = if millis.is_finite() { millis as u64 } else { 0 };
+        let due = |start: u64| start.saturating_add(delay) <= now_ms;
+
+        // 0x23fea43 and 0x23ff380: an invalid first slot alone does not reset
+        // priority. Crossing even one ordinary order protects everything before it.
+        let mut crossed = false;
+        while let Some(slot) = self.level.cursor {
+            match slab.get(slot) {
+                Some(record) if due(record.timestamp) => {
+                    self.level.cursor = record.next;
+                    crossed = true;
+                }
+                Some(_) => break,
+                None => {
+                    self.level.cursor = None;
+                    break;
+                }
+            }
+        }
+        if crossed {
+            self.priority_orders.clear();
+            self.priority_ring.clear();
+            return;
+        }
+
+        // 0x23fed41..0x23fef58: consume in ring order. Only a live key
+        // establishes a cutoff in the separately sorted insertion index.
+        while self
+            .priority_ring
+            .front()
+            .is_some_and(|entry| due(entry.timestamp))
+        {
+            let entry = self.priority_ring.pop_front().unwrap();
+            let cutoff = PriorityKey {
+                oid: entry.oid,
+                priority: entry.priority,
+            };
+            if self.priority_orders.remove(&cutoff).is_none() {
+                continue;
+            }
+            while let Some(first) = self.priority_orders.first_entry() {
+                if first.key() >= &cutoff {
+                    break;
+                }
+                first.remove();
+            }
+        }
+    }
+
     /// Insert a resting order with optional `priority`, matching `#115` `0x5911890` -> `0x58df360`.
     #[allow(clippy::too_many_arguments)]
     pub fn insert_resting(

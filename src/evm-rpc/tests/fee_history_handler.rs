@@ -153,3 +153,29 @@ fn next_base_fee_overflow_is_not_a_result() {
     assert!(response.contains(r#""code":-32603"#), "{response}");
     assert!(!response.contains("baseFeePerGas"), "{response}");
 }
+
+#[test]
+fn percentile_pairs_gate_weighted_rewards() {
+    // At 0x2a20090 fewer than two remaining elements end validation. A final
+    // 101 reaches the last row at 0x2a21075 even though its threshold exceeds total gas.
+    let request = |values: &str| {
+        let mut backend = InMemoryEvmRpcBackend::new(ChainName::Mainnet);
+        let hashes = [[1; 32], [2; 32]];
+        backend.insert_block(block(1, (0, 100, 200), None, None, hashes.to_vec()));
+        for (i, hash) in hashes.into_iter().enumerate() {
+            let (tx, receipt) = transaction(hash, 1, i as u64, 1 + i as u64, 50 + 50 * i as u64);
+            backend.insert_tx_and_receipt(tx, receipt);
+        }
+        fee_history(backend, &format!(r#"[1,"latest",{values}]"#))
+    };
+    for (values, expected) in [
+        ("[]", r#""reward":[[]]"#),
+        ("[101]", r#""reward":[["0x2"]]"#),
+        ("[50,101]", r#""reward":[["0x1","0x2"]]"#),
+        ("[50,101,102]", r#""code":-32602"#),
+        ("[50,100,99]", r#""code":-32602"#),
+    ] {
+        let response = request(values);
+        assert!(response.contains(expected), "{values} -> {response}");
+    }
+}
